@@ -83,6 +83,7 @@ import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.t
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
+import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { Catch, catchShifts, findCatches, findSliders, nearestPosition, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
@@ -386,6 +387,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   let allFree: Mechanism | null = null;
   // Where everything is now, as parts placed in the model.
   const placedNow = () => parts.map((p, i) => ({ ...p, matrix: kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
+  // The same placements, for the tests made at each step (the collision test, the ground): only
+  // the parts of bodies that moved since the last call are placed again (see placements).
+  const placeMoved = placements();
+  const matricesNow = () => placeMoved(kin.poses, mech.bodyOf, parts.map((p) => p.matrix));
   // With --stops, the viewer's collision test (see stopsReport), made once for the model and told
   // of the mechanism as it now is, placed as it now is (as the viewer does after a rebuild): pairs
   // that touch there aren't watched. Null if the model's part shapes aren't known.
@@ -402,7 +407,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const mayGo = () => {
     if (kin.atLimit() !== null) return false;
     if (!stopping) return true;
-    const now = placedNow().map((p) => p.matrix);
+    const now = matricesNow();
     const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, kin.groundY, parts.map((p) => p.matrix)));
     if (hit && !stoppedBy) stoppedBy = hit;
     return hit === null;
@@ -1261,7 +1266,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // then stands. Without it (--stops alone), the first overlap is noted as it comes.
           if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
           else if (!collide && watching && !stop.met) {
-            const hit = watching.check(placedNow().map((p) => p.matrix));
+            const hit = watching.check(matricesNow());
             if (hit) stop.met = { pair: hit, at: controlNow() };
           }
           if (ON_THE_WAY) moves.forEach((m, k) => (gotThere[k] ||= moved(m, startPoses, new Map())));
@@ -1434,7 +1439,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             let met = false;
             const allowed = () => {
               if (kin.atLimit() !== null) return false;
-              met = collisions !== null && collisions.check(placedNow().map((p) => p.matrix)) !== null;
+              met = collisions !== null && collisions.check(matricesNow()) !== null;
               return !met;
             };
             kin.holdWhatTheDragDoesntNeed(b, () => kin.jointMotion(link.joint) !== null, link.joint);
