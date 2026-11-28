@@ -22,21 +22,11 @@
       }
     ]
   },
-  "waiting": [
-    {
-      "id": "performance-order-2026-11-26",
-      "kind": "Go-ahead",
-      "title": "Performance: start the work in the measured order?",
-      "what": "You agreed to measure first. Measured on 26 November (decisions 377 and 378): 17 of the 1,223 functions take 55% of the check's 7.7 hours. The time is in the solver's steps on the whole model. The solver's shortcut of 20 November, the working set, does not help in three cases: where a model rolls, its set is nearly the whole model (two thirds of the measured time); the check turns every control back in one long call, which never uses the set; and a car on the ground or on tracks is left out by rule. Half of the measured time is loop closing, which works out the free motions afresh in every round; Gemini's second analysis, made with the code, pointed there and my counts confirm it. In the viewer the 8110's wheel runs at 0.3 frames a second for the same reasons. Two other costs are separate: the collision test loops over every pair of parts (half of a frame on the 42043), and the two largest models draw one mesh per part and cannot hold 60 frames a second even at rest.",
-      "effect": "The proposed order: (1) long turns on the working set, and no second try of the set after a turn on play, (2) loop closing that keeps its free motions over rounds while the gaps halve, (3) the working set where the frame moves and the rules that leave functions out, (4) the collision test with a search structure and the same answers, (5) one mesh per body in the viewer, (6) a check that skips sets whose reading did not change, (7) pushes on a working set. The solver owner takes 1, 2, 3 and 7; the worker 4, then 5. My estimate, not a measurement: steps 1 to 4 make the check 3 to 6 times shorter and bring the largest models from under one frame a second to several. The set work stays paused meanwhile.",
-      "reply": "Start in that order",
-      "since": "2026-11-26"
-    }
-  ],
+  "waiting": [],
   "coming": [
     {
       "title": "Performance first; the set work is paused",
-      "what": "On 25 November you paused the work on the sets to make it faster first. The sessions finished and tested what they had in hand and stopped; what is open is listed in one place, decision 376 in the plan. On 26 November Claude measured where the time goes (decision 377) and proposed an order of work, which waits for your word above. The set work starts again when you say so."
+      "what": "On 25 November you paused the work on the sets to make it faster first. Claude measured where the time goes on 26 November (decisions 377 and 378), and on 28 November you started the work in the measured order. Running now: the solver owner on step 1 (long turns on the working set) and then step 2 (loop closing that keeps its free motions over rounds); the worker on step 4 (the collision test with a search structure, the same answers). After those: the working set where the frame moves, one mesh per body in the viewer, a check that skips sets whose reading did not change, pushes on a working set. Each step is measured before and after with the same tools and proved by checks; the times will be shown here as they come in. The set work starts again when you say so."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -519,6 +509,10 @@
     {
       "date": "2026-11-25",
       "what": "A hung-task check, run every ten minutes (\"we definitely do need a 'hung task' check\"): built as scripts/pool-watch.ts. It watches every job in the machine's pool and wakes the session that runs it when a job has stopped working; it costs nothing while all is well (375)."
+    },
+    {
+      "date": "2026-11-28",
+      "what": "Performance: the work starts in the measured order of seven steps (\"Start in that order\"). The solver owner starts with long turns on the working set, the worker with the collision test (decision 379)."
     }
   ]
 }
