@@ -2576,6 +2576,13 @@ export class Kinematics {
   // second (the 42083 Bugatti Chiron's steering moves its body 159 so).
   ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number> } | null = null;
   private wsActive = false;
+  // A long call worked as pieces of one step each (see turnInPieces): how big a step may be, as it
+  // was halved in the pieces so far, and the slides held for the turn (see turnHeld), carried from
+  // piece to piece as one call carries them from step to step.
+  private piece: { most: number; turnHeld: Set<number> } | null = null;
+  // A drag none of whose later turns tries the set: one of its turns on the set moved on play and
+  // was worked again in full (decision 378, b).
+  private wsNoSet: Drag | null = null;
   // The shadow mode (KINEBRICK_WORKING_SET_SHADOW=1): the same drag worked in full, beside the drag on
   // the set, from its own last state; and a number for each drag.
   private wsShadow: { drag: Drag; state: ReturnType<Kinematics['stepState']>; turned: number; id: number } | null = null;
@@ -2661,8 +2668,17 @@ export class Kinematics {
   }
 
   private turnJointSet(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    // A drag whose turn on the set moved on play: in full from then on, with no set made (the 42100's
+    // function 7 had 79 of its 81 turns on the set thrown away so, and the set made again for each).
+    if (this.wsNoSet === this.drag) {
+      this.ws = null;
+      return this.turnJointPlain(joint, angle, allowed, maxStep);
+    }
     const ws = this.ws;
     const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
+    // A call of more than one step, with no set yet confirmed for it, in pieces of one step (see
+    // turnInPieces): the set is confirmed by the drag's first two steps, not its first two calls.
+    if (!this.piece && Math.ceil(Math.abs(angle) / maxStep) > 1 && !(ours && ws!.confirmed)) return this.turnInPieces(joint, angle, allowed, maxStep);
     const usable = ours && ws!.confirmed && !this.wsExcluded(ws!);
     if (ours && ws!.confirmed && !usable) this.wsStats.excluded++;
     const audit = usable && this.options.workingSetAudit > 0 && ws!.turned + Math.abs(angle) > this.options.workingSetAudit;
@@ -2693,10 +2709,15 @@ export class Kinematics {
       }
       if (why) this.wsStats.fallback[why]++;
       else compared = { turned, state: this.snapshot() };
+      if (why === 'played') this.wsNoSet = this.drag;
       this.restoreStepState(saved);
     }
     const before = this.snapshot();
     const turned = this.turnJointPlain(joint, angle, allowed, maxStep);
+    if (this.wsNoSet === this.drag) {
+      this.ws = null;
+      return turned;
+    }
     if (compared) {
       // Compare mode: the turn on the set against the turn in full, from the same state; the full
       // one is kept, and the set too, as the set would have gone on.
@@ -2713,6 +2734,31 @@ export class Kinematics {
       return turned;
     }
     this.ws = this.makeWorkingSet(joint, before, turned, ours && !ws!.confirmed ? ws!.w : null);
+    return turned;
+  }
+
+  // A call of more than one step, worked as one call of each step, so that the drag's working set,
+  // confirmed by its first two turns (see ws), is confirmed by its first two steps and used for the
+  // rest (decision 378, a: the check turns each control back in one call, the 9397's knob 20 rad in
+  // one call of 84 seconds on the whole model, where its set has 14 columns). Each piece is the
+  // plain path's own step (the call's angle over its count of steps), and what the plain path keeps
+  // from step to step within a call (how big a step may be, the slides held for the turn) is
+  // carried from piece to piece. Stopped short, it stops there.
+  private turnInPieces(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
+    const steps = Math.ceil(Math.abs(angle) / maxStep);
+    const each = angle / steps;
+    this.piece = { most: Math.abs(each), turnHeld: new Set() };
+    let turned = 0;
+    try {
+      for (let k = 0; k < steps; k++) {
+        const ask = k === steps - 1 ? angle - turned : each;
+        const went = this.turnJointSet(joint, ask, allowed, maxStep);
+        turned += went;
+        if (Math.abs(went - ask) > 1e-12) break;
+      }
+    } finally {
+      this.piece = null;
+    }
     return turned;
   }
 
@@ -2741,6 +2787,7 @@ export class Kinematics {
       endReached: this.endReached,
       scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as const,
       drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
+      piece: this.piece ? { most: this.piece.most, turnHeld: new Set(this.piece.turnHeld) } : null,
     };
   }
 
@@ -2749,6 +2796,7 @@ export class Kinematics {
     [this.deadPoint, this.lastStep, this.onPlay, this.aheadKept, this.played, this.gripped, this.stepByTiers, this.endReached] = [s.deadPoint, s.lastStep, s.onPlay, s.aheadKept, s.played, s.gripped, s.stepByTiers, s.endReached];
     [this.scrubNeeded, this.leastScrub, this.slipRows] = s.scrub;
     Object.assign(this.drag, { ...s.drag, held: new Set(s.drag.held), heldToFrame: new Set(s.drag.heldToFrame) });
+    if (this.piece && s.piece) this.piece = { most: s.piece.most, turnHeld: new Set(s.piece.turnHeld) };
   }
 
   private sameHolds(d: { held: Set<number>; heldToFrame: Set<number> }): boolean {
@@ -2855,7 +2903,7 @@ export class Kinematics {
     const kept = k && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && same(k.state, this.snapshot()) ? k : null;
     const found: { ahead: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[] } | null } = { ahead: null };
     this.turnWay = Math.sign(angle);
-    this.turnHeld = new Set();
+    this.turnHeld = this.piece ? new Set(this.piece.turnHeld) : new Set();
     this.endReached = false;
     // A kept motion was chosen with the slides it held at their ends: they hold for its step too.
     this.endHeld = new Set(kept?.endHeld ?? []);
@@ -2867,6 +2915,7 @@ export class Kinematics {
         }),
       );
     } finally {
+      if (this.piece) this.piece.turnHeld = new Set(this.turnHeld);
       this.turnWay = 0;
       this.endHeld = new Set();
       this.turnHeld = new Set();
@@ -2896,7 +2945,7 @@ export class Kinematics {
     let ahead: number[] | null = kept?.motion ?? null;
     if (kept) [this.played, this.stepByTiers, this.gripped] = [kept.played, kept.stepByTiers, kept.gripped];
     // How big a step may be: halved for each step undone (see below), down to LEAST_TURN_STEP.
-    let most = Math.abs(full);
+    let most = this.piece ? Math.min(Math.abs(full), this.piece.most) : Math.abs(full);
     while (Math.abs(angle - turned) > 1e-12) {
       let motion = ahead;
       ahead = null;
@@ -3090,6 +3139,7 @@ export class Kinematics {
         // step from where it was built jammed).
         if (most / 2 >= LEAST_TURN_STEP) {
           most /= 2;
+          if (this.piece) this.piece.most = most;
           continue;
         }
         return stop(turned);
