@@ -169,6 +169,8 @@ export function setUpInteraction(s: InteractionSetup) {
   const canvas = s.renderer.domElement;
   const label = document.getElementById('label')!;
   const raycaster = new Raycaster();
+  // The parts' own objects, whether or not a batch draws them (see instancing.ts).
+  raycaster.layers.enableAll();
 
   const arrow = makeDoubleArrow();
   arrow.visible = false;

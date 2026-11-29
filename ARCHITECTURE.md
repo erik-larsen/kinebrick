@@ -1302,6 +1302,7 @@ Browser-level tests for these paths can come later.
 | `src/turn.ts` | How far to turn a part when the pointer moves, like a knob |
 | `src/appearance.ts` | How parts look: fill colour (LEGO colours, or one per body), yellow glow for hover, outlines and badges for status, and see-through for what drivetrain focus leaves out |
 | `src/outlines.ts` | Outlines drawn around parts after the scene renders |
+| `src/instancing.ts` | The model drawn in batches, one instanced object for each shape and material (a few hundred calls where it was one for each part's mesh and lines); each part keeps its own objects for picking, outlines, badges and looks, and a mirrored, see-through or outlined part is drawn as before. `option=onebyone` draws part by part, to compare |
 | `src/thumbnail.ts` | A picture of the model for its card in the README, taken when the page is opened with `?thumb` |
 | `src/jointAxes.ts` | Draws joint axes |
 | `src/connections.ts` | What a connection point looks like in the table |
