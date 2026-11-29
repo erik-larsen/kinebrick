@@ -1,11 +1,11 @@
 {
   "set": "8020-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T07:49:05.186Z",
-  "load": 6.5,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:21:16.649Z",
+  "load": 5.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 95,
-  "seconds": 63,
+  "seconds": 42,
   "functions": [
     {
       "function": 1,
@@ -14,12 +14,12 @@
       "msOneCall": 6,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,7 +29,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 28,
+          "ms": 25,
           "msOneCall": 6,
           "stops": [],
           "moved": {
@@ -72,7 +72,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
+          "ms": 17,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -138,7 +138,7 @@
           ],
           "controlWent": [
             0,
-            142
+            121.45
           ],
           "moved": [
             "p98 10928",
@@ -151,27 +151,27 @@
           "went": {
             "p98 10928": [
               0,
-              141.98
+              121.44
             ],
             "p46 3650a": [
               0,
-              47.33
+              40.48
             ],
             "p32 10928": [
-              1.93,
-              150.62
+              1.82,
+              131.43
             ],
             "p22 3743": [
-              28.28,
+              24.76,
               0
             ],
             "p11 4261": [
               0,
-              41.41
+              36.06
             ],
             "p13 4261": [
               0,
-              41.41
+              36.06
             ]
           },
           "staysWent": {
@@ -185,27 +185,24 @@
             ]
           },
           "staysMoved": [],
-          "stops": [
-            "1/13",
-            "2/11"
-          ]
+          "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 10
     },
     {
       "function": 2,
       "does": "The four road wheels roll freely, the front ones on pins in the steering arms, the rear ones on pins in the chassis.",
       "verdict": "shown",
-      "msOneCall": 6,
+      "msOneCall": 7,
       "msPerStep": 1,
       "time": {
-        "open": 8,
+        "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 4,
+        "reach": 0,
         "A": 0,
-        "B": 35
+        "B": 28
       },
       "stop": null,
       "stops": [],
@@ -215,8 +212,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 26,
-          "msOneCall": 6,
+          "ms": 25,
+          "msOneCall": 7,
           "stops": [],
           "moved": {}
         },
@@ -225,33 +222,13 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
-          "msOneCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p107 3482",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 18,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p107 3482",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
           "ms": 18,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p103 3482",
+          "control": "p107 3482",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
@@ -261,17 +238,17 @@
           "moved": {}
         },
         {
-          "control": "p103 3482",
+          "control": "p107 3482",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 17,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p105 3482",
+          "control": "p103 3482",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
@@ -281,11 +258,31 @@
           "moved": {}
         },
         {
+          "control": "p103 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 14,
+          "msOneCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p105 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 14,
+          "msOneCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
           "control": "p105 3482",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 14,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -306,11 +303,15 @@
             {
               "kind": "round",
               "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
             }
           ],
           "controlWent": [
             0,
-            40.82
+            12.84
           ],
           "moved": [],
           "went": {},
@@ -340,7 +341,7 @@
           ],
           "controlWent": [
             0,
-            171.83
+            13.72
           ],
           "moved": [],
           "went": {},
@@ -370,7 +371,7 @@
           ],
           "controlWent": [
             0,
-            48.67
+            134.31
           ],
           "moved": [],
           "went": {},
@@ -395,12 +396,12 @@
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": 1
             }
           ],
           "controlWent": [
             0,
-            33.97
+            12.79
           ],
           "moved": [],
           "went": {},
@@ -409,7 +410,7 @@
           "stops": []
         }
       ],
-      "seconds": 47
+      "seconds": 32
     }
   ]
 }

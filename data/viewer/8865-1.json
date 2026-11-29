@@ -1,25 +1,25 @@
 {
   "set": "8865-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T09:24:57.564Z",
-  "load": 7.8,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:06:02.250Z",
+  "load": 9.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 868,
-  "seconds": 110,
+  "seconds": 84,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel on the left steers the front wheels: its column, through two universal joints and a row of three 16-tooth gears, turns the 8-tooth pinion on the rack behind the front axle, and the rack's two links push the tall steering arms.",
       "verdict": "shown",
-      "msOneCall": 67,
-      "msPerStep": 18,
+      "msOneCall": 103,
+      "msPerStep": 9,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 15
+        "A": 1,
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 785,
-          "msOneCall": 67,
+          "ms": 375,
+          "msOneCall": 103,
           "stops": [],
           "moved": {
             "p287 3743": [
@@ -72,8 +72,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 700,
-          "msOneCall": 26,
+          "ms": 350,
+          "msOneCall": 29,
           "stops": [],
           "moved": {
             "p287 3743": [
@@ -138,7 +138,7 @@
           ],
           "controlWent": [
             0,
-            126.32
+            135.63
           ],
           "moved": [
             "p287 3743",
@@ -149,24 +149,24 @@
           ],
           "went": {
             "p287 3743": [
-              22.05,
+              23.67,
               0
             ],
             "p423 2737": [
               0,
-              25.45
+              24.25
             ],
             "p424 2737": [
               0,
-              19.97
+              22.18
             ],
             "p898 3739": [
-              26.43,
-              25.45
+              25.21,
+              24.25
             ],
             "p902 3739": [
-              20.81,
-              19.97
+              23.08,
+              22.18
             ]
           },
           "staysWent": {
@@ -184,26 +184,24 @@
             ]
           },
           "staysMoved": [],
-          "stops": [
-            "423/914"
-          ]
+          "stops": []
         }
       ],
-      "seconds": 22
+      "seconds": 15
     },
     {
       "function": 2,
       "does": "Pushing the car along turns the V4 engine: the rear wheels drive the differential, whose 14-tooth bevel pinion turns, through a row of three 8-tooth gears, the gearbox's layshaft, and through the gearbox the crankshaft, so the four pistons go up and down in the cylinder block and the flywheel at the back spins.",
       "verdict": "shown",
-      "msOneCall": 78,
-      "msPerStep": 19,
+      "msOneCall": 102,
+      "msPerStep": 17,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 20
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -213,8 +211,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 809,
-          "msOneCall": 78,
+          "ms": 712,
+          "msOneCall": 102,
           "stops": [],
           "moved": {
             "p904 3739": [
@@ -256,8 +254,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 808,
-          "msOneCall": 34,
+          "ms": 699,
+          "msOneCall": 28,
           "stops": [],
           "moved": {
             "p904 3739": [
@@ -314,15 +312,11 @@
             {
               "kind": "along",
               "amount": 1
-            },
-            {
-              "kind": "along",
-              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            139.7
+            79.4
           ],
           "moved": [
             "p904 3739",
@@ -337,35 +331,35 @@
           "went": {
             "p904 3739": [
               0,
-              139.7
+              79.4
             ],
             "p149 73071": [
               0,
-              139.7
+              79.4
             ],
             "p175 3706": [
               0,
-              145.05
+              158.8
             ],
             "p178 3737": [
               0,
-              145.05
+              158.8
             ],
             "p400 3707": [
               0,
-              152.35
+              99.15
             ],
             "p514 3708": [
               0,
-              152.35
+              99.15
             ],
             "p536 3652": [
-              15.78,
+              16.37,
               1.48
             ],
             "p659 4032a": [
               0,
-              152.35
+              99.15
             ]
           },
           "staysWent": {},
@@ -373,21 +367,21 @@
           "stops": []
         }
       ],
-      "seconds": 28
+      "seconds": 20
     },
     {
       "function": 4,
       "does": "The differential lets the rear wheels turn at different speeds in a bend: with the engine held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 42,
-      "msPerStep": 6,
+      "msOneCall": 72,
+      "msPerStep": 3,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 13
+        "A": 0,
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -397,8 +391,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 243,
-          "msOneCall": 42,
+          "ms": 146,
+          "msOneCall": 72,
           "stops": [],
           "moved": {
             "p904 3739": [
@@ -424,7 +418,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 204,
+          "ms": 128,
           "msOneCall": 13,
           "stops": [],
           "moved": {
@@ -474,7 +468,7 @@
           ],
           "controlWent": [
             0,
-            154.57
+            127.36
           ],
           "moved": [
             "p904 3739",
@@ -483,11 +477,11 @@
           "went": {
             "p904 3739": [
               0,
-              154.57
+              127.36
             ],
             "p150 4143": [
               0,
-              154.57
+              127.36
             ]
           },
           "staysWent": {
@@ -504,21 +498,21 @@
           "stops": []
         }
       ],
-      "seconds": 19
+      "seconds": 13
     },
     {
       "function": 10,
       "does": "Each seat's backrest reclines on its hinge plates, and the headrest tilts on its own hinge.",
       "verdict": "shown",
-      "msOneCall": 56,
-      "msPerStep": 13,
+      "msOneCall": 81,
+      "msPerStep": 12,
       "time": {
-        "open": 9,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 7,
-        "B": 29
+        "A": 6,
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -531,7 +525,6 @@
               "part": 863,
               "seen": true,
               "said": [
-                "Finding the pins that hold it…",
                 "4 friction pins that held it can now turn: drag it again"
               ],
               "freed": [
@@ -545,7 +538,6 @@
           "shift": {
             "seen": true,
             "said": [
-              "Finding the pins that hold it…",
               "4 friction pins that held it can now turn: drag it again"
             ],
             "freed": [
@@ -561,8 +553,8 @@
           },
           "asked": 0.5,
           "went": 0.5,
-          "ms": 154,
-          "msOneCall": 56,
+          "ms": 127,
+          "msOneCall": 81,
           "stops": [],
           "moved": {}
         },
@@ -574,7 +566,6 @@
               "part": 863,
               "seen": true,
               "said": [
-                "Finding the pins that hold it…",
                 "4 friction pins that held it can now turn: drag it again"
               ],
               "freed": [
@@ -588,7 +579,6 @@
           "shift": {
             "seen": true,
             "said": [
-              "Finding the pins that hold it…",
               "4 friction pins that held it can now turn: drag it again"
             ],
             "freed": [
@@ -604,8 +594,8 @@
           },
           "asked": 0.1,
           "went": -0.1,
-          "ms": 36,
-          "msOneCall": 23,
+          "ms": 35,
+          "msOneCall": 20,
           "stops": [],
           "moved": {}
         },
@@ -617,7 +607,6 @@
               "part": 840,
               "seen": true,
               "said": [
-                "Finding the pins that hold it…",
                 "This part is held by more than friction pins"
               ],
               "freed": [
@@ -637,8 +626,8 @@
           ],
           "asked": 0.5,
           "went": 0.5,
-          "ms": 134,
-          "msOneCall": 32,
+          "ms": 109,
+          "msOneCall": 61,
           "stops": [],
           "moved": {}
         },
@@ -650,7 +639,6 @@
               "part": 840,
               "seen": true,
               "said": [
-                "Finding the pins that hold it…",
                 "This part is held by more than friction pins"
               ],
               "freed": [
@@ -670,8 +658,8 @@
           ],
           "asked": 0.1,
           "went": -0.1,
-          "ms": 34,
-          "msOneCall": 25,
+          "ms": 29,
+          "msOneCall": 16,
           "stops": [],
           "moved": {}
         }
@@ -687,7 +675,6 @@
               "part": 863,
               "seen": true,
               "said": [
-                "Finding the pins that hold it…",
                 "4 friction pins that held it can now turn: drag it again"
               ],
               "freed": [
@@ -699,7 +686,6 @@
             }
           ],
           "shift": [
-            "Finding the pins that hold it…",
             "4 friction pins that held it can now turn: drag it again"
           ],
           "drags": [
@@ -743,7 +729,6 @@
               "part": 840,
               "seen": true,
               "said": [
-                "Finding the pins that hold it…",
                 "4 friction pins that held it can now turn: drag it again"
               ],
               "freed": [
@@ -755,7 +740,6 @@
             }
           ],
           "shift": [
-            "Finding the pins that hold it…",
             "4 friction pins that held it can now turn: drag it again"
           ],
           "drags": [
@@ -790,9 +774,7 @@
           ]
         }
       ],
-      "seconds": 47,
-      "commit": "994fe940",
-      "date": "2026-11-25T18:41:30.432Z"
+      "seconds": 35
     }
   ]
 }
