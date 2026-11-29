@@ -37,7 +37,7 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   };
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
-  return { name, table, errata, slides: modelSettings(text).slides, ...read(parts), read, allFree, touching };
+  return { name, text, table, errata, slides: modelSettings(text).slides, ...read(parts), read, allFree, touching };
 }
 
 // What the model's loose parts touch as built (see touchingFrom): from its kept first collision
