@@ -1,7 +1,8 @@
 // A job's progress lines (scripts/progress.ts, decision 389's step 9): written beside the job's pool
-// entry when the pool's wrapper runs it, read by the hung-task check, removed with the entry.
+// entry when the pool's wrapper runs it, read by the hung-task check; one older than its entry
+// (left by a killed job whose entry name came round again) is passed by.
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Pool } from '../scripts/check-pool.ts';
@@ -9,7 +10,7 @@ import { look } from '../scripts/pool-watch.ts';
 import { PROGRESS, progress } from '../scripts/progress.ts';
 
 describe('progress lines', () => {
-  it('are written beside the entry, read by the watch, and removed with the entry', () => {
+  it('are written beside the entry and read by the watch, but not when older than the entry', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kinebrick-progress-'));
     const was = process.env.KINEBRICK_POOL_ENTRY;
     try {
@@ -24,8 +25,12 @@ describe('progress lines', () => {
       expect(lines[1]).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z 9397-1 6 B p1451 86652$/);
       const seen = look(dir).seen.find((s) => s.name === name)!;
       expect(seen.progress?.line).toBe(lines[1]);
+      // Left from long before the entry: not this job's.
+      const old = new Date(Date.now() - 3600_000);
+      utimesSync(join(dir, name + PROGRESS), old, old);
+      expect(look(dir).seen.find((s) => s.name === name)!.progress).toBeUndefined();
       pool.release(name);
-      expect(existsSync(join(dir, name + PROGRESS))).toBe(false);
+      rmSync(join(dir, name + PROGRESS));
       // Once the entry is gone, nothing is written.
       progress('after');
       expect(existsSync(join(dir, name + PROGRESS))).toBe(false);

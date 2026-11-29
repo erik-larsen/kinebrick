@@ -129,7 +129,9 @@ export function look(dir = poolDir()): { seen: Seen[]; waiting: Waiting[] } {
     try {
       const file = join(dir, name + PROGRESS);
       const lines = readFileSync(file, 'utf-8').trim().split('\n');
-      progress = { at: statSync(file).mtimeMs, line: lines[lines.length - 1] };
+      const at = statSync(file).mtimeMs;
+      // (Not one a killed job left, older than this entry.)
+      if (at >= started) progress = { at, line: lines[lines.length - 1] };
     } catch {
       // writes none (yet)
     }
