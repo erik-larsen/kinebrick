@@ -15,14 +15,20 @@
 // see-through objects back to front one by one, which a batch can't. Conditional lines are
 // batched only through the changed shader (conditionalLines, below).
 //
+// A part placed mirrored (its matrix turns it inside out, as LDraw models often place a part)
+// is drawn by three with its faces' front and back swapped, and its normals turned: three does so
+// for an object whose matrix mirrors, not for an instance. So mirrored parts go in batches of their
+// own, whose object mirrors (MIRROR), each instance placed by MIRROR times its place, which doesn't.
+//
 // A batch's bounds would have to follow every part in it: batches are not culled (frustumCulled
 // off), so a part moved far from where it started is still drawn. With few calls, culling would
 // save little.
 
-import { BufferGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, LineSegments, Material, Mesh, Object3D } from 'three';
+import { BufferGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, LineSegments, Material, Matrix4, Mesh, Object3D } from 'three';
 
 export const STAND_IN_LAYER = 1;
 export const BATCH_LAYER = 2;
+const MIRROR = new Matrix4().makeScale(-1, 1, 1); // its own inverse
 
 // three draws a line object many times over, each with its own matrix, when it says it is an
 // instanced mesh: the renderer then binds instanceMatrix and draws instances whatever the object
@@ -49,6 +55,7 @@ type Instanced = InstancedMesh | InstancedLines;
 interface Batch {
   object: Instanced;
   members: number[]; // the stand-ins it draws, by their number in Instancing's list
+  mirrored: boolean; // its stand-ins are placed mirrored, and its object mirrors (see MIRROR)
 }
 
 // Whether an object of the model is drawn: it and everything it hangs in visible.
@@ -132,8 +139,10 @@ export class Instancing {
       const e = d.matrixWorld.elements;
       let changed = false;
       for (let k = 0; k < 16; k++) {
-        if (array[at + k] !== Math.fround(e[k])) {
-          array[at + k] = e[k];
+        // MIRROR times the place, for a mirrored batch: its first row (every fourth element) negated.
+        const value = batch.mirrored && k % 4 === 0 ? -e[k] : e[k];
+        if (array[at + k] !== Math.fround(value)) {
+          array[at + k] = value;
           changed = true;
         }
       }
@@ -148,7 +157,9 @@ export class Instancing {
     const conditional = materials.some((m) => (m as { isLDrawConditionalLineMaterial?: boolean }).isLDrawConditionalLineMaterial);
     if (conditional && !this.conditionalLines) return null;
     const line = (d as LineSegments).isLineSegments === true;
-    const key = `${line ? 'l' : 'm'}${d.geometry.id}:${materials.map((m) => m.uuid).join(',')}`;
+    // (A line has no faces or normals: mirrored or not is the same to it.)
+    const mirrored = !line && d.matrixWorld.determinant() < 0;
+    const key = `${line ? 'l' : mirrored ? 'r' : 'm'}${d.geometry.id}:${materials.map((m) => m.uuid).join(',')}`;
     let batch = this.batches.get(key);
     if (!batch) {
       if (conditional) materials.forEach(instancedConditional);
@@ -158,10 +169,12 @@ export class Instancing {
       object.count = 0;
       object.frustumCulled = false;
       object.matrixAutoUpdate = false;
+      if (mirrored) object.matrix.copy(MIRROR);
+      object.matrixWorld.copy(object.matrix); // its parent, root, is where the scene is: no transform
       object.layers.set(BATCH_LAYER);
       // Drawn in the order three would draw the stand-ins: the same render order.
       object.renderOrder = d.renderOrder;
-      batch = { object, members: [] };
+      batch = { object, members: [], mirrored };
       this.batches.set(key, batch);
       this.root.add(object);
     }
