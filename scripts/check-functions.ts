@@ -73,8 +73,9 @@
 // but didn't move; "moved": in `stays` but did).
 
 import { execFileSync, execSync, spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism, tmpdir } from 'node:os';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, homedir, tmpdir } from 'node:os';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics } from '../src/kinematics.ts';
@@ -1765,24 +1766,49 @@ function firstToShow(model: string): boolean {
 // codeDigest), of its options and of the set's holds; how the set was shared out among processes
 // (see planOf); and each process's readings. A later check skips the set only if all of these come
 // out the same, the readings made again with that check's code and data (see replay).
+// The readings themselves are many (a part's place for every part moved, for each reading: 17 MB
+// for the 42078), so they are kept outside the records, in READINGS, a file named by the digest of
+// what it holds; the record keeps that digest. A set whose file isn't there (checked on another
+// machine) is checked.
 interface Kept {
   code: string;
   options: string;
   holds: string;
   plan: Plan;
-  processes: { only: number | null; way: number | null; readings: ModelReadings[] }[];
+  readings: string;
 }
 type Plan = 'one' | 'functions' | 'ways';
+type Processes = { only: number | null; way: number | null; readings: ModelReadings[] }[];
+const READINGS = process.env.KINEBRICK_READINGS ?? join(homedir(), '.cache', 'kinebrick', 'readings');
+function keepProcesses(processes: Processes): string {
+  const text = JSON.stringify(processes);
+  const digest = digestOf(text);
+  mkdirSync(READINGS, { recursive: true });
+  const file = join(READINGS, `${digest}.json.gz`);
+  if (!existsSync(file)) {
+    writeFileSync(`${file}.${process.pid}`, gzipSync(text));
+    renameSync(`${file}.${process.pid}`, file);
+  }
+  return digest;
+}
+function keptProcesses(digest: string): Processes | null {
+  const file = join(READINGS, `${digest}.json.gz`);
+  if (!existsSync(file)) return null;
+  const text = gunzipSync(readFileSync(file)).toString('utf-8');
+  return digestOf(text) === digest ? JSON.parse(text) : null;
+}
 
 // Whether every reading a set's record keeps comes out the same today, each process's models
 // loaded afresh as that process loaded them; if not, the first that doesn't, and why.
 async function replay(set: { curated: { model: string; functions: Fn[] }; generated?: { functions?: Checked[]; replay?: Kept } }): Promise<{ same: true } | { same: false; why: string }> {
   const kept = set.generated?.replay;
   if (!kept) return { same: false, why: 'no readings kept' };
+  const processes = keptProcesses(kept.readings);
+  if (!processes) return { same: false, why: `its readings aren't in ${READINGS}` };
   const { model, functions } = set.curated;
   const modelOf = (fn: Fn) => fn.model ?? model;
   const priors = (set.generated?.functions ?? []).map(foundOf);
-  for (const p of kept.processes) {
+  for (const p of processes) {
     const wanted = (i: number) => p.only === null || i === p.only;
     let k = 0;
     for (const m of new Set(functions.map(modelOf))) {
@@ -1891,7 +1917,7 @@ async function main() {
   // (see Kept). What it's compared on: the check's code, its options, the set's holds.
   const skipping = args.includes('--skip');
   const code = await codeDigest();
-  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
   const holdsOf = (set: string) => digestOf(heldResults.filter((h) => h.set === set));
 
   // The sets with functions, slowest first, by how long each took the last time (a set that timed
@@ -1920,7 +1946,7 @@ async function main() {
   const caused: Partial<Record<Cause, number>> = {};
   const notBack = { torn: 0, 'free-turned': 0, 'moved whole': 0 };
   type Found = Omit<Awaited<ReturnType<typeof check>>, 'readings'> & { readings?: ModelReadings[] } | { timedOut: number } | { failed: string };
-  type Process = Kept['processes'][number];
+  type Process = Processes[number];
   // The sets whose process failed: their files are left as they were.
   const failedSets: string[] = [];
   // Each process may take as much memory as the pool's whole budget (see check-pool.ts), half the
@@ -2007,7 +2033,7 @@ async function main() {
       const unread = unreadTracks(modelsOf(data.curated));
       // Its readings, for a later check's --skip: only if every process finished with them.
       const { readings: _, ...result } = found as Found & { readings?: unknown };
-      const kept: Kept | null = 'functions' in found && processes.length && processes.every((p) => p !== null) ? { code, options, holds: holdsOf(data.set), plan: planOf(s), processes: (processes as Process[]).sort((a, b) => (a.only ?? -1) - (b.only ?? -1) || (a.way ?? -1) - (b.way ?? -1)) } : null;
+      const kept: Kept | null = 'functions' in found && processes.length && processes.every((p) => p !== null) ? { code, options, holds: holdsOf(data.set), plan: planOf(s), readings: keepProcesses((processes as Process[]).sort((a, b) => (a.only ?? -1) - (b.only ?? -1) || (a.way ?? -1) - (b.way ?? -1))) } : null;
       data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
     }
     if (!proposed) writeFileSync(s.file, JSON.stringify(data, null, 2) + '\n');
