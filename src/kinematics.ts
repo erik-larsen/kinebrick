@@ -2780,17 +2780,28 @@ export class Kinematics {
   // carried from piece to piece. Stopped short, it stops there. The pieces are all worked with the
   // model moved near the origin once, as one call is (see nearOrigin): moved there and back for each
   // piece, its poses were rounded each time, and the 8110 Unimog U400's functions 9 and 10 came
-  // back 45.66 LDU off where they were 0.56. The motion kept for the next call is put in model
-  // coordinates at the end, as turnJointPlain puts it.
+  // back 45.66 LDU off where they were 0.56. The motion the last call kept for this one (see
+  // turnJointPlain) is taken up where the model is, as turnJointPlain takes it up, and put in
+  // the coordinates near the origin for the first piece: compared with the state there instead,
+  // it was never taken up, and the call's first step was worked out afresh. And each piece is
+  // worked where this call put the model (see turnJointPlain), not moved near the origin again
+  // as the frame rolls away from it: a call that starts with the frame at the origin isn't moved
+  // at all, and its steps are worked where the model is; its pieces, moved again once the car had
+  // rolled 0.0074 LDU, worked the same motion in another frame, and the 8110's function 1 came
+  // back 47.56 LDU off where one call brought it back 41.12.
+  // The motion kept for the next call is put in model coordinates at the end, as turnJointPlain
+  // puts it.
   private turnInPieces(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
     const steps = Math.ceil(Math.abs(angle) / maxStep);
     const each = angle / steps;
     this.piece = { most: Math.abs(each), turnHeld: new Set() };
     let toModel: (motion: number[]) => number[] = (m) => m;
     let turned = 0;
+    const entry = this.aheadKept && Kinematics.sameState(this.aheadKept.state, this.snapshot()) ? this.aheadKept : null;
     try {
-      turned = this.nearOrigin((to) => {
+      turned = this.nearOrigin((to, from) => {
         toModel = to;
+        if (entry && this.aheadKept === entry) this.aheadKept = { ...entry, motion: from(entry.motion), state: this.snapshot() };
         let sum = 0;
         for (let k = 0; k < steps; k++) {
           const ask = k === steps - 1 ? angle - sum : each;
@@ -2936,6 +2947,11 @@ export class Kinematics {
     return false;
   }
 
+  // Whether two states are the same to the last bit (see snapshot).
+  private static sameState(a: KinematicsState, b: KinematicsState): boolean {
+    return a.jointAngles.length === b.jointAngles.length && a.jointAngles.every((x, i) => x === b.jointAngles[i]) && a.treadTravel.every((x, i) => x === b.treadTravel[i]) && a.treadScrub.every((x, i) => x === b.treadScrub[i]) && a.roots.size === b.roots.size && [...a.roots].every(([root, pose]) => b.roots.get(root)?.equals(pose) === true);
+  }
+
   private turnJointPlain(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     // The motion the last turn found for its next step, if this turn takes that step: the same
     // joint the same way, with everything where that turn left it, and the same holds, frozen
@@ -2943,9 +2959,7 @@ export class Kinematics {
     // and it's worked out afresh. A motion is kept in model coordinates (see nearOrigin).
     const k = this.aheadKept;
     this.aheadKept = null;
-    const same = (a: KinematicsState, b: KinematicsState) =>
-      a.jointAngles.length === b.jointAngles.length && a.jointAngles.every((x, i) => x === b.jointAngles[i]) && a.treadTravel.every((x, i) => x === b.treadTravel[i]) && a.treadScrub.every((x, i) => x === b.treadScrub[i]) && a.roots.size === b.roots.size && [...a.roots].every(([root, pose]) => b.roots.get(root)?.equals(pose) === true);
-    const kept = k && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && same(k.state, this.snapshot()) ? k : null;
+    const kept = k && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && Kinematics.sameState(k.state, this.snapshot()) ? k : null;
     const found: { ahead: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[] } | null } = { ahead: null };
     this.turnWay = Math.sign(angle);
     this.turnHeld = this.piece ? new Set(this.piece.turnHeld) : new Set();
@@ -2953,8 +2967,11 @@ export class Kinematics {
     // A kept motion was chosen with the slides it held at their ends: they hold for its step too.
     this.endHeld = new Set(kept?.endHeld ?? []);
     let turned: number;
+    // A piece of a long call (see turnInPieces) is worked where that call put the model: moved
+    // near the origin, or not, once for the whole call, as one call's steps are.
+    const where = <T>(work: (toModel: (motion: number[]) => number[], fromModel: (motion: number[]) => number[]) => T): T => (this.piece ? work((m) => m, (m) => m) : this.nearOrigin(work));
     try {
-      turned = this.nearOrigin((toModel, fromModel) =>
+      turned = where((toModel, fromModel) =>
         this.turnJointNearOrigin(joint, angle, allowed, maxStep, kept ? { ...kept, motion: fromModel(kept.motion) } : null, (ahead) => {
           found.ahead = { motion: toModel(ahead), played: this.played, stepByTiers: this.stepByTiers, gripped: this.gripped, endHeld: [...this.endHeld] };
         }),
