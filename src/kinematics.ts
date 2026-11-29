@@ -36,7 +36,7 @@ import { screws } from './constraints/screws.ts';
 import { hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
-import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -225,13 +225,19 @@ export interface Options {
   // afresh too and counts the motions that differ in a bit (see searchStats).
   reuseSearch: boolean;
   reuseSearchCheck: boolean;
+  // One problem: whether closing the loops keeps the tiers' correction over rounds while it
+  // keeps the tree's basis (see closeLoops); off, it's worked out afresh every round.
+  keepCorrection: boolean;
+  // Whether closing the loops ends once a round tried again on a basis worked out afresh still
+  // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
+  endRetried: boolean;
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
-// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1 and
-// KINEBRICK_SCRUB_JOINED=1.
+// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
+// KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0 and KINEBRICK_END_RETRIED=0.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
 export const experiments: Options = {
   leastMotion: setting('KINEBRICK_LEAST') !== '0',
@@ -253,6 +259,8 @@ export const experiments: Options = {
   workingSetCompare: setting('KINEBRICK_WORKING_SET_COMPARE') === '1',
   reuseSearch: setting('KINEBRICK_REUSE_SEARCH') !== '0',
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
+  keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
+  endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -2079,6 +2087,21 @@ export class Kinematics {
     // worked out afresh, and whether the rest go without them (see below).
     let mixedFresh = false;
     let plain = false;
+    // One problem: the tiers' correction (the free motions, the tiers' costs of them and their
+    // eigen-solves, see preparedTurning), kept from round to round as the basis is, and worked out
+    // afresh with it: working it out afresh each round was most of a long step's closing
+    // (decision 378). The free motions are free only to first order where they were worked out,
+    // so it isn't kept from the first round, where the step left the loops apart: kept from there,
+    // the springs test's arm, its loops 0.01 LDU apart, closed only about by half each round, ran
+    // out of rounds and was refused its step. Worked out again in the second round, it closes them
+    // as fast as worked out every round.
+    let correction: ((offset: number[]) => number[] | null) | null = null;
+    let madeIn = -1; // the round it was worked out in
+    // Whether the basis was worked out afresh because a round didn't halve the gaps, and whether the
+    // last round moved the bodies on such a basis: if the round after it doesn't halve them
+    // either, they're as close as they'll come, and the closing ends (see below).
+    let retrying = false;
+    let movedRetrying = false;
     let opened = Infinity; // how far apart the step left them
     for (let round = 0; round < 12; round++) {
       let gaps: number[] = [];
@@ -2125,9 +2148,15 @@ export class Kinematics {
             continue;
           }
         }
-        if (fresh) return last;
+        // The round tried again on a basis worked out afresh, and the gaps still not halved: they're
+        // as close as the model's rounded-off positions let them come. Without this, a big model's
+        // closing went on to its last round, the gaps going between 3 and 12 × 10⁻¹¹ LDU and the
+        // basis worked out afresh every other round (the 8110 Unimog U400's wheel, every step;
+        // decision 378). `fresh` alone never ended it: it's cleared as the round moves the bodies.
+        if (fresh || (movedRetrying && this.options.endRetried)) return last;
         basis = this.treeBasis();
         fresh = true;
+        retrying = true;
         previous = Infinity;
         before = null;
         continue;
@@ -2172,7 +2201,8 @@ export class Kinematics {
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
       if (!solution) return last;
       mixedFresh = one && !plain && fresh;
-      if (one && !plain) {
+      if (one && !plain && (fresh || !correction || madeIn === 0 || !this.options.keepCorrection)) {
+        madeIn = round;
         const { turning, rateOf, size } = this.measures(keep, basis);
         const tiers = this.leastTiers(keep, turning, rateOf, size, basis);
         // The free motions where the bodies are now: the step's own, from where it started, are
@@ -2215,10 +2245,14 @@ export class Kinematics {
           const touched = coordinates.filter((_, r) => moved.some((v) => Math.abs(v[r]) > 1e-9 * most));
           if (touched.length) corrections.unshift({ cost: (z: number[]) => still(touched, z) });
         }
-        solution = (motions.length ? leastTurning(motions, (z) => rateOf(z, keep), corrections, solution, 0) : null) ?? solution;
+        const rate = (z: number[]) => rateOf(z, keep);
+        correction = !motions.length ? () => null : (preparedTurning(motions, rate, corrections) ?? ((offset) => leastTurning(motions, rate, corrections, offset, 0)));
       }
+      if (one && !plain) solution = correction!(solution) ?? solution;
       this.move(fromBasis(solution, basis), 1);
       fresh = false;
+      movedRetrying = retrying;
+      retrying = false;
     }
     const gaps: number[] = [];
     this.buildEquations(gaps, null, true);
