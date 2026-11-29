@@ -91,6 +91,10 @@ const DEAD_POINT_SAMPLE = (10 * Math.PI) / 180;
 // How far apart a joint may be left after closing the loops, in LDU, before the step counts as
 // past a dead point (see turnJoint). Models' rounded-off positions leave a hundred-thousandth.
 const DEAD_POINT_GAP = 1e-3;
+// How much a column on the chains of all of a row's bodies may change the row, as a share of its
+// terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
+// rounding (1e-16), far below a row that reaches the column (decision 393).
+const WS_SHARED = 1e-6;
 // How far a joint may be left from where a step's motion had it going, in radians, and the step
 // still be taken on or just after play (see turnJoint): closing loops that play left open turns
 // joints off their way, by up to 0.73 radians in twenty sets that go on play (the 8274's, 2026-11-20).
@@ -231,13 +235,21 @@ export interface Options {
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
+  // A working set's ring by the tree path between a row's bodies, not their whole chains (see
+  // makeWorkingSet; decision 393); off with KINEBRICK_WS_PATHS=0.
+  wsPaths: boolean;
+  // Which frames a model on its tyres needs in the working set (see wsExcluded; decision 393):
+  // 'grabbed', the grabbed part's model's frame (the default); 'all', every frame, as before;
+  // 'none', no frame (KINEBRICK_WS_FRAME).
+  wsFrame: 'all' | 'grabbed' | 'none';
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
 // KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
-// KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0 and KINEBRICK_END_RETRIED=0.
+// KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
+// KINEBRICK_WS_PATHS=0 and KINEBRICK_WS_FRAME.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
 export const experiments: Options = {
   leastMotion: setting('KINEBRICK_LEAST') !== '0',
@@ -261,6 +273,8 @@ export const experiments: Options = {
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
+  wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
+  wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'grabbed') as Options['wsFrame'],
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -2118,7 +2132,10 @@ export class Kinematics {
       }
       const biggest = gaps.reduce((max, g) => Math.max(max, Math.abs(g)), 0);
       last = biggest;
-      if (round === 0) opened = biggest;
+      if (round === 0) {
+        opened = biggest;
+        if (this.wsActive && biggest > this.wsOpening) this.wsOpening = biggest;
+      }
       if (biggest < LOOP_TOLERANCE) return last;
       // One problem: a step that opened the loops more than a stud is no step to take, and is left
       // for turnJoint to refuse. The tiers' mix can close
@@ -2610,6 +2627,7 @@ export class Kinematics {
   // second (the 42083 Bugatti Chiron's steering moves its body 159 so).
   ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number> } | null = null;
   private wsActive = false;
+  private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
   // A long call worked as pieces of one step each (see turnInPieces): how big a step may be, as it
   // was halved in the pieces so far, and the slides held for the turn (see turnHeld), carried from
   // piece to piece as one call carries them from step to step.
@@ -2633,6 +2651,11 @@ export class Kinematics {
     made: 0,
     fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 } as Record<string, number>,
     excluded: 0,
+    // The rows of two bodies or more tested by their numbers as a set was made (see
+    // makeWorkingSet), those that tied their whole chains, and the most a shared column reached.
+    rowsTested: 0,
+    wholeRows: 0,
+    mostShared: 0,
     compared: [] as { joint: number; angle: number; small: number; full: number; pose: number; angle2: number; small_ok: boolean }[],
     // The shadow mode: after each turn of a drag, how far the drag on the set and the same drag in
     // full have come apart (see turnJoint).
@@ -2717,7 +2740,7 @@ export class Kinematics {
     if (ours && ws!.confirmed && !usable) this.wsStats.excluded++;
     const audit = usable && this.options.workingSetAudit > 0 && ws!.turned + Math.abs(angle) > this.options.workingSetAudit;
     if (usable && audit) this.wsStats.fallback.audit++;
-    let compared: { turned: number; state: KinematicsState } | null = null;
+    let compared: { turned: number; state: KinematicsState; opening: number } | null = null;
     if (usable && !audit) {
       const saved = this.stepState();
       // The motion the last turn kept for its next step (see turnJointPlain) is taken as the plain
@@ -2728,6 +2751,7 @@ export class Kinematics {
       // elsewhere and came back out of place: 0.97 LDU against 0.26 in full.
       this.wsActive = true;
       this.basisSmall = null;
+      this.wsOpening = 0;
       let turned = 0;
       try {
         turned = this.turnJointPlain(joint, angle, allowed, maxStep);
@@ -2742,7 +2766,7 @@ export class Kinematics {
         return turned;
       }
       if (why) this.wsStats.fallback[why]++;
-      else compared = { turned, state: this.snapshot() };
+      else compared = { turned, state: this.snapshot(), opening: this.wsOpening };
       if (why === 'played') this.wsNoSet = this.drag;
       this.restoreStepState(saved);
     }
@@ -2762,7 +2786,20 @@ export class Kinematics {
       let angle2 = 0;
       let which = -1;
       now.jointAngles.forEach((a, j) => { const d = Math.abs(a - compared!.state.jointAngles[j]); if (d > angle2) [angle2, which] = [d, j]; });
-      this.wsStats.compared.push({ joint, angle, small: compared.turned, full: turned, pose, angle2, small_ok: true, where, which } as never);
+      // The most the full turn moved a column outside the set (decision 393): a joint (radians) and
+      // a root (LDU, at its origin), against how far the turn on the set opened the loops.
+      let outsideRad = 0;
+      let outsideLdu = 0;
+      this.mech.joints.forEach((_, j) => {
+        const c = this.jointColumn[j];
+        if (c >= 0 && !ws!.columns.has(c)) outsideRad = Math.max(outsideRad, Math.abs(now.jointAngles[j] - before.jointAngles[j]));
+      });
+      for (const [root, m] of now.roots) {
+        if (ws!.columns.has(this.rootColumn.get(root)!)) continue;
+        const was = before.roots.get(root)!;
+        outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
+      }
+      this.wsStats.compared.push({ joint, angle, small: compared.turned, full: turned, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: compared.opening } as never);
       ws!.turned += Math.abs(angle);
       this.wsStats.small++;
       return turned;
@@ -2897,9 +2934,18 @@ export class Kinematics {
   }
 
   // The working set a full turn makes: W, the columns it turned, and the ring, every column some
-  // row ties to one of them (a row ties the columns of its bodies' chains: one of W's columns is on
-  // a chain, so it moves that body). Rows: the equations without the tree's joints, the tyres'
-  // rows and the springs. Null if the turn went nowhere.
+  // row ties to one of them. Rows: the equations without the tree's joints, the tyres' rows and the
+  // springs. Null if the turn went nowhere.
+  // A row ties the columns on the tree path between its bodies: those on some of their chains but
+  // not on all of them (decision 393). A column on every body's chain moves them all as one, and a
+  // row between bodies (a joint, a gear mesh, a hold to the frame) doesn't change under that. A row
+  // on one body (a tyre on the ground) ties its whole chain. Tied by whole chains, as it was, a
+  // model that rolled tied every row to the frame's root, on every chain: the 9397 Logging Truck's
+  // rear wheel, rolled, had a set of 424 of its 451 columns, and its steps on the set took as long
+  // as in full (31 to 37 seconds for 1.5 radians); by tree paths, 65 columns and 4.5 to 4.9 s.
+  // Each row of two bodies or more is tested by its own numbers: one that a shared column changes
+  // by more than WS_SHARED of its terms (see sharedReach) ties its whole chains, as before, and is
+  // counted (wsStats.wholeRows).
   private makeWorkingSet(joint: number, before: KinematicsState, turned: number, first: Set<number> | null): Kinematics['ws'] {
     if (Math.abs(turned) < 1e-12) return null;
     const w = this.turnedColumns(before, turned);
@@ -2913,8 +2959,30 @@ export class Kinematics {
       if (!c) chains.set(b, (c = this.chainColumns(b)));
       return c;
     };
+    const twists = new Map<number, number[]>();
+    const twistOf = (c: number) => {
+      let t = twists.get(c);
+      if (!t) twists.set(c, (t = this.columnTwist(c)));
+      return t;
+    };
+    const tiedOf = rows.map((row) => {
+      const bodies = [...new Set(row.entries().flatMap(([i, x]) => (x !== 0 ? [Math.floor(i / 6)] : [])))];
+      const all = [...new Set(bodies.flatMap(chainOf))];
+      if (!this.options.wsPaths || bodies.length < 2) return all;
+      const others = bodies.slice(1).map((b) => new Set(chainOf(b)));
+      const shared = new Set(chainOf(bodies[0]).filter((c) => others.every((chain) => chain.has(c))));
+      this.wsStats.rowsTested++;
+      for (const c of shared) {
+        const reach = Kinematics.sharedReach(row, twistOf(c));
+        if (reach > this.wsStats.mostShared) this.wsStats.mostShared = reach;
+        if (reach > WS_SHARED) {
+          this.wsStats.wholeRows++;
+          return all;
+        }
+      }
+      return all.filter((c) => !shared.has(c));
+    });
     // KINEBRICK_WORKING_SET_RINGS rings (1 unless set): each ring the columns tied to the last.
-    const tiedOf = rows.map((row) => [...new Set(row.entries().flatMap(([i, x]) => (x !== 0 ? [Math.floor(i / 6)] : [])))].flatMap(chainOf));
     const inner = new Set(w);
     const rings = Number(setting('KINEBRICK_WORKING_SET_RINGS') ?? 1);
     for (let r = 0; r < rings; r++) {
@@ -2927,6 +2995,32 @@ export class Kinematics {
     return { drag: this.drag, joint, columns: new Set([...w, ...ring]), ring, turned: 0, confirmed: first !== null, w };
   }
 
+  // How much a column that moves every body of a row as one (its twist `t`, the same for each)
+  // changes the row: the row's sum against `t`, over the sum of its terms' sizes. 0 for a row
+  // written between its bodies, but for rounding; 0 if the row has no terms there.
+  private static sharedReach(row: BodyRow, t: number[]): number {
+    let sum = 0;
+    let size = 0;
+    for (const [i, x] of row.entries()) {
+      const term = x * t[i % 6];
+      sum += term;
+      size += Math.abs(term);
+    }
+    return size > 0 ? Math.abs(sum) / size : 0;
+  }
+
+  // A column's own twist (as makeBasis has it, before it makes the columns orthonormal): what one
+  // unit of it does to every body it moves, as 6 numbers, turning then the velocity of the origin.
+  private columnTwist(column: number): number[] {
+    for (const first of this.rootColumn.values()) if (column >= first && column < first + 6) return [0, 1, 2, 3, 4, 5].map((k) => (k === column - first ? 1 : 0));
+    const j = this.jointColumn.indexOf(column);
+    const joint = this.mech.joints[j];
+    const d = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+    const c = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
+    const v = new Vector3().crossVectors(c, d);
+    return [d.x, d.y, d.z, v.x, v.y, v.z];
+  }
+
   // Whether a turn on the set turned a column of its ring (see turnedColumns): its neighbours may
   // have had to move too, so it is worked again in full.
   private ringTurned(ws: NonNullable<Kinematics['ws']>, before: KinematicsState, turned: number): boolean {
@@ -2935,11 +3029,17 @@ export class Kinematics {
   }
 
   // Not on the working set (decision 266, iii): tyres near what they may scrub (a car that might
-  // roll rather than scrub), or a car on the ground whose frame isn't in the set.
+  // roll rather than scrub), or a car on the ground whose frame isn't in the set: the grabbed
+  // part's model's frame, not every model's in the file (decision 393: the 42055's mine truck
+  // beside its excavator; Options.wsFrame). With wsFrame 'none' the frame clause is left out: a
+  // tyre on the ground ties its whole chain, the frame's root with it, to the set's ring (see
+  // makeWorkingSet), and a step on the set that would roll the car turns the ring.
   private wsExcluded(ws: NonNullable<Kinematics['ws']>): boolean {
     if (this.scrubNeeded !== null || this.leastScrub > 0.9 * this.scrub) return true;
+    if (this.options.wsFrame === 'none') return false;
     if (this.contactTreads.length > 0) {
-      for (const f of this.frames) {
+      const grabbed = this.drag.turning?.grabbed ?? -1;
+      for (const f of this.options.wsFrame === 'grabbed' && grabbed >= 0 ? [this.frameOf[grabbed]] : this.frames) {
         const first = this.rootColumn.get(f);
         if (first !== undefined && !ws.columns.has(first)) return true;
       }
