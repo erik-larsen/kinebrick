@@ -1326,7 +1326,7 @@ const handleMaterial = new MeshBasicMaterial({ color: HANDLE_COLOUR, depthTest: 
 // made when a ray first meets that sphere. The tree is "indirect": it leaves the shape's own
 // triangles in their order, as they are drawn.
 const pickSphere = new Sphere();
-function pickRaycast(this: Mesh, raycaster: Raycaster, intersects: Parameters<Mesh['raycast']>[1]) {
+export function pickRaycast(this: Mesh, raycaster: Raycaster, intersects: Parameters<Mesh['raycast']>[1]) {
   const geometry = this.geometry;
   if (this.material === undefined) return;
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
