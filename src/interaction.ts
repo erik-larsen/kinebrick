@@ -29,12 +29,14 @@ import {
   Object3D,
   Ray,
   Raycaster,
+  Sphere,
   TorusGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
@@ -171,6 +173,21 @@ export function setUpInteraction(s: InteractionSetup) {
   const raycaster = new Raycaster();
   // The parts' own objects, whether or not a batch draws them (see instancing.ts).
   raycaster.layers.enableAll();
+  // What the pointer can hit (hitAt): the parts' meshes, not their edge lines, and not the shapes
+  // drawn on them (a sticker, which hitAt went through to the part beneath). Each is tested
+  // through a search tree of its shape (three-mesh-bvh), built the first time a ray comes near
+  // it, and gives its nearest hit only (firstHitOnly): a ray against 7,000 parts was a test of
+  // every triangle of every part whose bounding sphere it met, and of every edge line besides.
+  const pickable: Mesh[] = [];
+  s.model.traverse((o) => {
+    if (!(o as Mesh).isMesh) return;
+    let part: Object3D | null = o;
+    while (part && part.userData.partIndex === undefined) part = part.parent;
+    if (!part) return;
+    (o as Mesh).raycast = pickRaycast;
+    pickable.push(o as Mesh);
+  });
+  raycaster.firstHitOnly = true;
 
   const arrow = makeDoubleArrow();
   arrow.visible = false;
@@ -226,8 +243,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function hitAt(clientX: number, clientY: number): { part: number; point: Vector3 } | null {
     const ndc = new Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, s.camera);
-    for (const hit of raycaster.intersectObject(s.model, true)) {
-      if (!(hit.object as Mesh).isMesh) continue; // skip edge lines
+    for (const hit of raycaster.intersectObjects(pickable, false)) {
       let obj: Object3D | null = hit.object;
       while (obj && obj.userData.partIndex === undefined) obj = obj.parent;
       if (obj) return { part: obj.userData.partIndex, point: s.ldrawSpace.worldToLocal(hit.point.clone()) };
@@ -1296,6 +1312,7 @@ export function setUpInteraction(s: InteractionSetup) {
     },
     motorRunning: () => motorPart >= 0,
     turnCentre, // (clientX, clientY): see turnCentre
+    hitAt, // (clientX, clientY): the part under that pixel and the point hit, LDraw coordinates (see hitAt)
   };
 }
 
@@ -1303,6 +1320,21 @@ export function setUpInteraction(s: InteractionSetup) {
 // Handles
 
 const handleMaterial = new MeshBasicMaterial({ color: HANDLE_COLOUR, depthTest: false, transparent: true, opacity: 0.9 });
+
+// A part's mesh hit by a ray, as three's own Mesh.raycast does it (its bounding sphere first, then
+// its triangles, each face as its material's side says), but through a search tree of its shape,
+// made when a ray first meets that sphere. The tree is "indirect": it leaves the shape's own
+// triangles in their order, as they are drawn.
+const pickSphere = new Sphere();
+export function pickRaycast(this: Mesh, raycaster: Raycaster, intersects: Parameters<Mesh['raycast']>[1]) {
+  const geometry = this.geometry;
+  if (this.material === undefined) return;
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  pickSphere.copy(geometry.boundingSphere!).applyMatrix4(this.matrixWorld);
+  if (!raycaster.ray.intersectsSphere(pickSphere)) return;
+  if (!geometry.boundsTree) geometry.boundsTree = new MeshBVH(geometry, { indirect: true });
+  acceleratedRaycast.call(this, raycaster, intersects);
+}
 
 // A two-headed arrow through the origin along y, drawn on top of the parts.
 function makeDoubleArrow(): Group {

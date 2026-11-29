@@ -1298,7 +1298,7 @@ Browser-level tests for these paths can come later.
 | `src/paths.ts` | Where a chain's or track's links go as it moves round its wheels, and a string's layout round its drum and pulleys |
 | `src/collisions.ts` | Stops parts passing through each other |
 | `src/placed.ts` | Where each part is now, worked out again only for the parts of bodies that moved; the collision test's input at each step, in the check and the viewer |
-| `src/interaction.ts` | Hover, press, drag, freeze, keep turning (see [Drags](#drags)) |
+| `src/interaction.ts` | Hover, press, drag, freeze, keep turning (see [Drags](#drags)). The pointer's hit test casts at the parts' meshes only, through a search tree for each shape (three-mesh-bvh), nearest hit only |
 | `src/push.ts` | One step of a push, and the helpers it needs: shared by the viewer's pushes and the function check's |
 | `src/turn.ts` | How far to turn a part when the pointer moves, like a knob |
 | `src/appearance.ts` | How parts look: fill colour (LEGO colours, or one per body), yellow glow for hover, outlines and badges for status, and see-through for what drivetrain focus leaves out |
