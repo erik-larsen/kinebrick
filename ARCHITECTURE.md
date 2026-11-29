@@ -1294,6 +1294,7 @@ Browser-level tests for these paths can come later.
 | `src/shift.ts` | Finds the parts that slide into set positions (driving rings) and the gear levers that move them, and moves them |
 | `src/paths.ts` | Where a chain's or track's links go as it moves round its wheels, and a string's layout round its drum and pulleys |
 | `src/collisions.ts` | Stops parts passing through each other |
+| `src/placed.ts` | Where each part is now, worked out again only for the parts of bodies that moved; the collision test's input at each step, in the check and the viewer |
 | `src/interaction.ts` | Hover, press, drag, freeze, keep turning (see [Drags](#drags)) |
 | `src/push.ts` | One step of a push, and the helpers it needs: shared by the viewer's pushes and the function check's |
 | `src/turn.ts` | How far to turn a part when the pointer moves, like a knob |
