@@ -16,8 +16,9 @@ const MOVED = 1;
 export type Viewer = {
   page: Page;
   browser: Browser;
-  // Puts the pointer on `part`; false if it can't be seen from where the camera is.
-  aim(part: number): Promise<boolean>;
+  // Puts the pointer on `part`; false if it can't be seen from where the camera is, or the time
+  // `until` (ms since 1970, as Date.now) comes before it is found.
+  aim(part: number, until?: number | null): Promise<boolean>;
   // Presses there (with Shift if `shift`), waits for any search for pins to end, and lets go if
   // `release`. Says what the viewer said and which pins are freed now.
   press(options?: { shift?: boolean; release?: boolean }): Promise<{ said: string[]; freed: number[] }>;
@@ -51,6 +52,15 @@ export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
 
 export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw/';
 
+// How often settle() asks whether a part still moves, in ms (decision 389's step 9).
+export const SETTLE_POLL = 250;
+
+// Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
+// needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
+export async function frames(page: Page) {
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+}
+
 // How the browser under test is launched. Without a window, Chromium draws WebGL in software
 // (SwiftShader), and the viewer draws every frame: one browser took 3 to 4 of the Mac's cores to
 // draw, idle or not, and a drag of the 9397's steering did 15 steps in 20 s against 59 with the
@@ -70,7 +80,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     const k = (window as any).kinebrick;
     return k && k.kin && k.kin.poses.length > 0;
   }, null, { timeout: 300_000 });
-  await page.waitForTimeout(1000);
+  await frames(page);
   // Every stop the viewer makes for a collision, kept for stops().
   await page.evaluate(() => {
     const k = (window as any).kinebrick;
@@ -110,15 +120,20 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const messages = () =>
     page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && getComputedStyle(d).display !== 'none').map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /pins|can't|jammed|Finding/i.test(t)));
   const freedNow = () => page.evaluate(() => (new URLSearchParams(location.search).get('free') ?? '').split(',').filter((s) => s).map(Number));
-  // Waits until no part moves for a second, or `most` milliseconds.
+  // Waits until no part moves for a second, or `most` milliseconds. Asked every SETTLE_POLL ms, so
+  // that it ends a second after the last motion, not up to two (it asked once a second, and ended
+  // when two answers a second apart agreed).
   const settle = async (most = 30_000) => {
     const start = Date.now();
     let last = '';
+    let still = Date.now();
     while (Date.now() - start < most) {
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(SETTLE_POLL);
       const now = await page.evaluate(() => JSON.stringify((window as any).kinebrick.kin.jointAngles.map((a: number) => a.toFixed(4))));
-      if (now === last) return;
-      last = now;
+      if (now !== last) {
+        last = now;
+        still = Date.now();
+      } else if (Date.now() - still >= 1000) return;
     }
   };
 
@@ -144,14 +159,14 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const viewer: Viewer = {
     page,
     browser,
-    async aim(part) {
+    async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
       // the pointer, appearance.hoveredPart); then the pointer itself goes where it was found.
       const [x, y] = await middle(part);
       const kept = found.get(part) ?? null;
       // Rings round the middle; where none finds the part, rings round each grab point.
       const ringsAt = (cx: number, cy: number, keep: [number, number] | null) => page.evaluate(
-        ({ p, x, y, kept }) => {
+        ({ p, x, y, kept, until }) => {
           const k = (window as any).kinebrick;
           const canvas = k.setup.renderer.domElement as HTMLCanvasElement;
           const tries: [number, number][] = kept ? [kept] : [];
@@ -160,12 +175,14 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
             tries.push([ring * 4 * Math.cos(a), ring * 4 * Math.sin(a)]);
           }
           for (const [dx, dy] of tries) {
+            // The camera search's limit (reach), tested at each point, not only between views.
+            if (until !== null && Date.now() > until) return null;
             canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: x + dx, clientY: y + dy, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
             if (k.setup.appearance.hoveredPart === p) return [dx, dy] as [number, number];
           }
           return null;
         },
-        { p: part, x: cx, y: cy, kept: keep },
+        { p: part, x: cx, y: cy, kept: keep, until },
       );
       let hit: [number, number] | null = await ringsAt(x, y, kept);
       if (!hit) {
@@ -191,7 +208,9 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       for (let i = 0; i < 600; i++) {
         await page.waitForTimeout(100);
         const now = await messages();
-        for (const m of now) if (!said.includes(m)) said.push(m);
+        // Not the passing "Finding the pins that hold it…": whether a poll sees it depends on how
+        // fast the page answers, and the answer after it is what counts.
+        for (const m of now) if (!/Finding/.test(m) && !said.includes(m)) said.push(m);
         if (i > 3 && !now.some((m) => /Finding/.test(m))) break;
       }
       if (release) {
@@ -268,7 +287,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         if (tilt && !(await viewer.orbit(0, tilt))) return -1;
         for (let i = 0; i < 12; i++, turns++) {
           if (Date.now() > until) return -1;
-          if (await viewer.aim(part)) return turns;
+          if (await viewer.aim(part, until)) return turns;
           if (!(await viewer.orbit(120))) return -1;
         }
       }
@@ -277,10 +296,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         const [x, y] = await middle(part);
         await page.mouse.move(x, y);
         await page.mouse.wheel(0, -400);
-        await page.waitForTimeout(300);
+        await frames(page);
         for (let i = 0; i < 12; i++, turns++) {
           if (Date.now() > until) return -1;
-          if (await viewer.aim(part)) return turns;
+          if (await viewer.aim(part, until)) return turns;
           if (!(await viewer.orbit(120))) return -1;
         }
       }
@@ -293,7 +312,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await page.mouse.down();
         for (let i = 1; i <= 10; i++) await page.mouse.move(x - (dx * i) / 10, y - (dy * i) / 10);
         await page.mouse.up();
-        await page.waitForTimeout(300);
+        await frames(page);
         return true;
       }
       return false;

@@ -17,6 +17,11 @@
 //   step of the page's own work (the sweep's search for a camera place took 646 s on the 42056's
 //   function 12, with the script waiting for it), so the job is not idle. A page in a loop
 //   without end looks the same, and is found only by the long rule.
+//   A job that writes progress lines (scripts/progress.ts: the sweep, at each set, function and
+//   control) is judged by them instead: idle when its last line is more than PROGRESS_MIN minutes
+//   old, whatever its processes do. A sweep in its fixed waits (a motor left to run, the drags'
+//   settling) uses almost no processor time and is at work; one stuck on a page that never
+//   answers writes no line.
 // - waiting: a request that has waited for room longer than WAITING_MIN minutes.
 // - long: a job older than LONG_HOURS hours, whatever it is doing.
 //
@@ -38,6 +43,7 @@ import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { poolDir } from './check-pool.ts';
+import { PROGRESS, PROGRESS_MIN } from './progress.ts';
 
 export const IDLE_CPU = 1; // seconds of processor time for each 10 minutes between two looks, under which a job is idle
 export const BUSY = 0.8; // the part of the time between two looks over which one browser process is at work on a long step
@@ -54,6 +60,7 @@ export interface Seen {
   own?: Record<number, number>; // the same for each of those processes, by process number
   browser: number; // processor seconds of its browser's processes
   browserOwn?: Record<number, number>; // the same for each of those processes, by process number
+  progress?: { at: number; line: string }; // its last progress line and when it was written (ms), if it writes them
 }
 
 // A request waiting for room.
@@ -118,7 +125,17 @@ export function look(dir = poolDir()): { seen: Seen[]; waiting: Waiting[] } {
       }
       todo.push(...(children.get(r.pid) ?? []));
     }
-    seen.push({ name, pid, what: e.what, started, cpu, own, browser, browserOwn });
+    let progress: Seen['progress'];
+    try {
+      const file = join(dir, name + PROGRESS);
+      const lines = readFileSync(file, 'utf-8').trim().split('\n');
+      const at = statSync(file).mtimeMs;
+      // (Not one a killed job left, older than this entry.)
+      if (at >= started) progress = { at, line: lines[lines.length - 1] };
+    } catch {
+      // writes none (yet)
+    }
+    seen.push({ name, pid, what: e.what, started, cpu, own, browser, browserOwn, ...(progress ? { progress } : {}) });
   }
   return { seen, waiting };
 }
@@ -163,9 +180,13 @@ export function findings(before: Seen[], now: Seen[], waiting: Waiting[], at: nu
     const age = minutes(at - s.started);
     const used = b ? usedBetween(b, s) : 0;
     const browser = b ? browserBetween(b, s) : { used: 0, most: 0 };
-    if (b && used < (IDLE_CPU * seconds) / 600 && browser.most < BUSY * seconds) {
-      out.push(`idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and its own processes used ${used.toFixed(2)} s of processor time in the last ${Math.round(seconds)} s` + (browser.used >= 1 ? `; its browser used ${browser.used.toFixed(0)} s, which a browser does whether the job works or not` : ''));
-    } else if (at - s.started > LONG_HOURS * 3600_000 && !said.has(s.name)) {
+    // A job that writes progress lines is judged by them; another by its processor time.
+    const quiet = s.progress ? at - s.progress.at : 0;
+    const idle = s.progress
+      ? quiet > PROGRESS_MIN * 60_000 && `idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and written no progress line for ${minutes(quiet)} min; its last: ${s.progress.line}`
+      : b && used < (IDLE_CPU * seconds) / 600 && browser.most < BUSY * seconds && `idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and its own processes used ${used.toFixed(2)} s of processor time in the last ${Math.round(seconds)} s` + (browser.used >= 1 ? `; its browser used ${browser.used.toFixed(0)} s, which a browser does whether the job works or not` : '');
+    if (idle) out.push(idle);
+    else if (at - s.started > LONG_HOURS * 3600_000 && !said.has(s.name)) {
       said.add(s.name);
       out.push(`long: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min, over ${LONG_HOURS} hours; it is still working`);
     }
