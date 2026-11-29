@@ -6,12 +6,11 @@
 //   shown      parts the address points at with ?show= (magenta)
 // Each style is its own outline pass; a pass with nothing to outline is switched off.
 
-import { Color, PerspectiveCamera, HalfFloatType, NormalBlending, Object3D, Scene, Vector2, WebGLRenderer, WebGLRenderTarget } from 'three';
+import { Camera, Color, HalfFloatType, NormalBlending, Object3D, Scene, Vector2, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { BATCH_LAYER } from './instancing.ts';
 
 interface OutlineStyle {
   colour: number; // where the outline can be seen
@@ -33,14 +32,8 @@ export type OutlineKind = keyof typeof STYLES;
 export class Outlines {
   private composer: EffectComposer;
   private passes = new Map<OutlineKind, OutlinePass>();
-  private camera: PerspectiveCamera;
-  // The outlines' view: the camera's, seeing the parts' own objects rather than the batches that
-  // draw them (see instancing.ts), since OutlinePass outlines objects.
-  private outlineCamera: PerspectiveCamera;
 
-  constructor(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) {
-    this.camera = camera;
-    this.outlineCamera = camera.clone();
+  constructor(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
     // Render into a multisampled target so edges stay smooth with post-processing.
     const size = renderer.getSize(new Vector2());
     const target = new WebGLRenderTarget(size.x, size.y, { samples: 4, type: HalfFloatType });
@@ -48,7 +41,7 @@ export class Outlines {
     this.composer.addPass(new RenderPass(scene, camera));
     for (const kind of Object.keys(STYLES) as OutlineKind[]) {
       const style: OutlineStyle = STYLES[kind];
-      const pass = new OutlinePass(size.clone(), scene, this.outlineCamera);
+      const pass = new OutlinePass(size.clone(), scene, camera);
       pass.visibleEdgeColor = new Color(style.colour);
       pass.hiddenEdgeColor = new Color(style.hiddenColour);
       pass.edgeStrength = style.strength;
@@ -75,14 +68,17 @@ export class Outlines {
     pass.enabled = objects.length > 0;
   }
 
+  // Every object outlined now, of any kind. Their parts are drawn by their own objects, not in
+  // batches (see instancing.ts): OutlinePass outlines objects, drawing the rest as they are drawn.
+  outlined(): Object3D[] {
+    return [...this.passes.values()].flatMap((pass) => (pass.enabled ? pass.selectedObjects : []));
+  }
+
   setSize(width: number, height: number) {
     this.composer.setSize(width, height);
   }
 
   render() {
-    this.outlineCamera.copy(this.camera);
-    this.outlineCamera.layers.enableAll();
-    this.outlineCamera.layers.disable(BATCH_LAYER);
     this.composer.render();
   }
 }

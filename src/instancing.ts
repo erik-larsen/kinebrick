@@ -7,13 +7,15 @@
 // about 18,000.
 //
 // What is drawn where:
-//   STAND_IN  a part's own mesh or lines, drawn by its batch: the outline camera and the picking
-//             ray see them, the camera doesn't
-//   BATCH     the instanced objects: only the camera draws them
+//   STAND_IN  a part's own mesh or lines, drawn by its batch: the picking ray sees them, the
+//             camera doesn't
+//   BATCH     the instanced objects: the camera draws them (the outlines' passes too)
 // Every other object (a part's mesh or lines not batched, the strings, the arrows) stays on layer
 // 0, which all see. A mesh is not batched when its material is see-through: three sorts
 // see-through objects back to front one by one, which a batch can't. Conditional lines are
-// batched only through the changed shader (conditionalLines, below).
+// batched only through the changed shader (conditionalLines, below). An outlined part is not
+// batched either while outlined (see sync): OutlinePass outlines objects, with the rest of the
+// scene as the camera draws it, so drawing the rest costs it the batches' few calls.
 //
 // A part placed mirrored (its matrix turns it inside out, as LDraw models often place a part)
 // is drawn by three with its faces' front and back swapped, and its normals turned: three does so
@@ -95,6 +97,8 @@ export class Instancing {
   private parents: Object3D[] = []; // the objects the stand-ins hang in, each once
   private parentOf: number[] = []; // each stand-in's, by its number in parents
   private parentShown: boolean[] = [];
+  private alone: boolean[] = []; // drawn by its own objects because its part is outlined
+  private numberOf = new Map<Object3D, number>();
   private batches = new Map<string, Batch>();
   private capacity = new Map<number, number>(); // how many stand-ins have each shape: a batch of it holds no more
   private conditionalLines: boolean;
@@ -108,6 +112,8 @@ export class Instancing {
     model.traverse((obj) => {
       const d = obj as Drawn;
       if (!(d as Mesh).isMesh && !(d as LineSegments).isLineSegments) return;
+      this.numberOf.set(d, this.drawn.length);
+      this.alone.push(false);
       this.drawn.push(d);
       // A part's meshes and lines never move within it: their matrices needn't be made afresh from
       // position, rotation and scale each frame (the part's own still are).
@@ -135,17 +141,25 @@ export class Instancing {
 
   // Before each frame is drawn, with every matrixWorld up to date: each stand-in in the batch its
   // material and visibility now call for, at its place now.
-  sync() {
+  // `outlined`: the objects outlined now (Outlines.outlined); their stand-ins are drawn alone.
+  sync(outlined: Object3D[]) {
     // Whether each object the stand-ins hang in is drawn, once for all of its stand-ins.
     for (let p = 0; p < this.parents.length; p++) this.parentShown[p] = shown(this.parents[p]);
+    const alone = new Set<number>();
+    for (const obj of outlined) obj.traverse((o) => {
+      const i = this.numberOf.get(o);
+      if (i !== undefined) alone.add(i);
+    });
     const placed = this.placed;
     for (let i = 0; i < this.drawn.length; i++) {
       const d = this.drawn[i];
       const visible = d.visible && this.parentShown[this.parentOf[i]];
-      if (d.material !== this.material[i] || visible !== this.visible[i]) {
+      const isAlone = alone.has(i);
+      if (d.material !== this.material[i] || visible !== this.visible[i] || isAlone !== this.alone[i]) {
         this.material[i] = d.material;
         this.visible[i] = visible;
-        this.move(i, visible ? this.batchFor(d) : null);
+        this.alone[i] = isAlone;
+        this.move(i, visible && !isAlone ? this.batchFor(d) : null);
       }
       const batch = this.batchOf[i];
       if (!batch) continue;
