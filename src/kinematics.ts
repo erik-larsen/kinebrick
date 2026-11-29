@@ -242,6 +242,18 @@ export interface Options {
   // 'none', no frame clause (the default); 'grabbed', the grabbed part's model's frame; 'all', every
   // frame, as before (KINEBRICK_WS_FRAME).
   wsFrame: 'all' | 'grabbed' | 'none';
+  // Which steps take a motion kept for them (see Options.keepAhead) that was found on a working set
+  // (decision 397): 'none', no motion found on the set is kept (the default); 'set', only a step on
+  // the set takes one; 'all', any step, as before (decision 278). Found on the set, the motion is the tiers' choice among the
+  // set's free motions, which at a near choice is not the whole model's: a step in full that took it
+  // went where the set chose (the 42080 Forwarder's wheels, rolled, came back 200 LDU off where
+  // full came back exactly); and a step on the set that went back to full took it again from
+  // the state it restored. Kept by none, a step on the set searches its first motion afresh on
+  // the set: the 42080's and the 8049's eight wheels came back as in full to the last figure, the
+  // 9395's winch turned as far as in full; a turn of the 9397's rear wheel in 43 calls of a step,
+  // as a drag turns it, took 3.7 s where it took 3.1. The compare mode can't show such a fault: it
+  // keeps the full turn's state, its kept motion with it, each time. KINEBRICK_WS_KEPT.
+  wsKept: 'all' | 'set' | 'none';
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
@@ -275,6 +287,7 @@ export const experiments: Options = {
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
+  wsKept: (setting('KINEBRICK_WS_KEPT') ?? 'none') as Options['wsKept'],
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -462,7 +475,7 @@ export class Kinematics {
   private turnHeld = new Set<number>();
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
-  private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
+  private aheadKept: { onSet: boolean; joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
   private slipRows: number[][] = []; // the tyres' scrubbing and lifting rows, in the tree basis, as freeMotionsApart last found them
   // Universal joints: for each shaft, the joint it turns on (whose axis runs through the joint's
   // middle), which way along that axis points away from the middle (+1 or -1), and the point
@@ -3063,7 +3076,7 @@ export class Kinematics {
     // and it's worked out afresh. A motion is kept in model coordinates (see nearOrigin).
     const k = this.aheadKept;
     this.aheadKept = null;
-    const kept = k && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && Kinematics.sameState(k.state, this.snapshot()) ? k : null;
+    const kept = k && !(k.onSet && !this.wsActive && this.options.wsKept !== 'all') && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && Kinematics.sameState(k.state, this.snapshot()) ? k : null;
     const found: { ahead: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[] } | null } = { ahead: null };
     this.turnWay = Math.sign(angle);
     this.turnHeld = this.piece ? new Set(this.piece.turnHeld) : new Set();
@@ -3086,7 +3099,7 @@ export class Kinematics {
       this.endHeld = new Set();
       this.turnHeld = new Set();
     }
-    if (found.ahead && this.options.keepAhead) this.aheadKept = { ...found.ahead, joint, way: Math.sign(angle), state: this.snapshot(), drag: this.drag, frozen: [...this.frozen].join(), fixedBody: this.fixedBody, scrub: this.scrub };
+    if (found.ahead && this.options.keepAhead && !(this.wsActive && this.options.wsKept === 'none')) this.aheadKept = { ...found.ahead, onSet: this.wsActive, joint, way: Math.sign(angle), state: this.snapshot(), drag: this.drag, frozen: [...this.frozen].join(), fixedBody: this.fixedBody, scrub: this.scrub };
     return turned;
   }
 
