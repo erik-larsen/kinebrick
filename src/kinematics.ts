@@ -3034,7 +3034,7 @@ export class Kinematics {
   // beside its excavator; Options.wsFrame 'grabbed'). By default (wsFrame 'none') the frame clause
   // is left out: a tyre on the ground ties its whole chain, the frame's root with it, to the set's
   // ring (see makeWorkingSet), and a step on the set that would roll the car turns the ring. Its
-  // proof (decision 393): in compare mode on 31 functions of nine sets that steer or turn a wheel on
+  // proof (decision 393): in compare mode on 30 functions of nine sets that steer or turn a wheel on
   // the ground, no full turn moved a column outside the set by more than 9.7e-6 rad or 5.4e-5 LDU
   // (the 42083 Bugatti Chiron's steering), the size of the closing's correction, against steps of
   // 0.035 to 0.1 rad that opened the loops up to 1e-3 to 1e-1 LDU.
