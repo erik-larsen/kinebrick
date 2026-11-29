@@ -37,6 +37,7 @@
 
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { PROGRESS } from './progress.ts';
 import { totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -148,7 +149,7 @@ export class Pool {
         continue; // being written
       }
       if (alive(e.child ?? e.owner)) out.set(name, e);
-      else rmSync(join(this.dir, name), { force: true });
+      else this.drop(name);
     }
     return out;
   }
@@ -214,7 +215,10 @@ export class Pool {
   // of this file).
   private giveBackWrapper() {
     const file = process.env[WRAPPER_ENTRY];
-    if (file && resolve(dirname(file)) === resolve(this.dir)) rmSync(file, { force: true });
+    if (file && resolve(dirname(file)) === resolve(this.dir)) {
+      rmSync(file, { force: true });
+      rmSync(file + PROGRESS, { force: true });
+    }
   }
 
   // As tryReserve, waiting until there is room, in turn: oldest first.
@@ -254,7 +258,13 @@ export class Pool {
   }
 
   release(name: string) {
+    this.drop(name);
+  }
+
+  // An entry removed, with its job's progress lines (scripts/progress.ts).
+  private drop(name: string) {
     rmSync(join(this.dir, name), { force: true });
+    rmSync(join(this.dir, name + PROGRESS), { force: true });
   }
 
   // Written whole, so that no one reads half an entry.
