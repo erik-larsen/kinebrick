@@ -109,6 +109,10 @@ export class Instancing {
       const d = obj as Drawn;
       if (!(d as Mesh).isMesh && !(d as LineSegments).isLineSegments) return;
       this.drawn.push(d);
+      // A part's meshes and lines never move within it: their matrices needn't be made afresh from
+      // position, rotation and scale each frame (the part's own still are).
+      d.updateMatrix();
+      d.matrixAutoUpdate = false;
       this.batchOf.push(null);
       this.slotOf.push(-1);
       this.material.push(null);
