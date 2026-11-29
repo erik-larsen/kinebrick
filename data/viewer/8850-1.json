@@ -1,25 +1,25 @@
 {
   "set": "8850-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T08:55:44.397Z",
-  "load": 6.8,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T18:59:36.209Z",
+  "load": 11.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 332,
-  "seconds": 129,
+  "seconds": 84,
   "functions": [
     {
       "function": 1,
       "does": "The yellow beacon on the roof steers the front wheels: its tall upright shaft carries a 24 tooth gear at the bottom that drives a crown gear on a shaft running forward under the floor, whose 8 tooth gear slides the steering rack on the tie-rod plate between the two steering arms.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msPerStep": 2,
+      "msOneCall": 23,
+      "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 90,
-          "msOneCall": 15,
+          "ms": 46,
+          "msOneCall": 23,
           "stops": [],
           "moved": {
             "p33 4261 against p0 3702": [
@@ -60,8 +60,8 @@
           "way": -1,
           "asked": 1.47,
           "went": -1.47,
-          "ms": 67,
-          "msOneCall": 5,
+          "ms": 39,
+          "msOneCall": 3,
           "stops": [],
           "moved": {
             "p33 4261 against p0 3702": [
@@ -149,23 +149,21 @@
           "stops": []
         }
       ],
-      "seconds": 17,
-      "commit": "994fe940",
-      "date": "2026-11-25T18:36:57.828Z"
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "Pushed along, the rear wheels drive the differential between them, so they can turn at different speeds round a corner.",
       "verdict": "shown",
-      "msOneCall": 14,
+      "msOneCall": 23,
       "msPerStep": 2,
       "time": {
-        "open": 6,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 7,
+        "reach": 0,
         "A": 0,
-        "B": 25
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -175,8 +173,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 94,
-          "msOneCall": 14,
+          "ms": 98,
+          "msOneCall": 23,
           "stops": [],
           "moved": {
             "p76 73071 against p0 3702": [
@@ -190,7 +188,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 74,
+          "ms": 79,
           "msOneCall": 5,
           "stops": [],
           "moved": {
@@ -205,7 +203,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 73,
+          "ms": 69,
           "msOneCall": 3,
           "stops": [],
           "moved": {
@@ -220,7 +218,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 69,
+          "ms": 68,
           "msOneCall": 3,
           "stops": [],
           "moved": {
@@ -258,7 +256,7 @@
           ],
           "controlWent": [
             0,
-            42.64
+            39.51
           ],
           "moved": [
             "p76 73071 against p0 3702"
@@ -266,7 +264,7 @@
           "went": {
             "p76 73071 against p0 3702": [
               0,
-              42.64
+              39.51
             ]
           },
           "staysWent": {},
@@ -299,7 +297,7 @@
           ],
           "controlWent": [
             0,
-            156.76
+            70.83
           ],
           "moved": [
             "p76 73071 against p0 3702"
@@ -307,100 +305,7 @@
           "went": {
             "p76 73071 against p0 3702": [
               0,
-              156.76
-            ]
-          },
-          "staysWent": {},
-          "staysMoved": [],
-          "stops": []
-        }
-      ],
-      "seconds": 39
-    },
-    {
-      "function": 4,
-      "does": "The axle sticking out of the back of the chassis turns as the truck rolls: its 8 tooth gear is driven by the 24 tooth gear on the prop shaft, ready to drive something hitched behind.",
-      "verdict": "shown",
-      "msOneCall": 15,
-      "msPerStep": 2,
-      "time": {
-        "open": 4,
-        "collisions": 0,
-        "first": 0,
-        "reach": 7,
-        "A": 0,
-        "B": 12
-      },
-      "stop": null,
-      "stops": [],
-      "A": [
-        {
-          "control": "p346 4266",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 94,
-          "msOneCall": 15,
-          "stops": [],
-          "moved": {
-            "p94 3737 against p0 3702": [
-              0,
-              518
-            ]
-          }
-        },
-        {
-          "control": "p346 4266",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 70,
-          "msOneCall": 4,
-          "stops": [],
-          "moved": {
-            "p94 3737 against p0 3702": [
-              0,
-              518
-            ]
-          }
-        }
-      ],
-      "B": [
-        {
-          "control": "p346 4266",
-          "seen": true,
-          "cameraTurns": 1,
-          "motor": false,
-          "shift": [],
-          "drags": [
-            {
-              "kind": "round",
-              "amount": 1.5
-            },
-            {
-              "kind": "round",
-              "amount": -1.5
-            },
-            {
-              "kind": "along",
-              "amount": 1
-            },
-            {
-              "kind": "along",
-              "amount": -1
-            }
-          ],
-          "controlWent": [
-            0,
-            42.64
-          ],
-          "moved": [
-            "p94 3737 against p0 3702"
-          ],
-          "went": {
-            "p94 3737 against p0 3702": [
-              0,
-              165.03
+              70.83
             ]
           },
           "staysWent": {},
@@ -411,18 +316,111 @@
       "seconds": 24
     },
     {
-      "function": 5,
-      "does": "The front wheels roll freely on their stub axles.",
+      "function": 4,
+      "does": "The axle sticking out of the back of the chassis turns as the truck rolls: its 8 tooth gear is driven by the 24 tooth gear on the prop shaft, ready to drive something hitched behind.",
       "verdict": "shown",
-      "msOneCall": 14,
+      "msOneCall": 23,
       "msPerStep": 2,
       "time": {
-        "open": 6,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 26
+        "B": 9
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p346 4266",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 100,
+          "msOneCall": 23,
+          "stops": [],
+          "moved": {
+            "p94 3737 against p0 3702": [
+              0,
+              518
+            ]
+          }
+        },
+        {
+          "control": "p346 4266",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 67,
+          "msOneCall": 4,
+          "stops": [],
+          "moved": {
+            "p94 3737 against p0 3702": [
+              0,
+              518
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p346 4266",
+          "seen": true,
+          "cameraTurns": 1,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            39.51
+          ],
+          "moved": [
+            "p94 3737 against p0 3702"
+          ],
+          "went": {
+            "p94 3737 against p0 3702": [
+              0,
+              171.52
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 12
+    },
+    {
+      "function": 5,
+      "does": "The front wheels roll freely on their stub axles.",
+      "verdict": "shown",
+      "msOneCall": 23,
+      "msPerStep": 2,
+      "time": {
+        "open": 4,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -432,8 +430,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 98,
-          "msOneCall": 14,
+          "ms": 94,
+          "msOneCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -452,7 +450,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
+          "ms": 70,
           "msOneCall": 3,
           "stops": [],
           "moved": {}
@@ -462,7 +460,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 66,
+          "ms": 67,
           "msOneCall": 3,
           "stops": [],
           "moved": {}
@@ -495,7 +493,7 @@
           ],
           "controlWent": [
             0,
-            176.55
+            154.31
           ],
           "moved": [],
           "went": {},
@@ -521,11 +519,15 @@
             {
               "kind": "along",
               "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            62.44
+            54.24
           ],
           "moved": [],
           "went": {},
@@ -534,21 +536,21 @@
           "stops": []
         }
       ],
-      "seconds": 33
+      "seconds": 23
     },
     {
       "function": 7,
       "does": "The grey pulley wheel on the side of the engine turns freely on its pin.",
       "verdict": "shown",
-      "msOneCall": 16,
+      "msOneCall": 23,
       "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -558,8 +560,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 74,
-          "msOneCall": 16,
+          "ms": 70,
+          "msOneCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -568,8 +570,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
-          "msOneCall": 7,
+          "ms": 61,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         }
@@ -601,7 +603,7 @@
           ],
           "controlWent": [
             0,
-            109.93
+            99
           ],
           "moved": [],
           "went": {},
@@ -610,7 +612,7 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 12
     }
   ]
 }

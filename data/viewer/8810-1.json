@@ -1,11 +1,11 @@
 {
   "set": "8810-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T07:46:41.537Z",
-  "load": 5.3,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:20:41.538Z",
+  "load": 5.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 74,
-  "seconds": 67,
+  "seconds": 48,
   "functions": [
     {
       "function": 1,
@@ -14,12 +14,12 @@
       "msOneCall": 7,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": {
         "control": "p51 3176",
@@ -175,8 +175,8 @@
             }
           ],
           "controlWent": [
-            36.19,
-            74.15
+            36.21,
+            74.18
           ],
           "moved": [
             "p41 3176",
@@ -190,36 +190,36 @@
           ],
           "went": {
             "p41 3176": [
-              36.19,
-              74.15
+              36.21,
+              74.18
             ],
             "p57 3707": [
-              43.5,
-              74.15
+              43.52,
+              74.18
             ],
             "p60 3707": [
-              43.5,
-              74.15
+              43.52,
+              74.18
             ],
             "p55 3705": [
-              24.13,
-              74.15
+              24.14,
+              74.18
             ],
             "p53 2695": [
-              26.98,
-              74.15
+              26.99,
+              74.18
             ],
             "p48 4150p01": [
-              74.78,
-              74.15
+              74.81,
+              74.18
             ],
             "p69 4273a": [
-              53.62,
-              74.14
+              53.64,
+              74.17
             ],
             "p70 4273a": [
-              53.72,
-              74.16
+              53.74,
+              74.19
             ]
           },
           "staysWent": {
@@ -253,7 +253,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 15
+      "seconds": 10
     },
     {
       "function": 2,
@@ -262,12 +262,12 @@
       "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 6
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -442,23 +442,21 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 10,
-      "commit": "994fe940",
-      "date": "2026-11-25T18:26:35.869Z"
+      "seconds": 5
     },
     {
       "function": 4,
       "does": "The two wheels roll freely; there's no drive. The front wheel turns on its 4-long axle between the fork legs, the rear wheel on its 6-long axle in the swinging arm.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 10,
       "msPerStep": 1,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 22
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -468,8 +466,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
-          "msOneCall": 8,
+          "ms": 31,
+          "msOneCall": 10,
           "stops": [],
           "moved": {}
         },
@@ -478,7 +476,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 27,
+          "ms": 34,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -488,8 +486,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
-          "msOneCall": 2,
+          "ms": 24,
+          "msOneCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -498,7 +496,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 21,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -522,12 +520,16 @@
             },
             {
               "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
               "amount": -1
             }
           ],
           "controlWent": [
             0,
-            164.14
+            56.67
           ],
           "moved": [],
           "went": {},
@@ -561,7 +563,7 @@
           ],
           "controlWent": [
             0,
-            172.25
+            180
           ],
           "moved": [],
           "went": {},
@@ -570,21 +572,21 @@
           "stops": []
         }
       ],
-      "seconds": 27
+      "seconds": 20
     },
     {
       "function": 5,
       "does": "The parking stand under the middle of the bike folds: its two legs are hinge plates joined at the foot by a 1x4 plate, so the stand swings down to hold the bike up and up out of the way to ride.",
       "verdict": "shown",
       "msOneCall": 5,
-      "msPerStep": 1,
+      "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 13
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -606,7 +608,7 @@
           },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
+          "ms": 14,
           "msOneCall": 5,
           "stops": [],
           "moved": {
@@ -649,7 +651,7 @@
           },
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 10,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -704,8 +706,8 @@
             }
           ],
           "controlWent": [
-            56.67,
-            138.69
+            39.61,
+            81.65
           ],
           "moved": [
             "p30 4276b",
@@ -713,12 +715,12 @@
           ],
           "went": {
             "p30 4276b": [
-              56.67,
-              138.69
+              39.61,
+              81.65
             ],
             "p34 3710": [
-              38.2,
-              138.69
+              26.7,
+              81.65
             ]
           },
           "staysWent": {
@@ -739,7 +741,7 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 12
     }
   ]
 }
