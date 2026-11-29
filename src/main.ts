@@ -144,7 +144,7 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //   onebyone     each part drawn by its own objects, as before the parts were drawn in batches
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
-const INSTANCED_CONDITIONAL_LINES = false;
+const INSTANCED_CONDITIONAL_LINES = true;
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
