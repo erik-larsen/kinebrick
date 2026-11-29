@@ -91,6 +91,10 @@ export class Instancing {
   private slotOf: number[] = [];
   private material: (Material | Material[] | null)[] = []; // each one's material when its batch was chosen
   private visible: boolean[] = [];
+  private placed = new Float64Array(0); // each one's matrixWorld as last copied into its batch (NaN: not yet)
+  private parents: Object3D[] = []; // the objects the stand-ins hang in, each once
+  private parentOf: number[] = []; // each stand-in's, by its number in parents
+  private parentShown: boolean[] = [];
   private batches = new Map<string, Batch>();
   private capacity = new Map<number, number>(); // how many stand-ins have each shape: a batch of it holds no more
   private conditionalLines: boolean;
@@ -110,7 +114,11 @@ export class Instancing {
       this.material.push(null);
       this.visible.push(false);
       this.capacity.set(d.geometry.id, (this.capacity.get(d.geometry.id) ?? 0) + 1);
+      let at = this.parents.indexOf(d.parent!, Math.max(0, this.parents.length - 4));
+      if (at < 0) at = this.parents.push(d.parent!) - 1;
+      this.parentOf.push(at);
     });
+    this.placed = new Float64Array(this.drawn.length * 16).fill(NaN);
   }
 
   // How many draw calls the batches make, and how many stand-ins they draw.
@@ -124,9 +132,12 @@ export class Instancing {
   // Before each frame is drawn, with every matrixWorld up to date: each stand-in in the batch its
   // material and visibility now call for, at its place now.
   sync() {
+    // Whether each object the stand-ins hang in is drawn, once for all of its stand-ins.
+    for (let p = 0; p < this.parents.length; p++) this.parentShown[p] = shown(this.parents[p]);
+    const placed = this.placed;
     for (let i = 0; i < this.drawn.length; i++) {
       const d = this.drawn[i];
-      const visible = shown(d);
+      const visible = d.visible && this.parentShown[this.parentOf[i]];
       if (d.material !== this.material[i] || visible !== this.visible[i]) {
         this.material[i] = d.material;
         this.visible[i] = visible;
@@ -134,19 +145,19 @@ export class Instancing {
       }
       const batch = this.batchOf[i];
       if (!batch) continue;
+      const e = d.matrixWorld.elements;
+      const was = i * 16;
+      let k = 0;
+      while (k < 16 && e[k] === placed[was + k]) k++;
+      if (k === 16) continue;
       const array = batch.object.instanceMatrix.array as Float32Array;
       const at = this.slotOf[i] * 16;
-      const e = d.matrixWorld.elements;
-      let changed = false;
-      for (let k = 0; k < 16; k++) {
+      for (k = 0; k < 16; k++) {
+        placed[was + k] = e[k];
         // MIRROR times the place, for a mirrored batch: its first row (every fourth element) negated.
-        const value = batch.mirrored && k % 4 === 0 ? -e[k] : e[k];
-        if (array[at + k] !== Math.fround(value)) {
-          array[at + k] = value;
-          changed = true;
-        }
+        array[at + k] = batch.mirrored && k % 4 === 0 ? -e[k] : e[k];
       }
-      if (changed) batch.object.instanceMatrix.needsUpdate = true;
+      batch.object.instanceMatrix.needsUpdate = true;
     }
   }
 
@@ -203,8 +214,8 @@ export class Instancing {
       this.slotOf[i] = to.members.length;
       to.members.push(i);
       to.object.count = to.members.length;
-      // Not yet placed: NaN, so that sync writes its matrix.
-      (to.object.instanceMatrix.array as Float32Array).fill(NaN, this.slotOf[i] * 16, this.slotOf[i] * 16 + 16);
+      // Not yet placed in this batch: sync writes its matrix.
+      this.placed.fill(NaN, i * 16, i * 16 + 16);
       d.layers.set(STAND_IN_LAYER);
     } else {
       this.slotOf[i] = -1;
