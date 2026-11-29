@@ -45,6 +45,7 @@ export interface Seen {
   what: string;
   started: number; // when the entry was written (ms)
   cpu: number; // processor seconds its own processes have used so far, the browser left out
+  own?: Record<number, number>; // the same for each of those processes, by process number
   browser: number; // processor seconds of its browser's processes
 }
 
@@ -96,19 +97,37 @@ export function look(dir = poolDir()): { seen: Seen[]; waiting: Waiting[] } {
     if (!byPid.has(pid)) continue; // ended: the pool drops the entry at its next use
     let cpu = 0;
     let browser = 0;
+    const own: Record<number, number> = {};
     const todo = [byPid.get(pid)!];
     while (todo.length) {
       const r = todo.pop()!;
       if (isBrowser(r.command)) browser += r.cpu;
-      else cpu += r.cpu;
+      else {
+        cpu += r.cpu;
+        own[r.pid] = r.cpu;
+      }
       todo.push(...(children.get(r.pid) ?? []));
     }
-    seen.push({ name, pid, what: e.what, started, cpu, browser });
+    seen.push({ name, pid, what: e.what, started, cpu, own, browser });
   }
   return { seen, waiting };
 }
 
 const minutes = (ms: number) => Math.round(ms / 60000);
+
+// The processor seconds a job's own processes used between two looks. Process by process: a job
+// whose child ended between the looks (a check starts one for each function) has a smaller sum
+// than before, and was told as idle with a negative time while its next child worked. A process
+// that is new counts with all its time; one that ended counts nothing.
+export function usedBetween(before: Seen, now: Seen): number {
+  if (!before.own || !now.own) return now.cpu - before.cpu;
+  let used = 0;
+  for (const [pid, cpu] of Object.entries(now.own)) {
+    const was = before.own[Number(pid)];
+    used += was === undefined || cpu < was ? cpu : cpu - was;
+  }
+  return used;
+}
 
 // What two looks, `seconds` apart, find wrong. `said` holds the long jobs already reported.
 export function findings(before: Seen[], now: Seen[], waiting: Waiting[], at: number, seconds: number, allow: string[] = [], said = new Set<string>()): string[] {
@@ -118,8 +137,9 @@ export function findings(before: Seen[], now: Seen[], waiting: Waiting[], at: nu
     if (allow.includes(s.name)) continue;
     const b = was.get(`${s.name} ${s.pid}`);
     const age = minutes(at - s.started);
-    if (b && s.cpu - b.cpu < (IDLE_CPU * seconds) / 600) {
-      out.push(`idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and its own processes used ${(s.cpu - b.cpu).toFixed(2)} s of processor time in the last ${Math.round(seconds)} s` + (s.browser - b.browser >= 1 ? `; its browser used ${(s.browser - b.browser).toFixed(0)} s, which a browser does whether the job works or not` : ''));
+    const used = b ? usedBetween(b, s) : 0;
+    if (b && used < (IDLE_CPU * seconds) / 600) {
+      out.push(`idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and its own processes used ${used.toFixed(2)} s of processor time in the last ${Math.round(seconds)} s` + (s.browser - b.browser >= 1 ? `; its browser used ${(s.browser - b.browser).toFixed(0)} s, which a browser does whether the job works or not` : ''));
     } else if (at - s.started > LONG_HOURS * 3600_000 && !said.has(s.name)) {
       said.add(s.name);
       out.push(`long: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min, over ${LONG_HOURS} hours; it is still working`);

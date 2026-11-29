@@ -33,6 +33,16 @@ describe('the hung-task check', () => {
     expect(findings([{ ...job(100), pid: 1 }], [job(100)], [], at, 600)).toEqual([]);
   });
 
+  it('counts processor time process by process: a job whose child ended is not idle', () => {
+    // A check on 2026-11-28: its child of one function (2,950 s used) ended, the next child worked
+    // at 200%, and the sum of the living processes fell by 2,934 s, so the job was told as idle.
+    const before: Seen = { ...job(2960), own: { 42208: 10, 500: 2950 } };
+    const now: Seen = { ...job(26), own: { 42208: 10.5, 501: 15.5 } };
+    expect(findings([before], [now], [], at, 600)).toEqual([]);
+    // All its processes still there and none at work: idle.
+    expect(findings([before], [{ ...before, own: { 42208: 10, 500: 2950.1 } }], [], at, 600)).toHaveLength(1);
+  });
+
   it('reports a job older than four hours once, and a request that waits over half an hour', () => {
     const said = new Set<string>();
     const old = job(9000, 0, 5 * 60);
