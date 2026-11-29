@@ -2743,21 +2743,32 @@ export class Kinematics {
   // one call of 84 seconds on the whole model, where its set has 14 columns). Each piece is the
   // plain path's own step (the call's angle over its count of steps), and what the plain path keeps
   // from step to step within a call (how big a step may be, the slides held for the turn) is
-  // carried from piece to piece. Stopped short, it stops there.
+  // carried from piece to piece. Stopped short, it stops there. The pieces are all worked with the
+  // model moved near the origin once, as one call is (see nearOrigin): moved there and back for each
+  // piece, its poses were rounded each time, and the 8110 Unimog U400's functions 9 and 10 came
+  // back 45.66 LDU off where they were 0.56. The motion kept for the next call is put in model
+  // coordinates at the end, as turnJointPlain puts it.
   private turnInPieces(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
     const steps = Math.ceil(Math.abs(angle) / maxStep);
     const each = angle / steps;
     this.piece = { most: Math.abs(each), turnHeld: new Set() };
+    let toModel: (motion: number[]) => number[] = (m) => m;
     let turned = 0;
     try {
-      for (let k = 0; k < steps; k++) {
-        const ask = k === steps - 1 ? angle - turned : each;
-        const went = this.turnJointSet(joint, ask, allowed, maxStep);
-        turned += went;
-        if (Math.abs(went - ask) > 1e-12) break;
-      }
+      turned = this.nearOrigin((to) => {
+        toModel = to;
+        let sum = 0;
+        for (let k = 0; k < steps; k++) {
+          const ask = k === steps - 1 ? angle - sum : each;
+          const went = this.turnJointSet(joint, ask, allowed, maxStep);
+          sum += went;
+          if (Math.abs(went - ask) > 1e-12) break;
+        }
+        return sum;
+      });
     } finally {
       this.piece = null;
+      if (this.aheadKept) this.aheadKept = { ...this.aheadKept, motion: toModel(this.aheadKept.motion), state: this.snapshot() };
     }
     return turned;
   }
