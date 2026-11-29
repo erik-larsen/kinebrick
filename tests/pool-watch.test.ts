@@ -43,6 +43,19 @@ describe('the hung-task check', () => {
     expect(findings([before], [{ ...before, own: { 42208: 10, 500: 2950.1 } }], [], at, 600)).toHaveLength(1);
   });
 
+  it("does not call a job idle while one process of its browser is at work on a long step", () => {
+    // A sweep on 2026-11-29: its script waited (0.88 s in 600 s) for the page's search for a camera
+    // place, which kept the browser's renderer at a whole core. The browser was new since the look
+    // before (each function opens one), and the old one's 900 s were gone from the sum.
+    const before: Seen = { ...job(20, 900), own: { 15109: 20 }, browserOwn: { 700: 880, 701: 20 } };
+    const now: Seen = { ...job(20.88, 560), own: { 15109: 20.88 }, browserOwn: { 78846: 22, 78849: 538 } };
+    expect(findings([before], [now], [], at, 600)).toEqual([]);
+    // A browser that only draws frames (half a core over several processes, none of them busy)
+    // proves nothing: idle, and its time is told process by process.
+    const drawing: Seen = { ...now, browserOwn: { 78846: 150, 78849: 150 } };
+    expect(findings([before], [drawing], [], at, 600)[0]).toMatch(/^idle: .* used 0\.88 s .*; its browser used 300 s/);
+  });
+
   it('reports a job older than four hours once, and a request that waits over half an hour', () => {
     const said = new Set<string>();
     const old = job(9000, 0, 5 * 60);
