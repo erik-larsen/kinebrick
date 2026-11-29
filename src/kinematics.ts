@@ -242,6 +242,10 @@ export interface Options {
   // 'none', no frame clause (the default); 'grabbed', the grabbed part's model's frame; 'all', every
   // frame, as before (KINEBRICK_WS_FRAME).
   wsFrame: 'all' | 'grabbed' | 'none';
+  // (prototype) Where a step on a working set searches its motion: 'set', on the set's columns;
+  // 'wide', on the set's W and the ring of whole chains (the ring before decision 393's tree paths),
+  // while the loops are closed on the set (KINEBRICK_WS_SEARCH).
+  wsSearch: 'set' | 'wide';
   // Which steps take a motion kept for them (see Options.keepAhead) that was found on a working set
   // (decision 397): 'none', no motion found on the set is kept (the default); 'set', only a step on
   // the set takes one; 'all', any step, as before (decision 278). Found on the set, the motion is the tiers' choice among the
@@ -287,6 +291,7 @@ export const experiments: Options = {
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
+  wsSearch: (setting('KINEBRICK_WS_SEARCH') ?? 'set') as Options['wsSearch'],
   wsKept: (setting('KINEBRICK_WS_KEPT') ?? 'none') as Options['wsKept'],
 };
 
@@ -907,6 +912,7 @@ export class Kinematics {
   // a drag asks for the free motions many times over at one pose, holding different bodies.
   private treeBasis(): number[][] {
     // A drag's working set (see Options.workingSet): only its columns, while a step is worked on it.
+    if (this.wsActive && this.ws && this.wsSearching && this.ws.search) return (this.basisSearch ??= this.makeBasis(this.ws.search));
     if (this.wsActive && this.ws) return (this.basisSmall ??= this.makeBasis(this.ws.columns));
     return (this.basis ??= this.makeBasis(null));
   }
@@ -1053,6 +1059,7 @@ export class Kinematics {
   private updatePoses() {
     this.basis = null;
     this.basisSmall = null;
+    this.basisSearch = null;
     for (const body of this.order) {
       const j = this.parentJoint[body];
       if (j < 0) {
@@ -2638,8 +2645,10 @@ export class Kinematics {
   // drag starts to move only to second order (a linkage at a dead point, whose rate is 0 where
   // the drag starts and grows with its turn) is still under the bound in the first, but not in the
   // second (the 42083 Bugatti Chiron's steering moves its body 159 so).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number> } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null } | null = null;
   private wsActive = false;
+  private wsSearching = false; // in a motion search on the set (see Options.wsSearch)
+  private basisSearch: number[][] | null = null; // the basis of the set's search columns
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
   // A long call worked as pieces of one step each (see turnInPieces): how big a step may be, as it
   // was halved in the pieces so far, and the slides held for the turn (see turnHeld), carried from
@@ -2764,6 +2773,7 @@ export class Kinematics {
       // elsewhere and came back out of place: 0.97 LDU against 0.26 in full.
       this.wsActive = true;
       this.basisSmall = null;
+      this.basisSearch = null;
       this.wsOpening = 0;
       let turned = 0;
       try {
@@ -2771,6 +2781,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+        this.basisSearch = null;
       }
       const why = Math.abs(turned - angle) > 1e-12 ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, turned) ? 'ring' : null;
       if (!why && !this.options.workingSetCompare) {
@@ -2995,6 +3006,7 @@ export class Kinematics {
       }
       return all.filter((c) => !shared.has(c));
     });
+    const wide = this.options.wsSearch === 'wide' && this.options.wsPaths ? rows.map((row) => [...new Set(row.entries().flatMap(([i, x]) => (x !== 0 ? chainOf(Math.floor(i / 6)) : [])))]) : null;
     // KINEBRICK_WORKING_SET_RINGS rings (1 unless set): each ring the columns tied to the last.
     const inner = new Set(w);
     const rings = Number(setting('KINEBRICK_WORKING_SET_RINGS') ?? 1);
@@ -3005,7 +3017,13 @@ export class Kinematics {
       if (r + 1 < rings) for (const c of next) inner.add(c);
     }
     this.wsStats.made++;
-    return { drag: this.drag, joint, columns: new Set([...w, ...ring]), ring, turned: 0, confirmed: first !== null, w };
+    let search: Set<number> | null = null;
+    if (wide) {
+      search = new Set(w);
+      for (const tied of wide) if (tied.some((c) => w.has(c))) for (const c of tied) search.add(c);
+      for (const c of ring) search.add(c);
+    }
+    return { drag: this.drag, joint, columns: new Set([...w, ...ring]), ring, turned: 0, confirmed: first !== null, w, search };
   }
 
   // How much a column that moves every body of a row as one (its twist `t`, the same for each)
@@ -3505,12 +3523,16 @@ export class Kinematics {
   // can move at all, before friction pins are freed for it (see playMotion).
   // Null too where its sums meet a value that is not finite (see refuseNotFinite).
   jointMotion(joint: number, play = true): number[] | null {
+    const searching = this.wsSearching;
+    this.wsSearching = true;
     try {
       return this.jointMotionWhole(joint, play);
     } catch (err) {
       if (!(err instanceof NotFinite)) throw err;
       this.refuseNotFinite(err);
       return null;
+    } finally {
+      this.wsSearching = searching;
     }
   }
 
