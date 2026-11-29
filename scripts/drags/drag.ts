@@ -10,6 +10,7 @@
 // they're measured against (the frame, unless another part is given).
 
 import { chromium, type Browser, type Page } from 'playwright';
+import { Matrix4 } from 'three';
 
 const MOVED = 1;
 
@@ -257,13 +258,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       // (where() puts a part of the frame last: the reference is the one after `parts`.)
       const refNow = now[parts.length];
       return parts.map((part, i) => {
-        // The part's place in its reference's frame, before and now.
-        const a = relative(refBefore, before[i]);
-        const b = relative(refNow, now[i]);
-        const ldu = Math.hypot(b[12] - a[12], b[13] - a[13], b[14] - a[14]);
-        let dot = 0;
-        for (const c of [0, 1, 2]) for (const r of [0, 1, 2]) dot += a[4 * c + r] * b[4 * c + r];
-        const degrees = (Math.acos(Math.max(-1, Math.min(1, (dot - 1) / 2))) * 180) / Math.PI;
+        const { ldu, degrees } = motionOf(refBefore, before[i], refNow, now[i]);
         return { part, ldu: round(ldu), degrees: round(degrees), moved: ldu >= MOVED || degrees >= MOVED };
       });
     },
@@ -346,14 +341,22 @@ export function answer(yes: boolean, seen: string[], started: number): never {
 
 const round = (x: number) => Math.round(x * 100) / 100;
 
-// The matrix b in the frame of the matrix a (a rigid motion: inverse is the transpose and back).
-function relative(a: number[], b: number[]): number[] {
-  const out = new Array(16).fill(0);
-  const inv = [a[0], a[4], a[8], 0, a[1], a[5], a[9], 0, a[2], a[6], a[10], 0, 0, 0, 0, 1];
-  const t = [a[12], a[13], a[14]];
-  inv[12] = -(inv[0] * t[0] + inv[4] * t[1] + inv[8] * t[2]);
-  inv[13] = -(inv[1] * t[0] + inv[5] * t[1] + inv[9] * t[2]);
-  inv[14] = -(inv[2] * t[0] + inv[6] * t[1] + inv[10] * t[2]);
-  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) out[4 * c + r] += inv[4 * k + r] * b[4 * c + k];
-  return out;
+// How far a part went, and turned in degrees, against a reference part, from the two parts'
+// matrices before and now. Either may be stretched: LDraw models place flexible parts (a hose's
+// segments, a string) by matrices that scale them, and the part of the frame measured against may
+// be one (the 42099's frame part p140 is a hose segment four times as long as its shape). So the
+// inverses are worked out, not taken as transposes: taken so, a wheel turned 80 degrees against
+// that part came out as 0. The angle is from the trace of the part's motion, which a stretch of
+// the part itself leaves as it is.
+export function motionOf(refBefore: number[], before: number[], refNow: number[], now: number[]): { ldu: number; degrees: number } {
+  const m = (e: number[]) => new Matrix4().fromArray(e);
+  // The part's place in its reference's frame, before and now.
+  const a = m(refBefore).invert().multiply(m(before));
+  const b = m(refNow).invert().multiply(m(now));
+  const motion = a.clone().invert().multiply(b).elements;
+  // How far it went: from where it would be now had it kept its place in the reference.
+  const kept = m(refNow).multiply(a).elements;
+  const ldu = Math.hypot(now[12] - kept[12], now[13] - kept[13], now[14] - kept[14]);
+  const degrees = (Math.acos(Math.max(-1, Math.min(1, (motion[0] + motion[5] + motion[10] - 1) / 2))) * 180) / Math.PI;
+  return { ldu, degrees };
 }
