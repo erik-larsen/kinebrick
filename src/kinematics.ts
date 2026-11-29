@@ -228,13 +228,16 @@ export interface Options {
   // One problem: whether closing the loops keeps the tiers' correction over rounds while it
   // keeps the tree's basis (see closeLoops); off, it's worked out afresh every round.
   keepCorrection: boolean;
+  // Whether closing the loops ends once a round tried again on a basis worked out afresh still
+  // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
+  endRetried: boolean;
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
 // KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
-// KINEBRICK_SCRUB_JOINED=1 and KINEBRICK_KEEP_CORRECTION=0.
+// KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0 and KINEBRICK_END_RETRIED=0.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
 export const experiments: Options = {
   leastMotion: setting('KINEBRICK_LEAST') !== '0',
@@ -257,6 +260,7 @@ export const experiments: Options = {
   reuseSearch: setting('KINEBRICK_REUSE_SEARCH') !== '0',
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
+  endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -2093,6 +2097,11 @@ export class Kinematics {
     // as fast as worked out every round.
     let correction: ((offset: number[]) => number[] | null) | null = null;
     let madeIn = -1; // the round it was worked out in
+    // Whether the basis was worked out afresh because a round didn't halve the gaps, and whether the
+    // last round moved the bodies on such a basis: if the round after it doesn't halve them
+    // either, they're as close as they'll come, and the closing ends (see below).
+    let retrying = false;
+    let movedRetrying = false;
     let opened = Infinity; // how far apart the step left them
     for (let round = 0; round < 12; round++) {
       let gaps: number[] = [];
@@ -2139,9 +2148,15 @@ export class Kinematics {
             continue;
           }
         }
-        if (fresh) return last;
+        // The round tried again on a basis worked out afresh, and the gaps still not halved: they're
+        // as close as the model's rounded-off positions let them come. Without this, a big model's
+        // closing went on to its last round, the gaps going between 3 and 12 × 10⁻¹¹ LDU and the
+        // basis worked out afresh every other round (the 8110 Unimog U400's wheel, every step;
+        // decision 378). `fresh` alone never ended it: it's cleared as the round moves the bodies.
+        if (fresh || (movedRetrying && this.options.endRetried)) return last;
         basis = this.treeBasis();
         fresh = true;
+        retrying = true;
         previous = Infinity;
         before = null;
         continue;
@@ -2236,6 +2251,8 @@ export class Kinematics {
       if (one && !plain) solution = correction!(solution) ?? solution;
       this.move(fromBasis(solution, basis), 1);
       fresh = false;
+      movedRetrying = retrying;
+      retrying = false;
     }
     const gaps: number[] = [];
     this.buildEquations(gaps, null, true);
