@@ -2655,6 +2655,8 @@ export class Kinematics {
     // makeWorkingSet), those that tied their whole chains, and the most a shared column reached.
     rowsTested: 0,
     wholeRows: 0,
+    pushSmall: 0, // (prototype, KINEBRICK_WS_PUSH) push steps on the set and in full
+    pushFull: 0,
     mostShared: 0,
     compared: [] as { joint: number; angle: number; small: number; full: number; pose: number; angle2: number; small_ok: boolean }[],
     // The shadow mode: after each turn of a drag, how far the drag on the set and the same drag in
@@ -3354,6 +3356,53 @@ export class Kinematics {
   // point has nowhere to go, or only well off `dir`, or the step was undone; and 'blocked', with
   // the step undone, if `allowed` says no to where it left the model.
   pushStepByTiers(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
+    if (!this.options.workingSet || setting('KINEBRICK_WS_PUSH') !== '1') return this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+    return this.pushStepSet(body, grab, dir, step, allowed);
+  }
+
+  // (Prototype, step 7 of decision 378: KINEBRICK_WS_PUSH=1.) A push step on the drag's working
+  // set, as a turn's (see turnJointSet): the set made from the push's first two steps in full (the
+  // columns they moved, and the ring by tree paths), the steps after it on the set, and a step on
+  // the set that doesn't move, plays, changes the holds, or turns a ring column undone and worked
+  // again in full, and the set made afresh.
+  private pushStepSet(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
+    const joint = this.drag.turning!.joint;
+    const ws = this.ws;
+    const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
+    if (ours && ws!.confirmed && !this.wsExcluded(ws!)) {
+      const saved = this.stepState();
+      const way = dir.clone();
+      this.wsActive = true;
+      this.basisSmall = null;
+      let how: 'moved' | 'stuck' | 'blocked' = 'stuck';
+      try {
+        how = this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+      } finally {
+        this.wsActive = false;
+        this.basisSmall = null;
+      }
+      const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
+      const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : null;
+      if (!why) {
+        this.wsStats.small++;
+        this.wsStats.pushSmall++;
+        return how;
+      }
+      this.wsStats.fallback[why]++;
+      this.restoreStepState(saved);
+      dir.copy(way);
+    }
+    const before = this.snapshot();
+    const how = this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+    this.wsStats.pushFull++;
+    if (how === 'moved') {
+      const turned = this.jointAngles[joint] - before.jointAngles[joint];
+      this.ws = this.makeWorkingSet(joint, before, Math.max(Math.abs(turned), EPSILON), ours && !ws!.confirmed ? ws!.w : null);
+    }
+    return how;
+  }
+
+  private pushStepByTiersWhole(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
     const joint = this.drag.turning!.joint;
     const g = grab.clone().applyMatrix4(this.poses[body]);
     let played = false;
@@ -3449,7 +3498,7 @@ export class Kinematics {
       const pieces = Math.ceil(largest / MAX_TURN_STEP);
       const way = dir.clone();
       for (let i = 0; i < pieces; i++) {
-        const how = this.pushStepByTiers(body, grab, dir, step / pieces, allowed);
+        const how = this.pushStepByTiersWhole(body, grab, dir, step / pieces, allowed);
         if (how !== 'moved') {
           this.restore(before);
           dir.copy(way);
@@ -3491,6 +3540,23 @@ export class Kinematics {
   // With `play` false, and with loopPlay, only an exact motion: for a test of whether a control
   // can move at all, before friction pins are freed for it (see playMotion).
   // Null too where its sums meet a value that is not finite (see refuseNotFinite).
+  // (Prototype, KINEBRICK_WS_PUSH=1.) A joint's motion worked on the drag's working set for that
+  // joint where it has a confirmed one it may use, else in full: a push's aim at each step (see
+  // wayOnJoint in push.ts).
+  jointMotionForAim(joint: number): number[] | null {
+    const ws = this.ws;
+    const usable = setting('KINEBRICK_WS_PUSH') === '1' && this.options.workingSet && ws !== null && ws.drag === this.drag && ws.joint === joint && ws.confirmed && !this.wsExcluded(ws);
+    if (!usable) return this.jointMotion(joint, false);
+    this.wsActive = true;
+    this.basisSmall = null;
+    try {
+      return this.jointMotion(joint, false);
+    } finally {
+      this.wsActive = false;
+      this.basisSmall = null;
+    }
+  }
+
   jointMotion(joint: number, play = true): number[] | null {
     try {
       return this.jointMotionWhole(joint, play);
