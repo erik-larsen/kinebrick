@@ -239,8 +239,8 @@ export interface Options {
   // makeWorkingSet; decision 393); off with KINEBRICK_WS_PATHS=0.
   wsPaths: boolean;
   // Which frames a model on its tyres needs in the working set (see wsExcluded; decision 393):
-  // 'grabbed', the grabbed part's model's frame (the default); 'all', every frame, as before;
-  // 'none', no frame (KINEBRICK_WS_FRAME).
+  // 'none', no frame clause (the default); 'grabbed', the grabbed part's model's frame; 'all', every
+  // frame, as before (KINEBRICK_WS_FRAME).
   wsFrame: 'all' | 'grabbed' | 'none';
 }
 
@@ -274,7 +274,7 @@ export const experiments: Options = {
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
-  wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'grabbed') as Options['wsFrame'],
+  wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -3031,9 +3031,13 @@ export class Kinematics {
   // Not on the working set (decision 266, iii): tyres near what they may scrub (a car that might
   // roll rather than scrub), or a car on the ground whose frame isn't in the set: the grabbed
   // part's model's frame, not every model's in the file (decision 393: the 42055's mine truck
-  // beside its excavator; Options.wsFrame). With wsFrame 'none' the frame clause is left out: a
-  // tyre on the ground ties its whole chain, the frame's root with it, to the set's ring (see
-  // makeWorkingSet), and a step on the set that would roll the car turns the ring.
+  // beside its excavator; Options.wsFrame 'grabbed'). By default (wsFrame 'none') the frame clause
+  // is left out: a tyre on the ground ties its whole chain, the frame's root with it, to the set's
+  // ring (see makeWorkingSet), and a step on the set that would roll the car turns the ring. Its
+  // proof (decision 393): in compare mode on 31 functions of nine sets that steer or turn a wheel on
+  // the ground, no full turn moved a column outside the set by more than 9.7e-6 rad or 5.4e-5 LDU
+  // (the 42083 Bugatti Chiron's steering), the size of the closing's correction, against steps of
+  // 0.035 to 0.1 rad that opened the loops up to 1e-3 to 1e-1 LDU.
   private wsExcluded(ws: NonNullable<Kinematics['ws']>): boolean {
     if (this.scrubNeeded !== null || this.leastScrub > 0.9 * this.scrub) return true;
     if (this.options.wsFrame === 'none') return false;
