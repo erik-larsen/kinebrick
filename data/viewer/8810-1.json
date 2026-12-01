@@ -1,25 +1,25 @@
 {
   "set": "8810-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T07:46:41.537Z",
-  "load": 5.3,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:37:50.046Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 74,
-  "seconds": 67,
+  "seconds": 47,
   "functions": [
     {
       "function": 1,
       "does": "The handlebars steer the front wheel: the whole front fork, with its two long fork legs, headlight and handlebars, turns on a 4-long axle pushed down through the frame's motorcycle steering head.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 8,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": {
         "control": "p51 3176",
@@ -39,8 +39,8 @@
           "way": 1,
           "asked": 0.67,
           "went": 0.636,
-          "ms": 10,
-          "msOneCall": 7,
+          "ms": 13,
+          "msOneCall": 8,
           "stops": [
             "51/68"
           ],
@@ -175,8 +175,8 @@
             }
           ],
           "controlWent": [
-            36.19,
-            74.15
+            36.21,
+            74.21
           ],
           "moved": [
             "p41 3176",
@@ -190,36 +190,36 @@
           ],
           "went": {
             "p41 3176": [
-              36.19,
-              74.15
+              36.21,
+              74.21
             ],
             "p57 3707": [
-              43.5,
-              74.15
+              43.51,
+              74.21
             ],
             "p60 3707": [
-              43.5,
-              74.15
+              43.51,
+              74.21
             ],
             "p55 3705": [
-              24.13,
-              74.15
+              24.14,
+              74.21
             ],
             "p53 2695": [
-              26.98,
-              74.15
+              26.99,
+              74.21
             ],
             "p48 4150p01": [
-              74.78,
-              74.15
+              74.81,
+              74.21
             ],
             "p69 4273a": [
               53.62,
-              74.14
+              74.21
             ],
             "p70 4273a": [
               53.72,
-              74.16
+              74.21
             ]
           },
           "staysWent": {
@@ -253,21 +253,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 15
+      "seconds": 10
     },
     {
       "function": 2,
       "does": "The rear wheel rides on a swinging arm: two 1x6 technic plates pivot on the axle under the frame and carry the rear wheel's axle, and two shock absorbers run from pins high on the frame down to the rear axle, so the rear wheel can rise and fall.",
       "verdict": "shown",
-      "msOneCall": 2,
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 6
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -278,7 +278,7 @@
           "asked": 1.5,
           "went": 0,
           "ms": 0,
-          "msOneCall": 2,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p33 4262": [
@@ -386,7 +386,7 @@
           ],
           "controlWent": [
             12.05,
-            13.5
+            13.83
           ],
           "moved": [
             "p33 4262",
@@ -398,23 +398,23 @@
           "went": {
             "p33 4262": [
               12.05,
-              13.5
+              13.83
             ],
             "p21 3706": [
-              24.1,
-              10.79
+              24.09,
+              11.21
             ],
             "p26 2695": [
-              24.1,
-              10.79
+              24.09,
+              11.21
             ],
             "p16 4254": [
-              24.1,
-              6.36
+              24.09,
+              6.91
             ],
             "p18 4254": [
-              24.1,
-              6.36
+              24.09,
+              6.91
             ]
           },
           "staysWent": {
@@ -442,21 +442,21 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 9
+      "seconds": 5
     },
     {
       "function": 4,
       "does": "The two wheels roll freely; there's no drive. The front wheel turns on its 4-long axle between the fork legs, the rear wheel on its 6-long axle in the swinging arm.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 10,
       "msPerStep": 1,
       "time": {
-        "open": 5,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 22
+        "B": 18
       },
       "stop": null,
       "stops": [],
@@ -466,8 +466,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
-          "msOneCall": 8,
+          "ms": 40,
+          "msOneCall": 10,
           "stops": [],
           "moved": {}
         },
@@ -486,7 +486,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
+          "ms": 24,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -520,12 +520,16 @@
             },
             {
               "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
               "amount": -1
             }
           ],
           "controlWent": [
             0,
-            164.14
+            56.69
           ],
           "moved": [],
           "went": {},
@@ -559,7 +563,7 @@
           ],
           "controlWent": [
             0,
-            172.25
+            178.58
           ],
           "moved": [],
           "went": {},
@@ -568,21 +572,21 @@
           "stops": []
         }
       ],
-      "seconds": 27
+      "seconds": 20
     },
     {
       "function": 5,
       "does": "The parking stand under the middle of the bike folds: its two legs are hinge plates joined at the foot by a 1x4 plate, so the stand swings down to hold the bike up and up out of the way to ride.",
       "verdict": "shown",
-      "msOneCall": 5,
-      "msPerStep": 1,
+      "msOneCall": 6,
+      "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 13
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -604,8 +608,8 @@
           },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
-          "msOneCall": 5,
+          "ms": 17,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p30 4276b": [
@@ -647,8 +651,8 @@
           },
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
-          "msOneCall": 1,
+          "ms": 15,
+          "msOneCall": 2,
           "stops": [],
           "moved": {
             "p30 4276b": [
@@ -702,8 +706,8 @@
             }
           ],
           "controlWent": [
-            56.67,
-            138.69
+            39.6,
+            81.67
           ],
           "moved": [
             "p30 4276b",
@@ -711,12 +715,12 @@
           ],
           "went": {
             "p30 4276b": [
-              56.67,
-              138.69
+              39.6,
+              81.67
             ],
             "p34 3710": [
-              38.2,
-              138.69
+              26.69,
+              81.67
             ]
           },
           "staysWent": {
@@ -737,7 +741,7 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 12
     }
   ]
 }

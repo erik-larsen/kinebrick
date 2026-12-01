@@ -1,25 +1,25 @@
 {
   "set": "42040-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T09:11:33.990Z",
-  "load": 7.2,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:13:26.468Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 567,
-  "seconds": 154,
+  "seconds": 82,
   "functions": [
     {
       "function": 2,
       "does": "The propeller turns the engine's crankshaft, and the pistons pump up and down in their cylinders.",
       "verdict": "shown",
-      "msOneCall": 34,
-      "msPerStep": 7,
+      "msOneCall": 46,
+      "msPerStep": 4,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 13
+        "A": 0,
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 290,
-          "msOneCall": 34,
+          "ms": 174,
+          "msOneCall": 46,
           "stops": [],
           "moved": {
             "p75 2853": [
@@ -60,8 +60,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 254,
-          "msOneCall": 11,
+          "ms": 168,
+          "msOneCall": 12,
           "stops": [],
           "moved": {
             "p75 2853": [
@@ -113,8 +113,8 @@
             }
           ],
           "controlWent": [
-            68.63,
-            118.12
+            72.54,
+            130.07
           ],
           "moved": [
             "p75 2853",
@@ -126,23 +126,23 @@
           "went": {
             "p75 2853": [
               0,
-              118.13
+              130.07
             ],
             "p76 2852": [
-              17.15,
-              23.21
+              18.13,
+              25.71
             ],
             "p77 2852": [
-              17.15,
-              23.21
+              18.13,
+              25.71
             ],
             "p78 2851": [
-              11.65,
-              0.91
+              6.4,
+              0
             ],
             "p79 2851": [
-              13.99,
-              0.91
+              8.79,
+              0
             ]
           },
           "staysWent": {},
@@ -150,7 +150,7 @@
           "stops": []
         }
       ],
-      "seconds": 18
+      "seconds": 13
     },
     {
       "function": 3,
@@ -159,50 +159,38 @@
         "result": "partly",
         "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p251 at 0.068 rad (parts 165/254); the hatch should flip forward. Viewer sweep, decision 279."
       },
-      "verdict": "not shown",
-      "msOneCall": 30,
+      "verdict": "shown",
+      "msOneCall": 45,
       "msPerStep": 6,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
-      "stop": {
-        "control": "p251 32140",
-        "way": -1,
-        "went": -0.068,
-        "asked": 0.17,
-        "by": [
-          "165/254"
-        ]
-      },
-      "stops": [
-        "165/254"
-      ],
+      "stop": null,
+      "stops": [],
       "A": [
         {
           "control": "p251 32140",
           "way": 1,
-          "asked": 0.07,
-          "went": 0.07,
-          "ms": 13,
-          "msOneCall": 30,
+          "asked": 0.17,
+          "went": 0.17,
+          "ms": 20,
+          "msOneCall": 45,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p251 32140",
           "way": -1,
-          "asked": 0.17,
-          "went": -0.068,
+          "asked": 0.07,
+          "went": -0.07,
           "ms": 11,
-          "msOneCall": 8,
-          "stops": [
-            "165/254"
-          ],
+          "msOneCall": 10,
+          "stops": [],
           "moved": {}
         }
       ],
@@ -232,8 +220,8 @@
             }
           ],
           "controlWent": [
-            16.1,
-            14.65
+            16.07,
+            14.6
           ],
           "moved": [],
           "went": {},
@@ -242,29 +230,11 @@
           "stops": [
             "165/254",
             "251/424",
-            "254/422",
-            "249/254"
+            "254/422"
           ]
         }
       ],
-      "stopsJudged": [
-        {
-          "control": "p251 32140",
-          "judged": "to compare with the booklet",
-          "why": "a travel of 0.2 rad or less each way, stopped at -0.068 rad (165/254)"
-        }
-      ],
-      "stopVerdict": "not shown",
-      "byHand": {
-        "stop": "not shown",
-        "why": "the hatch flips forward to fill the tank, far past 0.17 rad",
-        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=115"
-      },
-      "moved": {
-        "verdict": "shown"
-      },
-      "why": "a collision stops a control: p251 32140: a travel of 0.2 rad or less each way, stopped at -0.068 rad (165/254) (the hatch flips forward to fill the tank, far past 0.17 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=115)",
-      "seconds": 17
+      "seconds": 12
     },
     {
       "function": 7,
@@ -273,12 +243,12 @@
       "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
-        "reach": 9,
+        "reach": 1,
         "A": 0,
-        "B": 7
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -357,8 +327,8 @@
             }
           ],
           "controlWent": [
-            13.8,
-            40.37
+            13.34,
+            38.96
           ],
           "moved": [
             "p371 2739a",
@@ -367,16 +337,16 @@
           ],
           "went": {
             "p371 2739a": [
-              41.39,
-              1.16
+              40.02,
+              0.72
             ],
             "p330 2736": [
-              29.62,
-              59.17
+              28.61,
+              56.97
             ],
             "p338 18945": [
               0,
-              59.88
+              57.51
             ]
           },
           "staysWent": {},
@@ -388,23 +358,21 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 21,
-      "commit": "2a66f499",
-      "date": "2026-11-25T15:24:08.326Z"
+      "seconds": 9
     },
     {
       "function": 9,
       "does": "The wheels under the floats roll.",
       "verdict": "shown",
-      "msOneCall": 30,
-      "msPerStep": 4,
+      "msOneCall": 39,
+      "msPerStep": 3,
       "time": {
-        "open": 12,
+        "open": 6,
         "collisions": 0,
         "first": 0,
-        "reach": 16,
+        "reach": 2,
         "A": 1,
-        "B": 54
+        "B": 39
       },
       "stop": null,
       "stops": [],
@@ -414,8 +382,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 135,
-          "msOneCall": 30,
+          "ms": 65,
+          "msOneCall": 39,
           "stops": [],
           "moved": {}
         },
@@ -424,8 +392,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 112,
-          "msOneCall": 7,
+          "ms": 57,
+          "msOneCall": 10,
           "stops": [],
           "moved": {}
         },
@@ -434,8 +402,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 105,
-          "msOneCall": 8,
+          "ms": 51,
+          "msOneCall": 7,
           "stops": [],
           "moved": {}
         },
@@ -444,8 +412,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 111,
-          "msOneCall": 6,
+          "ms": 51,
+          "msOneCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -454,8 +422,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 160,
-          "msOneCall": 11,
+          "ms": 146,
+          "msOneCall": 10,
           "stops": [],
           "moved": {}
         },
@@ -464,28 +432,28 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 152,
+          "ms": 135,
+          "msOneCall": 10,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p173 56903",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 127,
+          "msOneCall": 8,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p173 56903",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 123,
           "msOneCall": 7,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p173 56903",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 144,
-          "msOneCall": 8,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p173 56903",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 155,
-          "msOneCall": 8,
           "stops": [],
           "moved": {}
         }
@@ -517,7 +485,7 @@
           ],
           "controlWent": [
             0,
-            177.74
+            114.37
           ],
           "moved": [],
           "went": {},
@@ -551,7 +519,7 @@
           ],
           "controlWent": [
             0,
-            112.24
+            94.29
           ],
           "moved": [],
           "went": {},
@@ -585,7 +553,7 @@
           ],
           "controlWent": [
             0.01,
-            157.78
+            155
           ],
           "moved": [],
           "went": {},
@@ -619,7 +587,7 @@
           ],
           "controlWent": [
             0.01,
-            99.66
+            113.27
           ],
           "moved": [],
           "went": {},
@@ -628,7 +596,7 @@
           "stops": []
         }
       ],
-      "seconds": 83
+      "seconds": 48
     }
   ]
 }

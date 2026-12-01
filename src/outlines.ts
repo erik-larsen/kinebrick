@@ -68,6 +68,12 @@ export class Outlines {
     pass.enabled = objects.length > 0;
   }
 
+  // Every object outlined now, of any kind. Their parts are drawn by their own objects, not in
+  // batches (see instancing.ts): OutlinePass outlines objects, drawing the rest as they are drawn.
+  outlined(): Object3D[] {
+    return [...this.passes.values()].flatMap((pass) => (pass.enabled ? pass.selectedObjects : []));
+  }
+
   setSize(width: number, height: number) {
     this.composer.setSize(width, height);
   }

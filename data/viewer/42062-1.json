@@ -1,25 +1,25 @@
 {
   "set": "42062-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T09:16:29.608Z",
-  "load": 8.1,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:07:19.238Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 627,
-  "seconds": 143,
+  "seconds": 96,
   "functions": [
     {
       "function": 6,
       "does": "The upper gear at the reach stacker's back end raises and lowers the boom: a worm on its axle turns a 20 tooth gear, whose crank arm and links push the boom up about its pivot.",
       "verdict": "shown",
-      "msOneCall": 65,
-      "msPerStep": 12,
+      "msOneCall": 77,
+      "msPerStep": 13,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 16
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 531,
-          "msOneCall": 65,
+          "ms": 555,
+          "msOneCall": 77,
           "stops": [],
           "moved": {
             "p443 42062 - 18575": [
@@ -56,7 +56,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 481,
+          "ms": 516,
           "msOneCall": 18,
           "stops": [],
           "moved": {
@@ -106,7 +106,7 @@
           ],
           "controlWent": [
             0,
-            131.75
+            149.11
           ],
           "moved": [
             "p443 42062 - 18575",
@@ -116,14 +116,14 @@
           "went": {
             "p443 42062 - 18575": [
               0,
-              11.34
+              7.46
             ],
             "p510 18940": [
-              24.47,
-              7.52
+              16.26,
+              5.05
             ],
             "p547 32524": [
-              79.17,
+              52.6,
               0
             ]
           },
@@ -134,26 +134,24 @@
             ]
           },
           "staysMoved": [],
-          "stops": [
-            "510/533"
-          ]
+          "stops": []
         }
       ],
-      "seconds": 22
+      "seconds": 15
     },
     {
       "function": 7,
       "does": "The knob beside the boom's base extends and retracts the boom: axles linked by angle connectors run up the boom to the rack under its inner section (how they drive it is read from the model and unsure).",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 7
       },
       "stop": null,
       "stops": [],
@@ -164,7 +162,7 @@
           "asked": 1.5,
           "went": 0,
           "ms": 0,
-          "msOneCall": 8,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p511 18942 against p510 18940": [
@@ -224,7 +222,7 @@
           ],
           "controlWent": [
             0,
-            76.85
+            76.86
           ],
           "moved": [
             "p511 18942 against p510 18940",
@@ -233,11 +231,11 @@
           "went": {
             "p511 18942 against p510 18940": [
               90.54,
-              0.6
+              0
             ],
             "p547 32524 against p510 18940": [
-              80.55,
-              10.33
+              80.53,
+              10.35
             ]
           },
           "staysWent": {
@@ -253,45 +251,33 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 14
+      "seconds": 10
     },
     {
       "function": 8,
       "does": "The spreader turns on the boom's tip to line up with a container.",
       "verdict": "shown",
-      "msOneCall": 166,
-      "msPerStep": 26,
+      "msOneCall": 152,
+      "msPerStep": 23,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 15
+        "B": 11
       },
-      "stop": {
-        "control": "p547 32524",
-        "way": 1,
-        "went": 0.244,
-        "asked": 1.5,
-        "by": [
-          "511/591"
-        ]
-      },
-      "stops": [
-        "511/591"
-      ],
+      "stop": null,
+      "stops": [],
       "A": [
         {
           "control": "p547 32524",
           "way": 1,
-          "asked": 1.5,
-          "went": 0.244,
-          "ms": 176,
-          "msOneCall": 166,
-          "stops": [
-            "511/591"
-          ],
+          "asked": 0.23,
+          "went": 0.23,
+          "ms": 154,
+          "msOneCall": 152,
+          "stops": [],
           "moved": {
             "p511 18942": [
               0,
@@ -302,10 +288,10 @@
         {
           "control": "p547 32524",
           "way": -1,
-          "asked": 0.23,
-          "went": -0.23,
-          "ms": 174,
-          "msOneCall": 111,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 475,
+          "msOneCall": 82,
           "stops": [],
           "moved": {
             "p511 18942": [
@@ -341,8 +327,8 @@
             }
           ],
           "controlWent": [
-            95.35,
-            105.22
+            82.08,
+            86.31
           ],
           "moved": [],
           "went": {},
@@ -353,37 +339,24 @@
             ]
           },
           "staysMoved": [],
-          "stops": [
-            "511/591"
-          ]
+          "stops": []
         }
       ],
-      "stopsJudged": [
-        {
-          "control": "p547 32524",
-          "judged": "stands",
-          "why": "stopped at +0.244 rad (511/591); kinds hinge: spreader"
-        }
-      ],
-      "stopVerdict": "shown",
-      "moved": {
-        "verdict": "shown"
-      },
-      "seconds": 20
+      "seconds": 14
     },
     {
       "function": 10,
       "does": "The reach stacker's four wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 57,
+      "msOneCall": 74,
       "msPerStep": 12,
       "time": {
-        "open": 12,
+        "open": 6,
         "collisions": 0,
         "first": 0,
-        "reach": 8,
+        "reach": 1,
         "A": 4,
-        "B": 64
+        "B": 46
       },
       "stop": null,
       "stops": [],
@@ -393,8 +366,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 504,
-          "msOneCall": 57,
+          "ms": 533,
+          "msOneCall": 74,
           "stops": [],
           "moved": {}
         },
@@ -403,8 +376,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 476,
-          "msOneCall": 21,
+          "ms": 516,
+          "msOneCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -413,48 +386,48 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 460,
+          "ms": 490,
+          "msOneCall": 25,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p601 55981",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 474,
           "msOneCall": 20,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p601 55981",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 443,
-          "msOneCall": 22,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p603 55981",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 449,
-          "msOneCall": 19,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p603 55981",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
           "ms": 461,
           "msOneCall": 19,
           "stops": [],
           "moved": {}
         },
         {
+          "control": "p603 55981",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 476,
+          "msOneCall": 18,
+          "stops": [],
+          "moved": {}
+        },
+        {
           "control": "p605 55981",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 449,
-          "msOneCall": 19,
+          "ms": 480,
+          "msOneCall": 18,
           "stops": [],
           "moved": {}
         },
@@ -463,8 +436,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 464,
-          "msOneCall": 19,
+          "ms": 477,
+          "msOneCall": 20,
           "stops": [],
           "moved": {}
         }
@@ -495,8 +468,8 @@
             }
           ],
           "controlWent": [
-            94.12,
-            117.21
+            79.74,
+            99.32
           ],
           "moved": [],
           "went": {},
@@ -518,11 +491,19 @@
             {
               "kind": "round",
               "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
-            77.61,
-            96.64
+            84.57,
+            105.34
           ],
           "moved": [],
           "went": {},
@@ -555,8 +536,8 @@
             }
           ],
           "controlWent": [
-            116.58,
-            145.17
+            114.06,
+            142.06
           ],
           "moved": [],
           "went": {},
@@ -589,19 +570,17 @@
             }
           ],
           "controlWent": [
-            245.16,
-            128.03
+            236.41,
+            83.7
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": [
-            "290/604"
-          ]
+          "stops": []
         }
       ],
-      "seconds": 87
+      "seconds": 57
     }
   ]
 }

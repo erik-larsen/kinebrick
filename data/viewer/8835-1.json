@@ -1,11 +1,11 @@
 {
   "set": "8835-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T08:43:49.531Z",
+  "commit": "05641e17",
+  "date": "2026-12-01T13:19:11.743Z",
   "load": 6.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 235,
-  "seconds": 107,
+  "seconds": 77,
   "functions": [
     {
       "function": 1,
@@ -14,12 +14,12 @@
       "msOneCall": 10,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,7 +29,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 52,
+          "ms": 44,
           "msOneCall": 10,
           "stops": [],
           "moved": {
@@ -64,7 +64,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 35,
+          "ms": 38,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -122,7 +122,7 @@
           ],
           "controlWent": [
             0,
-            100.7
+            101.25
           ],
           "moved": [
             "p63 2823 against p29 3703",
@@ -131,16 +131,16 @@
           ],
           "went": {
             "p63 2823 against p29 3703": [
-              3.36,
+              3.38,
               0
             ],
             "p75 3707": [
               0,
-              8.39
+              8.44
             ],
             "p71 3706": [
               0,
-              8.39
+              8.44
             ]
           },
           "staysWent": {
@@ -161,25 +161,21 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "The wedge-belt wheel on the cab's left side tilts the mast: it swings a short liftarm whose pin is in the black 1x6 link from the mast, so turning it pulls the mast back or pushes it forward about its bottom axle.",
-      "held": {
-        "result": "partly",
-        "reason": "The viewer sweep does not show it: the viewer's turn of the wedge-belt wheel goes 0.035 rad each way and leaves p63 2823 still, and a pointer drag moves no listed part more than 0.6 (the sweep at 85aa8904, decision 355)."
-      },
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
       "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 10
       },
       "stop": {
         "control": "p207 4185a",
@@ -202,8 +198,8 @@
           ],
           "asked": 1.5,
           "went": 1.081,
-          "ms": 68,
-          "msOneCall": 8,
+          "ms": 50,
+          "msOneCall": 7,
           "stops": [
             "179/208"
           ],
@@ -238,8 +234,8 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 81,
-          "msOneCall": 4,
+          "ms": 60,
+          "msOneCall": 3,
           "stops": [],
           "moved": {
             "p29 3703": [
@@ -341,23 +337,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 17,
-      "commit": "2a66f499",
-      "date": "2026-11-25T15:53:19.505Z"
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The yellow round knob on the cab roof steers the rear wheels: its vertical axle runs down through the cab to a bevel gear, which turns an 8-tooth gear on the rack under the rear, pushing the steering arms.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 10,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -367,8 +361,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 42,
-          "msOneCall": 8,
+          "ms": 31,
+          "msOneCall": 10,
           "stops": [],
           "moved": {
             "p13 3743": [
@@ -410,7 +404,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 32,
+          "ms": 25,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -487,24 +481,24 @@
           ],
           "went": {
             "p13 3743": [
-              20.91,
+              20.94,
               0
             ],
             "p9 4261": [
               0,
-              30.3
+              30.35
             ],
             "p15 4261": [
               0,
-              30.3
+              30.35
             ],
             "p14 2695c01": [
-              10.45,
-              34.04
+              10.47,
+              34.1
             ],
             "p18 2695c01": [
-              10.45,
-              34.04
+              10.47,
+              34.1
             ]
           },
           "staysWent": {
@@ -525,7 +519,7 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     },
     {
       "function": 4,
@@ -534,12 +528,12 @@
       "msOneCall": 11,
       "msPerStep": 1,
       "time": {
-        "open": 10,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
+        "reach": 0,
         "A": 0,
-        "B": 51
+        "B": 37
       },
       "stop": null,
       "stops": [],
@@ -549,7 +543,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 42,
+          "ms": 44,
           "msOneCall": 11,
           "stops": [],
           "moved": {}
@@ -559,7 +553,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 35,
+          "ms": 36,
           "msOneCall": 3,
           "stops": [],
           "moved": {}
@@ -570,7 +564,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 34,
-          "msOneCall": 2,
+          "msOneCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -579,7 +573,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 31,
+          "ms": 30,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -589,7 +583,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
+          "ms": 30,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -599,8 +593,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 30,
-          "msOneCall": 3,
+          "ms": 29,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -619,7 +613,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 30,
+          "ms": 29,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -652,7 +646,7 @@
           ],
           "controlWent": [
             0,
-            100.53
+            101.21
           ],
           "moved": [],
           "went": {},
@@ -686,7 +680,7 @@
           ],
           "controlWent": [
             0,
-            128.69
+            122.35
           ],
           "moved": [],
           "went": {},
@@ -720,7 +714,7 @@
           ],
           "controlWent": [
             0,
-            167.69
+            172.12
           ],
           "moved": [],
           "went": {},
@@ -754,7 +748,7 @@
           ],
           "controlWent": [
             0,
-            64.55
+            63.81
           ],
           "moved": [],
           "went": {},
@@ -763,7 +757,7 @@
           "stops": []
         }
       ],
-      "seconds": 62
+      "seconds": 42
     }
   ]
 }

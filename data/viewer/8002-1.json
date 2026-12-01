@@ -1,25 +1,25 @@
 {
   "set": "8002-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T09:08:24.042Z",
-  "load": 7.8,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:32:20.692Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 535,
-  "seconds": 81,
+  "seconds": 54,
   "functions": [
     {
       "function": 1,
       "does": "The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor.",
       "verdict": "shown",
-      "msOneCall": 3,
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 6
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -30,7 +30,7 @@
           "asked": 0.02,
           "went": 0,
           "ms": 0,
-          "msOneCall": 3,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p0 32009 against p305 32016": [
@@ -73,16 +73,16 @@
             }
           ],
           "controlWent": [
-            11.86,
-            4.46
+            11.87,
+            2.61
           ],
           "moved": [
             "p0 32009 against p305 32016"
           ],
           "went": {
             "p0 32009 against p305 32016": [
-              11.86,
-              4.46
+              11.87,
+              2.61
             ]
           },
           "staysWent": {},
@@ -94,21 +94,21 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 12
+      "seconds": 7
     },
     {
       "function": 2,
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
-      "msOneCall": 38,
-      "msPerStep": 4,
+      "msOneCall": 50,
+      "msPerStep": 6,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 9
       },
       "stop": {
         "control": "p551 32073",
@@ -128,8 +128,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 119,
-          "msOneCall": 38,
+          "ms": 66,
+          "msOneCall": 50,
           "stops": [],
           "moved": {
             "p564 6536 against p305 32016": [
@@ -147,8 +147,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.105,
-          "ms": 12,
-          "msOneCall": 7,
+          "ms": 19,
+          "msOneCall": 10,
           "stops": [
             "558/560"
           ],
@@ -190,30 +190,29 @@
             }
           ],
           "controlWent": [
-            57.37,
-            91.77
+            59.92,
+            97.08
           ],
           "moved": [
             "p564 6536 against p305 32016"
           ],
           "went": {
             "p564 6536 against p305 32016": [
-              90.72,
-              91.77
+              94.75,
+              97.08
             ]
           },
           "staysWent": {
             "p0 32009 against p305 32016": [
               0,
-              3.62
+              0
             ]
           },
-          "staysMoved": [
-            "p0 32009 against p305 32016"
-          ],
+          "staysMoved": [],
           "stops": [
+            "558/560",
             "557/577",
-            "558/560"
+            "241/569"
           ]
         }
       ],
@@ -228,21 +227,25 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim.",
+      "held": {
+        "result": "partly",
+        "reason": "Under a hand each arm swings (18 and 91 LDU), but the body p0, listed to stay, shifts 3.3 LDU and turns 3.69 degrees with it, over a tenth of the least-moved listed part (18.5). The viewer's own turn does not take the controls p238 and p250. Full viewer sweep at ac22e339, decision 363."
+      },
       "verdict": "not shown",
-      "msOneCall": 3,
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 8,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -253,7 +256,7 @@
           "asked": 0.6,
           "went": 0,
           "ms": 0,
-          "msOneCall": 3,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p619 6536 against p0 32009": [
@@ -359,7 +362,7 @@
           ],
           "controlWent": [
             1.06,
-            8.24
+            7.41
           ],
           "moved": [
             "p619 6536 against p0 32009",
@@ -368,17 +371,17 @@
           "went": {
             "p619 6536 against p0 32009": [
               18.49,
-              7.92
+              7.51
             ],
             "p856 6536 against p0 32009": [
               1.19,
-              2.61
+              1.18
             ]
           },
           "staysWent": {
             "p0 32009": [
               3.3,
-              3.69
+              0.72
             ]
           },
           "staysMoved": [
@@ -407,7 +410,7 @@
           ],
           "controlWent": [
             1.05,
-            38.47
+            38.3
           ],
           "moved": [
             "p619 6536 against p0 32009",
@@ -416,17 +419,17 @@
           "went": {
             "p619 6536 against p0 32009": [
               2.69,
-              2.8
+              1.21
             ],
             "p856 6536 against p0 32009": [
-              90.81,
-              35.92
+              90.84,
+              35.85
             ]
           },
           "staysWent": {
             "p0 32009": [
-              3.26,
-              3.69
+              3.27,
+              0.71
             ]
           },
           "staysMoved": [
@@ -441,7 +444,7 @@
       ],
       "why": "by hand: p0 32009 listed to stay moved",
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 21
+      "seconds": 13
     },
     {
       "function": 5,
@@ -451,15 +454,15 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 37,
-      "msPerStep": 11,
+      "msOneCall": 47,
+      "msPerStep": 9,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 14
+        "B": 9
       },
       "stop": {
         "control": "p11 3707",
@@ -480,8 +483,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.035,
-          "ms": 11,
-          "msOneCall": 37,
+          "ms": 9,
+          "msOneCall": 47,
           "stops": [
             "16/45"
           ],
@@ -501,8 +504,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.663,
-          "ms": 59,
-          "msOneCall": 9,
+          "ms": 39,
+          "msOneCall": 8,
           "stops": [
             "24/118"
           ],
@@ -544,8 +547,8 @@
             }
           ],
           "controlWent": [
-            32.92,
-            43.36
+            33.06,
+            43.4
           ],
           "moved": [
             "p164 32310 against p0 32009",
@@ -553,12 +556,12 @@
           ],
           "went": {
             "p164 32310 against p0 32009": [
-              124.88,
-              43.3
+              125.39,
+              43.4
             ],
             "p182 32310 against p0 32009": [
-              124.88,
-              43.3
+              125.39,
+              43.4
             ]
           },
           "staysWent": {},
@@ -580,21 +583,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 19
+      "seconds": 12
     },
     {
       "function": 6,
       "does": "The single back leg swings up over the back to close the wheel, and down again to stand on.",
       "verdict": "shown",
-      "msOneCall": 3,
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 6
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -605,7 +608,7 @@
           "asked": 0.01,
           "went": 0,
           "ms": 0,
-          "msOneCall": 3,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p197 32310 against p0 32009": [
@@ -649,7 +652,7 @@
           ],
           "controlWent": [
             7.95,
-            3.49
+            0.44
           ],
           "moved": [
             "p197 32310 against p0 32009"
@@ -657,7 +660,7 @@
           "went": {
             "p197 32310 against p0 32009": [
               10.01,
-              4.14
+              2.84
             ]
           },
           "staysWent": {},
@@ -669,7 +672,7 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 12
+      "seconds": 7
     }
   ]
 }

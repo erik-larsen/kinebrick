@@ -1,29 +1,25 @@
 {
   "set": "42053-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T10:01:18.821Z",
-  "load": 7.8,
+  "commit": "05641e17",
+  "date": "2026-12-01T12:58:23.958Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 1132,
-  "seconds": 357,
+  "seconds": 105,
   "functions": [
     {
       "function": 5,
       "does": "The knob on top of the upper body, behind the cab, raises and lowers the cab: its upright shaft carries a worm that turns a 24 tooth gear, whose two arms lift the cab on a parallel linkage, so the cab rises well above the upper body and stays level.",
-      "held": {
-        "result": "partly",
-        "reason": "In the viewer neither a turn of the control nor a push by hand moves these listed parts: p2196, p2201, p2222, p2407 (one of the four moves). Viewer sweep, decision 279."
-      },
       "verdict": "shown",
-      "msOneCall": 91,
-      "msPerStep": 20,
+      "msOneCall": 152,
+      "msPerStep": 10,
       "time": {
-        "open": 6,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 3,
-        "B": 22
+        "B": 12
       },
       "stop": null,
       "stops": [],
@@ -37,8 +33,8 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 862,
-          "msOneCall": 91,
+          "ms": 418,
+          "msOneCall": 152,
           "stops": [],
           "moved": {
             "p2196 4716": [
@@ -76,8 +72,8 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 814,
-          "msOneCall": 28,
+          "ms": 379,
+          "msOneCall": 19,
           "stops": [],
           "moved": {
             "p2196 4716": [
@@ -117,7 +113,9 @@
             2228,
             2235
           ],
-          "shift": [],
+          "shift": [
+            "2 friction pins that held it can now turn: drag it again"
+          ],
           "drags": [
             {
               "kind": "round",
@@ -157,7 +155,7 @@
             ],
             "p2222 42053 - 33299b": [
               0,
-              6.16
+              6.13
             ],
             "p2407 32073": [
               17.12,
@@ -178,23 +176,21 @@
           "stops": []
         }
       ],
-      "seconds": 31,
-      "commit": "2a66f499",
-      "date": "2026-11-25T15:24:21.882Z"
+      "seconds": 19
     },
     {
       "function": 6,
       "does": "The 20 tooth gear at the back of the chassis steers the front wheels: a long shaft down the middle of the chassis carries its turn to a 12 tooth gear at the front, which slides a rack that turns the front wheels.",
       "verdict": "shown",
-      "msOneCall": 85,
+      "msOneCall": 147,
       "msPerStep": 11,
       "time": {
-        "open": 6,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 15,
+        "reach": 1,
         "A": 1,
-        "B": 17
+        "B": 11
       },
       "stop": {
         "control": "p201 32269",
@@ -215,8 +211,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.837,
-          "ms": 264,
-          "msOneCall": 85,
+          "ms": 256,
+          "msOneCall": 147,
           "stops": [
             "48/65"
           ],
@@ -256,7 +252,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.837,
-          "ms": 228,
+          "ms": 247,
           "msOneCall": 18,
           "stops": [
             "49/64"
@@ -378,21 +374,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 40
+      "seconds": 17
     },
     {
       "function": 7,
       "does": "The upper body, with the boom and cab, slews round by hand on the turntable on top of the chassis.",
       "verdict": "shown",
-      "msOneCall": 81,
-      "msPerStep": 16,
+      "msOneCall": 152,
+      "msPerStep": 6,
       "time": {
-        "open": 6,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 20,
+        "reach": 1,
         "A": 1,
-        "B": 19
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -402,8 +398,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 666,
-          "msOneCall": 81,
+          "ms": 236,
+          "msOneCall": 152,
           "stops": [],
           "moved": {
             "p0 92907": [
@@ -425,8 +421,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 633,
-          "msOneCall": 23,
+          "ms": 231,
+          "msOneCall": 16,
           "stops": [],
           "moved": {
             "p0 92907": [
@@ -471,15 +467,15 @@
           ],
           "controlWent": [
             0,
-            132.14
+            132.08
           ],
           "moved": [
             "p0 92907"
           ],
           "went": {
             "p0 92907": [
-              182.81,
-              132.14
+              182.77,
+              132.08
             ]
           },
           "staysWent": {
@@ -496,21 +492,21 @@
           "stops": []
         }
       ],
-      "seconds": 47
+      "seconds": 16
     },
     {
       "function": 9,
       "does": "The four wheels roll freely; there is no drive.",
       "verdict": "shown",
-      "msOneCall": 104,
-      "msPerStep": 12,
+      "msOneCall": 155,
+      "msPerStep": 9,
       "time": {
-        "open": 15,
+        "open": 9,
         "collisions": 0,
         "first": 0,
-        "reach": 78,
-        "A": 4,
-        "B": 142
+        "reach": 6,
+        "A": 3,
+        "B": 35
       },
       "stop": null,
       "stops": [],
@@ -520,8 +516,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 520,
-          "msOneCall": 104,
+          "ms": 372,
+          "msOneCall": 155,
           "stops": [],
           "moved": {}
         },
@@ -530,7 +526,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 495,
+          "ms": 370,
           "msOneCall": 20,
           "stops": [],
           "moved": {}
@@ -540,8 +536,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 469,
-          "msOneCall": 19,
+          "ms": 359,
+          "msOneCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -550,7 +546,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 469,
+          "ms": 333,
           "msOneCall": 19,
           "stops": [],
           "moved": {}
@@ -560,8 +556,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 448,
-          "msOneCall": 24,
+          "ms": 374,
+          "msOneCall": 19,
           "stops": [],
           "moved": {}
         },
@@ -570,8 +566,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 446,
-          "msOneCall": 21,
+          "ms": 345,
+          "msOneCall": 19,
           "stops": [],
           "moved": {}
         },
@@ -580,8 +576,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 454,
-          "msOneCall": 18,
+          "ms": 335,
+          "msOneCall": 19,
           "stops": [],
           "moved": {}
         },
@@ -590,7 +586,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 467,
+          "ms": 332,
           "msOneCall": 18,
           "stops": [],
           "moved": {}
@@ -623,7 +619,7 @@
           ],
           "controlWent": [
             0,
-            147.3
+            68.34
           ],
           "moved": [],
           "went": {},
@@ -657,7 +653,7 @@
           ],
           "controlWent": [
             0,
-            142.77
+            173.14
           ],
           "moved": [],
           "went": {},
@@ -679,7 +675,7 @@
           ],
           "controlWent": [
             0,
-            176.96
+            132.56
           ],
           "moved": [],
           "went": {},
@@ -701,7 +697,7 @@
           ],
           "controlWent": [
             0,
-            156.59
+            118.97
           ],
           "moved": [],
           "went": {},
@@ -710,7 +706,7 @@
           "stops": []
         }
       ],
-      "seconds": 239
+      "seconds": 53
     }
   ]
 }

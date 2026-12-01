@@ -181,13 +181,12 @@
     ]
   },
   "generated": {
-    "commit": "e32f5816",
-    "uncommitted": true,
-    "date": "2026-11-25",
-    "seconds": 393,
+    "commit": "d3e2db12",
+    "date": "2026-12-01",
+    "seconds": 175,
     "counts": {
-      "no": 1,
-      "partly": 4,
+      "no": 2,
+      "partly": 3,
       "works": 5,
       "not back": 1,
       "moved whole": 1
@@ -496,8 +495,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 8,
-        "peak": 972
+        "seconds": 6.4
       },
       {
         "result": "partly",
@@ -524,7 +522,7 @@
             ],
             "p1869 57520": [
               0,
-              4.56e-30
+              1.17e-30
             ],
             "p418 64178": [
               0,
@@ -589,8 +587,7 @@
             0.5
           ]
         ],
-        "seconds": 14.2,
-        "peak": 991
+        "seconds": 7.2
       },
       {
         "result": "partly",
@@ -607,7 +604,7 @@
           {
             "p418 64178 against p1175 18939": [
               0,
-              1.18e-97
+              1.68e-98
             ]
           }
         ],
@@ -664,8 +661,7 @@
             0.5
           ]
         ],
-        "seconds": 13.9,
-        "peak": 962
+        "seconds": 7.1
       },
       {
         "result": "partly",
@@ -758,8 +754,7 @@
             0.5
           ]
         ],
-        "seconds": 19.2,
-        "peak": 882
+        "seconds": 9.3
       },
       {
         "result": "works",
@@ -773,11 +768,11 @@
           {
             "p1616 32270": [
               0.0346,
-              6.44e-93
+              7.4e-93
             ],
             "p1599 42055 - 18938": [
               0.2,
-              6.44e-93
+              7.4e-93
             ],
             "p1869 57520": [
               0.235,
@@ -785,7 +780,7 @@
             ],
             "p418 64178": [
               0,
-              1.29e-93
+              1.48e-93
             ]
           }
         ],
@@ -813,8 +808,7 @@
             ]
           ]
         ],
-        "seconds": 26.8,
-        "peak": 963
+        "seconds": 14.3
       },
       {
         "result": "works",
@@ -880,8 +874,7 @@
             0.5
           ]
         ],
-        "seconds": 9.2,
-        "peak": 999
+        "seconds": 6.3
       },
       {
         "result": "works",
@@ -911,7 +904,7 @@
             ],
             "p418 64178": [
               0,
-              1.75e-54
+              1.48e-56
             ]
           }
         ],
@@ -945,8 +938,7 @@
             "limit"
           ]
         ],
-        "seconds": 85.2,
-        "peak": 968
+        "seconds": 25.5
       },
       {
         "result": "works",
@@ -967,7 +959,7 @@
               0
             ],
             "p49 87761": [
-              4.52e-8,
+              0,
               15.3
             ],
             "p294 56145": [
@@ -1036,93 +1028,92 @@
             0.93
           ]
         ],
-        "seconds": 11.2,
-        "peak": 993
+        "seconds": 11.2
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "In the viewer neither a turn of the control nor a push by hand moves these listed parts: p263, p264. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
+        "result": "no",
+        "turned": [
+          [
+            0,
+            0
+          ]
+        ],
+        "still": [
+          "p263 18945",
+          "p264 18945"
+        ],
+        "rates": [
+          {
+            "p263 18945": [
               0,
-              -1.2
-            ]
-          ],
-          "rates": [
-            {
-              "p263 18945": [
-                0.644,
-                51.5
-              ],
-              "p264 18945": [
-                0.644,
-                51.5
-              ],
-              "p300 56145": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
-            [
+              0
+            ],
+            "p264 18945": [
               0,
-              1,
-              22,
-              249,
+              0
+            ],
+            "p300 56145": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
               0,
               0
             ],
             [
               0,
-              -1,
-              249,
-              255,
-              1.2,
-              1.2
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "judged": [
+          0
+        ],
+        "cause": "stopped-early",
+        "collisionStops": [
+          [
+            0,
+            1,
+            22,
+            249,
+            0,
+            0
           ],
-          "seconds": 17.1,
-          "peak": 975
-        }
+          [
+            0,
+            -1,
+            237,
+            237,
+            0,
+            0
+          ]
+        ],
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -1235,13 +1226,12 @@
           ]
         ],
         "strayed": [
-          "p126 6141",
-          "p236 40490",
-          "p124 4274",
-          "p365 3062b",
-          "p123 4274",
           "p259 2780",
-          "p125 6141"
+          "p125 6141",
+          "p90 4274",
+          "p236 40490",
+          "p234 2780",
+          "p123 4274"
         ],
         "movedBy": [
           [],
@@ -1249,9 +1239,16 @@
           [],
           []
         ],
-        "seconds": 129.2,
-        "peak": 992
+        "seconds": 78.1
       }
-    ]
+    ],
+    "peak": 1391,
+    "replay": {
+      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "c21d5f713622da76aeed77e3f3e7024381bad0d40c5aed44173d17aab1fb7351"
+    }
   }
 }

@@ -72,7 +72,9 @@ export class Appearance {
     this.mech = mech;
     while (this.bodyMaterials.length < mech.bodies.length) {
       const i = this.bodyMaterials.length;
-      this.bodyMaterials.push(new MeshStandardMaterial({ color: BODY_COLOURS[i % BODY_COLOURS.length], roughness: 0.6 }));
+      // Bodies of one colour share its material, so that their parts of one shape are drawn together
+      // (see instancing.ts).
+      this.bodyMaterials.push(i < BODY_COLOURS.length ? new MeshStandardMaterial({ color: BODY_COLOURS[i], roughness: 0.6 }) : this.bodyMaterials[i % BODY_COLOURS.length]);
     }
     this.frozenBodies.clear();
     this.focusBodies = null;

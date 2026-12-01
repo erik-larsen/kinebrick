@@ -155,13 +155,12 @@
     ]
   },
   "generated": {
-    "commit": "e32f5816",
-    "uncommitted": true,
-    "date": "2026-11-25",
-    "seconds": 9,
+    "commit": "65a4403b",
+    "date": "2026-12-01",
+    "seconds": 6,
     "counts": {
-      "works": 3,
-      "partly": 2,
+      "works": 4,
+      "partly": 1,
       "skipped": 1,
       "no": 2,
       "not checked": 1
@@ -241,7 +240,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -265,35 +264,35 @@
           {
             "p288 23948": [
               1.52,
-              4.77e-13
+              3.8e-13
             ],
             "p289 94925": [
               1.52,
-              4.94e-13
+              4.09e-13
             ],
             "p185 2854": [
-              5.62e-8,
-              3.88e-13
+              8.43e-8,
+              2.8e-13
             ],
             "p190 2851": [
-              5.62e-8,
-              6.75e-13
+              8.43e-8,
+              1.17e-11
             ],
             "p191 2851": [
-              5.62e-8,
-              5.43e-13
+              8.43e-8,
+              1.39e-11
             ],
             "p192 2851": [
-              5.62e-8,
-              6.05e-13
+              8.43e-8,
+              1.39e-11
             ],
             "p193 2851": [
-              5.62e-8,
-              6.38e-13
+              8.43e-8,
+              1.39e-11
             ],
             "p379 88516": [
               1,
-              7.03e-13
+              9.91e-13
             ]
           }
         ],
@@ -308,11 +307,11 @@
         "back": [
           [
             [
-              0.09,
+              0.07,
               0.01
             ],
             [
-              0.07,
+              0.08,
               0.01
             ]
           ]
@@ -334,77 +333,70 @@
         ],
         "cause": "not-driven",
         "detail": "p185 2854",
-        "seconds": 2
+        "seconds": 1.1
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the swing arm moves (the wheel end 22 to 62 LDU), but two parts listed to stay turn 2.96 degrees with it: the rear wheel hub p379 and the crankshaft part p185. That is over a tenth of the least-moved listed part (22.4). The viewer's own turn does not take the control p262. Full viewer sweep at ac22e339, decision 363.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.3,
-              -0.01
+        "result": "works",
+        "turned": [
+          [
+            0.3,
+            -0.01
+          ]
+        ],
+        "rates": [
+          {
+            "p247 35189": [
+              1,
+              201
+            ],
+            "p284 4254": [
+              0.235,
+              72.1
+            ],
+            "p379 88516": [
+              0,
+              0
+            ],
+            "p185 2854": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p247 35189": [
-                1,
-                201
-              ],
-              "p284 4254": [
-                0.235,
-                72.1
-              ],
-              "p379 88516": [
-                0,
-                0
-              ],
-              "p185 2854": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "stop": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              "limit",
-              "limit"
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "pushed": [
-            true
-          ],
-          "seconds": 0.7
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -501,7 +493,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "no",
@@ -544,7 +536,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -560,11 +552,11 @@
         "back": [
           [
             [
-              0.07,
+              0.08,
               0.01
             ],
             [
-              0.09,
+              0.07,
               0.01
             ]
           ]
@@ -581,7 +573,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1.1
       },
       {
         "result": "no",
@@ -644,13 +636,20 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 755
+    "peak": 681,
+    "replay": {
+      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "c74755551b5140c215222f6ed75c29b1c1f428d63ce8e51e520ed9f00a56d144"
+    }
   }
 }
