@@ -3499,7 +3499,7 @@ export class Kinematics {
         if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
         if (!z && this.options.loopPlay) {
-          z = this.playMotion(along, size);
+          z = this.playMotion(along, size, [body]);
           played = z !== null;
         }
         if (!z) {
@@ -3885,7 +3885,7 @@ export class Kinematics {
     // which then went 5 radians on play and never lifted, where freeing two pins lifts it).
     if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint)) return null;
     if (TRACE) traceJam(this, joint, rate);
-    const played = this.playMotion(rate, size);
+    const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
     return played ? fromBasis(played, basis) : null;
@@ -3977,7 +3977,7 @@ export class Kinematics {
   // at most PLAY_RATE. Null if there's none. (A loop that fits only as built moves exactly for a
   // step, to first order, and not after: its rows, which repeat each other there, don't a hair
   // further on.)
-  private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[]): number[] | null {
+  private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
     const play: number[] = [];
     const basis = this.treeBasis();
@@ -3988,8 +3988,20 @@ export class Kinematics {
     // scrubbing more than allowed (a steered car that can't roll).
     const firm = [...rows.filter((_, i) => !play[i]), ...inBasis([...slip.sideways, ...slip.lift], basis)];
     const apply = (z: number[]) => loops.map((row) => dot(row, z));
-    const motions = orthonormalize(nullSpace(firm, basis[0].length));
-    if (motions.length === 0) return null;
+    const free = orthonormalize(nullSpace(firm, basis[0].length));
+    if (free.length === 0) return null;
+    // The frame kept still if it can be, as in motionChoices: of the motions, those with no frame
+    // part, if any of them turns the joint. Else a model standing on the ground rolled and tipped to
+    // open its loops a hair less: the 42100 Excavator's bucket motor, all on play, rolled the truck
+    // 0.97 LDU for each radian and swung a pin in its undercarriage round until two parts met; the
+    // 8272 Snowmobile, on its one track's line, tipped as its ski arm swung, and didn't come back.
+    // But not where what's driven (the joint's two bodies, or the part pushed) carries a tyre on the
+    // ground, as in motionChoices too: turning it rolls the model, and kept still, the 42078 Mack
+    // Anthem's front wheel went on turning in place on play for 0.4 rad, and the truck came back 25
+    // LDU short.
+    const rolls = this.contactTreads.some((i) => driven.includes(this.mech.treads[i].body));
+    const still = rolls ? [] : orthonormalize(mixes(free, nullSpace(dotsWith(basis.slice(0, 6), free), free.length)));
+    const motions = still.some((m) => Math.abs(rate(m)) > EPSILON) ? still : free;
     // The mix a of the motions with Σ a_k rate_k = 1 that makes aᵀ G a least, G holding how much
     // each pair of them opens the loops together, and turns the joints together times TIE_BREAK²:
     // a = G⁻¹ rates / (ratesᵀ G⁻¹ rates). (Not smallestTurning, which leaves out as no motion at
