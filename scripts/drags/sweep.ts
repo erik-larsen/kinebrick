@@ -59,7 +59,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { loadavg } from 'node:os';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer } from './drag.ts';
+import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -875,10 +875,15 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
 // gone; then paused, and the parts measured, and everything put back.
 async function runMotor(v: Viewer, control: number, way: number, asked: number, parts: Ref[]) {
   const t0 = Date.now();
-  await v.page.evaluate(({ control, way }) => {
+  await v.page.evaluate(() => {
     const k = (window as any).kinebrick;
     (window as any).sweepSnap = k.kin.snapshot();
     (window as any).sweepBefore = k.matrices().map((m: any) => m.clone());
+  });
+  // Stopped in the page as it comes that far, not only when a poll finds it there (see watchMotor).
+  await v.page.evaluate(watchMotor, { asked });
+  await v.page.evaluate(({ control, way }) => {
+    const k = (window as any).kinebrick;
     k.interaction.startMotor(control, k.setup.camera.position, way < 0);
   }, { control, way });
   let went = 0;
@@ -896,6 +901,7 @@ async function runMotor(v: Viewer, control: number, way: number, asked: number, 
   const moved = (await v.page.evaluate((pairs) => {
     const k = (window as any).kinebrick;
     k.interaction.pauseMotor(true);
+    (window as any).sweepUnwatch();
     const before = (window as any).sweepBefore;
     const now = k.matrices();
     const frame = k.mech.bodyOf.indexOf(0);
