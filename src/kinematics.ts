@@ -235,13 +235,14 @@ export interface Options {
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
-  // A working set's ring by the tree path between a row's bodies, not their whole chains (see
-  // makeWorkingSet; decision 393); off with KINEBRICK_WS_PATHS=0.
+  // A working set's ring by the tree path between a row's bodies, not their whole chains, and a
+  // step's motion searched on a wider set than the one its loops are closed on (see makeWorkingSet;
+  // decisions 393 and 403); off with KINEBRICK_WS_PATHS=0.
   wsPaths: boolean;
-  // Which frames a model on its tyres needs in the working set (see wsExcluded; decision 393):
-  // 'none', no frame clause (the default); 'grabbed', the grabbed part's model's frame; 'all', every
-  // frame, as before (KINEBRICK_WS_FRAME).
-  wsFrame: 'all' | 'grabbed' | 'none';
+  // Whether a model on its tyres needs every frame in the working set (see wsExcluded; decision
+  // 393): 'none', no frame clause (the default); 'all', as before (KINEBRICK_WS_FRAME=all).
+  // KINEBRICK_WS_PATHS=0 with KINEBRICK_WS_FRAME=all are the rules before decision 393.
+  wsFrame: 'all' | 'none';
   // A push's steps after its first two, and its aim, on the drag's working set, as a turn's (see
   // pushStepSet; step 7 of decision 378); off with KINEBRICK_WS_PUSH=0, a push runs in full.
   wsPush: boolean;
@@ -898,6 +899,8 @@ export class Kinematics {
   // a drag asks for the free motions many times over at one pose, holding different bodies.
   private treeBasis(): number[][] {
     // A drag's working set (see Options.workingSet): only its columns, while a step is worked on it.
+    // A search for a step's motion on the set takes the wider columns of ws.search (see makeWorkingSet).
+    if (this.wsActive && this.ws && this.wsSearching && this.ws.search) return (this.basisSearch ??= this.makeBasis(this.ws.search));
     if (this.wsActive && this.ws) return (this.basisSmall ??= this.makeBasis(this.ws.columns));
     return (this.basis ??= this.makeBasis(null));
   }
@@ -1044,6 +1047,7 @@ export class Kinematics {
   private updatePoses() {
     this.basis = null;
     this.basisSmall = null;
+    this.basisSearch = null;
     for (const body of this.order) {
       const j = this.parentJoint[body];
       if (j < 0) {
@@ -2629,8 +2633,10 @@ export class Kinematics {
   // drag starts to move only to second order (a linkage at a dead point, whose rate is 0 where
   // the drag starts and grows with its turn) is still under the bound in the first, but not in the
   // second (the 42083 Bugatti Chiron's steering moves its body 159 so).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number> } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null } | null = null;
   private wsActive = false;
+  private wsSearching = false; // in a search for a step's motion (see jointMotion), on ws.search
+  private basisSearch: number[][] | null = null; // the basis of the set's search columns
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
   // A long call worked as pieces of one step each (see turnInPieces): how big a step may be, as it
   // was halved in the pieces so far, and the slides held for the turn (see turnHeld), carried from
@@ -2758,6 +2764,7 @@ export class Kinematics {
       // elsewhere and came back out of place: 0.97 LDU against 0.26 in full.
       this.wsActive = true;
       this.basisSmall = null;
+      this.basisSearch = null;
       this.wsOpening = 0;
       let turned = 0;
       try {
@@ -2765,6 +2772,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+        this.basisSearch = null;
       }
       const why = Math.abs(turned - angle) > 1e-12 ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, turned) ? 'ring' : null;
       if (!why && !this.options.workingSetCompare) {
@@ -2959,6 +2967,15 @@ export class Kinematics {
   // Each row of two bodies or more is tested by its own numbers: one that a shared column changes
   // by more than WS_SHARED of its terms (see sharedReach) ties its whole chains, as before, and is
   // counted (wsStats.wholeRows).
+  // A step's motion is searched on a wider set (ws.search; decision 403): W and every column a row
+  // touching W ties by whole chains, as the ring was before the tree paths. The loops are still
+  // closed on the set. The tiers' choice of motion depends on columns that end up not moving: on
+  // the 42004 Mini Backhoe Loader's wheels, searched on the set (W and a ring of one joint), the
+  // rear wheels turned at -1.0 to the front where the full calculation rolls them at -1.106,
+  // though its motion moves no column outside the set; no one of the 33 joints of the whole-chain
+  // ring restores that choice, all of them do. Of 32 functions that the check turns on a set,
+  // searched on the set, 22 came further from the full calculation than under the rules before
+  // decision 393; searched wide, 5, by 0.01 to 0.46 more.
   private makeWorkingSet(joint: number, before: KinematicsState, turned: number, first: Set<number> | null): Kinematics['ws'] {
     if (Math.abs(turned) < 1e-12) return null;
     const w = this.turnedColumns(before, turned);
@@ -2995,6 +3012,7 @@ export class Kinematics {
       }
       return all.filter((c) => !shared.has(c));
     });
+    const wide = this.options.wsPaths ? rows.map((row) => [...new Set(row.entries().flatMap(([i, x]) => (x !== 0 ? chainOf(Math.floor(i / 6)) : [])))]) : null;
     // KINEBRICK_WORKING_SET_RINGS rings (1 unless set): each ring the columns tied to the last.
     const inner = new Set(w);
     const rings = Number(setting('KINEBRICK_WORKING_SET_RINGS') ?? 1);
@@ -3005,7 +3023,13 @@ export class Kinematics {
       if (r + 1 < rings) for (const c of next) inner.add(c);
     }
     this.wsStats.made++;
-    return { drag: this.drag, joint, columns: new Set([...w, ...ring]), ring, turned: 0, confirmed: first !== null, w };
+    let search: Set<number> | null = null;
+    if (wide) {
+      search = new Set(w);
+      for (const tied of wide) if (tied.some((c) => w.has(c))) for (const c of tied) search.add(c);
+      for (const c of ring) search.add(c);
+    }
+    return { drag: this.drag, joint, columns: new Set([...w, ...ring]), ring, turned: 0, confirmed: first !== null, w, search };
   }
 
   // How much a column that moves every body of a row as one (its twist `t`, the same for each)
@@ -3042,9 +3066,8 @@ export class Kinematics {
   }
 
   // Not on the working set (decision 266, iii): tyres near what they may scrub (a car that might
-  // roll rather than scrub), or a car on the ground whose frame isn't in the set: the grabbed
-  // part's model's frame, not every model's in the file (decision 393: the 42055's mine truck
-  // beside its excavator; Options.wsFrame 'grabbed'). By default (wsFrame 'none') the frame clause
+  // roll rather than scrub), or a car on the ground whose frame isn't in the set (wsFrame 'all',
+  // as before decision 393). By default (wsFrame 'none') the frame clause
   // is left out: a tyre on the ground ties its whole chain, the frame's root with it, to the set's
   // ring (see makeWorkingSet), and a step on the set that would roll the car turns the ring. Its
   // proof (decision 393): in compare mode on 30 functions of nine sets that steer or turn a wheel on
@@ -3055,8 +3078,7 @@ export class Kinematics {
     if (this.scrubNeeded !== null || this.leastScrub > 0.9 * this.scrub) return true;
     if (this.options.wsFrame === 'none') return false;
     if (this.contactTreads.length > 0) {
-      const grabbed = this.drag.turning?.grabbed ?? -1;
-      for (const f of this.options.wsFrame === 'grabbed' && grabbed >= 0 ? [this.frameOf[grabbed]] : this.frames) {
+      for (const f of this.frames) {
         const first = this.rootColumn.get(f);
         if (first !== undefined && !ws.columns.has(first)) return true;
       }
@@ -3388,6 +3410,7 @@ export class Kinematics {
       const way = dir.clone();
       this.wsActive = true;
       this.basisSmall = null;
+      this.basisSearch = null;
       this.wsOpening = 0;
       let how: 'moved' | 'stuck' | 'blocked' = 'stuck';
       try {
@@ -3395,6 +3418,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+        this.basisSearch = null;
       }
       const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
       const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : null;
@@ -3433,54 +3457,63 @@ export class Kinematics {
     const joint = this.drag.turning!.joint;
     const g = grab.clone().applyMatrix4(this.poses[body]);
     let played = false;
-    const motion = this.nearOrigin((toModel) => {
-      const basis = this.treeBasis();
-      const [usual, suspension] = this.freeMotionsApart();
-      const { turning, rateOf, size } = this.measures(joint, basis);
-      // How fast the point goes: three rows, one for each way.
-      const here = grab.clone().applyMatrix4(this.poses[body]);
-      const n = 6 * this.bodyCount;
-      const speed = inBasis(
-        [0, 1, 2].map((k) => {
-          const row = new BodyRow(n);
-          addPointVelocity(row, body, here, k, 1);
-          return row;
-        }),
-        basis,
-      );
-      const velocity = (z: number[]) => new Vector3(dot(speed[0], z), dot(speed[1], z), dot(speed[2], z));
-      const along = (z: number[]) => velocity(z).dot(dir);
-      const across = new Vector3(1, 0, 0).cross(dir).lengthSq() > 0.1 ? new Vector3(1, 0, 0).cross(dir).normalize() : new Vector3(0, 1, 0).cross(dir).normalize();
-      const across2 = new Vector3().crossVectors(dir, across);
-      const sideways: Tier = { cost: (z: number[]) => [velocity(z).dot(across), velocity(z).dot(across2)] };
-      const tiers = [sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
-      const plain = this.chooseMotion(joint, usual, along, size, tiers);
-      const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
-      const length = (z: number[]) => Math.hypot(...size(z));
-      let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
-      // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
-      // turns the joint, before the tiers choose: for a push, that may leave the point going well
-      // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
-      // the tiers choose from every motion.
-      const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
-      if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
-      // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
-      if (!z && this.options.loopPlay) {
-        z = this.playMotion(along, size);
-        played = z !== null;
-      }
-      if (!z) {
-        if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'no motion' });
-        return null;
-      }
-      // Nowhere to go but well off the way it's pushed.
-      const v = velocity(z);
-      if (v.length() < 1e-9 || v.clone().normalize().dot(dir) < 0.5) {
-        if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'off the way', along: v.length() > 1e-9 ? v.clone().normalize().dot(dir) : 0, motions: usual.length + suspension.length });
-        return null;
-      }
-      return toModel(fromBasis(z, basis));
-    });
+    // On a working set, the step's motion is searched on the set's wider columns, and its loops
+    // closed on the set (decision 403; see makeWorkingSet).
+    const searching = this.wsSearching;
+    this.wsSearching = true;
+    let motion: number[] | null = null;
+    try {
+      motion = this.nearOrigin((toModel) => {
+        const basis = this.treeBasis();
+        const [usual, suspension] = this.freeMotionsApart();
+        const { turning, rateOf, size } = this.measures(joint, basis);
+        // How fast the point goes: three rows, one for each way.
+        const here = grab.clone().applyMatrix4(this.poses[body]);
+        const n = 6 * this.bodyCount;
+        const speed = inBasis(
+          [0, 1, 2].map((k) => {
+            const row = new BodyRow(n);
+            addPointVelocity(row, body, here, k, 1);
+            return row;
+          }),
+          basis,
+        );
+        const velocity = (z: number[]) => new Vector3(dot(speed[0], z), dot(speed[1], z), dot(speed[2], z));
+        const along = (z: number[]) => velocity(z).dot(dir);
+        const across = new Vector3(1, 0, 0).cross(dir).lengthSq() > 0.1 ? new Vector3(1, 0, 0).cross(dir).normalize() : new Vector3(0, 1, 0).cross(dir).normalize();
+        const across2 = new Vector3().crossVectors(dir, across);
+        const sideways: Tier = { cost: (z: number[]) => [velocity(z).dot(across), velocity(z).dot(across2)] };
+        const tiers = [sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
+        const plain = this.chooseMotion(joint, usual, along, size, tiers);
+        const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
+        const length = (z: number[]) => Math.hypot(...size(z));
+        let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
+        // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
+        // turns the joint, before the tiers choose: for a push, that may leave the point going well
+        // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
+        // the tiers choose from every motion.
+        const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
+        if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
+        // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
+        if (!z && this.options.loopPlay) {
+          z = this.playMotion(along, size);
+          played = z !== null;
+        }
+        if (!z) {
+          if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'no motion' });
+          return null;
+        }
+        // Nowhere to go but well off the way it's pushed.
+        const v = velocity(z);
+        if (v.length() < 1e-9 || v.clone().normalize().dot(dir) < 0.5) {
+          if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'off the way', along: v.length() > 1e-9 ? v.clone().normalize().dot(dir) : 0, motions: usual.length + suspension.length });
+          return null;
+        }
+        return toModel(fromBasis(z, basis));
+      });
+    } finally {
+      this.wsSearching = searching;
+    }
     if (!motion) return 'stuck';
     // One problem: the step's loops are closed by the tiers too (see closeLoops).
     this.stepByTiers = this.options.oneProblem;
@@ -3567,6 +3600,21 @@ export class Kinematics {
   // With `play` false, and with loopPlay, only an exact motion: for a test of whether a control
   // can move at all, before friction pins are freed for it (see playMotion).
   // Null too where its sums meet a value that is not finite (see refuseNotFinite).
+  // On a working set, the search is on the set's wider columns (ws.search, see makeWorkingSet).
+  jointMotion(joint: number, play = true): number[] | null {
+    const searching = this.wsSearching;
+    this.wsSearching = true;
+    try {
+      return this.jointMotionWhole(joint, play);
+    } catch (err) {
+      if (!(err instanceof NotFinite)) throw err;
+      this.refuseNotFinite(err);
+      return null;
+    } finally {
+      this.wsSearching = searching;
+    }
+  }
+
   // A joint's exact motion, worked on the drag's working set for that joint where it has a confirmed
   // one it may use (Options.wsPush), else in full: a push's aim at each step (see wayOnJoint in
   // push.ts), which in full was a fifth to a quarter of a pushed control's check.
@@ -3576,21 +3624,13 @@ export class Kinematics {
     if (!usable) return this.jointMotion(joint, false);
     this.wsActive = true;
     this.basisSmall = null;
+    this.basisSearch = null;
     try {
       return this.jointMotion(joint, false);
     } finally {
       this.wsActive = false;
       this.basisSmall = null;
-    }
-  }
-
-  jointMotion(joint: number, play = true): number[] | null {
-    try {
-      return this.jointMotionWhole(joint, play);
-    } catch (err) {
-      if (!(err instanceof NotFinite)) throw err;
-      this.refuseNotFinite(err);
-      return null;
+      this.basisSearch = null;
     }
   }
 

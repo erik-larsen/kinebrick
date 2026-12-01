@@ -1,25 +1,25 @@
 {
   "set": "42029-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T09:51:24.263Z",
-  "load": 9.1,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T18:34:38.834Z",
+  "load": 10.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 1053,
-  "seconds": 209,
+  "seconds": 116,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on top of the upright axle behind the cab steers the front wheels: a bevel gear at the axle's foot turns a long shaft running forward under the cab, whose 12-tooth gear drives the steering rack and its two links to the front hubs.",
       "verdict": "shown",
-      "msOneCall": 219,
-      "msPerStep": 111,
+      "msOneCall": 228,
+      "msPerStep": 23,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 8,
-        "B": 22
+        "A": 2,
+        "B": 14
       },
       "stop": {
         "control": "p656 32270",
@@ -40,8 +40,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.186,
-          "ms": 3761,
-          "msOneCall": 219,
+          "ms": 784,
+          "msOneCall": 228,
           "stops": [
             "804/821"
           ],
@@ -77,8 +77,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.186,
-          "ms": 3593,
-          "msOneCall": 145,
+          "ms": 757,
+          "msOneCall": 99,
           "stops": [
             "800/822"
           ],
@@ -137,7 +137,7 @@
           ],
           "controlWent": [
             0,
-            97.58
+            111.5
           ],
           "moved": [
             "p437 6589 against p674 2850a",
@@ -149,23 +149,23 @@
           "went": {
             "p437 6589 against p674 2850a": [
               0,
-              97.58
+              111.5
             ],
             "p415 32270 against p674 2850a": [
               0,
-              97.58
+              111.5
             ],
             "p405 87761 against p674 2850a": [
-              25.54,
+              29.19,
               1.4
             ],
             "p800 11949 against p674 2850a": [
               0,
-              37.51
+              42.89
             ],
             "p804 11949 against p674 2850a": [
               0,
-              37.83
+              43.17
             ]
           },
           "staysWent": {
@@ -193,21 +193,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 37
+      "seconds": 22
     },
     {
       "function": 2,
       "does": "The steering wheel in the cab turns, but isn't linked to the front wheels.",
       "verdict": "shown",
-      "msOneCall": 130,
-      "msPerStep": 21,
+      "msOneCall": 194,
+      "msPerStep": 8,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 14
+        "A": 1,
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -217,8 +217,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 897,
-          "msOneCall": 130,
+          "ms": 335,
+          "msOneCall": 194,
           "stops": [],
           "moved": {
             "p405 87761 against p674 2850a": [
@@ -232,8 +232,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 872,
-          "msOneCall": 53,
+          "ms": 297,
+          "msOneCall": 52,
           "stops": [],
           "moved": {
             "p405 87761 against p674 2850a": [
@@ -270,7 +270,7 @@
           ],
           "controlWent": [
             0,
-            109.22
+            105.41
           ],
           "moved": [],
           "went": {},
@@ -286,16 +286,16 @@
           "stops": []
         }
       ],
-      "seconds": 24
+      "seconds": 18
     },
     {
       "function": 3,
       "does": "As the truck rolls, the rear wheels drive the V6 engine: the rear differential's ring gear turns a long shaft forward, whose 16-tooth gears (one an idler riding loose on the steering shaft) pass the drive up to a shaft that turns the crankshaft, pumping the six pistons up and down.",
       "verdict": "shown",
-      "msOneCall": 138,
-      "msPerStep": 51,
+      "msOneCall": 220,
+      "msPerStep": 48,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -310,8 +310,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2166,
-          "msOneCall": 138,
+          "ms": 2068,
+          "msOneCall": 220,
           "stops": [],
           "moved": {
             "p457 62821 against p674 2850a": [
@@ -353,8 +353,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 2177,
-          "msOneCall": 79,
+          "ms": 1994,
+          "msOneCall": 92,
           "stops": [],
           "moved": {
             "p457 62821 against p674 2850a": [
@@ -402,21 +402,21 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 8
+      "seconds": 7
     },
     {
       "function": 4,
       "does": "The rear differential lets the two rear wheels turn at different speeds on corners.",
       "verdict": "shown",
-      "msOneCall": 224,
-      "msPerStep": 126,
+      "msOneCall": 221,
+      "msPerStep": 72,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 11,
-        "B": 46
+        "A": 6,
+        "B": 24
       },
       "stop": null,
       "stops": [],
@@ -426,8 +426,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 5396,
-          "msOneCall": 224,
+          "ms": 3083,
+          "msOneCall": 221,
           "stops": [],
           "moved": {}
         },
@@ -436,8 +436,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5267,
-          "msOneCall": 162,
+          "ms": 2827,
+          "msOneCall": 115,
           "stops": [],
           "moved": {}
         }
@@ -469,7 +469,7 @@
           ],
           "controlWent": [
             0,
-            163.28
+            71.22
           ],
           "moved": [],
           "went": {},
@@ -478,21 +478,21 @@
           "stops": []
         }
       ],
-      "seconds": 64
+      "seconds": 36
     },
     {
       "function": 5,
       "does": "The yellow lever inside the cab, on the right behind the seat, works a gearbox under the cab: it slides the driving ring between two clutch gears, choosing whether the black gear low on the right side drives the winch at the front (position 1) or tips the bed (position 2).",
       "verdict": "shown",
-      "msOneCall": 125,
-      "msPerStep": 25,
+      "msOneCall": 211,
+      "msPerStep": 26,
       "time": {
-        "open": 11,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 9,
+        "reach": 1,
         "A": 5,
-        "B": 31
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -503,8 +503,8 @@
           "ringShifted": true,
           "asked": 0.6,
           "went": 0.6,
-          "ms": 378,
-          "msOneCall": 118,
+          "ms": 440,
+          "msOneCall": 211,
           "stops": [],
           "moved": {
             "p111 6641 against p0 32278": [
@@ -528,7 +528,7 @@
           "asked": 0.6,
           "went": -0.6,
           "ms": 432,
-          "msOneCall": 125,
+          "msOneCall": 180,
           "stops": [],
           "moved": {
             "p111 6641 against p0 32278": [
@@ -560,8 +560,8 @@
             }
           ],
           "controlWent": [
-            23.15,
-            33.67
+            23.02,
+            33.47
           ],
           "moved": [
             "p111 6641 against p0 32278",
@@ -569,8 +569,8 @@
           ],
           "went": {
             "p111 6641 against p0 32278": [
-              11.58,
-              33.67
+              11.51,
+              33.47
             ],
             "p48 6539 against p47 3705": [
               5,
@@ -587,26 +587,25 @@
             "p47 3705 against p0 32278"
           ],
           "stops": [
-            "104/111",
             "105/111"
           ]
         }
       ],
-      "seconds": 53
+      "seconds": 16
     },
     {
       "function": 8,
       "does": "The bonnet hinges up at its back edge to show the engine.",
       "verdict": "shown",
-      "msOneCall": 67,
-      "msPerStep": 17,
+      "msOneCall": 102,
+      "msPerStep": 8,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 13
+        "B": 11
       },
       "stop": {
         "control": "p951 64392",
@@ -626,8 +625,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 52,
-          "msOneCall": 67,
+          "ms": 37,
+          "msOneCall": 91,
           "stops": [
             "187/886"
           ],
@@ -643,8 +642,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 748,
-          "msOneCall": 67,
+          "ms": 331,
+          "msOneCall": 102,
           "stops": [],
           "moved": {
             "p951 64392 against p0 32278": [
@@ -712,9 +711,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 21,
-      "commit": "994fe940",
-      "date": "2026-11-25T16:34:06.103Z"
+      "seconds": 17
     }
   ]
 }
