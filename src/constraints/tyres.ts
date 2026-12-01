@@ -45,13 +45,13 @@ export function tyres(solver: Kinematics, eq: Equations) {
     // scrubbing sideways or lifting (see steeringPivot). What the steering joint's turning moves
     // the contact by is taken out of those rows.
     const pivot = pivots ? solver.steeringPivot(i, p, forward) : null;
-    const pivoting = (row: BodyRow, dir: Vector3) => {
-      if (!pivot) return row;
-      const j = solver.mech.joints[pivot.joint];
-      const c = new Vector3().crossVectors(pivot.axis, p.clone().sub(pivot.at)).dot(dir);
+    const pivoting = (row: BodyRow, dir: Vector3, by = pivot, at = p) => {
+      if (!by) return row;
+      const j = solver.mech.joints[by.joint];
+      const c = new Vector3().crossVectors(by.axis, at.clone().sub(by.at)).dot(dir);
       for (let k = 0; k < 3; k++) {
-        row.sub(6 * j.bodyB + k, c * pivot.axis.getComponent(k));
-        row.add(6 * j.bodyA + k, c * pivot.axis.getComponent(k));
+        row.sub(6 * j.bodyB + k, c * by.axis.getComponent(k));
+        row.add(6 * j.bodyA + k, c * by.axis.getComponent(k));
       }
       return row;
     };
@@ -62,15 +62,32 @@ export function tyres(solver: Kinematics, eq: Equations) {
     // A train motor's wheels are part of it and can't turn: it slides along the rails.
     // An end of a track's run rolls as the rim of the wheel that drives the run does, at the
     // radius it drives it at, below its axle: that's how fast the run moves (see Tread.roll).
+    //
+    // A track on a steered unit (on an upright joint, see uprightJoint, that the steering turns:
+    // one of its steering bodies turns on it, see steeringBodies; not an excavator's undercarriage,
+    // which hangs on its slewing ring from the frame), for a drag that works the steering, may slide along its run by as much as the steering carries it, as a steered tyre's
+    // contact within PIVOT_REACH of its kingpin may (decision 417): what the steering joint's
+    // turning moves the run by is taken out of its rolling rows, however far ahead or behind the
+    // joint the contact is. Steered where it stands, with Ackermann, the 42069 Extreme Adventure's
+    // front units need their runs to travel a little differently (1.8 LDU over the knob's turn),
+    // which its drive line, closed through the engine to the rear tracks standing still, doesn't
+    // allow; rolling exactly, the solver took that up by pitching the units on their terrain
+    // pivots, and the lift at their runs' ends stopped the steering at 0.63 rad. A known limit: so
+    // steered, the front sprockets stand still and the tracks slide over the floor, where the built
+    // model rolls them and the play of its drive line's gears takes up the difference. Gear play
+    // would be the true mend; it isn't built (gears have no clearance, see loopBudgets).
+    const upright = tread.track !== undefined && pivots ? solver.uprightJoint(i) : null;
+    const carried = upright && solver.drag.steering?.has(upright.body) ? upright : null;
     if (tread.roll) {
       const r = tread.roll;
       const wheelPose = solver.poses[r.body];
       const wheelAxis = axis.clone();
       const wheelHub = solver.onAxis(r.body, r.center.clone().applyMatrix4(wheelPose), wheelAxis);
       const under = DOWN.clone().addScaledVector(wheelAxis, -DOWN.dot(wheelAxis)).normalize();
+      const rim = wheelHub.addScaledVector(under, r.radius);
       if (!rolling.has(r.body)) rolling.set(r.body, { axis, rows: [] });
-      rolling.get(r.body)!.rows.push(along(wheelHub.addScaledVector(under, r.radius), forward, r.body));
-    } else if (!tread.fixed) rolling.get(tread.body)!.rows.push(along(rollAt, forward));
+      rolling.get(r.body)!.rows.push(pivoting(along(rim, forward, r.body), forward, carried, rim));
+    } else if (!tread.fixed) rolling.get(tread.body)!.rows.push(pivoting(along(rollAt, forward), forward, carried, rollAt));
     const onRails = riderBodies.has(tread.body);
     if (tread.track !== undefined) {
       if (!tracks.has(tread.track)) tracks.set(tread.track, { axis, rows: [] });

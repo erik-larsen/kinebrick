@@ -1076,7 +1076,18 @@ export class Kinematics {
   // more than PIVOT_REACH ahead of or behind that axis, along `forward`, the way the tyre rolls
   // (its trail). Carried round the axis, the contact rolls along by its distance out to the side
   // of it, which the tyre turning on its axle takes up, and slides sideways by its trail.
-  steeringPivot(tread: number, contact: Vector3, forward: Vector3): { joint: number; at: Vector3; axis: Vector3 } | null {
+  steeringPivot(tread: number, contact: Vector3, forward: Vector3): { joint: number; at: Vector3; axis: Vector3; body: number } | null {
+    const upright = this.uprightJoint(tread);
+    if (!upright) return null;
+    const off = contact.clone().sub(upright.at);
+    off.addScaledVector(upright.axis, -off.dot(upright.axis));
+    return Math.abs(off.dot(forward)) <= PIVOT_REACH ? upright : null;
+  }
+
+  // Of the turning joints on the tree's path from a tread's body to its model's frame, the first
+  // whose axis is within 45 degrees of upright, with where its axis is now and the body that turns
+  // on it (see steeringPivot); or null if there's none.
+  uprightJoint(tread: number): { joint: number; at: Vector3; axis: Vector3; body: number } | null {
     const t = this.mech.treads[tread];
     const frame = this.frameOf[t.body];
     let body = t.body;
@@ -1085,16 +1096,12 @@ export class Kinematics {
       if (!link) return null;
       const j = this.mech.joints[link.joint];
       const axis = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
-      if (Math.abs(axis.dot(DOWN)) > Math.SQRT1_2) {
-        const at = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
-        const off = contact.clone().sub(at);
-        off.addScaledVector(axis, -off.dot(axis));
-        return Math.abs(off.dot(forward)) <= PIVOT_REACH ? { joint: link.joint, at, axis } : null;
-      }
+      if (Math.abs(axis.dot(DOWN)) > Math.SQRT1_2) return { joint: link.joint, at: j.from.clone().applyMatrix4(this.poses[j.bodyA]), axis, body };
       body = link.parent;
     }
     return null;
   }
+
 
   // Whether the drag works the car's steering, or rolls it: the part grabbed is one of its
   // steering bodies (see steeringBodies), or turns one through gears, or carries a tyre. Only then
