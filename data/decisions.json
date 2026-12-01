@@ -42,10 +42,6 @@
   ],
   "coming": [
     {
-      "title": "The train branch takes the performance work",
-      "what": "You said yes on 1 December (decision 409). The train owner merges preview into preview-train and settles four conflicts now. After the viewer sweep has ended it runs its tests and its train check, pushes, and reports by 14:00 EST. The gate: no train function's result is worse than before the merge."
-    },
-    {
       "title": "One function is much slower in the viewer after the performance work",
       "what": "The sweep of 1 December found it: the 42129's steering motor takes 11 to 15 seconds for a turn that took 1.6 seconds before the last two steps. The result is the same. The solver owner has the order to find the cause from a trace and mend it, and reports by 15:00 EST on 1 December."
     },
@@ -586,6 +582,10 @@
     {
       "date": "2026-12-01",
       "what": "The whole viewer sweep on the last two performance steps (decision 410): 707 of 731 functions shown, as before. The 42107's rear swing arm is now shown and works, so 707 functions work. The time per solver step fell by 22% over all functions. One function is much slower and is with the solver owner."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The train branch has the performance work (decision 411): preview is merged into preview-train, all 51 train functions work with no figure moved, its tests pass on GitHub, and the train check takes 53% less time."
     }
   ]
 }
