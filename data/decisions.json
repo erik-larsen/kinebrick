@@ -533,6 +533,10 @@
     {
       "date": "2026-11-29",
       "what": "You asked what the function check would cost on only the sets that are quick in the viewer, and chose the limit of 1,000 ms for one small turn. At each merge Claude now checks those 179 sets (1,138 of the 1,223 functions, about half the work); the seven slow sets (the 8110, 42082, 42100, 42043, 42115, 42083 and 42131) are checked once a day and before main moves (decision 401)."
+    },
+    {
+      "date": "2026-11-30",
+      "what": "The performance work stood still for 27 hours: the solver owner waited on a count in a log file that had ended empty, and nothing woke it or Claude until you asked for the status. From now on no session waits without a time limit, and Claude keeps a wake of its own while a session has an open order (decision 402)."
     }
   ]
 }
