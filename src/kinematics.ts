@@ -243,6 +243,9 @@ export interface Options {
   // 393): 'none', no frame clause (the default); 'all', as before (KINEBRICK_WS_FRAME=all).
   // KINEBRICK_WS_PATHS=0 with KINEBRICK_WS_FRAME=all are the rules before decision 393.
   wsFrame: 'all' | 'none';
+  // A push's steps after its first two, and its aim, on the drag's working set, as a turn's (see
+  // pushStepSet; step 7 of decision 378); off with KINEBRICK_WS_PUSH=0, a push runs in full.
+  wsPush: boolean;
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
@@ -250,7 +253,7 @@ export interface Options {
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
 // KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
-// KINEBRICK_WS_PATHS=0 and KINEBRICK_WS_FRAME.
+// KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME and KINEBRICK_WS_PUSH=0.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
 export const experiments: Options = {
   leastMotion: setting('KINEBRICK_LEAST') !== '0',
@@ -276,6 +279,7 @@ export const experiments: Options = {
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
+  wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -2661,6 +2665,9 @@ export class Kinematics {
     // makeWorkingSet), those that tied their whole chains, and the most a shared column reached.
     rowsTested: 0,
     wholeRows: 0,
+    pushSmall: 0, // push steps on the set (see pushStepSet), and in full
+    pushFull: 0,
+    pushBack: {} as Record<string, number>, // push steps on the set worked again in full, by why
     mostShared: 0,
     compared: [] as { joint: number; angle: number; small: number; full: number; pose: number; angle2: number; small_ok: boolean }[],
     // The shadow mode: after each turn of a drag, how far the drag on the set and the same drag in
@@ -2787,33 +2794,39 @@ export class Kinematics {
     if (compared) {
       // Compare mode: the turn on the set against the turn in full, from the same state; the full
       // one is kept, and the set too, as the set would have gone on.
-      const now = this.snapshot();
-      let pose = 0;
-      let where = '';
-      for (const [root, m] of now.roots) m.elements.forEach((x, i) => { const d = Math.abs(x - compared!.state.roots.get(root)!.elements[i]); if (d > pose) [pose, where] = [d, `root ${root} element ${i}: full moved it ${(x - before.roots.get(root)!.elements[i]).toExponential(2)}, the set ${(compared!.state.roots.get(root)!.elements[i] - before.roots.get(root)!.elements[i]).toExponential(2)}, in the set ${this.ws?.columns.has(this.rootColumn.get(root)!) ?? false}`]; });
-      let angle2 = 0;
-      let which = -1;
-      now.jointAngles.forEach((a, j) => { const d = Math.abs(a - compared!.state.jointAngles[j]); if (d > angle2) [angle2, which] = [d, j]; });
-      // The most the full turn moved a column outside the set (decision 393): a joint (radians) and
-      // a root (LDU, at its origin), against how far the turn on the set opened the loops.
-      let outsideRad = 0;
-      let outsideLdu = 0;
-      this.mech.joints.forEach((_, j) => {
-        const c = this.jointColumn[j];
-        if (c >= 0 && !ws!.columns.has(c)) outsideRad = Math.max(outsideRad, Math.abs(now.jointAngles[j] - before.jointAngles[j]));
-      });
-      for (const [root, m] of now.roots) {
-        if (ws!.columns.has(this.rootColumn.get(root)!)) continue;
-        const was = before.roots.get(root)!;
-        outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
-      }
-      this.wsStats.compared.push({ joint, angle, small: compared.turned, full: turned, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: compared.opening } as never);
+      this.wsCompared(ws!, before, compared, { joint, angle, small: compared.turned, full: turned });
       ws!.turned += Math.abs(angle);
       this.wsStats.small++;
       return turned;
     }
     this.ws = this.makeWorkingSet(joint, before, turned, ours && !ws!.confirmed ? ws!.w : null);
     return turned;
+  }
+
+  // Compare mode (see Options.workingSetCompare): a step on the set (`set`, the state it left and how
+  // far it opened the loops) against the same step in full, from `before`, which is where the model
+  // now is: the most any root's pose and any joint's angle differ, and the most the full step moved
+  // a column outside the set (decision 393): a joint (radians) and a root (LDU, at its origin).
+  private wsCompared(ws: NonNullable<Kinematics['ws']>, before: KinematicsState, set: { state: KinematicsState; opening: number }, entry: Record<string, unknown>) {
+    const now = this.snapshot();
+    let pose = 0;
+    let where = '';
+    for (const [root, m] of now.roots) m.elements.forEach((x, i) => { const d = Math.abs(x - set.state.roots.get(root)!.elements[i]); if (d > pose) [pose, where] = [d, `root ${root} element ${i}: full moved it ${(x - before.roots.get(root)!.elements[i]).toExponential(2)}, the set ${(set.state.roots.get(root)!.elements[i] - before.roots.get(root)!.elements[i]).toExponential(2)}, in the set ${ws.columns.has(this.rootColumn.get(root)!)}`]; });
+    let angle2 = 0;
+    let which = -1;
+    now.jointAngles.forEach((a, j) => { const d = Math.abs(a - set.state.jointAngles[j]); if (d > angle2) [angle2, which] = [d, j]; });
+    let outsideRad = 0;
+    let outsideLdu = 0;
+    this.mech.joints.forEach((_, j) => {
+      const c = this.jointColumn[j];
+      if (c >= 0 && !ws.columns.has(c)) outsideRad = Math.max(outsideRad, Math.abs(now.jointAngles[j] - before.jointAngles[j]));
+    });
+    for (const [root, m] of now.roots) {
+      if (ws.columns.has(this.rootColumn.get(root)!)) continue;
+      const was = before.roots.get(root)!;
+      outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
+    }
+    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening } as never);
   }
 
   // A call of more than one step, worked as one call of each step, so that the drag's working set,
@@ -3376,57 +3389,134 @@ export class Kinematics {
   // point has nowhere to go, or only well off `dir`, or the step was undone; and 'blocked', with
   // the step undone, if `allowed` says no to where it left the model.
   pushStepByTiers(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
+    if (!this.options.workingSet || !this.options.wsPush) return this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+    return this.pushStepSet(body, grab, dir, step, allowed);
+  }
+
+  // A push step on the drag's working set, as a turn's step (see turnJointSet; step 7 of decision
+  // 378, Options.wsPush): the set is made from the push's first two steps in full (the columns they
+  // moved, and the ring by tree paths), and the steps after them go on it. A step on the set that
+  // doesn't move, plays, changes the holds, or turns a ring column is undone (with the way it aimed)
+  // and worked again in full, and the set made afresh. Its aim (see wayOnJoint in push.ts) goes on
+  // the set too (see jointMotionForAim). Its motion is searched on the set's wider columns and its
+  // loops closed on the set, as a turn's (decision 403). On the 90 functions that push a control,
+  // the check took 1,160 seconds and on the set 639 (the 8110 Unimog U400's stabiliser legs 233 to
+  // 65, the 42082's cab door 234 to 89, the 42110's function 10 127 to 50); every result the same,
+  // 72 records to the last figure, 17 apart only in a rate (at most 2.4e-7), and the 42080's
+  // pump, whose push ends five steps later at the end of its travel.
+  private pushStepSet(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
+    const joint = this.drag.turning!.joint;
+    const ws = this.ws;
+    const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
+    if (ours && ws!.confirmed && !this.wsExcluded(ws!)) {
+      const saved = this.stepState();
+      const way = dir.clone();
+      this.wsActive = true;
+      this.basisSmall = null;
+      this.basisSearch = null;
+      this.wsOpening = 0;
+      let how: 'moved' | 'stuck' | 'blocked' = 'stuck';
+      try {
+        how = this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+      } finally {
+        this.wsActive = false;
+        this.basisSmall = null;
+        this.basisSearch = null;
+      }
+      const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
+      const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : null;
+      if (!why && !this.options.workingSetCompare) {
+        this.wsStats.small++;
+        this.wsStats.pushSmall++;
+        return how;
+      }
+      if (why) {
+        this.wsStats.fallback[why]++;
+        this.wsStats.pushBack[why] = (this.wsStats.pushBack[why] ?? 0) + 1;
+      }
+      const onSet = why ? null : { state: this.snapshot(), opening: this.wsOpening, dir: dir.clone() };
+      this.restoreStepState(saved);
+      dir.copy(way);
+      if (onSet) {
+        // Compare mode: the step in full from the same state is kept, and the set as it was.
+        const full = this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+        this.wsCompared(ws!, saved.state, onSet, { joint, angle: step, push: true, small: 1, full: full === 'moved' ? 1 : 0, aimApart: onSet.dir.angleTo(dir) });
+        this.wsStats.small++;
+        this.wsStats.pushSmall++;
+        return full;
+      }
+    }
+    const before = this.snapshot();
+    const how = this.pushStepByTiersWhole(body, grab, dir, step, allowed);
+    this.wsStats.pushFull++;
+    if (how === 'moved') {
+      const turned = this.jointAngles[joint] - before.jointAngles[joint];
+      this.ws = this.makeWorkingSet(joint, before, Math.max(Math.abs(turned), EPSILON), ours && !ws!.confirmed ? ws!.w : null);
+    }
+    return how;
+  }
+
+  private pushStepByTiersWhole(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
     const joint = this.drag.turning!.joint;
     const g = grab.clone().applyMatrix4(this.poses[body]);
     let played = false;
-    const motion = this.nearOrigin((toModel) => {
-      const basis = this.treeBasis();
-      const [usual, suspension] = this.freeMotionsApart();
-      const { turning, rateOf, size } = this.measures(joint, basis);
-      // How fast the point goes: three rows, one for each way.
-      const here = grab.clone().applyMatrix4(this.poses[body]);
-      const n = 6 * this.bodyCount;
-      const speed = inBasis(
-        [0, 1, 2].map((k) => {
-          const row = new BodyRow(n);
-          addPointVelocity(row, body, here, k, 1);
-          return row;
-        }),
-        basis,
-      );
-      const velocity = (z: number[]) => new Vector3(dot(speed[0], z), dot(speed[1], z), dot(speed[2], z));
-      const along = (z: number[]) => velocity(z).dot(dir);
-      const across = new Vector3(1, 0, 0).cross(dir).lengthSq() > 0.1 ? new Vector3(1, 0, 0).cross(dir).normalize() : new Vector3(0, 1, 0).cross(dir).normalize();
-      const across2 = new Vector3().crossVectors(dir, across);
-      const sideways: Tier = { cost: (z: number[]) => [velocity(z).dot(across), velocity(z).dot(across2)] };
-      const tiers = [sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
-      const plain = this.chooseMotion(joint, usual, along, size, tiers);
-      const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
-      const length = (z: number[]) => Math.hypot(...size(z));
-      let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
-      // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
-      // turns the joint, before the tiers choose: for a push, that may leave the point going well
-      // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
-      // the tiers choose from every motion.
-      const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
-      if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
-      // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
-      if (!z && this.options.loopPlay) {
-        z = this.playMotion(along, size);
-        played = z !== null;
-      }
-      if (!z) {
-        if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'no motion' });
-        return null;
-      }
-      // Nowhere to go but well off the way it's pushed.
-      const v = velocity(z);
-      if (v.length() < 1e-9 || v.clone().normalize().dot(dir) < 0.5) {
-        if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'off the way', along: v.length() > 1e-9 ? v.clone().normalize().dot(dir) : 0, motions: usual.length + suspension.length });
-        return null;
-      }
-      return toModel(fromBasis(z, basis));
-    });
+    // On a working set, the step's motion is searched on the set's wider columns, and its loops
+    // closed on the set (decision 403; see makeWorkingSet).
+    const searching = this.wsSearching;
+    this.wsSearching = true;
+    let motion: number[] | null = null;
+    try {
+      motion = this.nearOrigin((toModel) => {
+        const basis = this.treeBasis();
+        const [usual, suspension] = this.freeMotionsApart();
+        const { turning, rateOf, size } = this.measures(joint, basis);
+        // How fast the point goes: three rows, one for each way.
+        const here = grab.clone().applyMatrix4(this.poses[body]);
+        const n = 6 * this.bodyCount;
+        const speed = inBasis(
+          [0, 1, 2].map((k) => {
+            const row = new BodyRow(n);
+            addPointVelocity(row, body, here, k, 1);
+            return row;
+          }),
+          basis,
+        );
+        const velocity = (z: number[]) => new Vector3(dot(speed[0], z), dot(speed[1], z), dot(speed[2], z));
+        const along = (z: number[]) => velocity(z).dot(dir);
+        const across = new Vector3(1, 0, 0).cross(dir).lengthSq() > 0.1 ? new Vector3(1, 0, 0).cross(dir).normalize() : new Vector3(0, 1, 0).cross(dir).normalize();
+        const across2 = new Vector3().crossVectors(dir, across);
+        const sideways: Tier = { cost: (z: number[]) => [velocity(z).dot(across), velocity(z).dot(across2)] };
+        const tiers = [sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
+        const plain = this.chooseMotion(joint, usual, along, size, tiers);
+        const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
+        const length = (z: number[]) => Math.hypot(...size(z));
+        let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
+        // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
+        // turns the joint, before the tiers choose: for a push, that may leave the point going well
+        // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
+        // the tiers choose from every motion.
+        const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
+        if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
+        // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
+        if (!z && this.options.loopPlay) {
+          z = this.playMotion(along, size);
+          played = z !== null;
+        }
+        if (!z) {
+          if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'no motion' });
+          return null;
+        }
+        // Nowhere to go but well off the way it's pushed.
+        const v = velocity(z);
+        if (v.length() < 1e-9 || v.clone().normalize().dot(dir) < 0.5) {
+          if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'off the way', along: v.length() > 1e-9 ? v.clone().normalize().dot(dir) : 0, motions: usual.length + suspension.length });
+          return null;
+        }
+        return toModel(fromBasis(z, basis));
+      });
+    } finally {
+      this.wsSearching = searching;
+    }
     if (!motion) return 'stuck';
     // One problem: the step's loops are closed by the tiers too (see closeLoops).
     this.stepByTiers = this.options.oneProblem;
@@ -3471,7 +3561,7 @@ export class Kinematics {
       const pieces = Math.ceil(largest / MAX_TURN_STEP);
       const way = dir.clone();
       for (let i = 0; i < pieces; i++) {
-        const how = this.pushStepByTiers(body, grab, dir, step / pieces, allowed);
+        const how = this.pushStepByTiersWhole(body, grab, dir, step / pieces, allowed);
         if (how !== 'moved') {
           this.restore(before);
           dir.copy(way);
@@ -3525,6 +3615,25 @@ export class Kinematics {
       return null;
     } finally {
       this.wsSearching = searching;
+    }
+  }
+
+  // A joint's exact motion, worked on the drag's working set for that joint where it has a confirmed
+  // one it may use (Options.wsPush), else in full: a push's aim at each step (see wayOnJoint in
+  // push.ts), which in full was a fifth to a quarter of a pushed control's check.
+  jointMotionForAim(joint: number): number[] | null {
+    const ws = this.ws;
+    const usable = this.options.wsPush && this.options.workingSet && ws !== null && ws.drag === this.drag && ws.joint === joint && ws.confirmed && !this.wsExcluded(ws);
+    if (!usable) return this.jointMotion(joint, false);
+    this.wsActive = true;
+    this.basisSmall = null;
+    this.basisSearch = null;
+    try {
+      return this.jointMotion(joint, false);
+    } finally {
+      this.wsActive = false;
+      this.basisSmall = null;
+      this.basisSearch = null;
     }
   }
 
