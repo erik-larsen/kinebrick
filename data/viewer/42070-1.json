@@ -1,18 +1,18 @@
 {
   "set": "42070-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T12:33:14.211Z",
-  "load": 4.5,
+  "commit": "81e3d634",
+  "date": "2026-12-01T14:47:56.383Z",
+  "load": 5.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 1834,
-  "seconds": 264,
+  "seconds": 277,
   "functions": [
     {
       "function": 1,
       "does": "The XL motor drives all six wheels: through a 16 tooth gear it turns a centre differential, which drives a shaft forward to the front differential and a shaft back to the two rear differentials, and each wheel is driven through an 8 and 24 tooth gear pair in its portal hub. It's worked from the remote's left lever, with the drive/crane lever set to drive.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 35,
+      "msPerStep": 40,
       "time": {
         "open": 8,
         "collisions": 0,
@@ -28,8 +28,8 @@
           "control": "p593 58121",
           "way": 1,
           "asked": 1.5,
-          "went": -1.83,
-          "ms": 1804,
+          "went": -1.557,
+          "ms": 1782,
           "msOneCall": null,
           "stops": [],
           "passed": [
@@ -38,39 +38,39 @@
           "moved": {
             "p405 18946": [
               0,
-              111.83
+              89.18
             ],
             "p448 94925": [
               0,
-              111.83
+              89.18
             ],
             "p381 6573": [
               0,
-              111.83
+              89.18
             ],
             "p471 62821": [
               0,
-              79.88
+              63.7
             ],
             "p755 62821": [
               0,
-              79.88
+              63.7
             ],
             "p845 62821": [
               0,
-              79.88
+              63.7
             ],
             "p2367 15038": [
               0,
-              26.63
+              21.23
             ],
             "p2369 15038": [
               0,
-              26.63
+              21.23
             ],
             "p2371 15038": [
               0,
-              26.63
+              21.23
             ]
           }
         },
@@ -78,46 +78,46 @@
           "control": "p593 58121",
           "way": -1,
           "asked": 1.5,
-          "went": 1.737,
-          "ms": 1301,
+          "went": 1.618,
+          "ms": 1313,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p405 18946": [
               0,
-              106.71
+              92.73
             ],
             "p448 94925": [
               0,
-              106.71
+              92.73
             ],
             "p381 6573": [
               0,
-              106.71
+              92.73
             ],
             "p471 62821": [
               0,
-              76.22
+              66.23
             ],
             "p755 62821": [
               0,
-              76.22
+              66.23
             ],
             "p845 62821": [
               0,
-              76.22
+              66.23
             ],
             "p2367 15038": [
               0,
-              25.41
+              22.08
             ],
             "p2369 15038": [
               0,
-              25.41
+              22.08
             ],
             "p2371 15038": [
               0,
-              25.41
+              22.08
             ]
           }
         }
@@ -132,7 +132,7 @@
           "drags": [],
           "controlWent": [
             0,
-            118.305
+            114.192
           ],
           "moved": [
             "p405 18946",
@@ -148,39 +148,39 @@
           "went": {
             "p405 18946": [
               0,
-              118.31
+              114.19
             ],
             "p448 94925": [
               0,
-              118.3
+              114.19
             ],
             "p381 6573": [
               0,
-              118.3
+              114.19
             ],
             "p471 62821": [
               0,
-              84.5
+              81.57
             ],
             "p755 62821": [
               0,
-              84.5
+              81.57
             ],
             "p845 62821": [
               0,
-              84.5
+              81.57
             ],
             "p2367 15038": [
               0,
-              28.17
+              27.19
             ],
             "p2369 15038": [
               0,
-              28.17
+              27.19
             ],
             "p2371 15038": [
               0,
-              28.17
+              27.19
             ]
           },
           "staysWent": {},
@@ -196,15 +196,15 @@
       "function": 3,
       "does": "The M motor steers the front wheels: through a 16 and 20 tooth gear, a 16 tooth clutch gear, an 8 tooth gear and a 24 tooth clutch gear it turns a shaft forward to a 12 tooth bevel gear on the steering rack, which turns both front portal hubs. It's worked from the remote's right lever, with the drive/crane lever set to drive.",
       "verdict": "shown",
-      "msOneCall": 406,
-      "msPerStep": 24,
+      "msOneCall": 420,
+      "msPerStep": 25,
       "time": {
         "open": 8,
         "collisions": 0,
         "first": 8,
         "reach": 5,
         "A": 3,
-        "B": 16
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -214,8 +214,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1010,
-          "msOneCall": 406,
+          "ms": 1072,
+          "msOneCall": 420,
           "stops": [],
           "passed": [
             "969/1055"
@@ -260,8 +260,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 954,
-          "msOneCall": 123,
+          "ms": 1048,
+          "msOneCall": 142,
           "stops": [],
           "moved": {
             "p160 18575": [
@@ -379,21 +379,21 @@
           ]
         }
       ],
-      "seconds": 39
+      "seconds": 40
     },
     {
       "function": 4,
       "does": "The drive/crane lever on the side of the cab switches both motors at once, from driving and steering to working the crane.",
       "verdict": "shown",
-      "msOneCall": 432,
-      "msPerStep": 34,
+      "msOneCall": 533,
+      "msPerStep": 37,
       "time": {
-        "open": 11,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 9,
-        "B": 23
+        "A": 11,
+        "B": 24
       },
       "stop": null,
       "stops": [],
@@ -404,8 +404,8 @@
           "ringShifted": true,
           "asked": 0.47,
           "went": 0.47,
-          "ms": 454,
-          "msOneCall": 432,
+          "ms": 486,
+          "msOneCall": 485,
           "stops": [],
           "moved": {
             "p1055 6641": [
@@ -432,8 +432,8 @@
           "ringShifted": true,
           "asked": 0.53,
           "went": -0.53,
-          "ms": 460,
-          "msOneCall": 430,
+          "ms": 565,
+          "msOneCall": 533,
           "stops": [],
           "moved": {
             "p1055 6641": [
@@ -517,21 +517,21 @@
           ]
         }
       ],
-      "seconds": 40
+      "seconds": 42
     },
     {
       "function": 5,
       "does": "The crane-function lever behind the cab chooses which two crane functions the motors work: in one position the left remote lever slews the crane and the right one works the winch; in the other the left lever works the outriggers and the right one raises and lowers the boom.",
       "verdict": "shown",
-      "msOneCall": 477,
-      "msPerStep": 37,
+      "msOneCall": 508,
+      "msPerStep": 39,
       "time": {
-        "open": 11,
+        "open": 12,
         "collisions": 0,
         "first": 0,
-        "reach": 3,
-        "A": 10,
-        "B": 25
+        "reach": 4,
+        "A": 11,
+        "B": 27
       },
       "stop": null,
       "stops": [],
@@ -542,8 +542,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 497,
-          "msOneCall": 477,
+          "ms": 542,
+          "msOneCall": 508,
           "stops": [],
           "moved": {
             "p1067 6641": [
@@ -570,8 +570,8 @@
           "ringShifted": true,
           "asked": 0.47,
           "went": -0.47,
-          "ms": 502,
-          "msOneCall": 463,
+          "ms": 518,
+          "msOneCall": 501,
           "stops": [],
           "moved": {
             "p1067 6641": [
@@ -654,18 +654,18 @@
           ]
         }
       ],
-      "seconds": 46
+      "seconds": 50
     },
     {
       "function": 6,
       "does": "In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 28,
+      "msPerStep": 31,
       "time": {
         "open": 8,
         "collisions": 0,
-        "first": 14,
+        "first": 15,
         "reach": 1,
         "A": 3,
         "B": 2
@@ -677,8 +677,8 @@
           "control": "p593 58121",
           "way": 1,
           "asked": 1.9,
-          "went": -1.943,
-          "ms": 1581,
+          "went": -1.922,
+          "ms": 1682,
           "msOneCall": null,
           "stops": [],
           "passed": [
@@ -688,39 +688,39 @@
           "moved": {
             "p174 18946": [
               0,
-              113.74
+              110.11
             ],
             "p378 94925": [
               0,
-              113.74
+              110.11
             ],
             "p124 18946": [
               0,
-              113.74
+              110.11
             ],
             "p1108 18575": [
               0,
-              75.83
+              73.4
             ],
             "p1088 4716": [
               0,
-              75.83
+              73.4
             ],
             "p1096 3648b": [
               0,
-              3.16
+              3.06
             ],
             "p1336 18575": [
               0,
-              3.16
+              3.06
             ],
             "p1320 18938": [
               0,
-              1.05
+              1.02
             ],
             "p2086 40490": [
-              1.64,
-              1.05
+              1.59,
+              1.02
             ],
             "p2369 15038": [
               0,
@@ -732,46 +732,46 @@
           "control": "p593 58121",
           "way": -1,
           "asked": 1.9,
-          "went": 2.176,
-          "ms": 1415,
+          "went": 1.928,
+          "ms": 1412,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p174 18946": [
               0,
-              127.18
+              110.48
             ],
             "p378 94925": [
               0,
-              127.18
+              110.48
             ],
             "p124 18946": [
               0,
-              127.18
+              110.48
             ],
             "p1108 18575": [
               0,
-              84.79
+              73.66
             ],
             "p1088 4716": [
               0,
-              84.79
+              73.66
             ],
             "p1096 3648b": [
               0,
-              3.53
+              3.07
             ],
             "p1336 18575": [
               0,
-              3.53
+              3.07
             ],
             "p1320 18938": [
               0,
-              1.18
+              1.02
             ],
             "p2086 40490": [
-              1.84,
-              1.18
+              1.6,
+              1.02
             ],
             "p2369 15038": [
               0,
@@ -790,7 +790,7 @@
           "drags": [],
           "controlWent": [
             0,
-            128.538
+            125.019
           ],
           "moved": [
             "p174 18946",
@@ -806,39 +806,39 @@
           "went": {
             "p174 18946": [
               0,
-              128.54
+              125.02
             ],
             "p378 94925": [
               0,
-              128.54
+              125.02
             ],
             "p124 18946": [
               0,
-              128.54
+              125.02
             ],
             "p1108 18575": [
               0,
-              85.69
+              83.35
             ],
             "p1088 4716": [
               0,
-              85.69
+              83.35
             ],
             "p1096 3648b": [
               0,
-              3.57
+              3.47
             ],
             "p1336 18575": [
               0,
-              3.57
+              3.47
             ],
             "p1320 18938": [
               0,
-              1.19
+              1.16
             ],
             "p2086 40490": [
-              1.86,
-              1.19
+              1.81,
+              1.16
             ]
           },
           "staysWent": {
@@ -854,21 +854,21 @@
           ]
         }
       ],
-      "seconds": 28
+      "seconds": 29
     },
     {
       "function": 8,
       "does": "In crane mode, the M motor winds the winch: its crane shaft drives up through the turntable's centre, over bevel gears in the boom's foot, to the winch reel's 24 tooth clutch gear, raising or lowering the hook.",
       "verdict": "shown",
-      "msOneCall": 378,
-      "msPerStep": 18,
+      "msOneCall": 400,
+      "msPerStep": 20,
       "time": {
         "open": 8,
         "collisions": 0,
-        "first": 13,
+        "first": 14,
         "reach": 5,
         "A": 2,
-        "B": 14
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -878,8 +878,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 772,
-          "msOneCall": 378,
+          "ms": 841,
+          "msOneCall": 400,
           "stops": [],
           "passed": [
             "969/1055",
@@ -925,8 +925,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 713,
-          "msOneCall": 104,
+          "ms": 845,
+          "msOneCall": 119,
           "stops": [],
           "moved": {
             "p161 18946": [
@@ -1045,21 +1045,21 @@
           ]
         }
       ],
-      "seconds": 42
+      "seconds": 45
     },
     {
       "function": 10,
       "does": "The two rear axles each rock side to side on a turntable, so all six wheels stay on rough ground.",
       "verdict": "shown",
-      "msOneCall": 428,
-      "msPerStep": 67,
+      "msOneCall": 497,
+      "msPerStep": 75,
       "time": {
         "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 2,
-        "B": 31
+        "B": 32
       },
       "stop": null,
       "stops": [],
@@ -1069,8 +1069,8 @@
           "way": 1,
           "asked": 0.17,
           "went": 0.17,
-          "ms": 321,
-          "msOneCall": 428,
+          "ms": 363,
+          "msOneCall": 497,
           "stops": [],
           "moved": {}
         },
@@ -1079,8 +1079,8 @@
           "way": -1,
           "asked": 0.17,
           "went": -0.17,
-          "ms": 326,
-          "msOneCall": 146,
+          "ms": 346,
+          "msOneCall": 149,
           "stops": [],
           "moved": {}
         },
@@ -1089,8 +1089,8 @@
           "way": 1,
           "asked": 0.17,
           "went": 0.17,
-          "ms": 317,
-          "msOneCall": 164,
+          "ms": 315,
+          "msOneCall": 154,
           "stops": [],
           "moved": {}
         },
@@ -1099,8 +1099,8 @@
           "way": -1,
           "asked": 0.17,
           "went": -0.17,
-          "ms": 304,
-          "msOneCall": 141,
+          "ms": 323,
+          "msOneCall": 147,
           "stops": [],
           "moved": {}
         }
@@ -1177,7 +1177,7 @@
           ]
         }
       ],
-      "seconds": 47
+      "seconds": 48
     }
   ]
 }

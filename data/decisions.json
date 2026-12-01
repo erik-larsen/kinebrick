@@ -30,7 +30,7 @@
       "since": "2026-12-01",
       "what": "You paused the set work on 25 November to make Kinebrick faster first. All nine steps of that work are now merged into preview (decision 405). The whole check takes about 2.4 times less work, and no function's result changed.",
       "effect": "On your word the sessions take up the sets again: the functions that work partly or not at all, where the list stood on 25 November (decision 376). Until then they stay idle.",
-      "confidence": "Claude checked each step on all 186 sets, and on 1 December swept every working function in the viewer on the last two steps: 707 are shown, as before. One function is much slower in the viewer since (the 42129's steering motor); the solver owner is finding the cause. That does not block this.",
+      "confidence": "Claude checked each step on all 186 sets, and on 1 December swept every working function in the viewer on the last two steps: 707 are shown, as before, and the time per solver step is 27% less over all functions. The one function that looked much slower was a fault in the sweep's own measure, now mended (decision 412).",
       "links": [
         {
           "label": "Status page",
@@ -41,10 +41,6 @@
     }
   ],
   "coming": [
-    {
-      "title": "One function is much slower in the viewer after the performance work",
-      "what": "The sweep of 1 December found it: the 42129's steering motor takes 11 to 15 seconds for a turn that took 1.6 seconds before the last two steps. The result is the same. The solver owner has the order to find the cause from a trace and mend it, and reports by 15:00 EST on 1 December."
-    },
     {
       "title": "A sanity check of every working function in the viewer",
       "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The last whole sweep ran on 1 December on all the performance work (decision 410): of 731 functions, 707 are shown, 19 are not, and 5 with a very short travel wait for a look at their booklets. 24 functions are held at partly for what the viewer does not show. Still open, for the worker when the set work starts again: the measure by hand is too short for a slow function such as the 42100's boom."
@@ -586,6 +582,10 @@
     {
       "date": "2026-12-01",
       "what": "The train branch has the performance work (decision 411): preview is merged into preview-train, all 51 train functions work with no figure moved, its tests pass on GitHub, and the train check takes 53% less time."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The slow steering motor on the 42129 was a fault in the sweep's measure of a running motor, not in the viewer (decision 412). The solver owner mended the sweep; Claude swept the 15 sets with motors again: every verdict the same, and that function takes 1.4 seconds where 11.6."
     }
   ]
 }
