@@ -38,25 +38,13 @@
         }
       ],
       "reply": "Start the set work"
-    },
-    {
-      "id": "train-merge",
-      "kind": "Decision",
-      "title": "Does the train owner merge preview into the train branch now?",
-      "since": "2026-12-01",
-      "what": "You asked whether the train branch has the performance work. It does not. The train branch last took preview on 24 November, four days before the performance work began, so it has none of the nine steps: 191 commits of preview are not in it. Its own tests last ran on GitHub on 24 November, on its newest commit, and passed; nothing has changed on it since.",
-      "effect": "On your yes the train owner merges preview into preview-train, settles the conflicts, runs its tests and its train check, and reports. Claude sends the order when the viewer sweep has ended, so that the sweep's times stay clean.",
-      "confidence": "A trial merge shows conflicts in four files that are not check records: the connection data, the check's script, and two of the viewer's files. The train owner settled six such conflicts on 24 November.",
-      "links": [
-        {
-          "label": "Train status page",
-          "url": "https://claude.ai/artifact/2uSHMoA9rN4Hf7a75LVWNq"
-        }
-      ],
-      "reply": "Merge preview into the train branch"
     }
   ],
   "coming": [
+    {
+      "title": "The train branch takes the performance work",
+      "what": "You said yes on 1 December (decision 409). The train owner merges preview into preview-train and settles four conflicts now. After the viewer sweep has ended it runs its tests and its train check, pushes, and reports by 14:00 EST. The gate: no train function's result is worse than before the merge."
+    },
     {
       "title": "A sanity check of every working function in the viewer",
       "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, both by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The second pass ran on 25 November over all 729 working functions and took six hours (363). The worker then traced what it did not show and found six faults in the sweep itself, none in the viewer (367): with those mended, 29 more functions are shown and none fewer. Claude read each hold by its figures and tried three by hand with a user's presses and drags only. Today 702 functions work and 27 are held. Still open: 172 functions that turn farther one way than the other are swept once more with the mended sweep, and three functions with a very short travel wait for a look at their booklets."
@@ -586,6 +574,10 @@
     {
       "date": "2026-12-01",
       "what": "You said to delete the 24 old trial branches (decision 408). They are saved in one bundle file on this Mac and deleted here and on GitHub. Beside main, preview and preview-train, 15 branches with open work are left."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "You said the train owner merges preview into the train branch (decision 409). The train branch had none of the performance work: it last took preview on 24 November."
     }
   ]
 }
