@@ -38,6 +38,17 @@
         }
       ],
       "reply": "Start the set work"
+    },
+    {
+      "id": "branches",
+      "kind": "Decision",
+      "title": "Delete 23 old trial branches that were never merged?",
+      "since": "2026-12-01",
+      "what": "You asked for a cleanup of obsolete branches. Claude deleted every branch whose content is in preview: 124 on this Mac and 3 on GitHub. 38 branches are not merged. 15 of them hold open work and stay. The other 23 are old trials and check records from 13 to 21 November: 12 that were kept for their record on 21 November, and 11 whose useful part reached preview another way or that a later decision dropped. 14 of the 23 are also on GitHub.",
+      "effect": "On your yes Claude saves the 23 in one bundle file on this Mac, then deletes them here and on GitHub. Until then they stay. The list is in decision 407 of the plan.",
+      "confidence": "What they found is written in the plan's decisions, and no open work builds on them. Claude did not read each branch's changes line by line.",
+      "links": [],
+      "reply": "Delete the 23 trial branches"
     }
   ],
   "coming": [
@@ -562,6 +573,10 @@
     {
       "date": "2026-12-01",
       "what": "Step 7, the last step of the performance work, is merged (decision 405): pushed controls are worked on a small set. No function's result changed in the 186 sets. The whole check takes about 2.4 times less work than on 26 November."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Branch cleanup (decision 407): 124 local branches and 3 on GitHub deleted, each with its content proved to be in preview, and four old scratch checkouts removed. 38 unmerged branches stay."
     }
   ]
 }
