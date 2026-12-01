@@ -3398,9 +3398,12 @@ export class Kinematics {
   // moved, and the ring by tree paths), and the steps after them go on it. A step on the set that
   // doesn't move, plays, changes the holds, or turns a ring column is undone (with the way it aimed)
   // and worked again in full, and the set made afresh. Its aim (see wayOnJoint in push.ts) goes on
-  // the set too (see jointMotionForAim). On the 8110 Unimog U400's stabiliser legs, the 42082's cab
-  // door and the 42110's function 10, pushed, the check took 420, 347 and 247 seconds; on the set
-  // 101, 106 and 80, every figure the same but one rate (4e-7).
+  // the set too (see jointMotionForAim). Its motion is searched on the set's wider columns and its
+  // loops closed on the set, as a turn's (decision 403). On the 90 functions that push a control,
+  // the check took 1,160 seconds and on the set 639 (the 8110 Unimog U400's stabiliser legs 233 to
+  // 65, the 42082's cab door 234 to 89, the 42110's function 10 127 to 50); every result the same,
+  // 72 records to the last figure, 17 apart only in a rate (at most 2.4e-7), and the 42080's
+  // pump, whose push ends five steps later at the end of its travel.
   private pushStepSet(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
     const joint = this.drag.turning!.joint;
     const ws = this.ws;
