@@ -38,6 +38,22 @@
         }
       ],
       "reply": "Start the set work"
+    },
+    {
+      "id": "train-merge",
+      "kind": "Decision",
+      "title": "Does the train owner merge preview into the train branch now?",
+      "since": "2026-12-01",
+      "what": "You asked whether the train branch has the performance work. It does not. The train branch last took preview on 24 November, four days before the performance work began, so it has none of the nine steps: 191 commits of preview are not in it. Its own tests last ran on GitHub on 24 November, on its newest commit, and passed; nothing has changed on it since.",
+      "effect": "On your yes the train owner merges preview into preview-train, settles the conflicts, runs its tests and its train check, and reports. Claude sends the order when the viewer sweep has ended, so that the sweep's times stay clean.",
+      "confidence": "A trial merge shows conflicts in four files that are not check records: the connection data, the check's script, and two of the viewer's files. The train owner settled six such conflicts on 24 November.",
+      "links": [
+        {
+          "label": "Train status page",
+          "url": "https://claude.ai/artifact/2uSHMoA9rN4Hf7a75LVWNq"
+        }
+      ],
+      "reply": "Merge preview into the train branch"
     }
   ],
   "coming": [
