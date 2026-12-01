@@ -1,25 +1,25 @@
 {
   "set": "8202-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T13:47:15.579Z",
-  "load": 12.9,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:25:27.262Z",
+  "load": 3.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 67,
-  "seconds": 16,
+  "seconds": 11,
   "functions": [
     {
       "function": 4,
       "does": "The twin front wheels roll freely together on their short axle at the end of the long fork; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 7,
       "msPerStep": 0,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
-          "msOneCall": 10,
+          "ms": 16,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p62 4185": [
@@ -78,15 +78,53 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            106.65
+          ],
           "moved": [
             "p62 4185",
             "p63 2815",
             "p64 2815"
           ],
+          "went": {
+            "p62 4185": [
+              0,
+              106.65
+            ],
+            "p63 2815": [
+              0,
+              106.65
+            ],
+            "p64 2815": [
+              0,
+              106.65
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     }
   ]
 }

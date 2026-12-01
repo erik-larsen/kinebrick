@@ -131,14 +131,14 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
+    "commit": "d3e2db12",
+    "date": "2026-12-01",
     "seconds": 4,
     "counts": {
-      "partly": 2,
+      "partly": 3,
       "not back": 1,
       "torn": 1,
-      "works": 6
+      "works": 5
     },
     "loose": [
       "p192 3837",
@@ -149,31 +149,31 @@
         "result": "partly",
         "turned": [
           [
-            0.08,
-            -0.08
+            0.11,
+            -0.03
           ]
         ],
         "rates": [
           {
             "p69 48989": [
-              1.18,
-              23.6
+              1.16,
+              23.1
             ],
             "p70 48989": [
-              1.18,
-              23.6
+              1.16,
+              23.1
             ],
             "p76 42060 - 18575": [
               0.6,
               0
             ],
             "p73 32316": [
-              0.000736,
+              0.00141,
               24
             ],
             "p159 32525": [
               0,
-              1.06e-14
+              7.58e-14
             ]
           }
         ],
@@ -185,43 +185,52 @@
         "back": [
           [
             [
-              42.86,
-              8.98
+              42.88,
+              8.99
             ],
             [
-              33.34,
-              6.97
+              0.01,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.85,
-              5.12
+              0.94,
+              5.15
             ],
             [
-              0.85,
-              4.01
+              0,
+              0
             ]
           ]
         ],
         "strayed": [
-          "p122 15100",
-          "p124 15100"
+          "p122 15100"
         ],
         "stop": [
           [
             "dead point",
-            "dead point"
+            "limit"
           ]
         ],
         "judged": [
-          1
+          0
         ],
         "cause": "one-link-too-many",
-        "onPlay": 0.33,
-        "seconds": 0.2
+        "collisionStops": [
+          [
+            0,
+            -1,
+            49,
+            49,
+            0.03,
+            0.03
+          ]
+        ],
+        "onPlay": 0.27,
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -416,7 +425,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -496,7 +505,7 @@
           {
             "p244 42060 - 18575": [
               0.05,
-              4.19e-12
+              4.44e-13
             ],
             "p277 32316": [
               0.11,
@@ -504,7 +513,7 @@
             ],
             "p228 11214": [
               0,
-              2.59e-12
+              8.94e-14
             ]
           }
         ],
@@ -548,91 +557,98 @@
             1
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.1,
-            -0.2
-          ]
-        ],
-        "rates": [
-          {
-            "p288 42060 - 33299b": [
-              1,
-              0
-            ],
-            "p295 32524 against p277 32316": [
-              1,
-              20
-            ],
-            "p277 32316": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "Under a hand the function is not shown apart from the boom: a push on the elbow's axle p287 moves the boom part p277, listed to stay, 39 and 18, while the arm's link p295 moves only 2.8 and 8.0 against it; the viewer's own turn does not turn this control (the sweep at 55ee538d, judged by hand, decision 359).",
+          "date": "2026-11-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.1,
+              -0.2
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "freed": 1,
-        "collisionStops": [
-          [
-            0,
-            1,
-            280,
-            297,
-            0.1,
-            0.1
           ],
-          [
-            0,
-            -1,
-            159,
-            294,
-            0.2,
-            0.2
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p281 2780",
-            "for": "p287 59443"
-          }
-        ],
-        "seconds": 0.1
+          "rates": [
+            {
+              "p288 42060 - 33299b": [
+                1,
+                0
+              ],
+              "p295 32524 against p277 32316": [
+                1,
+                20
+              ],
+              "p277 32316": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "freed": 1,
+          "collisionStops": [
+            [
+              0,
+              1,
+              280,
+              297,
+              0.1,
+              0.1
+            ],
+            [
+              0,
+              -1,
+              159,
+              294,
+              0.2,
+              0.2
+            ]
+          ],
+          "freedFor": [
+            {
+              "pin": "p281 2780",
+              "for": "p287 59443"
+            }
+          ],
+          "seconds": 0.2
+        }
       },
       {
         "result": "partly",
@@ -758,7 +774,7 @@
             0
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -832,6 +848,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 373
+    "peak": 460,
+    "replay": {
+      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d02127ec53ed911a381aee412446d61e9341763718afbf93da7b49822e8616e0",
+      "plan": "one",
+      "readings": "44c043be33ef6c3c9a02789bda81eb6087db704859c62cc6236d2f74ad09515b"
+    }
   }
 }

@@ -1,25 +1,25 @@
 {
   "set": "8275-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T15:39:26.842Z",
-  "load": 8.6,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T17:30:11.541Z",
+  "load": 7.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 1366,
-  "seconds": 202,
+  "seconds": 118,
   "functions": [
     {
       "function": 3,
       "does": "With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot.",
       "verdict": "shown",
-      "msOneCall": 109,
-      "msPerStep": 18,
+      "msOneCall": 214,
+      "msPerStep": 12,
       "time": {
-        "open": 14,
+        "open": 12,
         "collisions": 0,
         "first": 0,
-        "reach": 18,
+        "reach": 6,
         "A": 2,
-        "B": 33
+        "B": 24
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 782,
-          "msOneCall": 109,
+          "ms": 515,
+          "msOneCall": 214,
           "stops": [],
           "moved": {
             "p2611 57519": [
@@ -48,8 +48,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 736,
-          "msOneCall": 21,
+          "ms": 489,
+          "msOneCall": 20,
           "stops": [],
           "moved": {
             "p2611 57519": [
@@ -67,8 +67,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 293,
-          "msOneCall": 17,
+          "ms": 132,
+          "msOneCall": 15,
           "stops": [],
           "moved": {
             "p2611 57519": [
@@ -86,7 +86,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 290,
+          "ms": 126,
           "msOneCall": 11,
           "stops": [],
           "moved": {
@@ -108,9 +108,43 @@
           "cameraTurns": 4,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            138.78
+          ],
           "moved": [
             "p2611 57519"
           ],
+          "went": {
+            "p2611 57519": [
+              0,
+              83.27
+            ],
+            "p2613 57519": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         },
         {
@@ -119,27 +153,61 @@
           "cameraTurns": 1,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            128.93
+          ],
           "moved": [
             "p2613 57519"
           ],
+          "went": {
+            "p2611 57519": [
+              0,
+              0
+            ],
+            "p2613 57519": [
+              0,
+              77.36
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 69
+      "seconds": 44
     },
     {
       "function": 4,
       "does": "The six pistons of the V6 engine in the middle of the bulldozer pump in their cylinders as it drives: the left track's drive turns the crankshaft through 12 and 20 tooth double bevel gears.",
       "verdict": "shown",
-      "msOneCall": 112,
-      "msPerStep": 18,
+      "msOneCall": 207,
+      "msPerStep": 12,
       "time": {
-        "open": 10,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 14,
-        "A": 2,
-        "B": 18
+        "reach": 5,
+        "A": 1,
+        "B": 13
       },
       "stop": null,
       "stops": [],
@@ -149,8 +217,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 771,
-          "msOneCall": 112,
+          "ms": 520,
+          "msOneCall": 207,
           "stops": [],
           "moved": {
             "p1397 2853": [
@@ -180,8 +248,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 741,
-          "msOneCall": 23,
+          "ms": 489,
+          "msOneCall": 21,
           "stops": [],
           "moved": {
             "p1397 2853": [
@@ -214,35 +282,77 @@
           "cameraTurns": 4,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            138.78
+          ],
           "moved": [
             "p1397 2853",
             "p1409 2851",
             "p1410 2851",
             "p1398 2852"
           ],
+          "went": {
+            "p1397 2853": [
+              0,
+              138.78
+            ],
+            "p1409 2851": [
+              15.14,
+              0.05
+            ],
+            "p1410 2851": [
+              16.36,
+              0.05
+            ],
+            "p1398 2852": [
+              18.72,
+              21.02
+            ]
+          },
+          "staysWent": {
+            "p1386 2850a": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 44
+      "seconds": 28
     },
     {
       "function": 5,
       "does": "One M motor raises and lowers the blade: an 8 tooth gear on its shaft drives a 24 tooth clutch gear, then 16 tooth gears up and forward to a worm at the front, which turns the 24 tooth gear on a cross axle; bent liftarms on that axle pull the blade up through links on both sides, and the long yellow push arms pivot on the frame.",
-      "held": {
-        "result": "partly",
-        "reason": "In the viewer the control turns and these listed parts stay: p2715, p2731. Viewer sweep, decision 279."
-      },
-      "verdict": "not shown",
-      "why": "A: p2715 3703, p2731 3703 not moved",
-      "msOneCall": 69,
-      "msPerStep": 44,
+      "verdict": "shown",
+      "msOneCall": 187,
+      "msPerStep": 7,
       "time": {
-        "open": 9,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 47,
-        "A": 5,
-        "B": 27
+        "reach": 16,
+        "A": 11,
+        "B": 13
       },
       "stop": null,
       "stops": [],
@@ -250,39 +360,43 @@
         {
           "control": "p125 3647",
           "way": 1,
+          "pinsAsked": [
+            2760,
+            2766
+          ],
           "asked": 6,
-          "went": 1.814,
-          "ms": 2258,
-          "msOneCall": 69,
+          "went": 6,
+          "ms": 1220,
+          "msOneCall": 187,
           "stops": [],
           "moved": {
             "p1449 4716": [
               0,
-              34.64
+              114.59
             ],
             "p1465 3648b": [
               0,
-              1.44
+              4.77
             ],
             "p2780 32140": [
               0,
-              1.44
+              4.77
             ],
             "p2805 32140": [
               0,
-              1.44
+              4.77
             ],
             "p2901 6178": [
-              1,
-              0.11
+              4.43,
+              0.48
             ],
             "p2715 3703": [
-              0.23,
-              0.11
+              1.02,
+              0.48
             ],
             "p2731 3703": [
-              0.23,
-              0.11
+              1.02,
+              0.48
             ],
             "p2983 32278": [
               0,
@@ -297,39 +411,43 @@
         {
           "control": "p125 3647",
           "way": -1,
+          "pinsAsked": [
+            2760,
+            2766
+          ],
           "asked": 6.8,
-          "went": -1.778,
-          "ms": 2210,
-          "msOneCall": 57,
+          "went": -6.8,
+          "ms": 1374,
+          "msOneCall": 20,
           "stops": [],
           "moved": {
             "p1449 4716": [
               0,
-              33.97
+              129.87
             ],
             "p1465 3648b": [
               0,
-              1.42
+              5.41
             ],
             "p2780 32140": [
               0,
-              1.42
+              5.41
             ],
             "p2805 32140": [
               0,
-              1.42
+              5.41
             ],
             "p2901 6178": [
-              0.94,
-              0.1
+              4.39,
+              0.48
             ],
             "p2715 3703": [
-              0.22,
-              0.1
+              1.01,
+              0.48
             ],
             "p2731 3703": [
-              0.22,
-              0.1
+              1.01,
+              0.48
             ],
             "p2983 32278": [
               0,
@@ -346,19 +464,83 @@
         {
           "control": "p125 3647",
           "seen": true,
-          "cameraTurns": 13,
+          "cameraTurns": 12,
           "motor": false,
-          "shift": [],
+          "pinsAsked": [
+            2760,
+            2766
+          ],
+          "shift": [
+            "2 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            }
+          ],
+          "controlWent": [
+            0,
+            43.41
+          ],
           "moved": [
             "p1449 4716",
+            "p1465 3648b",
             "p2780 32140",
             "p2805 32140",
-            "p2901 6178"
+            "p2901 6178",
+            "p2715 3703",
+            "p2731 3703"
           ],
+          "went": {
+            "p1449 4716": [
+              0,
+              134.47
+            ],
+            "p1465 3648b": [
+              0,
+              5.14
+            ],
+            "p2780 32140": [
+              0,
+              5.61
+            ],
+            "p2805 32140": [
+              0,
+              5.61
+            ],
+            "p2901 6178": [
+              5.59,
+              0.22
+            ],
+            "p2715 3703": [
+              1.28,
+              0.61
+            ],
+            "p2731 3703": [
+              1.28,
+              0.61
+            ]
+          },
+          "staysWent": {
+            "p2983 32278": [
+              0,
+              0
+            ],
+            "p2611 57519": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 89
+      "seconds": 47
     }
   ]
 }

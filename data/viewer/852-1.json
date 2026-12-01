@@ -1,25 +1,25 @@
 {
   "set": "852-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T14:24:26.574Z",
-  "load": 12,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:25:18.682Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 339,
-  "seconds": 16,
+  "seconds": 11,
   "functions": [
     {
       "function": 1,
       "does": "The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.",
       "verdict": "shown",
-      "msOneCall": 14,
-      "msPerStep": 2,
+      "msOneCall": 16,
+      "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 66,
-          "msOneCall": 14,
+          "ms": 51,
+          "msOneCall": 16,
           "stops": [],
           "moved": {
             "p253 3708": [
@@ -68,7 +68,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 47,
+          "ms": 38,
           "msOneCall": 3,
           "stops": [],
           "moved": {
@@ -110,16 +110,71 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            141.26
+          ],
           "moved": [
             "p253 3708",
             "p282 3034",
             "p229 3650a",
             "p230 3706"
           ],
+          "went": {
+            "p253 3708": [
+              0,
+              47.09
+            ],
+            "p282 3034": [
+              223.7,
+              47.09
+            ],
+            "p229 3650a": [
+              0,
+              141.26
+            ],
+            "p230 3706": [
+              0,
+              141.26
+            ]
+          },
+          "staysWent": {
+            "p184 3709b": [
+              0,
+              0
+            ],
+            "p37 3707": [
+              0,
+              0.05
+            ],
+            "p193 3703": [
+              0,
+              0.03
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     }
   ]
 }

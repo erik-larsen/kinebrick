@@ -74,8 +74,9 @@
 // but didn't move; "moved": in `stays` but did).
 
 import { execFileSync, execSync, spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism, tmpdir } from 'node:os';
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, homedir, tmpdir } from 'node:os';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics } from '../src/kinematics.ts';
@@ -84,6 +85,7 @@ import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.t
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
+import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { Catch, catchShifts, findCatches, findSliders, nearestPosition, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
@@ -100,6 +102,8 @@ import { combine, solveSymmetric } from '../src/linalg.ts';
 import { FREE_PINS, freeWithEveryPin, heldPins, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
 import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
+import { digestOf } from './value-digest.ts';
+import { keepReadings, type Reading, sameReadings } from './readings.ts';
 
 const SETS_DIR = process.argv.includes('--trains') ? join('data', 'trains') : join('data', 'sets');
 // How far a control is turned each way (radians), or pushed (LDU) if it slides.
@@ -303,6 +307,8 @@ async function check(set: { curated: { model: string; functions: Fn[] }; generat
   const loose: string[] = [];
   // The errata applied to its models, and those refused (see src/errata.ts).
   const errata = { applied: [] as string[], refused: [] as string[] };
+  // Each model's readings, for a later check to tell whether this one can have changed (see Kept).
+  const readings: ModelReadings[] = [];
   const wanted = (i: number) => only === null || i === only;
   for (const m of new Set(functions.map(modelOf))) {
     const mine = functions.flatMap((fn, i) => (modelOf(fn) === m && wanted(i) ? [i] : []));
@@ -312,8 +318,9 @@ async function check(set: { curated: { model: string; functions: Fn[] }; generat
     loose.push(...found.loose.map((p) => (m === model ? p : `${p} in ${m}`)));
     errata.applied.push(...found.errata.applied);
     errata.refused.push(...found.errata.refused);
+    readings.push(found.readings);
   }
-  return { counts: countsOf(checked), loose, ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked };
+  return { counts: countsOf(checked), loose, ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
 }
 
 // Whether a function that left a part not back came back torn (a part left more than BACK LDU
@@ -353,12 +360,50 @@ function withoutChecking(fn: Fn): Checked | null {
   return null;
 }
 
+// One model's readings in one process (see readings.ts), and the digest of what else works that
+// model's check there besides its readings (see inputsOf).
+interface ModelReadings {
+  model: string;
+  inputs: string;
+  log: Reading[];
+}
+
+// What works a model's check other than its readings and the check's own code, as a digest: the
+// model's text with its errata (so its parts as loaded), its settings, the functions checked on it
+// (and, with --causes, what each came to before), and of the part data, what the check itself
+// looks up for the parts this model has: their connections and slides in the table, their roles,
+// their titles, their shapes for the collision test, and the pairs kept as touching as built.
+// Data for parts the model doesn't have isn't in it, so a change there leaves the digest as it was.
+let rolesData: Record<string, string> | null = null;
+let titlesData: Record<string, string> | null = null;
+function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, functions: Fn[], priors: (Checked | undefined)[]): string {
+  rolesData ??= JSON.parse(readFileSync('data/roles.json', 'utf-8')) as Record<string, string>;
+  titlesData ??= existsSync('packed/titles.json') ? (JSON.parse(readFileSync('packed/titles.json', 'utf-8')) as Record<string, string>) : {};
+  const names = [...new Set(loaded.parts.map((p) => p.name))].sort();
+  return digestOf({
+    text: loaded.text,
+    parts: loaded.parts,
+    slides: loaded.slides ?? null,
+    errata: loaded.errata,
+    table: { about: loaded.table.about, parts: names.map((n) => [n, loaded.table.parts[n] ?? null, loaded.table.slides?.[n] ?? null]) },
+    roles: names.map((n) => [n, rolesData![n] ?? null]),
+    titles: names.map((n) => [n, titlesData![n] ?? null]),
+    shapes: (shapesOf.get(model) ?? []).map((s) => ({ name: s.name, empty: s.empty ?? null, meshes: s.shape.map((m) => [m.geometry.getAttribute('position').array, m.geometry.index?.array ?? null, m.matrix.elements]) })),
+    near: keptNearOf.get(model) ?? null,
+    functions,
+    priors: causesOnly ? priors : null,
+  });
+}
+
 // Checks functions on one model: each one's result, and the model's loose parts.
 async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[]) {
   // A model from the OMR, or a changed copy of one (see invariance.ts), is read with the library's
   // connections.
   const loaded = await loadModel(model, model.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(model));
   const { table, slides } = loaded;
+  // Every reading of the mechanism from here on is kept, with what else works this model's check.
+  const inputs = inputsOf(model, loaded, functions, priors);
+  const log = keepReadings(loaded);
   // The model as it's being worked: as loaded, or worked out afresh after a shift (see shiftTo).
   let { parts, mech, kin } = loaded;
   let sliders: Slider[] = [];
@@ -388,6 +433,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   let allFree: Mechanism | null = null;
   // Where everything is now, as parts placed in the model.
   const placedNow = () => parts.map((p, i) => ({ ...p, matrix: kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
+  // The same placements, for the tests made at each step (the collision test, the ground): only
+  // the parts of bodies that moved since the last call are placed again (see placements).
+  const placeMoved = placements();
+  const matricesNow = () => placeMoved(kin.poses, mech.bodyOf, parts.map((p) => p.matrix));
   // With --stops, the viewer's collision test (see stopsReport), made once for the model and told
   // of the mechanism as it now is, placed as it now is (as the viewer does after a rebuild): pairs
   // that touch there aren't watched. Null if the model's part shapes aren't known.
@@ -397,10 +446,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   let stopping: Collisions | null = null;
   let stoppedBy: [number, number] | null = null;
   // Whether a step may stand: no limit met, and (see collide) no two parts pushing into each other.
+  // And, as in the viewer (its blockedBy), no part gone below the ground where the model stands on
+  // it: Collisions.belowGround, the viewer's own test, against the parts as last read. A lifted
+  // model has no ground (Kinematics' groundY is null), as in the viewer (decision 368: the 42111's
+  // wheelie bar turned 0.73 rad in the check and stopped at the floor in the viewer).
   const mayGo = () => {
     if (kin.atLimit() !== null) return false;
     if (!stopping) return true;
-    const hit = stopping.check(placedNow().map((p) => p.matrix));
+    const now = matricesNow();
+    const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, kin.groundY, parts.map((p) => p.matrix)));
     if (hit && !stoppedBy) stoppedBy = hit;
     return hit === null;
   };
@@ -419,6 +473,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (bare >= 0) throw new Error(`part ${bare} (${parts[bare].name}) has no shape, and no reason is given`);
     return known;
   };
+  // Nor two parts that turn face to face on one joint, as in the viewer (see Collisions.faceToFace),
+  // measured where the parts were when the mechanism was worked out.
+  const faceToFace = (c: Collisions, connected: Set<string>) => {
+    for (const key of c.faceToFace(mech, parts.map((p) => p.matrix)).keys()) connected.add(key);
+    return connected;
+  };
   const collisionsNow = () => {
     const known = shapesHere();
     if (!known) return null;
@@ -432,10 +492,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // The pairs that touch as built, from the kept file, as the viewer has them.
       const built = loaded.parts.map((p) => p.matrix);
       stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, built, true);
+      faceToFace(stopWatch, connected);
       const n = parts.length;
       stopWatch.setNear(stopWatch.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, n))), built, matrices);
-    } else if (!stopWatch) stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, matrices);
-    else stopWatch.watch(mech.bodyOf, connected, matrices);
+    } else if (!stopWatch) {
+      stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, matrices);
+      stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
+    } else stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
     stopWatch.ignored = new Set(mech.loose);
     return stopWatch;
@@ -1249,7 +1312,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // then stands. Without it (--stops alone), the first overlap is noted as it comes.
           if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
           else if (!collide && watching && !stop.met) {
-            const hit = watching.check(placedNow().map((p) => p.matrix));
+            const hit = watching.check(matricesNow());
             if (hit) stop.met = { pair: hit, at: controlNow() };
           }
           if (ON_THE_WAY) moves.forEach((m, k) => (gotThere[k] ||= moved(m, startPoses, new Map())));
@@ -1416,12 +1479,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             // which only show where it runs, as in the viewer).
             const known = shapesHere();
             const collisions = known ? new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), placedNow().map((p) => p.matrix)) : null;
+            if (collisions) collisions.watch(mech.bodyOf, faceToFace(collisions, connectedPairs(mech)), placedNow().map((p) => p.matrix));
             // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
             if (collisions) collisions.ignored = new Set(mech.loose);
             let met = false;
             const allowed = () => {
               if (kin.atLimit() !== null) return false;
-              met = collisions !== null && collisions.check(placedNow().map((p) => p.matrix)) !== null;
+              met = collisions !== null && collisions.check(matricesNow()) !== null;
               return !met;
             };
             kin.holdWhatTheDragDoesntNeed(b, () => kin.jointMotion(link.joint) !== null, link.joint);
@@ -1575,7 +1639,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     return { ...found, seconds };
   });
-  return { checked, loose: mech.loose.map(name), errata: loaded.errata };
+  return { checked, loose: mech.loose.map(name), errata: loaded.errata, readings: { model, inputs, log } };
 }
 
 // One control's share of a function's check (see checkModel's workWay), as data: what a process
@@ -1699,11 +1763,103 @@ function firstToShow(model: string): boolean {
     return false;
   }
 }
-if (one >= 0) {
-  const set = JSON.parse(readFileSync(args[one + 1], 'utf-8'));
-  // A train set reads its model and shapes itself (see checkTrainSet).
-  const trainSet = args[one + 1].startsWith(join('data', 'trains'));
+// What a check keeps in a set's record so that a later check can skip the set if its check can't
+// have changed (--skip; decision 380's step 6): the digest of the check's own code (see
+// codeDigest), of its options and of the set's holds; how the set was shared out among processes
+// (see planOf); and each process's readings. A later check skips the set only if all of these come
+// out the same, the readings made again with that check's code and data (see replay).
+// The readings themselves are many (a part's place for every part moved, for each reading: 17 MB
+// for the 42078), so they are kept outside the records, in READINGS, a file named by the digest of
+// what it holds; the record keeps that digest. A set whose file isn't there (checked on another
+// machine) is checked.
+interface Kept {
+  code: string;
+  options: string;
+  holds: string;
+  plan: Plan;
+  readings: string;
+}
+type Plan = 'one' | 'functions' | 'ways';
+type Processes = { only: number | null; way: number | null; readings: ModelReadings[] }[];
+const READINGS = process.env.KINEBRICK_READINGS ?? join(homedir(), '.cache', 'kinebrick', 'readings');
+function keepProcesses(processes: Processes): string {
+  const text = JSON.stringify(processes);
+  const digest = digestOf(text);
+  mkdirSync(READINGS, { recursive: true });
+  const file = join(READINGS, `${digest}.json.gz`);
+  if (!existsSync(file)) {
+    writeFileSync(`${file}.${process.pid}`, gzipSync(text));
+    renameSync(`${file}.${process.pid}`, file);
+  }
+  return digest;
+}
+function keptProcesses(digest: string): Processes | null {
+  const file = join(READINGS, `${digest}.json.gz`);
+  if (!existsSync(file)) return null;
+  const text = gunzipSync(readFileSync(file)).toString('utf-8');
+  return digestOf(text) === digest ? JSON.parse(text) : null;
+}
+
+// Whether every reading a set's record keeps comes out the same today, each process's models
+// loaded afresh as that process loaded them; if not, the first that doesn't, and why.
+async function replay(set: { curated: { model: string; functions: Fn[] }; generated?: { functions?: Checked[]; replay?: Kept } }): Promise<{ same: true } | { same: false; why: string }> {
+  const kept = set.generated?.replay;
+  if (!kept) return { same: false, why: 'no readings kept' };
+  const processes = keptProcesses(kept.readings);
+  if (!processes) return { same: false, why: `its readings aren't in ${READINGS}` };
+  const { model, functions } = set.curated;
+  const modelOf = (fn: Fn) => fn.model ?? model;
+  const priors = (set.generated?.functions ?? []).map(foundOf);
+  for (const p of processes) {
+    const wanted = (i: number) => p.only === null || i === p.only;
+    let k = 0;
+    for (const m of new Set(functions.map(modelOf))) {
+      const mine = functions.flatMap((fn, i) => (modelOf(fn) === m && wanted(i) ? [i] : []));
+      if (mine.length === 0) continue;
+      const kept = p.readings[k++];
+      if (!kept || kept.model !== m) return { same: false, why: 'its models are checked otherwise' };
+      const loaded = await loadModel(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(m));
+      if (inputsOf(m, loaded, mine.map((i) => functions[i]), mine.map((i) => priors[i])) !== kept.inputs) return { same: false, why: `${m}: its text, settings, functions or part data changed` };
+      const same = sameReadings(loaded, kept.log);
+      if (!same.same) return { same: false, why: `${m}: ${same.why}` };
+    }
+    if (k !== p.readings.length) return { same: false, why: 'its models are checked otherwise' };
+  }
+  return { same: true };
+}
+
+// The digest of the check's own code: this script and everything it runs, bundled as esbuild
+// bundles it, but for the reading (inferMechanism and what only it uses), whose answers are
+// compared one by one instead (see readings.ts). Bundling keeps only the code the check can
+// reach, without comments: a change to the reading's rules, or to a comment, leaves it the same; a
+// change to the solver, the collision test, the shifts, the pin search's own logic or a library
+// the check uses (three.js) changes it. Node's version goes with it (its arithmetic).
+async function codeDigest(): Promise<string> {
+  const { build } = await import('esbuild');
+  const withoutReading = {
+    name: 'without-reading',
+    setup(b: { onLoad: (o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: 'ts' }) => void }) {
+      b.onLoad({ filter: /scripts[\\/]load-model\.ts$/ }, (a) => {
+        const text = readFileSync(a.path, 'utf-8');
+        const without = text.replace("import { inferMechanism } from '../src/mechanism.ts';", 'declare const inferMechanism: never;');
+        if (without === text) throw new Error('load-model.ts no longer imports inferMechanism as the skip expects');
+        return { contents: without, loader: 'ts' };
+      });
+    },
+  };
+  const out = await build({ entryPoints: [process.argv[1]], bundle: true, platform: 'node', format: 'esm', write: false, treeShaking: true, plugins: [withoutReading], logLevel: 'silent' });
+  // The bundle names each library file by its path from where the check runs, and a checkout
+  // reaches node_modules by another path than the next (a worktree, a checkout with it linked):
+  // the path up to node_modules is left out, so the same code has the same digest in every
+  // checkout. With the path in, a record made in one checkout was never skipped in another.
+  const text = out.outputFiles.map((f) => f.text.replace(/(?:\.\.\/)+(?:[^\s"'/]+\/)*?node_modules\//g, 'node_modules/'));
+  return digestOf([process.version, text]);
+}
+
+// Reads a set's models' shapes and kept collision pairs, as a process checking the set needs them.
+async function prepare(set: { curated: { model: string; functions: Fn[] } }, trainSet = false) {
   // Read as the viewer reads the model: a set's file with its signed errata, which may add parts.
+  // A train set reads its model and shapes itself (see checkTrainSet).
   if (!trainSet && (locks || stopsReport || collide)) for (const m of new Set<string>([set.curated.model, ...set.curated.functions.flatMap((fn: Fn) => (fn.model ? [fn.model] : []))])) {
     const read = readParts(m, m.startsWith('omr/'));
     const shapes = await partShapes(m, read.text, read.parts);
@@ -1719,6 +1875,16 @@ if (one >= 0) {
       keptNearOf.set(m, kept && kept.key === (await collisionKey(read.parts, release)) ? kept.near : null);
     }
   }
+}
+const replayAt = args.indexOf('--replay'); // (internal) say whether this set's kept readings all come out the same
+if (replayAt >= 0) {
+  const set = JSON.parse(readFileSync(args[replayAt + 1], 'utf-8'));
+  await prepare(set);
+  process.stdout.write(JSON.stringify(await replay(set)), () => process.exit(0));
+} else if (one >= 0) {
+  const set = JSON.parse(readFileSync(args[one + 1], 'utf-8'));
+  const trainSet = args[one + 1].startsWith(join('data', 'trains'));
+  await prepare(set, trainSet);
   const onlyAt = args.indexOf('--only'); // (internal) only this function, by its place in the list
   const found = trainSet ? await checkTrainSet(set) : await check(set, onlyAt >= 0 ? Number(args[onlyAt + 1]) : null);
   // With the most memory it took (see check-pool.ts), for the next run to expect. Let the output
@@ -1756,6 +1922,12 @@ async function main() {
   const holds = !experiments.leastMotion;
   // The results held by hand (see holds.ts).
   const heldResults = readHolds();
+  // With --skip, a set whose check can't have changed since its record was made is left as it is
+  // (see Kept). What it's compared on: the check's code, its options, the set's holds.
+  const skipping = args.includes('--skip');
+  const code = await codeDigest();
+  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const holdsOf = (set: string) => digestOf(heldResults.filter((h) => h.set === set));
 
   // The sets with functions, slowest first, by how long each took the last time (a set that timed
   // out before any), so that the longest set starts at once rather than last, on its own: then
@@ -1782,7 +1954,8 @@ async function main() {
   // How many functions have each cause, of the sets checked.
   const caused: Partial<Record<Cause, number>> = {};
   const notBack = { torn: 0, 'free-turned': 0, 'moved whole': 0 };
-  type Found = Awaited<ReturnType<typeof check>> | { timedOut: number } | { failed: string };
+  type Found = Omit<Awaited<ReturnType<typeof check>>, 'readings'> & { readings?: ModelReadings[] } | { timedOut: number } | { failed: string };
+  type Process = Processes[number];
   // The sets whose process failed: their files are left as they were.
   const failedSets: string[] = [];
   // Each process may take as much memory as the pool's whole budget (see check-pool.ts), half the
@@ -1841,7 +2014,7 @@ async function main() {
     });
   };
   // Writes what a set's check found into its file, and says it.
-  const finish = (s: (typeof files)[number], found: Found, seconds: number) => {
+  const finish = (s: (typeof files)[number], found: Found, seconds: number, processes: (Process | null)[]) => {
     if ('failed' in found) {
       console.log(`${s.data.set}: failed: ${found.failed}; its file is left as it was (${seconds} s)`);
       failedSets.push(s.data.set);
@@ -1867,7 +2040,10 @@ async function main() {
       if ('errata' in found && found.errata) console.log(`${data.set}: errata applied: ${found.errata.applied.join(', ') || 'none'}${found.errata.refused.length ? `; refused: ${found.errata.refused.join('; ')}` : ''}`);
       // A track drawn link by link isn't read as a track: the set's results say so (see unread-tracks.ts).
       const unread = unreadTracks(modelsOf(data.curated));
-      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), date, seconds, ...found, ...(unread ? { unreadTracks: unread } : {}) };
+      // Its readings, for a later check's --skip: only if every process finished with them.
+      const { readings: _, ...result } = found as Found & { readings?: unknown };
+      const kept: Kept | null = 'functions' in found && processes.length && processes.every((p) => p !== null) ? { code, options, holds: holdsOf(data.set), plan: planOf(s), readings: keepProcesses((processes as Process[]).sort((a, b) => (a.only ?? -1) - (b.only ?? -1) || (a.way ?? -1) - (b.way ?? -1))) } : null;
+      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
     }
     if (!proposed) writeFileSync(s.file, JSON.stringify(data, null, 2) + '\n');
     if ('functions' in found) for (const c of found.functions) if (c.cause) caused[c.cause] = (caused[c.cause] ?? 0) + 1;
@@ -1892,20 +2068,77 @@ async function main() {
   // wheels, 2 hours in one process). KINEBRICK_SPLIT_WAYS=1 splits every set so.
   const forceWays = process.env.KINEBRICK_SPLIT_WAYS === '1';
   const waysOf = (fn: Fn) => (slowOnly || forceWays) && !fn.together && Array.isArray(fn.control) && fn.control.length > 1 ? fn.control.length : 0;
+  // How a set's check is shared out among processes: all in one, a function to a process, or
+  // also a control to a process (see waysOf).
+  const planOf = (s: (typeof files)[number]): Plan => {
+    const functions: Fn[] = s.data.curated.functions;
+    const modelOf = (fn: Fn): string => fn.model ?? s.data.curated.model;
+    // Not a set with a model none of whose functions is checked: no process would load it, to
+    // list its loose parts.
+    const everyModelChecked = [...new Set(functions.map(modelOf))].every((m) => functions.some((fn) => modelOf(fn) === m && !withoutChecking(fn)));
+    // (A train set is checked whole: train-checks.ts checks its functions together.)
+    if (causes || args.includes('--trains') || (functions.length < 2 && !waysOf(functions[0])) || !(took(s) > SPLIT_OVER || forceWays) || !everyModelChecked) return 'one';
+    return functions.some((fn) => !withoutChecking(fn) && waysOf(fn)) ? 'ways' : 'functions';
+  };
+  // With --skip, the sets whose check can't have changed, decided first (see Kept): a set's file is
+  // then left as it is, with the commit and date of the check that made it.
+  const skipped = new Set<string>();
+  if (skipping) {
+    const replayIn = async (s: (typeof files)[number]): Promise<{ same: boolean; why?: string }> => {
+      const entry = await pool.reserve(expectedMb(s, null), `${s.data.set} readings`);
+      return new Promise((resolve) => {
+        const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--replay', s.file], { stdio: ['ignore', 'pipe', 'inherit'] });
+        if (child.pid) pool.started(entry, child.pid);
+        else pool.release(entry);
+        let out = '';
+        child.stdout.on('data', (d) => (out += d));
+        child.on('close', (exit) => {
+          pool.release(entry);
+          try {
+            if (exit !== 0) throw new Error(`exit ${exit}`);
+            resolve(JSON.parse(out));
+          } catch (err) {
+            resolve({ same: false, why: `its readings couldn't be made again (${(err as Error).message})` });
+          }
+        });
+      });
+    };
+    const whyNot = async (s: (typeof files)[number]): Promise<string | null> => {
+      const kept: Kept | undefined = s.data.generated?.replay;
+      if (!kept) return 'no readings kept (its record was made before them, or its check did not finish)';
+      if (kept.code !== code) return "the check's code changed";
+      if (kept.options !== options) return "the check's options differ";
+      if (kept.holds !== holdsOf(s.data.set)) return 'its holds changed';
+      if (kept.plan !== planOf(s)) return 'it would be shared out among processes otherwise';
+      const r = await replayIn(s);
+      return r.same ? null : (r.why ?? 'a reading differs');
+    };
+    const started = Date.now();
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: jobs }, async () => {
+        while (next < files.length) {
+          const s = files[next++];
+          const why = await whyNot(s);
+          if (why === null) skipped.add(s.data.set);
+          console.log(`${s.data.set}: ${why === null ? "skipped, its check can't have changed" : `checked: ${why}`}`);
+        }
+      }),
+    );
+    console.log(`Skipped ${skipped.size} of ${files.length} sets, ${files.length - skipped.size} to check; deciding took ${Math.round((Date.now() - started) / 1000)} s`);
+    done += skipped.size;
+  }
   const queue: (() => Promise<void>)[] = [];
   for (const s of files) {
+    if (skipped.has(s.data.set)) continue;
     const functions: Fn[] = s.data.curated.functions;
     const modelOf = (fn: Fn): string => fn.model ?? s.data.curated.model;
     const models = [...new Set(functions.map(modelOf))];
-    // Not a set with a model none of whose functions is checked: no process would load it, to
-    // list its loose parts.
-    const everyModelChecked = models.every((m) => functions.some((fn) => modelOf(fn) === m && !withoutChecking(fn)));
-    // (A train set is checked whole: train-checks.ts checks its functions together.)
-    if (causes || args.includes('--trains') || (functions.length < 2 && !waysOf(functions[0])) || !(took(s) > SPLIT_OVER || forceWays) || !everyModelChecked) {
+    if (planOf(s) === 'one') {
       queue.push(async () => {
         checking.set(s.data.set, Date.now());
         const { found, seconds } = await inProcess(s, null);
-        finish(s, found, seconds);
+        finish(s, found, seconds, ['functions' in found && found.readings ? { only: null, way: null, readings: found.readings } : null]);
       });
       continue;
     }
@@ -1915,13 +2148,14 @@ async function main() {
     let left = todo.length;
     let total = 0;
     let failed: Found | null = null;
+    const processes: (Process | null)[] = [];
     const loose = new Map<string, string[]>(); // each model's loose parts
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
     const functionDone = () => {
       const applied = [...errata.values()].flatMap((e) => e.applied);
       const refused = [...errata.values()].flatMap((e) => e.refused);
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...ofErrata, functions: checked }, total);
+      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...ofErrata, functions: checked }, total, processes);
     };
     // Checks function i in a process (its control `way` only, if given): its entry, or null if the
     // process failed.
@@ -1931,8 +2165,10 @@ async function main() {
       total += seconds;
       if (!('functions' in found)) {
         failed ??= found;
+        processes.push(null);
         return null;
       }
+      processes.push(found.readings ? { only: i, way, readings: found.readings } : null);
       loose.set(modelOf(functions[i]), found.loose);
       if (found.errata) errata.set(modelOf(functions[i]), found.errata);
       const peak = (found as { peak?: number }).peak;
@@ -1976,7 +2212,7 @@ async function main() {
     }
   }
 
-  console.log(`Checking ${files.length} sets, ${jobs} at a time`);
+  console.log(`Checking ${files.length - skipped.size} sets, ${jobs} at a time`);
   if (leftOut.length) console.log(`Left for the slow check, before a merge to main (npm run functions -- --slow): ${leftOut.map((s) => s.data.set).join(', ')}`);
   // Once a minute, how far it's got, with its functions' results so far as shares of all their
   // functions, as the Status in DEVELOPER.md has them: "12 done, 173 left; 30 works (37%), 21 partly (26%), 9 no

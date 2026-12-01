@@ -121,12 +121,12 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
+    "commit": "d3e2db12",
+    "date": "2026-12-01",
     "seconds": 4,
     "counts": {
-      "partly": 2,
-      "works": 3,
+      "partly": 1,
+      "works": 4,
       "skipped": 1
     },
     "loose": [
@@ -244,7 +244,7 @@
             0
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -331,95 +331,88 @@
         "seconds": 0.9
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The viewer sweep does not show it: with the mended pointer (decision 339), working the right ski's arm p9 moved none of the listed parts. Marked before the offer of main, decision 341; to look at after 2026-11-23.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
+        "result": "works",
+        "turned": [
+          [
+            0,
+            -0.3
+          ]
+        ],
+        "rates": [
+          {
+            "p42 32063": [
+              1,
+              50
+            ],
+            "p21 32063": [
+              1,
+              50
+            ],
+            "p35 32063": [
+              1,
+              50
+            ],
+            "p10 6587": [
+              0.000249,
+              100
+            ],
+            "p51 2736": [
+              0.0318,
+              99.8
+            ],
+            "p626 32271": [
+              0.0318,
+              100
+            ],
+            "p12 32063": [
+              0,
+              1.01e-7
+            ],
+            "p615 32271": [
+              0.0141,
+              0.277
+            ]
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              -0.3
-            ]
-          ],
-          "rates": [
-            {
-              "p42 32063": [
-                1,
-                50
-              ],
-              "p21 32063": [
-                1,
-                50
-              ],
-              "p35 32063": [
-                1,
-                50
-              ],
-              "p10 6587": [
-                0.000249,
-                100
-              ],
-              "p51 2736": [
-                0.0318,
-                99.8
-              ],
-              "p626 32271": [
-                0.0318,
-                100
-              ],
-              "p12 32063": [
-                0,
-                1.01e-7
-              ],
-              "p615 32271": [
-                0.0141,
-                0.277
-              ]
-            }
-          ],
-          "back": [
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0.03,
-                0.01
-              ]
+              0.03,
+              0.01
             ]
-          ],
-          "torn": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0.03,
-                0.01
-              ]
-            ]
-          ],
-          "stop": [
+              0,
+              0
+            ],
             [
-              "limit",
-              "limit"
+              0.03,
+              0.01
             ]
-          ],
-          "freed": 1,
-          "freedFor": [
-            {
-              "pin": "p24 6558",
-              "for": "p21 32063"
-            }
-          ],
-          "onPlay": 0.6,
-          "seconds": 0.8
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p24 6558",
+            "for": "p21 32063"
+          }
+        ],
+        "onPlay": 0.6,
+        "seconds": 0.8
       },
       {
         "result": "skipped",
@@ -437,11 +430,11 @@
           {
             "p142 57520": [
               0.93,
-              1.33e-13
+              0
             ],
             "p150 57520": [
               0.903,
-              9.47e-14
+              1.89e-14
             ]
           }
         ],
@@ -469,7 +462,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -487,21 +480,21 @@
           {
             "p53 2736": [
               0,
-              4.44e-15
+              1.48e-15
             ],
             "p51 2736": [
               0,
-              4.44e-15
+              1.48e-15
             ]
           },
           {
             "p53 2736": [
               0,
-              1.48e-15
+              0
             ],
             "p51 2736": [
               0,
-              1.48e-15
+              0
             ]
           }
         ],
@@ -597,9 +590,16 @@
             0.3
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       }
     ],
-    "peak": 435
+    "peak": 416,
+    "replay": {
+      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "da179ddd2d5539db2613d4d6e3a40ae3751950dfdf2e80b563b527e239f540ab"
+    }
   }
 }

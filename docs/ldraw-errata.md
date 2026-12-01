@@ -525,15 +525,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42110-1](#42110-1-front-driver-at-z-plus-177-on-its-hub-axis) | front-driver-at-z-plus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 177.81 | Signed off by Erik, 2026-11-18 |
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
-| [42112-1](#42112-1-piston-first-axle-on-the-plate) | piston-first-axle-on-the-plate | moves `4519.dat` to 20 -128 -256 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-first-half-bush-on-the-plate) | piston-first-half-bush-on-the-plate | moves `32123b.dat` to 20 -153 -256 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-first-bush-on-the-plate) | piston-first-bush-on-the-plate | moves `3713.dat` to 20 -108 -256 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-second-axle-on-the-plate) | piston-second-axle-on-the-plate | moves `4519.dat` to 20 -128 -276 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-second-half-bush-on-the-plate) | piston-second-half-bush-on-the-plate | moves `32123b.dat` to 20 -153 -276 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-second-bush-on-the-plate) | piston-second-bush-on-the-plate | moves `3713.dat` to 20 -108 -276 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-fourth-axle-on-the-plate) | piston-fourth-axle-on-the-plate | moves `4519.dat` to 20 -128 -316 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-fourth-half-bush-on-the-plate) | piston-fourth-half-bush-on-the-plate | moves `32123b.dat` to 20 -153 -316 | Signed off by Erik, 2026-11-21 |
-| [42112-1](#42112-1-piston-fourth-bush-on-the-plate) | piston-fourth-bush-on-the-plate | moves `3713.dat` to 20 -108 -316 | Signed off by Erik, 2026-11-21 |
+| [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 
 ### 850-1: handwheel-down
 
@@ -1643,130 +1635,18 @@ In the main model (p326 18575), the line
 
 is read with its part at 20 0 184.
 
-### 42112-1: piston-first-axle-on-the-plate
+### 42114-1: front-shaft-axle-a-stud-back
 
-Signed off by Erik, 2026-11-21.
+Signed off by Erik, 2026-11-25.
 
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the first piston (lines 136 to 138 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
+The front axle's differential gets no drive: one axle of the drive shaft that runs forward under the cab, an axle 4 with a stop in its middle (99008, p1030, in 42114 - cabin.ldr), is a stud off. From the LDraw shapes alone: as the file has it, the axle's rear end only touches the connector that should drive it, without entering it, and its front half fills the next connector from end to end, in the same socket as another axle, the two overlapping by 19 LDU. Moved one stud (20 LDU) back, to local z -210, the axle sits 20 LDU in each connector and overlaps nothing, and its stop sits in the round hole it is made for. The booklet's step 275 (page 172, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6332383.pdf#page=172) does not show the shaft clearly enough to settle it.
 
-In the main model (p170 4519), the line
-
-```
-1 14 20 -130 -256 0 -1 0 -1 0 0 0 0 -1 4519.dat
-```
-
-is read with its part at 20 -128 -256.
-
-### 42112-1: piston-first-half-bush-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the first piston (lines 136 to 138 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p171 32123b), the line
+In `42114 - cabin.ldr`, the line
 
 ```
-1 14 20 -155 -256 -1 0 0 0 0 1 0 1 0 32123b.dat
+1 19 0 -20 -190 0 1 0 0 0 1 1 0 0 99008.dat
 ```
 
-is read with its part at 20 -153 -256.
-
-### 42112-1: piston-first-bush-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the first piston (lines 136 to 138 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p172 3713), the line
-
-```
-1 71 20 -110 -256 0 1 0 0 0 -1 -1 0 0 3713.dat
-```
-
-is read with its part at 20 -108 -256.
-
-### 42112-1: piston-second-axle-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the second piston (lines 139 to 141 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p173 4519), the line
-
-```
-1 14 20 -130 -276 0 -1 0 -1 0 0 0 0 -1 4519.dat
-```
-
-is read with its part at 20 -128 -276.
-
-### 42112-1: piston-second-half-bush-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the second piston (lines 139 to 141 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p174 32123b), the line
-
-```
-1 14 20 -155 -276 -1 0 0 0 0 1 0 1 0 32123b.dat
-```
-
-is read with its part at 20 -153 -276.
-
-### 42112-1: piston-second-bush-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the second piston (lines 139 to 141 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p175 3713), the line
-
-```
-1 71 20 -110 -276 0 1 0 0 0 -1 -1 0 0 3713.dat
-```
-
-is read with its part at 20 -108 -276.
-
-### 42112-1: piston-fourth-axle-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the fourth piston (lines 145 to 147 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p179 4519), the line
-
-```
-1 14 20 -130 -316 0 -1 0 -1 0 0 0 0 -1 4519.dat
-```
-
-is read with its part at 20 -128 -316.
-
-### 42112-1: piston-fourth-half-bush-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the fourth piston (lines 145 to 147 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p180 32123b), the line
-
-```
-1 14 20 -155 -316 -1 0 0 0 0 1 0 1 0 32123b.dat
-```
-
-is read with its part at 20 -153 -316.
-
-### 42112-1: piston-fourth-bush-on-the-plate
-
-Signed off by Erik, 2026-11-21.
-
-The engine's four pistons (upright axles 3 with a half bush and a bush, over the liftarm cams of the camshaft p133 to p137) rest by their weight on the plate they pass through, or on a cam where its end is under them. In the file the fourth piston (lines 145 to 147 of the main model) hangs 2 LDU above that plate: its bush's bottom is 2 LDU clear of the plate's top, and its cam points away. The third (lines 142 to 144, p176 to p178) rests on its cam, 10 LDU higher, as built. Moved 2 LDU down with its piston, nothing else moves.
-
-In the main model (p181 3713), the line
-
-```
-1 71 20 -110 -316 0 1 0 0 0 -1 -1 0 0 3713.dat
-```
-
-is read with its part at 20 -108 -316.
+is read with its part at 0 -20 -210.
 
 <!-- errata: end -->

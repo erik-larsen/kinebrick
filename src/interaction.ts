@@ -29,12 +29,14 @@ import {
   Object3D,
   Ray,
   Raycaster,
+  Sphere,
   TorusGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
@@ -122,7 +124,7 @@ export interface InteractionSetup {
   shiftStick: (part: number, position: number) => void; // clicks a gear lever into one of its gate positions
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   flipSwitch?: (part: number) => string | null; // flips a train track's switch, saying so, if the part is one (see trains.ts)
-  pinsToFree: (part: number, search?: boolean, at?: Vector3) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search
+  pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
   inView?: () => boolean; // true in a view of the Views card other than Default (see views.ts): parts aren't hovered, picked or dragged then
@@ -171,6 +173,23 @@ export function setUpInteraction(s: InteractionSetup) {
   const canvas = s.renderer.domElement;
   const label = document.getElementById('label')!;
   const raycaster = new Raycaster();
+  // The parts' own objects, whether or not a batch draws them (see instancing.ts).
+  raycaster.layers.enableAll();
+  // What the pointer can hit (hitAt): the parts' meshes, not their edge lines, and not the shapes
+  // drawn on them (a sticker, which hitAt went through to the part beneath). Each is tested
+  // through a search tree of its shape (three-mesh-bvh), built the first time a ray comes near
+  // it, and gives its nearest hit only (firstHitOnly): a ray against 7,000 parts was a test of
+  // every triangle of every part whose bounding sphere it met, and of every edge line besides.
+  const pickable: Mesh[] = [];
+  s.model.traverse((o) => {
+    if (!(o as Mesh).isMesh) return;
+    let part: Object3D | null = o;
+    while (part && part.userData.partIndex === undefined) part = part.parent;
+    if (!part) return;
+    (o as Mesh).raycast = pickRaycast;
+    pickable.push(o as Mesh);
+  });
+  raycaster.firstHitOnly = true;
 
   const arrow = makeDoubleArrow();
   arrow.visible = false;
@@ -226,8 +245,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function hitAt(clientX: number, clientY: number): { part: number; point: Vector3 } | null {
     const ndc = new Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
     raycaster.setFromCamera(ndc, s.camera);
-    for (const hit of raycaster.intersectObject(s.model, true)) {
-      if (!(hit.object as Mesh).isMesh) continue; // skip edge lines
+    for (const hit of raycaster.intersectObjects(pickable, false)) {
       let obj: Object3D | null = hit.object;
       while (obj && obj.userData.partIndex === undefined) obj = obj.parent;
       if (obj) return { part: obj.userData.partIndex, point: s.ldrawSpace.worldToLocal(hit.point.clone()) };
@@ -238,6 +256,23 @@ export function setUpInteraction(s: InteractionSetup) {
   // The grabbed point where it is now.
   function grabPoint(d: Drag): Vector3 {
     return d.grabStart.clone().applyMatrix4(s.kin.poses[d.body]);
+  }
+
+  // Where on screen (pixels) a drag that starts at this pixel turns its part about, if the part
+  // there turns like a knob: its axle level with the point grabbed, where turnTowards measures
+  // the pointer's sweep from. The part's middle is not that, seen at a slant: a hand (or a test)
+  // that circles the middle, having grabbed the part off it, first sweeps an angle about this
+  // point the same way whichever way it then goes round (the 42038's steering gear p170, grabbed
+  // on its top face, turned one way only). Null where no such part is there.
+  function turnCentre(clientX: number, clientY: number): [number, number] | null {
+    const hit = hitAt(clientX, clientY);
+    if (!hit) return null;
+    const body = s.mech.bodyOf[hit.part];
+    const link = body >= 0 ? s.kin.parentLink(body) : null;
+    if (!link || !s.kin.turnsLikeAKnob(body)) return null;
+    const { point, dir } = s.kin.jointAxisNow(link.joint);
+    const hub = toScreen(point.addScaledVector(dir, new Vector3().subVectors(hit.point, point).dot(dir)));
+    return [hub.x, hub.y];
   }
 
   // For a turn: the axle's direction (the way the body turns positive about it, relative to
@@ -308,6 +343,21 @@ export function setUpInteraction(s: InteractionSetup) {
     for (;;) {
       if (step()) return true;
       if (!raiseScrub(clientX, clientY)) return false;
+    }
+  }
+
+  // Whether a worm the drag's holds keep still (see Kinematics.holdWhatTheDragDoesntNeed) is what
+  // stops a part that can't move: it could move by `moves` without the drag's holds. A worm held is
+  // not always the cause: the 42038 Arctic Truck's steering gear, which friction pins hold, has its
+  // crane's two linear actuators held too, and a press of it said nothing, freed nothing and turned
+  // nothing, a held worm having counted as a motion. The holds are kept as they were.
+  function wormIsWhy(moves: () => boolean): boolean {
+    const holds = s.kin.drag;
+    s.kin.letGoAfterDrag();
+    try {
+      return moves();
+    } finally {
+      s.kin.drag = holds;
     }
   }
 
@@ -502,7 +552,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // Stopped short on play, not by a collision: a jam that play only put off is a jam, and the
       // friction pins that make it are asked for, as for a drag that can't move at all (decision
       // 331: the 42004's knob, held by a pin in the boom it raises, turned 0.3 rad on play and
-      // stopped, and nothing offered the pin). Once a drag.
+      // stopped, and nothing offered the pin). Once a drag. Only pins that give it an exact motion
+      // count: where it would still move only on play, it keeps what it turned and nothing is
+      // freed (see pinsForDrag; the 8272 Snowmobile's ski arm).
       if (short && !d.pinsAsked && s.kin.lastTurnPlayed && !s.blockedBy()) {
         d.pinsAsked = true;
         showMessage('Finding the pins that hold it…', d.lastX, d.lastY);
@@ -510,7 +562,7 @@ export function setUpInteraction(s: InteractionSetup) {
         freeIfHeld(d.part, d.lastX, d.lastY, "It can't go further this way: the mechanism is jammed", undefined, true, d.grabStart, () => {
           s.kin.restore(d.startState);
           s.onMoved();
-        });
+        }, true);
       }
       d.owed = short ? 0 : d.owed - step;
       if (Math.abs(d.owed) < 1e-12) d.owed = 0;
@@ -670,17 +722,20 @@ export function setUpInteraction(s: InteractionSetup) {
     if (!link || !s.kin.turnsLikeAKnob(body)) return startPush(part, seenFrom, clockwise);
     const at = onScreen(part);
     let wormLocked = false;
-    const canTurn = possibleWithScrub(
+    let canTurn = false;
+    // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
+    possibleWithScrub(
       () => {
         wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
-        const can = s.kin.jointMotion(link.joint) !== null;
+        canTurn = s.kin.jointMotion(link.joint) !== null;
         s.kin.letGoAfterDrag();
-        return can || wormLocked;
+        return canTurn || wormLocked;
       },
       at.x,
       at.y,
     );
     if (!canTurn) {
+      wormLocked &&= s.kin.jointMotion(link.joint) !== null;
       const why = `This part can't turn: ${wormLocked ? lockedWhy(body) : whyStuck()}`;
       // An electric motor's output held still, perhaps by friction pins: the motor's drive forces
       // them as a hand would, so they're freed (see freeIfHeld), once, as the motor starts, and
@@ -726,7 +781,7 @@ export function setUpInteraction(s: InteractionSetup) {
       },
       at.x,
       at.y,
-    );
+    ) && directions > 0 && speeds.some((v) => v.length() >= 1e-9);
     if (!canMove) {
       const why = wormLocked ? lockedWhy(body) : s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck();
       return `This part can't move: ${why}`;
@@ -987,8 +1042,9 @@ export function setUpInteraction(s: InteractionSetup) {
   let waitingForPins: Drag | null = null;
   // `rewind`, if given, puts the model back before the pins are freed (a drag that went on play
   // leaves its loops open, and the mechanism is worked out afresh from the parts where they are).
-  function freeIfHeld(part: number, x: number, y: number, why: string, otherwise?: () => boolean, search = true, at?: Vector3, rewind?: () => void) {
-    s.pinsToFree(part, search, at).then((pins) => {
+  // `exact`: only pins that give the part an exact motion (see pinsForDrag).
+  function freeIfHeld(part: number, x: number, y: number, why: string, otherwise?: () => boolean, search = true, at?: Vector3, rewind?: () => void, exact = false) {
+    s.pinsToFree(part, search, at, exact).then((pins) => {
       waitingForPins = null;
       if (!pins.length) return otherwise?.() ? undefined : showMessage(why, x, y);
       endDrag();
@@ -1108,7 +1164,11 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part that hangs on a hinge whose hinge has no exact motion can't start a push where it
       // hangs: it's held, perhaps by friction pins, as the check has it (see Kinematics.hingeStuck).
       const hingeStuck = d.joint < 0 && s.kin.hingeStuck(body, [grabStart]);
-      const canMove = !hingeStuck && possibleWithScrub(
+      // An exact motion only: play is the last resort, after friction pins (see below).
+      const moves = () => (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
+      let canMove = false;
+      // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
+      if (!hingeStuck) possibleWithScrub(
         () => {
           if (d.joint >= 0) {
             wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
@@ -1116,12 +1176,15 @@ export function setUpInteraction(s: InteractionSetup) {
             const directions = grabDirections(d);
             if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
           }
-          // An exact motion only: play is the last resort, after friction pins (see below).
-          return wormLocked || (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
+          canMove = moves();
+          return canMove || wormLocked;
         },
         e.clientX,
         e.clientY,
       );
+      // Held still by a worm only where, without the drag's holds, it would move: else it may be
+      // friction pins that hold it, asked for below.
+      if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
 
       // The arc a turning drag shows, from the hub to where the part was grabbed.
       const showArc = () => {
@@ -1267,6 +1330,8 @@ export function setUpInteraction(s: InteractionSetup) {
       motorHeldIn = null;
     },
     motorRunning: () => motorPart >= 0,
+    turnCentre, // (clientX, clientY): see turnCentre
+    hitAt, // (clientX, clientY): the part under that pixel and the point hit, LDraw coordinates (see hitAt)
   };
 }
 
@@ -1274,6 +1339,21 @@ export function setUpInteraction(s: InteractionSetup) {
 // Handles
 
 const handleMaterial = new MeshBasicMaterial({ color: HANDLE_COLOUR, depthTest: false, transparent: true, opacity: 0.9 });
+
+// A part's mesh hit by a ray, as three's own Mesh.raycast does it (its bounding sphere first, then
+// its triangles, each face as its material's side says), but through a search tree of its shape,
+// made when a ray first meets that sphere. The tree is "indirect": it leaves the shape's own
+// triangles in their order, as they are drawn.
+const pickSphere = new Sphere();
+export function pickRaycast(this: Mesh, raycaster: Raycaster, intersects: Parameters<Mesh['raycast']>[1]) {
+  const geometry = this.geometry;
+  if (this.material === undefined) return;
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  pickSphere.copy(geometry.boundingSphere!).applyMatrix4(this.matrixWorld);
+  if (!raycaster.ray.intersectsSphere(pickSphere)) return;
+  if (!geometry.boundsTree) geometry.boundsTree = new MeshBVH(geometry, { indirect: true });
+  acceleratedRaycast.call(this, raycaster, intersects);
+}
 
 // A two-headed arrow through the origin along y, drawn on top of the parts.
 function makeDoubleArrow(): Group {

@@ -1,25 +1,25 @@
 {
   "set": "8217-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T13:16:02.086Z",
-  "load": 3.2,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:23:00.388Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 56,
-  "seconds": 43,
+  "seconds": 31,
   "functions": [
     {
       "function": 1,
       "does": "Pushed along, the two wheels turn together on one long axle, and a 12-tooth bevel gear on that axle turns another on the bottom of the upright rotor mast, so the main rotor spins as fast as the wheels; turning the rotor by hand turns the wheels too.",
       "verdict": "shown",
-      "msOneCall": 3,
+      "msOneCall": 4,
       "msPerStep": 0,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 23
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 12,
-          "msOneCall": 3,
+          "ms": 9,
+          "msOneCall": 4,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -60,8 +60,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 6,
-          "msOneCall": 0,
+          "ms": 5,
+          "msOneCall": 1,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -91,7 +91,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 6,
+          "ms": 5,
           "msOneCall": 0,
           "stops": [],
           "moved": {
@@ -156,11 +156,60 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            122.6
+          ],
           "moved": [
             "p17 3706",
             "p27 4519",
             "p54 3737",
             "p57 3737"
+          ],
+          "went": {
+            "p17 3706": [
+              0,
+              122.6
+            ],
+            "p27 4519": [
+              0,
+              122.6
+            ],
+            "p54 3737": [
+              228.06,
+              122.6
+            ],
+            "p57 3737": [
+              228.06,
+              122.6
+            ]
+          },
+          "staysWent": {
+            "p50 32017": [
+              0,
+              1.41
+            ]
+          },
+          "staysMoved": [
+            "p50 32017"
           ],
           "stops": []
         },
@@ -170,28 +219,79 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            122.63
+          ],
           "moved": [
+            "p17 3706",
+            "p27 4519",
             "p54 3737",
             "p57 3737"
+          ],
+          "went": {
+            "p17 3706": [
+              0,
+              122.63
+            ],
+            "p27 4519": [
+              0,
+              122.63
+            ],
+            "p54 3737": [
+              228.09,
+              122.63
+            ],
+            "p57 3737": [
+              228.09,
+              122.63
+            ]
+          },
+          "staysWent": {
+            "p50 32017": [
+              0,
+              1.41
+            ]
+          },
+          "staysMoved": [
+            "p50 32017"
           ],
           "stops": []
         }
       ],
-      "seconds": 28
+      "seconds": 20
     },
     {
       "function": 2,
       "does": "The tail rotor, a dark 5-hole beam with yellow round plates at its ends, spins freely on its pin at the end of the tail boom.",
       "verdict": "shown",
-      "msOneCall": 3,
+      "msOneCall": 4,
       "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 11
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -201,8 +301,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 9,
-          "msOneCall": 3,
+          "ms": 5,
+          "msOneCall": 4,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -220,7 +320,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 4,
+          "ms": 3,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -242,11 +342,45 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            159.8
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {
+            "p17 3706": [
+              0,
+              0
+            ],
+            "p0 3707": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 10
     }
   ]
 }

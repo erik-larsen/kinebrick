@@ -1,11 +1,11 @@
 {
   "set": "8208-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T13:16:02.109Z",
-  "load": 3.2,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:23:20.277Z",
+  "load": 3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 49,
-  "seconds": 43,
+  "seconds": 31,
   "functions": [
     {
       "function": 1,
@@ -14,12 +14,12 @@
       "msOneCall": 4,
       "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 12
+        "B": 10
       },
       "stop": {
         "control": "p36 32073",
@@ -91,7 +91,7 @@
           },
           "asked": 1.5,
           "went": -0.767,
-          "ms": 5,
+          "ms": 4,
           "msOneCall": 1,
           "stops": [
             "3/41"
@@ -131,14 +131,66 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            28.58,
+            91.19
+          ],
           "moved": [
             "p42 3706",
             "p43 3706",
             "p47 3705",
             "p49 2994"
           ],
+          "went": {
+            "p42 3706": [
+              51.52,
+              91.19
+            ],
+            "p43 3706": [
+              51.52,
+              91.19
+            ],
+            "p47 3705": [
+              28.58,
+              91.19
+            ],
+            "p49 2994": [
+              30,
+              91.19
+            ]
+          },
+          "staysWent": {
+            "p26 2994": [
+              0,
+              0.76
+            ],
+            "p0 6575": [
+              0,
+              0.76
+            ]
+          },
+          "staysMoved": [],
           "stops": [
-            "3/41"
+            "3/41",
+            "32/34"
           ]
         }
       ],
@@ -153,21 +205,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "Both wheels roll freely: the front one on an axle between the fork's two toggle joints, the rear one on an axle at the back of the frame; nothing is driven, and the cams of the engine are fixed.",
       "verdict": "shown",
-      "msOneCall": 4,
+      "msOneCall": 5,
       "msPerStep": 0,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 23
+        "B": 18
       },
       "stop": null,
       "stops": [],
@@ -177,8 +229,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 7,
-          "msOneCall": 4,
+          "ms": 9,
+          "msOneCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -187,8 +239,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5,
-          "msOneCall": 1,
+          "ms": 4,
+          "msOneCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -197,7 +249,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 8,
+          "ms": 10,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -207,8 +259,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 9,
-          "msOneCall": 1,
+          "ms": 8,
+          "msOneCall": 0,
           "stops": [],
           "moved": {}
         }
@@ -220,7 +272,32 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            1.51,
+            98.11
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         },
         {
@@ -229,11 +306,36 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            1.17,
+            71.74
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 27
+      "seconds": 20
     }
   ]
 }
