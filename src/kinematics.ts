@@ -3986,8 +3986,15 @@ export class Kinematics {
     // scrubbing more than allowed (a steered car that can't roll).
     const firm = [...rows.filter((_, i) => !play[i]), ...inBasis([...slip.sideways, ...slip.lift], basis)];
     const apply = (z: number[]) => loops.map((row) => dot(row, z));
-    const motions = orthonormalize(nullSpace(firm, basis[0].length));
-    if (motions.length === 0) return null;
+    const free = orthonormalize(nullSpace(firm, basis[0].length));
+    if (free.length === 0) return null;
+    // The frame kept still if it can be, as in motionChoices: of the motions, those with no frame
+    // part, if any of them turns the joint. Else a model standing on the ground rolled and tipped to
+    // open its loops a hair less: the 42100 Excavator's bucket motor, all on play, rolled the truck
+    // 0.97 LDU for each radian and swung a pin in its undercarriage round until two parts met; the
+    // 8272 Snowmobile, on its one track's line, tipped as its ski arm swung, and didn't come back.
+    const still = orthonormalize(mixes(free, nullSpace(dotsWith(basis.slice(0, 6), free), free.length)));
+    const motions = still.some((m) => Math.abs(rate(m)) > EPSILON) ? still : free;
     // The mix a of the motions with Σ a_k rate_k = 1 that makes aᵀ G a least, G holding how much
     // each pair of them opens the loops together, and turns the joints together times TIE_BREAK²:
     // a = G⁻¹ rates / (ratesᵀ G⁻¹ rates). (Not smallestTurning, which leaves out as no motion at
