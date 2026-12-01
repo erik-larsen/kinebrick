@@ -235,29 +235,14 @@ export interface Options {
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
-  // A working set's ring by the tree path between a row's bodies, not their whole chains (see
-  // makeWorkingSet; decision 393); off with KINEBRICK_WS_PATHS=0.
+  // A working set's ring by the tree path between a row's bodies, not their whole chains, and a
+  // step's motion searched on a wider set than the one its loops are closed on (see makeWorkingSet;
+  // decisions 393 and 403); off with KINEBRICK_WS_PATHS=0.
   wsPaths: boolean;
-  // Which frames a model on its tyres needs in the working set (see wsExcluded; decision 393):
-  // 'none', no frame clause (the default); 'grabbed', the grabbed part's model's frame; 'all', every
-  // frame, as before (KINEBRICK_WS_FRAME).
-  wsFrame: 'all' | 'grabbed' | 'none';
-  // (prototype) Where a step on a working set searches its motion: 'set', on the set's columns;
-  // 'wide', on the set's W and the ring of whole chains (the ring before decision 393's tree paths),
-  // while the loops are closed on the set (KINEBRICK_WS_SEARCH).
-  wsSearch: 'set' | 'wide';
-  // Which steps take a motion kept for them (see Options.keepAhead) that was found on a working set
-  // (decision 397): 'none', no motion found on the set is kept (the default); 'set', only a step on
-  // the set takes one; 'all', any step, as before (decision 278). Found on the set, the motion is the tiers' choice among the
-  // set's free motions, which at a near choice is not the whole model's: a step in full that took it
-  // went where the set chose (the 42080 Forwarder's wheels, rolled, came back 200 LDU off where
-  // full came back exactly); and a step on the set that went back to full took it again from
-  // the state it restored. Kept by none, a step on the set searches its first motion afresh on
-  // the set: the 42080's and the 8049's eight wheels came back as in full to the last figure, the
-  // 9395's winch turned as far as in full; a turn of the 9397's rear wheel in 43 calls of a step,
-  // as a drag turns it, took 3.7 s where it took 3.1. The compare mode can't show such a fault: it
-  // keeps the full turn's state, its kept motion with it, each time. KINEBRICK_WS_KEPT.
-  wsKept: 'all' | 'set' | 'none';
+  // Whether a model on its tyres needs every frame in the working set (see wsExcluded; decision
+  // 393): 'none', no frame clause (the default); 'all', as before (KINEBRICK_WS_FRAME=all).
+  // KINEBRICK_WS_PATHS=0 with KINEBRICK_WS_FRAME=all are the rules before decision 393.
+  wsFrame: 'all' | 'none';
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
@@ -291,8 +276,6 @@ export const experiments: Options = {
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
-  wsSearch: (setting('KINEBRICK_WS_SEARCH') ?? 'set') as Options['wsSearch'],
-  wsKept: (setting('KINEBRICK_WS_KEPT') ?? 'none') as Options['wsKept'],
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -480,7 +463,7 @@ export class Kinematics {
   private turnHeld = new Set<number>();
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
-  private aheadKept: { onSet: boolean; joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
+  private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
   private slipRows: number[][] = []; // the tyres' scrubbing and lifting rows, in the tree basis, as freeMotionsApart last found them
   // Universal joints: for each shaft, the joint it turns on (whose axis runs through the joint's
   // middle), which way along that axis points away from the middle (+1 or -1), and the point
@@ -912,6 +895,7 @@ export class Kinematics {
   // a drag asks for the free motions many times over at one pose, holding different bodies.
   private treeBasis(): number[][] {
     // A drag's working set (see Options.workingSet): only its columns, while a step is worked on it.
+    // A search for a step's motion on the set takes the wider columns of ws.search (see makeWorkingSet).
     if (this.wsActive && this.ws && this.wsSearching && this.ws.search) return (this.basisSearch ??= this.makeBasis(this.ws.search));
     if (this.wsActive && this.ws) return (this.basisSmall ??= this.makeBasis(this.ws.columns));
     return (this.basis ??= this.makeBasis(null));
@@ -2647,7 +2631,7 @@ export class Kinematics {
   // second (the 42083 Bugatti Chiron's steering moves its body 159 so).
   ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null } | null = null;
   private wsActive = false;
-  private wsSearching = false; // in a motion search on the set (see Options.wsSearch)
+  private wsSearching = false; // in a search for a step's motion (see jointMotion), on ws.search
   private basisSearch: number[][] | null = null; // the basis of the set's search columns
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
   // A long call worked as pieces of one step each (see turnInPieces): how big a step may be, as it
@@ -2970,6 +2954,15 @@ export class Kinematics {
   // Each row of two bodies or more is tested by its own numbers: one that a shared column changes
   // by more than WS_SHARED of its terms (see sharedReach) ties its whole chains, as before, and is
   // counted (wsStats.wholeRows).
+  // A step's motion is searched on a wider set (ws.search; decision 403): W and every column a row
+  // touching W ties by whole chains, as the ring was before the tree paths. The loops are still
+  // closed on the set. The tiers' choice of motion depends on columns that end up not moving: on
+  // the 42004 Mini Backhoe Loader's wheels, searched on the set (W and a ring of one joint), the
+  // rear wheels turned at -1.0 to the front where the full calculation rolls them at -1.106,
+  // though its motion moves no column outside the set; no one of the 33 joints of the whole-chain
+  // ring restores that choice, all of them do. Of 32 functions that the check turns on a set,
+  // searched on the set, 22 came further from the full calculation than under the rules before
+  // decision 393; searched wide, 5, by 0.01 to 0.46 more.
   private makeWorkingSet(joint: number, before: KinematicsState, turned: number, first: Set<number> | null): Kinematics['ws'] {
     if (Math.abs(turned) < 1e-12) return null;
     const w = this.turnedColumns(before, turned);
@@ -3006,7 +2999,7 @@ export class Kinematics {
       }
       return all.filter((c) => !shared.has(c));
     });
-    const wide = this.options.wsSearch === 'wide' && this.options.wsPaths ? rows.map((row) => [...new Set(row.entries().flatMap(([i, x]) => (x !== 0 ? chainOf(Math.floor(i / 6)) : [])))]) : null;
+    const wide = this.options.wsPaths ? rows.map((row) => [...new Set(row.entries().flatMap(([i, x]) => (x !== 0 ? chainOf(Math.floor(i / 6)) : [])))]) : null;
     // KINEBRICK_WORKING_SET_RINGS rings (1 unless set): each ring the columns tied to the last.
     const inner = new Set(w);
     const rings = Number(setting('KINEBRICK_WORKING_SET_RINGS') ?? 1);
@@ -3060,9 +3053,8 @@ export class Kinematics {
   }
 
   // Not on the working set (decision 266, iii): tyres near what they may scrub (a car that might
-  // roll rather than scrub), or a car on the ground whose frame isn't in the set: the grabbed
-  // part's model's frame, not every model's in the file (decision 393: the 42055's mine truck
-  // beside its excavator; Options.wsFrame 'grabbed'). By default (wsFrame 'none') the frame clause
+  // roll rather than scrub), or a car on the ground whose frame isn't in the set (wsFrame 'all',
+  // as before decision 393). By default (wsFrame 'none') the frame clause
   // is left out: a tyre on the ground ties its whole chain, the frame's root with it, to the set's
   // ring (see makeWorkingSet), and a step on the set that would roll the car turns the ring. Its
   // proof (decision 393): in compare mode on 30 functions of nine sets that steer or turn a wheel on
@@ -3073,8 +3065,7 @@ export class Kinematics {
     if (this.scrubNeeded !== null || this.leastScrub > 0.9 * this.scrub) return true;
     if (this.options.wsFrame === 'none') return false;
     if (this.contactTreads.length > 0) {
-      const grabbed = this.drag.turning?.grabbed ?? -1;
-      for (const f of this.options.wsFrame === 'grabbed' && grabbed >= 0 ? [this.frameOf[grabbed]] : this.frames) {
+      for (const f of this.frames) {
         const first = this.rootColumn.get(f);
         if (first !== undefined && !ws.columns.has(first)) return true;
       }
@@ -3094,7 +3085,7 @@ export class Kinematics {
     // and it's worked out afresh. A motion is kept in model coordinates (see nearOrigin).
     const k = this.aheadKept;
     this.aheadKept = null;
-    const kept = k && !(k.onSet && !this.wsActive && this.options.wsKept !== 'all') && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && Kinematics.sameState(k.state, this.snapshot()) ? k : null;
+    const kept = k && k.joint === joint && k.way === Math.sign(angle) && k.drag === this.drag && k.frozen === [...this.frozen].join() && k.fixedBody === this.fixedBody && k.scrub === this.scrub && Kinematics.sameState(k.state, this.snapshot()) ? k : null;
     const found: { ahead: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[] } | null } = { ahead: null };
     this.turnWay = Math.sign(angle);
     this.turnHeld = this.piece ? new Set(this.piece.turnHeld) : new Set();
@@ -3117,7 +3108,7 @@ export class Kinematics {
       this.endHeld = new Set();
       this.turnHeld = new Set();
     }
-    if (found.ahead && this.options.keepAhead && !(this.wsActive && this.options.wsKept === 'none')) this.aheadKept = { ...found.ahead, onSet: this.wsActive, joint, way: Math.sign(angle), state: this.snapshot(), drag: this.drag, frozen: [...this.frozen].join(), fixedBody: this.fixedBody, scrub: this.scrub };
+    if (found.ahead && this.options.keepAhead) this.aheadKept = { ...found.ahead, joint, way: Math.sign(angle), state: this.snapshot(), drag: this.drag, frozen: [...this.frozen].join(), fixedBody: this.fixedBody, scrub: this.scrub };
     return turned;
   }
 
@@ -3522,6 +3513,7 @@ export class Kinematics {
   // With `play` false, and with loopPlay, only an exact motion: for a test of whether a control
   // can move at all, before friction pins are freed for it (see playMotion).
   // Null too where its sums meet a value that is not finite (see refuseNotFinite).
+  // On a working set, the search is on the set's wider columns (ws.search, see makeWorkingSet).
   jointMotion(joint: number, play = true): number[] | null {
     const searching = this.wsSearching;
     this.wsSearching = true;

@@ -39,3 +39,31 @@ describe('the working set where the frame moves', () => {
     expect(apart(set.poses, full.poses)).toBeLessThan(1e-9);
   }, 300_000);
 });
+
+// A step's motion searched on the wide set (decision 403). The 42004 Mini Backhoe Loader's front
+// wheel, turned 1.5 radians: the rear wheels roll at -1.106 of it in full. Searched on the set
+// alone (W and a ring of one joint), they turned at -1.007 and the model ended 18.5 LDU from where
+// full has it; searched on W and the whole-chain ring, it ends where full does.
+describe("the working set's wide search", () => {
+  const backhoe = 'omr/42004-1 Mini Backhoe.mpd';
+  const rolled = async (workingSet: boolean) => {
+    const loaded = await loadModel(backhoe, true);
+    const kin = new Kinematics(loaded.mech, { workingSet });
+    kin.scrub = loaded.kin.scrub;
+    const wheel = (part: number) => kin.parentLink(loaded.mech.bodyOf[part])!.joint;
+    const joint = wheel(234);
+    kin.holdWhatTheDragDoesntNeed(loaded.mech.bodyOf[234], () => kin.jointMotion(joint) !== null, joint);
+    Kinematics.wsShared.small = 0;
+    const went = kin.turnJoint(joint, 1.5);
+    return { went, small: Kinematics.wsShared.small, rear: kin.jointAngles[wheel(238)], poses: kin.poses.flatMap((m) => [...m.elements]) };
+  };
+  it.skipIf(!existsSync(backhoe))("the 42004's wheels roll as in full", async () => {
+    const set = await rolled(true);
+    const full = await rolled(false);
+    expect(set.small).toBeGreaterThan(5);
+    expect(full.rear / full.went).toBeCloseTo(-1.106, 3);
+    expect(set.rear).toBeCloseTo(full.rear, 9);
+    const apart = Math.max(...set.poses.map((x, i) => Math.abs(x - full.poses[i])));
+    expect(apart).toBeLessThan(1e-9);
+  }, 300_000);
+});
