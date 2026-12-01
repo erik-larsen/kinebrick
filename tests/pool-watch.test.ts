@@ -66,6 +66,18 @@ describe('the hung-task check', () => {
     expect(findings([], [], [{ ...waiting[0], since: at - 10 * 60_000 }], at, 600)).toEqual([]);
   });
 
+  it('judges a job that writes progress lines by them, not by its processor time', () => {
+    // The 9397's sweep on 2026-11-29 in part B's waits: 0.76 s in 600 s, its browser 300 s, at work.
+    const line = '2026-11-29T07:20:00.000Z 9397-1 6 B p1451 86652';
+    const waiting: Seen = { ...job(20.76, 300), progress: { at: at - 4 * 60_000, line } };
+    expect(findings([job(20, 0)], [waiting], [], at, 600)).toEqual([]);
+    // No new line for over 15 minutes: idle, whatever its processes do, with its last line.
+    const stuck: Seen = { ...job(500, 900), progress: { at: at - 16 * 60_000, line } };
+    expect(findings([job(100, 100)], [stuck], [], at, 600)[0]).toBe(`idle: sweep 41999-1 (entry 42071-0.json, process 42208) has run 20 min and written no progress line for 16 min; its last: ${line}`);
+    // Seen once only: its lines are enough to tell.
+    expect(findings([], [stuck], [], at, 600)).toHaveLength(1);
+  });
+
   it('leaves out an entry that is allowed', () => {
     expect(findings([job(100)], [job(100)], [], at, 600, ['42071-0.json'])).toEqual([]);
   });

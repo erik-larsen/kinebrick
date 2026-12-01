@@ -1,11 +1,11 @@
 {
   "set": "8261-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T08:41:16.130Z",
-  "load": 7.5,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:13:39.522Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 191,
-  "seconds": 92,
+  "seconds": 63,
   "functions": [
     {
       "function": 1,
@@ -15,15 +15,15 @@
         "reason": "The booklet shows the roof shaft steering to full lock (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4548627.pdf#page=32), but in the viewer p131 stops at 0.105 rad each way, at a part against itself (193/193 and 191/191); the check turns 1.47 rad. Viewer sweep on today's code, decision 298."
       },
       "verdict": "not decided",
-      "msOneCall": 16,
-      "msPerStep": 4,
+      "msOneCall": 13,
+      "msPerStep": 3,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": {
         "control": "p131 32270",
@@ -44,8 +44,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.105,
-          "ms": 13,
-          "msOneCall": 16,
+          "ms": 8,
+          "msOneCall": 13,
           "stops": [
             "ground: p193"
           ],
@@ -97,8 +97,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.105,
-          "ms": 8,
-          "msOneCall": 4,
+          "ms": 5,
+          "msOneCall": 3,
           "stops": [
             "ground: p191"
           ],
@@ -173,7 +173,7 @@
           ],
           "controlWent": [
             0,
-            14.3
+            14.26
           ],
           "moved": [
             "p33 6589",
@@ -188,35 +188,35 @@
           "went": {
             "p33 6589": [
               0,
-              14.3
+              14.26
             ],
             "p18 32269": [
               0,
-              8.61
+              8.59
             ],
             "p93 32072": [
               0,
-              8.73
+              8.7
             ],
             "p82 32072": [
-              1.34,
-              6.13
+              1.33,
+              6.11
             ],
             "p75 33299": [
-              4.01,
-              6.13
+              4,
+              6.11
             ],
             "p76 32524": [
-              0.67,
-              3.83
+              0.66,
+              3.82
             ],
             "p66 48989": [
-              4.64,
-              6.13
+              4.63,
+              6.11
             ],
             "p67 48989": [
-              4.64,
-              6.13
+              4.63,
+              6.11
             ]
           },
           "staysWent": {
@@ -231,8 +231,8 @@
           },
           "staysMoved": [],
           "stops": [
-            "ground: p193",
-            "ground: p191"
+            "ground: p191",
+            "ground: p193"
           ]
         }
       ],
@@ -248,22 +248,26 @@
         "verdict": "shown"
       },
       "why": "not decided: p131 32270: a travel of 0.2 rad or less each way, stopped at +0.105 rad (ground: p193); -0.105 rad (ground: p191)",
-      "seconds": 16
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "The rear wheels ride on a trailing arm: two bent beams pivot on a 7-long axle under the middle of the truck and carry the rear wheels' stub axles at the back, so the rear wheels rise and fall together, the shock absorber squeezing.",
+      "held": {
+        "result": "partly",
+        "reason": "Under a hand the control p45 turns 0.63 degrees and no listed part moves 1: parts 3/198 stop it. The viewer's own turn goes 0.236 rad one way, the listed parts moving 31 LDU, and 0 the other, stopped by the same pair. The sweep at f3b86e27, decision 376."
+      },
       "verdict": "not shown",
       "why": "B: no listed part moved by hand",
-      "msOneCall": 16,
-      "msPerStep": 3,
+      "msOneCall": 15,
+      "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 9
       },
       "stop": {
         "control": "p45 32271",
@@ -283,8 +287,8 @@
           "way": 1,
           "asked": 0.27,
           "went": 0.236,
-          "ms": 19,
-          "msOneCall": 16,
+          "ms": 14,
+          "msOneCall": 15,
           "stops": [
             "3/198"
           ],
@@ -329,7 +333,7 @@
           "asked": 1.5,
           "went": 0,
           "ms": 3,
-          "msOneCall": 4,
+          "msOneCall": 2,
           "stops": [
             "3/198"
           ],
@@ -453,23 +457,21 @@
         "verdict": "not shown",
         "why": "B: no listed part moved by hand"
       },
-      "seconds": 17,
-      "commit": "994fe940",
-      "date": "2026-11-25T18:08:29.301Z"
+      "seconds": 11
     },
     {
       "function": 4,
       "does": "The four wheels roll freely; there's no drive.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 14,
       "msPerStep": 1,
       "time": {
-        "open": 9,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 49
+        "B": 37
       },
       "stop": null,
       "stops": [],
@@ -479,8 +481,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 41,
-          "msOneCall": 15,
+          "ms": 36,
+          "msOneCall": 14,
           "stops": [],
           "moved": {}
         },
@@ -489,16 +491,6 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 36,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p192 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
           "ms": 28,
           "msOneCall": 2,
           "stops": [],
@@ -506,10 +498,20 @@
         },
         {
           "control": "p192 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 26,
+          "msOneCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p192 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 30,
+          "ms": 27,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -519,7 +521,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 35,
+          "ms": 27,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -529,8 +531,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 34,
-          "msOneCall": 3,
+          "ms": 29,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -539,8 +541,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
-          "msOneCall": 3,
+          "ms": 27,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -549,7 +551,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 33,
+          "ms": 26,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -582,7 +584,7 @@
           ],
           "controlWent": [
             0,
-            130.84
+            130.78
           ],
           "moved": [],
           "went": {},
@@ -616,7 +618,7 @@
           ],
           "controlWent": [
             0,
-            113.96
+            115.54
           ],
           "moved": [],
           "went": {},
@@ -650,7 +652,7 @@
           ],
           "controlWent": [
             0,
-            78.66
+            77.36
           ],
           "moved": [],
           "went": {},
@@ -684,7 +686,7 @@
           ],
           "controlWent": [
             0,
-            59.27
+            63.36
           ],
           "moved": [],
           "went": {},
@@ -693,7 +695,7 @@
           "stops": []
         }
       ],
-      "seconds": 59
+      "seconds": 42
     }
   ]
 }

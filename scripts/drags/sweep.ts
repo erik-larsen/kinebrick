@@ -23,7 +23,8 @@
 //
 // One record per set in data/viewer/<set>.json, with the commit and the date; a set already swept
 // at this commit is skipped unless --force. Each set runs in a process of its own, through the
-// machine's pool (scripts/check-pool.ts), at most 3 at a time (--jobs), on the viewer whose address
+// machine's pool (scripts/check-pool.ts), 3 at a time unless --jobs says, the slowest first, each
+// writing a progress line at each function and control for the hung-task check (scripts/progress.ts), on the viewer whose address
 // is given (your own server, not 5174's).
 //   npx tsx scripts/drags/sweep.ts http://localhost:5208 [set …] [--then-all] [--force] [--jobs 3]
 //   npx tsx scripts/drags/sweep.ts http://localhost:5208 --one 9397-1      (one set, in this process)
@@ -58,7 +59,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { loadavg } from 'node:os';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { LAUNCH, LIBRARY, open, type Viewer } from './drag.ts';
+import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer } from './drag.ts';
+import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
@@ -73,6 +75,7 @@ const RATE_RULE = 'rate: under 1 degree predicted by the check\'s rate, half of 
 const TENTH_RULE = 'tenth: a part listed to stay counts as moved by hand only at a tenth of the least-moved listed part';
 const MAX_STEP = 0.035; // radians: the solver's largest turn step (MAX_TURN_STEP in kinematics.ts)
 const MOTOR_MOST_MS = 60_000;
+const B_MOTOR_MS = 10_000; // the most part B leaves a motor running (see isMotor below)
 const PUSHES: [number, number][] = [[120, 0], [-120, 0], [0, 120], [0, -120]];
 // A person's drag on a control (see handWays): round its middle by this much on the screen, in
 // radians, as a knob is turned; or this many pixels along the way it goes.
@@ -176,19 +179,26 @@ if (args[0] === '--judge') {
 } else {
   const named = args.slice(1).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--jobs');
   const jobsAt = args.indexOf('--jobs');
-  const jobs = Math.min(3, jobsAt >= 0 ? Number(args[jobsAt + 1]) : 3);
+  // How many sets at a time: 3 unless --jobs says (decision 389's step 9). More finish sooner where
+  // the machine has room, but each browser's times and waits then share it.
+  const jobs = Math.max(1, jobsAt >= 0 ? Number(args[jobsAt + 1]) : 3);
   const all = readdirSync('data/sets').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
-  // The sets where every checked function works go first (decision 236), then the rest.
-  const allWork = (set: string) => {
-    const g = (JSON.parse(readFileSync(setFile(set), 'utf-8')).generated?.functions ?? []).filter((x: { result?: string } | null) => x && x.result !== 'skipped' && x.result !== 'not checked');
-    return g.length > 0 && g.every((x: { result: string }) => x.result === 'works');
-  };
   const counts = partCounts();
-  // Sets named go in the order named; else those where every checked function works first, then
-  // the rest, each smallest first.
+  // Sets named go in the order named; else the slowest first (decision 389's step 9), as the check
+  // orders its sets: the time of each set's last sweep, from its record, and a set never swept
+  // before those, the largest first. Smallest first, the 8110 (2.2 hours alone) started last and
+  // ran on by itself for hours after the rest.
   // --then-all: the sets named first, in that order, then every other, as with none named.
   const thenAll = args.includes('--then-all');
-  const sets = (named.length ? [...named.filter((s) => all.includes(s)), ...(thenAll ? all.filter((s) => !named.includes(s)).sort((a, b) => Number(allWork(b)) - Number(allWork(a)) || (counts.get(a) ?? 1e9) - (counts.get(b) ?? 1e9) || a.localeCompare(b)) : [])] : all.sort((a, b) => Number(allWork(b)) - Number(allWork(a)) || (counts.get(a) ?? 1e9) - (counts.get(b) ?? 1e9) || a.localeCompare(b)))
+  const sweptFor = (set: string): number => {
+    try {
+      return JSON.parse(readFileSync(outFile(set), 'utf-8')).seconds ?? Infinity;
+    } catch {
+      return Infinity;
+    }
+  };
+  const slowestFirst = (a: string, b: string) => sweptFor(b) - sweptFor(a) || (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b);
+  const sets = (named.length ? [...named.filter((s) => all.includes(s)), ...(thenAll ? all.filter((s) => !named.includes(s)).sort(slowestFirst) : [])] : all.sort(slowestFirst))
     .filter((s) => worksIn(s) > 0)
     .filter((s) => !only || [...only].some((o) => o.startsWith(`${s} `)))
     .filter((s) => {
@@ -278,6 +288,7 @@ async function sweepSet(set: string) {
     if (onlyQuiet && !onlyQuiet.has(i + 1)) continue;
     if (only && !only.has(`${set} ${i + 1}`)) continue;
     const fnStarted = Date.now();
+    progress(`${set} fn${i + 1}`);
     let line: Record<string, any>;
     const file: string = fn.model ?? model;
     try {
@@ -360,6 +371,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // worked and the others turn with it (Kinematics.turnTogether), as the check works them.
     const withIt = fn.together ? controls.slice(1).map((r) => refOf(r).part) : [];
     for (const [ci, ref] of (fn.together ? controls.slice(0, 1) : controls).entries()) {
+      progress(`${fnKey} A ${ref}`);
       const control = refOf(ref).part;
       if (ci > 0 && listed && fn.held && !Array.isArray(fn.held)) {
         if (!viewerFor) await v.close();
@@ -560,6 +572,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   // which turns them as the check does, decides; the record says so.
   if (fn.together && !viewerFor) B.push({ control: controls, together: true, left: 'worked together: no one drag turns them all; A turns them as the check does' });
   for (const ref of viewerFor || fn.together ? [] : controls) {
+    progress(`${fnKey} B ${ref}`);
     const control = refOf(ref).part;
     const v = await timed('open', open(file, settings));
     await timed('collisions', collisionsReady(v));
@@ -569,6 +582,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const shiftedOthersB = g.freed ? await shiftOthers(v, freedForOthers(g, control)) : [];
     const turns = await timed('reach', v.reach(control));
+    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen after ${turns} camera steps`}`);
     const tB = Date.now();
     if (turns < 0) {
       B.push({ control: ref, seen: false });
@@ -606,17 +620,22 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       await v.page.mouse.down();
       await v.page.mouse.up();
       await v.page.keyboard.up('Control');
-      await v.page.waitForTimeout(10_000);
+      // Left running until its output has turned as far as the check turned this control (as part
+      // A's runMotor runs it), or B_MOTOR_MS has gone: it ran 10 s whatever it turned.
       // The motor's output, as part A's runMotor measures it: its body never moves, but the part
       // it drives turns on its joint (the 42113's motor, which read 0 so).
-      const output = await v.page.evaluate(() => {
+      const outputNow = (pause: boolean) => v.page.evaluate((pause) => {
         const k = (window as any).kinebrick;
         const part = k.interaction.motorPart();
         const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
         const turned = link ? Math.abs(k.kin.jointAngles[link.joint] - (window as any).sweepAngles[link.joint]) : 0;
-        k.interaction.pauseMotor(true);
-        return (turned * 180) / Math.PI;
-      });
+        if (pause) k.interaction.pauseMotor(true);
+        return turned;
+      }, pause);
+      const askedB = Math.max(...(g.turned?.[controls.indexOf(ref)] ?? [1.5]).map((x: number) => Math.abs(x))) || 1.5;
+      const tMotor = Date.now();
+      while (Date.now() - tMotor < B_MOTOR_MS && (await outputNow(false)) < askedB) await v.page.waitForTimeout(SETTLE_POLL);
+      const output = ((await outputNow(true)) * 180) / Math.PI;
       await measure(before);
       note(ref, 0, output);
     } else {
@@ -774,7 +793,10 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
       );
       if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${step.by} (it can't slide on its axle in the viewer)`);
       else if (went < 0.9 * Math.abs(step.by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(step.by)} LDU`);
-      await v.page.waitForTimeout(2000);
+      // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
+      // collision test ready for it, where a fixed 2 s stood.)
+      await frames(v.page);
+      await collisionsReady(v);
       continue;
     }
     const done = await v.page.evaluate(
@@ -841,7 +863,10 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
       { part, by: step.by },
     );
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${step.by} (it has no joint to turn, or didn't turn)`);
-    await v.page.waitForTimeout(2000);
+    // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
+    // collision test ready for it, where a fixed 2 s stood.)
+    await frames(v.page);
+    await collisionsReady(v);
   }
   return notDone;
 }
@@ -858,7 +883,7 @@ async function runMotor(v: Viewer, control: number, way: number, asked: number, 
   }, { control, way });
   let went = 0;
   while (Date.now() - t0 < MOTOR_MOST_MS && Math.abs(went) < asked) {
-    await v.page.waitForTimeout(1000);
+    await v.page.waitForTimeout(SETTLE_POLL);
     went = await v.page.evaluate(() => {
       const k = (window as any).kinebrick;
       const part = k.interaction.motorPart();

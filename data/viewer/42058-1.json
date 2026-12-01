@@ -1,25 +1,25 @@
 {
   "set": "42058-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T07:53:09.436Z",
-  "load": 6,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:23:56.923Z",
+  "load": 2.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 138,
-  "seconds": 37,
+  "seconds": 22,
   "functions": [
     {
       "function": 1,
       "does": "Pull the bike back and let go: the pull-back motor drives the rear wheel through three 16 tooth gears, the middle one an idler, and the bike races forward.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 11,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 16
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
-          "msOneCall": 10,
+          "ms": 27,
+          "msOneCall": 11,
           "stops": [],
           "moved": {
             "p18 94925": [
@@ -52,7 +52,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
+          "ms": 24,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -86,11 +86,19 @@
             {
               "kind": "round",
               "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            61.15
+            75.4
           ],
           "moved": [
             "p18 94925",
@@ -100,15 +108,15 @@
           "went": {
             "p18 94925": [
               0,
-              61.15
+              75.4
             ],
             "p21 18946": [
               0,
-              61.15
+              75.4
             ],
             "p17 94925": [
               0,
-              61.15
+              75.4
             ]
           },
           "staysWent": {},
@@ -116,21 +124,21 @@
           "stops": []
         }
       ],
-      "seconds": 20
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The front wheel rolls freely.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "msOneCall": 10,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -140,8 +148,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 29,
-          "msOneCall": 9,
+          "ms": 30,
+          "msOneCall": 10,
           "stops": [],
           "moved": {}
         },
@@ -150,7 +158,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 25,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -192,7 +200,7 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     }
   ]
 }

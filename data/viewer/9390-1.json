@@ -1,25 +1,25 @@
 {
   "set": "9390-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T07:52:49.107Z",
-  "load": 6.3,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T19:20:07.058Z",
+  "load": 6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 134,
-  "seconds": 69,
+  "seconds": 42,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on top behind the cab is a steering knob: it turns an upright axle whose arm pushes a beam across under the front axle and steers the front wheels.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msPerStep": 2,
+      "msOneCall": 12,
+      "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": {
         "control": "p13 32270",
@@ -40,8 +40,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.488,
-          "ms": 30,
-          "msOneCall": 16,
+          "ms": 20,
+          "msOneCall": 12,
           "stops": [
             "490/491"
           ],
@@ -73,8 +73,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.349,
-          "ms": 16,
-          "msOneCall": 4,
+          "ms": 10,
+          "msOneCall": 3,
           "stops": [
             "495/514"
           ],
@@ -178,23 +178,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16,
-      "commit": "994fe940",
-      "date": "2026-11-25T18:42:25.173Z"
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "The black gear on the left of the red boom winds the winch: its axle carries the reel, whose string runs over the boom tip down to the hook, raising or lowering it.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 14,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -204,8 +202,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 39,
-          "msOneCall": 12,
+          "ms": 33,
+          "msOneCall": 14,
           "stops": [],
           "moved": {
             "p92 61510": [
@@ -223,7 +221,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 28,
+          "ms": 24,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -265,7 +263,7 @@
           ],
           "controlWent": [
             0,
-            110.77
+            110.58
           ],
           "moved": [
             "p92 61510"
@@ -273,7 +271,7 @@
           "went": {
             "p92 61510": [
               0,
-              110.77
+              110.58
             ]
           },
           "staysWent": {
@@ -286,21 +284,21 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 10
     },
     {
       "function": 5,
       "does": "The rear wheels roll freely on their axle.",
       "verdict": "shown",
-      "msOneCall": 13,
+      "msOneCall": 15,
       "msPerStep": 1,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
-        "reach": 7,
+        "reach": 1,
         "A": 0,
-        "B": 25
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -310,8 +308,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 48,
-          "msOneCall": 13,
+          "ms": 39,
+          "msOneCall": 15,
           "stops": [],
           "moved": {}
         },
@@ -320,8 +318,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 45,
-          "msOneCall": 3,
+          "ms": 36,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -330,7 +328,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 34,
+          "ms": 27,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -340,7 +338,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 33,
+          "ms": 26,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -373,7 +371,7 @@
           ],
           "controlWent": [
             0,
-            174.88
+            68.27
           ],
           "moved": [],
           "went": {},
@@ -407,7 +405,7 @@
           ],
           "controlWent": [
             0,
-            168.59
+            86.37
           ],
           "moved": [],
           "went": {},
@@ -416,7 +414,7 @@
           "stops": []
         }
       ],
-      "seconds": 37
+      "seconds": 21
     }
   ]
 }

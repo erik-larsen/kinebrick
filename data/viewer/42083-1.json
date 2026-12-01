@@ -1,59 +1,49 @@
 {
   "set": "42083-1",
-  "commit": "ac22e339",
-  "date": "2026-11-25T12:54:32.654Z",
-  "load": 6.2,
+  "commit": "2a38b27c",
+  "date": "2026-11-29T17:34:17.864Z",
+  "load": 5.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 3512,
-  "seconds": 737,
+  "seconds": 345,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel steers the front wheels: its column runs forward along the cockpit's left side to bevel gears under the nose, and a shaft down the middle turns the pinion on the steering rack.",
       "verdict": "shown",
-      "msOneCall": 667,
-      "msPerStep": 252,
+      "msOneCall": 1200,
+      "msPerStep": 73,
       "time": {
-        "open": 19,
+        "open": 15,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 32,
-        "B": 37
+        "A": 15,
+        "B": 22
       },
-      "stop": {
-        "control": "p2742 2741",
-        "way": -1,
-        "went": -1.465,
-        "asked": 1.5,
-        "by": [
-          "1106/1126"
-        ]
-      },
-      "stops": [
-        "1106/1126"
-      ],
+      "stop": null,
+      "stops": [],
       "A": [
         {
           "control": "p2742 2741",
           "way": 1,
           "ringShifted": true,
           "asked": 1.47,
-          "went": 1.47,
-          "ms": 10207,
-          "msOneCall": 667,
+          "went": 1.26,
+          "ms": 2469,
+          "msOneCall": 1140,
           "stops": [],
           "moved": {
             "p1039 42083 - 23801": [
               0,
-              19.28
+              16.45
             ],
             "p1046 42083 - 23801": [
               0,
-              19.35
+              16.49
             ],
             "p1119 64781": [
-              13.23,
+              11.34,
               0
             ]
           }
@@ -63,23 +53,21 @@
           "way": -1,
           "ringShifted": true,
           "asked": 1.5,
-          "went": -1.465,
-          "ms": 10555,
-          "msOneCall": 612,
-          "stops": [
-            "1106/1126"
-          ],
+          "went": -1.256,
+          "ms": 2618,
+          "msOneCall": 1200,
+          "stops": [],
           "moved": {
             "p1039 42083 - 23801": [
               0,
-              19.29
+              17.36
             ],
             "p1046 42083 - 23801": [
               0,
-              19.21
+              17.34
             ],
             "p1119 64781": [
-              13.19,
+              11.93,
               0
             ]
           }
@@ -125,7 +113,7 @@
               16.43
             ],
             "p1046 42083 - 23801": [
-              0.02,
+              0.03,
               16.39
             ],
             "p1119 64781": [
@@ -138,34 +126,21 @@
           "stops": []
         }
       ],
-      "stopsJudged": [
-        {
-          "control": "p2742 2741",
-          "judged": "stands",
-          "why": "stopped at -1.465 rad (1106/1126); kinds rack-steering"
-        }
-      ],
-      "stopVerdict": "shown",
-      "moved": {
-        "verdict": "shown"
-      },
-      "seconds": 82,
-      "commit": "994fe940",
-      "date": "2026-11-25T17:11:18.414Z"
+      "seconds": 47
     },
     {
       "function": 5,
       "does": "Each axle's differential lets its two wheels turn at different speeds, as in a corner.",
       "verdict": "shown",
-      "msOneCall": 685,
-      "msPerStep": 343,
+      "msOneCall": 1215,
+      "msPerStep": 188,
       "time": {
-        "open": 23,
+        "open": 19,
         "collisions": 0,
         "first": 0,
-        "reach": 33,
-        "A": 67,
-        "B": 236
+        "reach": 2,
+        "A": 43,
+        "B": 120
       },
       "stop": null,
       "stops": [],
@@ -176,8 +151,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14709,
-          "msOneCall": 685,
+          "ms": 8013,
+          "msOneCall": 1215,
           "stops": [],
           "moved": {}
         },
@@ -187,8 +162,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 14392,
-          "msOneCall": 637,
+          "ms": 7868,
+          "msOneCall": 1213,
           "stops": [],
           "moved": {}
         },
@@ -197,8 +172,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14395,
-          "msOneCall": 663,
+          "ms": 8046,
+          "msOneCall": 1186,
           "stops": [],
           "moved": {}
         },
@@ -207,8 +182,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 11670,
-          "msOneCall": 505,
+          "ms": 7673,
+          "msOneCall": 407,
           "stops": [],
           "moved": {}
         }
@@ -240,7 +215,7 @@
           ],
           "controlWent": [
             0,
-            177.68
+            176.94
           ],
           "moved": [],
           "went": {},
@@ -274,7 +249,7 @@
           ],
           "controlWent": [
             0,
-            169.97
+            172.24
           ],
           "moved": [],
           "went": {},
@@ -283,7 +258,7 @@
           "stops": []
         }
       ],
-      "seconds": 353
+      "seconds": 180
     },
     {
       "function": 6,
@@ -293,15 +268,15 @@
         "reason": "The booklet shows the key turned both ways to lift the wing (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310), but in the viewer a collision stops p1938 at once one way (parts 1928/2024) and at 0.14 rad the other (parts 1929/1944). Viewer sweep on today's code, decision 298."
       },
       "verdict": "not decided",
-      "msOneCall": 376,
-      "msPerStep": 83,
+      "msOneCall": 937,
+      "msPerStep": 53,
       "time": {
-        "open": 19,
+        "open": 14,
         "collisions": 0,
         "first": 0,
-        "reach": 232,
-        "A": 11,
-        "B": 28
+        "reach": 12,
+        "A": 9,
+        "B": 20
       },
       "stop": {
         "control": "p1938 59443",
@@ -322,8 +297,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 0,
-          "ms": 133,
-          "msOneCall": 319,
+          "ms": 112,
+          "msOneCall": 861,
           "stops": [
             "1928/2024"
           ],
@@ -344,8 +319,8 @@
           "ringShifted": true,
           "asked": 0.17,
           "went": -0.17,
-          "ms": 402,
-          "msOneCall": 376,
+          "ms": 257,
+          "msOneCall": 937,
           "stops": [],
           "moved": {
             "p1939 15458": [
@@ -427,23 +402,21 @@
         "verdict": "shown"
       },
       "why": "not decided: p1938 59443: a travel of 0.2 rad or less each way, stopped at +0 rad (1928/2024)",
-      "seconds": 284,
-      "commit": "994fe940",
-      "date": "2026-11-25T17:11:18.414Z"
+      "seconds": 50
     },
     {
       "function": 7,
       "does": "The two doors swing open on hinges at their front edges.",
       "verdict": "shown",
-      "msOneCall": 413,
-      "msPerStep": 122,
+      "msOneCall": 1083,
+      "msPerStep": 114,
       "time": {
-        "open": 27,
+        "open": 21,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 18,
-        "B": 60
+        "A": 14,
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -454,8 +427,8 @@
           "ringShifted": true,
           "asked": 0.07,
           "went": 0.07,
-          "ms": 245,
-          "msOneCall": 413,
+          "ms": 227,
+          "msOneCall": 1083,
           "stops": [],
           "moved": {}
         },
@@ -465,8 +438,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 2709,
-          "msOneCall": 410,
+          "ms": 1028,
+          "msOneCall": 1074,
           "stops": [],
           "moved": {}
         },
@@ -475,8 +448,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2665,
-          "msOneCall": 355,
+          "ms": 970,
+          "msOneCall": 996,
           "stops": [],
           "moved": {}
         },
@@ -485,8 +458,8 @@
           "way": -1,
           "asked": 0.07,
           "went": -0.07,
-          "ms": 221,
-          "msOneCall": 178,
+          "ms": 207,
+          "msOneCall": 157,
           "stops": [],
           "moved": {}
         }
@@ -568,9 +541,7 @@
           ]
         }
       ],
-      "seconds": 99,
-      "commit": "2a66f499",
-      "date": "2026-11-25T15:39:07.192Z"
+      "seconds": 68
     }
   ]
 }
