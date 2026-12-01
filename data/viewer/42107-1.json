@@ -1,17 +1,17 @@
 {
   "set": "42107-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:36:57.264Z",
+  "commit": "203f9e25",
+  "date": "2026-12-01T13:53:28.431Z",
   "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 631,
-  "seconds": 52,
+  "seconds": 51,
   "functions": [
     {
       "function": 1,
       "does": "The grey gear lever on the gearbox's right side picks neutral, first or second gear: it turns the selector shaft, whose orange rotary catch slides the driving ring between the two clutch gears.",
       "verdict": "shown",
-      "msOneCall": 51,
+      "msOneCall": 44,
       "msPerStep": 2,
       "time": {
         "open": 4,
@@ -30,8 +30,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 84,
-          "msOneCall": 51,
+          "ms": 73,
+          "msOneCall": 44,
           "stops": [],
           "moved": {
             "p137 35188": [
@@ -58,8 +58,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 77,
-          "msOneCall": 49,
+          "ms": 72,
+          "msOneCall": 44,
           "stops": [],
           "moved": {
             "p137 35188": [
@@ -145,10 +145,6 @@
     {
       "function": 3,
       "does": "The rear wheel rides on the swing arm, which pivots on the gearbox's output shaft; the shock absorber between the swing arm's linkage and the frame lets the rear wheel rise and fall.",
-      "held": {
-        "result": "partly",
-        "reason": "Under a hand the swing arm moves (the wheel end 22 to 62 LDU), but two parts listed to stay turn 2.96 degrees with it: the rear wheel hub p379 and the crankshaft part p185. That is over a tenth of the least-moved listed part (22.4). The viewer's own turn does not take the control p262. Full viewer sweep at ac22e339, decision 363."
-      },
       "verdict": "shown",
       "msOneCall": 0,
       "msPerStep": null,
@@ -270,20 +266,20 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 8
+      "seconds": 7
     },
     {
       "function": 5,
       "does": "The handlebars steer: they turn the front fork with the front wheel on the steering head.",
       "verdict": "shown",
-      "msOneCall": 45,
+      "msOneCall": 41,
       "msPerStep": 3,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 2,
+        "A": 1,
         "B": 10
       },
       "stop": {
@@ -315,8 +311,8 @@
           },
           "asked": 1.5,
           "went": 0.488,
-          "ms": 39,
-          "msOneCall": 45,
+          "ms": 35,
+          "msOneCall": 41,
           "stops": [
             "356/420"
           ],
@@ -358,8 +354,8 @@
           },
           "asked": 1.5,
           "went": -0.488,
-          "ms": 29,
-          "msOneCall": 12,
+          "ms": 27,
+          "msOneCall": 11,
           "stops": [
             "355/454"
           ],
@@ -472,7 +468,7 @@
       "function": 7,
       "does": "The front wheel rolls freely on its axle between the fork legs.",
       "verdict": "shown",
-      "msOneCall": 55,
+      "msOneCall": 54,
       "msPerStep": 5,
       "time": {
         "open": 4,
@@ -491,7 +487,7 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 218,
+          "ms": 219,
           "msOneCall": 53,
           "stops": [],
           "moved": {}
@@ -502,8 +498,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 234,
-          "msOneCall": 55,
+          "ms": 217,
+          "msOneCall": 54,
           "stops": [],
           "moved": {}
         }
@@ -544,7 +540,7 @@
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 14
     }
   ]
 }

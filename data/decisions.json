@@ -5,8 +5,8 @@
       "moved": "2026-11-21"
     },
     "preview": {
-      "works": 706,
-      "partly": 247,
+      "works": 707,
+      "partly": 246,
       "no": 91,
       "functions": 1223
     },
@@ -30,7 +30,7 @@
       "since": "2026-12-01",
       "what": "You paused the set work on 25 November to make Kinebrick faster first. All nine steps of that work are now merged into preview (decision 405). The whole check takes about 2.4 times less work, and no function's result changed.",
       "effect": "On your word the sessions take up the sets again: the functions that work partly or not at all, where the list stood on 25 November (decision 376). Until then they stay idle.",
-      "confidence": "Claude checked each step on all 186 sets. One measure is still owed and does not block this: the whole viewer sweep on the last two steps (eight sets are swept so far, all verdicts the same).",
+      "confidence": "Claude checked each step on all 186 sets, and on 1 December swept every working function in the viewer on the last two steps: 707 are shown, as before. One function is much slower in the viewer since (the 42129's steering motor); the solver owner is finding the cause. That does not block this.",
       "links": [
         {
           "label": "Status page",
@@ -46,8 +46,12 @@
       "what": "You said yes on 1 December (decision 409). The train owner merges preview into preview-train and settles four conflicts now. After the viewer sweep has ended it runs its tests and its train check, pushes, and reports by 14:00 EST. The gate: no train function's result is worse than before the merge."
     },
     {
+      "title": "One function is much slower in the viewer after the performance work",
+      "what": "The sweep of 1 December found it: the 42129's steering motor takes 11 to 15 seconds for a turn that took 1.6 seconds before the last two steps. The result is the same. The solver owner has the order to find the cause from a trace and mend it, and reports by 15:00 EST on 1 December."
+    },
+    {
       "title": "A sanity check of every working function in the viewer",
-      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, both by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The second pass ran on 25 November over all 729 working functions and took six hours (363). The worker then traced what it did not show and found six faults in the sweep itself, none in the viewer (367): with those mended, 29 more functions are shown and none fewer. Claude read each hold by its figures and tried three by hand with a user's presses and drags only. Today 702 functions work and 27 are held. Still open: 172 functions that turn farther one way than the other are swept once more with the mended sweep, and three functions with a very short travel wait for a look at their booklets."
+      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The last whole sweep ran on 1 December on all the performance work (decision 410): of 731 functions, 707 are shown, 19 are not, and 5 with a very short travel wait for a look at their booklets. 24 functions are held at partly for what the viewer does not show. Still open, for the worker when the set work starts again: the measure by hand is too short for a slow function such as the 42100's boom."
     },
     {
       "title": "System hinges, doors and clips",
@@ -578,6 +582,10 @@
     {
       "date": "2026-12-01",
       "what": "You said the train owner merges preview into the train branch (decision 409). The train branch had none of the performance work: it last took preview on 24 November."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The whole viewer sweep on the last two performance steps (decision 410): 707 of 731 functions shown, as before. The 42107's rear swing arm is now shown and works, so 707 functions work. The time per solver step fell by 22% over all functions. One function is much slower and is with the solver owner."
     }
   ]
 }
