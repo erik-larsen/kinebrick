@@ -887,15 +887,14 @@ async function runMotor(v: Viewer, control: number, way: number, asked: number, 
     k.interaction.startMotor(control, k.setup.camera.position, way < 0);
   }, { control, way });
   let went = 0;
-  while (Date.now() - t0 < MOTOR_MOST_MS && Math.abs(went) < asked) {
+  let ended = false; // at an end of its travel (see watchMotor): what it went there is what it goes
+  while (Date.now() - t0 < MOTOR_MOST_MS && Math.abs(went) < asked && !ended) {
     await v.page.waitForTimeout(SETTLE_POLL);
-    went = await v.page.evaluate(() => {
-      const k = (window as any).kinebrick;
-      const part = k.interaction.motorPart();
-      const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
-      const snap = (window as any).sweepSnap;
-      return link ? k.kin.jointAngles[link.joint] - snap.jointAngles[link.joint] : 0;
-    });
+    ({ went, ended } = await v.page.evaluate(() => {
+      const w = window as any;
+      const joint = w.sweepJoint ?? -1;
+      return { went: joint >= 0 ? w.kinebrick.kin.jointAngles[joint] - w.sweepSnap.jointAngles[joint] : 0, ended: !!w.sweepEnded };
+    }));
   }
   const ms = Date.now() - t0;
   const moved = (await v.page.evaluate((pairs) => {
