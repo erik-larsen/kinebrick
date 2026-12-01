@@ -360,3 +360,29 @@ export function motionOf(refBefore: number[], before: number[], refNow: number[]
   const degrees = (Math.acos(Math.max(-1, Math.min(1, (motion[0] + motion[5] + motion[10] - 1) / 2))) * 180) / Math.PI;
   return { ldu, degrees };
 }
+
+// The sweep's motor run (runMotor in sweep.ts) stops the motor in the page at the first of its
+// turns that takes the motor's output `asked` radians from where it was (window.sweepSnap): run in
+// the page with page.evaluate(watchMotor, { asked }) as the motor starts, it reads the output's
+// turn after each of the motor's turns (setup.onMoved, called once a frame) and pauses the motor
+// there. window.sweepUnwatch() puts setup.onMoved back.
+// The sweep's poll alone, every SETTLE_POLL ms, missed it where the motor runs to the end of its
+// travel just past `asked`: it turns back there at once, and stays past `asked` for one frame,
+// about 40 ms, each end. The 42129 Zetros Truck's steering motor (function 5) swings from end to
+// end in about 805 ms, three of the poll's gaps of about 270 ms, so the polls fell on the same
+// points of each swing, and the run went on for 13 to 56 seconds and 44 swings, where the motor
+// first came past `asked` within a second (1 December 2026).
+export function watchMotor({ asked }: { asked: number }) {
+  const w = window as any;
+  const k = w.kinebrick;
+  const onMoved = k.setup.onMoved;
+  w.sweepUnwatch = () => {
+    k.setup.onMoved = onMoved;
+  };
+  k.setup.onMoved = () => {
+    onMoved();
+    const part = k.interaction.motorPart();
+    const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
+    if (link && Math.abs(k.kin.jointAngles[link.joint] - w.sweepSnap.jointAngles[link.joint]) >= asked) k.interaction.pauseMotor(true);
+  };
+}
