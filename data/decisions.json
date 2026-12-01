@@ -38,17 +38,6 @@
         }
       ],
       "reply": "Start the set work"
-    },
-    {
-      "id": "branches",
-      "kind": "Decision",
-      "title": "Delete 24 old trial branches that were never merged?",
-      "since": "2026-12-01",
-      "what": "You asked for a cleanup of obsolete branches. Claude deleted every branch whose content is in preview: 124 on this Mac and 3 on GitHub. 38 branches on this Mac are not merged. 15 of them hold open work and stay. The other 23, and one more that is on GitHub alone, are old trials and check records from 13 to 21 November: 12 that were kept for their record on 21 November, and 12 whose useful part reached preview another way or that a later decision dropped. 14 of the 24 are on GitHub.",
-      "effect": "On your yes Claude saves the 24 in one bundle file on this Mac, then deletes them here and on GitHub. Until then they stay. The list is in decision 407 of the plan.",
-      "confidence": "What they found is written in the plan's decisions, and no open work builds on them. Claude did not read each branch's changes line by line.",
-      "links": [],
-      "reply": "Delete the 24 trial branches"
     }
   ],
   "coming": [
@@ -577,6 +566,10 @@
     {
       "date": "2026-12-01",
       "what": "Branch cleanup (decision 407): 124 local branches and 3 on GitHub deleted, each with its content proved to be in preview, and four old scratch checkouts removed. 38 unmerged branches stay."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "You said to delete the 24 old trial branches (decision 408). They are saved in one bundle file on this Mac and deleted here and on GitHub. Beside main, preview and preview-train, 15 branches with open work are left."
     }
   ]
 }
