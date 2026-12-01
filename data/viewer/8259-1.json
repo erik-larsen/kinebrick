@@ -1,30 +1,30 @@
 {
   "set": "8259-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:42:08.834Z",
-  "load": 2.6,
+  "commit": "3b34488e",
+  "date": "2026-12-01T23:27:29.426Z",
+  "load": 6.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 165,
-  "seconds": 31,
+  "seconds": 34,
   "functions": [
     {
       "function": 1,
       "does": "Turning the knob at the back (a bush on the long axle through the body) turns the worm under the seat, which turns the 8 tooth gear on the lift arms' axle: the arms swing and the blade rises and lowers.",
       "held": {
         "result": "partly",
-        "reason": "The viewer's own turn of the knob goes 1.5 rad the way that lowers the blade, where the check stops at the floor after 0.2 rad, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. By hand the drag does stop at the floor (part p142), but p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376."
+        "reason": "The viewer's own turn of the knob goes 1.5 rad the way that raises the blade, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. The check turns them at the same rate and passes the function on its other way, which the floor stops after 0.2 rad with the gears at 0.39 degree. By hand p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376; the ways set right by the worker's trace, decision 415."
       },
       "verdict": "not shown",
       "why": "A: none not moved; p75 4019 against p0 32523, p74 4019 against p0 32523 listed to stay moved",
-      "msOneCall": 12,
-      "msPerStep": 2,
+      "msOneCall": 14,
+      "msPerStep": 3,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -34,8 +34,8 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 14,
-          "msOneCall": 12,
+          "ms": 17,
+          "msOneCall": 14,
           "stops": [],
           "moved": {
             "p56 4716 against p0 32523": [
@@ -73,8 +73,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 58,
-          "msOneCall": 3,
+          "ms": 85,
+          "msOneCall": 5,
           "stops": [],
           "moved": {
             "p56 4716 against p0 32523": [
@@ -185,13 +185,13 @@
           ]
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "The two tracks roll as the bulldozer is pushed along; nothing drives them. Each track runs round a 16 tooth gear at each end of its side, so its two gears turn together: p75 with p46 on one side, p74 with p55 on the other.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 15,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -199,7 +199,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -209,8 +209,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 33,
-          "msOneCall": 10,
+          "ms": 43,
+          "msOneCall": 15,
           "stops": [],
           "moved": {}
         },
@@ -219,8 +219,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 24,
-          "msOneCall": 2,
+          "ms": 29,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -229,7 +229,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
+          "ms": 25,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -239,8 +239,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
-          "msOneCall": 1,
+          "ms": 23,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -315,7 +315,7 @@
           "stops": []
         }
       ],
-      "seconds": 21
+      "seconds": 22
     }
   ]
 }
