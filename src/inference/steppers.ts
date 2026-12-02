@@ -79,7 +79,11 @@ export interface PinWheel {
   lobeBodies: number[];
 }
 
-export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[]): PinWheel[] {
+// The pins must be alike (the same parts on each, by name) and stand evenly round the gear's axis,
+// at one distance from it (ALIGN_TOLERANCE) and a turn over their count apart (ANGLE_TOLERANCE): a
+// turntable or a gear carrying unlike things in its holes (a 99010's or a 94925's, in the digest
+// of decision 448) is no pin wheel.
+export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[], bodyParts: (body: number) => string[]): PinWheel[] {
   const wheels: PinWheel[] = [];
   const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
   const other = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
@@ -96,6 +100,17 @@ export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[]):
       return off.addScaledVector(g.axis, -off.dot(g.axis)).length() > ALIGN_TOLERANCE;
     });
     if (lobes.length < 2) continue;
+    const kind = (j: Joint) => bodyParts(other(j, g.body)).sort().join(' ');
+    if (!lobes.every((j) => kind(j) === kind(lobes[0]))) continue;
+    const flat = lobes.map((j) => {
+      const d = j.from.clone().add(j.to).multiplyScalar(0.5).sub(g.center);
+      return d.addScaledVector(g.axis, -d.dot(g.axis));
+    });
+    if (flat.some((d) => Math.abs(d.length() - flat[0].length()) > ALIGN_TOLERANCE)) continue;
+    const across = new Vector3().crossVectors(g.axis, flat[0]);
+    const angles = flat.map((d) => Math.atan2(d.dot(across) / flat[0].length(), d.dot(flat[0]) / flat[0].length())).sort((a, b) => a - b);
+    const even = (2 * Math.PI) / lobes.length;
+    if (angles.some((a, k) => Math.abs((k + 1 < angles.length ? angles[k + 1] : angles[0] + 2 * Math.PI) - a - even) > ANGLE_TOLERANCE)) continue;
     seen.add(g.body);
     // Named by the gear on the body that the pins stand in: the nearest to them along its axis.
     const mid = lobes[0].from.clone().add(lobes[0].to).multiplyScalar(0.5);
