@@ -4,7 +4,7 @@ A stick or pedals work the ailerons, elevators or rudder through rods and links.
 
 First appears in 1988, in [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane): Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle.
 
-Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 3 works, 5 partly.
+Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 3 works, 3 partly, 2 no.
 
 ## By decade
 
@@ -30,8 +30,8 @@ Each detail by the set it first appears in.
 
 **1988, [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane)**
 
-- *elevators:* Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle. (partly)
-- *ailerons:* Tipping the control stick side to side works the ailerons near the wing tips, one up as the other goes down: the stick's gimbal turns a shaft under the floor whose 16-tooth gear, through an idler, rocks a three-bladed rotor behind the cockpit; two links from the rotor rock a toggle on each wing's inner shaft, which turns through a universal joint and a pair of 8-tooth gears to the shaft that tilts the aileron. (partly)
+- *elevators:* Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle. (no)
+- *ailerons:* Tipping the control stick side to side works the ailerons near the wing tips, one up as the other goes down: the stick's gimbal turns a shaft under the floor whose 16-tooth gear, through an idler, rocks a three-bladed rotor behind the cockpit; two links from the rotor rock a toggle on each wing's inner shaft, which turns through a universal joint and a pair of 8-tooth gears to the shaft that tilts the aileron. (no)
 
 **1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
 
