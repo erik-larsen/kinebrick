@@ -66,7 +66,9 @@ export function load(file: string) {
     return total;
   };
   const angleOf = (body: number) => kin.jointAngles[kin.parentLink(body)!.joint];
-  const frameMoved = () => new Vector3().applyMatrix4(kin.poses[0]).length();
+  // How far the frame has moved from where it started (settled onto its footing, see
+  // Kinematics.settleFooting), at the model's origin.
+  const frameMoved = () => new Vector3().applyMatrix4(kin.poses[0]).distanceTo(new Vector3().applyMatrix4(kin.startPoses[0]));
   // The bodies that turn on the frame on a 2x2 turntable (whose top, 3679, they carry).
   const turntables = () =>
     mech.joints.flatMap((j) => (j.kind === 'revolute' && j.bodyA === 0 && mech.bodies[j.bodyB].parts.some((p) => parts[p].name === '3679.dat') ? [j.bodyB] : []));

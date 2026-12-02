@@ -1,25 +1,25 @@
 {
   "set": "42057-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:36:05.664Z",
-  "load": 4.1,
+  "commit": "d27c448a",
+  "date": "2026-12-02T08:56:28.310Z",
+  "load": 21.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 194,
-  "seconds": 52,
+  "seconds": 44,
   "functions": [
     {
       "function": 1,
       "does": "Turning the main rotor runs the three-cylinder engine behind the pilot: the rotor's mast turns the crankshaft through a pair of 12 tooth bevel gears, the three pistons pump up and down, and a 20 tooth gear on the crankshaft's back end turns the rear propeller's shaft through a 12 tooth gear, faster than the rotor.",
       "verdict": "shown",
-      "msOneCall": 19,
-      "msPerStep": 2,
+      "msOneCall": 22,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 0,
-        "B": 7
+        "A": 1,
+        "B": 8
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 77,
-          "msOneCall": 19,
+          "ms": 193,
+          "msOneCall": 22,
           "stops": [],
           "moved": {
             "p73 2854": [
@@ -56,8 +56,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 69,
-          "msOneCall": 4,
+          "ms": 162,
+          "msOneCall": 5,
           "stops": [],
           "moved": {
             "p73 2854": [
@@ -102,7 +102,7 @@
           ],
           "controlWent": [
             0,
-            117.26
+            111.76
           ],
           "moved": [
             "p73 2854",
@@ -113,19 +113,19 @@
           "went": {
             "p73 2854": [
               0,
-              117.26
+              111.76
             ],
             "p72 2851": [
-              14.51,
+              14.7,
               0
             ],
             "p76 2851": [
-              12.26,
+              12.49,
               0
             ],
             "p68 87083": [
               0,
-              177.03
+              174.89
             ]
           },
           "staysWent": {},
@@ -133,13 +133,13 @@
           "stops": []
         }
       ],
-      "seconds": 9
+      "seconds": 11
     },
     {
       "function": 4,
       "does": "The joystick in front of the pilot's seat tilts.",
       "verdict": "shown",
-      "msOneCall": 14,
+      "msOneCall": 22,
       "msPerStep": 3,
       "time": {
         "open": 2,
@@ -147,7 +147,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -157,8 +157,8 @@
           "way": 1,
           "asked": 1.3,
           "went": 1.3,
-          "ms": 24,
-          "msOneCall": 14,
+          "ms": 62,
+          "msOneCall": 22,
           "stops": [],
           "moved": {}
         },
@@ -200,7 +200,7 @@
           ],
           "controlWent": [
             46.38,
-            77.91
+            77.9
           ],
           "moved": [],
           "went": {},
@@ -212,21 +212,21 @@
           ]
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "The nose wheel and the two wheels on the red landing legs roll freely.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msPerStep": 1,
+      "msOneCall": 8,
+      "msPerStep": null,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 0,
+        "reach": 1,
         "A": 0,
-        "B": 28
+        "B": 16
       },
       "stop": null,
       "stops": [],
@@ -235,9 +235,9 @@
           "control": "p7 42057 - 13971",
           "way": 1,
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 60,
-          "msOneCall": 16,
+          "went": 0,
+          "ms": 3,
+          "msOneCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -245,9 +245,9 @@
           "control": "p7 42057 - 13971",
           "way": -1,
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 49,
-          "msOneCall": 4,
+          "went": 0,
+          "ms": 3,
+          "msOneCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -255,39 +255,39 @@
           "control": "p175 42610",
           "way": 1,
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 32,
-          "msOneCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p175 42610",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 29,
-          "msOneCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p188 42610",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 30,
-          "msOneCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p188 42610",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 29,
+          "went": 0,
+          "ms": 2,
           "msOneCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p175 42610",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 2,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p188 42610",
+          "way": 1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 2,
+          "msOneCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p188 42610",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 2,
+          "msOneCall": 3,
           "stops": [],
           "moved": {}
         }
@@ -307,19 +307,11 @@
             {
               "kind": "round",
               "amount": -1.5
-            },
-            {
-              "kind": "along",
-              "amount": 1
-            },
-            {
-              "kind": "along",
-              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            95.69
+            95.75
           ],
           "moved": [],
           "went": {},
@@ -341,19 +333,11 @@
             {
               "kind": "round",
               "amount": -1.5
-            },
-            {
-              "kind": "along",
-              "amount": 1
-            },
-            {
-              "kind": "along",
-              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            136.76
+            160.3
           ],
           "moved": [],
           "went": {},
@@ -375,19 +359,11 @@
             {
               "kind": "round",
               "amount": -1.5
-            },
-            {
-              "kind": "along",
-              "amount": 1
-            },
-            {
-              "kind": "along",
-              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            141.93
+            138.95
           ],
           "moved": [],
           "went": {},
@@ -396,7 +372,7 @@
           "stops": []
         }
       ],
-      "seconds": 32
+      "seconds": 21
     }
   ]
 }

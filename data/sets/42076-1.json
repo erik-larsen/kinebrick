@@ -158,13 +158,14 @@
     ]
   },
   "generated": {
-    "commit": "26044f38",
+    "commit": "a81012d5",
     "date": "2026-12-02",
-    "seconds": 95,
+    "seconds": 42,
     "counts": {
       "works": 4,
       "not back": 1,
       "torn": 1,
+      "pivoted": 1,
       "partly": 2,
       "no": 3
     },
@@ -347,21 +348,21 @@
           {
             "p615 15790": [
               2.78,
-              8.94e-13
+              1.33e-12
             ],
             "p647 15790": [
               2.78,
-              9.67e-13
+              1.47e-12
             ]
           },
           {
             "p615 15790": [
               2.78,
-              8.94e-13
+              1.33e-12
             ],
             "p647 15790": [
               2.78,
-              9.67e-13
+              1.47e-12
             ]
           }
         ],
@@ -419,7 +420,7 @@
             "p647 15790"
           ]
         ],
-        "seconds": 6.4
+        "seconds": 9
       },
       {
         "result": "works",
@@ -504,7 +505,12 @@
             0.33
           ]
         ],
-        "seconds": 1.4
+        "pivoted": {
+          "slide": 0.26,
+          "rise": 0.71,
+          "tyre": "p196 42076 - 92409"
+        },
+        "seconds": 1.2
       },
       {
         "result": "partly",
@@ -527,7 +533,7 @@
           {
             "p544 64782": [
               0,
-              2.37e-113
+              3.49e-71
             ],
             "p568 92696": [
               0,
@@ -545,7 +551,7 @@
           {
             "p544 64782": [
               0,
-              2.37e-113
+              1.51e-72
             ],
             "p568 92696": [
               0,
@@ -615,7 +621,7 @@
         ],
         "cause": "not-driven",
         "detail": "p544 64782",
-        "seconds": 6.5
+        "seconds": 5.5
       },
       {
         "result": "no",
@@ -675,7 +681,7 @@
             "no motion"
           ]
         ],
-        "freed": 6,
+        "freed": 1,
         "judged": [
           0
         ],
@@ -683,31 +689,11 @@
         "detail": "p700 32270",
         "freedFor": [
           {
-            "pin": "p302 6558",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p394 43093",
-            "for": "p697 64781"
-          },
-          {
             "pin": "p396 2780",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p404 43093",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p416 2780",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p709 43093",
             "for": "p697 64781"
           }
         ],
-        "seconds": 26.8
+        "seconds": 4.7
       },
       {
         "result": "no",
@@ -767,7 +753,7 @@
             "dead point"
           ]
         ],
-        "freed": 6,
+        "freed": 1,
         "judged": [
           0
         ],
@@ -775,31 +761,11 @@
         "detail": "p676 14720",
         "freedFor": [
           {
-            "pin": "p302 6558",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p394 43093",
-            "for": "p697 64781"
-          },
-          {
             "pin": "p396 2780",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p404 43093",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p416 2780",
-            "for": "p697 64781"
-          },
-          {
-            "pin": "p709 43093",
             "for": "p697 64781"
           }
         ],
-        "seconds": 34.1
+        "seconds": 4.5
       },
       {
         "result": "no",
@@ -951,7 +917,7 @@
         ],
         "cause": "not-driven",
         "detail": "p883 4254",
-        "seconds": 3.5
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -1069,7 +1035,7 @@
           [],
           []
         ],
-        "seconds": 7.5
+        "seconds": 6.7
       },
       {
         "result": "works",
@@ -1135,16 +1101,16 @@
           [],
           []
         ],
-        "seconds": 3.7
+        "seconds": 3.2
       }
     ],
-    "peak": 687,
+    "peak": 750,
     "replay": {
-      "code": "85e03e51b7fca2d920af303ba8b80b3528c7924d474727d912ffe66fa588dc6e",
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "986b708882052737b2344303cdad9b5b96fdea75c860d15409068e412bd1970e"
+      "readings": "a4f02053e3084c7e91ceafaab793f30eb0e1c1043ccd764b7d90193f1f5fa311"
     }
   }
 }

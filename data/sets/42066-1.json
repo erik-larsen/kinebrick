@@ -150,13 +150,13 @@
     ]
   },
   "generated": {
-    "commit": "26044f38",
+    "commit": "a81012d5",
     "date": "2026-12-02",
     "seconds": 78,
     "counts": {
-      "works": 5,
+      "works": 4,
       "partly": 1,
-      "no": 1
+      "no": 2
     },
     "loose": [
       "p22 58120",
@@ -269,15 +269,15 @@
             ],
             "p140 32269": [
               0.2,
-              6.13e-13
+              6.12e-13
             ],
             "p804 10928": [
               0.2,
-              4.93e-13
+              5.5e-13
             ],
             "p800 94925": [
               0.2,
-              4.68e-13
+              3.42e-13
             ]
           }
         ],
@@ -313,7 +313,7 @@
             ]
           ]
         ],
-        "seconds": 4.6
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -327,11 +327,11 @@
           {
             "p158 3648b": [
               0.0417,
-              5.01e-13
+              6.79e-13
             ],
             "p244 3706": [
               0.0485,
-              3.76e-13
+              4.15e-13
             ],
             "p400 40490": [
               0.0197,
@@ -346,8 +346,8 @@
               0.293
             ],
             "p1117 4716": [
-              6.8e-8,
-              3.48e-13
+              8.16e-8,
+              4.54e-13
             ]
           }
         ],
@@ -386,7 +386,6 @@
             null
           ]
         ],
-        "freed": 1,
         "collisionStops": [
           [
             0,
@@ -405,13 +404,7 @@
             0.6
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p1081 43093",
-            "for": "p1096 6641, worked first"
-          }
-        ],
-        "seconds": 31.9
+        "seconds": 37.7
       },
       {
         "result": "partly",
@@ -483,19 +476,12 @@
             ]
           ]
         ],
-        "freed": 1,
         "judged": [
           0
         ],
         "cause": "not-driven",
         "detail": "p669 60483",
-        "freedFor": [
-          {
-            "pin": "p1092 43093",
-            "for": "p1095 6641, worked first"
-          }
-        ],
-        "seconds": 8.1
+        "seconds": 5
       },
       {
         "result": "works",
@@ -521,7 +507,7 @@
             ],
             "p1166 32524": [
               0,
-              4.66e-45
+              3.14e-45
             ]
           }
         ],
@@ -573,7 +559,7 @@
             0.23
           ]
         ],
-        "seconds": 1.9
+        "seconds": 2.4
       },
       {
         "result": "no",
@@ -642,7 +628,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 8.3
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -734,25 +720,29 @@
           [],
           []
         ],
-        "seconds": 15.1
+        "seconds": 18.8
       },
       {
-        "result": "works",
+        "result": "no",
         "turned": [
           [
             0,
-            -1.5
+            0
           ]
+        ],
+        "still": [
+          "p997 32015",
+          "p998 32015"
         ],
         "rates": [
           {
             "p997 32015": [
-              1,
-              236
+              0,
+              0
             ],
             "p998 32015": [
-              1,
-              236
+              0,
+              0
             ]
           }
         ],
@@ -782,30 +772,27 @@
         ],
         "stop": [
           [
-            "limit",
-            null
+            "no motion",
+            "no motion"
           ]
         ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            644,
-            1002,
-            0,
-            0
-          ]
+        "pushed": [
+          true
         ],
-        "seconds": 1.5
+        "judged": [
+          0
+        ],
+        "cause": "control-jammed",
+        "seconds": 2.5
       }
     ],
-    "peak": 784,
+    "peak": 823,
     "replay": {
-      "code": "85e03e51b7fca2d920af303ba8b80b3528c7924d474727d912ffe66fa588dc6e",
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2532703d91557d342e40e094422d2d2d4b18ce356d26c24a94aea2b2553afd01"
+      "readings": "d279ef7ca53be342ba09ec1d3905029bd78a86f9ea61806362d5c8ed69ca0cbf"
     }
   }
 }
