@@ -54,7 +54,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       if (isBall(m) && isBall(f)) c = ballConnect(m, f, links.has(m.part) || links.has(f.part) ? LOOSE_BALL_TOLERANCE : BALL_TOLERANCE);
       else if (goesInForTechnic(m) && opensForTechnic(f)) c = connect(m, f, align);
       else if (goesInForTechnic(m) && hasRound(m, 6) && isAntiStud(f)) c = studConnect(m, f, align);
-      else if (isStud(m) && isDeepBore(f)) {
+      else if (process.env.KB_DEEP !== '0' && isStud(m) && isDeepBore(f)) {
         c = studInHole(m, f, align);
         if (c) pivots.push(c);
       }
@@ -75,7 +75,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   // joint with no turn between the same two parts on the same axis (a half pin's end in the
   // underside of a plate, a brick on its studs) still holds.
   // PROTOTYPE: a stud on a door's pivot axis (the door's top stud in the hole above) turns with it.
-  for (const s of connections) if (s.kind === 'stud' && pivots.some((r) => [r.male, r.female].some((q) => q === s.male || q === s.female) && onOneAxis(r, s, align))) s.kind = 'revolute';
+  if (process.env.KB_COAX !== '0') for (const s of connections) if (s.kind === 'stud' && pivots.some((r) => (r.female === s.male || r.female === s.female) && onOneAxis(r, s, align))) s.kind = 'revolute';
   return connections.filter((s) => s.kind !== 'stud' || !connections.some((r) => r.kind === 'revolute' && r.male === s.male && r.female === s.female && onOneAxis(r, s, align)));
 }
 
@@ -221,6 +221,7 @@ function isClickRing(c: WorldCylinder): boolean {
 function isRoundSocket(c: WorldCylinder): boolean {
   if (!closedAtOneEnd(c) || !c.secs.every((s) => s.shape === 'R' || s.shape === 'L')) return false;
   if (c.secs.length === 1) return c.secs[0].shape === 'R' && c.secs[0].radius > 10;
+  if (process.env.KB_SOCK === '0') return false;
   return c.secs[0].shape === 'R' && c.secs.some((s) => s.shape === 'R' && s.radius >= 7) && !hasRound(c, 6);
 }
 
