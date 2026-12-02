@@ -30,7 +30,7 @@ import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawCondit
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
-import { collisionGeometry, Collisions, connectedPairs, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, NEAR, pairNumber, PartMesh, touchingFrom } from './collisions.ts';
+import { collisionGeometry, Collisions, connectedPairs, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, touchingFrom } from './collisions.ts';
 import { isLayout } from './track.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
@@ -866,17 +866,17 @@ async function start() {
       collisions.ignored = new Set(mech.loose);
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
+      // (A train layout's cars, worked out afresh: see layoutPairs.)
+      if (mech.track) collisions.setLoose(layoutPairs(mech));
       collisions.watch(mech.bodyOf, connected, partMatrices());
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
       // collisionWorker.ts), so the model can be turned at once; a drag goes without the collision
       // stop until they're known.
       const placedAt = partMatrices();
-      // (A train layout's parts are pulled in further, and may be built further apart: see
-      // LAYOUT_INSET and LAYOUT_NEAR.)
-      const inset = mech.track ? LAYOUT_INSET : INSET;
-      const near = mech.track ? LAYOUT_NEAR : NEAR;
-      collisions = new Collisions(shapes, mech.bodyOf, connected, placedAt, true, inset, near);
+      // (On a train layout, the pairs on two cars, or with the track and its scenery, or on a car's
+      // running gear, are pulled in further, and may be built further apart: see layoutPairs.)
+      collisions = new Collisions(shapes, mech.bodyOf, connected, placedAt, true, INSET, NEAR, mech.track ? layoutPairs(mech) : undefined);
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = new Set(mech.loose);
@@ -888,8 +888,9 @@ async function start() {
         startPinWorker();
       };
       collisionNote.textContent = 'Finding the parts that touch as built: until then, a drag or a motor isn\u2019t stopped where parts meet.';
-      // The pairs tested beside the page, or on it if no helper can be started.
-      const testBeside = (pairs: [number, number][]): Promise<[number, number][]> =>
+      // The pairs tested beside the page, or on it if no helper can be started. With `wide`, a
+      // train layout's pairs (see Collisions.isLoose), with their shapes and distance.
+      const testBeside = (pairs: [number, number][], wide = false): Promise<[number, number][]> =>
         new Promise((resolve) => {
           if (!pairs.length) return resolve([]);
           const onPage = () => resolve(pairs.filter(([a, b]) => collisions!.nearNow(a, b, placedAt)));
@@ -905,29 +906,33 @@ async function start() {
               onPage();
             };
             // Only the parts some pair names are sent, their arrays handed over rather than copied.
-            const arrays = collisions!.shapeArrays(new Set(pairs.flat()));
+            const arrays = collisions!.shapeArrays(new Set(pairs.flat()), wide);
             const transfer = arrays.flatMap((s) => s.meshes.flatMap((m) => [m.position.buffer, ...(m.index ? [m.index.buffer] : [])]));
-            worker.postMessage({ shapes: arrays, pairs, matrices: placedAt.map((m) => m.toArray()), near }, transfer);
+            worker.postMessage({ shapes: arrays, pairs, matrices: placedAt.map((m) => m.toArray()), near: wide ? LAYOUT_NEAR : NEAR }, transfer);
           } catch {
             onPage();
           }
         });
       // A kept result first (see keptPairs.ts): the model's own file, else this browser's store;
-      // the pairs neither covers are tested, and what's found is stored for next time.
+      // the pairs neither covers are tested, and what's found is stored for next time. Not on a
+      // train layout, whose pairs are compared as its mechanism has them (see layoutPairs): each
+      // pair is tested, those compared as the layout's apart from the rest.
       (async () => {
-        const key = await keyFor(startParts, inset, near);
+        const key = await keyFor(startParts, INSET, NEAR);
         const name = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
-        const known = (await keptPairs(name, key)) ?? (await storedPairs(key));
+        const known = mech.track ? null : ((await keptPairs(name, key)) ?? (await storedPairs(key)));
         const nearKnown = new Set((known?.near ?? []).map(([a, b]) => pairNumber(a, b, n)));
         const testedKnown = new Set((known?.tested ?? []).map(([a, b]) => pairNumber(a, b, n)));
         const covered = ([a, b]: [number, number]) => known?.all || testedKnown.has(pairNumber(a, b, n));
         const untested = tested.filter((p) => !covered(p));
-        const found = await testBeside(untested);
+        const found = mech.track
+          ? (await Promise.all([testBeside(untested.filter(([a, b]) => !collisions!.isLoose(a, b))), testBeside(untested.filter(([a, b]) => collisions!.isLoose(a, b)), true)])).flat()
+          : await testBeside(untested);
         if (OPTIONS.includes('debug')) console.log(`collision pass: ${known ? (known.all ? 'kept file' : 'this browser\u2019s store') : 'nothing kept'}, ${tested.length - untested.length} pairs known, ${untested.length} tested`);
         done([...tested.filter((p) => covered(p) && nearKnown.has(pairNumber(p[0], p[1], n))), ...found]);
         // Every pair that touches as built, whatever bodies it's on, is known only from a kept file.
         if (known?.all) findStanding(known.near);
-        if (untested.length && !known?.all) storePairs(key, { all: false, tested: [...(known?.tested ?? []), ...untested], near: [...(known?.near ?? []), ...found] });
+        if (untested.length && !known?.all && !mech.track) storePairs(key, { all: false, tested: [...(known?.tested ?? []), ...untested], near: [...(known?.near ?? []), ...found] });
       })();
     }
 

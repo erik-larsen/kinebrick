@@ -109,13 +109,43 @@ export function connectedPairs(mech: Mechanism): Set<string> {
 
 // The lists of meshes shrunk already (see shrink): a list several parts share (every copy of one
 // part, see part-shapes.ts), or one a second Collisions is given, is shrunk once only.
-const shrunk = new WeakSet<PartMesh[]>();
+// (Each with the inset it was shrunk by.)
+const shrunk = new WeakMap<PartMesh[], number>();
+
+// On a train layout, the pairs of parts compared as the layout's (LAYOUT_INSET and LAYOUT_NEAR)
+// rather than as a model's (INSET and NEAR): a pair on two cars, or of a car and what stands with
+// the track (the scenery, the track itself); and a pair with either part on a car's running gear,
+// which swings on a curve where the drawn shapes and the pivots as read give it less room than
+// the real parts have (a monorail car's base and the wheel chassis under it, 5.7 LDU apart as
+// built). A pair inside one car, neither part on its running gear (a crane on a wagon and its
+// deck, a coach's door and its frame), and a pair of two parts of the scenery (a level crossing's
+// barrier and its post), is compared as a model's, as a Technic set's mechanism is.
+//
+// A car: bodies joined by joints other than a ball (a coupling's magnets, a monorail's clips, the
+// joints between cars, are balls). What stands with the track is body 0 and what turns on it.
+// Running gear: the bodies of a train's wheels (by their treads; see findTreads) and the bodies
+// one joint from them (the bogie its wheelset turns in, the 4.5V wheel block's brick and car,
+// a 9V motor's covers), and parts with a coupling's or a monorail's running gear's role.
+const RUNNING_ROLES = new Set(['coupling', 'magnet', 'monorail chassis', 'monorail motor', 'monorail clip', 'monorail drive gear', 'monorail motor switch', 'monorail base', 'monorail coupling', 'train motor']);
+export function layoutPairs(mech: Mechanism): (a: number, b: number) => boolean {
+  const lead = mech.bodies.map((_, i) => i);
+  const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
+  for (const j of mech.joints) if (j.kind !== 'ball') lead[find(j.bodyA)] = find(j.bodyB);
+  const wheels = new Set(mech.treads.filter((t) => t.body !== 0 && ['train wheel', 'train motor'].includes(mech.roles[t.part])).map((t) => t.body));
+  const running = new Set(wheels);
+  for (const j of mech.joints) {
+    if (wheels.has(j.bodyA) && j.bodyB !== 0) running.add(j.bodyB);
+    if (wheels.has(j.bodyB) && j.bodyA !== 0) running.add(j.bodyA);
+  }
+  const onGear = (p: number) => running.has(mech.bodyOf[p]) || RUNNING_ROLES.has(mech.roles[p]);
+  return (a, b) => find(mech.bodyOf[a]) !== find(mech.bodyOf[b]) || onGear(a) || onGear(b);
+}
 
 // Pulls a part's meshes in towards the middle of their box, by `inset` at each face. It depends on
 // the part's own meshes alone, not on where the part is, so copies of a part may share one list.
 function shrink(list: PartMesh[], inset: number) {
   if (shrunk.has(list)) return;
-  shrunk.add(list);
+  shrunk.set(list, inset);
   const box = new Box3();
   for (const m of list) {
     m.geometry.computeBoundingBox();
@@ -439,6 +469,21 @@ export function libraryRelease(ldconfig: string): string {
   return /^0 !LDRAW_ORG .*$/m.exec(ldconfig)?.[0].trim() ?? '';
 }
 
+// A copy of a part's meshes for a train layout's pairs (see layoutPairs), to be pulled in by
+// LAYOUT_INSET, while the list itself is pulled in by INSET for the pairs inside a car. Copies of
+// a part share one copy, as they share the list. Made from the list as it was drawn: a list shrunk
+// already is copied as it is and pulled in by what's left of LAYOUT_INSET.
+const wideCopies = new WeakMap<PartMesh[], PartMesh[]>();
+export function wideCopy(list: PartMesh[]): PartMesh[] {
+  let copy = wideCopies.get(list);
+  if (!copy) {
+    copy = list.map((m) => ({ geometry: collisionGeometry(m.geometry), matrix: m.matrix.clone() }));
+    shrink(copy, LAYOUT_INSET - (shrunk.get(list) ?? 0));
+    wideCopies.set(list, copy);
+  }
+  return copy;
+}
+
 // A part's shape for collision tests, from its meshes: shrunk (see shrink), each mesh with its
 // tree, and the box round them all, in the part's own coordinates. A list several parts share
 // (see part-shapes.ts) makes one shape, its tree built once; a tree built before is kept.
@@ -493,11 +538,11 @@ function boxOf(list: PartMesh[], inset = INSET): Box3 {
 // part's answer for builds whose loose parts differ.
 export type Touching = (partMatrices: Matrix4[], which: number[], all?: boolean) => Map<number, number[]>;
 // On a train layout (`layout`, see isLayout in track.ts) the shapes are pulled in and compared as
-// the layout's collision test has them (LAYOUT_INSET and LAYOUT_NEAR): a list is shrunk once only,
-// and this is the first to shrink it.
+// the layout's pairs are (LAYOUT_INSET and LAYOUT_NEAR, on wide copies: see wideCopy).
 export function touchingFrom(meshes: PartMesh[][], built?: Matrix4[], layout = false): Touching {
   const inset = layout ? LAYOUT_INSET : INSET;
   const near = layout ? LAYOUT_NEAR : NEAR;
+  if (layout) meshes = meshes.map((list) => (list ? wideCopy(list) : list));
   let placed: Matrix4[] | null = built ? built.map((m) => m.clone()) : null;
   let meeting: [number, number][] | null = null;
   const nearBy = new Map<number, boolean>();
@@ -573,6 +618,10 @@ export class Collisions {
   private last: { bodyOf: number[]; connected: Set<string>; partMatrices: Matrix4[] } | null = null;
   // How close two parts may be as built and not be watched (NEAR, or LAYOUT_NEAR on a layout).
   readonly near: number;
+  // On a train layout (see layoutPairs): which pairs are compared as the layout's, and each
+  // part's shape for them (pulled in by LAYOUT_INSET, see wideCopy). Null on a model.
+  private loose: ((a: number, b: number) => boolean) | null = null;
+  private wide: Shape[] | null = null;
   // Parts that never stop a motion: the model's loose parts (Mechanism.loose). Where a loose part
   // sits against the mechanism is a guess (it rides along with what's nearest), so its meeting
   // another part, or the ground, is never evidence of a stop (decision 151 of 2026-11-17: the
@@ -585,9 +634,15 @@ export class Collisions {
   // placement (part -> model coordinates). With `later`, the pairs near at the start aren't
   // found here: `nearPairs` then says which they are (see setNear), and the page goes on
   // meanwhile. `inset`, how far each part's shape is pulled in; `near`, how close two parts may
-  // be as built and not be watched (INSET and NEAR, or a train layout's: see isLayout in track.ts).
-  constructor(meshes: PartMesh[][], bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], later = false, inset = INSET, near = NEAR) {
+  // be as built and not be watched (INSET and NEAR). On a train layout, `loose` says which pairs
+  // are compared with LAYOUT_INSET and LAYOUT_NEAR instead (see layoutPairs).
+  constructor(meshes: PartMesh[][], bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], later = false, inset = INSET, near = NEAR, loose?: (a: number, b: number) => boolean) {
     this.near = near;
+    if (loose) {
+      this.loose = loose;
+      // (Copied before the lists are shrunk below, so that each copy is pulled in from its shape as drawn.)
+      this.wide = meshes.map((list) => shapeOf(wideCopy(list), LAYOUT_INSET));
+    }
     this.shapes = meshes.map((list) => shapeOf(list, inset));
     this.waiting = later;
     this.watch(bodyOf, connected, partMatrices);
@@ -599,13 +654,32 @@ export class Collisions {
   }
 
   // The pairs to test for nearness: on different bodies, not connected, their boxes meeting.
+  // (On a layout, within the wider of the two distances, of the plain shapes, which are larger.)
   candidates(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[]): [number, number][] {
     return meetingPairs(
       this.shapes.map((s) => s.box),
       partMatrices,
       (a, b) => bodyOf[a] !== bodyOf[b] && !connected.has(`${a},${b}`),
-      this.near,
+      this.loose ? Math.max(this.near, LAYOUT_NEAR) : this.near,
     );
+  }
+
+  // A train layout's mechanism worked out afresh (after a shift): which pairs are compared as the
+  // layout's now. What was found near before is tested again.
+  setLoose(loose: (a: number, b: number) => boolean) {
+    if (!this.wide) return;
+    this.loose = loose;
+    this.known.clear();
+  }
+
+  // Whether a pair is compared as a train layout's (see layoutPairs).
+  isLoose(a: number, b: number): boolean {
+    return this.loose !== null && this.loose(a, b);
+  }
+
+  // The two parts' shapes a pair is compared with, and how close counts as near.
+  private pair(a: number, b: number): [Shape, Shape, number] {
+    return this.wide && this.loose!(a, b) ? [this.wide[a], this.wide[b], LAYOUT_NEAR] : [this.shapes[a], this.shapes[b], this.near];
   }
 
   // The answer to `candidates`, found elsewhere: which of `tested` (placed as `partMatrices`
@@ -622,9 +696,10 @@ export class Collisions {
   }
 
   // The shapes, as plain arrays, for finding the near pairs beside the page (collisionWorker.ts).
-  // Only the parts in `only` get their meshes; the rest come empty, keeping their numbers.
-  shapeArrays(only: Set<number>): { meshes: { position: Float32Array; index: Uint32Array | Uint16Array | null; matrix: number[] }[] }[] {
-    return this.shapes.map((s, i) => ({
+  // Only the parts in `only` get their meshes; the rest come empty, keeping their numbers. With
+  // `wide`, the shapes a train layout's pairs are compared with (see isLoose).
+  shapeArrays(only: Set<number>, wide = false): { meshes: { position: Float32Array; index: Uint32Array | Uint16Array | null; matrix: number[] }[] }[] {
+    return (wide && this.wide ? this.wide : this.shapes).map((s, i) => ({
       meshes: !only.has(i) ? [] : s.meshes.map((m) => ({
         position: new Float32Array(m.geometry.getAttribute('position').array as ArrayLike<number>),
         index: m.geometry.index ? (m.geometry.index.array.slice() as Uint32Array | Uint16Array) : null,
@@ -636,7 +711,8 @@ export class Collisions {
   // Whether a and b are near, placed as `partMatrices` says, tested here (where the page can't
   // use a helper beside it).
   nearNow(a: number, b: number, partMatrices: Matrix4[]): boolean {
-    return shapesNear(this.shapes[a], this.shapes[b], partMatrices[a].clone().invert().multiply(partMatrices[b]), this.near);
+    const [sa, sb, near] = this.pair(a, b);
+    return shapesNear(sa, sb, partMatrices[a].clone().invert().multiply(partMatrices[b]), near);
   }
 
   // Whether a and b are near, placed as `partMatrices` says: as found before if they haven't moved
@@ -646,7 +722,8 @@ export class Collisions {
     const relative = partMatrices[a].clone().invert().multiply(partMatrices[b]);
     const known = this.known.get(key);
     if (known && sameMatrix(known.relative, relative)) return known.near;
-    const near = shapesNear(this.shapes[a], this.shapes[b], relative, this.near);
+    const [sa, sb, within] = this.pair(a, b);
+    const near = shapesNear(sa, sb, relative, within);
     this.known.set(key, { near, relative });
     return near;
   }
@@ -736,7 +813,7 @@ export class Collisions {
   // round each part as it was built).
   belowGround(partMatrices: Matrix4[], ground: number, start: Matrix4[]): [number, number] | null {
     for (let i = 0; i < this.shapes.length; i++) {
-      const box = this.shapes[i].box;
+      const box = this.ground[i].box;
       if (this.ignored.has(i) || box.isEmpty() || box.clone().applyMatrix4(start[i]).max.y > ground - NEAR) continue;
       // A box turned with its part reaches further than the part (a big wheel's rim, turned an
       // eighth of a turn, would reach below its tyre): so where it does, the part's own shape
@@ -749,7 +826,7 @@ export class Collisions {
   // The table a train layout stands on: as low as any part reaches at `start`. (Its trains'
   // ground is the rail heads, but a monorail's chassis wraps its beam below them.)
   table(start: Matrix4[]): number {
-    if (this.tableY === null) this.tableY = Math.max(...this.shapes.map((s, i) => (s.box.isEmpty() ? -Infinity : s.box.clone().applyMatrix4(start[i]).max.y)));
+    if (this.tableY === null) this.tableY = Math.max(...this.ground.map((s, i) => (s.box.isEmpty() ? -Infinity : s.box.clone().applyMatrix4(start[i]).max.y)));
     return this.tableY;
   }
   private tableY: number | null = null;
@@ -757,7 +834,7 @@ export class Collisions {
   // Whether a part's shape, placed as `matrix` says, meets the ground (LDraw y `ground`): reaches
   // to within NEAR of it, as belowGround leaves out the parts that do at the start.
   meetsGround(part: number, matrix: Matrix4, ground: number): boolean {
-    const box = this.shapes[part].box;
+    const box = this.ground[part].box;
     if (box.isEmpty() || box.clone().applyMatrix4(matrix).max.y <= ground - NEAR) return false;
     return this.lowest(part, matrix) > ground - NEAR;
   }
@@ -765,7 +842,7 @@ export class Collisions {
   // How low a part's shape reaches (its greatest LDraw y), placed as `matrix` says.
   private lowest(part: number, matrix: Matrix4): number {
     let low = -Infinity;
-    for (const m of this.shapes[part].meshes) {
+    for (const m of this.ground[part].meshes) {
       const e = matrix.clone().multiply(m.matrix).elements;
       const position = m.geometry.getAttribute('position');
       for (let k = 0; k < position.count; k++) {
@@ -774,6 +851,12 @@ export class Collisions {
       }
     }
     return low;
+  }
+
+  // The shapes the ground is tested with: on a train layout, those its pairs with the track are
+  // (see layoutPairs), as the table is a part of what stands with the track.
+  private get ground(): Shape[] {
+    return this.wide ?? this.shapes;
   }
 
   // Part i's box in its body's frame (see watch), grown by FRAME_SLACK.
@@ -852,9 +935,10 @@ export class Collisions {
   private overlap(a: number, b: number, partMatrices: Matrix4[]): boolean {
     // b's coordinates -> a's coordinates
     const bToA = partMatrices[a].clone().invert().multiply(partMatrices[b]);
-    for (const ma of this.shapes[a].meshes) {
+    const [sa, sb] = this.pair(a, b);
+    for (const ma of sa.meshes) {
       const aMeshInverse = ma.matrix.clone().invert();
-      for (const mb of this.shapes[b].meshes) {
+      for (const mb of sb.meshes) {
         // mb's mesh -> b's part -> a's part -> ma's mesh
         const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
         if (ma.bvh.intersectsGeometry(mb.geometry, toA)) return true;

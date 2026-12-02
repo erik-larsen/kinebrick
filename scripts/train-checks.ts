@@ -17,7 +17,7 @@
 // all the way, or leaves the track or its coupling on the way.
 
 import type { Matrix4 } from 'three';
-import { Collisions, connectedPairs, LAYOUT_INSET, LAYOUT_NEAR, PartMesh } from '../src/collisions.ts';
+import { Collisions, connectedPairs, INSET, layoutPairs, NEAR, PartMesh } from '../src/collisions.ts';
 import { railLift } from '../src/constraints/tyres.ts';
 import { trainsOf } from '../src/inference/trains.ts';
 import type { Mechanism } from '../src/mechanism.ts';
@@ -191,7 +191,9 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
   }
   const poses = (kin as unknown as { poses: Matrix4[] }).poses;
   const now = () => parts.map((p, i) => poses[mech.bodyOf[i]].clone().multiply(p.matrix));
-  const collisions = new Collisions(shapeOf, mech.bodyOf, connectedPairs(mech), now(), false, LAYOUT_INSET, LAYOUT_NEAR);
+  // (The pairs on two cars, or with the track and its scenery, or on a car's running gear, as a
+  // layout's: see layoutPairs.)
+  const collisions = new Collisions(shapeOf, mech.bodyOf, connectedPairs(mech), now(), false, INSET, NEAR, layoutPairs(mech));
   const starts = parts.map((p) => p.matrix);
   const name = (i: number) => `p${i} ${parts[i].name.replace(/\.dat$/, '')}`;
   return (): string | null => {
