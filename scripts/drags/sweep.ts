@@ -373,10 +373,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // Controls worked together (`together`, a vehicle pushed along by its wheels): the first is
     // worked and the others turn with it (Kinematics.turnTogether), as the check works them.
     const withIt = fn.together ? controls.slice(1).map((r) => refOf(r).part) : [];
+    // Whether the last way worked the mechanism out afresh (a ring shifted): the next control is then
+    // given a viewer opened afresh, as the next way is, not the model left where that way left it
+    // (decision 449: the 42083's second paddle met the pin wheel the first had stepped).
+    let rebuiltLast = false;
     for (const [ci, ref] of (fn.together ? controls.slice(0, 1) : controls).entries()) {
       progress(`${fnKey} A ${ref}`);
       const control = refOf(ref).part;
-      if (ci > 0 && listed && fn.held && !Array.isArray(fn.held)) {
+      if (ci > 0 && ((listed && fn.held && !Array.isArray(fn.held)) || rebuiltLast)) {
         if (!viewerFor) await v.close();
         v = await prepare(ref, false);
       }
@@ -558,6 +562,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           }
         });
         stays.forEach((m: Ref, k: number) => { const x = moved[moves.length + k]; if (x[0] >= MOVED || x[1] >= MOVED) staysMovedByA.add(m.ref); });
+        rebuiltLast = r.rebuilt;
         if (r.rebuilt && way === 1) {
           // Worked out afresh (a ring shifted): opened afresh for the other way, Shift pressed again.
           if (!viewerFor) await v.close();
