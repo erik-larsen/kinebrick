@@ -3,6 +3,7 @@
 // Here are the types the rest of the code reads, and the order the rules run in (see
 // buildMechanism). Each rule is a file in src/inference/.
 
+import { findSteppers, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
 import { Kinematics } from './kinematics.ts';
@@ -241,6 +242,7 @@ export interface Mechanism {
   couplings: Coupling[];
   loops: Loop[]; // chains, tracks and rubber bands looped round wheels
   strings: StringLine[]; // strings wound on drums and run over pulleys
+  steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
   rests: Rest[]; // parts resting on others under gravity: push rods on a camshaft, rockers on the rods
   centers?: Vector3[]; // each body's middle as built: the mean of its parts' origins
@@ -646,6 +648,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     return [...count].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
   };
   const frames = [0, ...models.map(biggest)];
+  const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
   // The models drawn touching another model of their file, or a thing standing apart in it (see
   // accessories), as built (decision 430): that is their support (the 42058 Stunt Bike's ramp, the
   // 42062 Container Yard's base plate for its reach stacker), so they aren't settled onto their own
@@ -664,5 +667,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
       if ([...meets.values()].some((with_) => with_.some((j) => (inGroup.get(j) ?? 0) !== own && !loose.includes(j)))) drawnOn.push(frames[k]);
     });
   }
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }
