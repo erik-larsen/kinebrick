@@ -428,6 +428,12 @@ export class Kinematics {
   mounts = new Map<number, number>();
   private basisOrders = new WeakMap<number[][], number[]>(); // each basis's columns, deepest bodies' first (see leastSquares)
   private basisSmall: number[][] | null = null; // the basis on a working set's columns (see Options.workingSet)
+  // The free-parts rule's holds bind a step's motion only (decision 447): closing the loops works on
+  // every column, those the rule leaves out included (see closingLoops). These are the two bases so.
+  private basisClose: number[][] | null = null;
+  private basisCloseSmall: number[][] | null = null;
+  // Whether the loops are being closed (see closeLoops): the free-parts rule's holds don't bind then.
+  closingLoops = false;
   // The columns of the tree joints the free-parts rule holds (see Drag.heldJoints), left out of the basis:
   // such a joint is held by having no coordinate, as the working set leaves columns out, rather than by a
   // row each (decision 324: 380 rows made a piece of 0.1 rad take 1.4 s on the 9397). Set from the held
@@ -1240,6 +1246,11 @@ export class Kinematics {
   // It depends only on where the bodies are, so it's kept until they move (see updatePoses):
   // a drag asks for the free motions many times over at one pose, holding different bodies.
   private treeBasis(): number[][] {
+    // Closing the loops: every column, the free-parts rule's held joints' too (see closingLoops).
+    if (this.closingLoops && this.droppedColumns.size) {
+      if (this.wsActive && this.ws) return (this.basisCloseSmall ??= this.makeBasis(this.ws.columns));
+      return (this.basisClose ??= this.makeBasis(null));
+    }
     // A drag's working set (see Options.workingSet): only its columns, while a step is worked on it.
     // A search for a step's motion on the set takes the wider columns of ws.search (see makeWorkingSet).
     if (this.wsActive && this.ws && this.wsSearching && this.ws.search) return (this.basisSearch ??= this.makeBasis(this.ws.search));
@@ -1280,7 +1291,7 @@ export class Kinematics {
     // beyond it, and stays among those bodies: far less work than taking every column against
     // every other, for a basis with the same span. Plain loops: this runs every step.
     const n = 6 * this.bodyCount;
-    const kept = (c: number) => (!only || only.has(c)) && !this.droppedColumns.has(c);
+    const kept = (c: number) => (!only || only.has(c)) && (this.closingLoops || !this.droppedColumns.has(c));
     const columns: (Float64Array | undefined)[] = Array.from({ length: this.columns }, (_, c) => (kept(c) ? new Float64Array(n) : undefined));
     chains.forEach((chain, body) => {
       for (const { column, twist } of chain) {
@@ -1388,7 +1399,9 @@ export class Kinematics {
   // Rebuilds every body's pose from the root poses and joint angles.
   private updatePoses() {
     this.basis = null;
+    this.basisClose = null;
     this.basisSmall = null;
+    this.basisCloseSmall = null;
     this.basisSearch = null;
     for (const body of this.order) {
       const j = this.parentJoint[body];
@@ -2400,7 +2413,9 @@ export class Kinematics {
     this.droppedKey = key;
     this.droppedColumns = new Set(tree.map((j) => this.jointColumn[j]));
     this.basis = null;
+    this.basisClose = null;
     this.basisSmall = null;
+    this.basisCloseSmall = null;
     this.basisSearch = null;
     this.lastSearch = null;
   }
@@ -2823,7 +2838,43 @@ export class Kinematics {
   // bigger.
   // Returns how far apart the joints still are (the largest gap, as at the start of the
   // last round): next to nothing, unless they can't come together (see turnJoint).
+  // The free-parts rule's holds bind a step's closing only as far as they let the loops close (decision
+  // 447): friction keeps a part still, it doesn't keep a loop from closing. The loops are closed with the
+  // rule's holds first; where that leaves them further apart than a step may be (the step would be
+  // refused, see turnJoint), they're closed again from the same place with the holds let go (see
+  // closingLoops). Held in every closing, the 42093's front wheel had every step refused, its loops
+  // 0.0022 LDU apart with no column left to close them; let go in every closing, held joints crept by
+  // the second order each step and the wheel came back with parts 1.5 LDU out.
   private closeLoops(keep: number): number {
+    const held = this.drag.heldJoints.size > 0 && !this.closingLoops;
+    const before = held ? this.snapshot() : null;
+    const last = this.closeLoopsHeld(keep);
+    if (!before || !(this.options.loopPlay ? !this.withinPlay() : last > DEAD_POINT_GAP)) return last;
+    this.restore(before);
+    const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
+    const was = rel();
+    let closed: number;
+    this.closingLoops = true;
+    try {
+      closed = this.closeLoopsHeld(keep);
+    } finally {
+      this.closingLoops = false;
+    }
+    // The held joints that closing had to move block the loops, as decision 319's holds that block the
+    // motion do: they give way for the rest of the drag, so that the steps' motions take them in, and
+    // they don't creep by the closing's second order step after step.
+    const now = rel();
+    const moved = [...this.drag.heldJoints].filter((j) => was[j].elements.some((x, k) => Math.abs(x - now[j].elements[k]) > 1e-9));
+    if (moved.length) {
+      for (const j of moved) this.drag.heldJoints.delete(j);
+      this.syncHeldColumns();
+      this.aheadKept = null;
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${moved.length} held joints give way to close the loops: ${moved.join(' ')}`);
+    }
+    return closed;
+  }
+
+  private closeLoopsHeld(keep: number): number {
     if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
     let last = 0;
     let previous = Infinity;
@@ -3581,6 +3632,7 @@ export class Kinematics {
       // elsewhere and came back out of place: 0.97 LDU against 0.26 in full.
       this.wsActive = true;
       this.basisSmall = null;
+    this.basisCloseSmall = null;
       this.basisSearch = null;
       this.wsOpening = 0;
       let turned = 0;
@@ -3589,6 +3641,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+    this.basisCloseSmall = null;
         this.basisSearch = null;
       }
       const why = Math.abs(turned - angle) > 1e-12 ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, turned) ? 'ring' : null;
@@ -4230,6 +4283,7 @@ export class Kinematics {
       const way = dir.clone();
       this.wsActive = true;
       this.basisSmall = null;
+    this.basisCloseSmall = null;
       this.basisSearch = null;
       this.wsOpening = 0;
       let how: 'moved' | 'stuck' | 'blocked' = 'stuck';
@@ -4238,6 +4292,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+    this.basisCloseSmall = null;
         this.basisSearch = null;
       }
       const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
@@ -4445,12 +4500,14 @@ export class Kinematics {
     if (!usable) return this.jointMotion(joint, false);
     this.wsActive = true;
     this.basisSmall = null;
+    this.basisCloseSmall = null;
     this.basisSearch = null;
     try {
       return this.jointMotion(joint, false);
     } finally {
       this.wsActive = false;
       this.basisSmall = null;
+    this.basisCloseSmall = null;
       this.basisSearch = null;
     }
   }
