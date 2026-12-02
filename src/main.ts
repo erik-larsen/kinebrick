@@ -1172,6 +1172,18 @@ async function start() {
     showReadoutFade();
     showReadout(!card._closed);
   });
+  // Where the cards at the upper right would cover the card at the upper left (on a phone),
+  // they go to the bottom, side by side (see #cards.bottom in index.html). Options tells: it's
+  // as wide as a closed card, where Stats, open, can be wider.
+  const panel = document.getElementById('panel')!;
+  const placeCards = () => {
+    cards.classList.remove('bottom');
+    const covers = gui.domElement.getBoundingClientRect().left < panel.getBoundingClientRect().right + 8;
+    cards.classList.toggle('bottom', covers);
+  };
+  placeCards();
+  window.addEventListener('resize', placeCards);
+  new ResizeObserver(placeCards).observe(panel);
   const settings = {
     bodyColours: appearance.showBodyColours,
     axes: axes.visible,
