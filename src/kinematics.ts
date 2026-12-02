@@ -873,10 +873,13 @@ export class Kinematics {
       }));
       if (onLoose) continue;
       for (let round = 0; round < 4; round++) {
-        const touching = own.filter((i) => this.contactTreads.includes(i));
+        // The footing is the contacts that bear (see bears): one that can't, the model doesn't stand
+        // on. A model standing on none that bear (the 42060 Roadwork Crew, drawn on its arm's two
+        // small wheels, its own wheels 4 LDU up) stays as it stands.
+        const touching = own.filter((i) => this.contactTreads.includes(i) && this.bears(i));
         const at = touching.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
         if (at.length === 0 || this.footingComplete(own, at)) break;
-        const next = this.nextSupport(own.filter((i) => !touching.includes(i) && this.bears(i)), at, ground);
+        const next = this.nextSupport(own.filter((i) => !this.contactTreads.includes(i) && this.bears(i)), at, ground);
         if (!next) break;
         // Tipped about the axis through `next.through`, a few times over: a tread's lowest point
         // moves round it as it tips, so the first turn leaves it a hair off the floor.
@@ -1038,6 +1041,7 @@ export class Kinematics {
       this.contactTreads = [];
       const basis = this.treeBasis();
       const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
+      // Each tread's body kept from turning about the upright against its frame: its steering.
       const headings = this.mech.treads.map((tread) => {
         const row = new BodyRow(6 * this.bodyCount);
         const frame = this.frameOf[tread.body];
@@ -1056,7 +1060,19 @@ export class Kinematics {
         if (tread.body === frame || p === null || motions.length === 0) return true;
         const still = [0, 1, 2, 3, 4, 5].map((c) => motions.map((m) => m[6 * frame + c]));
         const own = mixes(motions, nullSpace(still, motions.length));
-        return own.every((m) => Math.abs(this.pointVelocity(m, tread.body, p).y) < 1e-6);
+        // A round wheel stands as high however it spins, but the point at its bottom moves up or
+        // down where its centre sits a hair off the axis it spins on: by at most that offset for
+        // each radian. That much isn't counted as lifting it.
+        const link = this.parentLink(tread.body);
+        const j = link ? this.mech.joints[link.joint] : null;
+        let offset = 0;
+        if (j && j.kind === 'revolute') {
+          const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+          const dir = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
+          const off = tread.center.clone().applyMatrix4(this.poses[tread.body]).sub(from);
+          offset = off.addScaledVector(dir, -off.dot(dir)).length();
+        }
+        return own.every((m) => Math.abs(this.pointVelocity(m, tread.body, p).y) < 1e-6 + offset * (link ? Math.abs(this.jointRate(m, link.joint)) : 0));
       });
     }
     return this.bearing[i];
