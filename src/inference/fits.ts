@@ -53,6 +53,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       if (isBall(m) && isBall(f)) c = ballConnect(m, f, links.has(m.part) || links.has(f.part) ? LOOSE_BALL_TOLERANCE : BALL_TOLERANCE);
       else if (goesInForTechnic(m) && opensForTechnic(f)) c = connect(m, f, align);
       else if (goesInForTechnic(m) && hasRound(m, 6) && isAntiStud(f)) c = studConnect(m, f, align);
+      else if (isStud(m) && isDeepBore(f)) c = studInHole(m, f, align);
       else if ((isStud(m) && (isAntiStud(f) || endsInAntiStud(f))) || (isBottomPin(m) && isHollowStud(f))) c = studConnect(m, f, align);
       else if (isStud(m) && isTechnicHole(f)) c = studInHole(m, f, align);
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
@@ -212,7 +213,14 @@ function isClickRing(c: WorldCylinder): boolean {
 // A round peg or socket closed at one end and wider than a stud, the peg turning in a socket
 // its size: a turntable's two halves, a linear actuator's end in its bracket.
 function isRoundSocket(c: WorldCylinder): boolean {
-  return closedAtOneEnd(c) && c.secs.length === 1 && c.secs[0].shape === 'R' && c.secs[0].radius > 10;
+  if (!closedAtOneEnd(c) || !c.secs.every((s) => s.shape === 'R' || s.shape === 'L')) return false;
+  if (c.secs.length === 1) return c.secs[0].shape === 'R' && c.secs[0].radius > 10;
+  return c.secs[0].shape === 'R' && c.secs.some((s) => s.shape === 'R' && s.radius >= 7) && !hasRound(c, 6);
+}
+
+// PROTOTYPE: a closed round bore a stud fits, deeper than an anti-stud (a door's hinge tube, 3821).
+function isDeepBore(c: WorldCylinder): boolean {
+  return closedAtOneEnd(c) && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 6) < AXIS_TOLERANCE && c.secs[0].length > 8;
 }
 
 // A square peg or socket closed at one end and wider than an anti-stud, the peg sliding along
