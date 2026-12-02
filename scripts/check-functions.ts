@@ -1099,6 +1099,30 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         }
       }
       const whyBefore = why.length;
+      // The friction pins a part worked first must turn, freed (see the first steps below).
+      const freeForFirst = (p: number, ref: string) => {
+        const goes = () => {
+          const link = kin.parentLink(worked(p));
+          return !(kin.frames.includes(worked(p)) || !link || kin.jointMotion(link.joint, false) === null);
+        };
+        if (goes()) return;
+        const now = placedNow();
+        const current = { parts, mech, kin };
+        const tryWith = (more: Iterable<number>) => {
+          use(loaded.read(now, new Set([...freed, ...more]), slid));
+          const went = goes();
+          use(current);
+          return went;
+        };
+        allFree ??= loaded.allFree(asLoaded.parts);
+        let pins = pinsToFree(allFree, p).filter((pin) => !freed.has(pin));
+        if (!(pins.length && tryWith(pins))) pins = pinTrial ? pinsByTrial(heldPins(mech, p, freed), tryWith) : [];
+        if (!pins.length) return;
+        for (const pin of pins) freed.add(pin);
+        noteFreed(pins, `${ref}, worked first`);
+        use(loaded.read(now, freed, slid));
+        freedPins = Math.max(freedPins, freed.size);
+      };
       for (const first of fn.first ?? []) {
         const p = part(first.control);
         if (first.slide) {
@@ -1115,6 +1139,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           else why.push(`${first.control}, worked first, didn't shift`);
           continue;
         }
+        // A first step is a hand's action, and a hand overcomes a friction pin as the viewer's drag
+        // of a grabbed part frees its pins: a part worked first that has no exact motion gets the
+        // friction pins it must turn freed, found as a control's are (pinsToFree on the build with
+        // every pin free, else by trying the held ones), in the model as it now is. The 42054's
+        // catches, turned by their axle pins (43093) held in their friction ends.
+        if (FREE_PINS) freeForFirst(p, first.control);
         const b = worked(p);
         const went = kin.parentLink(b) ? turn(b, first.by) : 0;
         if (Math.abs(went) < 0.9 * Math.abs(first.by)) why.push(`${first.control}, worked first, went ${round(went)} of ${first.by}`);
