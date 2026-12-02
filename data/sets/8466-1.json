@@ -151,6 +151,7 @@
           "double-wishbone"
         ],
         "source": "book: page 3 (front views, high and pressed down); front suspension pages 18-19, rear suspension pages 62-63",
+        "lifted": true,
         "control": [
           "p648 2738",
           "p666 2738",
@@ -210,16 +211,14 @@
     ]
   },
   "generated": {
-    "commit": "a81012d5",
+    "commit": "173dacff",
     "date": "2026-12-02",
-    "seconds": 63,
+    "seconds": 62,
     "counts": {
-      "partly": 7,
+      "partly": 6,
       "not checked": 1,
-      "not back": 1,
-      "torn": 1,
+      "works": 2,
       "skipped": 2,
-      "works": 1,
       "no": 1
     },
     "loose": [
@@ -324,7 +323,7 @@
         ],
         "cause": "not-driven",
         "detail": "p718 3647",
-        "seconds": 4.1
+        "seconds": 4.3
       },
       {
         "result": "partly",
@@ -402,7 +401,7 @@
         ],
         "cause": "not-driven",
         "detail": "p705 6592",
-        "seconds": 3.7
+        "seconds": 3.6
       },
       {
         "result": "partly",
@@ -495,7 +494,7 @@
         ],
         "cause": "loose-part",
         "detail": "p676 22969",
-        "seconds": 9.6
+        "seconds": 9.9
       },
       {
         "result": "not checked",
@@ -567,7 +566,7 @@
         ],
         "cause": "loose-part",
         "detail": "p676 22969",
-        "seconds": 3
+        "seconds": 3.4
       },
       {
         "result": "partly",
@@ -698,10 +697,10 @@
         ],
         "cause": "not-driven",
         "detail": "p1017 6573",
-        "seconds": 2.9
+        "seconds": 3.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.03,
@@ -712,7 +711,7 @@
             0
           ],
           [
-            0,
+            0.03,
             0
           ],
           [
@@ -729,16 +728,6 @@
         "back": [
           [
             [
-              4.75,
-              2.12
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
               0,
               0
             ],
@@ -759,8 +748,18 @@
           ],
           [
             [
-              0.76,
-              0.86
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
             ],
             [
               0,
@@ -771,16 +770,6 @@
         "torn": [
           [
             [
-              3.67,
-              2.1
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
               0,
               0
             ],
@@ -801,8 +790,18 @@
           ],
           [
             [
-              0.76,
-              0.86
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
             ],
             [
               0,
@@ -810,13 +809,9 @@
             ]
           ]
         ],
-        "strayed": [
-          "p1161 32016",
-          "p1067 22969"
-        ],
         "stop": [
           [
-            "dead point",
+            "limit",
             "limit"
           ],
           [
@@ -824,12 +819,12 @@
             "limit"
           ],
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ],
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ]
         ],
         "movedBy": [
@@ -838,14 +833,15 @@
           [],
           []
         ],
-        "judged": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "cause": "stopped-early",
         "collisionStops": [
+          [
+            0,
+            1,
+            648,
+            659,
+            0.03,
+            0.03
+          ],
           [
             0,
             -1,
@@ -869,10 +865,42 @@
             1147,
             0,
             0
+          ],
+          [
+            2,
+            1,
+            1039,
+            1048,
+            0.03,
+            0.03
+          ],
+          [
+            2,
+            -1,
+            1048,
+            1134,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            1057,
+            1066,
+            0.03,
+            0.03
+          ],
+          [
+            3,
+            -1,
+            1066,
+            1136,
+            0,
+            0
           ]
         ],
         "onPlay": 0.07,
-        "seconds": 12.2
+        "seconds": 5
       },
       {
         "result": "skipped",
@@ -992,7 +1020,7 @@
             0
           ]
         ],
-        "seconds": 6.5
+        "seconds": 6.9
       },
       {
         "result": "skipped",
@@ -1077,16 +1105,16 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 9
+        "seconds": 10.6
       }
     ],
-    "peak": 1050,
+    "peak": 1043,
     "replay": {
-      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "code": "d901cf07765fd210e2ffb4fd7b0cf6f47df5428552fa84e9896233ba7bc19538",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "20c6adc9034aeca1a239347555e9f954d1ef78874a373d3d48fd06f2d2c7185f"
+      "readings": "eb8c4670bbcca1f58d3acbac2885f2e4fa0bc8c58a3601fbdb11c2a3ead92a7e"
     }
   }
 }

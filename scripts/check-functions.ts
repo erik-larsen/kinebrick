@@ -87,6 +87,7 @@ import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
+import { endSteps, holdPawls, stepsWorked } from '../src/steps.ts';
 import { Catch, catchShifts, findCatches, findSliders, nearestPosition, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
@@ -1357,6 +1358,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const ground: { at: number; part: number } | null = null as { at: number; part: number } | null;
         const groundSeen = { first: ground };
         const groundTest = process.env.KINEBRICK_GROUND_COUNT === '1' && watching && kin.groundY !== null ? watching : null;
+        // A control that carries a stepper's pawl pushes its wheel round, and when the turn ends the
+        // wheel goes to its nearest step and the control back (see src/steps.ts).
+        const stepping = slideOf(b) < 0 && ballOf(b) < 0 ? stepsWorked(kin, b) : [];
+        const stepFrom = kin.jointAngles[link.joint];
+        holdPawls(kin, stepping);
         const measured = measure(way * reach, [...listed, itself, ...pistons.map((p) => p.in)], () => {
           if (groundTest && !groundSeen.first) {
             const hit = groundTest.belowGround(matricesNow(), (i) => kin.groundOf(mech.bodyOf[i]), startMatrices);
@@ -1378,6 +1384,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           was = now;
         });
         const went = measured.went;
+        if (stepping.length) endSteps(kin, stepping, b, stepFrom);
         // A stop on the first step, which no step after it notes: where the control stands.
         if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
         // A guard: a held part doesn't turn against what its shaft turns in, as a frozen part is
@@ -1444,7 +1451,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (Math.abs(joint) >= 0.01) slideMeasuring(b, -joint, []);
         } else if (ballOf(b) >= 0) {
           if (Math.abs(joint) >= 0.01) ballMeasuring(b, control, -joint, [], () => {}, true);
-        } else if (Math.abs(joint) >= 0.01) turn(b, -joint);
+        } else if (Math.abs(joint) >= 0.01 && !stepping.length) turn(b, -joint);
         const most = furthest(startPoses);
         const apart = furthest(startPoses, true);
         const free = apart.ldu > BACK && freeBack(startPoses, b);

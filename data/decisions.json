@@ -1,13 +1,13 @@
 {
   "state": {
     "main": {
-      "works": 693,
-      "moved": "2026-11-21"
+      "works": 721,
+      "moved": "2026-12-02"
     },
     "preview": {
-      "works": 720,
-      "partly": 233,
-      "no": 91,
+      "works": 722,
+      "partly": 232,
+      "no": 90,
       "functions": 1223
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -26,7 +26,7 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "The 43093 as a friction pin is parked on its branch (decision 441): with it three more functions work, and two that work today are lost. The worker goes on to the paddle gearboxes (options first) and then System hinges. The solver owner writes a design note on a contact that may lift off the floor, which today it cannot: a pushed-up wheel lifts the whole car. Nothing is at Claude's gate right now."
+      "what": "The worker builds the paddle gearboxes as a recognised stepper (decisions 445, 448, 449): the Porsche 42056's is merged and works; the Bugatti 42083's and the Lamborghini 42115's are on a second branch that waits for one change to the viewer sweep and then for Claude's gate. After that the worker starts System hinges (decision 446). The solver owner works on the free-parts rule, a rule that keeps still what nothing drives and a turn does not need: its mode \"wheels\" gains three functions and loses one, and it comes to Claude's gate when it loses none (decision 447). The 43093 as a friction pin is parked on its branch (decision 441)."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -41,12 +41,12 @@
       "what": "The week of 21 November reached 91% of the account's week two days before the reset, with the solver owner, the worker and the train owner at work. So there is no room for a fourth session. Each session now sends one report per task, which is the first saving. Claude proposes a second worker only when a week has room, and it starts only on your word."
     },
     {
-      "title": "The next offer of main",
-      "what": "The track reading, the mend of the universal joints' equations and settling are merged (decisions 434, 437, 440), and the 43093's role is parked, so preview is at a point from which main can be offered: 720 functions work where main has 693. Claude offers it on your word, with the gates of 21 November: sweep findings mended or marked, a check of all sets, the tests."
-    },
-    {
       "title": "The new differential (part 65414c01): the Zetros drives all four wheels; the Hauler waits for its erratum to be added",
       "what": "Read as its pieces since 24 November (348), its three small gears mended on 25 November (360). No new rule in the solver was needed (364). The Zetros's function 1 works since you signed \"lifted\" for it. The Hauler's front shaft gets its signed erratum from the worker; its middle axle is looked at again after that."
+    },
+    {
+      "title": "The train work: ten gaps from the outside analysis, in Claude's order",
+      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. The train owner first answers three facts with no build, then builds: motor wheels that turn; the layout's collision values only where they are needed; trains sold without track on a generated oval; the Crocodile 10277's side rods; missing track pieces; switch blades drawn as thrown and the monorail's stop track. It stops there, with one report per item. Driving from the cab view, shunting and curved grades do not start without Claude's word; functions on trains and beside the track wait for System hinges and clips (decision 446)."
     }
   ],
   "done": [
@@ -657,6 +657,30 @@
     {
       "date": "2026-12-02",
       "what": "The 43093 as a friction pin is parked after four rounds (decision 441). The narrowed rule frees 108 pin ends where the first freed 1,054 and took a posed engine block apart; with it three more functions work, but the 42078's function 7 and the 42079's function 2, which work today, are lost. The branch is kept unmerged."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "A small mend to the order of two tests after a step gives the 42022's steering one of its two ways back (decision 444). Two more suspension functions are worked lifted (list changes accepted by Claude, decision 424): the 8466's now works, the 42125's goes from no to partly. A contact that may lift off the floor was measured and not built: it would reach eight functions (decision 443)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The Porsche 42056's paddle gearbox works (decisions 445, 450): each paddle's pawl steps a knob wheel a quarter turn and the selector shifts the rings. It is read as a recognised stepper, with the step taken from the wheel's own knobs and no new tuned number. The function list now names the paddle levers as controls (accepted by Claude, decision 424). 722 functions work, 232 partly, 90 do not."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "An outside analysis of the train branch is checked and passed to the train owner (decision 451). Most of its facts hold; nine points do not, among them that a click on a train motor does nothing and that part 57878 is another name for 55423. First order to the train owner: four facts with no build, then motor wheels that turn and the layout's collision values only where they are needed. The other eight gaps wait."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Main is offered (decision 452): preview at 947cf442 is staged in the main checkout with its commit message. The last gate, a whole viewer sweep of that state, passed: 742 functions swept, 720 shown, and not one verdict differs from the stored records."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Main moved to 23a1967f on your word (\"Commit and push main\"): the whole of preview at 947cf442 as one commit, 721 working functions where main had 693 (decision 453). Main is merged back into preview."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You agreed with Claude's order of the train gaps and kept the train work on this Mac (decision 453). The MacBook Air is not used for now."
     }
   ]
 }
