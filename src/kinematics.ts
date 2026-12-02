@@ -850,6 +850,7 @@ export class Kinematics {
   // its fronts. The pose it settles in is where it starts, and where reset puts it.
   private settleFooting() {
     if (this.options.lifted) return;
+    const built = this.poses.map((pose) => pose.clone());
     for (const f of this.frames) {
       const ground = this.frameGrounds.get(f);
       if (ground === undefined || this.stillFrames.has(f) || (f === 0 && this.fixedBody === 0) || this.mech.drawnOn?.includes(f)) continue;
@@ -909,8 +910,28 @@ export class Kinematics {
           if (!on) this.contactTreads = this.contactTreads.filter((c) => c !== i);
         }
       }
+      this.hangHooks(f, built);
       for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) this.settledRoots.set(root, pose.clone());
     }
+  }
+
+  // A hook that hangs on a string of model `f` hangs as gravity has it once the model is settled
+  // (decision 435): beneath what it hangs from as it hung as built, and as upright, not tipped with
+  // the model. Tipped with it, the 9396 Helicopter's hook hung 3.52 degrees off plumb, swung plumb at
+  // the first step, and every function counted it 1.61 LDU from where it started. Only a hook that
+  // is a root of its own (one hanging on nothing but its string) is moved so; `built` is every
+  // body's pose as built.
+  private hangHooks(f: number, built: Matrix4[]) {
+    for (const s of this.mech.strings ?? []) {
+      const hook = s.hook?.body;
+      if (hook === undefined || !this.rootPoses.has(hook) || this.frames.includes(hook) || this.modelOfRoot(hook) !== f) continue;
+      const h = s.hook!.pulley + 1;
+      const then = this.stringNow(s, (body) => built[body]).circles;
+      const now = this.stringNow(s).circles;
+      const target = hungFrom(now, h).add(then[h].center.clone().sub(hungFrom(then, h)));
+      this.rootPoses.set(hook, new Matrix4().makeTranslation(target.sub(then[h].center)).multiply(built[hook]));
+    }
+    this.updatePoses();
   }
 
   // The model a root is tipped with (see settleFooting): its own, or, for a root that only slides or
