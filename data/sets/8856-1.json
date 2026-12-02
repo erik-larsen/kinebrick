@@ -155,12 +155,12 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
+    "commit": "519053c5",
     "date": "2026-12-02",
-    "seconds": 10,
+    "seconds": 13,
     "counts": {
-      "partly": 6,
-      "works": 1,
+      "partly": 5,
+      "works": 2,
       "skipped": 1
     },
     "loose": [
@@ -179,7 +179,6 @@
       "p445 342",
       "p460 2906",
       "p462 2908",
-      "p468 70278",
       "p481 3460",
       "p482 3460",
       "p483 3460",
@@ -273,7 +272,7 @@
         ],
         "cause": "loose-part",
         "detail": "p460 2906",
-        "seconds": 0.9
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -319,11 +318,11 @@
             ],
             "p193 3706": [
               5.62e-8,
-              1.98e-14
+              2.13e-14
             ],
             "p408 2738": [
               5.62e-8,
-              7.59e-14
+              7.71e-14
             ]
           }
         ],
@@ -374,28 +373,25 @@
             0.47
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
+            0.73,
             -1.5
           ]
-        ],
-        "still": [
-          "p468 70278 against p408 2738"
         ],
         "rates": [
           {
             "p193 3706": [
               1,
-              1.01e-13
+              1.18e-13
             ],
             "p468 70278 against p408 2738": [
               0,
-              0
+              26.3
             ],
             "p408 2738": [
               0,
@@ -432,15 +428,13 @@
             ]
           ]
         ],
-        "why": [
-          "p468 70278 against p408 2738 is held by friction pins the control doesn't reach"
+        "stop": [
+          [
+            "dead point",
+            null
+          ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "loose-part",
-        "detail": "p468 70278",
-        "seconds": 0.5
+        "seconds": 1.1
       },
       {
         "result": "partly",
@@ -507,9 +501,9 @@
         "judged": [
           0
         ],
-        "cause": "loose-part",
-        "detail": "p468 70278",
-        "seconds": 0.3
+        "cause": "not-driven",
+        "detail": "p242 3705",
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -605,7 +599,7 @@
             0.4
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -700,7 +694,7 @@
             0.4
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -860,16 +854,16 @@
             0.57
           ]
         ],
-        "seconds": 2.9
+        "seconds": 4.2
       }
     ],
-    "peak": 524,
+    "peak": 554,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "0d6d8ba2318bfbb72736f8f172a2c3b82b1d75e305efa4b4d58e62d7ad1de299",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "5417b1e7d29c2160595c31fe8def050e4800acdc8981910ad9f51e30d15c9a60"
+      "readings": "72edd7ced5bf376af1c9ae5c69bbc95872e4a0b57d3b07935f7229bf1b6016d1"
     }
   }
 }

@@ -145,20 +145,19 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
+    "commit": "519053c5",
     "date": "2026-12-02",
-    "seconds": 3,
+    "seconds": 4,
     "counts": {
       "no": 2,
-      "partly": 3,
-      "works": 1,
+      "partly": 2,
+      "works": 2,
       "not back": 1,
       "moved whole": 1,
       "skipped": 1,
       "not checked": 1
     },
     "loose": [
-      "p57 30395",
       "p101 3702",
       "p102 2432"
     ],
@@ -291,32 +290,29 @@
             1.2
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.23,
+            -1.27
           ]
-        ],
-        "still": [
-          "p57 30395 against p30 57779"
         ],
         "rates": [
           {
             "p34 2585 against p0 2905": [
               1,
-              1.89e-14
+              3.37e-14
             ],
             "p57 30395 against p30 57779": [
               0,
-              0
+              57.9
             ],
             "p30 57779 against p0 2905": [
               0,
-              0
+              3.24e-51
             ]
           }
         ],
@@ -344,15 +340,23 @@
             ]
           ]
         ],
-        "why": [
-          "p57 30395 against p30 57779 is held by friction pins the control doesn't reach"
+        "stop": [
+          [
+            "dead point",
+            "limit"
+          ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            -1,
+            57,
+            57,
+            1.27,
+            1.27
+          ]
         ],
-        "cause": "loose-part",
-        "detail": "p57 30395",
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -682,9 +686,9 @@
           ]
         ],
         "strayed": [
-          "p101 3702",
+          "p102 2432",
           "p39 32270",
-          "p102 2432"
+          "p101 3702"
         ],
         "movedBy": [
           [],
@@ -692,7 +696,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 1.5
       },
       {
         "result": "skipped",
@@ -703,13 +707,13 @@
         "seconds": 0
       }
     ],
-    "peak": 330,
+    "peak": 354,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "0d6d8ba2318bfbb72736f8f172a2c3b82b1d75e305efa4b4d58e62d7ad1de299",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e4e95d6928cb5966851218778ab29d314536dbfcb46adf3160c5c077e90be013"
+      "readings": "b884404628bec927f3a07e49cda89dd9aa87de7cae7769c6ced4b379777f1a21"
     }
   }
 }
