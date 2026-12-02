@@ -1,22 +1,17 @@
 {
   "set": "8844-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:42:04.347Z",
-  "load": 2.2,
+  "commit": "85fa4d45",
+  "date": "2026-12-02T01:32:46.505Z",
+  "load": 12.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 300,
-  "seconds": 33,
+  "seconds": 62,
   "functions": [
     {
       "function": 1,
       "does": "The crank low on the left side beside the seats retracts and lowers the landing gear: its 24 tooth gear turns the 8 tooth gear on the end of the front axle, which swings the two front legs fixed on its ends, and a chain from a 16 tooth gear on that axle turns the rear leg's 24 tooth gear, so all three legs swing up or down together.",
-      "held": {
-        "result": "partly",
-        "reason": "In the viewer two parts listed to stay move 3 to 6 LDU: p14 and p65 against p0. Viewer sweep, decision 279."
-      },
-      "verdict": "not shown",
-      "why": "A: none not moved; p14 3895 against p0 3034, p65 3673 against p0 3034 listed to stay moved",
-      "msOneCall": 22,
+      "verdict": "shown",
+      "msOneCall": 21,
       "msPerStep": 7,
       "time": {
         "open": 2,
@@ -24,7 +19,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p69 3705",
@@ -45,19 +40,19 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.07,
-          "ms": 13,
-          "msOneCall": 22,
+          "ms": 15,
+          "msOneCall": 21,
           "stops": [
             "78/274"
           ],
           "moved": {
             "p270 3482 against p0 3034": [
               12.36,
-              11.17
+              11.21
             ],
             "p279 3482 against p0 3034": [
               12.39,
-              11.19
+              11.15
             ],
             "p284 3482 against p0 3034": [
               18.65,
@@ -82,35 +77,35 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.419,
-          "ms": 65,
-          "msOneCall": 7,
+          "ms": 33,
+          "msOneCall": 6,
           "stops": [
             "70/94"
           ],
           "moved": {
             "p270 3482 against p0 3034": [
-              72.16,
-              62.15
+              74.27,
+              58.72
             ],
             "p279 3482 against p0 3034": [
-              72.35,
-              62.19
+              74.47,
+              58.5
             ],
             "p284 3482 against p0 3034": [
-              104.34,
-              73.74
+              112.08,
+              78.25
             ],
             "p14 3895 against p0 3034": [
-              3.45,
-              1.97
+              0,
+              0
             ],
             "p65 3673 against p0 3034": [
-              6.88,
-              1.18
+              0,
+              0
             ],
             "p172 3648a against p65 3673": [
               0,
-              0.01
+              0
             ]
           }
         }
@@ -141,8 +136,8 @@
             }
           ],
           "controlWent": [
-            1.68,
-            16.22
+            0,
+            28.04
           ],
           "moved": [
             "p270 3482 against p0 3034",
@@ -151,38 +146,35 @@
           ],
           "went": {
             "p270 3482 against p0 3034": [
-              39.5,
-              23.71
+              79.48,
+              69.74
             ],
             "p279 3482 against p0 3034": [
-              39.6,
-              23.73
+              79.69,
+              69.49
             ],
             "p284 3482 against p0 3034": [
-              54.52,
-              27.21
+              126.29,
+              88.54
             ]
           },
           "staysWent": {
             "p14 3895 against p0 3034": [
-              4.09,
-              2.33
+              0,
+              0
             ],
             "p65 3673 against p0 3034": [
-              8.16,
-              1.4
+              0,
+              0
             ],
             "p172 3648a against p65 3673": [
               0,
-              0.06
+              0
             ]
           },
-          "staysMoved": [
-            "p14 3895 against p0 3034",
-            "p65 3673 against p0 3034"
-          ],
+          "staysMoved": [],
           "stops": [
-            "36/215",
+            "70/94",
             "78/274",
             "76/265"
           ]
@@ -201,19 +193,190 @@
         "why": "the crank retracts and lowers the landing gear through a chain, far past 0.17 rad"
       },
       "moved": {
-        "verdict": "not shown",
-        "why": "A: none not moved; p14 3895 against p0 3034, p65 3673 against p0 3034 listed to stay moved"
+        "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
+    },
+    {
+      "function": 4,
+      "does": "Pushed along, the three wheels roll freely on their axle pins.",
+      "verdict": "shown",
+      "msOneCall": 23,
+      "msPerStep": 2,
+      "time": {
+        "open": 4,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 22
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p270 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 68,
+          "msOneCall": 23,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p270 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 48,
+          "msOneCall": 4,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p279 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 42,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p279 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 49,
+          "msOneCall": 4,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p284 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 46,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p284 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 38,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        }
+      ],
+      "B": [
+        {
+          "control": "p270 3482",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            109.57
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        },
+        {
+          "control": "p279 3482",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            }
+          ],
+          "controlWent": [
+            0,
+            71.8
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        },
+        {
+          "control": "p284 3482",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            176.68
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 27
     },
     {
       "function": 5,
       "does": "The two yellow engines either side of the rotor housing turn freely on their axles.",
       "verdict": "shown",
-      "msOneCall": 22,
+      "msOneCall": 21,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -228,8 +391,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 36,
-          "msOneCall": 22,
+          "ms": 39,
+          "msOneCall": 21,
           "stops": [],
           "moved": {}
         },
@@ -238,8 +401,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 29,
-          "msOneCall": 8,
+          "ms": 34,
+          "msOneCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -248,8 +411,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 26,
-          "msOneCall": 5,
+          "ms": 25,
+          "msOneCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -259,7 +422,7 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 27,
-          "msOneCall": 5,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         }
@@ -334,7 +497,7 @@
           "stops": []
         }
       ],
-      "seconds": 21
+      "seconds": 23
     }
   ]
 }
