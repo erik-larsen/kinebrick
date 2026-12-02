@@ -61,6 +61,7 @@ export interface Connection {
   stiff?: boolean; // turns on a friction pin, or in a motor
   motor?: boolean; // turns in a motor: an axle in its output (see buildMechanism)
   held?: boolean; // would turn on a friction pin, but the pin holds it (see inferMechanism)
+  axlePinned?: boolean; // a friction pin's pin end, where the pin's axle end is fixed in an axle hole (the 43093: see fixPins and loopPins)
   // A slide: where the male and female sections lie, as distances along the male's axis
   // (from -> to), and how much they must still overlap. How far it may slide follows from
   // them (see slideRange).
@@ -366,8 +367,8 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
       mech = found.mech ?? build(new Set());
     }
   }
-  // A loop that friction pins weld still, which something can work, turns on them (decision 433):
-  // its pins are freed, stiff, as the actuators' pivots are. See loopPins.
+  // A loop that 43093s weld still, which something can work, turns on them (decisions 433 and
+  // 438): their pin ends are freed, stiff, as the actuators' pivots are. See loopPins.
   if (LOOP_PINS && FRICTION_RIGID && !allFree && mech.connections.some((c) => c.held)) {
     const debug = typeof process !== 'undefined' ? (process.env?.KINEBRICK_LOOP_DEBUG ?? '').split(',').filter(Boolean).map(Number) : [];
     const pins = loopPins(mech, (more) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...more]), slid, touching), debug);
@@ -383,26 +384,30 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   return { mech: out, pivots };
 }
 
-// The friction pins of the loops that friction pins weld still (decision 433 of 2026-12-02, its
-// second wording). A linkage built on friction pins whose loop also holds something a drive or a
-// hand works (a shaft, a slide, a ball, a universal joint) is a mechanism, and its pins turn when
-// it is worked: held, they weld it (the 42039's crank and rod, the 42077's rear body links, each on
-// 43093s whose axle end is fixed and whose pin end is held). A frame of beams pinned into a loop
-// with nothing else in it stays rigid: nothing works it.
+// The 43093s' pin ends that turn, stiffly, on a loop that a mechanism must work (decision 438 of
+// 2026-12-02, narrowing decision 433). A 43093 is a friction pin whose axle end is fixed in an axle
+// hole (fixPins marks its pin ends `axlePinned`). Before it had that role its pin ends turned
+// everywhere, and the models worked; the role's truth is that such a pin holds a part that hangs
+// free, and on a loop that a mechanism must work it turns stiffly, as it did (the 42039's crank and
+// rod, the 42077's rear body links). Only those ends are promoted: every other friction pin on the
+// loop (a 2780, a 6558) stays as read, so the rule frees nothing that the reading without the role
+// didn't already turn, and a posed frame of beams on friction pins stays one body (the 8448's V8
+// block).
 // The graph is that of the build with every friction pin free, made without building it: its nodes
 // are the pieces (the parts joined by connections that aren't held, rigid or stud, as drivenPins
 // makes them); a piece whose joints all lie on one line is taken into a neighbour (across a held
 // end where it has one), as it only spins idly on that line (an axle in two holes, a pin), so that
 // no motion of the loop as read is counted that doesn't change its shape; its edges are the
 // connections that turn or slide between two pieces and the held ones, those between the same two
-// pieces on one line taken as one. For each held edge, its loops: every shortest path between its
-// two pieces that avoids it, closed by it. All of them, as one set of edges, so that which is taken
-// doesn't hang on the order of the parts. They are a candidate when they have an edge that is no
-// friction pin's, and as read (`mech`, the pins held) none of their edges moves in any free motion,
-// measured between the two pieces' own bodies. Then one build with every candidate's held pins
-// freed (`withFreed`) says which have a motion: those held pins are returned.
+// pieces on one line taken as one. For each held 43093 pin end, its loops: every shortest path
+// between its two pieces that avoids it, closed by it. All of them, as one set of edges, so that
+// which is taken doesn't hang on the order of the parts. They are a candidate when as read (`mech`,
+// the pins held) none of their edges moves in any free motion, measured between the two pieces'
+// own bodies. Then one build with every candidate's held 43093 pin ends freed (`withFreed`) says
+// which have a motion: those pins are returned. A pin whose held end closes no loop (a bridge) is
+// never promoted: the trial search finds it, where a function needs it (see pinsByTrial).
 const LOOP_PINS = typeof process === 'undefined' || process.env?.KINEBRICK_LOOP_PINS !== '0';
-interface LoopEdge { a: number; b: number; conns: Connection[]; held: boolean; friction: boolean }
+interface LoopEdge { a: number; b: number; conns: Connection[]; held: boolean; friction: boolean; axle: boolean }
 export function loopPins(mech: Mechanism, withFreed: (pins: Set<number>) => Mechanism, debug: number[] = []): number[] {
   const n = mech.bodyOf.length;
   const roles = mech.roles;
@@ -416,7 +421,7 @@ export function loopPins(mech: Mechanism, withFreed: (pins: Set<number>) => Mech
     if (a !== b) piece[Math.max(a, b)] = Math.min(a, b);
   }
   const turning = mech.connections.filter((c) => (c.held ? isFriction(c) : c.kind === 'revolute' || c.kind === 'slide' || c.kind === 'ball' || c.kind === 'coupling'));
-  if (!turning.some((c) => c.held)) return [];
+  if (!turning.some((c) => c.held && c.axlePinned)) return [];
   const sameLine = (c: Connection, d: Connection) => {
     if (c.kind === 'ball' || d.kind === 'ball' || c.kind === 'coupling' || d.kind === 'coupling') return c.kind === d.kind && c.from.distanceTo(d.from) < ALIGN_TOLERANCE;
     const [u, v] = [new Vector3().subVectors(c.to, c.from).normalize(), new Vector3().subVectors(d.to, d.from).normalize()];
@@ -457,8 +462,9 @@ export function loopPins(mech: Mechanism, withFreed: (pins: Set<number>) => Mech
       same.conns.push(c);
       same.held ||= !!c.held;
       same.friction &&= isFriction(c);
+      same.axle ||= !!(c.held && c.axlePinned);
     } else {
-      const e = { a: Math.min(a, b), b: Math.max(a, b), conns: [c], held: !!c.held, friction: isFriction(c) };
+      const e = { a: Math.min(a, b), b: Math.max(a, b), conns: [c], held: !!c.held, friction: isFriction(c), axle: !!(c.held && c.axlePinned) };
       list.push(e);
       edges.push(e);
     }
@@ -501,19 +507,19 @@ export function loopPins(mech: Mechanism, withFreed: (pins: Set<number>) => Mech
   };
   const loops: number[][] = [];
   edges.forEach((h, k) => {
-    if (!h.held) return;
+    if (!h.axle) return;
     const [du, dv] = [distances(h.a, k), distances(h.b, k)];
     const d = du.get(h.b);
     if (d === undefined) return;
     const on = edges.map((e, j) => j === k || (du.has(e.a) && dv.has(e.b) && du.get(e.a)! + 1 + dv.get(e.b)! === d) || (du.has(e.b) && dv.has(e.a) && du.get(e.b)! + 1 + dv.get(e.a)! === d));
     const loop = edges.map((_, j) => j).filter((j) => on[j]);
     const wanted = loop.some((j) => edges[j].conns.some((c) => debug.includes(c.male) || debug.includes(c.female)));
-    const candidate = loop.some((j) => !edges[j].friction) && !loop.some((j) => movesAsRead[j]);
+    const candidate = !loop.some((j) => movesAsRead[j]);
     if (wanted) console.log(`loop debug: held edge p${h.conns[0].male}-p${h.conns[0].female}, length ${d + 1}, ${loop.length} edges on its shortest loops, not friction: ${loop.filter((j) => !edges[j].friction).map((j) => `p${edges[j].conns[0].male}-p${edges[j].conns[0].female} ${edges[j].conns[0].kind}`).join(' ')}; moving as read: ${loop.filter((j) => movesAsRead[j]).map((j) => `p${edges[j].conns[0].male}-p${edges[j].conns[0].female} ${edges[j].conns[0].kind}`).join(' ')}; candidate ${candidate}`);
     if (candidate) loops.push(loop);
   });
   if (!loops.length) return [];
-  const pinsOf = (loop: number[]) => loop.filter((j) => edges[j].held).flatMap((j) => edges[j].conns.filter((c) => c.held).map(pinOf));
+  const pinsOf = (loop: number[]) => loop.filter((j) => edges[j].axle).flatMap((j) => edges[j].conns.filter((c) => c.held && c.axlePinned).map(pinOf));
   const freedMech = withFreed(new Set(loops.flatMap(pinsOf)));
   const movesFreed = movingIn(freedMech, edges);
   return [...new Set(loops.filter((loop) => loop.some((j) => movesFreed[j])).flatMap(pinsOf))].sort((x, y) => x - y);

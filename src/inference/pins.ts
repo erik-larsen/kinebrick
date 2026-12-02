@@ -29,6 +29,7 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
     if (!fixed) turning[0].kind = 'rigid';
     if (role !== 'friction pin') return;
     for (const c of turning.slice(fixed ? 0 : 1)) {
+      if (fixed) c.axlePinned = true;
       if (frictionRigid && !freed.has(pin) && !swings(c)) {
         c.kind = 'rigid';
         c.held = true;

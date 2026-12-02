@@ -1110,16 +1110,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             }
           }
         }
-        // Pins freed so that the control moves, and a drag of it then stops at a dead point: the
+        // A drag of the control that stops at a dead point, with pins freed for it or not: the
         // search asks once more, for the pins that bind the loop further on (decision 433: the
         // 42077's rear body, whose first pins let it go 0.13 rad, where the links p949 and p950
-        // still sit on held 43093s). A probe drag of its joint, REACH each way, holding nothing
+        // still sit on held 43093s; decision 438: the 42079's mast, which no pin frees first). A probe drag of its joint, REACH each way, holding nothing
         // the drag doesn't need, with no collision test; the pins tried are the held ones nearest
         // first, and a set counts if, each way the probe stopped at a dead point, it then goes
         // further and stops for another reason or not at all. Once per control: what the search
         // can try is bounded as pinsByTrial bounds it (NEAREST pins, halved).
-        if (pinTrial && freed.size) {
-          use(loaded.read(asLoaded.parts, freed, slid));
+        if (pinTrial) {
+          if (freed.size) use(loaded.read(asLoaded.parts, freed, slid));
           const probe = (sign: number) => {
             const link = kin.parentLink(worked(c));
             if (!link) return { went: 0, dead: false, moved: new Set<number>() };

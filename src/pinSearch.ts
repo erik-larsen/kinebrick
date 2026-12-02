@@ -44,10 +44,10 @@ export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: M
 // (`bodies`) tried first, then the others nearest first (see heldPins), and a set counts if, with it
 // freed, a drag of the part from where it was built, the same way (`sign`), goes past the angle the
 // dead point stopped it at (`beyond`, from its start) and stops at no dead point on the way: it is
-// tried to twice that angle. None if no pins were freed before (then the dead point is the loop's
-// own, as built, and the first asking's search is the one that applies).
+// tried to twice that angle. Where pins were freed before or not (decision 438: the 42079's mast,
+// which stops at once); for a drag stopped where it started, `beyond` is the step it asked for.
 export function pinsAtDeadPoint(build: (freed: Set<number>) => Mechanism, part: number, freed: Set<number>, bodies: Set<number>, sign: number, beyond: number, lifted = false): number[] {
-  if (!freed.size || !(beyond > 0)) return [];
+  if (!(beyond > 0)) return [];
   const further = (mech: Mechanism) => {
     const kin = new Kinematics(mech, { lifted });
     const body = mech.roles[part] === 'motor' ? motorOutput(mech, part) : mech.bodyOf[part];

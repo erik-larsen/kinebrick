@@ -119,8 +119,9 @@ const NEAREST = 64;
 // marks held (see fixPins), by how many connections apart they are from the part. First come
 // those that join the part's own body (`own` says how many), then the rest, NEAREST in all; none
 // of those in `freed`.
-// With `bodies`, those that join one of them come first instead of those on the part's own body:
-// the bodies a drag moved before it stopped at a dead point, whose loop the pins bind (decision 433).
+// With `bodies`, those that join one of them come first instead of those on the part's own body,
+// and the rest by how many connections apart they are from those bodies: the bodies a drag moved
+// before it stopped at a dead point, whose loop the pins bind (decisions 433 and 438).
 export function heldPins(read: Mechanism, part: number, freed: Set<number> = new Set(), bodies: Set<number> | null = null): { pins: number[]; own: number } {
   const held = new Set(read.connections.filter((c) => c.held && !freed.has(c.male)).map((c) => c.male));
   const next = new Map<number, number[]>();
@@ -129,8 +130,14 @@ export function heldPins(read: Mechanism, part: number, freed: Set<number> = new
     link(c.male, c.female);
     link(c.female, c.male);
   }
-  const hops = new Map<number, number>([[part, 0]]);
-  for (let front = [part]; front.length; ) {
+  // Counted from the part, or with `bodies`, from every part of those of them that aren't the frame:
+  // by joints from the bodies the drag moved (decision 438: the 42079's mast, whose pins lie in the
+  // frame, past the 64 nearest the knob).
+  const frames = read.frames ?? [0];
+  const moved = bodies ? read.bodyOf.flatMap((b, q) => (bodies.has(b) && !frames.includes(b) ? [q] : [])) : [];
+  const sources = moved.length ? moved : [part];
+  const hops = new Map<number, number>(sources.map((q) => [q, 0]));
+  for (let front = [...sources]; front.length; ) {
     const ahead: number[] = [];
     for (const p of front) for (const q of next.get(p) ?? []) if (!hops.has(q)) hops.set(q, hops.get(p)! + 1), ahead.push(q);
     front = ahead;

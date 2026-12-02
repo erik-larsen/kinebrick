@@ -574,9 +574,9 @@ export function setUpInteraction(s: InteractionSetup) {
           s.onMoved();
         }, true);
       }
-      // Stopped at a dead point, not by a collision or an end it met: where pins were freed before,
-      // those that bind the loop further on are asked for, once a drag (decision 433): the 42077's
-      // rear body, which its first pins let swing 0.13 rad. The bodies this drag moved are where
+      // Stopped at a dead point, not by a collision or an end it met: the pins that bind the loop
+      // further on are asked for, once a drag (decisions 433 and 438): the 42077's rear body, which
+      // its first pins let swing 0.13 rad, and the 42079's mast, which stops at once. The bodies this drag moved are where
       // they are looked for first (see pinsAtDeadPoint).
       else if (short && !stopped && !d.deadAsked && d.endedWay !== Math.sign(step) && s.kin.atDeadPoint(d.joint)) {
         d.deadAsked = true;
@@ -585,7 +585,7 @@ export function setUpInteraction(s: InteractionSetup) {
         s.kin.restore(d.startState);
         const moved = posesNow.flatMap((m, b) => (m.equals(s.kin.poses[b]) ? [] : [b]));
         s.kin.restore(now);
-        const turnedSoFar = Math.abs(s.kin.jointAngles[d.joint] - d.startAngle);
+        const turnedSoFar = Math.max(Math.abs(s.kin.jointAngles[d.joint] - d.startAngle), Math.abs(step));
         s.pinsToFree(d.part, true, d.grabStart, false, { bodies: moved, sign: Math.sign(step), beyond: turnedSoFar }).then((pins) => {
           if (!pins.length) return;
           if (drag === d) endDrag();
