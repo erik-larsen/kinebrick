@@ -1,26 +1,25 @@
 {
   "set": "8002-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T14:40:56.858Z",
-  "load": 10.7,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:32:20.692Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 535,
-  "seconds": 98,
+  "seconds": 54,
   "functions": [
     {
       "function": 1,
       "does": "The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor.",
-      "verdict": "not shown",
-      "why": "A: p0 32009 against p305 32016 not moved",
-      "msOneCall": 4,
+      "verdict": "shown",
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -31,7 +30,7 @@
           "asked": 0.02,
           "went": 0,
           "ms": 0,
-          "msOneCall": 4,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p0 32009 against p305 32016": [
@@ -63,30 +62,53 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            11.87,
+            2.61
+          ],
           "moved": [
             "p0 32009 against p305 32016"
           ],
+          "went": {
+            "p0 32009 against p305 32016": [
+              11.87,
+              2.61
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": [
             "65/98",
             "204/249"
           ]
         }
       ],
-      "seconds": 18
+      "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "seconds": 7
     },
     {
       "function": 2,
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msPerStep": 4,
+      "msOneCall": 50,
+      "msPerStep": 6,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": {
         "control": "p551 32073",
@@ -106,8 +128,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 126,
-          "msOneCall": 39,
+          "ms": 66,
+          "msOneCall": 50,
           "stops": [],
           "moved": {
             "p564 6536 against p305 32016": [
@@ -125,8 +147,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.105,
-          "ms": 12,
-          "msOneCall": 7,
+          "ms": 19,
+          "msOneCall": 10,
           "stops": [
             "558/560"
           ],
@@ -149,14 +171,48 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            59.92,
+            97.08
+          ],
           "moved": [
             "p564 6536 against p305 32016"
           ],
+          "went": {
+            "p564 6536 against p305 32016": [
+              94.75,
+              97.08
+            ]
+          },
+          "staysWent": {
+            "p0 32009 against p305 32016": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": [
-            "244/569",
-            "241/569",
+            "558/560",
             "557/577",
-            "558/560"
+            "241/569"
           ]
         }
       ],
@@ -171,22 +227,25 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim.",
+      "held": {
+        "result": "partly",
+        "reason": "Under a hand each arm swings (18 and 91 LDU), but the body p0, listed to stay, shifts 3.3 LDU and turns 3.69 degrees with it, over a tenth of the least-moved listed part (18.5). The viewer's own turn does not take the controls p238 and p250. Full viewer sweep at ac22e339, decision 363."
+      },
       "verdict": "not shown",
-      "why": "A: p619 6536 against p0 32009, p856 6536 against p0 32009 not moved",
-      "msOneCall": 3,
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 8,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 25
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -197,7 +256,7 @@
           "asked": 0.6,
           "went": 0,
           "ms": 0,
-          "msOneCall": 3,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p619 6536 against p0 32009": [
@@ -291,14 +350,46 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            1.06,
+            7.41
+          ],
           "moved": [
             "p619 6536 against p0 32009",
             "p856 6536 against p0 32009"
           ],
+          "went": {
+            "p619 6536 against p0 32009": [
+              18.49,
+              7.51
+            ],
+            "p856 6536 against p0 32009": [
+              1.19,
+              1.18
+            ]
+          },
+          "staysWent": {
+            "p0 32009": [
+              3.3,
+              0.72
+            ]
+          },
+          "staysMoved": [
+            "p0 32009"
+          ],
           "stops": [
-            "204/249",
             "65/98",
-            "16/45"
+            "204/249"
           ]
         },
         {
@@ -307,18 +398,53 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            1.05,
+            38.3
+          ],
           "moved": [
             "p619 6536 against p0 32009",
             "p856 6536 against p0 32009"
           ],
+          "went": {
+            "p619 6536 against p0 32009": [
+              2.69,
+              1.21
+            ],
+            "p856 6536 against p0 32009": [
+              90.84,
+              35.85
+            ]
+          },
+          "staysWent": {
+            "p0 32009": [
+              3.27,
+              0.71
+            ]
+          },
+          "staysMoved": [
+            "p0 32009"
+          ],
           "stops": [
-            "539/854",
+            "204/261",
             "65/98",
-            "204/249"
+            "539/854"
           ]
         }
       ],
-      "seconds": 33
+      "why": "by hand: p0 32009 listed to stay moved",
+      "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "seconds": 13
     },
     {
       "function": 5,
@@ -328,15 +454,15 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 37,
-      "msPerStep": 10,
+      "msOneCall": 47,
+      "msPerStep": 9,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 4
+        "B": 9
       },
       "stop": {
         "control": "p11 3707",
@@ -357,8 +483,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.035,
-          "ms": 10,
-          "msOneCall": 37,
+          "ms": 9,
+          "msOneCall": 47,
           "stops": [
             "16/45"
           ],
@@ -378,7 +504,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.663,
-          "ms": 65,
+          "ms": 39,
           "msOneCall": 8,
           "stops": [
             "24/118"
@@ -402,11 +528,46 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            33.06,
+            43.4
+          ],
           "moved": [
             "p164 32310 against p0 32009",
             "p182 32310 against p0 32009"
           ],
+          "went": {
+            "p164 32310 against p0 32009": [
+              125.39,
+              43.4
+            ],
+            "p182 32310 against p0 32009": [
+              125.39,
+              43.4
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": [
+            "24/118",
             "16/45"
           ]
         }
@@ -422,22 +583,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 10
+      "seconds": 12
     },
     {
       "function": 6,
       "does": "The single back leg swings up over the back to close the wheel, and down again to stand on.",
-      "verdict": "not shown",
-      "why": "A: p197 32310 against p0 32009 not moved",
-      "msOneCall": 4,
+      "verdict": "shown",
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -448,7 +608,7 @@
           "asked": 0.01,
           "went": 0,
           "ms": 0,
-          "msOneCall": 4,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p197 32310 against p0 32009": [
@@ -480,16 +640,39 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            7.95,
+            0.44
+          ],
           "moved": [
             "p197 32310 against p0 32009"
           ],
+          "went": {
+            "p197 32310 against p0 32009": [
+              10.01,
+              2.84
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": [
             "65/98",
             "204/249"
           ]
         }
       ],
-      "seconds": 18
+      "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "seconds": 7
     }
   ]
 }

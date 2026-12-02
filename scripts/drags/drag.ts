@@ -10,14 +10,16 @@
 // they're measured against (the frame, unless another part is given).
 
 import { chromium, type Browser, type Page } from 'playwright';
+import { Matrix4 } from 'three';
 
 const MOVED = 1;
 
 export type Viewer = {
   page: Page;
   browser: Browser;
-  // Puts the pointer on `part`; false if it can't be seen from where the camera is.
-  aim(part: number): Promise<boolean>;
+  // Puts the pointer on `part`; false if it can't be seen from where the camera is, or the time
+  // `until` (ms since 1970, as Date.now) comes before it is found.
+  aim(part: number, until?: number | null): Promise<boolean>;
   // Presses there (with Shift if `shift`), waits for any search for pins to end, and lets go if
   // `release`. Says what the viewer said and which pins are freed now.
   press(options?: { shift?: boolean; release?: boolean }): Promise<{ said: string[]; freed: number[] }>;
@@ -46,7 +48,19 @@ export type Viewer = {
 // nothing between runs, so every model opened fetched each of its parts again, and on 2026-11-20
 // a day of sweeps brought the web copy to answer 429, too many requests, for everyone. Set
 // KINEBRICK_WEB_LIBRARY=1 to test with the web copy all the same.
+// How long reach() may look for a view of a part before it gives up, in ms (KB_REACH_S seconds): every control the full sweep of 2026-11-25 found took 416 s or less (the 42110's fn8), and the three it never found 861 to 1,104 s.
+export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
+
 export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw/';
+
+// How often settle() asks whether a part still moves, in ms (decision 389's step 9).
+export const SETTLE_POLL = 250;
+
+// Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
+// needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
+export async function frames(page: Page) {
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+}
 
 // How the browser under test is launched. Without a window, Chromium draws WebGL in software
 // (SwiftShader), and the viewer draws every frame: one browser took 3 to 4 of the Mac's cores to
@@ -67,7 +81,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     const k = (window as any).kinebrick;
     return k && k.kin && k.kin.poses.length > 0;
   }, null, { timeout: 300_000 });
-  await page.waitForTimeout(1000);
+  await frames(page);
   // Every stop the viewer makes for a collision, kept for stops().
   await page.evaluate(() => {
     const k = (window as any).kinebrick;
@@ -107,28 +121,53 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const messages = () =>
     page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && getComputedStyle(d).display !== 'none').map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /pins|can't|jammed|Finding/i.test(t)));
   const freedNow = () => page.evaluate(() => (new URLSearchParams(location.search).get('free') ?? '').split(',').filter((s) => s).map(Number));
-  // Waits until no part moves for a second, or `most` milliseconds.
+  // Waits until no part moves for a second, or `most` milliseconds. Asked every SETTLE_POLL ms, so
+  // that it ends a second after the last motion, not up to two (it asked once a second, and ended
+  // when two answers a second apart agreed).
   const settle = async (most = 30_000) => {
     const start = Date.now();
     let last = '';
+    let still = Date.now();
     while (Date.now() - start < most) {
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(SETTLE_POLL);
       const now = await page.evaluate(() => JSON.stringify((window as any).kinebrick.kin.jointAngles.map((a: number) => a.toFixed(4))));
-      if (now === last) return;
-      last = now;
+      if (now !== last) {
+        last = now;
+        still = Date.now();
+      } else if (Date.now() - still >= 1000) return;
     }
   };
+
+  // Where the check grabs `part` besides its middle (grabOf in scripts/check-functions.ts): GRAB
+  // LDU from it along each of the part's own axes, each way, drawn in pixels. Aimed at where the
+  // middle is covered (the 42110's roof box lid, whose middle no view shows).
+  const GRAB = 10;
+  const grabPoints = (part: number) =>
+    page.evaluate(({ p, grab }) => {
+      const k = (window as any).kinebrick;
+      const camera = k.setup.camera;
+      const m = k.matrices()[p];
+      const r = k.setup.renderer.domElement.getBoundingClientRect();
+      const out: [number, number][] = [];
+      for (const c of [0, 1, 2]) for (const way of [1, -1]) {
+        const axis = camera.position.clone().setFromMatrixColumn(m, c).normalize().multiplyScalar(way * grab);
+        const v = camera.position.clone().setFromMatrixPosition(m).add(axis).applyMatrix4(k.setup.ldrawSpace.matrixWorld).project(camera);
+        out.push([r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]);
+      }
+      return out;
+    }, { p: part, grab: GRAB });
 
   const viewer: Viewer = {
     page,
     browser,
-    async aim(part) {
+    async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
       // the pointer, appearance.hoveredPart); then the pointer itself goes where it was found.
       const [x, y] = await middle(part);
       const kept = found.get(part) ?? null;
-      const hit: [number, number] | null = await page.evaluate(
-        ({ p, x, y, kept }) => {
+      // Rings round the middle; where none finds the part, rings round each grab point.
+      const ringsAt = (cx: number, cy: number, keep: [number, number] | null) => page.evaluate(
+        ({ p, x, y, kept, until }) => {
           const k = (window as any).kinebrick;
           const canvas = k.setup.renderer.domElement as HTMLCanvasElement;
           const tries: [number, number][] = kept ? [kept] : [];
@@ -137,13 +176,22 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
             tries.push([ring * 4 * Math.cos(a), ring * 4 * Math.sin(a)]);
           }
           for (const [dx, dy] of tries) {
+            // The camera search's limit (reach), tested at each point, not only between views.
+            if (until !== null && Date.now() > until) return null;
             canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: x + dx, clientY: y + dy, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
             if (k.setup.appearance.hoveredPart === p) return [dx, dy] as [number, number];
           }
           return null;
         },
-        { p: part, x, y, kept },
+        { p: part, x: cx, y: cy, kept: keep, until },
       );
+      let hit: [number, number] | null = await ringsAt(x, y, kept);
+      if (!hit) {
+        for (const [gx, gy] of await grabPoints(part)) {
+          const h = await ringsAt(gx, gy, null);
+          if (h) { hit = [gx - x + h[0], gy - y + h[1]]; break; }
+        }
+      }
       if (!hit) return false;
       at = [x + hit[0], y + hit[1]];
       await page.mouse.move(at[0], at[1]);
@@ -161,7 +209,9 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       for (let i = 0; i < 600; i++) {
         await page.waitForTimeout(100);
         const now = await messages();
-        for (const m of now) if (!said.includes(m)) said.push(m);
+        // Not the passing "Finding the pins that hold it…": whether a poll sees it depends on how
+        // fast the page answers, and the answer after it is what counts.
+        for (const m of now) if (!/Finding/.test(m) && !said.includes(m)) said.push(m);
         if (i > 3 && !now.some((m) => /Finding/.test(m))) break;
       }
       if (release) {
@@ -177,7 +227,11 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       down = false;
     },
     async turn(part, turn) {
-      const [cx, cy] = await middle(part);
+      // Round where the viewer turns the part about (turnCentre: its axle level with the point
+      // grabbed), so that the pointer's first move, out from the grabbed point to the circle, is
+      // straight out from there and sweeps no angle; round the part's middle where that isn't known.
+      const centre = await page.evaluate(([x, y]) => (window as any).kinebrick.interaction.turnCentre(x, y), at);
+      const [cx, cy] = centre ?? (await middle(part));
       const a0 = Math.atan2(at[1] - cy, at[0] - cx);
       const r = Math.max(40, Math.hypot(at[0] - cx, at[1] - cy));
       for (let i = 1; i <= 40; i++) {
@@ -204,13 +258,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       // (where() puts a part of the frame last: the reference is the one after `parts`.)
       const refNow = now[parts.length];
       return parts.map((part, i) => {
-        // The part's place in its reference's frame, before and now.
-        const a = relative(refBefore, before[i]);
-        const b = relative(refNow, now[i]);
-        const ldu = Math.hypot(b[12] - a[12], b[13] - a[13], b[14] - a[14]);
-        let dot = 0;
-        for (const c of [0, 1, 2]) for (const r of [0, 1, 2]) dot += a[4 * c + r] * b[4 * c + r];
-        const degrees = (Math.acos(Math.max(-1, Math.min(1, (dot - 1) / 2))) * 180) / Math.PI;
+        const { ldu, degrees } = motionOf(refBefore, before[i], refNow, now[i]);
         return { part, ldu: round(ldu), degrees: round(degrees), moved: ldu >= MOVED || degrees >= MOVED };
       });
     },
@@ -226,21 +274,27 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       // Round the model at the height the camera starts at, then from above and from below
       // (decision 279, item 4: the 8285's, 42078's and 42080's controls were seen from no point of
       // the first circle), each a turn of 12 steps; and from each, closer in (the mouse wheel).
+      // At most REACH_MS in all: a part hidden from every side (the 42056's seat axles, inside
+      // the seats' pin holes) took 37 minutes of rings round 72 views on a big model.
+      const until = Date.now() + REACH_MS;
       let turns = 0;
       for (const tilt of [0, -150, 300]) {
         if (tilt && !(await viewer.orbit(0, tilt))) return -1;
         for (let i = 0; i < 12; i++, turns++) {
-          if (await viewer.aim(part)) return turns;
+          if (Date.now() > until) return -1;
+          if (await viewer.aim(part, until)) return turns;
           if (!(await viewer.orbit(120))) return -1;
         }
       }
       for (let zoom = 0; zoom < 3; zoom++) {
+        if (Date.now() > until) return -1;
         const [x, y] = await middle(part);
         await page.mouse.move(x, y);
         await page.mouse.wheel(0, -400);
-        await page.waitForTimeout(300);
+        await frames(page);
         for (let i = 0; i < 12; i++, turns++) {
-          if (await viewer.aim(part)) return turns;
+          if (Date.now() > until) return -1;
+          if (await viewer.aim(part, until)) return turns;
           if (!(await viewer.orbit(120))) return -1;
         }
       }
@@ -253,7 +307,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await page.mouse.down();
         for (let i = 1; i <= 10; i++) await page.mouse.move(x - (dx * i) / 10, y - (dy * i) / 10);
         await page.mouse.up();
-        await page.waitForTimeout(300);
+        await frames(page);
         return true;
       }
       return false;
@@ -287,14 +341,70 @@ export function answer(yes: boolean, seen: string[], started: number): never {
 
 const round = (x: number) => Math.round(x * 100) / 100;
 
-// The matrix b in the frame of the matrix a (a rigid motion: inverse is the transpose and back).
-function relative(a: number[], b: number[]): number[] {
-  const out = new Array(16).fill(0);
-  const inv = [a[0], a[4], a[8], 0, a[1], a[5], a[9], 0, a[2], a[6], a[10], 0, 0, 0, 0, 1];
-  const t = [a[12], a[13], a[14]];
-  inv[12] = -(inv[0] * t[0] + inv[4] * t[1] + inv[8] * t[2]);
-  inv[13] = -(inv[1] * t[0] + inv[5] * t[1] + inv[9] * t[2]);
-  inv[14] = -(inv[2] * t[0] + inv[6] * t[1] + inv[10] * t[2]);
-  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) out[4 * c + r] += inv[4 * k + r] * b[4 * c + k];
-  return out;
+// How far a part went, and turned in degrees, against a reference part, from the two parts'
+// matrices before and now. Either may be stretched: LDraw models place flexible parts (a hose's
+// segments, a string) by matrices that scale them, and the part of the frame measured against may
+// be one (the 42099's frame part p140 is a hose segment four times as long as its shape). So the
+// inverses are worked out, not taken as transposes: taken so, a wheel turned 80 degrees against
+// that part came out as 0. The angle is from the trace of the part's motion, which a stretch of
+// the part itself leaves as it is.
+export function motionOf(refBefore: number[], before: number[], refNow: number[], now: number[]): { ldu: number; degrees: number } {
+  const m = (e: number[]) => new Matrix4().fromArray(e);
+  // The part's place in its reference's frame, before and now.
+  const a = m(refBefore).invert().multiply(m(before));
+  const b = m(refNow).invert().multiply(m(now));
+  const motion = a.clone().invert().multiply(b).elements;
+  // How far it went: from where it would be now had it kept its place in the reference.
+  const kept = m(refNow).multiply(a).elements;
+  const ldu = Math.hypot(now[12] - kept[12], now[13] - kept[13], now[14] - kept[14]);
+  const degrees = (Math.acos(Math.max(-1, Math.min(1, (motion[0] + motion[5] + motion[10] - 1) / 2))) * 180) / Math.PI;
+  return { ldu, degrees };
+}
+
+// The sweep's motor run (runMotor in sweep.ts) stops the motor in the page at the first of its
+// turns that takes the motor's output `asked` radians from where it was (window.sweepSnap), or at
+// an end of its travel, whichever comes first: run in the page with page.evaluate(watchMotor,
+// { asked }) as the motor starts, it reads the output's turn after each of the motor's turns
+// (setup.onMoved, called once a frame) and pauses the motor there. window.sweepUnwatch() puts
+// setup.onMoved and setup.onMotorChanged back.
+// The sweep's poll alone, every SETTLE_POLL ms, missed it where the motor runs to the end of its
+// travel just past `asked`: it turns back there at once, and stays past `asked` for one frame,
+// about 40 ms, each end. The 42129 Zetros Truck's steering motor (function 5) swings from end to
+// end in about 805 ms, three of the poll's gaps of about 270 ms, so the polls fell on the same
+// points of each swing, and the run went on for 13 to 56 seconds and 44 swings, where the motor
+// first came past `asked` within a second (1 December 2026).
+// An end: the viewer's motor turns back at the end of its travel (runMotor in interaction.ts),
+// and says so by setup.onMotorChanged, called while it still runs and isn't paused; or it stops
+// for good there (stuck both ways), no longer running. Either is an end, and the motor is paused
+// at it (window.sweepEnded): watched for `asked` alone, the 42109's function 3 ran to its end,
+// turned back, and was paused at `asked` on the other side, the reading of the wrong travel.
+export function watchMotor({ asked }: { asked: number }) {
+  const w = window as any;
+  const k = w.kinebrick;
+  const { onMoved, onMotorChanged } = k.setup;
+  w.sweepEnded = false;
+  w.sweepUnwatch = () => {
+    k.setup.onMoved = onMoved;
+    k.setup.onMotorChanged = onMotorChanged;
+  };
+  // The output's joint, kept in window.sweepJoint for the sweep's reading: a motor stopped for good
+  // at an end is no longer the motor part, and its joint is still read there.
+  w.sweepJoint = -1;
+  const turned = () => {
+    const part = k.interaction.motorPart();
+    const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
+    if (link) w.sweepJoint = link.joint;
+    return w.sweepJoint >= 0 ? Math.abs(k.kin.jointAngles[w.sweepJoint] - w.sweepSnap.jointAngles[w.sweepJoint]) : 0;
+  };
+  k.setup.onMoved = () => {
+    onMoved();
+    if (turned() >= asked) k.interaction.pauseMotor(true);
+  };
+  k.setup.onMotorChanged = () => {
+    onMotorChanged();
+    // Not the motor's start (nothing turned yet), nor the pause above.
+    if (w.sweepEnded || k.interaction.motorPaused() || turned() === 0) return;
+    w.sweepEnded = true;
+    if (k.interaction.motorRunning()) k.interaction.pauseMotor(true);
+  };
 }

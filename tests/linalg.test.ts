@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dampedSolution, dot, freeCut, leastTurning, NotFinite, nullSpace, orthonormalize, RANK_TOLERANCE, symmetricEigen, Tier, withoutDirections } from '../src/linalg.ts';
+import { dampedSolution, dot, freeCut, leastTurning, NotFinite, nullSpace, orthonormalize, preparedTurning, RANK_TOLERANCE, symmetricEigen, Tier, withoutDirections } from '../src/linalg.ts';
 
 // The rows times a vector.
 const times = (rows: number[][], x: number[]) => rows.map((row) => dot(row, x));
@@ -180,6 +180,34 @@ describe('the tiers', () => {
     expect(loose).toEqual([expect.closeTo(0.9, 12), expect.closeTo(0.1, 12)]);
     const held = leastTurning(two, both, [{ cost: turns, bodies: 2, stillness: 0.5 }, joints])!;
     expect(held).toEqual([expect.closeTo(1, 12), expect.closeTo(0, 12)]);
+  });
+
+  it('prepared for closing the loops, gives what leastTurning gives, to the last bit', () => {
+    // A seeded random walk: the same numbers every run.
+    let seed = 7;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647 - 0.5;
+    };
+    const n = 12;
+    const motions = orthonormalize(Array.from({ length: 7 }, () => Array.from({ length: n }, random)));
+    const rows = (count: number) => Array.from({ length: count }, () => Array.from({ length: n }, random));
+    const tierOf = (r: number[][]): Tier => ({ cost: (z) => r.map((row) => dot(row, z)) });
+    // A tier with fewer components than free motions, one with more, one that costs nothing (a
+    // row that no motion moves), and the joints'.
+    const narrow = rows(2);
+    const wide = rows(9);
+    const nothing = [new Array(n).fill(0)];
+    const joint = rows(1)[0];
+    const tiers = [tierOf(narrow), tierOf(nothing), tierOf(wide), { cost: (z: number[]) => [dot(joint, z)], joints: true }];
+    const rate = (z: number[]) => dot(joint, z);
+    const prepared = preparedTurning(motions, rate, tiers)!;
+    for (let trial = 0; trial < 5; trial++) {
+      const offset = Array.from({ length: n }, random);
+      expect(prepared(offset)).toEqual(leastTurning(motions, rate, tiers, offset, 0));
+    }
+    // Not for a tier with stillness, which depends on the offset.
+    expect(preparedTurning(motions, rate, [{ cost: (z) => z.slice(0, 6), bodies: 2, stillness: 0.2 }, tiers[3]])).toBeNull();
   });
 });
 

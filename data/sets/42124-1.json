@@ -37,7 +37,7 @@
         "control": "p501 22169",
         "moves": [
           "p889 32498",
-          "p464 65414c01",
+          "p464 65414",
           "p972 56908",
           "p974 56908"
         ],
@@ -52,7 +52,7 @@
         "control": "p972 56908",
         "lifted": true,
         "moves": [
-          "p974 56908 against p464 65414c01"
+          "p974 56908 against p464 65414"
         ],
         "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); With the motor's gear held, turning one rear wheel turns the other the opposite way.; the motor's gear is held, as the function says (\"when the motor's gear is held\"): the 36 tooth gear p889 on the motor's shaft, which function 2's note names, is frozen while the wheel is turned, as a user freezes it in the viewer",
         "held": [
@@ -93,7 +93,7 @@
         "control": "p470 40490",
         "lifted": true,
         "moves": [
-          "p464 65414c01 against p270 14720",
+          "p464 65414 against p270 14720",
           "p501 22169 against p270 14720"
         ],
         "note": "lifted: the text has the wheel or arm moved (\"swings up and down on a pivot at its front\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
@@ -125,13 +125,12 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 7,
+    "commit": "808891a1",
+    "date": "2026-12-02",
+    "seconds": 11,
     "counts": {
       "no": 1,
-      "partly": 2,
-      "works": 3,
+      "works": 5,
       "skipped": 2
     },
     "loose": [
@@ -225,38 +224,33 @@
             0
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p464 65414c01",
-          "p972 56908",
-          "p974 56908"
         ],
         "rates": [
           {
             "p889 32498": [
               1,
-              1.14e-13
+              6.93e-13
             ],
-            "p464 65414c01": [
-              0,
-              0
+            "p464 65414": [
+              1.29,
+              4.65e-13
             ],
             "p972 56908": [
-              0,
-              0
+              1.29,
+              2.61e-13
             ],
             "p974 56908": [
-              0,
-              0
+              1.29,
+              3.58e-13
             ]
           }
         ],
@@ -284,29 +278,21 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p464 65414c01",
-        "seconds": 0.8
+        "seconds": 1.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p974 56908 against p464 65414c01"
-        ],
         "rates": [
           {
-            "p974 56908 against p464 65414c01": [
-              0,
-              5.68e-14
+            "p974 56908 against p464 65414": [
+              1,
+              5.5e-13
             ]
           }
         ],
@@ -334,15 +320,7 @@
             ]
           ]
         ],
-        "why": [
-          "p974 56908 against p464 65414c01 is held by friction pins the control doesn't reach"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p974 56908 against p464 65414c01",
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -360,7 +338,7 @@
           {
             "p343 15460": [
               0.00884,
-              2.39e-12
+              2.72e-12
             ],
             "p345 15460": [
               0.123,
@@ -374,15 +352,15 @@
             ],
             "p345 15460": [
               0.00884,
-              2.31e-12
+              2.67e-12
             ]
           }
         ],
         "back": [
           [
             [
-              0.4,
-              0.34
+              0.07,
+              0.06
             ],
             [
               0,
@@ -395,16 +373,16 @@
               0.01
             ],
             [
-              0.4,
-              0.34
+              0.07,
+              0.06
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.4,
-              0.34
+              0.07,
+              0.06
             ],
             [
               0,
@@ -417,8 +395,8 @@
               0.01
             ],
             [
-              0.4,
-              0.34
+              0.07,
+              0.06
             ]
           ]
         ],
@@ -440,7 +418,7 @@
             "p343 15460"
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1.4
       },
       {
         "result": "skipped",
@@ -456,7 +434,7 @@
         ],
         "rates": [
           {
-            "p464 65414c01 against p270 14720": [
+            "p464 65414 against p270 14720": [
               1,
               90
             ],
@@ -566,9 +544,16 @@
           [],
           []
         ],
-        "seconds": 2.2
+        "seconds": 3.4
       }
     ],
-    "peak": 609
+    "peak": 592,
+    "replay": {
+      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "61e034092bd4436f33c91d7c5b34fd3217209d3d27707801b1726216280107c3"
+    }
   }
 }

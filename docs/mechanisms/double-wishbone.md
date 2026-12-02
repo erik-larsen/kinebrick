@@ -4,7 +4,7 @@ Each wheel's hub rides between an upper and a lower arm. (Suspension.)
 
 First appears in 1988, in [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car): The front wheels have independent suspension: each rides on two grey suspension arms, upper and lower, with a shock absorber, and moves up and down.
 
-Used in 18 of the 186 surveyed sets, by 27 functions. Kinebrick: 14 works, 5 partly, 7 no, 1 skipped.
+Used in 18 of the 186 surveyed sets, by 27 functions. Kinebrick: 16 works, 4 partly, 6 no, 1 skipped.
 
 ## By decade
 
@@ -41,12 +41,12 @@ Each detail by the set it first appears in.
 
 **2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1)**
 
-- Each wheel has independent suspension: its hub rides on an upper and a lower suspension arm, with a shock absorber from the lower arm up to the frame, so each wheel moves up and down on its own; pressing the body down lowers it between the wheels, which tilt in. (partly)
+- Each wheel has independent suspension: its hub rides on an upper and a lower suspension arm, with a shock absorber from the lower arm up to the frame, so each wheel moves up and down on its own; pressing the body down lowers it between the wheels, which tilt in. (works)
 
 **2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
 
 - The left ski has independent suspension: it rides on two wishbones of thin grey beams, upper and lower, and moves up and down, the yellow shock absorber squeezing. (works)
-- The right ski has independent suspension, as the left. (partly)
+- The right ski has independent suspension, as the left. (works)
 
 **2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
 
@@ -102,7 +102,7 @@ Each detail by the set it first appears in.
 
 **2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
 
-- Each front wheel rides on its own pair of wishbones (independent suspension), sprung by a shock absorber. (no)
+- Each front wheel rides on its own pair of wishbones (independent suspension), sprung by a shock absorber. (partly)
 - *rear:* The rear wheels ride on their own suspension arms with shock absorbers. (works)
 
 ---

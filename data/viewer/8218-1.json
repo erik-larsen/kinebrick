@@ -1,25 +1,25 @@
 {
   "set": "8218-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T13:17:10.844Z",
-  "load": 4.2,
+  "commit": "d27c448a",
+  "date": "2026-12-02T09:02:48.922Z",
+  "load": 21,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 66,
-  "seconds": 72,
+  "seconds": 33,
   "functions": [
     {
       "function": 1,
       "does": "Rolling the trike turns the right rear wheel, whose axle turns the crank under the engine and pumps the yellow piston up and down in the cylinder; the cylinder stays put on the frame.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "msOneCall": 13,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 23
+        "B": 0
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 50,
-          "msOneCall": 9,
+          "ms": 56,
+          "msOneCall": 13,
           "stops": [],
           "moved": {
             "p4 2853 against p8 32009": [
@@ -56,61 +56,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 44,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {
-            "p4 2853 against p8 32009": [
-              0,
-              85.94
-            ],
-            "p22 2852 against p8 32009": [
-              15,
-              14.44
-            ],
-            "p46 2851 against p8 32009": [
-              10.56,
-              0
-            ],
-            "p44 2850 against p8 32009": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p0 2994",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 40,
-          "msOneCall": 1,
-          "stops": [],
-          "moved": {
-            "p4 2853 against p8 32009": [
-              0,
-              85.94
-            ],
-            "p22 2852 against p8 32009": [
-              15,
-              14.44
-            ],
-            "p46 2851 against p8 32009": [
-              10.56,
-              0
-            ],
-            "p44 2850 against p8 32009": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p0 2994",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 38,
+          "ms": 43,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -135,47 +81,29 @@
       ],
       "B": [
         {
-          "control": "p1 2994",
-          "seen": true,
-          "cameraTurns": 0,
-          "motor": false,
-          "shift": [],
-          "moved": [
-            "p4 2853 against p8 32009",
-            "p22 2852 against p8 32009",
-            "p46 2851 against p8 32009"
+          "control": [
+            "p1 2994",
+            "p0 2994"
           ],
-          "stops": []
-        },
-        {
-          "control": "p0 2994",
-          "seen": true,
-          "cameraTurns": 0,
-          "motor": false,
-          "shift": [],
-          "moved": [
-            "p4 2853 against p8 32009",
-            "p22 2852 against p8 32009",
-            "p46 2851 against p8 32009"
-          ],
-          "stops": []
+          "together": true,
+          "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 28
+      "seconds": 1
     },
     {
       "function": 3,
       "does": "The front wheel rolls freely on its axle between the fork's tips.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msPerStep": 0,
+      "msOneCall": 13,
+      "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 11
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -185,8 +113,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
-          "msOneCall": 7,
+          "ms": 53,
+          "msOneCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -195,8 +123,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
-          "msOneCall": 1,
+          "ms": 48,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -208,38 +136,62 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            42.23
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 12
     },
     {
       "function": 4,
       "does": "The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msPerStep": 0,
+      "msOneCall": 10,
+      "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 24
+        "A": 2,
+        "B": 16
       },
       "stop": {
         "control": "p60 32062",
         "way": 1,
-        "went": 1.291,
+        "went": 0.837,
         "asked": 1.5,
         "by": [
-          "29/50"
+          "ground: p64"
         ]
       },
       "stops": [
-        "29/50",
-        "30/55"
+        "ground: p64"
       ],
       "A": [
         {
@@ -253,26 +205,22 @@
             ]
           },
           "asked": 1.5,
-          "went": 1.291,
-          "ms": 15,
-          "msOneCall": 7,
+          "went": 0.837,
+          "ms": 37,
+          "msOneCall": 10,
           "stops": [
-            "29/50"
+            "ground: p64"
           ],
           "moved": {
             "p49 4519 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              47.97
             ],
             "p66 2994 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              47.98
             ],
             "p29 32056 against p8 32009": [
-              0,
-              0
-            ],
-            "p1 2994 against p8 32009": [
               0,
               0
             ]
@@ -289,26 +237,22 @@
             ]
           },
           "asked": 1.5,
-          "went": -1.291,
-          "ms": 11,
-          "msOneCall": 1,
+          "went": -0.837,
+          "ms": 29,
+          "msOneCall": 3,
           "stops": [
-            "30/55"
+            "ground: p64"
           ],
           "moved": {
             "p49 4519 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              47.97
             ],
             "p66 2994 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              48.11
             ],
             "p29 32056 against p8 32009": [
-              0,
-              0
-            ],
-            "p1 2994 against p8 32009": [
               0,
               0
             ]
@@ -317,27 +261,35 @@
         {
           "control": "p61 32062",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 60,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                45
+              ]
+            }
+          ],
           "asked": 1.5,
-          "went": 1.291,
-          "ms": 11,
+          "went": 0.837,
+          "ms": 29,
           "msOneCall": 1,
           "stops": [
-            "29/50"
+            "ground: p64"
           ],
           "moved": {
             "p49 4519 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              47.97
             ],
             "p66 2994 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              47.98
             ],
             "p29 32056 against p8 32009": [
-              0,
-              0
-            ],
-            "p1 2994 against p8 32009": [
               0,
               0
             ]
@@ -346,27 +298,35 @@
         {
           "control": "p61 32062",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 60,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                45
+              ]
+            }
+          ],
           "asked": 1.5,
-          "went": -1.291,
-          "ms": 10,
-          "msOneCall": 1,
+          "went": -0.837,
+          "ms": 28,
+          "msOneCall": 2,
           "stops": [
-            "30/55"
+            "ground: p64"
           ],
           "moved": {
             "p49 4519 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              47.97
             ],
             "p66 2994 against p8 32009": [
-              25.8,
-              73.95
+              16.74,
+              48.11
             ],
             "p29 32056 against p8 32009": [
-              0,
-              0
-            ],
-            "p1 2994 against p8 32009": [
               0,
               0
             ]
@@ -380,12 +340,51 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            78.66,
+            93.83
+          ],
           "moved": [
             "p49 4519 against p8 32009",
             "p66 2994 against p8 32009"
           ],
+          "went": {
+            "p49 4519 against p8 32009": [
+              29.2,
+              93.83
+            ],
+            "p66 2994 against p8 32009": [
+              29.2,
+              93.87
+            ]
+          },
+          "staysWent": {
+            "p29 32056 against p8 32009": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": [
-            "30/55"
+            "ground: p64"
           ]
         },
         {
@@ -393,14 +392,54 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 60,
+              "seen": true,
+              "said": [],
+              "freed": [
+                45
+              ]
+            }
+          ],
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            }
+          ],
+          "controlWent": [
+            80.79,
+            97.21
+          ],
           "moved": [
             "p49 4519 against p8 32009",
             "p66 2994 against p8 32009"
           ],
+          "went": {
+            "p49 4519 against p8 32009": [
+              29.99,
+              97.21
+            ],
+            "p66 2994 against p8 32009": [
+              29.99,
+              97.24
+            ]
+          },
+          "staysWent": {
+            "p29 32056 against p8 32009": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": [
-            "30/55",
-            "29/50"
+            "ground: p64"
           ]
         }
       ],
@@ -408,19 +447,19 @@
         {
           "control": "p60 32062",
           "judged": "stands",
-          "why": "stopped at +1.291 rad (29/50); -1.291 rad (30/55); kinds fork-steering, friction-brake"
+          "why": "stopped at +0.837 rad (ground: p64); -0.837 rad (ground: p64); kinds fork-steering, friction-brake"
         },
         {
           "control": "p61 32062",
           "judged": "stands",
-          "why": "stopped at +1.291 rad (29/50); -1.291 rad (30/55); kinds fork-steering, friction-brake"
+          "why": "stopped at +0.837 rad (ground: p64); -0.837 rad (ground: p64); kinds fork-steering, friction-brake"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 29
+      "seconds": 21
     }
   ]
 }

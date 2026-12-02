@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) and [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 137 works, 13 partly, 2 skipped, 2 not checked.
+Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 140 works, 10 partly, 2 skipped, 2 not checked.
 
 ## By decade
 
@@ -66,7 +66,7 @@ Each detail by the set it first appears in.
 
 **1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter)**
 
-- Pushed along, the three wheels roll freely on their axle pins. (partly)
+- Pushed along, the three wheels roll freely on their axle pins. (works)
 - *engines:* The two yellow engines either side of the rotor housing turn freely on their axles. (works)
 
 **1981, [8845 Dune Buggy](https://erik-larsen.github.io/kinebrick/?model=8845-Dune%20Buggy)**
@@ -520,7 +520,7 @@ Each detail by the set it first appears in.
 
 **2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
 
-- The front wheels roll freely and turn with the steering. (partly)
+- The front wheels roll freely and turn with the steering. (works)
 
 **2019, [42095 Remote-Controlled Stunt Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42095-1)**
 
@@ -575,7 +575,7 @@ Each detail by the set it first appears in.
 
 **2021, [42123 McLaren Senna GTR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42123-1)**
 
-- The front wheels and the left rear wheel roll freely. (partly)
+- The front wheels and the left rear wheel roll freely. (works)
 
 **2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
 

@@ -1,25 +1,25 @@
 {
   "set": "8419-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T14:13:50.864Z",
-  "load": 13.5,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:43:44.358Z",
+  "load": 4.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 280,
-  "seconds": 33,
+  "seconds": 24,
   "functions": [
     {
       "function": 2,
       "does": "The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams.",
       "verdict": "shown",
-      "msOneCall": 21,
-      "msPerStep": 3,
+      "msOneCall": 25,
+      "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 137,
-          "msOneCall": 21,
+          "ms": 103,
+          "msOneCall": 25,
           "stops": [],
           "moved": {
             "p180 4716 against p212 32009": [
@@ -72,7 +72,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 109,
+          "ms": 80,
           "msOneCall": 4,
           "stops": [],
           "moved": {
@@ -118,6 +118,28 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            138.2
+          ],
           "moved": [
             "p180 4716 against p212 32009",
             "p172 3648b against p212 32009",
@@ -126,25 +148,61 @@
             "p115 32140 against p212 32009",
             "p284 2950 against p212 32009"
           ],
+          "went": {
+            "p180 4716 against p212 32009": [
+              0,
+              138.2
+            ],
+            "p172 3648b against p212 32009": [
+              0,
+              5.76
+            ],
+            "p144 32449 against p212 32009": [
+              2.39,
+              4.56
+            ],
+            "p148 32063 against p212 32009": [
+              5.09,
+              1.63
+            ],
+            "p115 32140 against p212 32009": [
+              2.87,
+              2.6
+            ],
+            "p284 2950 against p212 32009": [
+              16.45,
+              2.6
+            ]
+          },
+          "staysWent": {
+            "p204 32269 against p212 32009": [
+              0,
+              0
+            ],
+            "p57 48168 against p0 41239": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip.",
-      "verdict": "not shown",
-      "why": "A: p284 2950 against p115 32140 not moved",
-      "msOneCall": 12,
-      "msPerStep": 7,
+      "verdict": "shown",
+      "msOneCall": 15,
+      "msPerStep": 4,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 0,
-        "B": 12
+        "A": 1,
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -152,43 +210,46 @@
         {
           "control": "p204 32269",
           "way": 1,
+          "pinsAsked": [
+            280
+          ],
           "asked": 1.5,
-          "went": 0.244,
-          "ms": 49,
-          "msOneCall": 12,
+          "went": 1.5,
+          "ms": 170,
+          "msOneCall": 15,
           "stops": [],
           "moved": {
             "p188 32269 against p212 32009": [
               0,
-              13.99
+              85.94
             ],
             "p176 4019 against p212 32009": [
               0,
-              17.49
+              107.43
             ],
             "p98 32198 against p212 32009": [
               0,
-              17.49
+              107.43
             ],
             "p102 3326b against p212 32009": [
-              0,
-              17.49
+              0.01,
+              107.43
             ],
             "p129 4716 against p115 32140": [
               0,
-              17.49
+              107.43
             ],
             "p135 3647 against p115 32140": [
               0,
-              2.19
+              13.43
             ],
             "p279 32525 against p115 32140": [
-              1.02,
-              0.08
+              25.34,
+              24.2
             ],
             "p284 2950 against p115 32140": [
-              0.89,
-              0.99
+              67.5,
+              50.73
             ],
             "p115 32140 against p212 32009": [
               0,
@@ -203,43 +264,46 @@
         {
           "control": "p204 32269",
           "way": -1,
+          "pinsAsked": [
+            280
+          ],
           "asked": 1.5,
-          "went": -0.244,
-          "ms": 48,
-          "msOneCall": 7,
+          "went": -1.5,
+          "ms": 166,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p188 32269 against p212 32009": [
               0,
-              13.99
+              85.94
             ],
             "p176 4019 against p212 32009": [
               0,
-              17.49
+              107.43
             ],
             "p98 32198 against p212 32009": [
               0,
-              17.49
+              107.43
             ],
             "p102 3326b against p212 32009": [
-              0,
-              17.49
+              0.01,
+              107.43
             ],
             "p129 4716 against p115 32140": [
               0,
-              17.49
+              107.43
             ],
             "p135 3647 against p115 32140": [
               0,
-              2.19
+              13.43
             ],
             "p279 32525 against p115 32140": [
-              1.02,
-              0.07
+              28.33,
+              27.05
             ],
             "p284 2950 against p115 32140": [
-              0.89,
-              0.99
+              75.46,
+              60.3
             ],
             "p115 32140 against p212 32009": [
               0,
@@ -258,7 +322,32 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "pinsAsked": [
+            280
+          ],
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            97.55
+          ],
           "moved": [
             "p188 32269 against p212 32009",
             "p176 4019 against p212 32009",
@@ -269,10 +358,55 @@
             "p279 32525 against p115 32140",
             "p284 2950 against p115 32140"
           ],
+          "went": {
+            "p188 32269 against p212 32009": [
+              0,
+              97.55
+            ],
+            "p176 4019 against p212 32009": [
+              0,
+              121.93
+            ],
+            "p98 32198 against p212 32009": [
+              0,
+              121.93
+            ],
+            "p102 3326b against p212 32009": [
+              0,
+              121.93
+            ],
+            "p129 4716 against p115 32140": [
+              0,
+              121.93
+            ],
+            "p135 3647 against p115 32140": [
+              0,
+              15.25
+            ],
+            "p279 32525 against p115 32140": [
+              30.77,
+              29.72
+            ],
+            "p284 2950 against p115 32140": [
+              81.97,
+              65.57
+            ]
+          },
+          "staysWent": {
+            "p115 32140 against p212 32009": [
+              0,
+              0
+            ],
+            "p205 32269 against p212 32009": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 13
     }
   ]
 }

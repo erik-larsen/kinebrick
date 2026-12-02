@@ -38,6 +38,10 @@ export function bushGrips(roles: string[], cyls: WorldCylinder[]): Connection[] 
 // rear cross axle turns its lower links so). The bush's teeth are at the end its hole runs to
 // (its round section), the toggle joint's at the end its pin hole runs to, away from its axle
 // hole; the two face each other, touching.
+// Two toothed toggle joints pushed face to face lock each other the same way (decision 421): the
+// teeth round one's pin hole fit those round the other's, so they turn together on the pin that
+// joins them (the 8855 Prop Plane's elevator linkage). Read only where their rings of teeth face
+// each other, touching, as for a bush.
 export function toothedBushes(roles: string[], cyls: WorldCylinder[]): Connection[] {
   const TOUCH = 2; // LDU: how far apart the two rings of teeth may be
   const end = (c: WorldCylinder) => c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, sec) => sum + sec.length, 0));
@@ -48,6 +52,13 @@ export function toothedBushes(roles: string[], cyls: WorldCylinder[]): Connectio
     for (const hole of holes) {
       if (bush.dir.dot(hole.dir) > -1 + ANGLE_TOLERANCE || teeth.distanceTo(end(hole)) > TOUCH) continue;
       result.push({ male: bush.part, female: hole.part, kind: 'rigid', from: teeth, to: end(hole) });
+    }
+  }
+  for (let i = 0; i < holes.length; i++) {
+    for (let j = i + 1; j < holes.length; j++) {
+      const [a, b] = [holes[i], holes[j]];
+      if (a.part === b.part || a.dir.dot(b.dir) > -1 + ANGLE_TOLERANCE || end(a).distanceTo(end(b)) > TOUCH) continue;
+      result.push({ male: a.part, female: b.part, kind: 'rigid', from: end(a), to: end(b) });
     }
   }
   return result;

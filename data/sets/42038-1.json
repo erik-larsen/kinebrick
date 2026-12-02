@@ -23,6 +23,7 @@
         ],
         "source": "book 1: steps 1-9 (the vertical shaft and bevel gears, pages 3-6), front axle steps 1-17 (the rack, pages 38-44), steps 47-53 (front axle fitted; step 53 on page 56 draws the gear turning and the front tracks swinging)",
         "control": "p170 32270",
+        "lifted": true,
         "moves": [
           "p290 32270",
           "p288 64781",
@@ -168,6 +169,7 @@
           "crawler-tracks"
         ],
         "source": "book 2: track steps 1-8 and 99-101 (pages 38-47)",
+        "lifted": true,
         "control": [
           "p646 41239",
           "p671 41239",
@@ -212,14 +214,13 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 20,
+    "commit": "808891a1",
+    "date": "2026-12-02",
+    "seconds": 36,
     "counts": {
-      "works": 7,
+      "works": 8,
       "no": 1,
       "skipped": 1,
-      "partly": 1,
       "not checked": 2
     },
     "loose": [
@@ -253,7 +254,7 @@
               0.00438
             ],
             "p288 64781": [
-              0,
+              2.81e-8,
               15.9
             ],
             "p284 92909": [
@@ -309,7 +310,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 2.3
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -331,11 +332,11 @@
             ],
             "p6 94925": [
               1.67,
-              9.47e-15
+              9.82e-15
             ],
             "p111 62520": [
               1.67,
-              2.12e-21
+              1.71e-15
             ],
             "p113 92695": [
               1.67,
@@ -399,7 +400,7 @@
             0.8
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -445,11 +446,11 @@
             ],
             "p323 64782": [
               0,
-              4.99e-35
+              6.05e-35
             ],
             "p112 92696": [
               0,
-              9.98e-35
+              1.21e-34
             ]
           }
         ],
@@ -483,7 +484,7 @@
             "limit"
           ]
         ],
-        "seconds": 1.4
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -549,7 +550,7 @@
             0.5
           ]
         ],
-        "seconds": 0.6
+        "seconds": 1
       },
       {
         "result": "works",
@@ -599,7 +600,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -645,7 +646,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1.4
       },
       {
         "result": "no",
@@ -743,8 +744,8 @@
             "no motion"
           ],
           [
-            "stuck",
-            "stuck"
+            "no motion",
+            "no motion"
           ]
         ],
         "pushed": [
@@ -761,14 +762,14 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 2.4
+        "seconds": 7
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -779,16 +780,16 @@
             -1.23
           ],
           [
-            0.17,
-            -0.03
+            1.5,
+            -1.5
           ],
           [
-            0.17,
-            -0.03
+            1.23,
+            -1.5
           ],
           [
-            0.03,
-            -0.17
+            1.5,
+            -1.5
           ],
           [
             1.5,
@@ -799,8 +800,8 @@
             -1.5
           ],
           [
-            0.03,
-            -0.17
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
@@ -987,16 +988,16 @@
             "limit"
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
           ],
           [
             "limit",
-            "limit"
+            null
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
           ],
           [
             null,
@@ -1007,8 +1008,8 @@
             null
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
           ]
         ],
         "movedBy": [
@@ -1021,8 +1022,6 @@
           [],
           []
         ],
-        "cause": "stopped-endless",
-        "detail": "p745 57519: p284 92909 against p741 92907",
         "collisionStops": [
           [
             1,
@@ -1033,71 +1032,15 @@
             1.23
           ],
           [
-            2,
-            1,
-            238,
-            716,
-            0.17,
-            0.17
-          ],
-          [
-            2,
-            -1,
-            238,
-            716,
-            0.03,
-            0.03
-          ],
-          [
             3,
             1,
-            284,
-            741,
-            0.17,
-            0.17
-          ],
-          [
-            3,
-            -1,
-            284,
-            741,
-            0.03,
-            0.03
-          ],
-          [
-            4,
-            1,
-            284,
-            741,
-            0.03,
-            0.03
-          ],
-          [
-            4,
-            -1,
-            284,
-            741,
-            0.17,
-            0.17
-          ],
-          [
-            7,
-            1,
-            238,
-            716,
-            0.03,
-            0.03
-          ],
-          [
-            7,
-            -1,
-            238,
-            716,
-            0.17,
-            0.17
+            616,
+            726,
+            1.23,
+            1.23
           ]
         ],
-        "seconds": 5.4
+        "seconds": 11.4
       },
       {
         "result": "not checked",
@@ -1138,13 +1081,20 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1.2
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 805
+    "peak": 747,
+    "replay": {
+      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "0b9e769ba121146465ad0d5fec278af7e5bba405ac0ae31ff411bf5ae02799f2"
+    }
   }
 }

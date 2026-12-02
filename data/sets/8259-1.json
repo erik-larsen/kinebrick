@@ -62,13 +62,11 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 5,
+    "commit": "808891a1",
+    "date": "2026-12-02",
+    "seconds": 2,
     "counts": {
       "partly": 1,
-      "not back": 1,
-      "torn": 1,
       "works": 1,
       "skipped": 1
     },
@@ -76,95 +74,97 @@
     "functions": [
       {
         "result": "partly",
-        "turned": [
-          [
-            5.44,
-            5.44
-          ]
-        ],
-        "still": [
-          "p39 3647 against p0 32523",
-          "p57 2825 against p0 32523",
-          "p58 2825 against p0 32523",
-          "p157 3832 against p0 32523"
-        ],
-        "moved": [
-          "p75 4019 against p0 32523"
-        ],
-        "rates": [
-          {
-            "p56 4716 against p0 32523": [
-              1,
-              9.74e-10
-            ],
-            "p39 3647 against p0 32523": [
-              0.125,
-              3.15e-8
-            ],
-            "p57 2825 against p0 32523": [
-              0.125,
-              3.15e-8
-            ],
-            "p58 2825 against p0 32523": [
-              0.125,
-              3.15e-8
-            ],
-            "p157 3832 against p0 32523": [
-              0.0682,
-              9.44
-            ],
-            "p75 4019 against p0 32523": [
-              0.212,
-              1.3e-13
-            ],
-            "p74 4019 against p0 32523": [
-              0.164,
-              5.34e-13
+        "hold": {
+          "reason": "The viewer's own turn of the knob goes 1.5 rad the way that raises the blade, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. The check turns them at the same rate and passes the function on its other way, which the floor stops after 0.2 rad with the gears at 0.39 degree. By hand p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376; the ways set right by the worker's trace, decision 415.",
+          "date": "2026-12-01"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -0.2
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p56 4716 against p0 32523": [
+                1,
+                0
+              ],
+              "p39 3647 against p0 32523": [
+                0.124,
+                1.54e-12
+              ],
+              "p57 2825 against p0 32523": [
+                0.124,
+                1.54e-12
+              ],
+              "p58 2825 against p0 32523": [
+                0.124,
+                1.54e-12
+              ],
+              "p157 3832 against p0 32523": [
+                0.0678,
+                9.38
+              ],
+              "p75 4019 against p0 32523": [
+                0.0339,
+                0
+              ],
+              "p74 4019 against p0 32523": [
+                0.0339,
+                0
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "p56 4716 against p0 32523": 0
+            }
+          ],
+          "back": [
             [
-              2.43,
-              2.49
-            ],
-            [
-              2.47,
-              2.53
+              [
+                0.16,
+                0.11
+              ],
+              [
+                0.02,
+                0.01
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              1.56,
-              2.85
-            ],
-            [
-              1.58,
-              2.89
+              [
+                0.14,
+                0.06
+              ],
+              [
+                0.02,
+                0.01
+              ]
             ]
-          ]
-        ],
-        "strayed": [
-          "p2 3749"
-        ],
-        "stop": [
-          [
-            "stuck",
-            "stuck"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "too-little",
-        "detail": "p39 3647 against p0 32523",
-        "seconds": 4.6
+          ],
+          "stop": [
+            [
+              null,
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              -1,
+              142,
+              142,
+              0.2,
+              0.2
+            ]
+          ],
+          "seconds": 0.5
+        }
       },
       {
         "result": "works",
@@ -185,11 +185,11 @@
         "back": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ],
@@ -230,13 +230,20 @@
           [],
           []
         ],
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 386
+    "peak": 304,
+    "replay": {
+      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "45dbbf7dd883a9b250cc5309ed637b53be1d59ae03445c877fb58f08c036053b",
+      "plan": "one",
+      "readings": "49b5197d2c4527a3be502a3305031fe4eaabeecc193f547cb831df2f553725a8"
+    }
   }
 }

@@ -1,25 +1,25 @@
 {
   "set": "42032-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T14:12:14.967Z",
-  "load": 17,
+  "commit": "1707b79c",
+  "date": "2026-12-02T04:26:06.705Z",
+  "load": 9.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 245,
-  "seconds": 61,
+  "seconds": 44,
   "functions": [
     {
       "function": 1,
       "does": "The gear-wheel knob at the back turns a worm, which turns a 24-tooth gear behind the cab; cranks on the gear's axle push links that raise and lower the two loader arms, carrying the bucket and the fork with them. The worm holds the arms wherever they're left.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 21,
       "msPerStep": 3,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 109,
-          "msOneCall": 15,
+          "ms": 123,
+          "msOneCall": 21,
           "stops": [],
           "moved": {
             "p15 4716 against p0 32009": [
@@ -102,30 +102,82 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            94.99
+          ],
           "moved": [
             "p15 4716 against p0 32009",
+            "p28 3648b against p0 32009",
+            "p97 32278 against p0 32009",
+            "p120 32278 against p0 32009",
             "p116 3706 against p0 32009",
             "p139 59443 against p0 32009"
           ],
+          "went": {
+            "p15 4716 against p0 32009": [
+              0,
+              94.99
+            ],
+            "p28 3648b against p0 32009": [
+              0,
+              3.96
+            ],
+            "p97 32278 against p0 32009": [
+              4.21,
+              1.72
+            ],
+            "p120 32278 against p0 32009": [
+              4.21,
+              1.72
+            ],
+            "p116 3706 against p0 32009": [
+              9.03,
+              1.72
+            ],
+            "p139 59443 against p0 32009": [
+              9.09,
+              1.72
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The upright lever on the right loader arm tilts the fork above the bucket up and down, through a long white link along the arm.",
-      "verdict": "not shown",
-      "why": "A: p107 87083 against p97 32278, p139 59443 against p97 32278 not moved",
-      "msOneCall": 1,
+      "verdict": "shown",
+      "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 13
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -143,7 +195,7 @@
           "asked": 1.5,
           "went": 0,
           "ms": 0,
-          "msOneCall": 1,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p107 87083 against p97 32278": [
@@ -206,31 +258,67 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            59.29,
+            69.52
+          ],
           "moved": [
             "p107 87083 against p97 32278",
             "p139 59443 against p97 32278"
           ],
+          "went": {
+            "p107 87083 against p97 32278": [
+              59.29,
+              69.52
+            ],
+            "p139 59443 against p97 32278": [
+              67.13,
+              68.03
+            ]
+          },
+          "staysWent": {
+            "p97 32278 against p0 32009": [
+              0,
+              0
+            ],
+            "p114 42032 - 33299b against p97 32278": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": [
             "97/149",
-            "117/144"
+            "117/145"
           ]
         }
       ],
-      "seconds": 18
+      "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "seconds": 8
     },
     {
       "function": 4,
       "does": "The two tracks run round their wheels, so the loader rolls along.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 18,
       "msPerStep": 2,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 4,
+        "reach": 1,
         "A": 0,
-        "B": 16
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -240,8 +328,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 83,
-          "msOneCall": 15,
+          "ms": 70,
+          "msOneCall": 18,
           "stops": [],
           "moved": {}
         },
@@ -250,8 +338,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 50,
-          "msOneCall": 3,
+          "ms": 41,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -260,7 +348,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 49,
+          "ms": 42,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -270,8 +358,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 46,
-          "msOneCall": 3,
+          "ms": 42,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         }
@@ -283,7 +371,32 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            108.83
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         },
         {
@@ -292,11 +405,36 @@
           "cameraTurns": 3,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            112.26
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 27
+      "seconds": 23
     }
   ]
 }

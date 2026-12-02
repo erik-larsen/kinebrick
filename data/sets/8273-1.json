@@ -211,13 +211,13 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 53,
+    "commit": "808891a1",
+    "date": "2026-12-02",
+    "seconds": 37,
     "counts": {
-      "works": 7,
+      "works": 6,
       "no": 1,
-      "partly": 2,
+      "partly": 3,
       "not checked": 1,
       "skipped": 1
     },
@@ -274,11 +274,11 @@
             ],
             "p4004 56145": [
               0,
-              1.44e-15
+              1.45e-16
             ],
             "p4006 56145": [
               0,
-              1.44e-15
+              1.45e-16
             ]
           }
         ],
@@ -306,7 +306,7 @@
             ]
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.4
       },
       {
         "result": "no",
@@ -336,7 +336,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -350,7 +350,7 @@
           {
             "p763 32012": [
               1,
-              4.74e-14
+              2.84e-14
             ],
             "p3954 30395": [
               0,
@@ -388,7 +388,7 @@
             null
           ]
         ],
-        "seconds": 20.7
+        "seconds": 3.8
       },
       {
         "result": "partly",
@@ -411,7 +411,7 @@
             ],
             "p212 48168": [
               0,
-              3.8e-96
+              3.19e-97
             ],
             "p455 32525": [
               0,
@@ -456,7 +456,7 @@
         ],
         "cause": "not-driven",
         "detail": "p212 48168",
-        "seconds": 2.2
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -493,7 +493,7 @@
             ],
             "p212 48168": [
               1,
-              3.79e-14
+              1.36e-13
             ]
           }
         ],
@@ -540,11 +540,11 @@
           {
             "p463 4716": [
               1,
-              6.84e-13
+              6.76e-13
             ],
             "p470 3647": [
               0.125,
-              5.42e-20
+              1.78e-20
             ],
             "p489 32524": [
               0.125,
@@ -580,7 +580,7 @@
             ]
           ]
         ],
-        "seconds": 2.4
+        "seconds": 2.3
       },
       {
         "result": "not checked",
@@ -610,11 +610,11 @@
             ],
             "p4008 56145": [
               0,
-              2e-15
+              6.99e-16
             ],
             "p212 48168": [
               0,
-              1.33e-38
+              2.67e-41
             ]
           }
         ],
@@ -661,69 +661,76 @@
         "seconds": 1.8
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p357 32316": [
+        "result": "partly",
+        "hold": {
+          "reason": "Under a hand the tailgate swings 142 degrees, but the beam p370, listed to stay, moves 45 LDU and turns 32 degrees with it. The viewer's own turn does not take the control p345. Full viewer sweep at ac22e339, decision 363.",
+          "date": "2026-11-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0,
+              -1.5
+            ]
+          ],
+          "rates": [
+            {
+              "p357 32316": [
+                1,
+                40
+              ],
+              "p370 40490": [
+                0,
+                1.01e-76
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              null
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
               1,
-              40
-            ],
-            "p370 40490": [
-              0,
-              1.66e-74
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
+              331,
+              348,
               0,
               0
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            null
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            331,
-            348,
-            0,
-            0
-          ]
-        ],
-        "seconds": 2
+          ],
+          "seconds": 1.8
+        }
       },
       {
         "result": "works",
@@ -797,7 +804,7 @@
             0.2
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -967,13 +974,20 @@
           [],
           []
         ],
-        "seconds": 16.4
+        "seconds": 18.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 801
+    "peak": 616,
+    "replay": {
+      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "281ef20bb4bdf0b316162866c5927c35ec572584b7085b22879feabe200a5342",
+      "plan": "one",
+      "readings": "cad7f5cb29f8c80753321c6cf1f3317440cbbba3b06aea356668261afd1abf88"
+    }
   }
 }

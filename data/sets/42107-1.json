@@ -36,6 +36,12 @@
           "sequential-gearbox: 2 speeds"
         ],
         "source": "book: steps 40-60 (gearbox and engine: crankshaft, rods and four yellow pistons), step 97 (the output shaft and sprocket), steps 125-130 (rear wheel and chain), page 121 bottom inset",
+        "first": [
+          {
+            "control": "p127 18947",
+            "by": 10
+          }
+        ],
         "control": "p247 35189",
         "moves": [
           "p288 23948",
@@ -155,9 +161,9 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 8,
+    "commit": "808891a1",
+    "date": "2026-12-02",
+    "seconds": 12,
     "counts": {
       "works": 4,
       "partly": 1,
@@ -240,7 +246,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -250,13 +256,6 @@
             -1.5
           ]
         ],
-        "still": [
-          "p185 2854",
-          "p190 2851",
-          "p191 2851",
-          "p192 2851",
-          "p193 2851"
-        ],
         "moved": [
           "p379 88516"
         ],
@@ -264,55 +263,55 @@
           {
             "p288 23948": [
               1.52,
-              4.77e-13
+              5.52e-13
             ],
             "p289 94925": [
               1.52,
-              4.94e-13
+              5.6e-13
             ],
             "p185 2854": [
-              5.62e-8,
-              3.88e-13
+              1.52,
+              7.81e-13
             ],
             "p190 2851": [
-              5.62e-8,
-              6.75e-13
+              1.12e-7,
+              7.28
             ],
             "p191 2851": [
-              5.62e-8,
-              5.43e-13
+              1.12e-7,
+              11.6
             ],
             "p192 2851": [
-              5.62e-8,
-              6.05e-13
+              1.12e-7,
+              9.57
             ],
             "p193 2851": [
-              5.62e-8,
-              6.38e-13
+              1.12e-7,
+              12.1
             ],
             "p379 88516": [
               1,
-              7.03e-13
+              8.55e-13
             ]
           }
         ],
         "expected": [
           {
-            "p190 2851": 0,
-            "p191 2851": 0,
-            "p192 2851": 0,
-            "p193 2851": 0
+            "p190 2851": 7.28,
+            "p191 2851": 11.6,
+            "p192 2851": 9.57,
+            "p193 2851": 12.1
           }
         ],
         "back": [
           [
             [
-              0.09,
-              0.01
+              0.03,
+              0
             ],
             [
-              0.07,
-              0.01
+              0.04,
+              0
             ]
           ]
         ],
@@ -331,9 +330,9 @@
         "judged": [
           0
         ],
-        "cause": "not-driven",
-        "detail": "p185 2854",
-        "seconds": 1.7
+        "cause": "stay-chosen",
+        "detail": "p379 88516",
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -493,7 +492,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.9
       },
       {
         "result": "no",
@@ -536,7 +535,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.6
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -552,11 +551,11 @@
         "back": [
           [
             [
-              0.07,
+              0.08,
               0.01
             ],
             [
-              0.09,
+              0.07,
               0.01
             ]
           ]
@@ -573,7 +572,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 2.1
       },
       {
         "result": "no",
@@ -636,13 +635,20 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 0.3
+        "seconds": 0.6
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 753
+    "peak": 722,
+    "replay": {
+      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "2807cd481dd8631eb667ae517a99846f138fa8ffe59d68da5ec8e291af293005"
+    }
   }
 }
