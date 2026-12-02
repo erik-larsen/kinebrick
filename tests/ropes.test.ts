@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PlacedPath } from '../src/ldr.ts';
-import { guidesOf, hangsAt, ropesOf } from '../src/inference/ropes.ts';
+import { guidesOf, hangsFrom, ropesOf } from '../src/inference/ropes.ts';
 import { loadModel } from '../scripts/load-model.ts';
 
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -44,13 +44,11 @@ describe('ropes drawn with no wind round a drum', () => {
     expect(ropesOf([{ ...rope([0, 0, 0], [100, 0, 0]), skin: '166.dat' }, withCircle], roles)).toEqual([]);
   });
 
-  it('hangs from the first point 20 LDU back outside the hook, stepping over the loop through its eye', () => {
-    // Down past the hook's eye and back up into it (the hook's shape: y from 90 to 125; LDraw's y
-    // points down).
-    const points = rope([0, 0, 0], [0, 70, 0], [10, 120, 0], [0, 95, 0]).points;
-    const inHook = (p: Vector3) => p.y >= 90 && p.y <= 125;
-    expect(hangsAt(points, inHook)).toBe(true);
-    expect(hangsAt(points, () => false)).toBe(false);
+  it('hangs a hook only within 30 degrees of plumb below its last fixed point (decision 471)', () => {
+    // LDraw's y points down.
+    expect(hangsFrom(new Vector3(0, 0, 0), new Vector3(10, 100, 0))).toBe(true);
+    expect(hangsFrom(new Vector3(0, 0, 0), new Vector3(100, 60, 0))).toBe(false);
+    expect(hangsFrom(new Vector3(0, 100, 0), new Vector3(0, 0, 0))).toBe(false);
   });
 });
 
