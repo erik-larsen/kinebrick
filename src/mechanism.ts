@@ -651,7 +651,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   };
   const frames = [0, ...models.map(biggest)];
   const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
-  const pinWheels = findPinWheels(gears, joints, frames, (body) => bodies[body].parts.map((i) => libraryName(parts[i].name, table).replace(/^.* - /, '')));
+  const pinWheels = findPinWheels(gears, joints, frames, (body) => bodies[body].parts.map((i) => libraryName(parts[i].name, table).replace(/^.* - /, '')), (lobe, wheel) => connections.some((c) => bodyOf[c.male] === lobe && bodyOf[c.female] === wheel));
   const balls = cyls.filter((c) => c.gender === 'M' && c.secs.length === 1 && c.secs[0].shape === 'O').map((c) => ({ body: bodyOf[c.part], at: c.start.clone().addScaledVector(c.dir, c.secs[0].length / 2), radius: c.secs[0].radius }));
   const pieces = (body: number) => cyls.filter((c) => bodyOf[c.part] === body).map((c): [Vector3, Vector3] => [c.start.clone(), c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, x) => sum + x.length, 0))]);
   const kickers = findKickers(gears, meshes, joints, frames, balls, pieces, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''), MESH_TOLERANCE);

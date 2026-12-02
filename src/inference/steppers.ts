@@ -82,8 +82,9 @@ export interface PinWheel {
 // The pins must be alike (the same parts on each, by name) and stand evenly round the gear's axis,
 // at one distance from it (ALIGN_TOLERANCE) and a turn over their count apart (ANGLE_TOLERANCE): a
 // turntable or a gear carrying unlike things in its holes (a 99010's or a 94925's, in the digest
-// of decision 448) is no pin wheel.
-export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[], bodyParts: (body: number) => string[]): PinWheel[] {
+// of decision 448) is no pin wheel. And each is held by its own pin in the gear's hole (`pinIn`:
+// a connection whose male part is the lobe's), not by a pin of the gear's (the 8844's rotor blades).
+export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[], bodyParts: (body: number) => string[], pinIn: (lobe: number, wheel: number) => boolean): PinWheel[] {
   const wheels: PinWheel[] = [];
   const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
   const other = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
@@ -93,7 +94,7 @@ export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[], 
     if (seen.has(g.body) || frames.includes(g.body)) continue;
     const lobes = jointsOf(g.body).filter((j) => {
       const pin = other(j, g.body);
-      if (j.kind !== 'revolute' || geared.has(pin) || frames.includes(pin) || jointsOf(pin).length !== 1) return false;
+      if (j.kind !== 'revolute' || geared.has(pin) || frames.includes(pin) || jointsOf(pin).length !== 1 || !pinIn(pin, g.body)) return false;
       const d = new Vector3().subVectors(j.to, j.from);
       if (d.length() === 0 || d.normalize().clone().cross(g.axis).length() > ANGLE_TOLERANCE) return false;
       const off = new Vector3().subVectors(j.from, g.center);
