@@ -870,7 +870,7 @@ export class Kinematics {
         const touching = own.filter((i) => this.contactTreads.includes(i));
         const at = touching.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
         if (at.length === 0 || this.footingComplete(own, at)) break;
-        const next = this.nextSupport(own.filter((i) => !touching.includes(i)), at, ground);
+        const next = this.nextSupport(own.filter((i) => !touching.includes(i) && this.bears(i)), at, ground);
         if (!next) break;
         // Tipped about the axis through `next.through`, a few times over: a tread's lowest point
         // moves round it as it tips, so the first turn leaves it a hair off the floor.
@@ -994,6 +994,35 @@ export class Kinematics {
 
   // The tread that the model, tipped about the line of its contacts (or their point), brings down to
   // the floor soonest, and the axis it's tipped about (horizontal, through `through`).
+  // Whether a tread can bear its model (decision 435): it can't rise while its model's frame stands
+  // still, its springs holding their slides. A tread whose body has a free motion against the frame
+  // that lifts its contact bears nothing, and is no support to settle onto: the 42060's two small
+  // wheels hang on a free arm (b20 on j22, on b21 on j23), and settled onto them, the truck pitched
+  // about its front axle as a wheel turned. Worked out once for every tread, where the model was
+  // built (before it's tipped), with no tread on the ground: a motion lifts a contact if it moves it
+  // upward by any amount over rounding.
+  private bearing: boolean[] | null = null;
+  private bears(i: number): boolean {
+    if (!this.bearing) {
+      const contacts = this.contactTreads;
+      this.contactTreads = [];
+      const basis = this.treeBasis();
+      const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
+      const rows = [...this.buildEquations(null, slip, true), ...this.springRows()];
+      const motions = nullSpace(inBasis(rows, basis), basis[0].length).map((z) => fromBasis(z, basis));
+      this.contactTreads = contacts;
+      this.bearing = this.mech.treads.map((tread, k) => {
+        const frame = this.frameOf[tread.body];
+        const p = this.contactPoint(k);
+        if (tread.body === frame || p === null || motions.length === 0) return true;
+        const still = [0, 1, 2, 3, 4, 5].map((c) => motions.map((m) => m[6 * frame + c]));
+        const own = mixes(motions, nullSpace(still, motions.length));
+        return own.every((m) => Math.abs(this.pointVelocity(m, tread.body, p).y) < 1e-6);
+      });
+    }
+    return this.bearing[i];
+  }
+
   private nextSupport(others: number[], at: Vector3[], ground: number): { tread: number; axis: Vector3; through: Vector3 } | null {
     const line = lineFromAbove(at);
     let best: { tread: number; axis: Vector3; through: Vector3; angle: number } | null = null;
