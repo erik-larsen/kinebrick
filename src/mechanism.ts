@@ -497,6 +497,13 @@ export function libraryName(name: string, table: ConnectionTable): string {
 // were structure (see frameRoles in buildMechanism).
 const AXLES_COUNTED_AS_STRUCTURE = new Set(['3737.dat', '23948.dat', '50450.dat', '50451.dat', '60485.dat', '44294.dat', '24316.dat', '87083.dat', '15462.dat', '55013.dat', '59426.dat', '6587.dat']);
 
+// For a probe: told each gear with pins that would be a pin wheel but for its drive reaching no
+// selector (see findPinWheels). Not used by the reading itself.
+let crankSeen: ((gear: Gear) => void) | undefined;
+export function onCrank(f: ((gear: Gear) => void) | undefined) {
+  crankSeen = f;
+}
+
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
@@ -651,7 +658,10 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   };
   const frames = [0, ...models.map(biggest)];
   const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
-  const pinWheels = findPinWheels(gears, joints, frames, (body) => bodies[body].parts.map((i) => libraryName(parts[i].name, table).replace(/^.* - /, '')), (lobe, wheel) => connections.some((c) => bodyOf[c.male] === lobe && bodyOf[c.female] === wheel));
+  const baseName = (i: number) => libraryName(parts[i].name, table).replace(/^.* - /, '');
+  // A body that carries a changeover catch, rotary or swinging (see findCatches in shift.ts).
+  const selects = (body: number) => bodies[body].parts.some((i) => baseName(i) === '35188.dat' || roles[i] === 'changeover catch');
+  const pinWheels = findPinWheels(gears, meshes, couplings, joints, frames, (body) => bodies[body].parts.map(baseName), (lobe, wheel) => connections.some((c) => bodyOf[c.male] === lobe && bodyOf[c.female] === wheel), selects, crankSeen);
   const balls = cyls.filter((c) => c.gender === 'M' && c.secs.length === 1 && c.secs[0].shape === 'O').map((c) => ({ body: bodyOf[c.part], at: c.start.clone().addScaledVector(c.dir, c.secs[0].length / 2), radius: c.secs[0].radius }));
   const pieces = (body: number) => cyls.filter((c) => bodyOf[c.part] === body).map((c): [Vector3, Vector3] => [c.start.clone(), c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, x) => sum + x.length, 0))]);
   const kickers = findKickers(gears, meshes, joints, frames, balls, pieces, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''), MESH_TOLERANCE);

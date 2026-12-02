@@ -84,7 +84,26 @@ export interface PinWheel {
 // turntable or a gear carrying unlike things in its holes (a 99010's or a 94925's, in the digest
 // of decision 448) is no pin wheel. And each is held by its own pin in the gear's hole (`pinIn`:
 // a connection whose male part is the lobe's), not by a pin of the gear's (the 8844's rotor blades).
-export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[], bodyParts: (body: number) => string[], pinIn: (lobe: number, wheel: number) => boolean): PinWheel[] {
+// And its drive reaches a selector (decision 448): through the meshes and the shaft couplings
+// (universal joints) the reading has, the wheel's
+// body turns a body that carries a changeover catch (`selects`); a gear with pins in it whose drive
+// reaches none is a crank, whose pin struck stops the turn. `crank`, if given, is told each such
+// gear that passes every test but this one.
+export function findPinWheels(gears: Gear[], meshes: Mesh[], couplings: { bodyA: number; bodyB: number }[], joints: Joint[], frames: number[], bodyParts: (body: number) => string[], pinIn: (lobe: number, wheel: number) => boolean, selects: (body: number) => boolean, crank?: (gear: Gear) => void): PinWheel[] {
+  // The bodies a body's gears turn, through every mesh and coupling on from them.
+  const reaches = (from: number) => {
+    const seen = new Set([from]);
+    for (let front = [from]; front.length; ) {
+      const next: number[] = [];
+      for (const m of meshes) {
+        const [a, b] = [gears[m.gearA].body, gears[m.gearB].body];
+        for (const [x, y] of [[a, b], [b, a]]) if (front.includes(x) && !seen.has(y)) seen.add(y), next.push(y);
+      }
+      for (const c of couplings) for (const [x, y] of [[c.bodyA, c.bodyB], [c.bodyB, c.bodyA]]) if (front.includes(x) && !seen.has(y)) seen.add(y), next.push(y);
+      front = next;
+    }
+    return seen;
+  };
   const wheels: PinWheel[] = [];
   const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
   const other = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
@@ -112,6 +131,10 @@ export function findPinWheels(gears: Gear[], joints: Joint[], frames: number[], 
     const angles = flat.map((d) => Math.atan2(d.dot(across) / flat[0].length(), d.dot(flat[0]) / flat[0].length())).sort((a, b) => a - b);
     const even = (2 * Math.PI) / lobes.length;
     if (angles.some((a, k) => Math.abs((k + 1 < angles.length ? angles[k + 1] : angles[0] + 2 * Math.PI) - a - even) > ANGLE_TOLERANCE)) continue;
+    if (![...reaches(g.body)].some(selects)) {
+      crank?.(g);
+      continue;
+    }
     seen.add(g.body);
     // Named by the gear on the body that the pins stand in: the nearest to them along its axis.
     const mid = lobes[0].from.clone().add(lobes[0].to).multiplyScalar(0.5);
