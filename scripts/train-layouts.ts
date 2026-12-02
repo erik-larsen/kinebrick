@@ -506,6 +506,22 @@ function splitBogies(text: string): string {
   });
 }
 
+// A 9V train motor (70358, which is the library's 2894c01) has its four wheels as part of it, so
+// it would slide along the rails with its wheels still. Each is placed as its pieces instead: its
+// two covers (2894, 2893), held fast together, and its four wheels (2895), each turning on its
+// axle in the top cover (see data/corrections.ldr), so that the wheels turn as it runs.
+const MOTOR_PIECES = readFileSync(join('ldraw', 'parts', '2894c01.dat'), 'utf-8')
+  .split(/\r?\n/)
+  .filter((line) => /^\s*1\s/.test(line))
+  .map((line) => line.trim().split(/\s+/));
+function splitMotors(text: string): string {
+  return text.replace(/^\s*1\s+(\S+)((?:\s+\S+){12})\s+(70358|2894c01)\.dat\s*$/gim, (_, color: string, numbers: string) => {
+    const m = lineMatrix(['1', color, ...numbers.trim().split(/\s+/)]);
+    // A piece in colour 16 takes the motor's colour.
+    return MOTOR_PIECES.map((piece) => partLine(['1', piece[1] === '16' ? color : piece[1], ...piece.slice(2)], m.clone().multiply(lineMatrix(piece)))).join('\n');
+  });
+}
+
 // ---------------------------------------------------------------------------
 
 // Kinebrick's own test layouts, made as a set's are: a set's model with track pieces added, laid
@@ -531,6 +547,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
     text = text.replace(wrong, right);
   }
   text = splitBogies(text);
+  text = splitMotors(text);
   text = wheelShortcutsAsPieces(text);
   // A coupling's magnet turned up, out of use (4022c02, 4023c02), is turned down, so that the
   // train runs coupled (4022c01, 4023c01).

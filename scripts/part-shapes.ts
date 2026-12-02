@@ -12,7 +12,7 @@
 // the same to the bit (the mesh's place in the part differs by rounding only, 5e-13 at most).
 
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { Mesh, Object3D } from 'three';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
@@ -38,7 +38,9 @@ export async function partShapes(file: string, modelText?: string, parts?: { nam
   let text: string;
   // The files neither the model nor the library has, packed empty (known where packed here).
   let absent = new Set<string>();
-  if (existsSync(join('packed', `${base}.mpd`))) text = readFileSync(join('packed', `${base}.mpd`), 'utf-8');
+  // Packed only for a model in models/ (see pack-models.ts): a train layout of the same name
+  // (models/trains/10001-Metroliner.mpd) is another model, with its track and its motors' pieces.
+  if (resolve(dirname(file)) === resolve('models') && existsSync(join('packed', `${base}.mpd`))) text = readFileSync(join('packed', `${base}.mpd`), 'utf-8');
   else {
     const colours = readFileSync(join(LDRAW_DIR, 'LDConfig.ldr'), 'utf-8')
       .split(/\r?\n/)

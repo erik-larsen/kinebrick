@@ -945,6 +945,11 @@ export function setUpInteraction(s: InteractionSetup) {
     let ranInto = false;
     for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
+        // Held afresh where it stands now. The holds chosen where it was may hold what it needs
+        // here (a train's bogies and couplings, held on the straight it started on, on the curve
+        // it has come to: the 7730's 12V motor stopped after 190 LDU), and its ways are counted
+        // with them let go: counted under them, they'd be none, and nothing would be held afresh.
+        s.kin.letGoAfterDrag();
         const g = push.grabStart.clone().applyMatrix4(s.kin.poses[body]);
         const directions = pointDirections(body, g);
         if (directions > 0) s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) === directions);
@@ -981,12 +986,12 @@ export function setUpInteraction(s: InteractionSetup) {
         motorReversed = false;
         motorMoved = false;
       } else {
-        // As in runMotor: stopped by scrub, it goes on with more if it can.
+        // As in runMotor: stopped by scrub, it goes on with more if it can. Else it stops, and
+        // says why, whatever stopped it.
         const at = onScreen(motorPart);
         if (ranInto || !raiseScrub(at.x, at.y)) {
-          const scrubbing = !ranInto && s.kin.scrubNeeded !== null;
           setMotor(-1);
-          if (scrubbing) showMessage(`Stopped: ${whyStuck()}`, at.x, at.y);
+          showMessage(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`, at.x, at.y);
         }
       }
     }

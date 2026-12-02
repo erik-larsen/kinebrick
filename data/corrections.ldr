@@ -640,6 +640,27 @@
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 20 6] [center=true] [pos=50 42 -60] [ori=0 1 0 -1 0 0 0 0 1]
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 20 6] [center=true] [pos=-50 42 -60] [ori=0 1 0 -1 0 0 0 0 1]
 
+0 // A train layout places the 9V motor as its pieces (see splitMotors in scripts/train-layouts.ts): its covers (2894, 2893) and its four wheels (2895), so that the wheels turn. Their snap lines below carry the ID motor9v, and the whole motor clears them, so that a motor placed whole (70358, 2894c01) is read as before, its wheels part of it.
+0 FILE 2894c01.dat
+0 !LDCAD SNAP_CLEAR [ID=motor9v]
+
+0 FILE 2895.dat
+0 // Train Wheel 9V with Electrical Contact: its tread, 20 LDU in radius, 6 wide, 10 LDU in from its origin along its axis (z), where the whole motor has it; and its axle stub, round, along z, which turns in the motor's top cover
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=M] [caps=none] [secs=W 20 6] [center=true] [pos=0 0 -10] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=M] [caps=none] [secs=R 2 8] [center=true] [pos=0 0 -4] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 2894.dat
+0 // Electric Train Motor 9V Top Cover: the holes its four wheels' stubs (2895) turn in, along x, 40 LDU either side of its middle, 60 LDU either way along z and 42 below its origin; and its bottom cover (2893), held fast to it 54 below its origin
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=40 42 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-40 42 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=40 42 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-40 42 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=F] [caps=none] [secs=A 6 8] [center=true] [pos=0 54 0]
+
+0 FILE 2893.dat
+0 // Electric Train Motor 9V Bottom Cover: held fast to its top cover (2894) at its origin
+0 !LDCAD SNAP_CYL [ID=motor9v] [gender=M] [caps=none] [secs=A 6 8] [center=true]
+
 0 FILE 70023.dat
 0 // Magnet Cylindrical: the magnet, 12 LDU in radius and 16 long along z, whose faces couple train cars (see magnetCouplings). Axle-shaped, so that it's fixed in its casing (2959), which has the matching socket
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 12 16] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
