@@ -3671,7 +3671,28 @@ export class Kinematics {
         ahead = null;
         continue;
       }
+      const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (allowed && !allowed()) {
+        // A step after which another joint would turn wild is undone and halved, as below, before
+        // a collision may end the turn (decision 442): its motion went where the drag's holds
+        // didn't mean it to go, and a smaller step, with the strayed bodies held, may go as the
+        // turn meant. On the 42022 Hot Rod, standing on a front tyre since it settles, the first
+        // step of each way swung the knuckle's free arm (j28) and carried the steering link p61 13.65
+        // LDU into p200; stopped there, the steering turned 0 one way and could not come back the
+        // other, where a smaller step held the arm and steered.
+        // An exact motion only: one found on play here is the play's, not the step's (the 8261's
+        // trailing arm, whose motion past its stop is all play, went a hair further on play and
+        // came back 1.34 LDU out).
+        this.gripped = false;
+        const next = this.jointMotion(joint, false);
+        if (next && wild(next) && most / 2 >= LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'undone', joint, turned, why: 'wild ahead, met' });
+          this.restore(before);
+          ahead = null;
+          most /= 2;
+          if (this.piece) this.piece.most = most;
+          continue;
+        }
         if (TRACE) trace({ event: 'stopped', joint, turned, why: 'not allowed' });
         this.restore(before);
         break;
@@ -3699,7 +3720,6 @@ export class Kinematics {
         this.gripped = false;
         ahead = this.jointMotion(joint);
       }
-      const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (!ahead || wild(ahead)) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: ahead ? 'wild ahead' : 'no motion ahead' });
         this.restore(before);
