@@ -23,7 +23,10 @@ describe('8849 Tractor', () => {
     expect(a).toBeCloseTo(-0.2525, 2);
     expect(b).toBeCloseTo(a, 2);
     expect(Math.abs(new Vector3().applyMatrix4(kin.poses[rack.body]).sub(start).dot(rack.axis))).toBeCloseTo(10, -0.3);
-    expect(axleEnd().distanceTo(axleStart)).toBeLessThan(1e-6);
+    // Level by the check's own measure for a part moved (1 LDU, MOVED in check-functions.ts): its end
+    // moves 0.09 LDU, the axle rocking 0.05 degrees as the front tyres, on the floor since the
+    // tractor settles onto all four (decision 430), pivot off their kingpins as they steer.
+    expect(axleEnd().distanceTo(axleStart)).toBeLessThan(1);
     expect(frameMoved()).toBeLessThan(1e-6);
   });
   it("turning the handwheel on the cab's side raises both lower links of the three-point hitch together, the toothed half bushes beside their toggle joints turning them with the rear cross axle, a 72nd as far as the handwheel, and the sprayer hung on them rises level; the worm holds them, so dragging a link doesn't move it", () => {
@@ -33,10 +36,11 @@ describe('8849 Tractor', () => {
     expect(mech.bodyOf[92]).toBe(crossAxle);
     kin.reset();
     // Where each link's end is: the axle in its toggle joint's axle hole.
-    const ends = () => [90, 93].map((i) => new Vector3().setFromMatrixPosition(parts[i].matrix).applyMatrix4(kin.poses[mech.bodyOf[i]]));
+    // Against the tractor's frame: it stands settled onto its four tyres, tipped 0.54 degrees (decision 430).
+    const ends = () => [90, 93].map((i) => new Vector3().setFromMatrixPosition(parts[i].matrix).applyMatrix4(kin.poses[mech.bodyOf[i]]).applyMatrix4(new Matrix4().copy(kin.poses[0]).invert()));
     const start = ends();
     const sprayer = mech.bodyOf[269]; // a 1 x 6 Technic brick across its back
-    const sprayerAt = () => new Vector3().setFromMatrixPosition(parts[269].matrix).applyMatrix4(kin.poses[sprayer]);
+    const sprayerAt = () => new Vector3().setFromMatrixPosition(parts[269].matrix).applyMatrix4(kin.poses[sprayer]).applyMatrix4(new Matrix4().copy(kin.poses[0]).invert());
     const sprayerStart = sprayerAt();
     expect(motor(mech.bodyOf[200], 4 * 24)).toBeCloseTo(8 * Math.PI, 6); // four turns of the handwheel
     expect(Math.abs(angleOf(crossAxle))).toBeCloseTo((8 * Math.PI) / 72, 3);
