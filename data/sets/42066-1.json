@@ -150,15 +150,15 @@
     ]
   },
   "generated": {
-    "commit": "d36836f3",
+    "commit": "ae62d6f7",
     "date": "2026-12-02",
     "seconds": 56,
     "counts": {
-      "works": 3,
+      "works": 4,
       "partly": 2,
       "not back": 1,
-      "torn": 1,
-      "no": 2
+      "free-turned": 1,
+      "no": 1
     },
     "loose": [
       "p22 58120",
@@ -271,15 +271,15 @@
             ],
             "p140 32269": [
               0.2,
-              6.12e-13
+              6.13e-13
             ],
             "p804 10928": [
               0.2,
-              5.5e-13
+              4.93e-13
             ],
             "p800 94925": [
               0.2,
-              3.42e-13
+              4.68e-13
             ]
           }
         ],
@@ -315,14 +315,14 @@
             ]
           ]
         ],
-        "seconds": 3.8
+        "seconds": 3
       },
       {
         "result": "partly",
         "turned": [
           [
             0.29,
-            -1.75
+            -1.65
           ]
         ],
         "still": [
@@ -332,27 +332,27 @@
           {
             "p158 3648b": [
               0.0417,
-              6.06e-13
+              5.59e-13
             ],
             "p244 3706": [
-              0.0484,
-              4.55e-13
+              0.0483,
+              4.83e-13
             ],
             "p400 40490": [
-              0.0158,
-              1.27
+              0.0156,
+              1.25
             ],
             "p411 40490": [
-              0.0158,
-              1.27
+              0.0156,
+              1.25
             ],
             "p499 11478": [
-              0.00328,
-              0.131
+              0.00307,
+              0.123
             ],
             "p1117 4716": [
-              9.61e-8,
-              4.63e-13
+              1.02e-7,
+              5.4e-13
             ]
           }
         ],
@@ -364,30 +364,31 @@
         "back": [
           [
             [
-              193.09,
-              71.52
+              190.71,
+              75.24
             ],
             [
-              62.29,
-              109.7
+              400.21,
+              119.84
             ]
           ]
         ],
         "torn": [
           [
             [
-              1.82,
-              71.45
+              1.9,
+              75.18
             ],
             [
-              5.81,
-              99.85
+              2.67,
+              117.92
             ]
           ]
         ],
+        "freeTurned": true,
         "strayed": [
           "p527 42066 - 18977",
-          "p525 4519"
+          "p417 32123a"
         ],
         "stop": [
           [
@@ -395,12 +396,19 @@
             "dead point"
           ]
         ],
+        "freed": 1,
         "judged": [
           1
         ],
         "cause": "too-little",
         "detail": "p499 11478",
-        "seconds": 23.5
+        "freedFor": [
+          {
+            "pin": "p1081 43093",
+            "for": "p1096 6641, worked first"
+          }
+        ],
+        "seconds": 21.9
       },
       {
         "result": "partly",
@@ -472,12 +480,19 @@
             ]
           ]
         ],
+        "freed": 1,
         "judged": [
           0
         ],
         "cause": "not-driven",
         "detail": "p669 60483",
-        "seconds": 3.9
+        "freedFor": [
+          {
+            "pin": "p1092 43093",
+            "for": "p1095 6641, worked first"
+          }
+        ],
+        "seconds": 6.4
       },
       {
         "result": "works",
@@ -503,7 +518,7 @@
             ],
             "p1166 32524": [
               0,
-              3.14e-45
+              4.66e-45
             ]
           }
         ],
@@ -555,7 +570,7 @@
             0.23
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.4
       },
       {
         "result": "no",
@@ -624,7 +639,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.9
+        "seconds": 6.2
       },
       {
         "result": "works",
@@ -716,29 +731,25 @@
           [],
           []
         ],
-        "seconds": 15.4
+        "seconds": 10.2
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.5
           ]
-        ],
-        "still": [
-          "p997 32015",
-          "p998 32015"
         ],
         "rates": [
           {
             "p997 32015": [
-              0,
-              0
+              1,
+              236
             ],
             "p998 32015": [
-              0,
-              0
+              1,
+              236
             ]
           }
         ],
@@ -768,27 +779,30 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            null
           ]
         ],
-        "pushed": [
-          true
+        "collisionStops": [
+          [
+            0,
+            1,
+            644,
+            1002,
+            0,
+            0
+          ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 1.6
+        "seconds": 0.9
       }
     ],
-    "peak": 757,
+    "peak": 768,
     "replay": {
-      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
+      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6ebf2bf751a8e7181c936d9064bac13468e4a937724afff4989cb6c77c190219"
+      "readings": "2532703d91557d342e40e094422d2d2d4b18ce356d26c24a94aea2b2553afd01"
     }
   }
 }

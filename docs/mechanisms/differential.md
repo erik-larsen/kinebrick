@@ -193,7 +193,7 @@ Each detail by the set it first appears in.
 
 **2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1)**
 
-- The front XL motor drives the front wheels: the 20 tooth gear on its shaft drives a 12 tooth gear on a long shaft running forward to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the front differential; constant velocity joints take the drive out to the planetary reduction hubs. (partly)
+- The front XL motor drives the front wheels: the 20 tooth gear on its shaft drives a 12 tooth gear on a long shaft running forward to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the front differential; constant velocity joints take the drive out to the planetary reduction hubs. (works)
 - The rear XL motor drives the rear wheels the same way: the 20 tooth gear on its shaft drives a 12 tooth gear on a shaft running back to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the rear differential, then constant velocity joints and the planetary reduction hubs. (works)
 - *front:* The front axle has an open differential: with the front motor still, turning one front wheel turns the other the opposite way. (works)
 - *rear:* The rear axle has an open differential too: with the rear motor still, turning one rear wheel turns the other the opposite way. (works)
@@ -233,7 +233,7 @@ Each detail by the set it first appears in.
 
 **2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
 
-- Rolling the car turns the V8 engine: the rear wheels drive the differential, which turns a shaft forward to a 20 tooth gear, which turns the crankshaft's 12 tooth gear, and the crankshaft pumps the eight pistons up and down in their two tilted banks. (works)
+- Rolling the car turns the V8 engine: the rear wheels drive the differential, which turns a shaft forward to a 20 tooth gear, which turns the crankshaft's 12 tooth gear, and the crankshaft pumps the eight pistons up and down in their two tilted banks. (partly)
 - The rear differential lets the rear wheels turn at different speeds in a corner: holding the engine, one rear wheel turns the other the opposite way. (works)
 
 **2021, [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1)**

@@ -231,9 +231,9 @@
     ]
   },
   "generated": {
-    "commit": "d36836f3",
+    "commit": "ae62d6f7",
     "date": "2026-12-02",
-    "seconds": 449,
+    "seconds": 362,
     "counts": {
       "works": 12,
       "partly": 2
@@ -313,8 +313,8 @@
             ]
           ]
         ],
-        "seconds": 7.2,
-        "peak": 1027
+        "seconds": 6.7,
+        "peak": 971
       },
       {
         "result": "partly",
@@ -362,8 +362,8 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 3.3,
-        "peak": 991
+        "seconds": 12.1,
+        "peak": 1004
       },
       {
         "result": "works",
@@ -385,7 +385,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              1.97e-71
+              0
             ]
           }
         ],
@@ -434,8 +434,8 @@
             1.43
           ]
         ],
-        "seconds": 15.2,
-        "peak": 869
+        "seconds": 14.7,
+        "peak": 1037
       },
       {
         "result": "works",
@@ -485,8 +485,15 @@
             ]
           ]
         ],
-        "seconds": 132.8,
-        "peak": 874
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p1714 43093",
+            "for": "p1714 43093, worked first"
+          }
+        ],
+        "seconds": 85.2,
+        "peak": 979
       },
       {
         "result": "works",
@@ -532,8 +539,15 @@
             ]
           ]
         ],
-        "seconds": 39.4,
-        "peak": 1049
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p1715 43093",
+            "for": "p1715 43093, worked first"
+          }
+        ],
+        "seconds": 33.5,
+        "peak": 983
       },
       {
         "result": "works",
@@ -575,8 +589,8 @@
             ]
           ]
         ],
-        "seconds": 6,
-        "peak": 937
+        "seconds": 5.6,
+        "peak": 966
       },
       {
         "result": "works",
@@ -590,19 +604,19 @@
           {
             "p1943 4716": [
               1,
-              2.08e-13
+              1.33e-13
             ],
             "p1924 3648b": [
               0.0417,
-              1.41e-14
+              1.56e-14
             ],
             "p1929 32348": [
               0.0417,
-              1.39e-13
+              1.24e-13
             ],
             "p1933 32348": [
               0.0417,
-              1.22e-13
+              3.79e-14
             ]
           }
         ],
@@ -630,8 +644,8 @@
             ]
           ]
         ],
-        "seconds": 5.4,
-        "peak": 912
+        "seconds": 5.2,
+        "peak": 1016
       },
       {
         "result": "works",
@@ -697,8 +711,8 @@
             0.4
           ]
         ],
-        "seconds": 3.1,
-        "peak": 894
+        "seconds": 4,
+        "peak": 971
       },
       {
         "result": "works",
@@ -778,8 +792,8 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 23.5,
-        "peak": 1126
+        "seconds": 10.7,
+        "peak": 1039
       },
       {
         "result": "works",
@@ -873,7 +887,6 @@
           true,
           true
         ],
-        "freed": 1,
         "movedBy": [
           [
             "p1768 6558"
@@ -916,18 +929,8 @@
             0.49
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p1764 6558",
-            "for": "p1765 32524"
-          },
-          {
-            "pin": "p1775 6558",
-            "for": "p1776 32524"
-          }
-        ],
-        "seconds": 60,
-        "peak": 1055
+        "seconds": 14.6,
+        "peak": 1009
       },
       {
         "result": "partly",
@@ -995,6 +998,11 @@
             ]
           ]
         ],
+        "why": [
+          "p200 3648b is held by friction pins the control doesn't reach",
+          "p480 42054 - 23801 is held by friction pins the control doesn't reach",
+          "p484 42054 - 23801 is held by friction pins the control doesn't reach"
+        ],
         "stop": [
           [
             "limit",
@@ -1024,15 +1032,15 @@
             0.07
           ]
         ],
-        "seconds": 2.5,
-        "peak": 941
+        "seconds": 2.8,
+        "peak": 1008
       },
       {
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.67,
+            -0.03
           ]
         ],
         "rates": [
@@ -1062,8 +1070,32 @@
             ]
           ]
         ],
-        "seconds": 5,
-        "peak": 903
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            249,
+            988,
+            0.67,
+            0.67
+          ],
+          [
+            0,
+            -1,
+            27,
+            248,
+            0.03,
+            0.03
+          ]
+        ],
+        "seconds": 3.5,
+        "peak": 1049
       },
       {
         "result": "works",
@@ -1181,8 +1213,8 @@
           [],
           []
         ],
-        "seconds": 62.4,
-        "peak": 1010
+        "seconds": 33.8,
+        "peak": 998
       },
       {
         "result": "works",
@@ -1243,16 +1275,16 @@
             0.03
           ]
         ],
-        "seconds": 2.5,
-        "peak": 910
+        "seconds": 2.3,
+        "peak": 974
       }
     ],
     "replay": {
-      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
+      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "467b78c6aa5c9c70fe259f611d58de8826ab42b1ed48bfa26928a75a0548a0af"
+      "readings": "2d77369cfa90e5d2e1b4ce64370a1fcb83710abfd95f070926b6c2e5f893f33a"
     }
   }
 }

@@ -81,11 +81,13 @@
     ]
   },
   "generated": {
-    "commit": "d36836f3",
+    "commit": "ae62d6f7",
     "date": "2026-12-02",
-    "seconds": 5,
+    "seconds": 4,
     "counts": {
       "works": 4,
+      "not back": 1,
+      "moved whole": 1,
       "pivoted": 1
     },
     "loose": [],
@@ -148,6 +150,12 @@
             ]
           }
         ],
+        "expected": [
+          {
+            "p89 32270": 1
+          },
+          {}
+        ],
         "back": [
           [
             [
@@ -204,7 +212,7 @@
             "p89 32270"
           ]
         ],
-        "seconds": 1
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -235,42 +243,42 @@
         "back": [
           [
             [
-              0.09,
-              0
+              0.62,
+              0.13
             ],
             [
-              0.26,
+              0.34,
+              0.07
+            ]
+          ],
+          [
+            [
+              0.09,
+              0.03
+            ],
+            [
+              0.36,
+              0.07
+            ]
+          ],
+          [
+            [
+              0.24,
+              0.05
+            ],
+            [
+              0.13,
               0.03
             ]
           ],
           [
             [
-              0.26,
-              0.04
-            ],
-            [
-              0.3,
-              0.05
-            ]
-          ],
-          [
-            [
-              0.29,
-              0.05
-            ],
-            [
-              0.16,
-              0.05
-            ]
-          ],
-          [
-            [
-              0.12,
+              0.13,
               0.02
             ],
             [
-              0.31,
-              0.06
+              0.27,
+              0.08
             ]
           ]
         ],
@@ -316,13 +324,16 @@
             ]
           ]
         ],
+        "strayed": [
+          "p125 6632"
+        ],
         "movedBy": [
           [],
           [],
           [],
           []
         ],
-        "seconds": 1.9
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -381,7 +392,7 @@
           "rise": 0,
           "tyre": "p57 50951"
         },
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -445,13 +456,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 312,
+    "peak": 345,
     "replay": {
-      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
+      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "5593cca541a35b08ae24b90a6d0a66ce2ab4a4cd68648622d7a02446e68f7d92"
+      "readings": "3d728f463e04b1142eb4c9c3dff515e590c6676202fe5d9140d45647c44f7e40"
     }
   }
 }

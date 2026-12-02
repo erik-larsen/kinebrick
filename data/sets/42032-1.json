@@ -84,9 +84,9 @@
     ]
   },
   "generated": {
-    "commit": "d36836f3",
+    "commit": "ae62d6f7",
     "date": "2026-12-02",
-    "seconds": 6,
+    "seconds": 5,
     "counts": {
       "works": 3,
       "partly": 1
@@ -112,7 +112,7 @@
             ],
             "p28 3648b against p0 32009": [
               0.0417,
-              5.03e-46
+              3.95e-46
             ],
             "p97 32278 against p0 32009": [
               0.0181,
@@ -161,7 +161,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -189,7 +189,7 @@
             ],
             "p120 32278 against p0 32009": [
               0,
-              3.21e-15
+              6.25e-14
             ],
             "p139 59443 against p120 32278": [
               0.746,
@@ -221,6 +221,9 @@
             ]
           ]
         ],
+        "why": [
+          "p114 42032 - 33299b against p120 32278 is held by friction pins the control doesn't reach"
+        ],
         "stop": [
           [
             "limit",
@@ -230,7 +233,6 @@
         "pushed": [
           true
         ],
-        "freed": 2,
         "judged": [
           1
         ],
@@ -254,17 +256,7 @@
             0.55
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p127 2780",
-            "for": "p129 87083 against p120 32278"
-          },
-          {
-            "pin": "p132 2780",
-            "for": "p129 87083 against p120 32278"
-          }
-        ],
-        "seconds": 2.5
+        "seconds": 1
       },
       {
         "result": "works",
@@ -286,7 +278,7 @@
             ],
             "p97 32278 against p0 32009": [
               0,
-              0
+              4.38e-14
             ],
             "p114 42032 - 33299b against p97 32278": [
               0,
@@ -327,7 +319,6 @@
         "pushed": [
           true
         ],
-        "freed": 1,
         "collisionStops": [
           [
             0,
@@ -345,12 +336,6 @@
             0.75,
             0.75
           ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p105 2780",
-            "for": "p107 87083 against p97 32278"
-          }
         ],
         "seconds": 0.8
       },
@@ -418,16 +403,16 @@
           [],
           []
         ],
-        "seconds": 0.6
+        "seconds": 0.8
       }
     ],
-    "peak": 415,
+    "peak": 417,
     "replay": {
-      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
+      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6a413fcb7093a7a8eed100ad40bb7c2cbc9f9e71c74e8847ccfbcac2a3e254c6"
+      "readings": "6de0d02357a2c87d17f186d3420ed5835e2fbcf742dd59ae78de014a07d31213"
     }
   }
 }

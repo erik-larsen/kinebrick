@@ -89,9 +89,9 @@
     ]
   },
   "generated": {
-    "commit": "d36836f3",
+    "commit": "ae62d6f7",
     "date": "2026-12-02",
-    "seconds": 10,
+    "seconds": 15,
     "counts": {
       "partly": 1,
       "no": 1,
@@ -168,7 +168,7 @@
             ],
             "p147 24120": [
               0,
-              2.02e-32
+              1.37e-32
             ],
             "p534 32270": [
               0,
@@ -176,7 +176,7 @@
             ],
             "p271 32063": [
               0,
-              5.33e-16
+              7.55e-16
             ]
           }
         ],
@@ -249,44 +249,26 @@
           "p147 24120"
         ],
         "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p534 32270 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.5
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
           {
-            "p271 32063": [
-              1,
-              5
+            "p131 32525 against p84 32271": [
+              0,
+              0
+            ],
+            "p110 92693c01 against p84 32271": [
+              0,
+              0
+            ],
+            "p147 24120": [
+              0,
+              0
             ],
             "p84 32271": [
-              5.62e-8,
-              1.87e-13
+              0,
+              0
             ],
-            "p147 24120 against p84 32271": [
-              5.62e-8,
-              3.91e-13
+            "p188 32270": [
+              0,
+              0
             ]
           }
         ],
@@ -314,7 +296,78 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "stop": [
+          [
+            "dead point",
+            "dead point"
+          ]
+        ],
+        "freed": 2,
+        "judged": [
+          0
+        ],
+        "cause": "control-jammed",
+        "freedFor": [
+          {
+            "pin": "p258 43093",
+            "for": "p534 32270, out of the frame"
+          },
+          {
+            "pin": "p509 42121 - 42924",
+            "for": "p534 32270, out of the frame"
+          }
+        ],
+        "seconds": 6
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p271 32063": [
+              1,
+              5
+            ],
+            "p84 32271": [
+              5.62e-8,
+              2.54e-13
+            ],
+            "p147 24120 against p84 32271": [
+              5.62e-8,
+              5.24e-13
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -432,20 +485,20 @@
           [],
           []
         ],
-        "seconds": 4.4
+        "seconds": 4.1
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 644,
+    "peak": 541,
     "replay": {
-      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
+      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c3d78d514f6a07142e35b25e6bea7c1d8a9e35e78469a3f508a2b33b70ad894d"
+      "readings": "881095203225f85e6550a0d6a405f3de543ac8ac6bf6b7072f26f1161f5fdac4"
     }
   }
 }
