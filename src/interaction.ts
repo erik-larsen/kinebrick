@@ -42,7 +42,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { knobTurn } from './turn.ts';
 
@@ -976,9 +976,8 @@ export function setUpInteraction(s: InteractionSetup) {
     let ranInto = false;
     for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
-        const g = push.grabStart.clone().applyMatrix4(s.kin.poses[body]);
-        const directions = pointDirections(body, g);
-        if (directions > 0) s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) === directions);
+        // Held afresh where it stands now, the holds it had let go first (see holdForPush).
+        holdForPush(s.kin, body, push.grabStart);
         motorHeldIn = s.kin;
       }
       stuck = false;
@@ -1012,12 +1011,12 @@ export function setUpInteraction(s: InteractionSetup) {
         motorReversed = false;
         motorMoved = false;
       } else {
-        // As in runMotor: stopped by scrub, it goes on with more if it can.
+        // As in runMotor: stopped by scrub, it goes on with more if it can. Else it stops, and
+        // says why, whatever stopped it.
         const at = onScreen(motorPart);
         if (ranInto || !raiseScrub(at.x, at.y)) {
-          const scrubbing = !ranInto && s.kin.scrubNeeded !== null;
           setMotor(-1);
-          if (scrubbing) showMessage(`Stopped: ${whyStuck()}`, at.x, at.y);
+          showMessage(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`, at.x, at.y);
         }
       }
     }
