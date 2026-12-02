@@ -139,25 +139,6 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
   return found.length === 1 ? found[0] : null;
 }
 
-// Whether an end of a rope lies on a round part's own axle (as drumAt has it, though which body
-// turns isn't known yet): for hangingParts, which is asked before the bodies are, and hangs a hook
-// on a rope only if its other end may be wound on a drum. findStrings then asks drumAt.
-export function onRoundAxle(end: Vector3, rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], shapes: PartShapes): boolean {
-  return parts.some((part, i) => {
-    if (part.path) return false;
-    const box = shapes.box(i, part.matrix);
-    if (!box || box.distanceToPoint(end) > rope.radius + ALIGN_TOLERANCE) return false;
-    return cyls.some((c) => {
-      if (c.part !== i) return false;
-      const o = new Vector3().subVectors(end, c.start);
-      const along = o.dot(c.dir);
-      const off = o.addScaledVector(c.dir, -along).length();
-      const r = shapes.round(i, part.matrix, c.start, c.dir, along, rope.radius, SECTORS, 2 * rope.radius);
-      return r !== null && off <= r + rope.radius + ALIGN_TOLERANCE;
-    });
-  });
-}
-
 // Whether a rope hangs at its end (the last of `points`) from what's there: within 30 degrees of
 // straight down, from the first point at least 20 LDU back that lies outside the shapes `inside`
 // says: so the loop LDCad draws through a hook's eye is stepped over. The 30 degrees and the 20 LDU

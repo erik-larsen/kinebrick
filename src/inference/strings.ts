@@ -4,7 +4,7 @@ import { Box3, Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { drumAt, hangsAt, onRoundAxle, type PartShapes, type Rope } from './ropes.ts';
+import { drumAt, hangsAt, type PartShapes, type Rope } from './ropes.ts';
 import type { WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
@@ -83,10 +83,10 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
 // pulley), or is the part nearest where it ends, if it hangs down there (a hook tied to it).
 //
 // And a rope drawn with no circle (see ropes.ts): the loose group nearest where one of its ends is
-// (by origin, as above), if its other end lies on a round part's own axle (it may be wound on a
-// drum there; findStrings asks which) and it hangs down to the group, as hangsAt has it, from
+// (by origin, as above), if its other end lies at a drum (`atDrum`, see drumAt, by the bodies so
+// far) and it hangs down to the group, as hangsAt has it, from
 // outside the hook's own shape (its loose group's box).
-export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], cyls: WorldCylinder[] = [], shapes: PartShapes | null = null): Set<number> {
+export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], shapes: PartShapes | null = null, atDrum: (end: Vector3, next: Vector3, rope: Rope) => boolean = () => false): Set<number> {
   const strings = paths.filter((p) => !p.looped && p.points.some((q) => q.circle));
   // Not the circles of a knot at its end (LSynth ties a rope to its hook so).
   const circles = strings.flatMap((p) => p.points.slice(1, -1).filter((q) => q.circle && q.center.distanceTo(p.points[p.points.length - 1].center) >= 20));
@@ -114,7 +114,7 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
       const pts = rope.path.points;
       for (const [hookEnd, drumEnd] of [[pts.length - 1, 0], [0, pts.length - 1]]) {
         const hook = nearestPart(pts[hookEnd].center);
-        if (hook < 0 || !isLoose.has(hook) || !onRoundAxle(pts[drumEnd].center, rope, parts, cyls, shapes)) continue;
+        if (hook < 0 || !isLoose.has(hook) || !atDrum(pts[drumEnd].center, pts[drumEnd ? drumEnd - 1 : 1].center, rope)) continue;
         // The hook's own shape: its loose group's box, grown by the rope's radius.
         const box = new Box3();
         for (const i of loose) {

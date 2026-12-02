@@ -32,7 +32,7 @@ import { slidesAsked } from './inference/slideOnDemand.ts';
 import { findLooseParts, worldCylinders } from './inference/shared.ts';
 import type { Touching } from './collisions.ts';
 import { findStrings, hangingParts } from './inference/strings.ts';
-import { ropesOf } from './inference/ropes.ts';
+import { drumAt, type Rope, ropesOf } from './inference/ropes.ts';
 import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.ts';
 import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
@@ -579,7 +579,13 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // the parts' shapes say (see ropes.ts); without them (a caller with no shapes), as before.
   const shapes = touching?.shapes ?? null;
   const ropes = shapes ? ropesOf(paths, roleList) : [];
-  const hanging = hangingParts(parts, connections, findLooseParts(parts.length, connections, anchors), paths, ropes, cyls, shapes);
+  // Whether a rope's end lies at a drum, for hangingParts, which is asked before the bodies are:
+  // by the bodies and joints of the connections so far (what a drum is made of is attached by
+  // then), as findStrings asks it again of the bodies at the end.
+  const early = ropes.length ? groupIntoBodies(parts.length, frameRoles, connections) : [];
+  const earlyJoints = ropes.length ? findJoints(connections, early) : [];
+  const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set()) !== null;
+  const hanging = hangingParts(parts, connections, findLooseParts(parts.length, connections, anchors), paths, ropes, shapes, atDrum);
   const hooked = hookedParts(cyls, connections, findLooseParts(parts.length, connections, anchors), paths);
   const riding = findLooseParts(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures
