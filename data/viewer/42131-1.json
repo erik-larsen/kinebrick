@@ -1,25 +1,25 @@
 {
   "set": "42131-1",
-  "commit": "01c0e3ed",
-  "date": "2026-12-01T23:50:23.176Z",
-  "load": 9.7,
+  "commit": "1707b79c",
+  "date": "2026-12-02T04:40:48.128Z",
+  "load": 12.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 3842,
-  "seconds": 208,
+  "seconds": 149,
   "functions": [
     {
-      "function": 1,
-      "does": "The angular motor at the back on the right drives the right track: its shaft turns, through a CV joint and the planetary hub, the big raised sprocket at the back of the right track.",
+      "function": 3,
+      "does": "With both tracks driven the same way the bulldozer drives straight; driven at different speeds it turns, and driven opposite ways it spins on the spot.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 151,
+      "msPerStep": 181,
       "time": {
-        "open": 13,
+        "open": 18,
         "collisions": 0,
         "first": 0,
-        "reach": 9,
-        "A": 12,
-        "B": 7
+        "reach": 16,
+        "A": 22,
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -29,7 +29,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 6790,
+          "ms": 8134,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -37,13 +37,9 @@
               0,
               16.67
             ],
-            "p6163 42131 - 69910": [
-              38.57,
-              41.98
-            ],
             "p3613 42529": [
               0,
-              0
+              16.56
             ]
           }
         },
@@ -52,7 +48,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 4876,
+          "ms": 4891,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -60,13 +56,47 @@
               0,
               16.67
             ],
-            "p6163 42131 - 69910": [
-              38.57,
-              41.98
+            "p3613 42529": [
+              0,
+              16.62
+            ]
+          }
+        },
+        {
+          "control": "p1319 42131 - 69730",
+          "way": 1,
+          "asked": 1.5,
+          "went": -1.571,
+          "ms": 4209,
+          "msOneCall": null,
+          "stops": [],
+          "moved": {
+            "p3610 42529": [
+              0,
+              16.71
             ],
             "p3613 42529": [
               0,
-              0
+              16.67
+            ]
+          }
+        },
+        {
+          "control": "p1319 42131 - 69730",
+          "way": -1,
+          "asked": 1.5,
+          "went": 1.571,
+          "ms": 4118,
+          "msOneCall": null,
+          "stops": [],
+          "moved": {
+            "p3610 42529": [
+              0,
+              16.7
+            ],
+            "p3613 42529": [
+              0,
+              16.67
             ]
           }
         }
@@ -85,273 +115,41 @@
           ],
           "moved": [
             "p3610 42529",
-            "p6163 42131 - 69910"
-          ],
-          "went": {
-            "p3610 42529": [
-              0,
-              18.33
-            ],
-            "p6163 42131 - 69910": [
-              42.23,
-              46.17
-            ]
-          },
-          "staysWent": {
-            "p3613 42529": [
-              0,
-              0
-            ]
-          },
-          "staysMoved": [],
-          "stops": []
-        }
-      ],
-      "seconds": 41
-    },
-    {
-      "function": 2,
-      "does": "The angular motor at the back on the left drives the left track the same way, through its own CV joint and planetary hub to the left rear sprocket.",
-      "verdict": "shown",
-      "msOneCall": null,
-      "msPerStep": 148,
-      "time": {
-        "open": 13,
-        "collisions": 0,
-        "first": 0,
-        "reach": 5,
-        "A": 12,
-        "B": 7
-      },
-      "stop": null,
-      "stops": [],
-      "A": [
-        {
-          "control": "p1319 42131 - 69730",
-          "way": 1,
-          "asked": 1.5,
-          "went": -1.571,
-          "ms": 6663,
-          "msOneCall": null,
-          "stops": [],
-          "moved": {
-            "p3613 42529": [
-              0,
-              16.67
-            ],
-            "p6105 42131 - 69910": [
-              38.57,
-              41.98
-            ],
-            "p3610 42529": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p1319 42131 - 69730",
-          "way": -1,
-          "asked": 1.5,
-          "went": 1.571,
-          "ms": 4967,
-          "msOneCall": null,
-          "stops": [],
-          "moved": {
-            "p3613 42529": [
-              0,
-              16.67
-            ],
-            "p6105 42131 - 69910": [
-              38.57,
-              41.98
-            ],
-            "p3610 42529": [
-              0,
-              0
-            ]
-          }
-        }
-      ],
-      "B": [
-        {
-          "control": "p1319 42131 - 69730",
-          "seen": true,
-          "cameraTurns": 1,
-          "motor": true,
-          "shift": [],
-          "drags": [],
-          "controlWent": [
-            0,
-            99
-          ],
-          "moved": [
-            "p3613 42529",
-            "p6105 42131 - 69910"
-          ],
-          "went": {
-            "p3613 42529": [
-              0,
-              18.33
-            ],
-            "p6105 42131 - 69910": [
-              42.23,
-              46.17
-            ]
-          },
-          "staysWent": {
-            "p3610 42529": [
-              0,
-              0
-            ]
-          },
-          "staysMoved": [],
-          "stops": []
-        }
-      ],
-      "seconds": 37
-    },
-    {
-      "function": 3,
-      "does": "With both tracks driven the same way the bulldozer drives straight; driven at different speeds it turns, and driven opposite ways it spins on the spot.",
-      "verdict": "shown",
-      "msOneCall": null,
-      "msPerStep": 149,
-      "time": {
-        "open": 19,
-        "collisions": 0,
-        "first": 0,
-        "reach": 11,
-        "A": 22,
-        "B": 13
-      },
-      "stop": null,
-      "stops": [],
-      "A": [
-        {
-          "control": "p13 42131 - 69730",
-          "way": 1,
-          "asked": 1.5,
-          "went": -1.571,
-          "ms": 6708,
-          "msOneCall": null,
-          "stops": [],
-          "moved": {
-            "p3610 42529": [
-              0,
-              16.67
-            ],
-            "p3613 42529": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p13 42131 - 69730",
-          "way": -1,
-          "asked": 1.5,
-          "went": 1.571,
-          "ms": 4901,
-          "msOneCall": null,
-          "stops": [],
-          "moved": {
-            "p3610 42529": [
-              0,
-              16.67
-            ],
-            "p3613 42529": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p1319 42131 - 69730",
-          "way": 1,
-          "asked": 1.5,
-          "went": -1.571,
-          "ms": 4891,
-          "msOneCall": null,
-          "stops": [],
-          "moved": {
-            "p3610 42529": [
-              0,
-              0
-            ],
-            "p3613 42529": [
-              0,
-              16.67
-            ]
-          }
-        },
-        {
-          "control": "p1319 42131 - 69730",
-          "way": -1,
-          "asked": 1.5,
-          "went": 1.571,
-          "ms": 4850,
-          "msOneCall": null,
-          "stops": [],
-          "moved": {
-            "p3610 42529": [
-              0,
-              0
-            ],
-            "p3613 42529": [
-              0,
-              16.67
-            ]
-          }
-        }
-      ],
-      "B": [
-        {
-          "control": "p13 42131 - 69730",
-          "seen": true,
-          "cameraTurns": 2,
-          "motor": true,
-          "shift": [],
-          "drags": [],
-          "controlWent": [
-            0,
-            99
-          ],
-          "moved": [
-            "p3610 42529"
-          ],
-          "went": {
-            "p3610 42529": [
-              0,
-              18.33
-            ],
-            "p3613 42529": [
-              0,
-              0
-            ]
-          },
-          "staysWent": {},
-          "staysMoved": [],
-          "stops": []
-        },
-        {
-          "control": "p1319 42131 - 69730",
-          "seen": true,
-          "cameraTurns": 1,
-          "motor": true,
-          "shift": [],
-          "drags": [],
-          "controlWent": [
-            0,
-            99
-          ],
-          "moved": [
             "p3613 42529"
           ],
           "went": {
             "p3610 42529": [
               0,
-              0
+              18.33
+            ],
+            "p3613 42529": [
+              0,
+              18.22
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        },
+        {
+          "control": "p1319 42131 - 69730",
+          "seen": true,
+          "cameraTurns": 1,
+          "motor": true,
+          "shift": [],
+          "drags": [],
+          "controlWent": [
+            0,
+            99
+          ],
+          "moved": [
+            "p3610 42529",
+            "p3613 42529"
+          ],
+          "went": {
+            "p3610 42529": [
+              0,
+              18.38
             ],
             "p3613 42529": [
               0,
@@ -363,21 +161,21 @@
           "stops": []
         }
       ],
-      "seconds": 65
+      "seconds": 71
     },
     {
       "function": 4,
       "does": "The V12 engine's pistons pump as the bulldozer drives: the two drive motors' inner shafts meet in a differential between them, whose case turns a 20 tooth gear and a shaft running forward under the gearbox, up through an idler to the crankshaft.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 140,
+      "msPerStep": 174,
       "time": {
         "open": 18,
         "collisions": 0,
         "first": 0,
-        "reach": 12,
-        "A": 20,
-        "B": 14
+        "reach": 22,
+        "A": 22,
+        "B": 16
       },
       "stop": null,
       "stops": [],
@@ -387,24 +185,24 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 6269,
+          "ms": 7813,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p5 62821": [
               0,
-              45
+              89.72
             ],
             "p3661 2853": [
               0,
-              105
+              150.65
             ],
             "p3669 2851": [
-              15.91,
+              6.87,
               0
             ],
             "p3670 2851": [
-              0.15,
+              15.75,
               0
             ]
           }
@@ -414,24 +212,24 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 4579,
+          "ms": 4865,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p5 62821": [
               0,
-              45
+              89.88
             ],
             "p3661 2853": [
               0,
-              105
+              150.27
             ],
             "p3669 2851": [
-              0.15,
+              15.79,
               0
             ],
             "p3670 2851": [
-              15.91,
+              6.8,
               0
             ]
           }
@@ -441,24 +239,24 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 4579,
+          "ms": 4133,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p5 62821": [
               0,
-              45
+              90.13
             ],
             "p3661 2853": [
               0,
-              105
+              149.7
             ],
             "p3669 2851": [
-              15.91,
+              6.7,
               0
             ],
             "p3670 2851": [
-              0.15,
+              15.84,
               0
             ]
           }
@@ -468,24 +266,24 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 4583,
+          "ms": 4305,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p5 62821": [
               0,
-              45
+              90.09
             ],
             "p3661 2853": [
               0,
-              105
+              149.78
             ],
             "p3669 2851": [
-              0.15,
+              15.83,
               0
             ],
             "p3670 2851": [
-              15.91,
+              6.71,
               0
             ]
           }
@@ -512,18 +310,18 @@
           "went": {
             "p5 62821": [
               0,
-              49.5
+              98.69
             ],
             "p3661 2853": [
               0,
-              115.5
+              129.73
             ],
             "p3669 2851": [
-              16.56,
+              3.29,
               0
             ],
             "p3670 2851": [
-              1.18,
+              16.79,
               0
             ]
           },
@@ -551,18 +349,18 @@
           "went": {
             "p5 62821": [
               0,
-              49.5
+              99.13
             ],
             "p3661 2853": [
               0,
-              115.5
+              128.7
             ],
             "p3669 2851": [
-              16.56,
+              3.13,
               0
             ],
             "p3670 2851": [
-              1.18,
+              16.8,
               0
             ]
           },
@@ -571,7 +369,7 @@
           "stops": []
         }
       ],
-      "seconds": 65
+      "seconds": 78
     }
   ]
 }

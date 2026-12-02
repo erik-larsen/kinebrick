@@ -1,0 +1,23 @@
+{
+  "set": "42082-1",
+  "entries": [
+    {
+      "id": "gear-p154-on-its-axle",
+      "what": "move",
+      "file": "42082 - gearbox4.ldr",
+      "line": "1 72 0 -80 -78 -1 0 0 0 0 1 0 1 0 24505.dat",
+      "part": "p154 24505",
+      "position": [
+        0,
+        -80,
+        -80
+      ],
+      "evidence": "Book 1 page 17 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=17) builds the gear stack of the gearbox (in the file 42082 - gearbox4.ldr, its step 5). The file puts the 24-tooth gear (24505) at z -78, 2 LDU off the axle it is on (the 15462 at x 0, z -80, placed a step before with its bush 3713 at z -80); every other part of the stack is on the 20 LDU grid. Centred on its axle, the gear is 44.7 LDU from the 12-tooth double bevel (32270) at x -20, z -40, where the two mesh (36/16 studs, 45 LDU); as placed it is 42.9 LDU from it. A 2 LDU offset is below what a picture shows: the page shows the parts, not the offset.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-01",
+        "words": "Accepted under decision 424: a gear 2 LDU off its own axle, in a stack on the grid everywhere else."
+      }
+    }
+  ]
+}

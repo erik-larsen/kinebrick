@@ -130,8 +130,9 @@ export function readParts(file: string, omr: boolean) {
     piecesOf = (n) => packed?.pieces[n] ?? null;
   }
   // A set's model file is read with its errata (src/errata.ts); with KINEBRICK_PROPOSED=1 (the
-  // check's --proposed), those not yet signed off too.
-  const errata = readErrata(file);
+  // check's --proposed), those not yet signed off too; with KINEBRICK_NO_ERRATA=1, none (the file
+  // as it was, for scripts/near-misses.ts's tests on errata already held).
+  const errata = process.env.KINEBRICK_NO_ERRATA === '1' ? null : readErrata(file);
   let asIs: PlacedPart[] | null = null;
   const partAt = (n: number) => (asIs ??= parseModel(original, isPrimitive, piecesFor(original)).parts)[n]?.name;
   const { text, applied, refused } = applyErrata(original, errata, process.env.KINEBRICK_PROPOSED === '1', partAt);
