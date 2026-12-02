@@ -22,7 +22,17 @@
       }
     ]
   },
-  "waiting": [],
+  "waiting": [
+    {
+      "id": "train-work-on-macbook",
+      "kind": "Your choice",
+      "title": "Move the train work to the MacBook Air?",
+      "what": "You asked on 2 December whether the train worker can use your MacBook Air. Claude recommends that the train work runs on the MacBook as a session of its own there, not as a session on this Mac that reaches the MacBook over SSH. The MacBook needs: git, Node.js 22 or newer, a clone of the repository on the branch preview-train, the LDraw library and the OMR files (about 7 GB on this Mac), a GitHub sign-in for erik-larsen, and the lid open on power. The session there is a new one: the train owner here writes a hand-over note into its branch first. The other way (the session stays here and runs its commands on the MacBook over SSH) needs Remote Login turned on at the MacBook and a saved SSH connection in this app; none is saved today.",
+      "effect": "This Mac loses the train checks and frame-rate runs, so Claude's gates run on a quieter machine and the train's frame-rate figures are taken on a machine that is not busy. It does not lower the account's weekly usage, which both Macs share: 26% used on 2 December with 4 days 19 hours to the reset.",
+      "reply": "Move the train work to the MacBook",
+      "since": "2026-12-02"
+    }
+  ],
   "coming": [
     {
       "title": "The set work: what each session does now",
