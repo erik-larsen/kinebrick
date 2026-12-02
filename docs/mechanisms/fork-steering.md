@@ -4,7 +4,7 @@ Handlebars turn the whole fork with its wheel or ski, as on a motorbike. (Steeri
 
 First appears in 1991, in [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1) and [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1): The handlebars steer the front wheel: the whole front fork, with its two long fork legs, headlight and handlebars, turns on a 4-long axle pushed down through the frame's motorcycle steering head.
 
-Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 3 works, 4 partly, 1 no.
+Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 3 partly, 1 no.
 
 ## By decade
 
@@ -33,7 +33,7 @@ Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 3 works, 4 partly
 
 **1998, [8218 Trike Tourer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8218-1)**
 
-- The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right. (partly)
+- The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right. (works)
 
 **2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
 
