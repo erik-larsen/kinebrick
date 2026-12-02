@@ -111,8 +111,9 @@ function nearestPart(point: Vector3, parts: PlacedPart[], roles: string[]): numb
 // The wheel a path's circle is on, if any (see findLoops): the body turning on a joint whose
 // axis runs along the circle's, through its middle, with a part on that axis (within the
 // circle's radius of it) nearest the middle along it. (A drum is often just an axle, its
-// middle well along from where the string is wound.)
-export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], reach = AXIS_TOLERANCE, accept?: (body: number) => boolean): LoopWheel | null {
+// middle well along from where the string is wound.) `forString`, for a string's drum and pulleys:
+// the wheel and its mount don't swap (see below).
+export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], reach = AXIS_TOLERANCE, accept?: (body: number) => boolean, forString = false): LoopWheel | null {
   if (!point.circle) return null;
   let best: LoopWheel | null = null;
   let bestDistance = Infinity;
@@ -153,7 +154,11 @@ export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], 
   // 42100 Liebherr's top rollers (bevel gears on an axle fixed in the undercarriage) had the
   // undercarriage, 1,084 parts, as their wheel. (Not before the mount nearest the frame is found:
   // a gearbox's output shaft is a chain's wheel, though the clutch gear on it is farther out.)
-  if ((steps[wheel.mount] ?? Infinity) > (steps[wheel.body] ?? Infinity)) [wheel.body, wheel.mount] = [wheel.mount, wheel.body];
+  // Not for a string's pulleys, which keep the body found, as before the track reading (decision
+  // 428): swapped, the 8074 crane's last pulley went from its boom (b33) to a link pinned to it
+  // (b34), and its string drove the linkage. A true rule for a string over a pin waits for the
+  // strings' own work (decision 345).
+  if (!forString && (steps[wheel.mount] ?? Infinity) > (steps[wheel.body] ?? Infinity)) [wheel.body, wheel.mount] = [wheel.mount, wheel.body];
   return wheel;
 }
 

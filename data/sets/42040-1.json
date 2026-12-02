@@ -145,9 +145,9 @@
     ]
   },
   "generated": {
-    "commit": "ae62d6f7",
+    "commit": "e71df821",
     "date": "2026-12-02",
-    "seconds": 13,
+    "seconds": 15,
     "counts": {
       "partly": 4,
       "works": 3,
@@ -187,19 +187,19 @@
           {
             "p160 6589": [
               1,
-              9.47e-15
+              2.84e-14
             ],
             "p157 32270": [
               1,
-              3.96e-13
+              3.47e-13
             ],
             "p144 6589": [
               1,
-              3.19e-13
+              2.65e-13
             ],
             "p148 6589": [
               1,
-              4.79e-13
+              2.89e-13
             ],
             "p557 99012": [
               0,
@@ -247,7 +247,7 @@
         ],
         "cause": "not-driven",
         "detail": "p557 99012",
-        "seconds": 1.5
+        "seconds": 2
       },
       {
         "result": "works",
@@ -261,7 +261,7 @@
           {
             "p75 2853": [
               1,
-              4.68e-13
+              4.57e-13
             ],
             "p76 2852": [
               0.168,
@@ -283,7 +283,6 @@
         ],
         "expected": [
           {
-            "p78 2851": 5.35,
             "p79 2851": 7.04
           }
         ],
@@ -311,7 +310,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.9
       },
       {
         "result": "partly",
@@ -324,7 +323,7 @@
           "turned": [
             [
               0.07,
-              -0.07
+              -0.17
             ]
           ],
           "rates": [
@@ -364,21 +363,21 @@
             [
               0,
               1,
-              145,
-              261,
+              165,
+              254,
               0.07,
               0.07
             ],
             [
               0,
               -1,
-              145,
-              250,
-              0.07,
-              0.07
+              251,
+              424,
+              0.17,
+              0.17
             ]
           ],
-          "seconds": 0.2
+          "seconds": 0.4
         }
       },
       {
@@ -434,7 +433,7 @@
         ],
         "cause": "not-driven",
         "detail": "p226 60483",
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
         "result": "skipped",
@@ -517,6 +516,7 @@
         "pushed": [
           true
         ],
+        "freed": 1,
         "judged": [
           0
         ],
@@ -540,7 +540,13 @@
             0.3
           ]
         ],
-        "seconds": 0.5
+        "freedFor": [
+          {
+            "pin": "p331 2780",
+            "for": "p358 6572"
+          }
+        ],
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -599,6 +605,7 @@
         "pushed": [
           true
         ],
+        "freed": 1,
         "collisionStops": [
           [
             0,
@@ -617,7 +624,13 @@
             0.3
           ]
         ],
-        "seconds": 0.5
+        "freedFor": [
+          {
+            "pin": "p331 2780",
+            "for": "p358 6572"
+          }
+        ],
+        "seconds": 1
       },
       {
         "result": "no",
@@ -672,7 +685,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 2.2
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -790,16 +803,16 @@
           [],
           []
         ],
-        "seconds": 3.9
+        "seconds": 4.3
       }
     ],
-    "peak": 526,
+    "peak": 569,
     "replay": {
-      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
+      "code": "d6133378baf2eded272bc431838882fcd49c6b63b3a1c496a3067128afb9d919",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "8663af216410dca8fd9f1129bc9ae25058ba048cb6e8269a0c8ab958af356472",
       "plan": "one",
-      "readings": "43a1bbb080891f7414be815208109cfdc691eecfb81ecdd336006d8cdeb72038"
+      "readings": "dcc663189c38ca9922896fb2f2651113dbeaa5fd7f23fec4cf647d8ffb3c058c"
     }
   }
 }

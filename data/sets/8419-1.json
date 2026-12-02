@@ -112,7 +112,7 @@
     ]
   },
   "generated": {
-    "commit": "ae62d6f7",
+    "commit": "e71df821",
     "date": "2026-12-02",
     "seconds": 5,
     "counts": {
@@ -248,11 +248,11 @@
             ],
             "p176 4019 against p212 32009": [
               1.25,
-              0
+              8.75e-14
             ],
             "p98 32198 against p212 32009": [
               1.25,
-              0
+              3.91e-14
             ],
             "p102 3326b against p212 32009": [
               1.25,
@@ -260,7 +260,7 @@
             ],
             "p129 4716 against p115 32140": [
               1.25,
-              3.31e-13
+              3.21e-13
             ],
             "p135 3647 against p115 32140": [
               0.156,
@@ -276,7 +276,7 @@
             ],
             "p115 32140 against p212 32009": [
               0,
-              7.58e-14
+              0
             ],
             "p205 32269 against p212 32009": [
               0,
@@ -314,7 +314,14 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p280 6558",
+            "for": "p204 32269"
+          }
+        ],
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -483,20 +490,20 @@
         ],
         "cause": "loose-part",
         "detail": "p69 71372c01",
-        "seconds": 0.9
+        "seconds": 0.7
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 432,
+    "peak": 443,
     "replay": {
-      "code": "5490c53c6448b17d10c557b8ea05f3bcc4765ed4317fe856f2d400020764a542",
+      "code": "d6133378baf2eded272bc431838882fcd49c6b63b3a1c496a3067128afb9d919",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "322594d722cd2788a6bcdcbe5c0569a6965065f57c237bd6d6549ee30ee2e2c4"
+      "readings": "6836d8eaae29187ece58b0a4a6766e18a8849842dde3069b49a4e638c1d3de13"
     }
   }
 }

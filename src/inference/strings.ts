@@ -22,7 +22,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   return paths
     .filter((path) => !path.looped && path.points.some((p) => p.circle))
     .flatMap((path) => {
-      const drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints);
+      const drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints, undefined, undefined, true);
       const nearest = (p: Vector3, hung = false) =>
         parts.reduce((best, _, i) => (roles[i] !== 'path' && (hung || !hanging.has(i)) && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
       // A circle on no wheel, round something attached near its middle (not the drum: LSynth
@@ -34,7 +34,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         if (i < 0 || at[i].distanceTo(point.center) >= point.radius + GUIDE_REACH || bodyOf[i] === drum?.body) return null;
         return { body: bodyOf[i], joint: -1, mount: bodyOf[i], point: index };
       };
-      const pulleys = path.points.slice(1, -1).flatMap((point, k) => findWheel(point, k + 1, parts, roles, bodyOf, joints) ?? guide(point, k + 1) ?? []);
+      const pulleys = path.points.slice(1, -1).flatMap((point, k) => findWheel(point, k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, k + 1) ?? []);
       if (!drum && !pulleys.some((w) => w.joint >= 0)) return [];
       const last = path.points[path.points.length - 1].center;
       const start = drum ? null : { body: bodyOf[nearest(path.points[0].center)], at: path.points[0].center.clone() };

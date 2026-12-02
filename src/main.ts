@@ -811,7 +811,11 @@ async function start() {
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
     mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, placed === startParts ? keptPins : null, slid, touching);
+    // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
+    // Kinematics.steeringParts); read as built, it finds its own.
+    const steering = kin && placed !== startParts ? kin.steeringParts() : null;
     kin = new Kinematics(mech, { lifted });
+    if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);

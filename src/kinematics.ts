@@ -33,7 +33,7 @@ import { loops } from './constraints/loops.ts';
 import { rails } from './constraints/rails.ts';
 import { rests, restingOn } from './constraints/rests.ts';
 import { screws } from './constraints/screws.ts';
-import { hungFrom, strings } from './constraints/strings.ts';
+import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
@@ -478,7 +478,7 @@ export class Kinematics {
   couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis' }[] = [];
   // For each string (see Mechanism.strings): its free length at the start, and where its hook
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
-  strings: { length: number; hookOffset: Vector3 | null }[] = [];
+  strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
 
   constructor(mech: Mechanism, options: Partial<Options> = {}) {
     this.options = { ...experiments, ...options };
@@ -502,6 +502,8 @@ export class Kinematics {
     this.strings = (mech.strings ?? []).map((s) => ({
       length: this.stringNow(s).layout.length,
       hookOffset: s.hook ? this.hookOffset(s) : null,
+      // How far what the hook hangs from had turned about the upright at the start (see strings.ts).
+      hookHeading: s.hook ? headingOf(this.poses[this.stringNow(s).bodies[s.hook.pulley]]) : undefined,
     }));
     this.built = true;
     this.setOnRails();
@@ -1596,12 +1598,48 @@ export class Kinematics {
     return wormLocked;
   }
 
+  // The steering bodies (see findSteeringBodies), found once, on the model as built, and kept for
+  // every drag (decision 428): which bodies steer is the mechanism's, not the pose's. Found afresh
+  // for each drag, where the model now stands, they came back empty once the steering had gone on
+  // play (no exact motion left to find them by): the 42084's and the 42120's drags back then
+  // weren't steering drags, their tyres had no pivot, and a play step could steer the wheels only by
+  // moving the whole truck. A mechanism read afresh from the model moved (a shift, a pin freed) is
+  // handed the old one's, by their parts (see steeringParts and keepSteeringParts).
+  private keptSteering: Set<number> | null = null;
+  private steeringBodies(): Set<number> {
+    if (!this.keptSteering) {
+      // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
+      // cars on its rails, closing the loops, which asks for these again).
+      const now = this.snapshot();
+      this.jointAngles = this.mech.joints.map(() => 0);
+      for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+      this.updatePoses();
+      try {
+        this.keptSteering = this.findSteeringBodies();
+      } finally {
+        this.restore(now);
+      }
+    }
+    return this.keptSteering;
+  }
+
+  // The kept steering bodies' parts, to hand to a solver of the mechanism read afresh.
+  steeringParts(): number[] {
+    return [...this.steeringBodies()].flatMap((b) => this.mech.bodies[b].parts);
+  }
+
+  // Keeps as the steering bodies those `parts` (another solver's steeringParts) are now in, but
+  // for a body that turns on no joint (it can't steer).
+  keepSteeringParts(parts: number[]) {
+    this.keptSteering = new Set(parts.map((p) => this.mech.bodyOf[p]).filter((b) => this.parentJoint[b] >= 0));
+  }
+
   // The bodies that steer a car: those that turn when, and only when, its wheels turn about
   // upright axes (a steering wheel, and the gears and shafts down to its rack). Found with the
   // tyres it stands on lifted off the ground and not turning on their axles, so that steering
   // doesn't roll them. A model lifted (see Options.lifted) stands on none: its steering is what
   // turns any of its tyres so, as held in the hand.
-  private steeringBodies(): Set<number> {
+  private findSteeringBodies(): Set<number> {
     const standing = this.options.lifted ? this.mech.treads.map((_, i) => i) : this.contactTreads;
     const treads = [...new Set(standing.map((i) => this.mech.treads[i].body))];
     const [contact, held, toFrame] = [this.contactTreads, this.drag.held, this.drag.heldToFrame];

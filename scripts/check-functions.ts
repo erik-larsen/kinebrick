@@ -404,13 +404,18 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const log = keepReadings(loaded);
   // The model as it's being worked: as loaded, or worked out afresh after a shift (see shiftTo).
   let { parts, mech, kin } = loaded;
+  let asLoadedRef: unknown = null;
   let sliders: Slider[] = [];
   let catches: Catch[] = [];
   let at: Vector3[] = [];
   // Whether the function being checked has the model lifted off the ground (see Fn.lifted).
   let lifted = false;
   const use = (now: { parts: PlacedPart[]; mech: Mechanism; kin: Kinematics }) => {
+    // A mechanism read afresh from the model moved keeps the steering bodies the model had as built
+    // (see Kinematics.steeringParts): the one as loaded finds its own.
+    const steering = now !== asLoadedRef && kin ? kin.steeringParts() : null;
     ({ parts, mech, kin } = now);
+    if (steering) kin.keepSteeringParts(steering);
     // The model lifted, or set down again: a solver made so, as the viewer's option makes one.
     if (kin.options.lifted !== lifted) {
       const scrub = kin.scrub;
@@ -422,6 +427,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
   };
   const asLoaded = { parts, mech, kin };
+  asLoadedRef = asLoaded;
   use(asLoaded);
   // The friction pins freed for the control being checked (see pinsToFree), and the model with
   // every pin free, worked out the first time a control needs it.
