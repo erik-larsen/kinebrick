@@ -30,7 +30,7 @@ import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawCondit
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
-import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, touchingFrom } from './collisions.ts';
+import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
@@ -546,10 +546,13 @@ async function start() {
   const keptName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
   const keptPass = await keptPairs(keptName, keptKey);
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
+  // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
+  touching.shapes = shapesFrom(shapes);
   let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptPins, new Set(), touching);
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
-  const strung = mech.strings.map((s) => s.path.points[0].center.toArray().join());
+  // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
+  const strung = mech.strings.filter((s) => !s.pieces).map((s) => s.path.points[0].center.toArray().join());
   if (strung.length !== stringPaths.length || strung.some((k) => !stringPaths.includes(k))) console.warn('The strings found before loading are not the mechanism\'s: a rope may be drawn wrong.');
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
@@ -991,7 +994,7 @@ async function start() {
   function showStrings() {
     mech.strings.forEach((s, i) => {
       if (!strings[i]) {
-        const drawn = shapeObjects.filter((_, k) => drawnShapes[k].path === s.path);
+        const drawn = shapeObjects.filter((_, k) => (s.pieces ?? [s.path]).includes(drawnShapes[k].path!));
         drawn.forEach((obj) => (obj.visible = false));
         let material: Material = new MeshStandardMaterial({ color: 0x333333 });
         drawn[0]?.traverse((child) => {

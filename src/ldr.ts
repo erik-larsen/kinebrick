@@ -31,6 +31,7 @@ export interface PlacedPath {
   pitch?: number; // placed by hand: how far apart its links' pins are, in LDU (see BY_HAND_LINKS)
   halfWidth?: number; // a track placed by hand: how far each side of its middle its links reach along their pins, in LDU (see BY_HAND_LINKS)
   ends?: [Vector3, Vector3]; // a chain placed by hand that doesn't close up: its last link's pin and its first link's end, either side of the gap
+  radius?: number; // a rope LDCad draws with round segments: their radius, in LDU (see pathOf)
 }
 
 export interface PathPoint {
@@ -63,7 +64,15 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
         turn: param(line, 'cirDir') === 'xyCCW' ? -1 : 1,
       };
     });
-  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points };
+  // A rope LDCad draws with round segments (its fallback lines, 4-4cyli.dat scaled across by the
+  // rope's radius): its radius, from the first of them.
+  const segment = lines.find((line) => /^\s*1\s.*\s4-4cyli\.dat\s*$/i.test(line));
+  let radius: number | undefined;
+  if (segment) {
+    const e = segment.trim().split(/\s+/).slice(5, 14).map(Number);
+    radius = Math.min(Math.hypot(e[0], e[3], e[6]), Math.hypot(e[2], e[5], e[8]));
+  }
+  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}) };
 }
 
 // The paths LSynth drew: runs of its segments, one after another in a submodel (a crane's rope,

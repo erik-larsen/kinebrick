@@ -1,0 +1,169 @@
+// Ropes drawn with no wind round a drum (decision 466, R1): an LDCad rope whose path has no circle
+// point, its end lying on a winch's drum and its other end at the hook. findStrings reads a string
+// from a circle at its start (see strings.ts); for these the circle is worked out here, from where
+// the end lies on the drum, and the rope is handed on as a string like any other.
+//
+// What is a rope: an open path whose skin has the role "rope" (data/roles.json). Its radius is its
+// own: the segments LDCad draws it with are 4-4cyli.dat scaled across by the rope's radius.
+//
+// Joins: two rope paths whose ends meet, within the rope's diameter, are one rope (the 8270's, in
+// two paths over its boom tip). An end where three or more meet is a knot: the rope ends there.
+//
+// "Lies at" a drum: an end lies at a drum when its distance from a turning body's axle is at most
+// the drum's own largest round radius in the slice across the axle at the end, plus the rope's
+// radius, plus ALIGN_TOLERANCE. The drum's own parts are the parts of that body with a connection
+// point of their own on the axle, and round about it in the slice (see PartShapes.round): a beam
+// or a liftarm on the axle isn't round, and the frame is never a drum. The slice is the rope's
+// diameter wide, and round means that the part's farthest points in each of SECTORS sectors round
+// the axle are within the rope's diameter of each other. No reach of its own: the shapes say it.
+
+import { Box3, Matrix4, Vector3 } from 'three';
+import type { PlacedPart, PlacedPath, PathPoint } from '../ldr.ts';
+import type { Joint } from '../mechanism.ts';
+import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+
+// How many sectors round the axle a drum's roundness is sampled in. A sampling choice, not a
+// threshold: the drums found in the sets are the same with half and with twice as many (see the
+// branch's report, decision 466).
+export const SECTORS = 8;
+
+// The parts' shapes, for the questions the ropes ask of them, each part placed by the matrix given
+// (see shapesFrom in collisions.ts).
+export interface PartShapes {
+  // The part's box, placed by `matrix`; null for a part with no shape.
+  box(part: number, matrix: Matrix4): Box3 | null;
+  // The part's largest radius about the line through `from` along `dir` (a unit vector), in the
+  // slice `half` either side of `along` (along the line from `from`), if the part is round there:
+  // its farthest points in each of `sectors` sectors round the line, each reached, within `spread`
+  // of each other. Null if it isn't, or has nothing in the slice.
+  round(part: number, matrix: Matrix4, from: Vector3, dir: Vector3, along: number, half: number, sectors: number, spread: number): number | null;
+}
+
+// A rope: its path, joined from the pieces drawn (in order, the first piece's start first), and its
+// radius.
+export interface Rope {
+  path: PlacedPath;
+  pieces: PlacedPath[];
+  radius: number;
+}
+
+// The ropes among a model's paths: open, with a rope skin, and with no circle point (a rope with
+// one is read as before). Joined where their ends meet.
+export function ropesOf(paths: PlacedPath[], roleList: Record<string, string>): Rope[] {
+  const skinRole = (path: PlacedPath) => roleList[path.skin.replace(/^.* - /, '').toLowerCase()];
+  const candidates = paths.filter((p) => !p.looped && p.points.length >= 2 && skinRole(p) === 'rope' && !p.points.some((q) => q.circle));
+  // Each piece's radius: its own segments' (see pathOf in ldr.ts).
+  const radiusOf = (path: PlacedPath) => path.radius ?? null;
+  const pieces = candidates.flatMap((path) => {
+    const radius = radiusOf(path);
+    return radius ? [{ path, radius }] : [];
+  });
+  // The pieces' ends, and which other ends meet each.
+  const ends = pieces.flatMap((p, k) => [
+    { piece: k, start: true, at: p.path.points[0].center },
+    { piece: k, start: false, at: p.path.points[p.path.points.length - 1].center },
+  ]);
+  const meets = ends.map((e) => ends.filter((o) => o !== e && o.piece !== e.piece && o.at.distanceTo(e.at) <= 2 * pieces[e.piece].radius));
+  // A join: an end met by exactly one other end, itself met by that end only.
+  const joinOf = (i: number) => (meets[i].length === 1 && meets[ends.indexOf(meets[i][0])].length === 1 ? ends.indexOf(meets[i][0]) : -1);
+  const used = new Set<number>();
+  const ropes: Rope[] = [];
+  pieces.forEach((_, k) => {
+    if (used.has(k)) return;
+    // Walk back from this piece's start to the chain's first piece, then forward.
+    let first = 2 * k; // the end the chain starts from
+    const seen = new Set([k]);
+    for (let j = joinOf(first); j >= 0; ) {
+      const piece = ends[j].piece;
+      if (seen.has(piece)) return; // round in a loop: not a rope with two ends
+      seen.add(piece);
+      first = ends[j].start ? 2 * piece + 1 : 2 * piece; // its other end
+      j = joinOf(first);
+    }
+    const chain: { piece: number; forward: boolean }[] = [];
+    for (let e = first; ; ) {
+      const piece = ends[e].piece;
+      const forward = ends[e].start;
+      chain.push({ piece, forward });
+      used.add(piece);
+      const far = forward ? 2 * piece + 1 : 2 * piece;
+      const j = joinOf(far);
+      if (j < 0 || used.has(ends[j].piece)) break;
+      e = j;
+    }
+    const points: PathPoint[] = [];
+    chain.forEach(({ piece, forward }, n) => {
+      const own = forward ? pieces[piece].path.points : [...pieces[piece].path.points].reverse();
+      // Where two pieces meet, one point: the meeting, as a bend.
+      points.push(...(n ? own.slice(1) : own).map((q) => ({ ...q, center: q.center.clone(), axis: q.axis.clone() })));
+    });
+    const first0 = pieces[chain[0].piece];
+    ropes.push({ path: { ...first0.path, points }, pieces: chain.map((c) => pieces[c.piece].path), radius: Math.max(...chain.map((c) => pieces[c.piece].radius)) });
+  });
+  return ropes;
+}
+
+// The drum an end of a rope lies at, if one: of the turning joints, the body turning on it (not
+// the frame) whose own round parts reach the end (see the file's head). With the circle the rope
+// would be wound round there: on the axle at the end, as far out as the end, about the axle the
+// way the rope leaves it (towards `next`). Null if none does, or if more than one body does. Not a
+// body in `hung` (what hangs on a rope, a hook block's sheave say, doesn't wind it).
+export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, hung: Set<number>, sectors = SECTORS): { body: number; joint: number; mount: number; circle: PathPoint } | null {
+  const found: { body: number; joint: number; mount: number; circle: PathPoint }[] = [];
+  joints.forEach((j, ji) => {
+    if (j.kind !== 'revolute') return;
+    const dir = new Vector3().subVectors(j.to, j.from).normalize();
+    const o = new Vector3().subVectors(end, j.from);
+    const along = o.dot(dir);
+    const off = o.clone().addScaledVector(dir, -along).length();
+    for (const [body, mount] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
+      if (body === 0 || hung.has(body) || found.some((f) => f.body === body)) continue;
+      let R = -1;
+      parts.forEach((part, i) => {
+        if (bodyOf[i] !== body || part.path) return;
+        const box = shapes.box(i, part.matrix);
+        if (!box || box.distanceToPoint(end) > rope.radius + ALIGN_TOLERANCE) return;
+        const onAxle = cyls.some((c) => c.part === i && Math.abs(Math.abs(c.dir.dot(dir)) - 1) < 0.01 && new Vector3().subVectors(c.start, j.from).addScaledVector(dir, -new Vector3().subVectors(c.start, j.from).dot(dir)).length() < ALIGN_TOLERANCE);
+        if (!onAxle) return;
+        const r = shapes.round(i, part.matrix, j.from, dir, along, rope.radius, sectors, 2 * rope.radius);
+        if (r !== null && r > R) R = r;
+      });
+      if (R < 0 || off > R + rope.radius + ALIGN_TOLERANCE) continue;
+      const center = j.from.clone().addScaledVector(dir, along);
+      const radial = new Vector3().subVectors(end, center);
+      const leaving = new Vector3().subVectors(next, end);
+      const turn = Math.sign(dir.dot(radial.clone().cross(leaving))) || 1;
+      found.push({ body, joint: ji, mount, circle: { circle: true, center, axis: dir.clone(), radius: off, turn } });
+    }
+  });
+  return found.length === 1 ? found[0] : null;
+}
+
+// Whether an end of a rope lies on a round part's own axle (as drumAt has it, though which body
+// turns isn't known yet): for hangingParts, which is asked before the bodies are, and hangs a hook
+// on a rope only if its other end may be wound on a drum. findStrings then asks drumAt.
+export function onRoundAxle(end: Vector3, rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], shapes: PartShapes): boolean {
+  return parts.some((part, i) => {
+    if (part.path) return false;
+    const box = shapes.box(i, part.matrix);
+    if (!box || box.distanceToPoint(end) > rope.radius + ALIGN_TOLERANCE) return false;
+    return cyls.some((c) => {
+      if (c.part !== i) return false;
+      const o = new Vector3().subVectors(end, c.start);
+      const along = o.dot(c.dir);
+      const off = o.addScaledVector(c.dir, -along).length();
+      const r = shapes.round(i, part.matrix, c.start, c.dir, along, rope.radius, SECTORS, 2 * rope.radius);
+      return r !== null && off <= r + rope.radius + ALIGN_TOLERANCE;
+    });
+  });
+}
+
+// Whether a rope hangs at its end (the last of `points`) from what's there: within 30 degrees of
+// straight down, from the first point at least 20 LDU back that lies outside the shapes `inside`
+// says: so the loop LDCad draws through a hook's eye is stepped over. The 30 degrees and the 20 LDU
+// are hangingParts' own, for a string.
+export function hangsAt(points: PathPoint[], inside: (p: Vector3) => boolean): boolean {
+  const last = points[points.length - 1].center;
+  const before = [...points].reverse().find((q) => q.center.distanceTo(last) >= 20 && !inside(q.center));
+  return !!before && last.clone().sub(before.center).normalize().y >= Math.cos(Math.PI / 6);
+}
