@@ -22,7 +22,17 @@
       }
     ]
   },
-  "waiting": [],
+  "waiting": [
+    {
+      "id": "lan-test-runners",
+      "kind": "Your choice",
+      "title": "Other Macs on your network as test runners?",
+      "what": "You asked on 2 December whether only testing and benchmarking can go to other machines, as a pool used at will, each kept to one folder. Yes, and it is simpler than moving a session: no Claude session runs on them. A runner is one folder with a copy of the code, the LDraw library and the model files (about 1 GB). Claude sends it a commit and a list of sets; it runs the check, the viewer sweep or a frame-rate run and sends the result files back. One folder is kept by a standard macOS account made for this, with Remote Login for that account only and one SSH key that can start only the runner's script. Your part on each runner: make the account, turn on Remote Login for it, and paste one line that Claude gives you. Claude's part: about a day of script work, and a proof that a runner gives the same records as this Mac.",
+      "effect": "A check of all 186 sets or a whole viewer sweep no longer competes with the sessions' own runs on this Mac (today the sweep took 2 hours 55 minutes beside a check). Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
+      "reply": "Build the test runners",
+      "since": "2026-12-02"
+    }
+  ],
   "coming": [
     {
       "title": "The set work: what each session does now",
