@@ -9,7 +9,7 @@ import type { WorldCylinder } from './shared.ts';
 // such as stickers and the old pneumatic hoses models use for exhausts and cables. Each moves
 // with the part whose connection point (stud, hole, axle) is nearest to it.
 export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[]): Connection[] {
-  const isDecoration = (i: number) => roles[i] === 'decoration' || roles[i] === 'path' || roles[i] === 'figure';
+  const isDecoration = (i: number) => roles[i] === 'decoration' || roles[i] === 'air hose' || roles[i] === 'path' || roles[i] === 'figure';
   const anchors = cyls.filter((c) => !isDecoration(c.part));
   const result: Connection[] = [];
   parts.forEach((p, i) => {

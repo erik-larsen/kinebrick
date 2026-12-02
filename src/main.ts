@@ -1543,7 +1543,7 @@ function frameCamera(model: Object3D, groundY: number | null): GridHelper {
 // file name, each once), other than decoration, which needs none.
 function unconnected(parts: PlacedPart[], table: ConnectionTable, roles: Record<string, string>): string[] {
   const names = new Set(parts.filter((p) => !p.path).map((p) => libraryName(p.name, table)));
-  return [...names].filter((name) => !table.parts[name]?.length && roles[name] !== 'decoration' && !table.stickers?.includes(name));
+  return [...names].filter((name) => !table.parts[name]?.length && roles[name] !== 'decoration' && roles[name] !== 'air hose' && !table.stickers?.includes(name));
 }
 
 // Lists, if there are any, the parts that aren't attached to the rest of the model (outlined red
