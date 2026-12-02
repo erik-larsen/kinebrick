@@ -62,7 +62,7 @@ export function holds(solver: Kinematics, eq: Equations) {
   // on its joint, the Ackermann car's differential housing, whose joint is on a rear half
   // shaft, was held to that half shaft, locking the differential.
   const onShaft = (body: number) => body !== solver.fixedBody && solver.parentJoint[body] >= 0 && solver.mech.joints[solver.parentJoint[body]].kind === 'revolute';
-  const fixed = new Set([...[...solver.frozen].filter((b) => !onShaft(b)), ...solver.drag.held]);
+  const fixed = new Set([...[...solver.frozen].filter((b) => !onShaft(b)), ...solver.drag.held, ...solver.stepHeld]);
   const toFrame = new Set([...[...solver.frozen].filter(onShaft), ...solver.drag.heldToFrame]);
   if (solver.fixedBody >= 0) fixed.add(solver.fixedBody);
   for (const f of solver.stillFrames) fixed.add(f);

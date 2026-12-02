@@ -11,9 +11,13 @@ export function gears(solver: Kinematics, eq: Equations) {
   // same speed across the mesh. (Moving the other ways would pull the teeth apart, which the
   // joints already prevent.) A rack that slides in what its gear turns in has its own gap: how
   // far it has slid short of what its gear has turned (see rackSlip).
-  for (const mesh of solver.mech.meshes) {
+  solver.mech.meshes.forEach((mesh, k) => {
+    // A stepper's pawl touches its wheel only while it pushes it: while its pawl is held (see
+    // Kinematics.pawlMeshes and src/steps.ts).
+    const pawl = solver.pawlMeshes.get(k);
+    if (pawl !== undefined && !solver.stepHeld.has(pawl)) return;
     const contact = meshContact(solver, mesh);
-    if (!contact) continue;
+    if (!contact) return;
     const { a, b, pitchPoint, across } = contact;
     const row = new BodyRow(n);
     for (let k = 0; k < 3; k++) {
@@ -26,7 +30,7 @@ export function gears(solver: Kinematics, eq: Equations) {
       for (const i of [...places].sort((x, y) => x - y)) row.add(i, across.getComponent(k) * (ra.get(i) + rb.get(i)));
     }
     add(row, gaps && mesh.kind === 'rack' ? -rackSlip(solver, contact) : 0, DRIVE_WEIGHT);
-  }
+  });
 }
 
 // Where two meshing gears' teeth touch now (the pitch point), and the direction their teeth
