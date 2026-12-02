@@ -348,7 +348,9 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
 }
 
 // Whether a train, run by its first rolling wheelset's axle each way in turn, gets onto a line
-// with its first wheelset (null if it has no wheel to turn).
+// with any of its wheelsets (null if it has no wheel to turn). Any: the wheelset turned may be at
+// the back of the train, and the front reach the end of a short siding (the test layout's) before
+// it gets there.
 function onto(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, line: number): boolean | null {
   const riders = mech.riders ?? [];
   const lead = riders.findIndex((r) => r.rolls);
@@ -358,13 +360,18 @@ function onto(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin']
   const poses = (kin as unknown as { poses: import('three').Matrix4[] }).poses;
   const start = kin.snapshot();
   const lap = track.lines.reduce((sum, l) => sum + l.length, 0);
+  // A lap's turns of the wheel, by its own running radius (a 9V motor's wheel is 20 LDU, a
+  // wheelset's 22).
+  const radius = mech.treads.find((t) => t.body === riders[lead].body)?.radius ?? 22;
   for (const way of [1, -1]) {
     kin.restore(start);
     track.places.clear();
-    for (let i = 0; i < lap / (22 * STEP); i++) {
+    for (let i = 0; i < lap / (radius * STEP); i++) {
       if (Math.abs(kin.turnJoint(joint, way * STEP)) < STEP - 1e-9) break;
-      track.near(riders[lead].center.clone().applyMatrix4(poses[riders[lead].body]), poses[0], lead);
-      if (track.placeOf(lead)!.line === line) return true;
+      for (let r = 0; r < riders.length; r++) {
+        track.near(riders[r].center.clone().applyMatrix4(poses[riders[r].body]), poses[0], r);
+        if (track.placeOf(r)!.line === line) return true;
+      }
     }
   }
   return false;
