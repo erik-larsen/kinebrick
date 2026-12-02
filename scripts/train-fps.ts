@@ -93,7 +93,7 @@ if (oneAt >= 0) {
   }
 } else {
   // Every train set the page shows, or those named; one at a time, each in the pool.
-  const named = args.slice(1).filter((a) => !a.startsWith('--'));
+  const named = args.slice(1).filter((a, i) => !a.startsWith('--') && args[i] !== '--wait');
   const sets = readdirSync(join('data', 'trains'))
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.replace(/\.json$/, ''))
