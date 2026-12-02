@@ -11,12 +11,17 @@ import type { Mechanism } from './mechanism.ts';
 
 const urls: Record<string, string> = import.meta.glob('../models/trains/*.mpd', { query: '?url', import: 'default', eager: true });
 
+// The model files of the train sets not yet working in full (a function of theirs that the train
+// check finds partly working or not), from their records in data/trains/.
+const records = import.meta.glob('../data/trains/*.json', { import: 'default', eager: true }) as Record<string, { curated?: { model?: string }; generated?: { functions?: { result: string }[] } }>;
+const wip = new Set(Object.values(records).flatMap((r) => ((r.generated?.functions ?? []).some((f) => f.result !== 'works') ? [(r.curated?.model ?? '').replace(/^.*\//, '')] : [])));
+
 // Each train set's file name in models/trains/ (e.g. "4563-Load and Haul Railroad.mpd"), and its
-// name in the menu, in order of set number.
+// name in the menu, in order of set number: "· WIP" after it if it isn't working in full yet.
 export const TRAIN_SETS: [string, string][] = Object.keys(urls)
   .map((path): [string, string] => {
     const file = path.replace(/^.*\//, '');
-    return [file, file.replace(/\.mpd$/, '').replace(/^(\d+|Test)-/, '$1 ')];
+    return [file, file.replace(/\.mpd$/, '').replace(/^(\d+|Test)-/, '$1 ') + (wip.has(file) ? ' · WIP' : '')];
   })
   .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
 

@@ -49,13 +49,20 @@ const csv = new Map(rows.map((row) => [row.set_num, row]));
 // The models the viewer has, so a set built in one links to it on the preview site.
 const viewerModels = new Set(Object.keys(JSON.parse(readFileSync('packed/models.json', 'utf-8'))));
 
+// On the train sets' page, what a set's card says besides its counts, by set.
+const NOTES: Record<string, string> = {
+  '10277-1': 'Its side rods (32293) go round with the wheels: each rides on the towball pins of two wheels as they turn.',
+};
+
 // One entry per set that has results: what the page shows for it.
 const sets = [];
 for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   const set = JSON.parse(readFileSync(join(SETS_DIR, file), 'utf-8'));
   const results = set.generated?.functions ?? [];
-  if (results.length === 0 || (trains && !csv.has(set.set))) continue;
-  const row: Record<string, string> = csv.get(set.set) ?? {};
+  // (On the train sets' page, Kinebrick's own test layouts too: test-1 is a set's train on its
+  // oval with a switch and a crossing added.)
+  if (results.length === 0 || (trains && !csv.has(set.set) && !set.set.startsWith('test'))) continue;
+  const row: Record<string, string> = csv.get(set.set) ?? (set.set.startsWith('test') ? { name: modelName(set.curated?.model).replace(/^Test-/, ''), year: '' } : {});
   const curated = set.curated?.functions ?? [];
   const sweep = swept(set.set);
   // Each swept function's times in the viewer, in ms: one small turn of its control as a drag makes
@@ -78,6 +85,9 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     ...(trains ? { link: TRAIN_VIEWER + encodeURIComponent(modelName(set.curated?.model) + '.mpd') } : {}),
     // Its train's frames a second in the viewer, on average and at the lowest, if measured.
     ...(trainFps[set.set] ? { fps: [trainFps[set.set].average, trainFps[set.set].lowest] } : {}),
+    // A train set not yet working in full is work in progress, and its box and card say so.
+    ...(trains && results.some((r: { result: string }) => r.result !== 'works') ? { wip: true } : {}),
+    ...(trains && NOTES[set.set] ? { note: NOTES[set.set] } : {}),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),
@@ -105,7 +115,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   if (state) now[state.bucket]++;
 }
 if (!trains && points[points.length - 1].slice(2).join() !== now.join()) points.push([Math.floor(Date.now() / 1000), 'not committed', ...now]);
-const data = { commit, date: new Date().toISOString().slice(0, 10), causes: CAUSES, sets, history: points, ...(trains ? { title: 'Every OMR set with train track, by how much of it works' } : {}) };
+const data = { commit, date: new Date().toISOString().slice(0, 10), causes: CAUSES, sets, history: points, ...(trains ? { title: 'Every train set in the OMR, with its track or on an oval laid for it, by how much of it works' } : {}) };
 const page = readFileSync(join('scripts', 'status-page.html'), 'utf-8').replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('</', '<\\/'))
 // The train sets' page has its own name, so that it and the Technic page aren't two pages with one name.
 const named = trains ? page.replace('<title>Kinebrick Set Status</title>', '<title>Kinebrick Train Status</title>') : page;

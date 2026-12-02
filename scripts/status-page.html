@@ -178,10 +178,12 @@ function show(s) {
   // which reads the set's file from the OMR. The pieces open its page in the OMR.
   const title = el('h2');
   title.append(link(`${s.number} ${s.name}`, opens(s)));
-  const sub = el('p', 'sub', `${s.year} · `);
+  if (s.wip) title.append(' · WIP');
+  const sub = el('p', 'sub', s.year ? `${s.year} · ` : '');
   const pieces = `${s.pieces.toLocaleString('en')} pieces`;
   sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.fps ? ` · ${fps(s)} with its train running` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
   d.replaceChildren(title, sub);
+  if (s.note) d.append(el('p', 'sub', s.note));
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));
   const list = el('ul');
   const order = { no: 0, partly: 1, works: 2 };
@@ -207,11 +209,11 @@ function draw() {
     b.type = 'button';
     b.dataset.set = s.set;
     b.style.cssText = `left:${r.x}px;top:${r.y}px;width:${Math.max(1, r.w - 1)}px;height:${Math.max(1, r.h - 1)}px`;
-    b.title = `${s.number} ${s.name}: ${s.works} of ${s.checked} work (${pct(s)}), ${s.pieces} pieces${s.fps ? `, ${fps(s)}` : ''}`;
+    b.title = `${s.number} ${s.name}${s.wip ? ' (WIP)' : ''}: ${s.works} of ${s.checked} work (${pct(s)}), ${s.pieces} pieces${s.fps ? `, ${fps(s)}` : ''}`;
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(picked === s.set));
     if (r.w > 44 && r.h > 20) b.append(s.number);
-    if (r.w > 96 && r.h > 50) b.append(el('small', '', s.name), el('small', '', pct(s)));
+    if (r.w > 96 && r.h > 50) b.append(el('small', '', s.name), el('small', '', pct(s) + (s.wip ? ' · WIP' : '')));
     if (s.fps && r.w > 96 && r.h > 64) b.append(el('small', '', fps(s)));
     b.addEventListener('click', () => show(s));
     map.append(b);
