@@ -8,20 +8,29 @@
 //   npx tsx scripts/train-fps.ts http://localhost:5183            every train set, one at a time
 //   npx tsx scripts/train-fps.ts http://localhost:5183 7740-1     only the sets named
 //
+// Before each set it waits until the machine is quiet: the pool holds no job and the load over the
+// last minute is under IDLE_LOAD. With --wait <minutes> it waits at most that long in all (180 at
+// most, decision 402), and stops with the sets not yet measured left as they were. Each set's
+// figures keep the load they were measured at.
+//
 // The viewer must be running (port 5183 is preview-train's). Each set's browser runs in the
 // machine's pool (scripts/check-pool.ts), one set at a time, so no two browsers share the graphics
 // card while they count. With --one <set> it measures that set only and prints one line of JSON
 // (what each pooled child does).
 
 import { spawn } from 'node:child_process';
+import { loadavg } from 'node:os';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { LAUNCH, LIBRARY } from './drags/drag.ts';
+import { poolDir } from './check-pool.ts';
 
 const SECONDS = 15;
 const OUT = join('data', 'train-fps.json');
+// The machine is quiet when the load over the last minute is under this (it has 12 cores).
+const IDLE_LOAD = 2;
 const args = process.argv.slice(2);
 const base = args[0];
 if (!base?.startsWith('http')) throw new Error("give the viewer's address first, e.g. http://localhost:5183");
@@ -94,7 +103,18 @@ if (oneAt >= 0) {
   const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
   const date = new Date().toISOString().slice(0, 10);
   let failed = 0;
+  const waitAt = args.indexOf('--wait');
+  const until = Date.now() + Math.min(180, waitAt >= 0 ? Number(args[waitAt + 1]) : 0) * 60_000;
+  // Whether the machine is quiet: no job in the pool, and a low load.
+  const quiet = () => loadavg()[0] < IDLE_LOAD && !readdirSync(poolDir()).some((f) => f.endsWith('.json'));
   for (const set of sets) {
+    while (!quiet() && Date.now() < until) await new Promise((r) => setTimeout(r, 30_000));
+    if (!quiet() && waitAt >= 0) {
+      console.log(`The machine was not quiet within the wait; ${set} and the sets after it are not measured`);
+      failed += sets.length - sets.indexOf(set);
+      break;
+    }
+    const load = Math.round(loadavg()[0] * 10) / 10;
     const out = await new Promise<{ code: number | null; text: string }>((resolve) => {
       const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', '3000', '--what', `train fps ${set}`, '--', 'npx', 'tsx', 'scripts/train-fps.ts', base, '--one', set], { stdio: ['ignore', 'pipe', 'pipe'] });
       let text = '';
@@ -118,8 +138,8 @@ if (oneAt >= 0) {
       console.log(`${set}: the train did not run (part ${found.part}, moved ${Math.round(found.moved)} LDU); not kept`);
       continue;
     }
-    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), date, commit };
-    console.log(`${set}: ${average} fps on average, ${lowest} at the lowest (part ${found.part}, moved ${Math.round(found.moved)} LDU)`);
+    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), load, date, commit };
+    console.log(`${set}: ${average} fps on average, ${lowest} at the lowest (part ${found.part}, moved ${Math.round(found.moved)} LDU, load ${load})`);
   }
   const sorted = Object.fromEntries(Object.keys(kept).sort().map((k) => [k, kept[k]]));
   writeFileSync(OUT, JSON.stringify(sorted, null, 2) + '\n');
