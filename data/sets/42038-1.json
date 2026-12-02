@@ -214,14 +214,13 @@
     ]
   },
   "generated": {
-    "commit": "d36836f3",
+    "commit": "dc36579f",
     "date": "2026-12-02",
-    "seconds": 33,
+    "seconds": 20,
     "counts": {
-      "works": 7,
+      "works": 8,
       "no": 1,
       "skipped": 1,
-      "partly": 1,
       "not checked": 2
     },
     "loose": [
@@ -311,7 +310,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 3.6
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -401,7 +400,7 @@
             0.8
           ]
         ],
-        "seconds": 3
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -485,7 +484,7 @@
             "limit"
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -551,7 +550,7 @@
             0.5
           ]
         ],
-        "seconds": 1
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -601,7 +600,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1
       },
       {
         "result": "works",
@@ -647,7 +646,7 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.8
       },
       {
         "result": "no",
@@ -763,30 +762,34 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 3.6
+        "seconds": 2.5
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.13,
-            -0.13
+            1.5,
+            -1.5
           ],
           [
-            0,
-            0
+            1.5,
+            -1.23
           ],
           [
-            0.13,
-            -0.13
+            1.5,
+            -1.5
           ],
           [
-            0,
-            0
+            1.23,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
           ],
           [
             1.5,
@@ -797,12 +800,8 @@
             -1.5
           ],
           [
-            0.17,
-            -0.2
-          ],
-          [
-            0.2,
-            -0.17
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
@@ -981,20 +980,24 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
+            null
+          ],
+          [
+            null,
             "limit"
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
           ],
           [
             "limit",
-            "limit"
+            null
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
           ],
           [
             null,
@@ -1005,12 +1008,8 @@
             null
           ],
           [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
+            null,
+            null
           ]
         ],
         "movedBy": [
@@ -1023,116 +1022,25 @@
           [],
           []
         ],
-        "judged": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0
-        ],
-        "cause": "stopped-early",
         "collisionStops": [
           [
-            0,
-            1,
-            652,
-            652,
-            0.13,
-            0.13
-          ],
-          [
-            0,
-            -1,
-            651,
-            651,
-            0.13,
-            0.13
-          ],
-          [
-            1,
-            1,
-            280,
-            317,
-            0,
-            0
-          ],
-          [
             1,
             -1,
-            280,
-            317,
-            0,
-            0
-          ],
-          [
-            2,
-            1,
-            702,
-            702,
-            0.13,
-            0.13
-          ],
-          [
-            2,
-            -1,
-            701,
-            701,
-            0.13,
-            0.13
+            604,
+            677,
+            1.23,
+            1.23
           ],
           [
             3,
             1,
-            280,
-            317,
-            0,
-            0
-          ],
-          [
-            3,
-            -1,
-            280,
-            317,
-            0,
-            0
-          ],
-          [
-            6,
-            1,
-            651,
-            651,
-            0.17,
-            0.17
-          ],
-          [
-            6,
-            -1,
-            652,
-            652,
-            0.2,
-            0.2
-          ],
-          [
-            7,
-            1,
-            701,
-            701,
-            0.2,
-            0.2
-          ],
-          [
-            7,
-            -1,
-            702,
-            702,
-            0.17,
-            0.17
+            616,
+            726,
+            1.23,
+            1.23
           ]
         ],
-        "seconds": 11.1
+        "seconds": 6.9
       },
       {
         "result": "not checked",
@@ -1173,20 +1081,20 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.7
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 806,
+    "peak": 822,
     "replay": {
       "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b3e004c2bd1a6c5827872aa4af9942677c1dc9e4e9f6e72e7a39c22bf4854bf1"
+      "readings": "18610a431ebee6fb1d1f3b60e63a52786bd738057f7e85fe248e736cc38a9449"
     }
   }
 }
