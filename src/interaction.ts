@@ -17,6 +17,8 @@
 //          to the position nearest the pointer along its slide, and the mechanism is worked
 //          out afresh.
 
+import type { Stepper } from './inference/steppers.ts';
+import { endSteps, holdPawls, stepsWorked } from './steps.ts';
 import {
   Box3,
   Camera,
@@ -161,6 +163,7 @@ interface Drag {
   owed: number; // how far the joint has still to turn to catch up with the pointer (turn only)
   sideOn: boolean; // its plane of turning is seen edge-on, so it's turned by pushing its near side (turn only)
   putSlidesBack: () => void; // puts back the friction on the slides the drag let go (see letGoOwnSlides)
+  steps: { steppers: Stepper[]; from: number }; // the steppers whose pawls the drag carries, and its body's joint angle at the start (see src/steps.ts)
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
@@ -847,10 +850,15 @@ export function setUpInteraction(s: InteractionSetup) {
     if (!link || !s.kin.turnsLikeAKnob(body)) return 0;
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     const way = sign * counterClockwiseFrom(part, seenFrom, true);
+    // A stepper's pawl it carries pushes the wheel round, as a drag's does (see src/steps.ts).
+    const steppers = stepsWorked(s.kin, body);
+    const from = s.kin.jointAngles[link.joint];
+    holdPawls(s.kin, steppers);
     s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
     const allowed = () => s.blockedBy() === null;
     const turned = s.kin.turnJoint(link.joint, way * angle, allowed);
     s.kin.letGoAfterDrag();
+    if (steppers.length) endSteps(s.kin, steppers, body, from);
     motorHeldIn = null;
     s.onMoved();
     return turned * way;
@@ -1026,6 +1034,8 @@ export function setUpInteraction(s: InteractionSetup) {
     if (!drag) return;
     s.kin.letGoAfterDrag();
     drag.putSlidesBack();
+    // The wheels a stepper's pawl pushed go to their nearest step, the control back (see src/steps.ts).
+    if (drag.steps.steppers.length) endSteps(s.kin, drag.steps.steppers, drag.body, drag.steps.from);
     const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
     if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
     if (drag.arc) {
@@ -1155,7 +1165,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body) };
+      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 } };
+      // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
+      holdPawls(s.kin, drag.steps.steppers);
       hideLabel();
       s.onMotionStarted();
 

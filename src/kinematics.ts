@@ -423,6 +423,12 @@ export class Kinematics {
   frameOf: number[] = [];
   stillFrames = new Set<number>(); // further frames kept still: no tyres on the ground, or the model lifted
   frozen = new Set<number>(); // bodies the user has frozen (Alt-click)
+  // Pawls held on their own joints while a control that carries them is worked: a stepper's pawl
+  // pushes its wheel round instead of rolling round it (see src/steps.ts).
+  stepHeld = new Set<number>();
+  // Each stepper's pawl mesh (by the mesh's index), with its pawl: it counts only while its pawl is
+  // held, as the real pawl touches the wheel only while it pushes (see steppedMeshOff).
+  readonly pawlMeshes = new Map<number, number>();
   // Each root's pose at the start, where settleFooting tipped its model onto a complete footing
   // (else where it was built), and every body's pose at the start: what the floor test and the
   // viewer take as "as built".
@@ -495,6 +501,11 @@ export class Kinematics {
     this.options = { ...experiments, ...options };
     this.mech = mech;
     this.bodyCount = mech.bodies.length;
+    mech.meshes.forEach((m, k) => {
+      const parts = [mech.gears[m.gearA].part, mech.gears[m.gearB].part];
+      const s = (mech.steppers ?? []).find((x) => parts.includes(x.wheelPart) && parts.includes(x.pawlPart));
+      if (s) this.pawlMeshes.set(k, s.pawl);
+    });
     this.findLinks();
     this.findFrames();
     this.findGround();
