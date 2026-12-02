@@ -110,14 +110,15 @@
     ]
   },
   "generated": {
-    "commit": "a713522c",
+    "commit": "8855b5b5",
     "date": "2026-12-02",
-    "seconds": 6,
+    "seconds": 3,
     "counts": {
-      "partly": 3,
-      "not back": 2,
+      "works": 3,
+      "not back": 3,
+      "moved whole": 1,
+      "partly": 2,
       "free-turned": 2,
-      "works": 2,
       "not checked": 1
     },
     "loose": [
@@ -131,100 +132,93 @@
     ],
     "functions": [
       {
-        "result": "partly",
-        "hold": {
-          "reason": "In the viewer two parts listed to stay move 3 to 6 LDU: p14 and p65 against p0. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.07,
-              -0.4
+        "result": "works",
+        "turned": [
+          [
+            0.07,
+            -0.4
+          ]
+        ],
+        "rates": [
+          {
+            "p270 3482 against p0 3034": [
+              2.46,
+              177
+            ],
+            "p279 3482 against p0 3034": [
+              2.45,
+              177
+            ],
+            "p284 3482 against p0 3034": [
+              3.23,
+              267
+            ],
+            "p14 3895 against p0 3034": [
+              1.05e-7,
+              1.54e-13
+            ],
+            "p65 3673 against p0 3034": [
+              1.05e-7,
+              7.57e-13
+            ],
+            "p172 3648a against p65 3673": [
+              1.05e-7,
+              2.84e-13
             ]
-          ],
-          "rates": [
-            {
-              "p270 3482 against p0 3034": [
-                2.46,
-                177
-              ],
-              "p279 3482 against p0 3034": [
-                2.45,
-                177
-              ],
-              "p284 3482 against p0 3034": [
-                3.23,
-                267
-              ],
-              "p14 3895 against p0 3034": [
-                1.05e-7,
-                1.54e-13
-              ],
-              "p65 3673 against p0 3034": [
-                1.05e-7,
-                7.57e-13
-              ],
-              "p172 3648a against p65 3673": [
-                1.05e-7,
-                2.84e-13
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0.12,
-                0
-              ],
-              [
-                1.03,
-                2.94
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0.03,
-                0.02
-              ]
-            ]
-          ],
-          "strayed": [
-            "p283 3749"
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
-            [
-              0,
-              1,
-              78,
-              274,
-              0.07,
-              0.07
+              0.12,
+              0
             ],
             [
-              0,
-              -1,
-              70,
-              94,
-              0.4,
-              0.4
+              1.03,
+              2.94
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.03,
+              0.02
+            ]
+          ]
+        ],
+        "strayed": [
+          "p283 3749"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            78,
+            274,
+            0.07,
+            0.07
           ],
-          "seconds": 0.5
-        }
+          [
+            0,
+            -1,
+            70,
+            94,
+            0.4,
+            0.4
+          ]
+        ],
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -304,7 +298,7 @@
             0.97
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -384,7 +378,7 @@
             0.97
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -476,7 +470,7 @@
           [],
           []
         ],
-        "seconds": 1.8
+        "seconds": 1
       },
       {
         "result": "works",
@@ -542,18 +536,18 @@
           [],
           []
         ],
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 341,
+    "peak": 351,
     "replay": {
       "code": "130f6ebe6309b95a632d02385f036216d8682c6d12ae30bd30ff2437871d7ae7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "5ca391f8f4223bc25dcf1a9f407684a5c180b8216996e8bc36782c47c6110379",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
       "readings": "e1fad37513be47ee91e32ec93b2961a8e63721b82e688a01d56858f2b224cdfc"
     }
