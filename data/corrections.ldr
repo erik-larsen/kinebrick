@@ -851,5 +851,33 @@
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 20] [center=true] [slide=true] [pos=0 0 -20] [ori=0 -1 0 -1 0 0 0 0 -1]
 
 0 FILE 30516.dat
-0 // PROTOTYPE Turntable 4 x 4 Locking Grooved Base: the socket for its top's peg (30658), the bore inside its raised hub from y -13 down to 2, as 3403's; the shadow library gives only its six locking pegs, so a top on it was read loose (the 10179's radar dish)
+0 // Turntable 4 x 4 Locking Grooved Base: the socket for its top's peg (30658), the bore inside its raised hub from y -13 down to 2, as 3403's; the shadow library gives only its six locking pegs, so a top on it was read loose (the 10179's radar dish)
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 10 11   _L 11 4] [pos=0 -13 0] [ori=1 0 0 0 -1 0 0 0 -1]
+
+0 FILE 3821.dat
+0 // Door 1 x 3 x 1 Right: it turns on its hinge axis (decision 446), the stud of the part below in its bore (20 deep, from y 24 up) and its own top stud in the hole above. Both given as pivots (section V, see isPivot in src/inference/fits.ts), the part's other points none; read as plain stud fits they held the door shut (the 6666's and the 8020's doors)
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 20] [pos=0 24 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+
+0 FILE 3822.dat
+0 // Door 1 x 3 x 1 Left: as the 3821, its mirror image
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 20] [pos=0 24 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+
+0 FILE 4181.dat
+0 // Train Door 1 x 4 x 5 Left: it turns on its hinge axis (decision 446), its top stud in the plate above and the anti-stud under its foot on the stud below, given as pivots (section V); its other two points as the library has them, the bar hole in its top stud and the hole under its foot (the 5542's doors)
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 4 4] [pos=0 -4 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=A] [secs=R 6 4] [pos=0 116 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 4] [pos=0 120 0]
+
+0 FILE 4182.dat
+0 // Train Door 1 x 4 x 5 Right: as the 4181, its mirror image
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 4 4] [pos=0 -4 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=A] [secs=R 6 4] [pos=0 116 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 4] [pos=0 120 0]
