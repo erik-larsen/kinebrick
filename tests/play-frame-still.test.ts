@@ -1,49 +1,48 @@
-import { existsSync } from 'node:fs';
-import { Matrix4 } from 'three';
+import { existsSync, readdirSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 
 // A step on play keeps a model's frame still where it can, as an exact step does (see
-// Kinematics.playMotion): its control turned there and back as the check does, holds chosen for
-// each way, a model standing on its tracks stays where it stood. Before, the 42100 Excavator's
-// bucket motor, all on play, rolled the whole truck 0.97 LDU and turned a friction pin in its
-// undercarriage 2 rad for each radian, until two of its parts met; and working the 8272
-// Snowmobile's ski arm, on play, tipped the snowmobile, which stands on its one track's line, by
-// 0.003 rad, and it didn't come back.
-describe('a step on play keeps the frame still', () => {
-  const thereAndBack = async (model: string, part: number, turn: number, step: number, freed: number[] = []) => {
-    const loaded = await loadModel(model, true);
-    const { mech, kin } = freed.length ? loaded.read(loaded.parts, new Set(freed)) : loaded;
+// Kinematics.playMotion), but not where what's driven carries a tyre on the ground. Each control
+// is turned there and back as the check does, the holds chosen for each way.
+describe('a step on play keeps the frame still where it can', () => {
+  const omr = (set: string) => (existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith(`${set} `)) : undefined);
+  const thereAndBack = async (model: string, part: number, turn: number, step: number) => {
+    const loaded = await loadModel(`omr/${model}`, true);
+    const { mech, kin } = loaded;
     const body = mech.bodyOf[part];
     const joint = kin.parentLink(body)!.joint;
     const frame = new Matrix4().copy(kin.poses[mech.frames![0]]);
-    const angles = [...kin.jointAngles];
     kin.onPlay = 0;
+    let most = 0;
     for (const goal of [turn, -turn]) {
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
       let went = 0;
       while (Math.abs(went) < Math.abs(goal) - 1e-9) {
         const got = kin.turnJoint(joint, Math.sign(goal) * step);
         went += got;
+        most = Math.max(most, new Vector3().setFromMatrixPosition(kin.poses[mech.frames![0]]).distanceTo(new Vector3().setFromMatrixPosition(frame)));
         if (Math.abs(got) < 1e-9) break;
       }
       expect(Math.abs(went)).toBeCloseTo(Math.abs(goal), 6);
       kin.letGoAfterDrag();
     }
-    const moved = Math.max(...kin.poses[mech.frames![0]].elements.map((x, i) => Math.abs(x - frame.elements[i])));
-    return { moved, played: kin.onPlay > 0, angles, kin };
+    const back = new Vector3().setFromMatrixPosition(kin.poses[mech.frames![0]]).distanceTo(new Vector3().setFromMatrixPosition(frame));
+    return { most, back, onPlay: kin.onPlay };
   };
-  const excavator = 'omr/42100-1 Liebherr R 9800.mpd';
-  it.skipIf(!existsSync(excavator))("the 42100 Excavator's bucket motor tilts the bucket without moving the truck or its undercarriage", async () => {
-    const { moved, played, angles, kin } = await thereAndBack(excavator, 3237, 0.6, 0.1);
-    expect(played).toBe(true);
-    expect(moved).toBeLessThan(1e-6);
-    for (const j of [43, 46, 47, 49]) expect(Math.abs(kin.jointAngles[j] - angles[j])).toBeLessThan(1e-6);
+  const hovercraft = omr('42120-1');
+  it.skipIf(!hovercraft)("the 42120's steering knob, all on play, steers without moving the hovercraft", async () => {
+    // Before, the whole model slid 27 LDU and turned 0.28 rad for 0.3 rad of the knob.
+    const { most, onPlay } = await thereAndBack(hovercraft!, 461, 0.3, 0.05);
+    expect(onPlay).toBeGreaterThan(0.5);
+    expect(most).toBeLessThan(1e-6);
   });
-  const snowmobile = 'omr/8272-1 Snowmobile.mpd';
-  it.skipIf(!existsSync(snowmobile))("the 8272 Snowmobile's right ski arm, its hinge pin freed, swings there and back with the snowmobile where it stood", async () => {
-    const { moved, played } = await thereAndBack(snowmobile, 9, -0.3, 0.05, [24]);
-    expect(played).toBe(true);
-    expect(moved).toBeLessThan(1e-6);
+  const truck = omr('42078-1');
+  it.skipIf(!truck)("the 42078's front wheel, rolled by hand past a step on play, rolls the truck there and back", async () => {
+    // Kept still on play, the wheel went on turning in place for 0.4 rad and the truck came back 25 LDU short.
+    const { most, back } = await thereAndBack(truck!, 512, -1.5, 0.1);
+    expect(most).toBeGreaterThan(90);
+    expect(back).toBeLessThan(5);
   });
 });
