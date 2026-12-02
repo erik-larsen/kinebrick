@@ -875,14 +875,14 @@ export class Kinematics {
           // The way that brings it to the floor.
           const [up, down] = [turn(1), turn(-1)];
           const tip = Math.abs(ground - p.clone().applyMatrix4(up).y) < Math.abs(ground - p.clone().applyMatrix4(down).y) ? up : down;
-          for (const [root, pose] of this.rootPoses) if (this.frameOf[root] === f) pose.premultiply(tip);
+          for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(tip);
           this.updatePoses();
           // Its lowest tread back on the floor: turned about an axis that isn't their axles, the
           // treads' lowest points move round their circles, and the model sinks or rises a hair.
           const lowest = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity));
           if (Number.isFinite(lowest) && lowest !== ground) {
             const lift = new Matrix4().makeTranslation(0, ground - lowest, 0);
-            for (const [root, pose] of this.rootPoses) if (this.frameOf[root] === f) pose.premultiply(lift);
+            for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(lift);
             this.updatePoses();
           }
         }
@@ -896,8 +896,17 @@ export class Kinematics {
           if (!on) this.contactTreads = this.contactTreads.filter((c) => c !== i);
         }
       }
-      for (const [root, pose] of this.rootPoses) if (this.frameOf[root] === f) this.settledRoots.set(root, pose.clone());
+      for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) this.settledRoots.set(root, pose.clone());
     }
+  }
+
+  // The model a root is tipped with (see settleFooting): its own, or, for a root that only slides or
+  // swivels on another (see mounts), its mount's. A loose part riding on the 8245's second model,
+  // its own root, was tipped with the first, and every function left it 5.43 LDU from where its
+  // mount held it.
+  private modelOfRoot(root: number): number {
+    const mount = this.mounts.get(root);
+    return this.frameOf[mount ?? root];
   }
 
   // Whether contacts at `at` are a complete footing for a model with treads `own` (see settleFooting).
