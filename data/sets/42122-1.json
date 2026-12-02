@@ -140,16 +140,16 @@
     ]
   },
   "generated": {
-    "commit": "a81012d5",
+    "commit": "46df90ba",
     "date": "2026-12-02",
-    "seconds": 18,
+    "seconds": 19,
     "counts": {
-      "partly": 2,
+      "works": 6,
       "not back": 1,
       "torn": 1,
-      "works": 5,
       "no": 1,
-      "skipped": 1
+      "skipped": 1,
+      "partly": 1
     },
     "loose": [
       "p195 22977",
@@ -159,72 +159,86 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.3,
-            -0.3
+            0.23,
+            -0.23
           ]
         ],
         "rates": [
           {
             "p145 40490 against p70 99009": [
-              0.0119,
-              37.9
+              0.00959,
+              38.3
             ],
             "p130 42122 - 65489 against p70 99009": [
-              0.951,
-              19
+              0.961,
+              19.2
             ],
             "p131 42122 - 65489 against p70 99009": [
-              0.97,
-              19.4
+              0.947,
+              18.9
             ],
             "p157 32524": [
-              0.0000934,
-              0.00192
+              0.0000746,
+              0.00149
             ]
           }
         ],
         "back": [
           [
             [
-              4.56,
-              3.52
+              13.56,
+              15.87
             ],
             [
-              7.81,
-              13.43
+              5.26,
+              4.44
             ]
           ]
         ],
         "torn": [
           [
             [
-              2.85,
-              4.39
+              13.56,
+              15.86
             ],
             [
-              4.74,
-              13.61
+              5.66,
+              4.54
             ]
           ]
         ],
         "strayed": [
-          "p646 32123b",
-          "p189 3749"
+          "p133 87083",
+          "p665 3713"
         ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            146,
+            254,
+            0.23,
+            0.23
+          ],
+          [
+            0,
+            -1,
+            147,
+            248,
+            0.23,
+            0.23
+          ]
         ],
-        "cause": "stopped-early",
-        "onPlay": 1.1,
+        "onPlay": 3.56,
         "seconds": 1.8
       },
       {
@@ -295,7 +309,7 @@
             0.13
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "no",
@@ -383,7 +397,7 @@
             0
           ]
         ],
-        "seconds": 0.2
+        "seconds": 2.4
       },
       {
         "result": "skipped",
@@ -429,7 +443,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "partly",
@@ -520,7 +534,7 @@
               "for": "p457 32524"
             }
           ],
-          "seconds": 0.8
+          "seconds": 1.5
         }
       },
       {
@@ -634,14 +648,14 @@
             "for": "p378 32524"
           }
         ],
-        "seconds": 1.4
+        "seconds": 2.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.12,
-            -1.52
+            1.5,
+            -0.1
           ]
         ],
         "rates": [
@@ -678,24 +692,21 @@
         ],
         "stop": [
           [
-            "limit",
-            null
+            null,
+            "limit"
           ]
-        ],
-        "pushed": [
-          true
         ],
         "collisionStops": [
           [
             0,
-            1,
+            -1,
             361,
             404,
-            0.12,
-            0.12
+            0.1,
+            0.1
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1
       },
       {
         "result": "works",
@@ -813,16 +824,16 @@
           [],
           []
         ],
-        "seconds": 7.9
+        "seconds": 6.9
       }
     ],
-    "peak": 647,
+    "peak": 773,
     "replay": {
-      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "code": "13974f8f48104cb6255a576a075ae440bd8ed0b45358fff235c6451b75e2cd8f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "f6beea51e7c4336d15e49ff695ab89b10acda3c1eb62230f8e4f56482bbbd7de",
       "plan": "one",
-      "readings": "fd87f2cf92be210ca092a76c73ff9b3a4dbffe0305d2513669f7b0991600e232"
+      "readings": "33dac19365e4f6aec10aa4c2d396fcc415b7211df8c369db1e432d0ef2f77ac6"
     }
   }
 }

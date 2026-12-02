@@ -74,9 +74,9 @@
     ]
   },
   "generated": {
-    "commit": "a81012d5",
+    "commit": "46df90ba",
     "date": "2026-12-02",
-    "seconds": 4,
+    "seconds": 3,
     "counts": {
       "works": 3,
       "skipped": 1
@@ -99,29 +99,29 @@
           {
             "p120 56145 against p6 12799": [
               1,
-              1.63e-13
+              2.14e-13
             ],
             "p121 56145 against p6 12799": [
               1,
-              1.63e-13
+              2.14e-13
             ],
             "p6 12799 against p0 32525": [
-              0,
-              1.76e-29
+              2.81e-8,
+              7.73e-14
             ]
           },
           {
             "p120 56145 against p6 12799": [
               1,
-              1.63e-13
+              2.14e-13
             ],
             "p121 56145 against p6 12799": [
               1,
-              1.63e-13
+              2.14e-13
             ],
             "p6 12799 against p0 32525": [
-              0,
-              1.76e-29
+              2.81e-8,
+              7.73e-14
             ]
           }
         ],
@@ -179,7 +179,7 @@
             "p121 56145 against p6 12799"
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
         "result": "skipped",
@@ -201,13 +201,13 @@
           {
             "p102 3708": [
               1,
-              4.77e-13
+              2.84e-13
             ]
           },
           {
             "p102 3708": [
               1,
-              4.77e-13
+              2.84e-13
             ]
           }
         ],
@@ -269,8 +269,8 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.47,
+            -0.5
           ]
         ],
         "rates": [
@@ -305,16 +305,40 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            47,
+            50,
+            0.47,
+            0.47
+          ],
+          [
+            0,
+            -1,
+            47,
+            50,
+            0.5,
+            0.5
+          ]
+        ],
+        "seconds": 0.1
       }
     ],
-    "peak": 380,
+    "peak": 375,
     "replay": {
-      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "code": "13974f8f48104cb6255a576a075ae440bd8ed0b45358fff235c6451b75e2cd8f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6165c838fe6dd82b91ec0c1db356667904cfdcacb30b1e1dd51d4df283ccc2eb"
+      "readings": "153e662ba875c79d9ad585dca30a6d0392e391f9c1430c2900d3869d31ce9ce2"
     }
   }
 }

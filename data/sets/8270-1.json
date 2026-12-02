@@ -145,15 +145,15 @@
     ]
   },
   "generated": {
-    "commit": "a81012d5",
+    "commit": "46df90ba",
     "date": "2026-12-02",
     "seconds": 4,
     "counts": {
-      "no": 2,
-      "partly": 3,
-      "works": 1,
+      "no": 1,
+      "partly": 4,
       "not back": 1,
-      "moved whole": 1,
+      "torn": 1,
+      "works": 1,
       "skipped": 1,
       "not checked": 1
     },
@@ -187,11 +187,18 @@
         "why": [
           "p0 2905 is part of the frame"
         ],
+        "freed": 1,
         "judged": [
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0
+        "freedFor": [
+          {
+            "pin": "p92 43093",
+            "for": "p60 32498 against p61 32184"
+          }
+        ],
+        "seconds": 0.1
       },
       {
         "result": "partly",
@@ -291,7 +298,7 @@
             1.2
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -437,56 +444,56 @@
         "seconds": 0.1
       },
       {
-        "result": "no",
+        "result": "partly",
         "turned": [
           [
-            0,
-            0
+            0.03,
+            -0.03
           ],
           [
-            0,
-            0
+            0.03,
+            -0.03
           ]
         ],
-        "still": [
-          "p77 32140 against p61 32184",
-          "p76 32140 against p61 32184"
+        "moved": [
+          "p64 32523 against p61 32184",
+          "p65 32523 against p61 32184"
         ],
         "rates": [
           {
             "p77 32140 against p61 32184": [
-              0,
-              0
+              1.85,
+              102
             ],
             "p76 32140 against p61 32184": [
               0,
-              0
+              2.13e-13
             ],
             "p64 32523 against p61 32184": [
-              0,
-              0
+              0.85,
+              17
             ],
             "p65 32523 against p61 32184": [
               0,
-              0
+              1.07e-13
             ]
           },
           {
             "p77 32140 against p61 32184": [
               0,
-              0
+              2.13e-13
             ],
             "p76 32140 against p61 32184": [
-              0,
-              0
+              1.85,
+              102
             ],
             "p64 32523 against p61 32184": [
               0,
               0
             ],
             "p65 32523 against p61 32184": [
-              0,
-              0
+              0.85,
+              17
             ]
           }
         ],
@@ -497,14 +504,14 @@
               0
             ],
             [
-              0,
-              0
+              3.4,
+              3.53
             ]
           ],
           [
             [
-              0,
-              0
+              3.4,
+              3.53
             ],
             [
               0,
@@ -519,14 +526,14 @@
               0
             ],
             [
-              0,
-              0
+              3.4,
+              3.53
             ]
           ],
           [
             [
-              0,
-              0
+              3.4,
+              3.53
             ],
             [
               0,
@@ -534,42 +541,43 @@
             ]
           ]
         ],
+        "strayed": [
+          "p72 3707",
+          "p74 3707"
+        ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "dead point",
+            "dead point"
           ],
           [
-            "no motion",
-            "no motion"
+            "dead point",
+            "dead point"
           ]
         ],
-        "pushed": [
-          true,
-          true
-        ],
-        "freed": 1,
         "movedBy": [
-          [],
-          []
+          [
+            "p77 32140 against p61 32184"
+          ],
+          [
+            "p76 32140 against p61 32184"
+          ]
+        ],
+        "wrongBy": [
+          [
+            "p64 32523 against p61 32184"
+          ],
+          [
+            "p65 32523 against p61 32184"
+          ]
         ],
         "judged": [
           0,
           0
         ],
-        "cause": "part-fixed",
-        "detail": "p76 32140 against p61 32184",
-        "freedFor": [
-          {
-            "pin": "p66 6558",
-            "for": "p75 32140"
-          },
-          {
-            "pin": "p67 6558",
-            "for": "p73 32140"
-          }
-        ],
-        "seconds": 0.1
+        "cause": "control-jammed",
+        "onPlay": 0.27,
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -600,41 +608,41 @@
         "back": [
           [
             [
-              0.81,
+              0,
               0
             ],
             [
-              0.65,
+              0,
               0
             ]
           ],
           [
             [
-              0.81,
+              0,
               0
             ],
             [
-              0.65,
+              0,
               0
             ]
           ],
           [
             [
-              0.65,
+              0,
               0
             ],
             [
-              0.81,
+              0,
               0
             ]
           ],
           [
             [
-              0.65,
+              0,
               0
             ],
             [
-              0.81,
+              0,
               0
             ]
           ]
@@ -681,18 +689,13 @@
             ]
           ]
         ],
-        "strayed": [
-          "p101 3702",
-          "p39 32270",
-          "p102 2432"
-        ],
         "movedBy": [
           [],
           [],
           [],
           []
         ],
-        "seconds": 1.3
+        "seconds": 1.4
       },
       {
         "result": "skipped",
@@ -703,13 +706,13 @@
         "seconds": 0
       }
     ],
-    "peak": 328,
+    "peak": 345,
     "replay": {
-      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "code": "13974f8f48104cb6255a576a075ae440bd8ed0b45358fff235c6451b75e2cd8f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e4e95d6928cb5966851218778ab29d314536dbfcb46adf3160c5c077e90be013"
+      "readings": "5a7ad6ffa56c1833b0e2eb0c693978dee9da9ae0c7687922909963b8071d05db"
     }
   }
 }

@@ -89,9 +89,9 @@
     ]
   },
   "generated": {
-    "commit": "a81012d5",
+    "commit": "46df90ba",
     "date": "2026-12-02",
-    "seconds": 11,
+    "seconds": 18,
     "counts": {
       "partly": 1,
       "no": 1,
@@ -168,7 +168,7 @@
             ],
             "p147 24120": [
               0,
-              1.7e-32
+              1.15e-32
             ],
             "p534 32270": [
               0,
@@ -176,7 +176,7 @@
             ],
             "p271 32063": [
               0,
-              2.29e-16
+              4.15e-16
             ]
           }
         ],
@@ -232,8 +232,8 @@
             0.53
           ]
         ],
-        "onPlay": 2.13,
-        "seconds": 1.4
+        "onPlay": 4.64,
+        "seconds": 5.5
       },
       {
         "result": "no",
@@ -249,44 +249,26 @@
           "p147 24120"
         ],
         "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p534 32270 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.7
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
           {
-            "p271 32063": [
-              1,
-              5
+            "p131 32525 against p84 32271": [
+              0,
+              0
+            ],
+            "p110 92693c01 against p84 32271": [
+              0,
+              0
+            ],
+            "p147 24120": [
+              0,
+              0
             ],
             "p84 32271": [
-              5.62e-8,
-              1.87e-13
+              0,
+              0
             ],
-            "p147 24120 against p84 32271": [
-              5.62e-8,
-              3.91e-13
+            "p188 32270": [
+              0,
+              0
             ]
           }
         ],
@@ -314,7 +296,78 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "stop": [
+          [
+            "dead point",
+            "dead point"
+          ]
+        ],
+        "freed": 2,
+        "judged": [
+          0
+        ],
+        "cause": "control-jammed",
+        "freedFor": [
+          {
+            "pin": "p258 43093",
+            "for": "p534 32270, out of the frame"
+          },
+          {
+            "pin": "p509 42121 - 42924",
+            "for": "p534 32270, out of the frame"
+          }
+        ],
+        "seconds": 4.8
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p271 32063": [
+              1,
+              5
+            ],
+            "p84 32271": [
+              5.62e-8,
+              2.54e-13
+            ],
+            "p147 24120 against p84 32271": [
+              5.62e-8,
+              5.24e-13
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -432,20 +485,20 @@
           [],
           []
         ],
-        "seconds": 5.1
+        "seconds": 4.6
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 534,
+    "peak": 594,
     "replay": {
-      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "code": "13974f8f48104cb6255a576a075ae440bd8ed0b45358fff235c6451b75e2cd8f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6d74877dd540a9ce8f07996b5e6358806c0afc678bb2551d6094c5dcb67cb351"
+      "readings": "8577f8df4b5099e8ade198cc234643354db6b0e024647e43ee77f1d1763366cb"
     }
   }
 }
