@@ -15,38 +15,20 @@
           "p372 3706",
           "p373 3706",
           "p355 57878",
-          "p358 57878",
           "p889 57878",
-          "p892 57878"
-        ]
-      },
-      {
-        "kind": "run",
-        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p927 57878",
-        "wheelsets": [
-          "p927 57878",
-          "p930 57878"
-        ]
-      },
-      {
-        "kind": "run",
-        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p1276 57878",
-        "wheelsets": [
-          "p1276 57878",
+          "p892 57878",
           "p1279 57878"
         ]
       }
     ]
   },
   "generated": {
-    "commit": "200a0b75",
+    "commit": "9462d255",
     "date": "2026-12-02",
-    "seconds": 185,
+    "seconds": 20,
     "counts": {
       "works": 1,
-      "no": 3
+      "partly": 1
     },
     "loose": [
       "p357 57877",
@@ -69,7 +51,6 @@
       "p932 57877",
       "p935 3068bpt3",
       "p936 3068bpt3",
-      "p937 4449-f1",
       "p1071 4536",
       "p1072 4536",
       "p1097 60602",
@@ -92,48 +73,19 @@
         "result": "works"
       },
       {
-        "result": "no",
+        "result": "partly",
         "why": [
-          "went 0 of a 10147 LDU lap",
-          "a wheelset came 620.0 LDU off the track",
-          "went 0.0 LDU for each radian its wheel turned, not 22"
+          "went 7 of a 10147 LDU lap",
+          "stopped: p363 30000 ran into p852 87079"
         ],
-        "travelled": 0,
+        "travelled": 7,
         "length": 10147,
-        "offTrack": 620,
+        "offTrack": 1,
         "apart": 0,
-        "rolled": 0,
-        "radius": 22
-      },
-      {
-        "result": "no",
-        "why": [
-          "went 0 of a 10147 LDU lap",
-          "a wheelset came 1170.0 LDU off the track",
-          "went 0.0 LDU for each radian its wheel turned, not 22"
-        ],
-        "travelled": 0,
-        "length": 10147,
-        "offTrack": 1170,
-        "apart": 0,
-        "rolled": 0,
-        "radius": 22
-      },
-      {
-        "result": "no",
-        "why": [
-          "went 0 of a 10147 LDU lap",
-          "a wheelset came 1640.0 LDU off the track",
-          "went 0.0 LDU for each radian its wheel turned, not 22"
-        ],
-        "travelled": 0,
-        "length": 10147,
-        "offTrack": 1640,
-        "apart": 0,
-        "rolled": 0,
+        "rolled": 22.1,
         "radius": 22
       }
     ],
-    "peak": 612
+    "peak": 594
   }
 }
