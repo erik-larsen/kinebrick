@@ -238,7 +238,7 @@ function fingersFromMeta(meta: Meta): WorkingCylinder[] {
 // universal joint's ends grip its centre's arms so). Stored as a round hole.
 function clipFromMeta(meta: Meta): WorkingCylinder[] {
   const p = meta.params;
-  p.set('secs', `R ${p.get('radius') ?? '4'} ${p.get('length') ?? '8'}`);
+  p.set('secs', `C ${p.get('radius') ?? '4'} ${p.get('length') ?? '8'}`);
   p.set('gender', 'F');
   p.set('caps', 'none');
   return cylindersFromMeta(meta);

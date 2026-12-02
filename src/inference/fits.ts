@@ -30,6 +30,7 @@ function sectionFit(male: Section, female: Section): ConnectionKind | null {
   if (male.shape === 'N' && female.shape === 'N' && same) return 'rigid'; // a window's glass in its frame
   if (male.shape === 'A' && female.shape === 'R' && same) return 'revolute'; // axle in round hole
   if (male.shape === 'R' && female.shape === 'R' && same) return 'revolute'; // pin in round hole
+  if ((male.shape === 'R' || male.shape === 'A') && female.shape === 'C' && same) return 'revolute'; // PROBE: a bar in a clip
   if (male.shape === 'H' && female.shape === 'H' && same) return 'revolute'; // hinge fingers
   if ((male.shape === 'R' || male.shape === 'S') && (female.shape === 'B' || female.shape === 'P') && same) return 'slide'; // piston in its bore, plate on a tile
   if (male.shape === 'S' && female.shape === 'S' && same) return 'slide'; // square peg in a square socket
@@ -191,7 +192,7 @@ function isSwivelPin(c: WorldCylinder): boolean {
 }
 
 function isSwivelHole(c: WorldCylinder): boolean {
-  return c.caps === 'none' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
+  return c.caps === 'none' && c.secs.length === 1 && (c.secs[0].shape === 'R' || c.secs[0].shape === 'C') && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
 }
 
 // Hinges (a swivel hinge, hinge plates' fingers) turn stiffly, like a friction pin (see
@@ -238,7 +239,7 @@ function endsInAntiStud(c: WorldCylinder): boolean {
 function studInHole(m: WorldCylinder, f: WorldCylinder, align = ALIGN_TOLERANCE): Connection | null {
   const overlap = axialOverlap(m, f, align);
   if (!overlap) return null;
-  return { male: m.part, female: f.part, kind: 'revolute', from: overlap.from, to: overlap.to };
+  return { male: m.part, female: f.part, kind: 'revolute', from: overlap.from, to: overlap.to, ...(f.secs.some((x) => x.shape === 'C') ? { clip: true } : {}) };
 }
 
 function studConnect(m: WorldCylinder, f: WorldCylinder, align = ALIGN_TOLERANCE): Connection | null {
@@ -293,5 +294,6 @@ function connect(m: WorldCylinder, f: WorldCylinder, align = ALIGN_TOLERANCE): C
     const overlap = f.secs.some((sec) => sec.shape === 'P') ? SURFACE_OVERLAP : BORE_OVERLAP;
     extents = { male: [-lo, length(m) - lo], female: [Math.min(along, fEnd) - lo, Math.max(along, fEnd) - lo], overlap };
   }
-  return { male: m.part, female: f.part, kind, from, to: m.start.clone().addScaledVector(m.dir, hi), extents, ...(motor ? { stiff: true, motor: true } : {}) };
+  const clip = f.secs.some((x) => x.shape === 'C');
+  return { male: m.part, female: f.part, kind, from, to: m.start.clone().addScaledVector(m.dir, hi), extents, ...(motor ? { stiff: true, motor: true } : {}), ...(clip ? { clip: true } : {}) };
 }

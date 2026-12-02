@@ -60,6 +60,7 @@ export interface Connection {
   from: Vector3; // where the overlap starts, on the shared axis (for a ball: its centre)
   to: Vector3; // where it ends (for a ball: its centre again)
   stiff?: boolean; // turns on a friction pin, or in a motor
+  clip?: boolean; // PROBE: a fit in a clip (see clipFromMeta)
   motor?: boolean; // turns in a motor: an axle in its output (see buildMechanism)
   held?: boolean; // would turn on a friction pin, but the pin holds it (see inferMechanism)
   // A slide: where the male and female sections lie, as distances along the male's axis
