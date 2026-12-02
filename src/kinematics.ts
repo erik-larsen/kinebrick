@@ -2168,6 +2168,10 @@ export class Kinematics {
   // bigger.
   // Returns how far apart the joints still are (the largest gap, as at the start of the
   // last round): next to nothing, unless they can't come together (see turnJoint).
+  // How far apart the loops stood when a closing last ended at the model's floor: a round on a
+  // basis worked out afresh that didn't halve the gaps (see closeLoops).
+  private closedAt = LOOP_TOLERANCE;
+
   private closeLoops(keep: number): number {
     if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
     let last = 0;
@@ -2247,20 +2251,25 @@ export class Kinematics {
             continue;
           }
         }
-        // A round that does not lower the largest gap ends the closing: the gaps are as close as the
-        // model's rounded-off positions let them come, and a basis worked out afresh doesn't take
-        // them lower. On the 42042 Crawler Crane, driving on its tracks since they stand, each step
-        // opened its string 1.4e-4 LDU, which three rounds closed, but its loop joints stood 3e-11 to
-        // 1e-9 LDU apart from step to step, above LOOP_TOLERANCE, and the closing went on, round
-        // after round on a basis worked out afresh, to six rounds a step (a step 124 ms where it had
-        // been 5 before its tracks stood).
-        if (biggest >= previous) return last;
+        // A round that does not lower the largest gap, once the gaps are no further apart than a
+        // closing last left them at the model's floor (closedAt), ends the closing: they're as close as the model's rounded-off
+        // positions let them come, and a basis worked out afresh doesn't take them lower. On the
+        // 42042 Crawler Crane, driving on its tracks since they stand, each step opened its string
+        // 1.4e-4 LDU, which three rounds closed, but its loop joints stood 3e-11 to 1e-9 LDU apart
+        // from step to step, above LOOP_TOLERANCE, and the closing went on, round after round on a
+        // basis worked out afresh, to six rounds a step. Further apart than that, a basis worked out
+        // afresh may still close them: ended at the first round that didn't, the 42078's front
+        // wheel, rolled past a step on play, stopped at 1.1 rad of 1.5.
+        if (biggest >= previous && biggest <= this.closedAt) return last;
         // The round tried again on a basis worked out afresh, and the gaps still not halved: they're
         // as close as the model's rounded-off positions let them come. Without this, a big model's
         // closing went on to its last round, the gaps going between 3 and 12 × 10⁻¹¹ LDU and the
         // basis worked out afresh every other round (the 8110 Unimog U400's wheel, every step;
         // decision 378). `fresh` alone never ended it: it's cleared as the round moves the bodies.
-        if (fresh || (movedRetrying && this.options.endRetried)) return last;
+        if (fresh || (movedRetrying && this.options.endRetried)) {
+          this.closedAt = last;
+          return last;
+        }
         basis = this.treeBasis();
         fresh = true;
         retrying = true;
