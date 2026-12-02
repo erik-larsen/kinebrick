@@ -804,6 +804,24 @@ export class Kinematics {
       this.contactHeights[i] = p ? p.y : 0;
       if (p && Math.abs(p.y - lowest.get(this.frameOf[t.body])!) < GROUND_TOLERANCE) this.contactTreads.push(i);
     });
+    // A model whose contacts are all of one track isn't stood on the ground: kept still, as one with
+    // no tyres is (decision 422). One track can't be the whole footing of a built model; the 42021
+    // and 8272 Snowmobiles also stand on their skis, which aren't read as contacts yet, so their
+    // footing is read only in part. Stood on their one track's line, nothing held their roll: the
+    // 42021 rolled further across it with each step until it lay on its side, and the 8272 tipped
+    // as its ski arm swung. (That roll growing is a fault of its own, not traced: a motorbike on its
+    // two wheels, its whole footing, rolls balanced without it.) The rule goes when skis are read as
+    // sliding contacts.
+    for (const f of this.frames) {
+      const own = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      const track = own.length ? this.mech.treads[own[0]].track : undefined;
+      if (track === undefined || !own.every((i) => this.mech.treads[i].track === track)) continue;
+      this.contactTreads = this.contactTreads.filter((i) => !own.includes(i));
+      lowest.delete(f);
+      if (f === 0) this.fixedBody = 0;
+      else this.stillFrames.add(f);
+    }
+    this.groundY = lowest.size ? (lowest.get(0) ?? Math.max(...lowest.values())) : null;
   }
 
   private findMounts() {
