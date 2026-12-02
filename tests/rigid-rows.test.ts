@@ -51,12 +51,12 @@ describe('a motion of the whole model as one breaks none of its rows', () => {
   }
 
   // A hook hangs plumb, so tilting the whole model swings it off beneath its pulleys: its rows are
-  // gravity's, and only turning about the upright and moving are asked of them. Those it fails
-  // today: its offset beneath the middle of its two pulleys is held in fixed directions, where
-  // turning about the upright should carry it round (the 855 Mobile Crane's, 0.066 for each
-  // radian). Open, as options for the orchestrator (decision 428); when it's mended this test
-  // fails and goes back to a plain one.
-  it.fails("the 855 Mobile Crane's hook: turning about the upright breaks none of its rows", () => {
+  // gravity's, and only turning about the upright and moving are asked of the strings' rows. One
+  // fails today: a pulley's row (it turns as the string runs round it, the string's length up to it
+  // taken by finite differences, see Kinematics.stringRate), 0.066 for each radian the 855 Mobile
+  // Crane turns about the upright. Open (decision 428); when it's mended this test fails and goes
+  // back to a plain one.
+  it.fails("the 855 Mobile Crane's strings: turning about the upright breaks none of their rows", () => {
     const found = broken(load('models/855-Mobile Crane.mpd').mech);
     expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(1e-9);
   });
