@@ -368,6 +368,11 @@ class Drag {
   free: Set<number> | null = null; // the joints free and not driven
   candidates: number[] = []; // the joints the rule may hold: all but the driven, the wheels on the ground and the control's
   heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
+  // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
+  // state before its first step, and whether any of heldJoints has been let go since the drag was last
+  // taken from there.
+  begun: ReturnType<Kinematics['stepState']> | null = null;
+  loosened = false;
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
@@ -2881,6 +2886,7 @@ export class Kinematics {
     const moved = [...this.drag.heldJoints].filter((j) => was[j].elements.some((x, k) => Math.abs(x - now[j].elements[k]) > 1e-9));
     if (moved.length) {
       for (const j of moved) this.drag.heldJoints.delete(j);
+      this.drag.loosened = true;
       this.syncHeldColumns();
       this.aheadKept = null;
       if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${moved.length} held joints give way to close the loops: ${moved.join(' ')}`);
@@ -3484,6 +3490,7 @@ export class Kinematics {
     if (classify) {
       this.classifyPending = joint;
       if (FREE_COUNT()) this.countFree(null, true);
+      this.drag.begun = this.stepState();
     }
     try {
       return this.turnJointClassified(joint, angle, allowed, maxStep);
@@ -3503,6 +3510,9 @@ export class Kinematics {
   // Unimog's wheel held again, on its way back, four joints that had given way on the way out; the turn
   // back then found another way through the drive train, and its shaft p11 came back 73 degrees round.
   private lastFreeChoice: { joint: number; held: Set<number> } | null = null;
+  // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
+  // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
+  stopsGivenWay = 0;
 
   private turnJointClassified(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     try {
@@ -3532,12 +3542,14 @@ export class Kinematics {
       // gives way to what it meets: the held joints the motion without the rule's holds turns are let go
       // and the turn tried again; if that gains nothing, they are held again.
       const stopped = refused;
+      const loosened = this.drag.loosened;
       refused = false;
       const state = this.stepState();
       const held = [...this.drag.heldJoints];
       const holdAgain = () => {
         if (!stopped) return;
         this.drag.heldJoints = new Set(held);
+        this.drag.loosened = loosened;
         this.aheadKept = null;
       };
       this.drag.heldJoints = new Set();
@@ -3581,6 +3593,7 @@ export class Kinematics {
         }
       }
       this.drag.heldJoints = new Set(held.filter((j) => !blocking.includes(j)));
+      this.drag.loosened = true;
       this.deadPoint = null;
       this.aheadKept = null;
       if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${blocking.length} held joints give way at ${turned.toFixed(4)} of ${angle}${stopped ? ' (stopped)' : ''}: ${blocking.join(' ')}`);
@@ -3590,8 +3603,43 @@ export class Kinematics {
         holdAgain();
         break;
       }
+      if (stopped) this.stopsGivenWay++;
     }
+    this.takeAgainLoosened(joint, asked, maxStep);
     return turned;
+  }
+
+  // Where the free-parts rule's holds were let go during a drag (a give-way, or the loops closed without
+  // them), the drag so far is taken again from where it began, with the holds as they now are: the parts
+  // let go move as if they had never been held, and the drag back, which keeps the choice as this one
+  // leaves it (see lastFreeChoice), takes them the same way back. Taken from where they were let go, the
+  // way there and the way back differed: the 42049 Mining Loader's rear wheel came back with a part a
+  // step (0.1 rad) round, held still for the drag's first three steps and turned with the wheel after.
+  // If the drag can't be taken again as far (a collision on the way), it stays as it was.
+  private takeAgainLoosened(joint: number, allowed: (() => boolean) | undefined, maxStep: number) {
+    for (let tries = 0; this.drag.loosened && this.drag.begun && tries < 4; tries++) {
+      const begun = this.drag.begun;
+      this.drag.loosened = false;
+      const now = this.stepState();
+      const held = new Set(this.drag.heldJoints);
+      const far = this.jointAngles[joint] - begun.state.jointAngles[joint];
+      this.restoreStepState(begun);
+      this.drag.heldJoints = held;
+      this.lastSearch = null;
+      this.aheadKept = null;
+      this.deadPoint = null;
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
+      const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
+      if (Math.abs(got - far) > 1e-9) {
+        this.restoreStepState(now);
+        this.drag.heldJoints = held;
+        this.drag.loosened = false;
+        this.lastSearch = null;
+        this.aheadKept = null;
+        if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: taken again only to ${got.toFixed(4)}; left as it was`);
+        return;
+      }
+    }
   }
 
   private turnJointGuarded(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
@@ -4767,6 +4815,9 @@ export class Kinematics {
     }
     const basis = reuse ? last.basis : this.treeBasis();
     let [usual, suspension] = reuse ? [last.usual, last.suspension] : this.freeMotionsApart();
+    // Whether the free-parts rule chose its holds in this search (the motions then kept are those that
+    // hold them, so the choice among them is worked out afresh, not taken from the search before).
+    let heldHere = false;
     // A drag's first step classifies its joints from these (see classifyDrag), where the model is now
     // (moved to the origin, as these were worked out).
     if (this.classifyPending === joint && !this.drag.choosingHolds) {
@@ -4779,6 +4830,7 @@ export class Kinematics {
         const held = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
         if (held.length) {
           this.drag.heldJoints = new Set(held);
+          heldHere = true;
           const { rateOf } = this.measures(joint, basis);
           const keep = (motions: number[][]) => {
             if (!motions.length) return motions;
@@ -4797,7 +4849,7 @@ export class Kinematics {
     // where it had them going (the 41999 Crawler's portal hubs, stopped as at a dead point).
     const tiers = this.options.leastMotion && this.drag.turning?.joint === joint ? this.leastTiers(joint, turning, rateOf, size) : undefined;
     let choices: { plain: { motion: number[] | null; parked: number[] | null }; any: { motion: number[] | null; parked: number[] | null } };
-    if (reuse) choices = { plain: last.plain, any: last.any };
+    if (reuse && !heldHere) choices = { plain: last.plain, any: last.any };
     else {
       const gripped = this.gripped;
       this.gripped = false;

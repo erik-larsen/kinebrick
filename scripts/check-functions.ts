@@ -661,8 +661,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     while (Math.abs(turned) < Math.abs(amount) - 1e-9) {
       const piece = Math.sign(amount) * Math.min(PIECE, Math.abs(amount) - Math.abs(turned));
+      const gaveWay = kin.stopsGivenWay;
       const step = kin.turnJoint(joint, piece, allowed);
       turned += step;
+      // A stop the free-parts rule's holds gave way to, and the step went its whole way: in the viewer
+      // the drag goes on (it ends only on a short step), so it isn't noted.
+      if (kin.stopsGivenWay > gaveWay && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
