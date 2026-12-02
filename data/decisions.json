@@ -1,8 +1,8 @@
 {
   "state": {
     "main": {
-      "works": 693,
-      "moved": "2026-11-21"
+      "works": 721,
+      "moved": "2026-12-02"
     },
     "preview": {
       "works": 722,
@@ -22,26 +22,7 @@
       }
     ]
   },
-  "waiting": [
-    {
-      "id": "move-main-947cf442",
-      "kind": "Move main",
-      "title": "Main is offered: preview at 947cf442, 721 working functions where main has 693",
-      "what": "You asked for the offer on 2 December. The change is staged in your main checkout, not committed: 505 files, the whole of preview at 947cf442 as one commit, decisions 343 to 444. The commit message is ready in the checkout, so a plain \"git commit\" takes it. Your untracked models/854-Go Kart.png is left as it is. All gates passed for that state: the check of all 186 sets with the 8110, the type check, 1,145 tests, GitHub's run, and a whole viewer sweep in which 720 of 742 functions are shown and not one verdict differs from the stored records. What it brings: the performance work in nine steps, the track reading, models settled onto their wheels, the new differential, the mend of the universal joints' equations. Not in it: the paddle stepper, merged into preview after 947cf442.",
-      "effect": "main goes from 693 to 721 working functions of 1,223; 233 work partly and 90 do not. The public site's main viewer shows that state. After the move Claude merges main back into preview.",
-      "reply": "Commit and push main",
-      "since": "2026-12-02"
-    },
-    {
-      "id": "train-work-on-macbook",
-      "kind": "Your choice",
-      "title": "Move the train work to the MacBook Air?",
-      "what": "You asked on 2 December whether the train worker can use your MacBook Air. Claude recommends that the train work runs on the MacBook as a session of its own there, not as a session on this Mac that reaches the MacBook over SSH. The MacBook needs: git, Node.js 22 or newer, a clone of the repository on the branch preview-train, the LDraw library and the OMR files (about 7 GB on this Mac), a GitHub sign-in for erik-larsen, and the lid open on power. The session there is a new one: the train owner here writes a hand-over note into its branch first. The other way (the session stays here and runs its commands on the MacBook over SSH) needs Remote Login turned on at the MacBook and a saved SSH connection in this app; none is saved today.",
-      "effect": "This Mac loses the train checks and frame-rate runs, so Claude's gates run on a quieter machine and the train's frame-rate figures are taken on a machine that is not busy. It does not lower the account's weekly usage, which both Macs share: 26% used on 2 December with 4 days 19 hours to the reset.",
-      "reply": "Move the train work to the MacBook",
-      "since": "2026-12-02"
-    }
-  ],
+  "waiting": [],
   "coming": [
     {
       "title": "The set work: what each session does now",
@@ -62,6 +43,10 @@
     {
       "title": "The new differential (part 65414c01): the Zetros drives all four wheels; the Hauler waits for its erratum to be added",
       "what": "Read as its pieces since 24 November (348), its three small gears mended on 25 November (360). No new rule in the solver was needed (364). The Zetros's function 1 works since you signed \"lifted\" for it. The Hauler's front shaft gets its signed erratum from the worker; its middle axle is looked at again after that."
+    },
+    {
+      "title": "The train work: ten gaps from the outside analysis, in Claude's order",
+      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. The train owner first answers three facts with no build, then builds: motor wheels that turn; the layout's collision values only where they are needed; trains sold without track on a generated oval; the Crocodile 10277's side rods; missing track pieces; switch blades drawn as thrown and the monorail's stop track. It stops there, with one report per item. Driving from the cab view, shunting and curved grades do not start without Claude's word; functions on trains and beside the track wait for System hinges and clips (decision 446)."
     }
   ],
   "done": [
@@ -688,6 +673,14 @@
     {
       "date": "2026-12-02",
       "what": "Main is offered (decision 452): preview at 947cf442 is staged in the main checkout with its commit message. The last gate, a whole viewer sweep of that state, passed: 742 functions swept, 720 shown, and not one verdict differs from the stored records."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Main moved to 23a1967f on your word (\"Commit and push main\"): the whole of preview at 947cf442 as one commit, 721 working functions where main had 693 (decision 453). Main is merged back into preview."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You agreed with Claude's order of the train gaps and kept the train work on this Mac (decision 453). The MacBook Air is not used for now."
     }
   ]
 }
