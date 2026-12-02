@@ -5,10 +5,13 @@
 // turns freely on its axle, so a pull rolls it round the wheel and turns nothing. In the real
 // set the pawl's knob catches the wheel's knob and pushes it round; going back, it ratchets.
 //
-// So a stepper is found where the reading already meshes a stepped wheel with a gear (the pawl)
-// whose body turns only about its own axis, on bodies that carry it (its carriers), none of them
+// So a stepper is found where the reading already meshes a stepped wheel side by side (a spur
+// mesh, the axes parallel) with a gear (the pawl) whose body turns only about its own axis, on bodies that carry it (its carriers), none of them
 // the wheel's body, what the wheel turns on, or a frame: a gear on a free axle that a lever moves.
-// No tolerance of its own: the pawl reaches the wheel by the mesh test (see findMeshes), and its
+// Side by side only: two knob wheels at right angles (a bevel mesh) are a drive, the knob wheel's
+// usual use, and a shaft that turns in a body that tilts carries its drive through the tilt
+// (decision 445's digest: eight such drives in the 186 sets, the 42055, 8110, 8273, 8274, 9393,
+// 9394, 9395 and 9397, were read as steppers without this). No tolerance of its own: the pawl reaches the wheel by the mesh test (see findMeshes), and its
 // axle is its own if its joint lies on the gear's axis as a connection's must (ALIGN_TOLERANCE,
 // ANGLE_TOLERANCE). Its step is one turn divided by the wheel's lobes (its teeth, as its gear
 // data gives them).
@@ -48,6 +51,7 @@ export function findSteppers(gears: Gear[], meshes: Mesh[], joints: Joint[], fra
     return off.addScaledVector(d, -off.dot(d)).length() <= ALIGN_TOLERANCE;
   };
   for (const m of meshes) {
+    if (m.kind !== 'spur') continue;
     for (const [w, p] of [[gears[m.gearA], gears[m.gearB]], [gears[m.gearB], gears[m.gearA]]]) {
       if (!STEPPED_WHEELS.has(partName(w.part)) || w.body === p.body || frames.includes(p.body)) continue;
       const own = jointsOf(p.body);
