@@ -71,16 +71,19 @@ export function closedAtOneEnd(c: WorldCylinder): boolean {
   return c.caps === 'one' || c.caps === 'A' || c.caps === 'B';
 }
 
+// A stud's radius, in LDU, and an anti-stud's.
+export const STUD_RADIUS = 6;
+
 // A stud: a short round peg, closed at one end, on top of a brick or plate.
 export function isStud(c: WorldCylinder): boolean {
-  return c.caps === 'one' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 6) < AXIS_TOLERANCE;
+  return c.caps === 'one' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - STUD_RADIUS) < AXIS_TOLERANCE;
 }
 
 // An anti-stud: the socket for a stud, underneath a brick or plate. A pin's end holds in one as
 // a stud does (a 1 x 1 round tile on a half pin, a plate on a long pin's end).
 export function isAntiStud(c: WorldCylinder): boolean {
   const sec = c.secs[0];
-  return closedAtOneEnd(c) && c.secs.length === 1 && (sec.shape === 'R' || sec.shape === 'S') && Math.abs(sec.radius - 6) < AXIS_TOLERANCE;
+  return closedAtOneEnd(c) && c.secs.length === 1 && (sec.shape === 'R' || sec.shape === 'S') && Math.abs(sec.radius - STUD_RADIUS) < AXIS_TOLERANCE;
 }
 
 // An axle's stops: the stretches of it wider than an axle (an axle with a stop's flange, 8 LDU
