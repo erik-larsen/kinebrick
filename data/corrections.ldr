@@ -850,6 +850,30 @@
 0 // Technic Transmission Changeover Catch with Two-toothed Axlehole: the newer changeover catch, the 6641's shape with an axle hole along its arm at the end away from its fork (z -11 to 6, its shape's axle hole primitive, which the table had), and the 6641's cross axle hole at z -20 (its shape's axl4hole primitive, from x -10 to 10), which the table lacked. It turns with the axle through that cross hole (the 42112's selector lever, booklet 1 pages 28 and 29), as a 6641 turns on its pin
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 20] [center=true] [slide=true] [pos=0 0 -20] [ori=0 -1 0 -1 0 0 0 0 -1]
 
+0 FILE 4695.dat
+0 // Technic Pneumatic Valve Lever: it turns on its casing about its own x axis through its origin, as the valve's three variants (4694c01-f1, -f2, -f3; 47223a-f1 to -f3) place it, turned 30 degrees about x each way; the valves are read as their pieces (decision 460), so the lever turns on this pin in the casing's hole (see 4694c04, 47222ac01, 47222b)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE u9419.dat
+0 // Technic Pneumatic Valve with Axle Hole Lever: it turns on its casing about its own x axis through its origin, its axle hole's axis, as the valve's variants (19474-f1 to -f3) place it; the pin it turns on in the casing's hole (u9417c01)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 4694c04.dat
+0 // Technic Pneumatic Valve Box: the hole its lever (4695) turns in, along x at the lever's place in 4694c01 (0 26 -9)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [pos=0 26 -9] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 47222ac01.dat
+0 // Technic Pneumatic Valve with Pegholes Box: the hole its lever (4695) turns in, along x at the lever's place in 47223a (0 0 -39)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [pos=0 0 -39] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 47222b.dat
+0 // Technic Pneumatic Valve with Pegholes and Stepped Outlets Casing: the hole its lever (4695) turns in, along x at the lever's place in 47223d (0 0 -39)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [pos=0 0 -39] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE u9417c01.dat
+0 // Technic Pneumatic Valve with Axle Hole Box: the hole its lever (u9419) turns in, along x at the lever's place in 19474 (its origin)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
+
 0 FILE 2908.dat
 0 // Technic Helicopter Rotor Holder: the socket at its middle that clips over the 2907 Technic Ball with Grooves (its ball, radius 15, centred where the holder's origin sits on it: the 8856's p462 on p461), and the four balls of its arms, radius 8 at 40 LDU out along x and z (its shape's 8-8sphe scaled 8), the towballs its rotor blades clip on; the part had no connection points, so the holder was loose (the 8856's functions 5 and 6, decision 461)
 0 !LDCAD SNAP_GEN [gender=F] [bounding=sph 15]

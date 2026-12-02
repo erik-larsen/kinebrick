@@ -7,14 +7,21 @@ import type { WorldCylinder } from './shared.ts';
 
 // Decoration: parts that are there for looks and connect to nothing in a way that matters,
 // such as stickers and the old pneumatic hoses models use for exhausts and cables. Each moves
-// with the part whose connection point (stud, hole, axle) is nearest to it.
-export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[]): Connection[] {
-  const isDecoration = (i: number) => roles[i] === 'decoration' || roles[i] === 'path' || roles[i] === 'figure';
+// with the part whose connection point (stud, hole, axle) is nearest to it. A hose of a model with a
+// valve rides as `rides` says instead (see findAirLines): with its port's part, or, at -1, with the
+// frame (see buildMechanism), not here.
+export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], rides: Map<number, number> = new Map()): Connection[] {
+  const isDecoration = (i: number) => roles[i] === 'decoration' || roles[i] === 'air hose' || roles[i] === 'path' || roles[i] === 'figure';
   const anchors = cyls.filter((c) => !isDecoration(c.part));
   const result: Connection[] = [];
   parts.forEach((p, i) => {
     if (!isDecoration(i)) return;
     const at = new Vector3().setFromMatrixPosition(p.matrix);
+    const on = rides.get(i);
+    if (on !== undefined) {
+      if (on >= 0) result.push({ male: i, female: on, kind: 'rigid', from: at, to: at.clone() });
+      return;
+    }
     let nearest: WorldCylinder | null = null;
     for (const c of anchors) if (!nearest || c.start.distanceTo(at) < nearest.start.distanceTo(at)) nearest = c;
     if (nearest) result.push({ male: i, female: nearest.part, kind: 'rigid', from: at, to: at.clone() });

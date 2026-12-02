@@ -39,7 +39,7 @@ const readPart = (name: string) => {
   return existsSync(path) ? readFileSync(path, 'utf-8') : null;
 };
 const title = (name: string) => (readPart(name)?.split(/\r?\n/)[0] ?? '').replace(/^0\s+/, '').trim();
-const piecesOf = (name: string) => (roles[name] === 'split' || roles[name] === 'pieces' ? (readPart(name) ?? '').split(/\r?\n/).filter((line) => /^\s*1\s/.test(line)) : null);
+const piecesOf = (name: string) => (roles[name] === 'split' || roles[name] === 'pieces' || roles[name] === 'valve pieces' ? (readPart(name) ?? '').split(/\r?\n/).filter((line) => /^\s*1\s/.test(line)) : null);
 
 // What a part looks like it does, from its title, if it looks like it moves.
 const MOVERS = /\b(gear|worm|rack|differential|turntable|tyre|tire|wheel|rim|steering|universal joint|ball joint|shock absorber|spring|pneumatic|engine cylinder|pump|actuator|motor|piston|crankshaft|driving ring|clutch|chain|tread|link)\b/i;
@@ -84,7 +84,7 @@ for (const file of files) {
       }
     });
     const names = new Set(parts.map((p) => p.name));
-    const unconnected = [...names].filter((n) => !table.parts[n]?.length && roles[n] !== 'decoration' && !table.stickers?.includes(n)).length;
+    const unconnected = [...names].filter((n) => !table.parts[n]?.length && roles[n] !== 'decoration' && roles[n] !== 'air hose' && !table.stickers?.includes(n)).length;
     const unknownMovers = [...names].filter(unchecked).length;
     const stuck = [...names].filter((n) => n in notMovingYet).length;
     const attached = 1 - loose.size / parts.length;
@@ -126,7 +126,7 @@ ${files.length} models from the LDraw Official Model Repository, read as the vie
 They can't connect to anything (stickers and decoration aside).
 
 ${partHeader}
-${ranked((name) => !table.parts[name]?.length && roles[name] !== 'decoration' && !table.stickers?.includes(name), (s) => s.models.size).join('\n')}
+${ranked((name) => !table.parts[name]?.length && roles[name] !== 'decoration' && roles[name] !== 'air hose' && !table.stickers?.includes(name), (s) => s.models.size).join('\n')}
 
 ## Parts that don't move as they should yet
 

@@ -121,7 +121,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: lift cylinders step 24 (page 23), boom steps 21-23 (pages 21-23), valves steps 33-34 (pages 34-35), finished model page 48; inferred: which of the model's two valves is which",
-        "control": "p394 4694c01-f1",
+        "control": "p394 4694c04",
         "moves": [
           "p234 3702",
           "p250 3702",
@@ -141,7 +141,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: tilt cylinder step 18 (page 19), boom step 22 (page 22), valves steps 33-34 (pages 34-35), bucket step 43 (page 47), finished model page 48; inferred: which of the model's two valves is which",
-        "control": "p400 4694c01-f1",
+        "control": "p400 4694c04",
         "moves": [
           "p558 32030 against p234 3702",
           "p203 2793c01-f1"
@@ -159,9 +159,9 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
+    "commit": "c57e20d6",
     "date": "2026-12-02",
-    "seconds": 10,
+    "seconds": 14,
     "counts": {
       "partly": 5,
       "works": 2,
@@ -236,7 +236,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p268 3647",
-        "seconds": 0.8
+        "seconds": 2.1
       },
       {
         "result": "partly",
@@ -310,7 +310,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.4
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -329,27 +329,27 @@
           {
             "p569 2995": [
               1,
-              4.55e-13
+              1.89e-13
             ],
             "p8 4019": [
               1,
-              3.59e-13
+              1.14e-13
             ],
             "p31 3650a": [
               0.667,
-              0
+              4.96e-14
             ],
             "p69 3712": [
               0.667,
-              2.84e-14
+              7.58e-14
             ],
             "p132 3650a": [
               0.667,
-              2.84e-14
+              7.58e-14
             ],
             "p126 4019": [
               1,
-              3.98e-13
+              3.22e-13
             ],
             "p427 2854": [
               0,
@@ -357,11 +357,11 @@
             ],
             "p437 2851": [
               0,
-              2.84e-14
+              0
             ],
             "p449 2851": [
               0,
-              1.89e-14
+              0
             ]
           }
         ],
@@ -400,7 +400,7 @@
         ],
         "cause": "not-driven",
         "detail": "p427 2854",
-        "seconds": 1.5
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -454,7 +454,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -508,7 +508,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.9
       },
       {
         "result": "skipped",
@@ -626,10 +626,10 @@
           },
           {
             "pin": "p393 6558",
-            "for": "p394 4694c01-f1"
+            "for": "p394 4694c04"
           }
         ],
-        "seconds": 1.6
+        "seconds": 1.7
       },
       {
         "result": "partly",
@@ -720,19 +720,19 @@
         "freedFor": [
           {
             "pin": "p399 6558",
-            "for": "p400 4694c01-f1"
+            "for": "p400 4694c04"
           }
         ],
-        "seconds": 0.6
+        "seconds": 1
       }
     ],
-    "peak": 543,
+    "peak": 459,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "6ec25de075d34b53ac331304fd0f485d0113957db2d8f0ab4f9b92573818542e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8da25938d66f0227019c5b71a869681a4ebbdd31d6dc0ac369cb22574d2eb54e"
+      "readings": "dc609f3bdfbc2760d53f9af084853a16252a87b38a11ddc4c9ce53b6ecc3e8c7"
     }
   }
 }
