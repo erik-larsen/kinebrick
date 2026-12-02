@@ -226,6 +226,10 @@ export interface Mechanism {
   // The frames of the models drawn touching another model of the file (see buildMechanism): left
   // as drawn, not settled (see Kinematics.settleFooting).
   drawnOn?: number[];
+  // Each loose part's box as placed (model coordinates), where the shapes were known (set by whoever
+  // read them, after the reading): a model with a tread whose contact lies in one rests on that part,
+  // and isn't settled (see Kinematics.settleFooting).
+  looseBoxes?: { part: number; min: Vector3; max: Vector3 }[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];

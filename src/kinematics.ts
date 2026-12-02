@@ -853,6 +853,14 @@ export class Kinematics {
       const ground = this.frameGrounds.get(f);
       if (ground === undefined || this.stillFrames.has(f) || (f === 0 && this.fixedBody === 0) || this.mech.drawnOn?.includes(f)) continue;
       const own = this.mech.treads.map((_, i) => i).filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      // A tread whose contact lies, as built, within a loose part's box rests on that part (the 42058
+      // Stunt Bike, drawn launching off its ramp, whose 11 parts read as loose): its model stands
+      // on it, not on the floor, and is left as drawn (decision 433).
+      const onLoose = (this.mech.looseBoxes ?? []).some(({ min, max }) => own.some((i) => {
+        const p = this.contactTreads.includes(i) ? this.contactPoint(i) : null;
+        return p !== null && p.x >= min.x - GROUND_TOLERANCE && p.x <= max.x + GROUND_TOLERANCE && p.y >= min.y - GROUND_TOLERANCE && p.y <= max.y + GROUND_TOLERANCE && p.z >= min.z - GROUND_TOLERANCE && p.z <= max.z + GROUND_TOLERANCE;
+      }));
+      if (onLoose) continue;
       for (let round = 0; round < 4; round++) {
         const touching = own.filter((i) => this.contactTreads.includes(i));
         const at = touching.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);

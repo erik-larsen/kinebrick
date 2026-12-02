@@ -811,6 +811,23 @@ async function start() {
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
     mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, placed === startParts ? keptPins : null, slid, touching);
+    // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
+    // Mechanism.looseBoxes).
+    if (mech.loose.length) mech.looseBoxes = mech.loose.flatMap((i) => {
+      const obj = partObjects[i];
+      obj.updateMatrixWorld(true);
+      const inverse = obj.matrixWorld.clone().invert();
+      const box = new Box3();
+      obj.traverse((o) => {
+        const g = (o as Mesh).geometry;
+        if (!g) return;
+        g.computeBoundingBox();
+        box.union(g.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
+      });
+      if (box.isEmpty()) return [];
+      box.applyMatrix4(placed[i].matrix);
+      return [{ part: i, min: box.min, max: box.max }];
+    });
     kin = new Kinematics(mech, { lifted });
     kin.scrub = scrub / 100;
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);

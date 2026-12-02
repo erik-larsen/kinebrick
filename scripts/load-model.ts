@@ -10,7 +10,8 @@ import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart } from '../src/ldr.ts';
 import { collisionKey, keptFileName, keptTouching, type PartMesh, type Touching, touchingFrom } from '../src/collisions.ts';
 import { partShapes } from './part-shapes.ts';
-import { inferMechanism } from '../src/mechanism.ts';
+import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
+import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { drawnDirectly, piecesLines, piecesRole } from '../src/pack.ts';
 
@@ -29,15 +30,36 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   // afresh after a shift moved some of them, as the viewer does; with the friction pins `freed`
   // left to turn (see pinsToFree), and the parts `slid` asked to slide on their axles (see
   // slidesAsked).
-  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) => {
-    const mech = inferMechanism(placed, table, roles, paths, freed, false, placed === parts ? kept : null, slid, touching);
+  // The parts' shapes, where a model has loose parts: their boxes say whether a tread rests on one
+  // (see Mechanism.looseBoxes). Read only then, unless the caller gave them.
+  let known = shapes;
+  const withMechanism = (placed: PlacedPart[], mech: Mechanism) => {
+    if (known && mech.loose.length) mech.looseBoxes = looseBoxes(mech, placed, known);
     const kin = new Kinematics(mech);
     kin.scrub = (modelSettings(text).scrub ?? DEFAULT_SCRUB * 100) / 100;
     return { parts: placed, mech, kin };
   };
+  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) =>
+    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts ? kept : null, slid, touching));
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
-  return { name, text, table, errata, slides: modelSettings(text).slides, ...read(parts), read, allFree, touching };
+  const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
+  if (asBuilt.loose.length && !known) known = await partShapes(file, text, parts);
+  return { name, text, table, errata, slides: modelSettings(text).slides, ...withMechanism(parts, asBuilt), read, allFree, touching };
+}
+
+// Each loose part's box as placed, from its shape (see Mechanism.looseBoxes).
+export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shape: PartMesh[] }[]): { part: number; min: Vector3; max: Vector3 }[] {
+  return mech.loose.flatMap((i) => {
+    const box = new Box3();
+    for (const m of shapes[i]?.shape ?? []) {
+      m.geometry.computeBoundingBox();
+      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
+    }
+    if (box.isEmpty()) return [];
+    box.applyMatrix4(placed[i].matrix);
+    return [{ part: i, min: box.min, max: box.max }];
+  });
 }
 
 // What the model's loose parts touch as built (see touchingFrom): from its kept first collision
