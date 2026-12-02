@@ -508,7 +508,7 @@ export function onCrank(f: ((gear: Gear) => void) | undefined) {
 }
 
 // The pneumatic parts' roles that count as structure where the frame is chosen (see frameRoles).
-const AIR_STRUCTURE = new Set(['air valve', 'valve lever', 'air cylinder', 'air pump', 'air junction']);
+const AIR_STRUCTURE = new Set(['air valve', 'valve lever', 'air cylinder', 'air piston', 'air pump', 'air junction']);
 
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
@@ -556,7 +556,13 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   connections.push(...onTiles(roles, cyls, connections));
   connections.push(...inGrooves(parts, cyls, table));
   connections.push(...guidedRacks(parts.length, cyls, connections, guide));
-  connections.push(...decorations(parts, roles, cyls));
+  // Pneumatics (decision 460): the air lines, read before the hoses are placed on what they ride
+  // with (see findAirLines): a hose on a port with its port's part, here; a hose on no port with
+  // the frame, once the frame is known (below), and never loose meanwhile.
+  const air = findAirLines(parts, roles, roleList, table, cyls, paths);
+  const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
+  const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors).filter((i) => !toFrame.has(i));
+  connections.push(...decorations(parts, roles, cyls, air.rides));
   connections.push(...guidedPistons(parts, roles, cyls, connections));
   const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
   connections.push(...shocks, ...squareRodsInBores(cyls, shocks));
@@ -578,11 +584,11 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // with what's nearest.
   // A second model in the file stands on its own, never loose (see secondModels).
   const figures = figureSubmodels(parts, roles);
-  const { models, carried: carriedGroups, accessories, missedJoints } = secondModels(parts, roles, connections, findLooseParts(parts.length, connections, anchors), figures, new Set(cyls.filter((c) => c.secs.some((s) => s.shape === 'T')).map((c) => c.part)), cyls);
+  const { models, carried: carriedGroups, accessories, missedJoints } = secondModels(parts, roles, connections, findLoose(parts.length, connections, anchors), figures, new Set(cyls.filter((c) => c.secs.some((s) => s.shape === 'T')).map((c) => c.part)), cyls);
   for (const model of models) for (const i of model) anchors.add(i);
-  const hanging = hangingParts(parts, connections, findLooseParts(parts.length, connections, anchors), paths);
-  const hooked = hookedParts(cyls, connections, findLooseParts(parts.length, connections, anchors), paths);
-  const riding = findLooseParts(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
+  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths);
+  const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
+  const riding = findLoose(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures
   // on it) is scenery, not loose: it rides along with the track, never with a train that happens
   // to stand beside it. A few parts on their own are loose as ever, and ride along with what's
@@ -624,11 +630,21 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     const before = buildMechanism(asParts, table, roleList, frictionRigid, guide, paths.filter((p) => !(p.byHand && p.halfWidth)), freed, slid, touching);
     framePart = before.bodyOf.findIndex((b, i) => b === 0 && roles[i] !== 'path' && !parts[i].removed);
   }
+  // The hoses on no port, with a part of the frame as the rest make it.
+  if (toFrame.size) {
+    const before = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
+    const frame = before.findIndex((b, i) => b === 0 && !toFrame.has(i));
+    for (const i of toFrame) {
+      const at = new Vector3().setFromMatrixPosition(parts[i].matrix);
+      connections.push({ male: i, female: frame, kind: 'rigid', from: at, to: at.clone() });
+    }
+  }
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
   // slidingOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
   connections.push(...slidingOnAxles(roles, cyls, connections, bodyOf));
-  const bodies = nameBodies(bodyOf, roles);
+  // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
+  const bodies = nameBodies(bodyOf, roles.map((r) => (AIR_STRUCTURE.has(r) ? 'structure' : r)));
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
 
   // 4. Joints, then put on one line where built a hair out of it.
@@ -665,7 +681,6 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   };
   const frames = [0, ...models.map(biggest)];
   const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
-  const air = findAirLines(parts, roles, roleList, table, cyls, connections, joints, bodyOf, paths);
   const baseName = (i: number) => libraryName(parts[i].name, table).replace(/^.* - /, '');
   // A body that carries a changeover catch, rotary or swinging (see findCatches in shift.ts).
   const selects = (body: number) => bodies[body].parts.some((i) => baseName(i) === '35188.dat' || roles[i] === 'changeover catch');

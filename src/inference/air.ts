@@ -15,7 +15,14 @@
 // tube, which sits over the nozzle. A hose drawn as parts (its tube ends) joins the ports its
 // ends fit, as the reading's own connections have them, the tube ends of one submodel being one
 // hose. A hose end on no port is a near miss, kept with how far it is from the nearest nozzle, so
-// that a hose drawn a little off its port is seen, not dropped.
+// that a hose drawn a little off its port is seen, not dropped. Each such end is listed once, with
+// its nearest port and the distance, for a reader: it never makes a line, whatever the distance.
+//
+// What a hose rides with (`rides`, decision 460, B1's gate): the port its first end read on a port
+// is on, its body being the hose's; a hose with no end on a port rides with the frame (-1 here).
+// Never with the part nearest it: a hose so welded to a gear turned with the gear. A tube end on a
+// port rides with that port's part (it fits it). Only in a model
+// with a valve; elsewhere hoses are decoration as before (see decorations in rideAlong.ts).
 //
 // A valve's middle nozzle is its inlet; the two either side are its outlets. Each outlet's line is
 // what its hoses and junctions reach: the cylinders' ports (each as extending or retracting its
@@ -25,7 +32,6 @@
 import { Vector3 } from 'three';
 import type { ConnectionTable } from '../connections.ts';
 import type { PlacedPart, PlacedPath } from '../ldr.ts';
-import type { Connection, Joint } from '../mechanism.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 export interface AirEnd {
@@ -53,14 +59,11 @@ export function findAirLines(
   roleList: Record<string, string>,
   table: ConnectionTable,
   cyls: WorldCylinder[],
-  connections: Connection[],
-  joints: Joint[],
-  bodyOf: number[],
   paths: PlacedPath[],
-): { lines: AirLine[]; misses: AirMiss[] } {
+): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number> } {
   // A tube end's bore: its radius, and how deep its socket is.
   const tubeEnd = (table.parts['71533k01.dat'] ?? []).find((c) => c.gender === 'F');
-  if (!tubeEnd) return { lines: [], misses: [] };
+  if (!tubeEnd) return { lines: [], misses: [], rides: new Map() };
   const bore = tubeEnd.secs[0].radius;
   const depth = tubeEnd.secs.reduce((s, x) => s + x.length, 0);
   const lengthOf = (c: WorldCylinder) => c.secs.reduce((s, x) => s + x.length, 0);
@@ -69,7 +72,7 @@ export function findAirLines(
   const ports = cyls
     .filter((c) => PORT_ROLES.has(roles[c.part]) && c.gender === 'M' && c.secs.every((s) => s.shape === 'R') && c.secs.some((s) => Math.abs(s.radius - bore) < 0.5))
     .map((c, id) => ({ id, part: c.part, a: c.start.clone(), b: c.start.clone().addScaledVector(c.dir, lengthOf(c)), dir: c.dir.clone() }));
-  if (!ports.length) return { lines: [], misses: [] };
+  if (!ports.length) return { lines: [], misses: [], rides: new Map() };
 
   // Where a point lies against a nozzle: off its axis, and past it (0 within it).
   const against = (p: Vector3, q: (typeof ports)[number]) => {
@@ -107,12 +110,22 @@ export function findAirLines(
   });
   // A cap's ends: its bore's two end points (on its nozzle, if it is on one).
   const capEnds = (i: number) => cyls.filter((c) => c.part === i && c.gender === 'F').flatMap((c) => [c.start.clone(), c.start.clone().addScaledVector(c.dir, lengthOf(c))]);
+  // Each end on no port listed once: a submodel placed twice over at one place draws its hose twice.
+  const missed = new Set<string>();
   const hoseEnd = (points: Vector3[], hose: string) => {
     const q = points.map(onPort).find((x) => x);
     if (q) return q;
     const n = points.map(nearest).reduce((m, x) => (x.distance < m.distance ? x : m));
-    misses.push({ hose, part: n.port.part, distance: Math.round(n.distance * 10) / 10 });
+    const key = points.map((v) => v.toArray().map((x) => Math.round(x * 10) / 10).join(',')).join(';');
+    if (!missed.has(key)) misses.push({ hose, part: n.port.part, distance: Math.round(n.distance * 10) / 10 });
+    missed.add(key);
     return undefined;
+  };
+  // Each hose's parts, and the port part its first end on a port is on (-1: none).
+  const rides = new Map<number, number>();
+  const ride = (own: number[], at: ((typeof ports)[number] | undefined)[]) => {
+    const port = at.find((x) => x)?.part ?? -1;
+    for (const i of own) if (!rides.has(i)) rides.set(i, port);
   };
   const used = new Set<number>();
   for (const path of paths) {
@@ -127,6 +140,10 @@ export function findAirLines(
     caps.forEach((c) => used.add(c));
     const at = ends.map((e) => hoseEnd(e, path.skin));
     if (at[0] && at[1]) hoses.push([at[0].id, at[1].id]);
+    // A tube end (cap) sits on its own port, and fits it: it rides with that port's part, so that
+    // the hose's far end does not tie its port's body to the first's.
+    if (caps.length === 2 && caps[0] !== caps[1]) caps.forEach((c, k) => at[k] && ride([c], [at[k]]));
+    ride([...caps, ...parts.flatMap((p, i) => (p.path === path ? [i] : []))], at);
   }
   // A tube drawn as one part (a pneumatic tube with its end bulges): its two bores' ends.
   parts.forEach((p, i) => {
@@ -135,6 +152,11 @@ export function findAirLines(
     if (bores.length !== 2) return;
     const at = bores.map((c) => hoseEnd([c.start.clone(), c.start.clone().addScaledVector(c.dir, lengthOf(c))], p.name));
     if (at[0] && at[1]) hoses.push([at[0].id, at[1].id]);
+    ride([i], at);
+  });
+  // Any other hose part (a path's link, a tube end of no hose read): no end on a port.
+  parts.forEach((p, i) => {
+    if (roles[i] === 'air hose' || (p.path && roleList[p.path.skin.replace(/^.* - /, '')] === 'air hose')) ride([i], []);
   });
 
   // The network: a hose joins its two ports; a junction joins all its own.
@@ -207,5 +229,5 @@ export function findAirLines(
       lines.push({ valve: part, outlet, ends });
     });
   }
-  return { lines, misses };
+  return { lines, misses, rides: lines.length ? rides : new Map() };
 }
