@@ -124,15 +124,14 @@
     ]
   },
   "generated": {
-    "commit": "7410b599",
+    "commit": "d36836f3",
     "date": "2026-12-02",
-    "seconds": 35,
+    "seconds": 42,
     "counts": {
-      "works": 5,
-      "not back": 2,
+      "works": 6,
+      "not back": 1,
       "free-turned": 1,
-      "partly": 2,
-      "torn": 1
+      "partly": 1
     },
     "loose": [
       "p212 4519",
@@ -188,7 +187,7 @@
             ],
             "p59 62821": [
               0,
-              0
+              2.05e-12
             ]
           }
         ],
@@ -240,7 +239,7 @@
             1.47
           ]
         ],
-        "seconds": 4.4
+        "seconds": 4.8
       },
       {
         "result": "works",
@@ -254,11 +253,11 @@
           {
             "p59 62821": [
               1,
-              5.18e-13
+              9.55e-12
             ],
             "p139 2853": [
               2.33,
-              4.45e-13
+              6.42e-12
             ],
             "p142 2851": [
               0,
@@ -270,18 +269,16 @@
             ],
             "p838 18575": [
               0,
-              1.2e-14
+              1.09e-11
             ],
             "p561 87761": [
               0,
-              1.18e-12
+              1.4e-11
             ]
           }
         ],
         "expected": [
           {
-            "p59 62821": 1,
-            "p139 2853": 2.33,
             "p142 2851": 14,
             "p143 2851": 14.2
           }
@@ -310,7 +307,7 @@
             ]
           ]
         ],
-        "seconds": 6.6
+        "seconds": 8.6
       },
       {
         "result": "works",
@@ -386,7 +383,7 @@
           [],
           []
         ],
-        "seconds": 3.4
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -514,7 +511,7 @@
           [],
           []
         ],
-        "seconds": 6.1
+        "seconds": 9.5
       },
       {
         "result": "partly",
@@ -591,7 +588,7 @@
             0.03
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -712,13 +709,13 @@
             "for": "p901 64392"
           }
         ],
-        "seconds": 4.6
+        "seconds": 4.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.13,
+            1.33,
             0
           ]
         ],
@@ -734,19 +731,19 @@
             ],
             "p139 2853": [
               0,
-              0
+              1.33e-15
             ],
             "p59 62821": [
               0,
-              0
+              2.13e-14
             ]
           }
         ],
         "back": [
           [
             [
-              7.79,
-              1.26
+              0,
+              0.32
             ],
             [
               0,
@@ -757,8 +754,8 @@
         "torn": [
           [
             [
-              7.79,
-              1.26
+              0,
+              0.32
             ],
             [
               0,
@@ -766,21 +763,22 @@
             ]
           ]
         ],
-        "strayed": [
-          "p1000 74695"
-        ],
         "stop": [
           [
-            "dead point",
+            "limit",
             "limit"
           ]
         ],
         "freed": 6,
-        "judged": [
-          0
-        ],
-        "cause": "one-link-too-many",
         "collisionStops": [
+          [
+            0,
+            1,
+            443,
+            447,
+            1.33,
+            1.33
+          ],
           [
             0,
             -1,
@@ -819,13 +817,13 @@
         "seconds": 4.3
       }
     ],
-    "peak": 835,
+    "peak": 827,
     "replay": {
-      "code": "ac365ad699a71558f05086084a3b9c23e1aea26773beae9ba70816f3216dde5a",
+      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a88d4dd83479e6541dbe587fd7e3dfa290152e161a1893c74102289a90621a05"
+      "readings": "b8bc0af7d282d53921920c7dc2cd409179308463da9efe22ebbea67859e29804"
     }
   }
 }

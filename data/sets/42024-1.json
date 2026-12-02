@@ -136,9 +136,9 @@
     ]
   },
   "generated": {
-    "commit": "7410b599",
+    "commit": "d36836f3",
     "date": "2026-12-02",
-    "seconds": 28,
+    "seconds": 24,
     "counts": {
       "works": 1,
       "partly": 4,
@@ -255,7 +255,7 @@
             1.23
           ]
         ],
-        "seconds": 1.8
+        "seconds": 2.4
       },
       {
         "result": "partly",
@@ -277,11 +277,11 @@
             ],
             "p561 6539 against p558 3706": [
               0,
-              1.13e-43
+              6.06e-43
             ],
             "p558 3706 against p0 4519": [
               0,
-              1.13e-35
+              2.35e-36
             ]
           }
         ],
@@ -309,28 +309,21 @@
             ]
           ]
         ],
+        "why": [
+          "p561 6539 against p558 3706 is held by friction pins the control doesn't reach"
+        ],
         "stop": [
           [
             "dead point",
             "dead point"
           ]
         ],
-        "freed": 2,
         "judged": [
           1
         ],
         "cause": "one-link-too-many",
-        "freedFor": [
-          {
-            "pin": "p651 43093",
-            "for": "p50 32039"
-          },
-          {
-            "pin": "p652 43093",
-            "for": "p50 32039"
-          }
-        ],
-        "seconds": 8.3
+        "onPlay": 1.07,
+        "seconds": 2.5
       },
       {
         "result": "partly",
@@ -351,7 +344,7 @@
           {
             "p579 32270 against p0 4519": [
               1,
-              2.84e-14
+              1.89e-14
             ],
             "p555 6589 against p0 4519": [
               1,
@@ -359,11 +352,11 @@
             ],
             "p562 32270 against p0 4519": [
               1.67,
-              7.59e-14
+              2.51e-18
             ],
             "p547 6542b against p0 4519": [
               0,
-              6.45e-14
+              5.65e-14
             ],
             "p570 3648b against p0 4519": [
               0,
@@ -425,22 +418,12 @@
         "why": [
           "p50 32039, worked first, went 0.27 of 0.5"
         ],
-        "freed": 2,
         "judged": [
           0
         ],
         "cause": "first-failed",
-        "freedFor": [
-          {
-            "pin": "p651 43093",
-            "for": "p50 32039, worked first"
-          },
-          {
-            "pin": "p652 43093",
-            "for": "p50 32039, worked first"
-          }
-        ],
-        "seconds": 5.6
+        "onPlay": 0.23,
+        "seconds": 5.5
       },
       {
         "result": "partly",
@@ -520,22 +503,12 @@
             "limit"
           ]
         ],
-        "freed": 2,
         "judged": [
           0
         ],
         "cause": "first-failed",
-        "freedFor": [
-          {
-            "pin": "p651 43093",
-            "for": "p50 32039, worked first"
-          },
-          {
-            "pin": "p652 43093",
-            "for": "p50 32039, worked first"
-          }
-        ],
-        "seconds": 3.5
+        "onPlay": 0.27,
+        "seconds": 3.2
       },
       {
         "result": "partly",
@@ -831,20 +804,20 @@
             0.23
           ]
         ],
-        "seconds": 4.6
+        "seconds": 7
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 846,
+    "peak": 699,
     "replay": {
-      "code": "ac365ad699a71558f05086084a3b9c23e1aea26773beae9ba70816f3216dde5a",
+      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "297abc15b140a83410d7b4b86019b0ab652e08ef996b7824f1bd6e3fdbf27875"
+      "readings": "cfb13d98ff56cfef633bef9cc8874f6bcc1d100f412aab01c708a01e88c9fc55"
     }
   }
 }

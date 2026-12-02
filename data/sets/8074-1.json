@@ -114,11 +114,13 @@
     ]
   },
   "generated": {
-    "commit": "fe86144b",
+    "commit": "d36836f3",
     "date": "2026-12-02",
     "seconds": 6,
     "counts": {
       "partly": 4,
+      "not back": 1,
+      "free-turned": 1,
       "skipped": 1
     },
     "loose": [
@@ -144,7 +146,7 @@
         "result": "partly",
         "turned": [
           [
-            0.53,
+            0.6,
             -0.37
           ]
         ],
@@ -158,32 +160,32 @@
         "rates": [
           {
             "p32 3708": [
-              1.4,
-              101
+              1.32,
+              89.7
             ],
             "p231 8074 - 4185a": [
               0,
-              2.16e-13
+              9.95e-15
             ],
             "p233 70496": [
               0,
-              2.16e-13
+              9.55e-15
             ],
             "p0 3710": [
-              0.967,
-              131
+              0.856,
+              116
             ],
             "p201 3703": [
-              7.9e-8,
-              0.00000842
+              0.0105,
+              1.48
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0.04
+              6.99,
+              18.9
             ],
             [
               0,
@@ -194,14 +196,18 @@
         "torn": [
           [
             [
-              0,
-              0.04
+              7,
+              18.9
             ],
             [
               0,
               0.02
             ]
           ]
+        ],
+        "freeTurned": true,
+        "strayed": [
+          "p54 3705"
         ],
         "stop": [
           [
@@ -214,7 +220,7 @@
         ],
         "cause": "not-driven",
         "detail": "p231 8074 - 4185a",
-        "seconds": 0.8
+        "seconds": 0.9
       },
       {
         "result": "skipped",
@@ -257,11 +263,11 @@
             ],
             "p96 3738": [
               0,
-              4.42e-36
+              2.5e-34
             ],
             "p201 3703": [
-              0,
-              4.89e-7
+              3.97e-8,
+              0.0000147
             ],
             "p134 8074 - 4185a": [
               0,
@@ -309,7 +315,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p96 3738",
-        "seconds": 0.8
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -400,7 +406,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p177 3708",
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -494,13 +500,13 @@
         "seconds": 0.4
       }
     ],
-    "peak": 371,
+    "peak": 375,
     "replay": {
-      "code": "f751f5310ba5e0f309a7f1a74f7a9bc9fe18d0ff74f75f18857bfe423e82f23a",
+      "code": "665bf713155ee88ee329648d7d9ff7f3ac97f9440005dc60dc54dfc37fe2d40b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "37e978ad8255866dfecd206f078b58343c43ad43c14eac0501b23b2ffe93d4a7"
+      "readings": "7bf1b1d8730e06eb91ff5fa0043879be865e3d8a3e337f0d18d3fc35aabe4df5"
     }
   }
 }

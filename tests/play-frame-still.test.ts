@@ -45,4 +45,13 @@ describe('a step on play keeps the frame still where it can', () => {
     expect(most).toBeGreaterThan(90);
     expect(back).toBeLessThan(5);
   });
+  const excavator = omr('42100-1');
+  it.skipIf(!excavator)("the 42100 Excavator's bucket motor, all on play, tilts the bucket without moving the truck on its tracks", async () => {
+    // Where the tracked models stand (decision 368), the motor rolled the truck 0.97 LDU and turned it
+    // 0.025 rad for each radian, and swung a pin in its undercarriage round until two parts met.
+    const { most, back, onPlay } = await thereAndBack(excavator!, 3237, 0.6, 0.1);
+    expect(onPlay).toBeGreaterThan(0.5);
+    expect(most).toBeLessThan(1e-6);
+    expect(back).toBeLessThan(1e-6);
+  });
 });
