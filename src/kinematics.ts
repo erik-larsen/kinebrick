@@ -1021,12 +1021,16 @@ export class Kinematics {
   // The tread that the model, tipped about the line of its contacts (or their point), brings down to
   // the floor soonest, and the axis it's tipped about (horizontal, through `through`).
   // Whether a tread can bear its model (decision 435): it can't rise while its model's frame stands
-  // still, its springs holding their slides. A tread whose body has a free motion against the frame
-  // that lifts its contact bears nothing, and is no support to settle onto: the 42060's two small
-  // wheels hang on a free arm (b20 on j22, on b21 on j23), and settled onto them, the truck pitched
-  // about its front axle as a wheel turned. Worked out once for every tread, where the model was
-  // built (before it's tipped), with no tread on the ground: a motion lifts a contact if it moves it
-  // upward by any amount over rounding.
+  // still, its springs holding their slides and its steering held. A tread whose body has a free
+  // motion against the frame that lifts its contact bears nothing, and is no support to settle
+  // onto: the 42060's two small wheels hang on a free arm (b20 on j22, on b21 on j23), and settled
+  // onto them, the truck pitched about its front axle as a wheel turned. The steering is held as
+  // the springs are, each tread's body kept from turning about the upright against its frame: a
+  // steered wheel bears through its steering, but turned, a raked fork or a kingpin with caster
+  // lifts or lowers its contact (free, the 8208, 8832, 42075 and four more stood on one axle).
+  // Worked out once for every tread, where the model was built (before it's tipped), with no
+  // tread on the ground: a motion lifts a contact if it moves it upward by any amount over
+  // rounding.
   private bearing: boolean[] | null = null;
   private bears(i: number): boolean {
     if (!this.bearing) {
@@ -1034,7 +1038,16 @@ export class Kinematics {
       this.contactTreads = [];
       const basis = this.treeBasis();
       const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
-      const rows = [...this.buildEquations(null, slip, true), ...this.springRows()];
+      const headings = this.mech.treads.map((tread) => {
+        const row = new BodyRow(6 * this.bodyCount);
+        const frame = this.frameOf[tread.body];
+        for (let k = 0; k < 3; k++) {
+          row.add(6 * tread.body + k, DOWN.getComponent(k));
+          row.sub(6 * frame + k, DOWN.getComponent(k));
+        }
+        return row;
+      });
+      const rows = [...this.buildEquations(null, slip, true), ...this.springRows(), ...headings];
       const motions = nullSpace(inBasis(rows, basis), basis[0].length).map((z) => fromBasis(z, basis));
       this.contactTreads = contacts;
       this.bearing = this.mech.treads.map((tread, k) => {
