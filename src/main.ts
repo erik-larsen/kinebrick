@@ -1024,11 +1024,14 @@ async function start() {
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
     const frame = kin.poses[0].clone();
+    // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
+    // it's carried by how far it has moved since it settled, not by its settling over again.
+    const moved = frame.clone().multiply(kin.settlingOf(0).invert());
     const back = frame.clone().invert();
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     read(now);
-    kin.carry(frame);
+    kin.carry(moved);
     showPoses();
   }
 

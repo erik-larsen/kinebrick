@@ -435,6 +435,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   let allFree: Mechanism | null = null;
   // Where everything is now, as parts placed in the model.
   const placedNow = () => parts.map((p, i) => ({ ...p, matrix: kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
+  // The same, with the model's settling onto its footing taken back (see
+  // Kinematics.unsettledPoses): what the mechanism is worked out afresh from.
+  const readNow = () => {
+    const poses = kin.unsettledPoses();
+    return parts.map((p, i) => ({ ...p, matrix: poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
+  };
   // The same placements, for the tests made at each step (the collision test, the ground): only
   // the parts of bodies that moved since the last call are placed again (see placements).
   const placeMoved = placements();
@@ -509,7 +515,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // Slides driving rings to the click-in positions given (by each ring's part), and works the
   // mechanism out afresh from where everything now is, as the viewer does after a shift.
   const shiftTo = (shifts: Map<number, number>) => {
-    const now = placedNow();
+    const now = readNow();
     for (const [ring, to] of shifts) {
       const slider = sliders.find((s) => s.part === ring)!;
       const by = sliderMovedTo(now, table, slider, to).multiply(now[ring].matrix.clone().invert());
@@ -526,7 +532,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const slideFirst = (p: number, by: number): string => {
     slid.add(p);
     const reread = () => {
-      use(loaded.read(placedNow(), freed, slid));
+      use(loaded.read(readNow(), freed, slid));
       [stopping, stoppedBy] = [collide ? collisionsNow() : null, null];
     };
     reread();
@@ -541,7 +547,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const { went, halt } = slidePart(() => ({ kin, mech, place }), reread, p, by, mayGo);
     const met = stoppedBy;
     stopping = null;
-    use(loaded.read(placedNow(), freed, slid));
+    use(loaded.read(readNow(), freed, slid));
     if (went >= 0.9 * Math.abs(by)) return '';
     return `went ${round(went)} of ${Math.abs(by)} LDU, ${halt === 'met' && met ? `stopped where p${met[0]} meets p${met[1]}` : halt || 'stuck'}`;
   };
@@ -1127,7 +1133,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (shifts.size) shiftTo(shifts);
         // Otherwise, if it brought gears together or apart (the 952's harrow lowered onto its
         // power take-off), the mechanism is worked out afresh from where everything now is.
-        else if (meshesChanged(mech, kin.poses)) use(loaded.read(placedNow(), freed, slid));
+        else if (meshesChanged(mech, kin.poses)) use(loaded.read(readNow(), freed, slid));
       }
       // A control the controls worked first left with no motion (a gearbox's lever shifted, so
       // that the control now drives what friction pins hold: the 42039 Race Car's engine cover):
@@ -1139,7 +1145,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null);
         };
         if (!goes() && !dragGoes(c, true)) {
-          const now = placedNow();
+          const now = readNow();
           const current = { parts, mech, kin };
           const pins = pinsByTrial(heldPins(mech, c, freed), (more) => {
             use(loaded.read(now, new Set([...freed, ...more]), slid));
@@ -1566,7 +1572,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         freed = new Set();
         slid = new Set();
         for (const f of fn.first!) if (f.slide) slideFirst(part(f.control), f.by);
-        pressed = loaded.allFree(placedNow());
+        pressed = loaded.allFree(readNow());
       }
       const pins = new Set<number>();
       const shiftFor = new Map<number, string>();

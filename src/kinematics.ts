@@ -856,9 +856,13 @@ export class Kinematics {
       // A tread whose contact lies, as built, within a loose part's box rests on that part (the 42058
       // Stunt Bike, drawn launching off its ramp, whose 11 parts read as loose): its model stands
       // on it, not on the floor, and is left as drawn (decision 433).
+      // A loose part whose box holds the wheel's own middle is its tyre (the 42063's tyres read as
+      // loose), not a thing it rests on.
+      const within = (p: Vector3, min: Vector3, max: Vector3) => p.x >= min.x - GROUND_TOLERANCE && p.x <= max.x + GROUND_TOLERANCE && p.y >= min.y - GROUND_TOLERANCE && p.y <= max.y + GROUND_TOLERANCE && p.z >= min.z - GROUND_TOLERANCE && p.z <= max.z + GROUND_TOLERANCE;
       const onLoose = (this.mech.looseBoxes ?? []).some(({ min, max }) => own.some((i) => {
         const p = this.contactTreads.includes(i) ? this.contactPoint(i) : null;
-        return p !== null && p.x >= min.x - GROUND_TOLERANCE && p.x <= max.x + GROUND_TOLERANCE && p.y >= min.y - GROUND_TOLERANCE && p.y <= max.y + GROUND_TOLERANCE && p.z >= min.z - GROUND_TOLERANCE && p.z <= max.z + GROUND_TOLERANCE;
+        const t = this.mech.treads[i];
+        return p !== null && within(p, min, max) && !within(t.center.clone().applyMatrix4(this.poses[t.body]), min, max);
       }));
       if (onLoose) continue;
       for (let round = 0; round < 4; round++) {
@@ -915,6 +919,35 @@ export class Kinematics {
   private modelOfRoot(root: number): number {
     const mount = this.mounts.get(root);
     return this.frameOf[mount ?? root];
+  }
+
+  // How settleFooting moved model `f` (a frame) onto its footing: the tip and the drop, as one
+  // matrix (none if it wasn't moved).
+  settlingOf(f: number): Matrix4 {
+    for (const [root, pose] of this.settledRoots) if (this.modelOfRoot(root) === f) return pose.clone();
+    return new Matrix4();
+  }
+
+  // Each body's pose with its model's settling (see settleFooting) taken back: where it would be
+  // had its model stood as built, moved as it has since. A model worked out afresh is read from
+  // these (the check, after a function's first steps shift a ring): the reading takes a string's
+  // path where the model file draws it, so the parts must stand as they were drawn. Read from
+  // where they stood settled, the 9396 Helicopter, tipped 3.52 degrees onto its nose wheels, lost
+  // its winch's string, and the hook hung fixed.
+  unsettledPoses(): Matrix4[] {
+    const undo = new Map<number, Matrix4>();
+    const rootOf = (body: number) => {
+      for (let link = this.parentLink(body); link; link = this.parentLink(body)) body = link.parent;
+      return body;
+    };
+    return this.poses.map((pose, b) => {
+      const f = this.modelOfRoot(rootOf(b));
+      if (!undo.has(f)) {
+        const frame = this.poses[f];
+        undo.set(f, frame.clone().multiply(this.settlingOf(f).invert()).multiply(frame.clone().invert()));
+      }
+      return undo.get(f)!.clone().multiply(pose);
+    });
   }
 
   // Whether contacts at `at` are a complete footing for a model with treads `own` (see settleFooting).
