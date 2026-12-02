@@ -1,0 +1,60 @@
+{
+  "set": "10014-1",
+  "curated": {
+    "model": "models/trains/10014-Caboose.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p112 70720c01",
+        "wheelsets": [
+          "p112 70720c01",
+          "p118 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 10,
+    "counts": {
+      "works": 2
+    },
+    "loose": [
+      "p32 4862",
+      "p34 4862",
+      "p36 4862",
+      "p38 4862",
+      "p40 4862",
+      "p42 4862",
+      "p48 4862",
+      "p49 4862",
+      "p135 4862",
+      "p150 4862",
+      "p151 4862",
+      "p154 4862",
+      "p155 4862"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "works",
+        "travelled": 6939,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22.1,
+        "radius": 22
+      }
+    ],
+    "peak": 471
+  }
+}

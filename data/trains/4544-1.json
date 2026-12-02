@@ -1,0 +1,55 @@
+{
+  "set": "4544-1",
+  "curated": {
+    "model": "models/trains/4544-Car Transport Wagon with Car.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p134 70720c01",
+        "wheelsets": [
+          "p134 70720c01",
+          "p136 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 11,
+    "counts": {
+      "works": 1,
+      "partly": 1
+    },
+    "loose": [
+      "p117 4315",
+      "p118 2873",
+      "p140 2873"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 6514 of a 6947 LDU lap",
+          "stopped: p68 3023 ran into p142 3024"
+        ],
+        "travelled": 6514,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22.1,
+        "radius": 22
+      }
+    ],
+    "peak": 409
+  }
+}

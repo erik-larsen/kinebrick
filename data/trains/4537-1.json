@@ -1,0 +1,53 @@
+{
+  "set": "4537-1",
+  "curated": {
+    "model": "models/trains/4537-Octan Twin Tank Rail Tanker.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p99 70720c01",
+        "wheelsets": [
+          "p99 70720c01",
+          "p101 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 4,
+    "counts": {
+      "works": 1,
+      "partly": 1
+    },
+    "loose": [
+      "p114 2585"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 1028 of a 6947 LDU lap",
+          "stopped: p62 6015 ran into p123 2959c01"
+        ],
+        "travelled": 1028,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22,
+        "radius": 22
+      }
+    ],
+    "peak": 349
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "set": "7819-1",
+  "curated": {
+    "model": "models/trains/7819-Postal Container Wagon Covered.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p29 996",
+        "wheelsets": [
+          "p29 996",
+          "p35 996",
+          "p50 996",
+          "p56 996"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 12,
+    "counts": {
+      "works": 1,
+      "partly": 1
+    },
+    "loose": [
+      "p27 2344",
+      "p28 2344",
+      "p33 2344",
+      "p34 2344",
+      "p48 2344",
+      "p49 2344",
+      "p54 2344",
+      "p55 2344",
+      "p167 4511",
+      "p168 4511",
+      "p179 4511",
+      "p183 4511",
+      "p206 3003",
+      "p207 3069bp01",
+      "p208 3069b"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 5410 of a 6947 LDU lap",
+          "stopped: p8 3003 ran into p61 2959c01"
+        ],
+        "travelled": 5410,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 20,
+        "radius": 20
+      }
+    ],
+    "peak": 413
+  }
+}

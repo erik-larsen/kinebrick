@@ -1,0 +1,112 @@
+{
+  "set": "10194-1",
+  "curated": {
+    "model": "models/trains/10194-Emerald Night.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p34 70720c01",
+        "wheelsets": [
+          "p34 70720c01",
+          "p36 70720c01",
+          "p149 70720c01",
+          "p151 70720c01",
+          "p176 85544",
+          "p172 3673",
+          "p1010 70720c01",
+          "p1012 70720c01",
+          "p1067 70720c01",
+          "p1069 70720c01",
+          "p723 3749",
+          "p725 3749",
+          "p770 3749"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 20,
+    "counts": {
+      "works": 1,
+      "no": 1
+    },
+    "loose": [
+      "p32 64422",
+      "p147 64422",
+      "p176 85544",
+      "p178 85544",
+      "p180 85544",
+      "p183 85544",
+      "p185 2431",
+      "p186 2431",
+      "p187 54200",
+      "p188 54200",
+      "p189 54200",
+      "p190 54200",
+      "p191 54200",
+      "p192 54200",
+      "p193 54200",
+      "p194 54200",
+      "p195 3023",
+      "p196 3023",
+      "p197 3001",
+      "p198 3001",
+      "p199 30165",
+      "p200 6541",
+      "p201 6558",
+      "p202 6541",
+      "p203 6541",
+      "p204 6558",
+      "p205 6541",
+      "p206 6558",
+      "p207 6541",
+      "p208 6541",
+      "p209 3710",
+      "p210 3710",
+      "p211 3709b",
+      "p212 3709b",
+      "p392 64647",
+      "p731 64415",
+      "p733 64417",
+      "p734 64420",
+      "p766 64424",
+      "p767 64417",
+      "p768 64417",
+      "p769 64420",
+      "p784 4862",
+      "p785 4862",
+      "p786 4862",
+      "p787 4862",
+      "p1004 64422",
+      "p1061 64422"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 9507 LDU lap",
+          "a wheelset came 8.2 LDU off the track",
+          "went 0.0 LDU for each radian its wheel turned, not 22"
+        ],
+        "travelled": 0,
+        "length": 9507,
+        "offTrack": 8.2,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 22
+      }
+    ],
+    "peak": 473
+  }
+}

@@ -531,9 +531,23 @@ const TESTS: { set: string; name: string; from: string; add: string[] }[] = [
   { set: 'test-1', name: 'Switch and crossing', from: '4563-1', add: ['75542-f1.dat', '32087.dat', ...new Array(6).fill('74746.dat')] },
 ];
 
+// A set sold without track (its theme `theme`, as models/train-sets.csv has it) is given an oval
+// of its era's track: 4.5V or 12V for those trains, else 9V (whose plastic successor has the same
+// shape). Its two sides each as long as the set's model is across, in straights, with one more,
+// so the whole train stands on the oval with room to run: a model laid out as one train is about
+// as long as it is across.
+function ovalFor(theme: string, parts: { matrix: Matrix4 }[]): string[] {
+  const [straight, quarter] = /4\.5V/.test(theme) ? ['3228bc01.dat', '3229bc04.dat'] : /12V/.test(theme) ? ['3240bc01.dat', '3241ac04.dat'] : ['74746.dat', '74747c04.dat'];
+  const at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
+  const across = Math.max(...['x', 'z'].map((k) => Math.max(...at.map((v) => v[k as 'x' | 'z'])) - Math.min(...at.map((v) => v[k as 'x' | 'z']))));
+  const side = Math.ceil(across / 320) + 1;
+  return [...new Array(4).fill(quarter), ...new Array(2 * side).fill(straight)];
+}
+
 // Makes one set's model, and its function list (see the top of this file). `add`: track pieces
-// to add, which has the track laid out afresh.
-async function makeModel(set: string, name: string, source: string, add: string[] = []) {
+// to add, which has the track laid out afresh. `trackless`: the theme of a set sold without
+// track, which is given an oval (see ovalFor).
+async function makeModel(set: string, name: string, source: string, add: string[] = [], trackless?: string) {
   let text: string;
   try {
     text = readFileSync(source, 'utf-8');
@@ -553,9 +567,10 @@ async function makeModel(set: string, name: string, source: string, add: string[
   // train runs coupled (4022c01, 4023c01).
   text = text.replace(/\b(4022|4023)c02\.dat\b/gi, '$1c01.dat');
   const parts = readText(text);
+  if (trackless !== undefined) add = ovalFor(trackless, parts);
   // Laid out: every piece joined to the rest, in one piece.
-  const track = buildTrack(parts);
-  if (!track) return;
+  const track = buildTrack(parts) ?? new Track();
+  if (!track.lines.length && !add.length) return;
   const known = [...new Set(track.lines.map((l) => l.part))];
   const lead = track.lines.map((_, i) => i);
   const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
@@ -580,7 +595,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
     pieces.push(...add.map((name) => ({ name, color: '7' })));
     const [, end] = mainRange(lines);
     lines.splice(end, 0, ...layOut(pieces));
-    note = add.length ? `a test layout: the track of ${set.replace(/^test-\d+$/, 'a set')}, with pieces added, laid out afresh` : "the track laid out afresh from the set's own pieces";
+    note = trackless !== undefined ? 'an oval of track laid out for it (the set has none)' : add.length ? `a test layout: the track of ${set.replace(/^test-\d+$/, 'a set')}, with pieces added, laid out afresh` : "the track laid out afresh from the set's own pieces";
   }
   // Kinebrick's note, after the main model's header.
   const [start] = mainRange(lines);
@@ -605,7 +620,7 @@ const sourceOf = (row: Record<string, string>) => CORRECTED[row.set_num] ?? join
 const rows = csv.slice(1).map((l) => Object.fromEntries(header.map((h, i) => [h, csvFields(l)[i] ?? ''])));
 for (const row of rows) {
   if (only.length && !only.some((o) => row.set_num.includes(o))) continue;
-  await makeModel(row.set_num, row.name, sourceOf(row));
+  await makeModel(row.set_num, row.name, sourceOf(row), [], row.track ? undefined : row.theme);
 }
 for (const test of TESTS) {
   if (only.length && !only.some((o) => test.set.includes(o))) continue;

@@ -126,6 +126,9 @@ const shrunk = new WeakMap<PartMesh[], number>();
 // Running gear: the bodies of a train's wheels (by their treads; see findTreads) and the bodies
 // one joint from them (the bogie its wheelset turns in, the 4.5V wheel block's brick and car,
 // a 9V motor's covers), and parts with a coupling's or a monorail's running gear's role.
+// So a 4.5V or 12V car, whose wheels turn on pins in its own brick, is running gear whole: a
+// mechanism on such a car (a tipper, a crane) is compared as the layout's, not as a model's.
+// Functions on the trains (gap 8 of decision 453) must look at that.
 const RUNNING_ROLES = new Set(['coupling', 'magnet', 'monorail chassis', 'monorail motor', 'monorail clip', 'monorail drive gear', 'monorail motor switch', 'monorail base', 'monorail coupling', 'train motor']);
 export function layoutPairs(mech: Mechanism): (a: number, b: number) => boolean {
   const lead = mech.bodies.map((_, i) => i);

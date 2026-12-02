@@ -1,0 +1,50 @@
+{
+  "set": "4546-1",
+  "curated": {
+    "model": "models/trains/4546-Road and Rail Maintenance.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p10 2927",
+        "wheelsets": [
+          "p10 2927",
+          "p82 2927"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 3,
+    "counts": {
+      "works": 1,
+      "no": 1
+    },
+    "loose": [],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 6307 LDU lap"
+        ],
+        "travelled": 0,
+        "length": 6307,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 10,
+        "radius": 10
+      }
+    ],
+    "peak": 356
+  }
+}

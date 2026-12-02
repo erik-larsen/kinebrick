@@ -1,0 +1,52 @@
+{
+  "set": "3741-1",
+  "curated": {
+    "model": "models/trains/3741-Large Locomotive (Base Unit without Color Trim Elements).mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p22 70720c01",
+        "wheelsets": [
+          "p22 70720c01",
+          "p24 70720c01",
+          "p47 70720c01",
+          "p49 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 13,
+    "counts": {
+      "works": 2
+    },
+    "loose": [
+      "p0 3960",
+      "p104 6141",
+      "p105 4070"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "works",
+        "travelled": 6940,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22,
+        "radius": 22
+      }
+    ],
+    "peak": 396
+  }
+}

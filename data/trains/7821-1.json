@@ -1,0 +1,56 @@
+{
+  "set": "7821-1",
+  "curated": {
+    "model": "models/trains/7821-Overhead Gantry and Lighting Maintenance Wagon.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p41 996",
+        "wheelsets": [
+          "p41 996",
+          "p47 996"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 3,
+    "counts": {
+      "works": 1,
+      "partly": 1
+    },
+    "loose": [
+      "p39 2344",
+      "p40 2344",
+      "p45 2344",
+      "p46 2344"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 131 of a 6947 LDU lap",
+          "stopped: p7 3795 ran into p41 996"
+        ],
+        "travelled": 131,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 20,
+        "radius": 20
+      }
+    ],
+    "peak": 377
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "set": "4543-1",
+  "curated": {
+    "model": "models/trains/4543-Railroad Tractor Flatbed.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p88 70720c01",
+        "wheelsets": [
+          "p88 70720c01",
+          "p90 70720c01",
+          "p157 70720c01",
+          "p159 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 5,
+    "counts": {
+      "works": 1,
+      "no": 1
+    },
+    "loose": [
+      "p94 3004"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 6947 LDU lap",
+          "a wheelset came 32.4 LDU off the track",
+          "went 0.0 LDU for each radian its wheel turned, not 22"
+        ],
+        "travelled": 0,
+        "length": 6947,
+        "offTrack": 32.4,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 22
+      }
+    ],
+    "peak": 443
+  }
+}

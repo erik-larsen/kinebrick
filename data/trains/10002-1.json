@@ -1,0 +1,51 @@
+{
+  "set": "10002-1",
+  "curated": {
+    "model": "models/trains/10002-Railroad Club Car.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p204 70720c01",
+        "wheelsets": [
+          "p204 70720c01",
+          "p206 70720c01",
+          "p332 70720c01",
+          "p334 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 23,
+    "counts": {
+      "works": 2
+    },
+    "loose": [
+      "p216 3068b",
+      "p218 3068b"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "works",
+        "travelled": 7582,
+        "length": 7587,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22,
+        "radius": 22
+      }
+    ],
+    "peak": 367
+  }
+}

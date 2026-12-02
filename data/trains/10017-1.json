@@ -1,0 +1,55 @@
+{
+  "set": "10017-1",
+  "curated": {
+    "model": "models/trains/10017-Hopper Wagon.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p7 70720c01",
+        "wheelsets": [
+          "p7 70720c01",
+          "p10 70720c01",
+          "p206 70720c01",
+          "p209 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 14,
+    "counts": {
+      "works": 2
+    },
+    "loose": [
+      "p3 73092",
+      "p4 2920",
+      "p5 4022",
+      "p202 73092",
+      "p203 2920",
+      "p204 4022"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "works",
+        "travelled": 6940,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22,
+        "radius": 22
+      }
+    ],
+    "peak": 386
+  }
+}

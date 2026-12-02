@@ -1,0 +1,63 @@
+{
+  "set": "7817-1",
+  "curated": {
+    "model": "models/trains/7817-Crane Wagon.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p14 996",
+        "wheelsets": [
+          "p14 996",
+          "p20 996",
+          "p64 996",
+          "p70 996"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 14,
+    "counts": {
+      "works": 1,
+      "no": 1
+    },
+    "loose": [
+      "p12 2344",
+      "p13 2344",
+      "p18 2344",
+      "p19 2344",
+      "p62 2344",
+      "p63 2344",
+      "p68 2344",
+      "p69 2344"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 6947 LDU lap",
+          "a wheelset came 76.0 LDU off the track",
+          "went 0.0 LDU for each radian its wheel turned, not 20"
+        ],
+        "travelled": 0,
+        "length": 6947,
+        "offTrack": 76,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 20
+      }
+    ],
+    "peak": 364
+  }
+}

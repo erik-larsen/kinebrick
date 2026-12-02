@@ -1,0 +1,49 @@
+{
+  "set": "7760-1",
+  "curated": {
+    "model": "models/trains/7760-Diesel Shunter Locomotive.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (no train found on the track yet)"
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 3,
+    "counts": {
+      "works": 1,
+      "no": 1
+    },
+    "loose": [
+      "p8 4023",
+      "p9 2959c01",
+      "p32 502",
+      "p33 502",
+      "p37 4022",
+      "p41 4175",
+      "p42 4175",
+      "p98 7760 - 4181d02c01",
+      "p109 7760 - 4182d02c01"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "Kinebrick doesn't find the train's wheels on the track"
+        ]
+      }
+    ],
+    "peak": 329
+  }
+}

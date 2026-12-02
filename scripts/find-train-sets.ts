@@ -7,7 +7,8 @@
 // npm run omr -- --trains downloads the same files each time.
 //
 // A set with track but no train (a station, a level crossing, or rails used for something else,
-// as in 358 Rocket Base) is left out.
+// as in 358 Rocket Base) is left out. A train sold without track (the 10194 Emerald Night) is in,
+// its track left empty: scripts/train-layouts.ts lays an oval for it.
 //
 // Technic sets are left out: none has track. Track built of separate rails with a 12V centre
 // rail counts as 12V, rails and all.
@@ -191,7 +192,7 @@ await Promise.all(Array.from({ length: AT_ONCE }, worker));
 // The fields of a CSV line, quoted where they need it.
 const field = (value: string | number) => (/[",\n]/.test(String(value)) ? `"${String(value).replaceAll('"', '""')}"` : String(value));
 const withTrack = found.filter((s) => Object.keys(s.pieces).length);
-const withTrain = withTrack.filter((s) => s.train).sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+const withTrain = found.filter((s) => s.train).sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
 const lines = ['set_num,name,theme,year,parts,track,track_pieces,omr_url,omr_file'];
 for (const s of withTrain) {
   const systems = Object.keys(s.pieces).sort();
@@ -199,5 +200,6 @@ for (const s of withTrain) {
 }
 writeFileSync(CSV, lines.join('\n') + '\n');
 const trainTheme = sets.filter((s) => /^(Train|City > Trains)/.test(s.theme)).length;
-console.log(`${trainTheme} sets in train themes; ${withTrack.length} sets with track; ${withTrain.length} with track and a train, written to ${CSV}`);
+const trackless = withTrain.filter((s) => !Object.keys(s.pieces).length).length;
+console.log(`${trainTheme} sets in train themes; ${withTrack.length} sets with track; ${withTrain.length - trackless} with track and a train, and ${trackless} trains without track, written to ${CSV}`);
 console.log(`Left out, with track but no train: ${withTrack.filter((s) => !s.train).map((s) => s.number).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', ')}`);

@@ -1,0 +1,67 @@
+{
+  "set": "4551-1",
+  "curated": {
+    "model": "models/trains/4551-Crocodile Locomotive.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p63 70720c01",
+        "wheelsets": [
+          "p63 70720c01",
+          "p65 70720c01",
+          "p87 70720c01",
+          "p250 70720c01",
+          "p75 2895",
+          "p76 2895"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 5,
+    "counts": {
+      "works": 1,
+      "no": 1
+    },
+    "loose": [
+      "p0 2922a",
+      "p12 2922a",
+      "p13 2923",
+      "p14 2923",
+      "p16 4531",
+      "p29 3794a",
+      "p31 3794a",
+      "p232 4183",
+      "p233 4183",
+      "p234 4183",
+      "p235 4183"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 7587 LDU lap",
+          "went 0.0 LDU for each radian its wheel turned, not 22"
+        ],
+        "travelled": 0,
+        "length": 7587,
+        "offTrack": 0.6,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 22
+      }
+    ],
+    "peak": 370
+  }
+}

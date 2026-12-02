@@ -1,0 +1,73 @@
+{
+  "set": "4549-1",
+  "curated": {
+    "model": "models/trains/4549-Container Double Stack.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p159 70720c01",
+        "wheelsets": [
+          "p159 70720c01",
+          "p161 70720c01",
+          "p226 70720c01",
+          "p228 70720c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "70f9d030",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 14,
+    "counts": {
+      "works": 1,
+      "partly": 1
+    },
+    "loose": [
+      "p93 3828",
+      "p243 3023",
+      "p244 3023",
+      "p245 3023",
+      "p246 3023",
+      "p247 3023",
+      "p248 3023",
+      "p264 3023",
+      "p265 3023",
+      "p266 3023",
+      "p267 3023",
+      "p268 3023",
+      "p269 3023",
+      "p272 6546",
+      "p275 6546",
+      "p276 6546",
+      "p331 2452",
+      "p335 4531",
+      "p383 3828"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 156 of a 7587 LDU lap",
+          "stopped: p227 2878 ran into p343 2873"
+        ],
+        "travelled": 156,
+        "length": 7587,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 22,
+        "radius": 22
+      }
+    ],
+    "peak": 369
+  }
+}
