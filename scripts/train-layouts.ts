@@ -178,6 +178,11 @@ const COUPLE = 16;
 const REACH = 40;
 // A figure this close (LDU) to a car's part, as built, rides in or on it.
 const RIDING = 40;
+// On a laid oval, how far from the track's centre line a line the file stood beside its train is
+// set down (LDU): half the track's width (8 studs, 160) and the track's width again; and how far
+// above the rail heads a line may stand and count as standing on the track (LDU).
+const BESIDE = 240;
+const LOW = 24;
 // The gap left between trains set on at the start of the track, and before the first (LDU).
 const GAP = 80;
 
@@ -437,6 +442,8 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
   // figure the file places part by part, some of them figures and some not (the 10002's: its torso
   // and arms aren't), would otherwise come apart.
   const carPartsAt = parts.flatMap((p, i) => (moves.has(find(i)) && mech.roles[i] !== 'figure' ? [{ car: find(i), at: new Vector3().setFromMatrixPosition(p.matrix) }] : []));
+  // (The lines that follow a car only for being nearest it, on a laid oval: see BESIDE below.)
+  const followers = new Set<number>();
   parts.forEach((p, i) => {
     if ((mech.roles[i] !== 'figure' && !generated) || votes.has(lineOf[i])) return;
     if (generated && (mech.roles[i] === 'rail' || SLEEPERS.test(p.name))) return;
@@ -445,6 +452,7 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     if (!near || (!generated && near.at.distanceTo(at) > RIDING)) return;
     const lineParts = lineOf.filter((l) => l === lineOf[i]).length;
     votes.set(lineOf[i], new Map([[near.car, lineParts]]));
+    if (generated) followers.add(lineOf[i]);
   });
   // The parts on each line, those joined to nothing aside (they don't hold a line back: a
   // road-rail vehicle's loose road wheels).
@@ -460,7 +468,24 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     const [move, n] = [...byMove].sort((a, b) => b[1] - a[1])[0];
     if (!generated && n * 2 < (partsOnLine.get(line) ?? 0)) continue;
     const tokens = lines[line].trim().split(/\s+/);
-    lines[line] = partLine(tokens, move.clone().multiply(lineMatrix(tokens)));
+    let placed = move.clone().multiply(lineMatrix(tokens));
+    // On a laid oval nothing but a train stands on the track (decision 468): a line that only
+    // follows its nearest car and, moved, stands low on the track (a figure the file stood beside
+    // its train) is set down beside it, BESIDE from the track's centre line.
+    if (followers.has(line)) {
+      const mine = parts.flatMap((_, i) => (lineOf[i] === line ? [new Vector3().setFromMatrixPosition(move.clone().multiply(parts[i].matrix))] : []));
+      const low = mine.length > 0 && Math.max(...mine.map((v) => v.y)) > track.head() - LOW;
+      let nearest: { n: Vector3; offset: number } | null = null;
+      for (const v of mine) {
+        const x = track.near(v, identity, key--);
+        if (x && (!nearest || Math.abs(x.offset) < Math.abs(nearest.offset))) nearest = x;
+      }
+      if (low && nearest && Math.abs(nearest.offset) < BESIDE) {
+        const side = nearest.offset < 0 ? -1 : 1;
+        placed = new Matrix4().makeTranslation(nearest.n.clone().multiplyScalar(side * (BESIDE - Math.abs(nearest.offset)))).multiply(placed);
+      }
+    }
+    lines[line] = partLine(tokens, placed);
     moved++;
   }
   return { text: lines.join('\n'), trains: trains.length, moved };
