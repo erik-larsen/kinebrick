@@ -5,8 +5,8 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 724,
-      "partly": 230,
+      "works": 725,
+      "partly": 229,
       "no": 90,
       "functions": 1223
     },
@@ -24,15 +24,6 @@
   },
   "waiting": [
     {
-      "id": "train-downloads-2-december",
-      "kind": "Your choice",
-      "title": "The train work downloaded 62 files today without your word: keep them?",
-      "what": "For the trains sold without track, the train owner's scripts fetched files from the LDraw OMR (library.ldraw.org, the same source as every model in the project) on 2 December: 51 model files (.mpd), 10 pages of the OMR's listing and 1 list of versions, 8.6 MB in all. 42 of the model files are the trackless trains' own, in omr/trains; the others are sets the OMR has added since 11 November, in omr/all. No one had given the word, and a download needs yours each time. The fault is partly Claude's: the order for the trackless trains needed their files and did not say so. The train owner has stopped and has the rule now. The 41 trackless train layouts on preview-train are built from these files.",
-      "effect": "If you keep them: the trackless trains stay as built (23 of 41 run a full lap). If not: Claude has the files removed and the trackless layouts taken off preview-train. Either way nothing more is downloaded without your word. You can also give a standing word for model files from the LDraw OMR, so that the train work need not ask for each batch.",
-      "reply": "Keep the downloaded OMR files",
-      "since": "2026-12-02"
-    },
-    {
       "id": "lan-test-runners",
       "kind": "Your choice",
       "title": "Test runners: start the build",
@@ -45,7 +36,7 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "All three paddle gearboxes work (decisions 450, 459), and the first System hinges branch and a mend of the viewer's push are merged with no function changed (decision 462). In Claude's gate next: a small data batch (one function gained) and the first pneumatics branch, which reads the air lines from valve to cylinder and moves nothing yet (decision 460). Pneumatics is the next mechanism: 41 functions in 12 sets, 16 expected to gain over three branches. After it the worker plans the ropes of crane hooks, which are read only when drawn wound round a drum (decision 461). Clips are planned and parked (decision 455). The solver owner works on the free-parts rule (decision 447)."
+      "what": "Merged on 2 December: all three paddle gearboxes, the first System hinges branch, a mend of the viewer's push, a small data batch, and the first pneumatics branch, which reads the air lines from valve to cylinder and moves nothing yet (decisions 450, 459, 462, 470). Pneumatics is the next mechanism: 41 functions in 12 sets, 16 expected to gain; its second branch, the coupling, waits for Claude's word after the solver owner's report. The worker is building the rope rule for crane hooks (decision 466) and then a stud held in a plate's tube (decision 467). Clips are planned and parked; the train Horizon Express is the first model to ask for them. The solver owner is proving the free-parts rule (decision 447)."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -716,6 +707,22 @@
     {
       "date": "2026-12-02",
       "what": "System hinges, first branch, and the push mend from the train work are merged (decision 462): doors on studs are hinges, a round peg wider than a stud turns in its socket. No function of the 186 sets changes; one trial function is gained. Claude's sweep of 16 sets shows every verdict as stored."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You kept the 62 files the train work had downloaded, and gave a standing word (decision 464): any session may download model files from the LDraw OMR, LEGO's booklet PDFs and part libraries as needed; beyond that, it asks. Claude keeps two limits: booklets are read from disk, and an update of a part library is Claude's decision with a full gate."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "An erratum for the Crocodile 10277's jackshaft is accepted by Claude (decisions 424, 465): the file places its two axles 6 LDU below the holes the booklet's page 86 sets them in. The trains stand at 119 of 134 functions on 65 layouts. Planned and accepted for building: ropes drawn without a wind round their drum (decision 466), and a stud held in a plate's tube (decision 467)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You let the train owner merge preview down into preview-train as needed (\"Yes, as needed\", decision 469). It covers the merge down only; merging preview-train into preview is still not proposed."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The first pneumatics branch and a small data batch are merged (decision 470): valves and their levers, hoses and cylinders are read as air lines in four sets, with nothing moving yet; the 42057's function 3 works. 725 functions work, 229 partly, 90 do not. The viewer still tells a person that pneumatic parts do not move yet."
     }
   ]
 }

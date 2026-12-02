@@ -155,19 +155,18 @@
     ]
   },
   "generated": {
-    "commit": "519053c5",
+    "commit": "e00455ab",
     "date": "2026-12-02",
-    "seconds": 13,
+    "seconds": 10,
     "counts": {
-      "partly": 5,
-      "works": 2,
+      "partly": 6,
+      "works": 1,
       "skipped": 1
     },
     "loose": [
       "p150 342",
       "p152 342",
       "p190 342",
-      "p191 8856 - 2901",
       "p192 342",
       "p431 342",
       "p433 342",
@@ -178,7 +177,7 @@
       "p443 342",
       "p445 342",
       "p460 2906",
-      "p462 2908",
+      "p468 70278",
       "p481 3460",
       "p482 3460",
       "p483 3460",
@@ -216,15 +215,15 @@
           {
             "p460 2906": [
               1,
-              1.08e-13
+              1.18e-13
             ],
             "p372 3707": [
               1.71,
-              7.77e-13
+              9.34e-13
             ],
             "p490 2711": [
               1.71,
-              1.2e-12
+              1.21e-12
             ],
             "p408 2738": [
               0,
@@ -272,7 +271,7 @@
         ],
         "cause": "loose-part",
         "detail": "p460 2906",
-        "seconds": 1.1
+        "seconds": 1
       },
       {
         "result": "works",
@@ -373,25 +372,28 @@
             0.47
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            0.73,
+            1.5,
             -1.5
           ]
+        ],
+        "still": [
+          "p468 70278 against p408 2738"
         ],
         "rates": [
           {
             "p193 3706": [
               1,
-              1.18e-13
+              1.01e-13
             ],
             "p468 70278 against p408 2738": [
               0,
-              26.3
+              0
             ],
             "p408 2738": [
               0,
@@ -428,13 +430,15 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "dead point",
-            null
-          ]
+        "why": [
+          "p468 70278 against p408 2738 is held by friction pins the control doesn't reach"
         ],
-        "seconds": 1.1
+        "judged": [
+          0
+        ],
+        "cause": "loose-part",
+        "detail": "p468 70278",
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -501,9 +505,9 @@
         "judged": [
           0
         ],
-        "cause": "not-driven",
-        "detail": "p242 3705",
-        "seconds": 0.5
+        "cause": "loose-part",
+        "detail": "p468 70278",
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -538,7 +542,7 @@
             ],
             "p11 3705": [
               0,
-              0
+              1.39e-16
             ],
             "p469 2876": [
               0,
@@ -579,8 +583,8 @@
         "judged": [
           1
         ],
-        "cause": "loose-part",
-        "detail": "p462 2908",
+        "cause": "not-driven",
+        "detail": "p375 2825",
         "collisionStops": [
           [
             0,
@@ -621,11 +625,11 @@
           {
             "p11 3705": [
               0,
-              0
+              1.39e-16
             ],
             "p27 2736": [
               0,
-              1.39e-15
+              5.55e-16
             ],
             "p462 2908": [
               0,
@@ -674,8 +678,8 @@
         "judged": [
           1
         ],
-        "cause": "loose-part",
-        "detail": "p462 2908",
+        "cause": "not-driven",
+        "detail": "p11 3705",
         "collisionStops": [
           [
             0,
@@ -854,16 +858,16 @@
             0.57
           ]
         ],
-        "seconds": 4.2
+        "seconds": 3.1
       }
     ],
-    "peak": 554,
+    "peak": 476,
     "replay": {
-      "code": "0d6d8ba2318bfbb72736f8f172a2c3b82b1d75e305efa4b4d58e62d7ad1de299",
+      "code": "1750bcd6e0999a42c6bc7c49fe51808671a5a98c237a049c9152835695e917f4",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "72edd7ced5bf376af1c9ae5c69bbc95872e4a0b57d3b07935f7229bf1b6016d1"
+      "readings": "adf94a0333545371cf2399741b001ef336ed7788d191ff1f77aba1ea7a04ce67"
     }
   }
 }
