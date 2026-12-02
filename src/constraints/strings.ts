@@ -35,7 +35,14 @@ export function strings(solver: Kinematics, eq: Equations) {
     if (!s.hook || !start.hookOffset) return;
     const h = s.hook.pulley + 1; // circles start with the drum (or where it's tied)
     const hook = s.hook.body;
-    const off = circles[h].center.clone().sub(hungFrom(circles, h)).sub(start.hookOffset);
+    const above = bodies[h - 1];
+    // Its offset beneath them is carried round as far as what it hangs from has turned about the
+    // upright since the start (decision 428): so a turn of the whole model about the upright
+    // meets these rows, as it must; tilting it doesn't, as the hook hangs plumb. Held in fixed
+    // directions, the 855 Mobile Crane's hook, built a hair off-centre beneath its pulleys, broke
+    // them by that hair for each radian the crane slewed.
+    const offset = start.hookOffset.clone().applyAxisAngle(UP_Y, headingOf(solver.poses[above]) - (start.hookHeading ?? 0));
+    const off = circles[h].center.clone().sub(hungFrom(circles, h)).sub(offset);
     const level = [new Vector3(1, 0, 0), new Vector3(0, 0, 1)];
     const either = h + 1 < circles.length ? [h - 1, h + 1] : [h - 1];
     for (const dir of level) {
@@ -44,14 +51,14 @@ export function strings(solver: Kinematics, eq: Equations) {
         addPointVelocity(row, hook, circles[h].center, k, dir.getComponent(k));
         for (const e of either) addPointVelocity(row, bodies[e], circles[e].center, k, -dir.getComponent(k) / either.length);
       }
+      // Less the offset's own turning: what it hangs from turning about the upright carries it
+      // round by (ŷ × offset) for each radian, ŷ × o being (o.z, 0, -o.x).
+      row.sub(6 * above + 1, new Vector3(offset.z, 0, -offset.x).dot(dir));
       add(row, -off.dot(dir));
     }
     // Upright: turned from the start only about the vertical, as far as what it hangs from
     // has turned about it.
-    const above = bodies[h - 1];
-    let heading = new Vector3(1, 0, 0).transformDirection(solver.poses[above]);
-    if (Math.hypot(heading.x, heading.z) < 0.1) heading = new Vector3(0, 0, 1).transformDirection(solver.poses[above]).applyAxisAngle(DOWN, -Math.PI / 2);
-    const target = new Matrix4().makeRotationY(Math.atan2(-heading.z, heading.x));
+    const target = new Matrix4().makeRotationY(headingOf(solver.poses[above]));
     const q = new Quaternion().setFromRotationMatrix(new Matrix4().extractRotation(solver.poses[hook]).multiply(target.transpose()));
     const tilt = new Vector3(q.x, q.y, q.z).multiplyScalar(2 * (q.w < 0 ? -1 : 1));
     for (const dir of [...level, DOWN]) {
@@ -63,6 +70,16 @@ export function strings(solver: Kinematics, eq: Equations) {
       add(row, -tilt.dot(dir));
     }
   });
+}
+
+const UP_Y = new Vector3(0, 1, 0);
+
+// How far a body has turned about the upright: the angle of its x axis, seen from above (or of its
+// z axis, a quarter turn back, where its x axis stands near upright).
+export function headingOf(pose: Matrix4): number {
+  let heading = new Vector3(1, 0, 0).transformDirection(pose);
+  if (Math.hypot(heading.x, heading.z) < 0.1) heading = new Vector3(0, 0, 1).transformDirection(pose).applyAxisAngle(DOWN, -Math.PI / 2);
+  return Math.atan2(-heading.z, heading.x);
 }
 
 // Where a hook on a string's circle h hangs from: the middle of the circles either side, or, for
