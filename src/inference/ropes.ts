@@ -8,6 +8,12 @@
 //
 // Joins: two rope paths whose ends meet, within the rope's diameter, are one rope (the 8270's, in
 // two paths over its boom tip). An end where three or more meet is a knot: the rope ends there.
+// Where they meet, the rope runs through something (R1b): a join lies at a guide when it lies
+// within a part's own connection point: its distance from the point's axis, between the point's
+// ends, at most the point's radius plus the rope's radius plus ALIGN_TOLERANCE. The 8270's runs
+// through the hole of the cross block at its boom tip, its join 2.5 off the hole's axis and 2.7
+// past its mouth, where the rope comes out. The string runs over it as over findStrings's other
+// guides, keeping its length across it as over a pulley; a join at nothing leaves the rope out.
 //
 // "Lies at" a drum: an end lies at a drum when its distance from a turning body's axle is at most
 // the drum's own largest round radius in the slice across the axle at the end, plus the rope's
@@ -45,6 +51,7 @@ export interface Rope {
   path: PlacedPath;
   pieces: PlacedPath[];
   radius: number;
+  joins: number[]; // where the pieces meet: indices into path.points
 }
 
 // The ropes among a model's paths: open, with a rope skin, and with no circle point (a rope with
@@ -92,13 +99,15 @@ export function ropesOf(paths: PlacedPath[], roleList: Record<string, string>): 
       e = j;
     }
     const points: PathPoint[] = [];
+    const joins: number[] = [];
     chain.forEach(({ piece, forward }, n) => {
       const own = forward ? pieces[piece].path.points : [...pieces[piece].path.points].reverse();
-      // Where two pieces meet, one point: the meeting, as a bend.
+      // Where two pieces meet, one point: the meeting.
+      if (n) joins.push(points.length - 1);
       points.push(...(n ? own.slice(1) : own).map((q) => ({ ...q, center: q.center.clone(), axis: q.axis.clone() })));
     });
     const first0 = pieces[chain[0].piece];
-    ropes.push({ path: { ...first0.path, points }, pieces: chain.map((c) => pieces[c.piece].path), radius: Math.max(...chain.map((c) => pieces[c.piece].radius)) });
+    ropes.push({ path: { ...first0.path, points }, pieces: chain.map((c) => pieces[c.piece].path), radius: Math.max(...chain.map((c) => pieces[c.piece].radius)), joins });
   });
   return ropes;
 }
@@ -137,6 +146,24 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
     }
   });
   return found.length === 1 ? found[0] : null;
+}
+
+// The guide at each of a rope's joins (see the file's head): the part whose own connection point the
+// join lies within, by the join's index. Null if any join lies at nothing.
+export function guidesOf(rope: Rope, cyls: WorldCylinder[]): Map<number, number> | null {
+  const out = new Map<number, number>();
+  for (const k of rope.joins) {
+    const p = rope.path.points[k].center;
+    const c = cyls.find((c) => {
+      const length = c.secs.reduce((sum, x) => sum + x.length, 0);
+      const along = Math.max(0, Math.min(length, new Vector3().subVectors(p, c.start).dot(c.dir)));
+      const radius = Math.max(...c.secs.map((x) => x.radius));
+      return p.distanceTo(c.start.clone().addScaledVector(c.dir, along)) <= radius + rope.radius + ALIGN_TOLERANCE;
+    });
+    if (!c) return null;
+    out.set(k, c.part);
+  }
+  return out;
 }
 
 // Whether a rope hangs at its end (the last of `points`) from what's there: within 30 degrees of

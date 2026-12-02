@@ -4,7 +4,7 @@ import { Box3, Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { drumAt, hangsAt, type PartShapes, type Rope } from './ropes.ts';
+import { drumAt, guidesOf, hangsAt, type PartShapes, type Rope } from './ropes.ts';
 import type { WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
@@ -37,14 +37,20 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           drumAt(pts[pts.length - 1].center, pts[pts.length - 2].center, rope, parts, bodyOf, joints, cyls, shapes, hungBodies),
         ];
         if (!ends[0] === !ends[1]) return [];
+        const guides = guidesOf(rope, cyls);
+        if (!guides) return [];
         const drum = (ends[0] ?? ends[1])!;
+        const index = (k: number) => (ends[0] ? k : pts.length - 1 - k);
         const points = ends[0] ? [...pts] : [...pts].reverse();
         points[0] = drum.circle;
+        // Each guide a point the string runs through, on its part's body (joint -1).
+        const pulleys = [...guides].map(([k, part]) => ({ body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index(k) })).sort((a, b) => a.point - b.point);
+        for (const w of pulleys) points[w.point] = { ...points[w.point], circle: true, radius: 0, turn: 1 };
         const last = points[points.length - 1].center;
         const tied = nearestTo(last);
         if (tied < 0 || !hanging.has(tied)) return [];
         const path = { ...rope.path, points };
-        return [{ path, drum: { body: drum.body, joint: drum.joint, mount: drum.mount, point: 0 }, start: null, pulleys: [], end: { body: bodyOf[tied], at: last.clone() }, hook: { body: bodyOf[tied], pulley: 0 }, pieces: rope.pieces }];
+        return [{ path, drum: { body: drum.body, joint: drum.joint, mount: drum.mount, point: 0 }, start: null, pulleys, end: { body: bodyOf[tied], at: last.clone() }, hook: { body: bodyOf[tied], pulley: pulleys.length }, pieces: rope.pieces }];
       })
     : [];
   return [...paths
@@ -86,7 +92,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
 // (by origin, as above), if its other end lies at a drum (`atDrum`, see drumAt, by the bodies so
 // far) and it hangs down to the group, as hangsAt has it, from
 // outside the hook's own shape (its loose group's box).
-export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], shapes: PartShapes | null = null, atDrum: (end: Vector3, next: Vector3, rope: Rope) => boolean = () => false): Set<number> {
+export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], shapes: PartShapes | null = null, atDrum: (end: Vector3, next: Vector3, rope: Rope) => boolean = () => false, cyls: WorldCylinder[] = []): Set<number> {
   const strings = paths.filter((p) => !p.looped && p.points.some((q) => q.circle));
   // Not the circles of a knot at its end (LSynth ties a rope to its hook so).
   const circles = strings.flatMap((p) => p.points.slice(1, -1).filter((q) => q.circle && q.center.distanceTo(p.points[p.points.length - 1].center) >= 20));
@@ -114,7 +120,7 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
       const pts = rope.path.points;
       for (const [hookEnd, drumEnd] of [[pts.length - 1, 0], [0, pts.length - 1]]) {
         const hook = nearestPart(pts[hookEnd].center);
-        if (hook < 0 || !isLoose.has(hook) || !atDrum(pts[drumEnd].center, pts[drumEnd ? drumEnd - 1 : 1].center, rope)) continue;
+        if (hook < 0 || !isLoose.has(hook) || !guidesOf(rope, cyls) || !atDrum(pts[drumEnd].center, pts[drumEnd ? drumEnd - 1 : 1].center, rope)) continue;
         // The hook's own shape: its loose group's box, grown by the rope's radius.
         const box = new Box3();
         for (const i of loose) {

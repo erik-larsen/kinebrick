@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PlacedPath } from '../src/ldr.ts';
-import { hangsAt, ropesOf } from '../src/inference/ropes.ts';
+import { guidesOf, hangsAt, ropesOf } from '../src/inference/ropes.ts';
 import { loadModel } from '../scripts/load-model.ts';
 
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -26,6 +26,11 @@ describe('ropes drawn with no wind round a drum', () => {
       [100, 0, 0],
       [200, 50, 0],
     ]);
+  });
+
+  it('leaves a rope out where its pieces meet at nothing: no guide there', () => {
+    const [joined] = ropesOf([rope([0, 0, 0], [100, 0, 0]), rope([100, 0, 0], [200, 0, 0])], roles);
+    expect(guidesOf(joined, [])).toBeNull();
   });
 
   it('leaves three ends meeting at one point unjoined: a knot, where each rope ends', () => {
@@ -54,12 +59,14 @@ describe('the ropes of the sets, read from their ends', () => {
   const rescue = 'omr/8856-1 Whirlwind Rescue.mpd';
   const tow = 'omr/42070-1 6x6 All Terrain Tow Truck.mpd';
 
-  it.skipIf(!existsSync(crane))("8270: the rope in two pieces over the boom tip, wound on the drum's 2585, its hook p57 hanging", async () => {
+  it.skipIf(!existsSync(crane))("8270: the rope in two pieces through the boom tip, wound on the drum's 2585, its hook p57 hanging", async () => {
     const { mech } = await loadModel(crane, true);
     const read = mech.strings.filter((s) => s.pieces);
     expect(read.length).toBe(1);
     expect(read[0].pieces!.length).toBe(2);
     expect(read[0].drum!.body).toBe(mech.bodyOf[34]);
+    // R1b: through the hole of the boom tip's cross block p54, a guide on the boom.
+    expect(read[0].pulleys.map((w) => [w.body, w.joint])).toEqual([[mech.bodyOf[54], -1]]);
     expect(read[0].hook!.body).toBe(mech.bodyOf[57]);
     expect(mech.loose).not.toContain(57);
   });
