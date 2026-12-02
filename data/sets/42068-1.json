@@ -57,6 +57,12 @@
           "turntable: boom"
         ],
         "source": "book: page 187 (top insets: the lever each way, the boom rising or slewing; lower right inset: the knob at the back); the gear trains are read from the model",
+        "first": [
+          {
+            "control": "p327 18947",
+            "by": 10
+          }
+        ],
         "control": "p309 32270",
         "moves": [
           "p471 3648b",
@@ -129,9 +135,9 @@
     ]
   },
   "generated": {
-    "commit": "d3e2db12",
-    "date": "2026-12-01",
-    "seconds": 51,
+    "commit": "bc973a4c",
+    "date": "2026-12-02",
+    "seconds": 54,
     "counts": {
       "works": 4,
       "partly": 1,
@@ -344,28 +350,27 @@
             "p496 2851"
           ]
         ],
-        "seconds": 11
+        "seconds": 9.2
       },
       {
         "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.37,
+            -18.85
           ]
         ],
         "still": [
-          "p471 3648b",
           "p425 99010"
         ],
         "rates": [
           {
             "p471 3648b": [
-              0,
-              3.46e-32
+              0.0417,
+              0.00129
             ],
             "p425 99010": [
-              0,
+              0.0000322,
               0
             ]
           }
@@ -394,12 +399,36 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "limit",
+            null
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p471 3648b",
-        "seconds": 1.9
+        "judged": [
+          1
+        ],
+        "cause": "too-little",
+        "detail": "p425 99010",
+        "collisionStops": [
+          [
+            0,
+            1,
+            786,
+            994,
+            0.37,
+            0.37
+          ],
+          [
+            0,
+            1,
+            786,
+            994,
+            0.37,
+            0.37
+          ]
+        ],
+        "seconds": 12.6
       },
       {
         "result": "works",
@@ -473,7 +502,7 @@
             0.07
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1
       },
       {
         "result": "skipped",
@@ -677,16 +706,16 @@
           [],
           []
         ],
-        "seconds": 32.7
+        "seconds": 27.3
       }
     ],
-    "peak": 754,
+    "peak": 738,
     "replay": {
-      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "code": "130f6ebe6309b95a632d02385f036216d8682c6d12ae30bd30ff2437871d7ae7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c8bd5767c02cd4368f7a42cde3188bee224c9867fedcc9c39c7a64b07a739a29"
+      "readings": "69ccf05046ff6704c3862641fc2c6d558a4610ea70239508f8cd851bcc24f5b9"
     }
   }
 }

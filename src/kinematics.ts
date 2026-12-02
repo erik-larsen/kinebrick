@@ -378,6 +378,9 @@ export class Kinematics {
   scrubNeeded: number | null = null;
   // The ground's height (LDraw y), or null if no tyre touches it.
   groundY: number | null = null;
+  // Each model's own ground (LDraw y), by its frame: level with its lowest tyre (see findGround).
+  // A model with no tyres of its own has none here.
+  frameGrounds = new Map<number, number>();
   // How far a tyre may scrub sideways, as a fraction of how far it rolls (see freeMotions).
   // More lets a car whose steering is further from every wheel turning round one centre (both
   // front wheels turned alike, say) roll at a bigger steering angle; but too much would let a
@@ -801,6 +804,7 @@ export class Kinematics {
     // run on it (see Rail).
     if (this.mech.rails?.length) this.fixedBody = 0;
     this.groundY = lowest.get(0) ?? Math.max(...lowest.values());
+    this.frameGrounds = lowest;
     this.mech.treads.forEach((t, i) => {
       const p = lowestPoint(t.center, t.axis, t.radius);
       this.contactHeights[i] = p ? p.y : 0;
@@ -1375,6 +1379,15 @@ export class Kinematics {
     const j = this.mech.joints[joint];
     const pose = this.poses[j.bodyA];
     return { point: j.from.clone().applyMatrix4(pose), dir: axisOf(j.from, j.to).transformDirection(pose) };
+  }
+
+  // The ground a body stands over: its own model's (see frameGrounds), or where that model has no
+  // tyres, the main model's (groundY); null with no ground at all (a lifted model). Two models in
+  // one file may stand at different heights: tested against the main model's ground, the 42055's
+  // mine truck, 170 LDU below the excavator's, had its dump body stopped by a floor through it.
+  groundOf(body: number): number | null {
+    if (this.groundY === null) return null;
+    return this.frameGrounds.get(this.frameOf[body]) ?? this.groundY;
   }
 
   // Whether the frame is kept still (the model has no tyres on the ground).

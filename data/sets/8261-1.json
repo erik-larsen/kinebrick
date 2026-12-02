@@ -87,13 +87,13 @@
     ]
   },
   "generated": {
-    "commit": "d3e2db12",
-    "date": "2026-12-01",
+    "commit": "58be6cc9",
+    "date": "2026-12-02",
     "seconds": 2,
     "counts": {
-      "partly": 2,
-      "skipped": 1,
-      "works": 1
+      "partly": 1,
+      "works": 2,
+      "skipped": 1
     },
     "loose": [
       "p199 41837"
@@ -215,87 +215,80 @@
         }
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the control p45 turns 0.63 degrees and no listed part moves 1: parts 3/198 stop it. The viewer's own turn goes 0.236 rad one way, the listed parts moving 31 LDU, and 0 the other, stopped by the same pair. The sweep at f3b86e27, decision 376.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.27,
+        "result": "works",
+        "turned": [
+          [
+            0.27,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p45 32271": [
+              1,
+              0
+            ],
+            "p51 32271": [
+              1,
+              0
+            ],
+            "p43 59426": [
+              1,
+              133
+            ],
+            "p52 59426": [
+              1,
+              133
+            ],
+            "p194 56145": [
+              1,
+              133
+            ],
+            "p196 56145": [
+              1,
+              133
+            ],
+            "p55 44294": [
+              1,
+              0
+            ],
+            "p0 32526": [
+              0,
               0
             ]
-          ],
-          "rates": [
-            {
-              "p45 32271": [
-                1,
-                0
-              ],
-              "p51 32271": [
-                1,
-                0
-              ],
-              "p43 59426": [
-                1,
-                133
-              ],
-              "p52 59426": [
-                1,
-                133
-              ],
-              "p194 56145": [
-                1,
-                133
-              ],
-              "p196 56145": [
-                1,
-                133
-              ],
-              "p55 44294": [
-                1,
-                0
-              ],
-              "p0 32526": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "stop": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              "limit",
-              "limit"
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "seconds": 0.1
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "skipped",
@@ -417,14 +410,14 @@
           [],
           []
         ],
-        "seconds": 0.6
+        "seconds": 0.7
       }
     ],
-    "peak": 362,
+    "peak": 359,
     "replay": {
-      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "code": "130f6ebe6309b95a632d02385f036216d8682c6d12ae30bd30ff2437871d7ae7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "4f934e54c81e7b8174d4d3a752b1ff732dbef264d023b5801c762642e65c95ac",
+      "holds": "bbe973082d0ec540710d7f79b6621909ff2f5c580e2be1fb49fe1efcff91a160",
       "plan": "one",
       "readings": "ba0089b13d0094d982706e5ae266f4836a0ae9546ada6c7dc7bc9b2e42a5afe9"
     }
