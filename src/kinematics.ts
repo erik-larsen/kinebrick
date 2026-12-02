@@ -2398,6 +2398,9 @@ export class Kinematics {
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
     if (FREE_COUNT()) this.countFreeDrag();
+    // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
+    // of the same control (see lastFreeChoice).
+    if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set(this.drag.heldJoints) };
     this.drag = new Drag();
     this.syncHeldColumns();
   }
@@ -3483,6 +3486,12 @@ export class Kinematics {
 
   // The joint whose drag's first step is to classify the drag's joints (see classifyDrag), or -1.
   private classifyPending = -1;
+  // The free-parts rule's choice of joints to hold, as the last drag left it (see letGoAfterDrag): a
+  // drag of the same control keeps it, so that the choice, only ever loosened within a drag (decision
+  // 319), isn't made afresh between there and back either. Made afresh at the far end, the 8110
+  // Unimog's wheel held again, on its way back, four joints that had given way on the way out; the turn
+  // back then found another way through the drive train, and its shaft p11 came back 73 degrees round.
+  private lastFreeChoice: { joint: number; held: Set<number> } | null = null;
 
   private turnJointClassified(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     try {
@@ -4711,7 +4720,8 @@ export class Kinematics {
       // The free-parts rule: which of the candidates to hold for the drag, chosen here, once; and this
       // step's motions those that hold them (the later steps' have their rows).
       if (this.freeRuleOn()) {
-        const held = this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
+        const last = this.lastFreeChoice;
+        const held = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
         if (held.length) {
           this.drag.heldJoints = new Set(held);
           const { rateOf } = this.measures(joint, basis);
