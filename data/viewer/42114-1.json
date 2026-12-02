@@ -1,24 +1,24 @@
 {
   "set": "42114-1",
-  "commit": "81e3d634",
-  "date": "2026-12-01T14:57:18.336Z",
-  "load": 4.6,
+  "commit": "01c0e3ed",
+  "date": "2026-12-01T23:47:33.685Z",
+  "load": 10,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 2135,
-  "seconds": 73,
+  "seconds": 82,
   "functions": [
     {
       "function": 2,
       "does": "The L motor beside the XL motor shifts the gearbox: it turns a changeover rotary catch, which slides the gearbox's driving rings to give three forward speeds and reverse (1, 2, 3, R), and a further position that sends the XL motor's drive to the dump body's actuators instead of the wheels.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 99,
+      "msPerStep": 110,
       "time": {
-        "open": 8,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 5,
-        "A": 10,
+        "A": 11,
         "B": 5
       },
       "stop": null,
@@ -28,14 +28,14 @@
           "control": "p602 22169",
           "way": 1,
           "asked": 1.5,
-          "went": 1.524,
-          "ms": 4226,
+          "went": 1.546,
+          "ms": 4668,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p129 35188": [
               0,
-              87.34
+              88.55
             ],
             "p120 18947": [
               10,
@@ -56,14 +56,14 @@
           "way": -1,
           "ringShifted": true,
           "asked": 1.5,
-          "went": -1.515,
-          "ms": 4280,
+          "went": -1.516,
+          "ms": 4744,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p129 35188": [
               0,
-              86.79
+              86.84
             ],
             "p120 18947": [
               10,
@@ -90,7 +90,7 @@
           "drags": [],
           "controlWent": [
             0,
-            97.524
+            99.585
           ],
           "moved": [
             "p129 35188",
@@ -101,7 +101,7 @@
           "went": {
             "p129 35188": [
               0,
-              97.52
+              99.58
             ],
             "p120 18947": [
               10,
@@ -121,21 +121,21 @@
           "stops": []
         }
       ],
-      "seconds": 27
+      "seconds": 30
     },
     {
       "function": 5,
       "does": "The rear half can roll against the front half on a turntable lying on its side in the hitch, so all six wheels stay on uneven ground.",
       "verdict": "shown",
-      "msOneCall": 573,
-      "msPerStep": 53,
+      "msOneCall": 599,
+      "msPerStep": 55,
       "time": {
-        "open": 8,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 1,
-        "B": 14
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -145,8 +145,8 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 268,
-          "msOneCall": 573,
+          "ms": 283,
+          "msOneCall": 599,
           "stops": [],
           "moved": {
             "p0 64179": [
@@ -160,8 +160,8 @@
           "way": -1,
           "asked": 0.1,
           "went": -0.1,
-          "ms": 150,
-          "msOneCall": 80,
+          "ms": 157,
+          "msOneCall": 89,
           "stops": [],
           "moved": {
             "p0 64179": [
@@ -217,21 +217,21 @@
           ]
         }
       ],
-      "seconds": 25
+      "seconds": 28
     },
     {
       "function": 6,
       "does": "The orange beacon on the cab roof switches the hub on and off: turning it turns an upright axle down through the roof to a lever that presses the hub's button.",
       "verdict": "shown",
-      "msOneCall": 533,
-      "msPerStep": 28,
+      "msOneCall": 624,
+      "msPerStep": 37,
       "time": {
-        "open": 8,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 12
+        "B": 14
       },
       "stop": {
         "control": "p2535 3941",
@@ -251,8 +251,8 @@
           "way": 1,
           "asked": 0.13,
           "went": 0.13,
-          "ms": 103,
-          "msOneCall": 533,
+          "ms": 137,
+          "msOneCall": 624,
           "stops": [],
           "moved": {
             "p2471 41677": [
@@ -266,8 +266,8 @@
           "way": -1,
           "asked": 0.37,
           "went": -0.336,
-          "ms": 148,
-          "msOneCall": 55,
+          "ms": 171,
+          "msOneCall": 68,
           "stops": [
             "2405/2466"
           ],
@@ -306,7 +306,7 @@
           ],
           "controlWent": [
             0,
-            30.41
+            30.4
           ],
           "moved": [
             "p2471 41677"
@@ -314,7 +314,7 @@
           "went": {
             "p2471 41677": [
               10.49,
-              30.41
+              30.4
             ]
           },
           "staysWent": {},
@@ -336,7 +336,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 21
+      "seconds": 24
     }
   ]
 }
