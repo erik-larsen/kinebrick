@@ -927,6 +927,18 @@ async function start() {
   }
 
   // Moves every part and joint axis to where the kinematics says its body is.
+  // Each part where its model stands at the start, settled onto its footing (see
+  // Kinematics.settleFooting): what the floor test takes as built. Kept for the solver it was made for.
+  let settledFor: Kinematics | null = null;
+  let settled: Matrix4[] = [];
+  function settledStart(): Matrix4[] {
+    if (settledFor !== kin) {
+      settled = partObjects.map((obj, i) => kin.startPoses[mech.bodyOf[i]].clone().multiply(obj.userData.startMatrix));
+      settledFor = kin;
+    }
+    return settled;
+  }
+
   function showPoses() {
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       const near = obj.userData.nearPart;
@@ -1268,7 +1280,7 @@ async function start() {
     scrubLimit: MAX_SCRUB,
     blockedBy: () => {
       const now = placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
-      return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), partObjects.map((obj) => obj.userData.startMatrix)));
+      return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
     },
     slideOf,
     stickOf,

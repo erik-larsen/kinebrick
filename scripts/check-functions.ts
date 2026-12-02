@@ -407,6 +407,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   let sliders: Slider[] = [];
   let catches: Catch[] = [];
   let at: Vector3[] = [];
+  let startMatrices: Matrix4[] = [];
   // Whether the function being checked has the model lifted off the ground (see Fn.lifted).
   let lifted = false;
   const use = (now: { parts: PlacedPart[]; mech: Mechanism; kin: Kinematics }) => {
@@ -420,6 +421,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
     at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
+    // Each part where its model stands at the start, settled onto its footing (see
+    // Kinematics.settleFooting): what the floor test takes as built.
+    startMatrices = parts.map((p, i) => kin.startPoses[mech.bodyOf[i]].clone().multiply(p.matrix));
   };
   const asLoaded = { parts, mech, kin };
   use(asLoaded);
@@ -453,7 +457,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (kin.atLimit() !== null) return false;
     if (!stopping) return true;
     const now = matricesNow();
-    const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), parts.map((p) => p.matrix)));
+    const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
     return hit === null;
   };

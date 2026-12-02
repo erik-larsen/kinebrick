@@ -418,6 +418,11 @@ export class Kinematics {
   frameOf: number[] = [];
   stillFrames = new Set<number>(); // further frames kept still: no tyres on the ground, or the model lifted
   frozen = new Set<number>(); // bodies the user has frozen (Alt-click)
+  // Each root's pose at the start, where settleFooting tipped its model onto a complete footing
+  // (else where it was built), and every body's pose at the start: what the floor test and the
+  // viewer take as "as built".
+  private settledRoots = new Map<number, Matrix4>();
+  startPoses: Matrix4[] = [];
   springsHeld = false; // slides that springs hold at rest held still (see steeringBodies)
   drag = new Drag(); // the drag going on, or an empty one between drags (see Drag)
   private stepByTiers = false; // one problem: whether the last step's motion was chosen by least motion's tiers (see jointMotion)
@@ -491,6 +496,7 @@ export class Kinematics {
     this.findCouplings();
     this.findMounts();
     this.reset();
+    this.settleFooting();
     // With centres (see onAxis), where each tyre touches the ground at the start is where it
     // touches with its centre on its axle's axis, so that settling doesn't move the car at once.
     if (this.options.centres) {
@@ -505,6 +511,7 @@ export class Kinematics {
     }));
     this.built = true;
     this.setOnRails();
+    this.startPoses = this.poses.map((p) => p.clone());
   }
 
   // A train layout's cars set on the rails, coupled: a layout places them by hand, a few LDU off
@@ -617,7 +624,7 @@ export class Kinematics {
     this.treadTravel = this.mech.treads.map(() => 0);
     this.treadScrub = this.mech.treads.map(() => 0);
     this.treadScrubRate = this.mech.treads.map(() => 0);
-    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, this.settledRoots.get(root)?.clone() ?? new Matrix4());
     this.updatePoses();
     if (this.built) this.setOnRails();
   }
@@ -826,6 +833,116 @@ export class Kinematics {
       else this.stillFrames.add(f);
     }
     this.groundY = lowest.size ? (lowest.get(0) ?? Math.max(...lowest.values())) : null;
+  }
+
+  // A model standing on contacts that aren't a complete footing is tipped as one, before anything
+  // moves, until they are (decision 430): about the line of its contacts (or the point, for one),
+  // the way that brings its next tread down to the floor soonest, until that tread touches (to
+  // within GROUND_TOLERANCE); then its footing is asked again. Complete is three contacts not on
+  // one line, or, for a model whose treads all roll in one line (a bike), two in that line. A
+  // model with no other tread to come down on stays as it stands. No constant: what touches is
+  // what findGround says touches. Without masses, the way the next tread touches soonest stands for
+  // the way the model's weight would tip it. A model drawn on one wheel (the 42058 Stunt Bike, in
+  // a wheelie) is drawn standing on both, as the built model rests; the 42022 Hot Rod, on one rear
+  // tyre (its others drawn 8 and 28 LDU up), tips onto its other rear tyre, then nose down onto
+  // its fronts. The pose it settles in is where it starts, and where reset puts it.
+  private settleFooting() {
+    if (this.options.lifted) return;
+    for (const f of this.frames) {
+      const ground = this.frameGrounds.get(f);
+      if (ground === undefined || this.stillFrames.has(f) || (f === 0 && this.fixedBody === 0)) continue;
+      const own = this.mech.treads.map((_, i) => i).filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      for (let round = 0; round < 4; round++) {
+        const touching = own.filter((i) => this.contactTreads.includes(i));
+        const at = touching.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
+        if (at.length === 0 || this.footingComplete(own, at)) break;
+        const next = this.nextSupport(own.filter((i) => !touching.includes(i)), at, ground);
+        if (!next) break;
+        // Tipped about the axis through `next.through`, a few times over: a tread's lowest point
+        // moves round it as it tips, so the first turn leaves it a hair off the floor.
+        for (let k = 0; k < 6; k++) {
+          const p = this.contactPoint(next.tread);
+          if (!p) break;
+          const h = ground - p.y; // how far above the floor (LDraw's y points down)
+          if (Math.abs(h) < 1e-9) break;
+          const off = p.clone().sub(next.through);
+          off.addScaledVector(next.axis, -off.dot(next.axis));
+          const across = Math.hypot(off.x, off.z);
+          if (across < 1e-9) break;
+          const angle = Math.atan2(h, across);
+          const turn = (sign: number) => new Matrix4().makeTranslation(next.through.x, next.through.y, next.through.z).multiply(new Matrix4().makeRotationAxis(next.axis, sign * angle)).multiply(new Matrix4().makeTranslation(-next.through.x, -next.through.y, -next.through.z));
+          // The way that brings it to the floor.
+          const [up, down] = [turn(1), turn(-1)];
+          const tip = Math.abs(ground - p.clone().applyMatrix4(up).y) < Math.abs(ground - p.clone().applyMatrix4(down).y) ? up : down;
+          for (const [root, pose] of this.rootPoses) if (this.frameOf[root] === f) pose.premultiply(tip);
+          this.updatePoses();
+          // Its lowest tread back on the floor: turned about an axis that isn't their axles, the
+          // treads' lowest points move round their circles, and the model sinks or rises a hair.
+          const lowest = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity));
+          if (Number.isFinite(lowest) && lowest !== ground) {
+            const lift = new Matrix4().makeTranslation(0, ground - lowest, 0);
+            for (const [root, pose] of this.rootPoses) if (this.frameOf[root] === f) pose.premultiply(lift);
+            this.updatePoses();
+          }
+        }
+        // What touches now: the treads within GROUND_TOLERANCE of the floor, as posed.
+        for (const i of own) {
+          const p = this.contactPoint(i);
+          if (!p) continue;
+          this.contactHeights[i] = p.y;
+          const on = Math.abs(p.y - ground) < GROUND_TOLERANCE;
+          if (on && !this.contactTreads.includes(i)) this.contactTreads.push(i);
+          if (!on) this.contactTreads = this.contactTreads.filter((c) => c !== i);
+        }
+      }
+      for (const [root, pose] of this.rootPoses) if (this.frameOf[root] === f) this.settledRoots.set(root, pose.clone());
+    }
+  }
+
+  // Whether contacts at `at` are a complete footing for a model with treads `own` (see settleFooting).
+  private footingComplete(own: number[], at: Vector3[]): boolean {
+    const line = lineFromAbove(at);
+    if (!line) return true; // three or more, not on one line
+    if (at.length < 2 || line.far <= GROUND_TOLERANCE) return false;
+    // Two or more in a line: complete only for a model whose treads all roll in that line.
+    const all = own.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
+    if (lineFromAbove(all) === null) return false;
+    return own.every((i) => {
+      const t = this.mech.treads[i];
+      const forward = new Vector3().crossVectors(DOWN, t.axis.clone().transformDirection(this.poses[t.body]));
+      return forward.lengthSq() > 0.25 && Math.abs(forward.normalize().dot(line.dir)) > Math.SQRT1_2;
+    });
+  }
+
+  // The tread that the model, tipped about the line of its contacts (or their point), brings down to
+  // the floor soonest, and the axis it's tipped about (horizontal, through `through`).
+  private nextSupport(others: number[], at: Vector3[], ground: number): { tread: number; axis: Vector3; through: Vector3 } | null {
+    const line = lineFromAbove(at);
+    let best: { tread: number; axis: Vector3; through: Vector3; angle: number } | null = null;
+    for (const i of others) {
+      const q = this.contactPoint(i);
+      if (!q) continue;
+      const h = ground - q.y;
+      let axis: Vector3;
+      let through: Vector3;
+      if (line && line.far > GROUND_TOLERANCE) {
+        axis = line.dir.clone();
+        through = new Vector3(line.a.x, ground, line.a.z);
+      } else {
+        const p = at[0];
+        const d = new Vector3(q.x - p.x, 0, q.z - p.z);
+        if (d.lengthSq() < 1e-12) continue;
+        axis = new Vector3(-d.z, 0, d.x).normalize();
+        through = new Vector3(p.x, ground, p.z);
+      }
+      const off = q.clone().sub(through);
+      off.addScaledVector(axis, -off.dot(axis));
+      const across = Math.hypot(off.x, off.z);
+      if (across < 1e-9) continue;
+      const angle = Math.atan2(h, across);
+      if (!best || angle < best.angle) best = { tread: i, axis, through, angle };
+    }
+    return best;
   }
 
   private findMounts() {
@@ -4519,6 +4636,20 @@ function screwMotion(w: Vector3, v: Vector3): Matrix4 {
   const pointOnAxis = new Vector3().crossVectors(w, v).divideScalar(angle * angle);
   const slide = axis.clone().multiplyScalar(v.dot(axis));
   return new Matrix4().makeTranslation(slide.x, slide.y, slide.z).multiply(rotationAbout(pointOnAxis, axis, angle));
+}
+
+// The line points lie on, seen from above (their x and z), to within GROUND_TOLERANCE of it: its
+// first point, its direction (horizontal) and how far apart its farthest two points are; or null
+// where they don't all lie on one (see settleFooting).
+function lineFromAbove(points: Vector3[]): { a: Vector3; dir: Vector3; far: number } | null {
+  let [a, b, far] = [points[0], points[0], 0];
+  for (const p of points) for (const q of points) {
+    const d = Math.hypot(p.x - q.x, p.z - q.z);
+    if (d > far) [a, b, far] = [p, q, d];
+  }
+  if (far <= GROUND_TOLERANCE) return { a, dir: new Vector3(1, 0, 0), far };
+  const dir = new Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+  return points.every((p) => Math.abs((p.x - a.x) * dir.z - (p.z - a.z) * dir.x) <= GROUND_TOLERANCE) ? { a, dir, far } : null;
 }
 
 // Of orthonormal motions, the mixes in which the tyres scrub sideways by at most `limit` of how
