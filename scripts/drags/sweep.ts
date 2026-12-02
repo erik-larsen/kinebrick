@@ -832,9 +832,10 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
       continue;
     }
     // A part turned first that friction pins hold (not a driving ring): a hand overcomes the pins,
-    // so the pins a drag asks for when it can't move (setup.pinsToFree, the check's own search,
-    // as freeForFirst in check-functions.ts) are freed before the turn. The 42054's catches.
-    if (!(await v.page.evaluate((part) => !!(window as any).kinebrick.setup.slideOf?.(part), part)) && !(await turnsPlain(v, part))) {
+    // so the pins a drag asks for (setup.pinsToFree, the check's own search, as freeForFirst in
+    // check-functions.ts) are freed before the turn, also where the part turns plain only by
+    // swinging a larger body it is welded into by those pins. The 42054's catches.
+    if (!(await v.page.evaluate((part) => !!(window as any).kinebrick.setup.slideOf?.(part), part))) {
       await v.page.evaluate(async (part) => {
         const k = (window as any).kinebrick;
         const pins: number[] = await k.setup.pinsToFree(part);

@@ -1105,16 +1105,21 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const link = kin.parentLink(worked(p));
           return !(kin.frames.includes(worked(p)) || !link || kin.jointMotion(link.joint, false) === null);
         };
-        if (goes()) return;
+        allFree ??= loaded.allFree(asLoaded.parts);
+        const free = allFree;
+        // Welded by friction pins into a body larger than its own with every pin free: a joint of
+        // that body may move, but not the part the hand turns (the 42054's catches, each on the
+        // body of the gearbox's housing through its axle pin's held pin end).
+        const welded = () => parts.some((_, q) => mech.bodyOf[q] === mech.bodyOf[p] && free.bodyOf[q] !== free.bodyOf[p]);
+        if (goes() && !welded()) return;
         const now = placedNow();
         const current = { parts, mech, kin };
         const tryWith = (more: Iterable<number>) => {
           use(loaded.read(now, new Set([...freed, ...more]), slid));
-          const went = goes();
+          const went = goes() && !welded();
           use(current);
           return went;
         };
-        allFree ??= loaded.allFree(asLoaded.parts);
         let pins = pinsToFree(allFree, p).filter((pin) => !freed.has(pin));
         if (!(pins.length && tryWith(pins))) pins = pinTrial ? pinsByTrial(heldPins(mech, p, freed), tryWith) : [];
         if (!pins.length) return;
