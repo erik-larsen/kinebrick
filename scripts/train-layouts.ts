@@ -255,7 +255,12 @@ function layOut(pieces: { name: string; color: string }[]): string[] {
 // ---------------------------------------------------------------------------
 // Setting the trains on the track
 
-async function setTrainsOnTrack(text: string): Promise<{ text: string; trains: number; moved: number }> {
+// `generated`: the track is an oval laid for a set sold without it (see ovalFor). Then no car
+// stands on the track as the file places it, wherever the oval passes by it: every car is set on
+// it as a car beside the track is. And a main line moves with the car that has the most of its
+// parts, if any has: a car's body the file doesn't join to its wheels (the 7810's engine) leaves
+// that car short of half its line's parts, and there's no scenery on the line to hold it back.
+async function setTrainsOnTrack(text: string, generated = false): Promise<{ text: string; trains: number; moved: number }> {
   const lines = text.split(/\r?\n/);
   const { parts, mech } = await mechanismOf(text);
   const track = mech.track;
@@ -320,7 +325,7 @@ async function setTrainsOnTrack(text: string): Promise<{ text: string; trains: n
     let u = new Vector3().crossVectors(new Vector3(0, -1, 0), mine[0].axis).normalize();
     let far = 0;
     for (const a of centers) for (const b of centers) if (a.distanceTo(b) > far) [far, u] = [a.distanceTo(b), b.clone().sub(a).setY(0).normalize()];
-    const on = mine.every((r) => Math.abs(track.near(r.center, identity, key--)?.offset ?? Infinity) < NEAR);
+    const on = !generated && mine.every((r) => Math.abs(track.near(r.center, identity, key--)?.offset ?? Infinity) < NEAR);
     const g = on ? along(mean) : null;
     // Pointing the way the run goes; off the track, the way the cars stand in a row (from the
     // first car's wheelsets to the last's, as the file lists them).
@@ -421,13 +426,17 @@ async function setTrainsOnTrack(text: string): Promise<{ text: string; trains: n
     votes.set(lineOf[i], v);
   });
   // A figure's line moves with the car it stood in or on: the one with a part nearest it, within
-  // RIDING.
+  // RIDING. On an oval laid for a set sold without track (`generated`), so does every line not
+  // moved yet but the track's, however far it stands: there is no scenery to leave behind, and a
+  // figure the file places part by part, some of them figures and some not (the 10002's: its torso
+  // and arms aren't), would otherwise come apart.
   const carPartsAt = parts.flatMap((p, i) => (moves.has(find(i)) && mech.roles[i] !== 'figure' ? [{ car: find(i), at: new Vector3().setFromMatrixPosition(p.matrix) }] : []));
   parts.forEach((p, i) => {
-    if (mech.roles[i] !== 'figure' || votes.has(lineOf[i])) return;
+    if ((mech.roles[i] !== 'figure' && !generated) || votes.has(lineOf[i])) return;
+    if (generated && (mech.roles[i] === 'rail' || SLEEPERS.test(p.name))) return;
     const at = new Vector3().setFromMatrixPosition(p.matrix);
     const near = carPartsAt.reduce((best, c) => (c.at.distanceTo(at) < (best?.at.distanceTo(at) ?? Infinity) ? c : best), null as (typeof carPartsAt)[number] | null);
-    if (!near || near.at.distanceTo(at) > RIDING) return;
+    if (!near || (!generated && near.at.distanceTo(at) > RIDING)) return;
     const lineParts = lineOf.filter((l) => l === lineOf[i]).length;
     votes.set(lineOf[i], new Map([[near.car, lineParts]]));
   });
@@ -443,7 +452,7 @@ async function setTrainsOnTrack(text: string): Promise<{ text: string; trains: n
     const byMove = new Map<Matrix4, number>();
     for (const [car, n] of v) byMove.set(moves.get(car)!, (byMove.get(moves.get(car)!) ?? 0) + n);
     const [move, n] = [...byMove].sort((a, b) => b[1] - a[1])[0];
-    if (n * 2 < (partsOnLine.get(line) ?? 0)) continue;
+    if (!generated && n * 2 < (partsOnLine.get(line) ?? 0)) continue;
     const tokens = lines[line].trim().split(/\s+/);
     lines[line] = partLine(tokens, move.clone().multiply(lineMatrix(tokens)));
     moved++;
@@ -601,7 +610,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const [start] = mainRange(lines);
   const firstPart = lines.findIndex((l, i) => i > start && !/^\s*0\s/.test(l) && l.trim() !== '');
   lines.splice(firstPart < 0 ? start + 1 : firstPart, 0, `0 // Kinebrick: ${note}, with the trains set on it (scripts/train-layouts.ts)`);
-  const made = await setTrainsOnTrack(lines.join('\n'));
+  const made = await setTrainsOnTrack(lines.join('\n'), trackless !== undefined);
   const out = join(OUT_DIR, `${set.startsWith('test') ? 'Test' : set.replace(/-1$/, '')}-${name}`.replace(/[/\\:]/g, '-') + '.mpd');
   writeFileSync(out, made.text.replace(/\n*$/, '\n'));
   const json = join(SETS_DIR, `${set}.json`);
