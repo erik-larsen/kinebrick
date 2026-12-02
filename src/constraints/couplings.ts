@@ -32,10 +32,27 @@ export function couplings(solver: Kinematics, eq: Equations) {
     const floats = shafts.some((sh) => sh.joint < 0);
     const built = shafts[1].near.clone().sub(shafts[0].near);
     const gap = eq.gaps && floats ? b.at.clone().sub(a.at).sub(built) : new Vector3();
+    // The ends stay together as the shafts' mounts carry them: each end's velocity at its own end
+    // (on its shaft's axis, so a shaft spinning doesn't move it), less the turning of what the
+    // shafts turn in (their mounts', averaged) times how far apart the ends are. So a motion of the
+    // whole model as one meets the rows, as it must, where the ends were built a hair apart: written
+    // without that, turning the whole model broke them by that hair times the turn, and on the
+    // 42131 D11 Bulldozer's drive (0.04 LDU) no motion turned it as one; turning about one stopped
+    // track it had to pitch instead, which its tracks' lift ruled out (29.8% scrub). Written at one
+    // point between the ends instead, a shaft's spin moved it where the ends are apart across the
+    // axis, and the 854 Go-Kart's steering locked. The gap itself is closed as before.
+    const apart = a.at.clone().sub(b.at);
+    const mounts = shafts.map((sh) => sh.mount);
     for (let k = 0; k < 3; k++) {
       const row = new BodyRow(n);
       addPointVelocity(row, a.body, a.at, k, 1);
       addPointVelocity(row, b.body, b.at, k, -1);
+      // Less (ω × apart), component k, for ω the mounts' average turning: ω_y g_z − ω_z g_y, and so on.
+      const [i, j] = [(k + 1) % 3, (k + 2) % 3];
+      for (const m of mounts) {
+        row.sub(6 * m + i, apart.getComponent(j) / mounts.length);
+        row.add(6 * m + j, apart.getComponent(i) / mounts.length);
+      }
       add(row, gap.getComponent(k));
     }
   }
