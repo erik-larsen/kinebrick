@@ -20,9 +20,15 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
     const length = (c: Connection) => c.from.distanceTo(c.to);
     const swings = (c: Connection) => swinging.has(c.female);
     turning.sort((a, b) => Number(swings(a)) - Number(swings(b)) || length(b) - length(a) || a.female - b.female);
-    turning[0].kind = 'rigid';
+    // A pin already fixed to a part by a rigid connection that isn't held (an axle pin's axle end, in
+    // an axle hole: the 43093) turns in every part its pin end joins: none is locked to it, and as a
+    // friction pin each of those joints is held (decision 118 of claude/check-34, brought over by
+    // decision 425: locked, the 43093's pin end welded what it joined for good, and full check 33
+    // lost 52 functions).
+    const fixed = connections.some((c) => (c.male === pin || c.female === pin) && c.kind === 'rigid' && !c.held);
+    if (!fixed) turning[0].kind = 'rigid';
     if (role !== 'friction pin') return;
-    for (const c of turning.slice(1)) {
+    for (const c of turning.slice(fixed ? 0 : 1)) {
       if (frictionRigid && !freed.has(pin) && !swings(c)) {
         c.kind = 'rigid';
         c.held = true;

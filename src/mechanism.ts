@@ -28,7 +28,7 @@ import { guidedRacks, racksToGuide } from './inference/racks.ts';
 import { restingParts } from './inference/rests.ts';
 import { decorations, figureSubmodels, rideAlong } from './inference/rideAlong.ts';
 import { slidesAsked } from './inference/slideOnDemand.ts';
-import { findLooseParts, worldCylinders } from './inference/shared.ts';
+import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, findLooseParts, worldCylinders, type WorldCylinder } from './inference/shared.ts';
 import type { Touching } from './collisions.ts';
 import { findStrings, hangingParts } from './inference/strings.ts';
 import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.ts';
@@ -375,6 +375,45 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
 // that build (see pinsToSlide). The largest piece of a frame is left out, or nearly every pin
 // would be freed.
 const NEAR = 1;
+// A friction pin's end held (marked `held` by fixPins: rigid, as friction holds it) turns after
+// all, stiffly, where the piece it joins carries on the pin's own axis a gear that meshes with a
+// gear of a third piece: the pin is then the axle of a drive, an idler on a 43093's pin end, and
+// held, it would weld the drive to what the pin stands in (full check 34 lost 17 functions so,
+// with the 43093 a friction pin). The pieces: the parts joined by connections that aren't held
+// (rigid or stud), as pivotsOfStuckSlides makes them; the meshes, findMeshes' on those pieces, so
+// that the bodies are made once, after. Loops (chains, belts) and shaft couplings are found from
+// the bodies, later: a pin carrying a sprocket or a coupling is not looked at here.
+function drivenPins(count: number, connections: Connection[], cyls: WorldCylinder[], roles: string[]) {
+  const held = connections.filter((c) => c.held && c.kind === 'rigid' && (roles[c.male] === 'friction pin' || roles[c.female] === 'friction pin'));
+  if (!held.length) return;
+  const piece = Array.from({ length: count }, (_, i) => i);
+  const find = (i: number): number => (piece[i] === i ? i : (piece[i] = find(piece[i])));
+  for (const c of connections) {
+    if (c.held || (c.kind !== 'rigid' && c.kind !== 'stud')) continue;
+    const [a, b] = [find(c.male), find(c.female)];
+    if (a !== b) piece[Math.max(a, b)] = Math.min(a, b);
+  }
+  const pieceOf = piece.map((_, i) => find(i));
+  const gears = findGears(cyls, pieceOf);
+  if (!gears.length) return;
+  const meshes = findMeshes(gears);
+  for (const c of held) {
+    const ends = new Set([pieceOf[c.male], pieceOf[c.female]]);
+    const axis = new Vector3().subVectors(c.to, c.from);
+    if (axis.lengthSq() < 1e-9) continue;
+    axis.normalize();
+    const onAxis = (g: Gear) => new Vector3().crossVectors(g.axis, axis).length() < ANGLE_TOLERANCE && new Vector3().subVectors(g.center, c.from).cross(axis).length() < ALIGN_TOLERANCE;
+    const drives = meshes.some((m) => {
+      const [ga, gb] = [gears[m.gearA], gears[m.gearB]];
+      return (ends.has(ga.body) && !ends.has(gb.body) && onAxis(ga)) || (ends.has(gb.body) && !ends.has(ga.body) && onAxis(gb));
+    });
+    if (!drives) continue;
+    c.kind = 'revolute';
+    delete c.held;
+    c.stiff = true;
+  }
+}
+
 function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, withFreed: (pins: Set<number>) => Mechanism): { pins: number[]; mech: Mechanism | null } | null {
   // Shock absorbers are left out for now: freeing their arms' pins made the drag far slower in
   // the 42039 and the 42125 (decision 103). KINEBRICK_SHOCK_PIVOTS=1 takes them in again, for a trial.
@@ -595,6 +634,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     const before = buildMechanism(asParts, table, roleList, frictionRigid, guide, paths.filter((p) => !(p.byHand && p.halfWidth)), freed, slid, touching);
     framePart = before.bodyOf.findIndex((b, i) => b === 0 && roles[i] !== 'path' && !parts[i].removed);
   }
+  // A held friction pin's end turns, stiffly, where it carries a drive on (decision 423): see
+  // drivenPins. Before the bodies, as the meshes it looks at are found on the pieces they join.
+  drivenPins(parts.length, connections, cyls, roles);
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
   // slidingOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
