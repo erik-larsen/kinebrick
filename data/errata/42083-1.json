@@ -19,7 +19,11 @@
       "part": "p398 18947",
       "position": [190, -70, 40],
       "evidence": "The gearbox's rotary catch p410 (35188, at 190 -30 30 in 42083 - gearbox.ldr, the file's step 57) faces its driving ring p398 (18947, on the driving hub 26287 at 190 -70 30) at 90 degrees. The catch's rim is a cam, measured from its shape (s\\35188s01.dat; see camAt in src/shift.ts): from about 50 to 130 degrees it is a slot 5 to 15 LDU along the catch's axis, so a ring it faces there is held 10 LDU along, and can't stand in its middle as the file draws p398. The catch's other ring, p399, faces it at 180 degrees in its middle, as the cam puts it; 15 of the 16 rings round the 10 rotary catches in the sets stand where the cam puts them, and the 42115's four all do. As drawn, no gear is engaged on that catch, which a sequential box at rest should not have. Book 1 steps 90 to 93 (pages 74 and 75, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=75) fit the four rings and then the two orange catches among them; the pictures don't show a half stud's offset either way, so the shape decides: p398 is moved 10 LDU along its axle, the way the cam holds it (its click place -10, z 30 to 40 in the submodel), towards the clutch gear 35185 at z 70, which it then locks.",
-      "signedOff": null
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-02",
+        "words": "Accepted under decision 424: the catch's cam, measured from the part's shape (src/shift.ts), puts a ring that faces it at 90 degrees 10 LDU along, and the file itself draws the gearbox's other displaced rings where their catches hold them (lines 6393 and 6394, at z 50 and 60) while p398 at line 6391 stands at z 30 in its middle; fifteen of sixteen agree and the sixteenth is a slip. The booklet cannot show half a stud, and the trial shows no function changes, so nothing rests on it but the truth of the file."
+      }
     }
   ]
 }
