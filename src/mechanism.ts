@@ -598,8 +598,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // then), as findStrings asks it again of the bodies at the end.
   const early = ropes.length ? groupIntoBodies(parts.length, frameRoles, connections) : [];
   const earlyJoints = ropes.length ? findJoints(connections, early) : [];
-  const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set()) !== null;
-  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls);
+  const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set());
+  const drumParts = (body: number) => new Set(early.flatMap((b, i) => (b === body ? [i] : [])));
+  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls, drumParts);
   const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
   const riding = findLoose(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures

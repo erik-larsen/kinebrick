@@ -148,30 +148,46 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
   return found.length === 1 ? found[0] : null;
 }
 
-// The guide at each of a rope's joins (see the file's head): the part whose own connection point the
-// join lies within, by the join's index. Null if any join lies at nothing.
-export function guidesOf(rope: Rope, cyls: WorldCylinder[]): Map<number, number> | null {
+// The guides a rope runs through (decision 471): each of its points, between its ends, that lies
+// within a part's own connection point (its distance from the point's axis, between the point's
+// ends, at most the point's radius plus the rope's radius plus ALIGN_TOLERANCE), the part on a
+// body `skip` doesn't refuse (what hangs on the rope, what's loose, the drum), and not on the drum's
+// winding (within the drum's circle's radius plus the rope's diameter plus ALIGN_TOLERANCE of its
+// axle), nor at a gear's teeth (a G point): by the point's index:
+// the part. A boom tip a rope runs over is one, drawn as a join of two pieces (the 8270's) or as a
+// bend of one (the 8285's, the 8856's). Null if a join lies at nothing: the rope is left out.
+export function guidesOf(rope: Rope, cyls: WorldCylinder[], skip: (part: number) => boolean = () => false, drum: PathPoint | null = null): Map<number, number> | null {
   const out = new Map<number, number>();
-  for (const k of rope.joins) {
-    const p = rope.path.points[k].center;
+  const pts = rope.path.points;
+  // A point on the drum's winding (the rope wound round it, a layer out at most) is no guide.
+  const wound = (p: Vector3) => {
+    if (!drum) return false;
+    const o = new Vector3().subVectors(p, drum.center);
+    return o.addScaledVector(drum.axis, -o.dot(drum.axis)).length() <= drum.radius + 2 * rope.radius + ALIGN_TOLERANCE;
+  };
+  for (let k = 1; k < pts.length - 1; k++) {
+    const p = pts[k].center;
+    if (wound(p)) {
+      if (rope.joins.includes(k)) return null;
+      continue;
+    }
     const c = cyls.find((c) => {
+      if (skip(c.part) || c.secs.some((x) => x.shape === 'G')) return false;
       const length = c.secs.reduce((sum, x) => sum + x.length, 0);
       const along = Math.max(0, Math.min(length, new Vector3().subVectors(p, c.start).dot(c.dir)));
       const radius = Math.max(...c.secs.map((x) => x.radius));
       return p.distanceTo(c.start.clone().addScaledVector(c.dir, along)) <= radius + rope.radius + ALIGN_TOLERANCE;
     });
-    if (!c) return null;
-    out.set(k, c.part);
+    if (c) out.set(k, c.part);
+    else if (rope.joins.includes(k)) return null;
   }
   return out;
 }
 
-// Whether a rope hangs at its end (the last of `points`) from what's there: within 30 degrees of
-// straight down, from the first point at least 20 LDU back that lies outside the shapes `inside`
-// says: so the loop LDCad draws through a hook's eye is stepped over. The 30 degrees and the 20 LDU
-// are hangingParts' own, for a string.
-export function hangsAt(points: PathPoint[], inside: (p: Vector3) => boolean): boolean {
-  const last = points[points.length - 1].center;
-  const before = [...points].reverse().find((q) => q.center.distanceTo(last) >= 20 && !inside(q.center));
-  return !!before && last.clone().sub(before.center).normalize().y >= Math.cos(Math.PI / 6);
+// Whether a hook hangs on a rope (decision 471): the straight line from the rope's last fixed point
+// before it (its last guide, else the drum's end) to the hook's end is within 30 degrees of straight
+// down. The whole free stretch decides; 30 degrees is hangingParts' own, for a string.
+export function hangsFrom(fixed: Vector3, hook: Vector3): boolean {
+  const v = new Vector3().subVectors(hook, fixed);
+  return v.length() > 0 && v.y / v.length() >= Math.cos(Math.PI / 6);
 }
