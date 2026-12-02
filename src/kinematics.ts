@@ -3525,15 +3525,30 @@ export class Kinematics {
     let refused = false;
     const asked = allowed ? () => (allowed() ? true : ((refused = true), false)) : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
-    while (!refused && this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
+    while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
+      // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
+      // with what it hangs on where, free, it would stay (the 956 Auto Chassis's gear lever shaft, held
+      // on the driven shaft it hangs on, met the engine's parts at 0.07 rad). Held only by friction, it
+      // gives way to what it meets: the held joints the motion without the rule's holds turns are let go
+      // and the turn tried again; if that gains nothing, they are held again.
+      const stopped = refused;
+      refused = false;
       const state = this.stepState();
       const held = [...this.drag.heldJoints];
+      const holdAgain = () => {
+        if (!stopped) return;
+        this.drag.heldJoints = new Set(held);
+        this.aheadKept = null;
+      };
       this.drag.heldJoints = new Set();
       this.lastSearch = null;
       const m = this.jointMotion(joint);
       this.restoreStepState(state);
       this.lastSearch = null;
-      if (!m) break;
+      if (!m) {
+        holdAgain();
+        break;
+      }
       const c = this.anyJointRate(m, joint);
       let blocking = held.filter((j) => Math.abs(this.anyJointRate(m, j)) > 1e-6 * Math.abs(c));
       if (!blocking.length) {
@@ -3550,22 +3565,31 @@ export class Kinematics {
         const now = rel();
         this.restoreStepState(state);
         this.lastSearch = null;
-        if (Math.abs(went) < 1e-12) break;
+        if (Math.abs(went) < 1e-12) {
+          holdAgain();
+          break;
+        }
         const q = new Quaternion();
         const moved = (j: number) => {
           const d = was[j].clone().invert().multiply(now[j]);
           return this.mech.joints[j].kind === 'slide' ? new Vector3().setFromMatrixPosition(d).length() : 2 * Math.acos(Math.min(1, Math.abs(q.setFromRotationMatrix(d).w)));
         };
         blocking = held.filter((j) => moved(j) > 1e-6 * Math.abs(went));
-        if (!blocking.length) break;
+        if (!blocking.length) {
+          holdAgain();
+          break;
+        }
       }
       this.drag.heldJoints = new Set(held.filter((j) => !blocking.includes(j)));
       this.deadPoint = null;
       this.aheadKept = null;
-      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${blocking.length} held joints give way at ${turned.toFixed(4)} of ${angle}: ${blocking.join(' ')}`);
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${blocking.length} held joints give way at ${turned.toFixed(4)} of ${angle}${stopped ? ' (stopped)' : ''}: ${blocking.join(' ')}`);
       const more = this.turnJointGuarded(joint, angle - turned, asked, maxStep);
       turned += more;
-      if (Math.abs(more) < 1e-12) break;
+      if (Math.abs(more) < 1e-12) {
+        holdAgain();
+        break;
+      }
     }
     return turned;
   }
