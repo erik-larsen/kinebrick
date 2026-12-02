@@ -7,7 +7,7 @@ import { ANGLE_TOLERANCE, AXIS_TOLERANCE, MIN_OVERLAP, type WorldCylinder } from
 // How far meshing gears' axles (or a gear and a rack's pitch line) may be from exactly their
 // pitch radii apart, in LDU. Real teeth still engage a little closer or further, and models
 // built by hand often have them so: an official model may put a gear 2 LDU into a rack.
-const MESH_TOLERANCE = 2;
+export const MESH_TOLERANCE = 2;
 // The same for a gear and a rack's pitch line. A rack's straight teeth engage over more than a
 // gear's do, and official models set gears further from them: the 8859 Tractor's 24 tooth
 // gear sits 4 LDU off its steering rack, the 8849 Tractor's 8 tooth gears 3 LDU into theirs.

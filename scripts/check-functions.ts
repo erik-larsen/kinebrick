@@ -87,7 +87,7 @@ import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
-import { endSteps, holdPawls, stepsWorked } from '../src/steps.ts';
+import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { Catch, catchShifts, findCatches, findSliders, nearestPosition, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
@@ -1372,9 +1372,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           was = now;
         });
         const went = measured.went;
-        if (stepping.length) endSteps(kin, stepping, b, stepFrom);
         // A stop on the first step, which no step after it notes: where the control stands.
         if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
+        // A stepper's end: the wheel to its step and the control back (see src/steps.ts); or, a
+        // pull that ended with a pawl struck against a pin wheel's lobe, that wheel a step on and
+        // the control back; and the intermittent drives' kicks settled either way.
+        const strike = stepping.length || slideOf(b) >= 0 || ballOf(b) >= 0 ? null : pawlStrike(kin, b, stop.met?.pair ?? null, Math.sign(measured.turned));
+        if (stepping.length) endSteps(kin, stepping, b, stepFrom);
+        else if (strike) endStrike(kin, strike, b, stepFrom);
+        else settleKicks(kin);
         // A guard: a held part doesn't turn against what its shaft turns in, as a frozen part is
         // held (see holds in constraints/holds.ts). It should never be noted.
         for (const r of heldNow) {
@@ -1429,12 +1435,18 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // There and back: worked back as far as it went, as a new drag.
         const there = kin.snapshot();
         if (measured.pushed) {
-          if (measured.pushed.length > 0) pushMeasuring(b, control, { back: measured.pushed }, []);
+          if (measured.pushed.length > 0 && !stepping.length && !strike) {
+            pushMeasuring(b, control, { back: measured.pushed }, []);
+            settleKicks(kin);
+          }
         } else if (slideOf(b) >= 0) {
           if (Math.abs(joint) >= 0.01) slideMeasuring(b, -joint, []);
         } else if (ballOf(b) >= 0) {
           if (Math.abs(joint) >= 0.01) ballMeasuring(b, control, -joint, [], () => {}, true);
-        } else if (Math.abs(joint) >= 0.01 && !stepping.length) turn(b, -joint);
+        } else if (Math.abs(joint) >= 0.01 && !stepping.length && !strike) {
+          turn(b, -joint);
+          settleKicks(kin);
+        }
         const most = furthest(startPoses);
         const apart = furthest(startPoses, true);
         const free = apart.ldu > BACK && freeBack(startPoses, b);
