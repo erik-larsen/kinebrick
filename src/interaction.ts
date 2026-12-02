@@ -40,7 +40,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { knobTurn } from './turn.ts';
 
@@ -945,14 +945,8 @@ export function setUpInteraction(s: InteractionSetup) {
     let ranInto = false;
     for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
-        // Held afresh where it stands now. The holds chosen where it was may hold what it needs
-        // here (a train's bogies and couplings, held on the straight it started on, on the curve
-        // it has come to: the 7730's 12V motor stopped after 190 LDU), and its ways are counted
-        // with them let go: counted under them, they'd be none, and nothing would be held afresh.
-        s.kin.letGoAfterDrag();
-        const g = push.grabStart.clone().applyMatrix4(s.kin.poses[body]);
-        const directions = pointDirections(body, g);
-        if (directions > 0) s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) === directions);
+        // Held afresh where it stands now, the holds it had let go first (see holdForPush).
+        holdForPush(s.kin, body, push.grabStart);
         motorHeldIn = s.kin;
       }
       stuck = false;
