@@ -5,8 +5,8 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 722,
-      "partly": 232,
+      "works": 724,
+      "partly": 230,
       "no": 90,
       "functions": 1223
     },
@@ -26,9 +26,9 @@
     {
       "id": "lan-test-runners",
       "kind": "Your choice",
-      "title": "Other Macs on your network as test runners?",
-      "what": "You asked on 2 December whether only testing and benchmarking can go to other machines, as a pool used at will, each kept to one folder. Yes, and it is simpler than moving a session: no Claude session runs on them. A runner is one folder with a copy of the code, the LDraw library and the model files (about 1 GB). Claude sends it a commit and a list of sets; it runs the check, the viewer sweep or a frame-rate run and sends the result files back. One folder is kept by a standard macOS account made for this, with Remote Login for that account only and one SSH key that can start only the runner's script. Your part on each runner: make the account, turn on Remote Login for it, and paste one line that Claude gives you. Claude's part: about a day of script work, and a proof that a runner gives the same records as this Mac.",
-      "effect": "A check of all 186 sets or a whole viewer sweep no longer competes with the sessions' own runs on this Mac (today the sweep took 2 hours 55 minutes beside a check). Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
+      "title": "Test runners: start the build",
+      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. On each iMac: Remote Login for that account only, Node.js 26.13.0 and git; a short setup note comes with the build.",
+      "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
       "reply": "Build the test runners",
       "since": "2026-12-02"
     }
@@ -36,7 +36,7 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "The worker builds the paddle gearboxes as a recognised stepper (decisions 445, 448, 449): the Porsche 42056's is merged and works; the Bugatti 42083's and the Lamborghini 42115's are on a second branch that waits for one change to the viewer sweep and then for Claude's gate. After that the worker starts System hinges (decision 446). The solver owner works on the free-parts rule, a rule that keeps still what nothing drives and a turn does not need: its mode \"wheels\" gains three functions and loses one, and it comes to Claude's gate when it loses none (decision 447). The 43093 as a friction pin is parked on its branch (decision 441)."
+      "what": "All three paddle gearboxes work (the Porsche 42056, the Bugatti 42083, the Lamborghini 42115; decisions 450, 459). In Claude's gate next: the worker's first System hinges branch (doors on studs, round pegs; no function of the 186 changes, one trial function gained) and a mend of the viewer's push from the train work. The worker now plans pneumatics: 41 functions in 12 sets, 24 failing and 12 skipped, where a valve's lever cannot be worked and nothing ties a valve to its cylinders (decision 458); no build before Claude's word. After that, a survey of the loose-part functions. Clips are planned and parked (decision 455). The solver owner works on the free-parts rule (decision 447)."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -691,6 +691,14 @@
     {
       "date": "2026-12-02",
       "what": "You agreed with Claude's order of the train gaps and kept the train work on this Mac (decision 453). The MacBook Air is not used for now."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The Bugatti 42083's and the Lamborghini 42115's paddle gearboxes work (decision 459): a paddle's pawl strikes a roller of a pin wheel and steps it a quarter turn, and a kicker arm steps the second selector once in four. 724 functions work, 230 partly, 90 do not. Claude judged both \"shown\" in the viewer: the paddle's travel before the strike is short in the model itself; what the viewer leaves out is the pawl carrying the roller round after the strike."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The not-driven functions hold no general rule any more; pneumatics is planned first (decision 458). The clips plan is ruled on and parked, and the trial set 10179's list proposal is not accepted for want of its booklet (decision 455)."
     }
   ]
 }
