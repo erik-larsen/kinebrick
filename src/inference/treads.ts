@@ -139,3 +139,41 @@ export function findTreads(cyls: WorldCylinder[], bodyOf: number[], roles: strin
   }
   return treads;
 }
+
+// A Technic beam's sides lie this far either side of the line of its holes, as LDraw draws it
+// (the 32271 bent liftarm's faces at x = ±9, its ends rounded to that radius about its end holes).
+export const BEAM_HALF_WIDTH = 9;
+
+// A ski or skid (a part the model names as one, see PlacedPart.ski) slides on the floor along its
+// length and neither sideways nor down: a tread that can't turn, as a train motor's wheels slide
+// along their rail (see Tread.fixed), so it has lift and sideways rows and no rolling row. It
+// touches at the two ends of its flat bottom: under the end holes of its longest straight row of
+// holes, a beam's half-width below their line (round them, as a tread of that radius about each
+// hole's axis, its lowest point is there). The bent liftarm's short arm, the ski's tip, rises off
+// the floor.
+export function skiTreads(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: number[]): Tread[] {
+  return parts.flatMap((p, part) => {
+    if (!p.ski) return [];
+    const holes = cyls
+      .filter((c) => c.part === part && c.gender === 'F')
+      .map((c) => ({ at: c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, sec) => sum + sec.length, 0) / 2), dir: c.dir.clone() }));
+    // The longest straight row: of the pairs of holes, the one with the most holes on its line
+    // (to half an LDU), and of those the furthest apart.
+    let best: { a: number; b: number; on: number; length: number } | null = null;
+    for (let a = 0; a < holes.length; a++) {
+      for (let b = a + 1; b < holes.length; b++) {
+        const line = holes[b].at.clone().sub(holes[a].at);
+        const length = line.length();
+        if (length < 1) continue;
+        line.normalize();
+        const on = holes.filter((h) => {
+          const off = h.at.clone().sub(holes[a].at);
+          return off.addScaledVector(line, -off.dot(line)).length() < 0.5;
+        }).length;
+        if (!best || on > best.on || (on === best.on && length > best.length)) best = { a, b, on, length };
+      }
+    }
+    if (!best) return [];
+    return [best.a, best.b].map((k) => ({ part, body: bodyOf[part], center: holes[k].at.clone(), axis: holes[k].dir.clone(), radius: BEAM_HALF_WIDTH, fixed: true }));
+  });
+}

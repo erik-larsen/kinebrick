@@ -35,7 +35,7 @@ import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.
 import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
 import { anchorsOf, findRails, findRiders, magnetCouplings, railJoins, smallGroups, stiffMagnetHinges } from './inference/trains.ts';
-import { findTreads, trackTreads } from './inference/treads.ts';
+import { findTreads, skiTreads, trackTreads } from './inference/treads.ts';
 export { axesCrossing, closestPoints, findMeshes, meshesChanged } from './inference/gears.ts';
 export { withoutSlidesOnCouplers } from './inference/joints.ts';
 export { lineUpBalls } from './inference/lineUp.ts';
@@ -110,7 +110,7 @@ export interface Tread {
   // For a track's wheel, the radius it rolls at: its path's. The track's run along the ground
   // moves at the path's speed, though its links reach further out (to `radius`) under the wheel.
   rollRadius?: number;
-  fixed?: boolean; // a wheel that's part of its body and can't turn (a train motor's), which slides along the rail rather than rolling
+  fixed?: boolean; // a wheel that's part of its body and can't turn (a train motor's), which slides along the rail rather than rolling; or a ski's end (see skiTreads), which slides on the floor
   // For an end of a track's run along the ground (see trackTreads), on what carries the run there
   // and doesn't turn with the track: the track's wheel that drives the run, and the radius it
   // drives it at (its path's). The run there moves as that wheel's rim does at that radius.
@@ -636,6 +636,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // A removed part rides along with what's nearest, as a loose part does, but isn't loose: it isn't there.
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
   treads.push(...trackTreads(loops, parts, joints));
+  treads.push(...skiTreads(parts, cyls, bodyOf));
   // After chainHooks, as a string reads which parts are loose.
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];

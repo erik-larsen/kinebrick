@@ -17,6 +17,7 @@ export interface PlacedPart {
   within?: string[]; // the submodels it's in, outermost (the one the main model places) first, if not the main model itself
   path?: PlacedPath; // the path it's a link (or segment) of, if a path's submodel placed it
   removed?: boolean; // removed by an erratum (see REMOVED): it keeps its number, but isn't there
+  ski?: boolean; // a ski or a skid, named by the model's SKI setting (see ModelSettings): it slides on the floor
 }
 
 // Something flexible drawn along a path, as the LDCad program generates it: a chain or track
@@ -386,6 +387,10 @@ export function embeddedParts(text: string): Map<string, string> {
 export interface ModelSettings {
   scrub?: number; // percent
   slides?: ModelSlide[];
+  // The parts that are skis or skids, each by its file and where it's placed: "0 !KINEBRICK SKI
+  // [part=32271.dat] [at=x y z]". A ski is built of an ordinary part (both Snowmobiles' are bent
+  // liftarms), so it's named in the model, not by a role.
+  skis?: { part: string; at: Vector3 }[];
 }
 
 export interface ModelSlide {
@@ -400,6 +405,11 @@ export function modelSettings(text: string): ModelSettings {
   for (const line of [...modelFiles(text).values()][0] ?? []) {
     const scrub = /^\s*0\s+!KINEBRICK\s+SCRUB\b.*\[percent=([\d.]+)\]/.exec(line);
     if (scrub) settings.scrub = Number(scrub[1]);
+    if (/^\s*0\s+!KINEBRICK\s+SKI\b/.test(line)) {
+      const part = /\[part=([^\]]*)\]/.exec(line)?.[1] ?? '';
+      const at = (/\[at=([^\]]*)\]/.exec(line)?.[1] ?? '').split(/[\s,]+/).filter(Boolean).map(Number);
+      if (part && at.length === 3) (settings.skis ??= []).push({ part: normalizePartName(part), at: new Vector3(...at) });
+    }
     if (/^\s*0\s+!KINEBRICK\s+SLIDE\b/.test(line)) {
       const field = (name: string) => new RegExp(`\\[${name}=([^\\]]*)\\]`).exec(line)?.[1] ?? '';
       const numbers = (text: string) => text.split(/[\s,]+/).filter(Boolean).map(Number);
@@ -581,6 +591,11 @@ export function parseModel(
   chainPaths(parts);
   // Every path placed, whether drawn with parts (a chain's links) or shapes (a string's).
   const paths = [...new Set([...parts.flatMap((p) => (p.path ? [p.path] : [])), ...shapes.flatMap((s) => (s.path ? [s.path] : []))])];
+  // The skis the model names (see ModelSettings): the part of that file placed there.
+  for (const ski of modelSettings(text).skis ?? []) {
+    const part = parts.find((p) => p.name === ski.part && new Vector3().setFromMatrixPosition(p.matrix).distanceTo(ski.at) < 1);
+    if (part) part.ski = true;
+  }
   return { parts, shapes, paths };
 }
 
