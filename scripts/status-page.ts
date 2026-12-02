@@ -12,7 +12,8 @@
 //   npm run status -- --trains     the train sets' page instead (see docs/plan.md, "The train
 //                                  track"), from data/trains/ and models/train-sets.csv: every set
 //                                  with track, each linked to its model in the preview-train
-//                                  viewer; written to dist/trains.html
+//                                  viewer; written to dist/trains.html. With the train benchmark's
+//                                  frames a second (data/train-fps.json, scripts/train-fps.ts).
 
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,6 +29,9 @@ type Swept = { date: string; commit: string; functions: { function: number; msOn
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? join('dist', trains ? 'trains.html' : 'status.html');
 const TRAIN_VIEWER = 'https://erik-larsen.github.io/kinebrick/preview-train/?train=';
+// The train benchmark's figures (scripts/train-fps.ts): the frames a second with a train running,
+// on average and at the lowest, for each train set measured.
+const trainFps: Record<string, { average: number; lowest: number }> = trains && existsSync(join('data', 'train-fps.json')) ? JSON.parse(readFileSync(join('data', 'train-fps.json'), 'utf-8')) : {};
 
 // The fields of a CSV line. Fields may be quoted, with commas inside.
 function csvFields(line: string): string[] {
@@ -72,6 +76,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     file: set.curated?.model ?? '',
     omr: row.omr_url ?? '',
     ...(trains ? { link: TRAIN_VIEWER + encodeURIComponent(modelName(set.curated?.model) + '.mpd') } : {}),
+    // Its train's frames a second in the viewer, on average and at the lowest, if measured.
+    ...(trainFps[set.set] ? { fps: [trainFps[set.set].average, trainFps[set.set].lowest] } : {}),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),

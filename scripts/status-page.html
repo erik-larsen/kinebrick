@@ -159,6 +159,8 @@ function treemap(items, W, H) {
 }
 
 const pct = (s) => (s.share === null ? 'nothing checked' : Math.round(s.share * 100) + '%');
+// A train set's frames a second in the viewer with its train running (see train-fps.ts): average and lowest.
+const fps = (s) => `${s.fps[0]} fps average, ${s.fps[1]} min`;
 // A time in the viewer, in ms, as the page writes it.
 const ms = (n) => (n === null || n === undefined ? 'not timed' : Math.round(n).toLocaleString('en') + ' ms');
 // Where a set opens in Kinebrick: on the preview site where it has the set, else in the viewer on this computer.
@@ -178,7 +180,7 @@ function show(s) {
   title.append(link(`${s.number} ${s.name}`, opens(s)));
   const sub = el('p', 'sub', `${s.year} · `);
   const pieces = `${s.pieces.toLocaleString('en')} pieces`;
-  sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
+  sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.fps ? ` · ${fps(s)} with its train running` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
   d.replaceChildren(title, sub);
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));
   const list = el('ul');
@@ -205,11 +207,12 @@ function draw() {
     b.type = 'button';
     b.dataset.set = s.set;
     b.style.cssText = `left:${r.x}px;top:${r.y}px;width:${Math.max(1, r.w - 1)}px;height:${Math.max(1, r.h - 1)}px`;
-    b.title = `${s.number} ${s.name}: ${s.works} of ${s.checked} work (${pct(s)}), ${s.pieces} pieces`;
+    b.title = `${s.number} ${s.name}: ${s.works} of ${s.checked} work (${pct(s)}), ${s.pieces} pieces${s.fps ? `, ${fps(s)}` : ''}`;
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(picked === s.set));
     if (r.w > 44 && r.h > 20) b.append(s.number);
     if (r.w > 96 && r.h > 50) b.append(el('small', '', s.name), el('small', '', pct(s)));
+    if (s.fps && r.w > 96 && r.h > 64) b.append(el('small', '', fps(s)));
     b.addEventListener('click', () => show(s));
     map.append(b);
   }
