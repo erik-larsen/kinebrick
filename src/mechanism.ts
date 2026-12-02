@@ -205,6 +205,7 @@ export interface Mechanism {
   treads: Tread[];
   gears: Gear[];
   meshes: Mesh[];
+  loopPins?: number[]; // the friction pins freed because they weld a loop that something works (see loopPins)
   // Parts not attached to the rest of the model (by any connection, gear meshes aside):
   // everything outside the largest group of parts attached to each other. Usually a sign
   // that a part is in the wrong place.
@@ -361,8 +362,157 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
       mech = found.mech ?? build(new Set());
     }
   }
+  // A loop that friction pins weld still, which something can work, turns on them (decision 433):
+  // its pins are freed, stiff, as the actuators' pivots are. See loopPins.
+  if (LOOP_PINS && FRICTION_RIGID && !allFree && mech.connections.some((c) => c.held)) {
+    const debug = typeof process !== 'undefined' ? (process.env?.KINEBRICK_LOOP_DEBUG ?? '').split(',').filter(Boolean).map(Number) : [];
+    const pins = loopPins(mech, (more) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...more]), slid, touching), debug);
+    if (pins.length) {
+      freed = new Set([...freed, ...pins]);
+      mech = build(new Set());
+      mech.loopPins = pins;
+    }
+  }
   const guide = racksToGuide(mech);
-  return { mech: guide.size ? build(guide) : mech, pivots };
+  const out = guide.size ? build(guide) : mech;
+  if (mech.loopPins && out !== mech) out.loopPins = mech.loopPins;
+  return { mech: out, pivots };
+}
+
+// The friction pins of the loops that friction pins weld still (decision 433 of 2026-12-02, its
+// second wording). A linkage built on friction pins whose loop also holds something a drive or a
+// hand works (a shaft, a slide, a ball, a universal joint) is a mechanism, and its pins turn when
+// it is worked: held, they weld it (the 42039's crank and rod, the 42077's rear body links, each on
+// 43093s whose axle end is fixed and whose pin end is held). A frame of beams pinned into a loop
+// with nothing else in it stays rigid: nothing works it.
+// The graph is that of the build with every friction pin free, made without building it: its nodes
+// are the pieces (the parts joined by connections that aren't held, rigid or stud, as drivenPins
+// makes them); a piece whose joints all lie on one line is taken into a neighbour (across a held
+// end where it has one), as it only spins idly on that line (an axle in two holes, a pin), so that
+// no motion of the loop as read is counted that doesn't change its shape; its edges are the
+// connections that turn or slide between two pieces and the held ones, those between the same two
+// pieces on one line taken as one. For each held edge, its loops: every shortest path between its
+// two pieces that avoids it, closed by it. All of them, as one set of edges, so that which is taken
+// doesn't hang on the order of the parts. They are a candidate when they have an edge that is no
+// friction pin's, and as read (`mech`, the pins held) none of their edges moves in any free motion,
+// measured between the two pieces' own bodies. Then one build with every candidate's held pins
+// freed (`withFreed`) says which have a motion: those held pins are returned.
+const LOOP_PINS = typeof process === 'undefined' || process.env?.KINEBRICK_LOOP_PINS !== '0';
+interface LoopEdge { a: number; b: number; conns: Connection[]; held: boolean; friction: boolean }
+export function loopPins(mech: Mechanism, withFreed: (pins: Set<number>) => Mechanism, debug: number[] = []): number[] {
+  const n = mech.bodyOf.length;
+  const roles = mech.roles;
+  const isFriction = (c: Connection) => roles[c.male] === 'friction pin' || roles[c.female] === 'friction pin';
+  const pinOf = (c: Connection) => (roles[c.male] === 'friction pin' ? c.male : c.female);
+  const piece = Array.from({ length: n }, (_, i) => i);
+  const find = (i: number): number => (piece[i] === i ? i : (piece[i] = find(piece[i])));
+  for (const c of mech.connections) {
+    if (c.held || (c.kind !== 'rigid' && c.kind !== 'stud')) continue;
+    const [a, b] = [find(c.male), find(c.female)];
+    if (a !== b) piece[Math.max(a, b)] = Math.min(a, b);
+  }
+  const turning = mech.connections.filter((c) => (c.held ? isFriction(c) : c.kind === 'revolute' || c.kind === 'slide' || c.kind === 'ball' || c.kind === 'coupling'));
+  if (!turning.some((c) => c.held)) return [];
+  const sameLine = (c: Connection, d: Connection) => {
+    if (c.kind === 'ball' || d.kind === 'ball' || c.kind === 'coupling' || d.kind === 'coupling') return c.kind === d.kind && c.from.distanceTo(d.from) < ALIGN_TOLERANCE;
+    const [u, v] = [new Vector3().subVectors(c.to, c.from).normalize(), new Vector3().subVectors(d.to, d.from).normalize()];
+    return new Vector3().crossVectors(u, v).length() < ANGLE_TOLERANCE && new Vector3().subVectors(d.from, c.from).cross(u).length() < ALIGN_TOLERANCE;
+  };
+  for (let taken = true; taken; ) {
+    taken = false;
+    const onPiece = new Map<number, Connection[]>();
+    for (const c of turning) {
+      const [a, b] = [find(c.male), find(c.female)];
+      if (a === b) continue;
+      for (const p of [a, b]) onPiece.set(p, [...(onPiece.get(p) ?? []), c]);
+    }
+    const at = (c: Connection) => [c.from.x, c.from.y, c.from.z];
+    const before = (u: number[], v: number[]) => u[0] - v[0] || u[1] - v[1] || u[2] - v[2];
+    const lowest = (list: Connection[]) => list.map(at).sort(before)[0];
+    // In order of where they are, not of the parts in the file, and into the neighbour across a
+    // held end first, then the nearest in that order: the same graph however the file is ordered.
+    for (const [p, list] of [...onPiece].sort((x, y) => before(lowest(x[1]), lowest(y[1])))) {
+      if (find(p) !== p || list.length < 2 || !list.every((c) => sameLine(c, list[0]))) continue;
+      const across = [...list].sort((x, y) => Number(!!y.held) - Number(!!x.held) || before(at(x), at(y)))[0];
+      const q = find(across.male) === p ? find(across.female) : find(across.male);
+      if (q === p) continue;
+      piece[p] = q;
+      taken = true;
+      break;
+    }
+  }
+  const edges: LoopEdge[] = [];
+  const byPair = new Map<string, LoopEdge[]>();
+  for (const c of turning) {
+    const [a, b] = [find(c.male), find(c.female)];
+    if (a === b) continue;
+    const key = a < b ? `${a},${b}` : `${b},${a}`;
+    const list = byPair.get(key) ?? [];
+    const same = list.find((e) => sameLine(e.conns[0], c));
+    if (same) {
+      same.conns.push(c);
+      same.held ||= !!c.held;
+      same.friction &&= isFriction(c);
+    } else {
+      const e = { a: Math.min(a, b), b: Math.max(a, b), conns: [c], held: !!c.held, friction: isFriction(c) };
+      list.push(e);
+      edges.push(e);
+    }
+    byPair.set(key, list);
+  }
+  const around = new Map<number, number[]>();
+  edges.forEach((e, k) => {
+    around.set(e.a, [...(around.get(e.a) ?? []), k]);
+    around.set(e.b, [...(around.get(e.b) ?? []), k]);
+  });
+  // Which edges move: in any free motion of `m`, the bodies of their two pieces apart, at points
+  // on the joint's line and off it.
+  const movingIn = (m: Mechanism, list: LoopEdge[]) => {
+    const kin = new Kinematics(m);
+    const motions = kin.freeMotions();
+    return list.map((e) => {
+      const [a, b] = [m.bodyOf[e.a], m.bodyOf[e.b]];
+      if (a === b) return false;
+      const c = e.conns[0];
+      const axis = new Vector3().subVectors(c.to, c.from);
+      const side = new Vector3(1, 0, 0).cross(axis);
+      const off = side.lengthSq() > 1e-12 ? side.normalize() : new Vector3(0, 1, 0);
+      const points = [c.from, c.to, c.from.clone().add(off)];
+      return motions.some((mo) => points.some((p) => kin.pointVelocity(mo, a, p).sub(kin.pointVelocity(mo, b, p)).length() > 1e-6));
+    });
+  };
+  const movesAsRead = movingIn(mech, edges);
+  const distances = (from: number, without: number) => {
+    const d = new Map<number, number>([[from, 0]]);
+    for (let front = [from]; front.length; ) {
+      const ahead: number[] = [];
+      for (const p of front) for (const k of around.get(p) ?? []) {
+        if (k === without) continue;
+        const q = edges[k].a === p ? edges[k].b : edges[k].a;
+        if (!d.has(q)) d.set(q, d.get(p)! + 1), ahead.push(q);
+      }
+      front = ahead;
+    }
+    return d;
+  };
+  const loops: number[][] = [];
+  edges.forEach((h, k) => {
+    if (!h.held) return;
+    const [du, dv] = [distances(h.a, k), distances(h.b, k)];
+    const d = du.get(h.b);
+    if (d === undefined) return;
+    const on = edges.map((e, j) => j === k || (du.has(e.a) && dv.has(e.b) && du.get(e.a)! + 1 + dv.get(e.b)! === d) || (du.has(e.b) && dv.has(e.a) && du.get(e.b)! + 1 + dv.get(e.a)! === d));
+    const loop = edges.map((_, j) => j).filter((j) => on[j]);
+    const wanted = loop.some((j) => edges[j].conns.some((c) => debug.includes(c.male) || debug.includes(c.female)));
+    const candidate = loop.some((j) => !edges[j].friction) && !loop.some((j) => movesAsRead[j]);
+    if (wanted) console.log(`loop debug: held edge p${h.conns[0].male}-p${h.conns[0].female}, length ${d + 1}, ${loop.length} edges on its shortest loops, not friction: ${loop.filter((j) => !edges[j].friction).map((j) => `p${edges[j].conns[0].male}-p${edges[j].conns[0].female} ${edges[j].conns[0].kind}`).join(' ')}; moving as read: ${loop.filter((j) => movesAsRead[j]).map((j) => `p${edges[j].conns[0].male}-p${edges[j].conns[0].female} ${edges[j].conns[0].kind}`).join(' ')}; candidate ${candidate}`);
+    if (candidate) loops.push(loop);
+  });
+  if (!loops.length) return [];
+  const pinsOf = (loop: number[]) => loop.filter((j) => edges[j].held).flatMap((j) => edges[j].conns.filter((c) => c.held).map(pinOf));
+  const freedMech = withFreed(new Set(loops.flatMap(pinsOf)));
+  const movesFreed = movingIn(freedMech, edges);
+  return [...new Set(loops.filter((loop) => loop.some((j) => movesFreed[j])).flatMap(pinsOf))].sort((x, y) => x - y);
 }
 
 // The friction pins that hold a linear actuator's slide still (see inferMechanism), with the

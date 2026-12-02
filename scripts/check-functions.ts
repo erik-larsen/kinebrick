@@ -1114,14 +1114,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           use(loaded.read(asLoaded.parts, freed, slid));
           const probe = (sign: number) => {
             const link = kin.parentLink(worked(c));
-            if (!link) return { went: 0, dead: false };
+            if (!link) return { went: 0, dead: false, moved: new Set<number>() };
             const before = kin.snapshot();
+            const start = kin.poses.map((p) => p.clone());
             kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(link.joint) !== null, link.joint);
             const went = kin.turnJoint(link.joint, sign * REACH, () => true);
             const dead = Math.abs(went) < REACH - 1e-9 && kin.atDeadPoint(link.joint);
+            const moved = new Set(kin.poses.flatMap((p, b) => (p.equals(start[b]) ? [] : [b])));
             kin.letGoAfterDrag();
             kin.restore(before);
-            return { went: Math.abs(went), dead };
+            return { went: Math.abs(went), dead, moved };
           };
           const first = [1, -1].map(probe);
           if (first.some((p) => p.dead)) {
@@ -1129,7 +1131,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
               const p = probe(sign);
               return !p.dead && p.went > first[k].went;
             })());
-            const more = pinsByTrial(heldPins(mech, c, freed), (pins) => withFreed(pins, further));
+            const loop = new Set(first.flatMap((p) => (p.dead ? [...p.moved] : [])));
+            const more = pinsByTrial(heldPins(mech, c, freed, loop), (pins) => withFreed(pins, further));
             for (const pin of more) freed.add(pin);
             if (more.length) noteFreed(more, `${ref}, at a dead point`);
           }

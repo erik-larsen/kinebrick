@@ -119,7 +119,9 @@ const NEAREST = 64;
 // marks held (see fixPins), by how many connections apart they are from the part. First come
 // those that join the part's own body (`own` says how many), then the rest, NEAREST in all; none
 // of those in `freed`.
-export function heldPins(read: Mechanism, part: number, freed: Set<number> = new Set()): { pins: number[]; own: number } {
+// With `bodies`, those that join one of them come first instead of those on the part's own body:
+// the bodies a drag moved before it stopped at a dead point, whose loop the pins bind (decision 433).
+export function heldPins(read: Mechanism, part: number, freed: Set<number> = new Set(), bodies: Set<number> | null = null): { pins: number[]; own: number } {
   const held = new Set(read.connections.filter((c) => c.held && !freed.has(c.male)).map((c) => c.male));
   const next = new Map<number, number[]>();
   const link = (a: number, b: number) => next.set(a, [...(next.get(a) ?? []), b]);
@@ -138,7 +140,8 @@ export function heldPins(read: Mechanism, part: number, freed: Set<number> = new
   // touches that: there the pins are taken by how many connections apart they are only (decision
   // 433: the 8274's auger, whose pins were not among the frame's 64 nearest).
   const inFrame = (read.frames ?? [0]).includes(body);
-  const touches = (pin: number) => !inFrame && read.connections.some((c) => c.held && c.male === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
+  const near = (b: number) => (bodies ? bodies.has(b) && !(read.frames ?? [0]).includes(b) : b === body);
+  const touches = (pin: number) => (bodies !== null || !inFrame) && read.connections.some((c) => c.held && c.male === pin && (near(read.bodyOf[c.female]) || near(read.bodyOf[c.male])));
   const sorted = [...held].sort((x, y) => Number(touches(y)) - Number(touches(x)) || (hops.get(x) ?? Infinity) - (hops.get(y) ?? Infinity) || x - y);
   return { pins: sorted.slice(0, NEAREST), own: Math.min(NEAREST, sorted.filter(touches).length) };
 }
