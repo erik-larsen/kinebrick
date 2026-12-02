@@ -850,10 +850,15 @@ export function setUpInteraction(s: InteractionSetup) {
     if (!link || !s.kin.turnsLikeAKnob(body)) return 0;
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     const way = sign * counterClockwiseFrom(part, seenFrom, true);
+    // A stepper's pawl it carries pushes the wheel round, as a drag's does (see src/steps.ts).
+    const steppers = stepsWorked(s.kin, body);
+    const from = s.kin.jointAngles[link.joint];
+    holdPawls(s.kin, steppers);
     s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
     const allowed = () => s.blockedBy() === null;
     const turned = s.kin.turnJoint(link.joint, way * angle, allowed);
     s.kin.letGoAfterDrag();
+    if (steppers.length) endSteps(s.kin, steppers, body, from);
     motorHeldIn = null;
     s.onMoved();
     return turned * way;
