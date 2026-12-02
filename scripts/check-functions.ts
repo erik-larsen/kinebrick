@@ -1051,6 +1051,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             freed.add(pin);
             noteFreed([pin], ref);
           }
+          // A control that sits in the frame as read, and still does with the pins found (none
+          // give it a motion), gets those that take it out of the frame, onto a joint of its own:
+          // it is then judged jammed on that joint, not part of the frame (decision 433: the
+          // 42078's fifth wheel, on the 43093s p11 and p12 held in the frame, jammed as on preview).
+          const inFrame = () => kin.frames.includes(worked(c)) || !kin.parentLink(worked(c));
+          if (pinTrial && freeWithEveryPin(allFree, c) && withFreed(new Set(), inFrame)) for (const pin of byTrial(c, () => !inFrame())) {
+            freed.add(pin);
+            noteFreed([pin], `${ref}, out of the frame`);
+          }
         }
         // So too a part the function lists to move that friction pins hold fast to what it's
         // measured against, but only where the control doesn't go (it jams, or a push has no
@@ -1091,6 +1100,38 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
                 noteFreed([pin], m.ref);
               }
             }
+          }
+        }
+        // Pins freed so that the control moves, and a drag of it then stops at a dead point: the
+        // search asks once more, for the pins that bind the loop further on (decision 433: the
+        // 42077's rear body, whose first pins let it go 0.13 rad, where the links p949 and p950
+        // still sit on held 43093s). A probe drag of its joint, REACH each way, holding nothing
+        // the drag doesn't need, with no collision test; the pins tried are the held ones nearest
+        // first, and a set counts if, each way the probe stopped at a dead point, it then goes
+        // further and stops for another reason or not at all. Once per control: what the search
+        // can try is bounded as pinsByTrial bounds it (NEAREST pins, halved).
+        if (pinTrial && freed.size) {
+          use(loaded.read(asLoaded.parts, freed, slid));
+          const probe = (sign: number) => {
+            const link = kin.parentLink(worked(c));
+            if (!link) return { went: 0, dead: false };
+            const before = kin.snapshot();
+            kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(link.joint) !== null, link.joint);
+            const went = kin.turnJoint(link.joint, sign * REACH, () => true);
+            const dead = Math.abs(went) < REACH - 1e-9 && kin.atDeadPoint(link.joint);
+            kin.letGoAfterDrag();
+            kin.restore(before);
+            return { went: Math.abs(went), dead };
+          };
+          const first = [1, -1].map(probe);
+          if (first.some((p) => p.dead)) {
+            const further = () => [1, -1].every((sign, k) => !first[k].dead || (() => {
+              const p = probe(sign);
+              return !p.dead && p.went > first[k].went;
+            })());
+            const more = pinsByTrial(heldPins(mech, c, freed), (pins) => withFreed(pins, further));
+            for (const pin of more) freed.add(pin);
+            if (more.length) noteFreed(more, `${ref}, at a dead point`);
           }
         }
         if (freed.size) {

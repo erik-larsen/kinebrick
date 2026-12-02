@@ -134,7 +134,11 @@ export function heldPins(read: Mechanism, part: number, freed: Set<number> = new
     front = ahead;
   }
   const body = read.bodyOf[part];
-  const touches = (pin: number) => read.connections.some((c) => c.held && c.male === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
+  // A part that sits in a frame as read has the frame for its body, and nearly every held pin
+  // touches that: there the pins are taken by how many connections apart they are only (decision
+  // 433: the 8274's auger, whose pins were not among the frame's 64 nearest).
+  const inFrame = (read.frames ?? [0]).includes(body);
+  const touches = (pin: number) => !inFrame && read.connections.some((c) => c.held && c.male === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
   const sorted = [...held].sort((x, y) => Number(touches(y)) - Number(touches(x)) || (hops.get(x) ?? Infinity) - (hops.get(y) ?? Infinity) || x - y);
   return { pins: sorted.slice(0, NEAREST), own: Math.min(NEAREST, sorted.filter(touches).length) };
 }
