@@ -1055,7 +1055,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // give it a motion), gets those that take it out of the frame, onto a joint of its own:
           // it is then judged jammed on that joint, not part of the frame (decision 433: the
           // 42078's fifth wheel, on the 43093s p11 and p12 held in the frame, jammed as on preview).
-          const inFrame = () => kin.frames.includes(worked(c)) || !kin.parentLink(worked(c));
+          // Only the frame: a body with no joint of its own that isn't the frame is pushed round as
+          // it is (the 42063's handlebars, which turn the fork as on preview).
+          const inFrame = () => kin.frames.includes(worked(c));
           if (pinTrial && freeWithEveryPin(allFree, c) && withFreed(new Set(), inFrame)) for (const pin of byTrial(c, () => !inFrame())) {
             freed.add(pin);
             noteFreed([pin], `${ref}, out of the frame`);
