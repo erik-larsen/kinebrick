@@ -1023,17 +1023,21 @@ export class Kinematics {
 
   // The tread that the model, tipped about the line of its contacts (or their point), brings down to
   // the floor soonest, and the axis it's tipped about (horizontal, through `through`).
-  // Whether a tread can bear its model (decision 435): it can't rise while its model's frame stands
-  // still, its springs holding their slides and its steering held. A tread whose body has a free
-  // motion against the frame that lifts its contact bears nothing, and is no support to settle
-  // onto: the 42060's two small wheels hang on a free arm (b20 on j22, on b21 on j23), and settled
-  // onto them, the truck pitched about its front axle as a wheel turned. The steering is held as
-  // the springs are, each tread's body kept from turning about the upright against its frame: a
-  // steered wheel bears through its steering, but turned, a raked fork or a kingpin with caster
-  // lifts or lowers its contact (free, the 8208, 8832, 42075 and four more stood on one axle).
-  // Worked out once for every tread, where the model was built (before it's tipped), with no
-  // tread on the ground: a motion lifts a contact if it moves it upward by any amount over
-  // rounding.
+  // Whether a tread can bear its model (decision 435): no motion of the model against its frame
+  // raises it while lowering none of the model's other treads, its springs holding their slides
+  // and its steering held. A tread that can rise so bears nothing, and is no part of a footing nor
+  // a support to settle onto: the 42060's two small wheels hang on a free arm (b20 on j22, on b21
+  // on j23), which raises both together; settled onto them, the truck pitched about its front axle
+  // as a wheel turned. A pair on a rocking axle bears: rocking raises one and lowers the other (the
+  // 42114's rear half, the 8849's front axle). The steering is held as the springs are, each
+  // tread's body kept from turning about the upright against its frame: a steered wheel bears
+  // through its steering, but turned, a raked fork or a kingpin with caster lifts or lowers its
+  // contact. A wheel's height is taken under its spin axis (its centre put on the axis of the
+  // joint it turns on), so its spinning, which moves the point at its bottom where its centre sits
+  // a hair off that axis, lifts nothing (the 8208's rear wheel). Worked out once for every tread,
+  // where the model was built (before it's tipped), with no tread on the ground; a tread rises
+  // freely if its rise isn't, to within rounding, a sum of the others' falls (Farkas: then every
+  // motion that raises it lowers one of them).
   private bearing: boolean[] | null = null;
   private bears(i: number): boolean {
     if (!this.bearing) {
@@ -1054,25 +1058,38 @@ export class Kinematics {
       const rows = [...this.buildEquations(null, slip, true), ...this.springRows(), ...headings];
       const motions = nullSpace(inBasis(rows, basis), basis[0].length).map((z) => fromBasis(z, basis));
       this.contactTreads = contacts;
-      this.bearing = this.mech.treads.map((tread, k) => {
-        const frame = this.frameOf[tread.body];
+      // Where each tread's height is measured: its contact, moved by as much as its centre is off
+      // the axis of the joint it turns on.
+      const under = this.mech.treads.map((tread, k) => {
         const p = this.contactPoint(k);
-        if (tread.body === frame || p === null || motions.length === 0) return true;
-        const still = [0, 1, 2, 3, 4, 5].map((c) => motions.map((m) => m[6 * frame + c]));
-        const own = mixes(motions, nullSpace(still, motions.length));
-        // A round wheel stands as high however it spins, but the point at its bottom moves up or
-        // down where its centre sits a hair off the axis it spins on: by at most that offset for
-        // each radian. That much isn't counted as lifting it.
+        if (!p) return null;
         const link = this.parentLink(tread.body);
         const j = link ? this.mech.joints[link.joint] : null;
-        let offset = 0;
-        if (j && j.kind === 'revolute') {
-          const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
-          const dir = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
-          const off = tread.center.clone().applyMatrix4(this.poses[tread.body]).sub(from);
-          offset = off.addScaledVector(dir, -off.dot(dir)).length();
+        if (!j || j.kind !== 'revolute') return p;
+        const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+        const dir = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
+        const centre = tread.center.clone().applyMatrix4(this.poses[tread.body]);
+        const off = centre.clone().sub(from);
+        const onAxis = from.addScaledVector(dir, off.dot(dir));
+        return p.clone().add(onAxis.sub(centre));
+      });
+      // For each frame, its own motions (the frame still), and each tread's rise in each.
+      const ownOf = new Map<number, number[][]>();
+      const rise = this.mech.treads.map((tread, k) => {
+        const frame = this.frameOf[tread.body];
+        if (!ownOf.has(frame)) {
+          const still = [0, 1, 2, 3, 4, 5].map((c) => motions.map((m) => m[6 * frame + c]));
+          ownOf.set(frame, motions.length ? mixes(motions, nullSpace(still, motions.length)) : []);
         }
-        return own.every((m) => Math.abs(this.pointVelocity(m, tread.body, p).y) < 1e-6 + offset * (link ? Math.abs(this.jointRate(m, link.joint)) : 0));
+        const q = under[k];
+        return q ? ownOf.get(frame)!.map((m) => -this.pointVelocity(m, tread.body, q).y) : [];
+      });
+      this.bearing = this.mech.treads.map((tread, k) => {
+        const frame = this.frameOf[tread.body];
+        const r = rise[k];
+        if (tread.body === frame || r.length === 0 || Math.hypot(...r) < 1e-6) return true;
+        const others = rise.filter((o, m) => m !== k && o.length === r.length && this.frameOf[this.mech.treads[m].body] === frame);
+        return coneMiss(others, r) < 1e-6;
       });
     }
     return this.bearing[i];
@@ -4905,3 +4922,42 @@ function leastScrub(motions: number[][], slip: Slip, limit: number, usual = limi
   return orthonormalize(mixes(motions, kept));
 }
 
+// How far `b` is from the cone of `columns`' falls: the least |Σ y_j columns_j + b| over y_j ≥ 0
+// (non-negative least squares, Lawson and Hanson's way). 0 where b's rise is a sum of their falls.
+function coneMiss(columns: number[][], b: number[]): number {
+  const n = columns.length;
+  const target = b.map((x) => -x);
+  const x = new Array(n).fill(0);
+  const passive = new Set<number>();
+  const residual = () => target.map((t, r) => t - columns.reduce((sum, c, j) => sum + c[r] * x[j], 0));
+  const solveOn = (set: number[]) => {
+    const a = set.map((p) => set.map((q) => dot(columns[p], columns[q])));
+    return solveSymmetric(a, set.map((p) => dot(columns[p], target)), 1e-12);
+  };
+  for (let round = 0; round < 3 * n + 3; round++) {
+    const res = residual();
+    const w = columns.map((c) => dot(c, res));
+    let t = -1;
+    for (let j = 0; j < n; j++) if (!passive.has(j) && w[j] > 1e-12 && (t < 0 || w[j] > w[t])) t = j;
+    if (t < 0) break;
+    passive.add(t);
+    for (let inner = 0; inner < 3 * n + 3; inner++) {
+      const set = [...passive];
+      const z = solveOn(set);
+      if (z.every((v) => v > 0)) {
+        set.forEach((p, k) => (x[p] = z[k]));
+        break;
+      }
+      let alpha = Infinity;
+      set.forEach((p, k) => {
+        if (z[k] <= 0) alpha = Math.min(alpha, x[p] / (x[p] - z[k]));
+      });
+      set.forEach((p, k) => (x[p] += alpha * (z[k] - x[p])));
+      for (const p of set) if (x[p] <= 1e-15) {
+        x[p] = 0;
+        passive.delete(p);
+      }
+    }
+  }
+  return Math.hypot(...residual());
+}
