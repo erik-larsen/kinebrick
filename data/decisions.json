@@ -1,13 +1,13 @@
 {
   "state": {
     "main": {
-      "works": 693,
-      "moved": "2026-11-21"
+      "works": 721,
+      "moved": "2026-12-02"
     },
     "preview": {
-      "works": 706,
-      "partly": 247,
-      "no": 91,
+      "works": 724,
+      "partly": 230,
+      "no": 90,
       "functions": 1223
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -24,58 +24,48 @@
   },
   "waiting": [
     {
-      "id": "pause",
-      "kind": "Decision",
-      "title": "The performance work is done: does the set work start again?",
-      "since": "2026-12-01",
-      "what": "You paused the set work on 25 November to make Kinebrick faster first. All nine steps of that work are now merged into preview (decision 405). The whole check takes about 2.4 times less work, and no function's result changed.",
-      "effect": "On your word the sessions take up the sets again: the functions that work partly or not at all, where the list stood on 25 November (decision 376). Until then they stay idle.",
-      "confidence": "Claude checked each step on all 186 sets. One measure is still owed and does not block this: the whole viewer sweep on the last two steps (eight sets are swept so far, all verdicts the same).",
-      "links": [
-        {
-          "label": "Status page",
-          "url": "https://claude.ai/artifact/8NVghVnAY8hsbqA81yw3XV"
-        }
-      ],
-      "reply": "Start the set work"
+      "id": "train-downloads-2-december",
+      "kind": "Your choice",
+      "title": "The train work downloaded 62 files today without your word: keep them?",
+      "what": "For the trains sold without track, the train owner's scripts fetched files from the LDraw OMR (library.ldraw.org, the same source as every model in the project) on 2 December: 51 model files (.mpd), 10 pages of the OMR's listing and 1 list of versions, 8.6 MB in all. 42 of the model files are the trackless trains' own, in omr/trains; the others are sets the OMR has added since 11 November, in omr/all. No one had given the word, and a download needs yours each time. The fault is partly Claude's: the order for the trackless trains needed their files and did not say so. The train owner has stopped and has the rule now. The 41 trackless train layouts on preview-train are built from these files.",
+      "effect": "If you keep them: the trackless trains stay as built (23 of 41 run a full lap). If not: Claude has the files removed and the trackless layouts taken off preview-train. Either way nothing more is downloaded without your word. You can also give a standing word for model files from the LDraw OMR, so that the train work need not ask for each batch.",
+      "reply": "Keep the downloaded OMR files",
+      "since": "2026-12-02"
     },
     {
-      "id": "train-merge",
-      "kind": "Decision",
-      "title": "Does the train owner merge preview into the train branch now?",
-      "since": "2026-12-01",
-      "what": "You asked whether the train branch has the performance work. It does not. The train branch last took preview on 24 November, four days before the performance work began, so it has none of the nine steps: 191 commits of preview are not in it. Its own tests last ran on GitHub on 24 November, on its newest commit, and passed; nothing has changed on it since.",
-      "effect": "On your yes the train owner merges preview into preview-train, settles the conflicts, runs its tests and its train check, and reports. Claude sends the order when the viewer sweep has ended, so that the sweep's times stay clean.",
-      "confidence": "A trial merge shows conflicts in four files that are not check records: the connection data, the check's script, and two of the viewer's files. The train owner settled six such conflicts on 24 November.",
-      "links": [
-        {
-          "label": "Train status page",
-          "url": "https://claude.ai/artifact/2uSHMoA9rN4Hf7a75LVWNq"
-        }
-      ],
-      "reply": "Merge preview into the train branch"
+      "id": "lan-test-runners",
+      "kind": "Your choice",
+      "title": "Test runners: start the build",
+      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. On each iMac: Remote Login for that account only, Node.js 26.13.0 and git; a short setup note comes with the build.",
+      "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
+      "reply": "Build the test runners",
+      "since": "2026-12-02"
     }
   ],
   "coming": [
     {
+      "title": "The set work: what each session does now",
+      "what": "All three paddle gearboxes work (decisions 450, 459), and the first System hinges branch and a mend of the viewer's push are merged with no function changed (decision 462). In Claude's gate next: a small data batch (one function gained) and the first pneumatics branch, which reads the air lines from valve to cylinder and moves nothing yet (decision 460). Pneumatics is the next mechanism: 41 functions in 12 sets, 16 expected to gain over three branches. After it the worker plans the ropes of crane hooks, which are read only when drawn wound round a drum (decision 461). Clips are planned and parked (decision 455). The solver owner works on the free-parts rule (decision 447)."
+    },
+    {
       "title": "A sanity check of every working function in the viewer",
-      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, both by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The second pass ran on 25 November over all 729 working functions and took six hours (363). The worker then traced what it did not show and found six faults in the sweep itself, none in the viewer (367): with those mended, 29 more functions are shown and none fewer. Claude read each hold by its figures and tried three by hand with a user's presses and drags only. Today 702 functions work and 27 are held. Still open: 172 functions that turn farther one way than the other are swept once more with the mended sweep, and three functions with a very short travel wait for a look at their booklets."
+      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The last whole sweep ran on 1 December on all the performance work (decision 410): of 731 functions, 707 are shown, 19 are not, and 5 with a very short travel wait for a look at their booklets. Mended on 1 December: the hand now keeps turning a slow control, and the 42100's boom is shown (decisions 414, 426). 21 functions are held now."
     },
     {
       "title": "System hinges, doors and clips",
-      "what": "On 24 November you left the start to Claude. It does not start while the set work is paused (372). The order when it starts: first doors on a stud pivot and the three single fittings, about 2.5 days, which touch no set that works today; then the bar in a clip and the glass; lids closed onto studs last and on a branch of their own, because that changes how every stud holds in every set and needs a full check. The winch and its string wait for a rule on strings."
+      "what": "On 24 November you left the start to Claude. It comes last in the worker's queue of decision 423, after the 43093's friction role, whose held-and-freed path it reuses; your design notes' hold policy for clips and click hinges is taken into it. The order when it starts: first doors on a stud pivot and the three single fittings, about 2.5 days, which touch no set that works today; then the bar in a clip and the glass; lids closed onto studs last and on a branch of their own, because that changes how every stud holds in every set and needs a full check. The winch and its string wait for a rule on strings."
     },
     {
       "title": "A second worker: not proposed for now",
       "what": "The week of 21 November reached 91% of the account's week two days before the reset, with the solver owner, the worker and the train owner at work. So there is no room for a fourth session. Each session now sends one report per task, which is the first saving. Claude proposes a second worker only when a week has room, and it starts only on your word."
     },
     {
-      "title": "The next offer of main",
-      "what": "Not while the set work is paused. When it starts again: after the track depth with the track reading, which is parked on its branch with one open cause (373), and the free-parts rule, each when it loses no working function. The same gates as on 21 November: sweep findings mended or marked, a full check of preview, a slow check of the 8110, the tests."
-    },
-    {
       "title": "The new differential (part 65414c01): the Zetros drives all four wheels; the Hauler waits for its erratum to be added",
       "what": "Read as its pieces since 24 November (348), its three small gears mended on 25 November (360). No new rule in the solver was needed (364). The Zetros's function 1 works since you signed \"lifted\" for it. The Hauler's front shaft gets its signed erratum from the worker; its middle axle is looked at again after that."
+    },
+    {
+      "title": "The train work: ten gaps from the outside analysis, in Claude's order",
+      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. Done that day: motor wheels that turn, the layout's collision values only where needed, and 41 trains sold without track laid on a generated oval (23 run a full lap). The whole train check: 115 of 136 functions work on 65 layouts, and the Train status page marks the 18 layouts not working in full as WIP. Next: the fault that leaves seven trains off the track (the Emerald Night and the Horizon Express among them), then a table of causes for the others, then switch blades drawn as thrown and the monorail's stop track. Missing track pieces are not built: no OMR file uses them. The Crocodile's side rods already go round."
     }
   ],
   "done": [
@@ -586,6 +576,146 @@
     {
       "date": "2026-12-01",
       "what": "You said to delete the 24 old trial branches (decision 408). They are saved in one bundle file on this Mac and deleted here and on GitHub. Beside main, preview and preview-train, 15 branches with open work are left."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "You said the train owner merges preview into the train branch (decision 409). The train branch had none of the performance work: it last took preview on 24 November."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The whole viewer sweep on the last two performance steps (decision 410): 707 of 731 functions shown, as before. The 42107's rear swing arm is now shown and works, so 707 functions work. The time per solver step fell by 22% over all functions. One function is much slower and is with the solver owner."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The train branch has the performance work (decision 411): preview is merged into preview-train, all 51 train functions work with no figure moved, its tests pass on GitHub, and the train check takes 53% less time."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The slow steering motor on the 42129 was a fault in the sweep's measure of a running motor, not in the viewer (decision 412). The solver owner mended the sweep; Claude swept the 15 sets with motors again: every verdict the same, and that function takes 1.4 seconds where 11.6."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "You ended the pause (\"Start the set work\"). Claude ordered the solver owner onto the track reading and the worker onto three faults between the viewer, its sweep and the check (decision 413)."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Two findings of the worker, each checked by Claude in the stored records. The sweep's hand is too short for the 42100's slow boom, so the hand will keep turning as a person does (decision 414). The viewer's own turn does stop at the floor: the hold on the 8259's blade had the two ways reversed, and stays for two gears that turn where they should not; the worker traces those gears next (decision 415)."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Four mends of the worker merged after Claude's own tests (decision 426): the sweep's motor measure and its hand on a slow knob; the floor test on each model's own ground, which lets the 42055's mine truck tip its body (http://localhost:5174/?file=omr/42055-1+Bucket+Wheel+Excavator.mpd&show=p276,p263,p264); and a drag that met a true end is no longer rewound as a jam, which shows the 8261's rear arm (http://localhost:5174/?file=omr/8261-1+Rally+Truck.mpd&show=p45,p43&lifted=1)."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "You let Claude accept errata and function-list changes itself at high confidence or better (decision 424). Each one is listed here so you can look afterwards."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "List change accepted by Claude (decisions 424, 426): the first steps of the 42006's functions 2, 3 and 4 and the 42029's functions 6 and 7 turned their selector the wrong way. Turned round, three of the five work and are shown: http://localhost:5174/?file=omr/42006-1+Excavator.mpd&show=p240,p278,p279,p206 and http://localhost:5174/?file=omr/42029-1+Customized+Pick+up+Truck.mpd&show=p133,p48,p64,p49"
+    },
+    {
+      "date": "2026-12-01",
+      "what": "List change accepted by Claude (decisions 424, 426): a first step sets the selector for the 42068's function 3 and the 42107's function 2. Both stay partly, with the drive now reaching the listed parts. Booklet pages: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245299.pdf#page=187 and https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324430.pdf#page=121. A third proposed step, for the 8837, failed Claude's run and was not accepted."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Your two design notes from outside were checked against the code and taken in an order of Claude's own (decisions 423, 425): the 43093 as a friction pin, a stepper for the paddle gearboxes, the hold policy for System hinges, a finder of near misses for errata. All five code catches of the second note hold."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The worker's survey of the 112 functions whose listed part is not driven: a third pass through a selector or gearbox (decision 421). In the track reading, three wordings of Claude's own rules were too wide and were narrowed before anything wrong merged (decisions 416, 417, 422)."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Toothed toggle joints whose teeth face each other are now read as locked (decision 427). Three functions more work: the 8859's hitch lever, and the 8844 helicopter's wheels and its landing-gear crank, whose hold is removed (http://localhost:5174/?file=omr/8844-1+Helicopter.mpd&show=p69,p14,p65). The 8855's control stick goes from partly to no: the lock is right there and exposes a jam in the linkage behind it, which the worker traces."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "A step taken on the looseness of the pins now keeps a standing model still (decision 429): one more function works and about a dozen come back closer to where they started. Claude held the merge until one worse return on the 8110 was traced to a loose electric cable that is read as a moving part. The day's check of the eight slow sets ran with it: every result as stored."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The finder of near misses from your design notes is built and merged (decision 429). Run on the files as they were, it found all three errata we already hold. Its ten best new candidates are with the worker for booklet pages and trials; Claude then accepts those it holds at high confidence."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "The track reading is merged (decision 434): tracked models stand on their tracks. Claude checked all 186 sets and swept 18. Three results change, each one that was untrue before: the 42131's two drive functions go to partly until the joint equations are mended, and the 42038's rocking track units, which the floor truly stops, are now worked lifted (list change accepted by Claude, decision 424: http://localhost:5174/?file=omr/42038-1+Arctic+Truck.mpd&lifted=1)."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Two errata accepted by Claude under decision 424, each after its own look at the file and the booklet page: the 42045's 3L axle sits in its crank (page 11, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6143804.pdf#page=11), and the 42082's 24-tooth gear sits on its own axle in the gearbox (page 17, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=17). One function more works in each set. Not accepted: the 8850's crank, whose neighbours carry the same offset."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Your 854 Go-Kart (decision 433): its file's 16% scrub allowance was raised to get past a fault in the universal joints' equations. Mended, its steering needs 4.2% at full lock, so the line comes out of the file with the mend, on a branch that is at Claude's gate; say if you want your own model files kept out of decision 424."
+    },
+    {
+      "date": "2026-12-01",
+      "what": "Tunnelling within one step is being measured as a question of correctness, and the tuned constants are listed (decision 432). The outside review of the solver's speed is kept in reserve with its trigger (decision 431)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The mend of the universal joints' equations is merged, with the kept steering set, the hooks and the strings (decision 437). Five more functions work and are shown: the 42131 bulldozer's two drives (http://localhost:5174/?file=omr/42131-1+Cat+D11+Bulldozer.mpd), the 42066's function 2 and the 42081's functions 1 and 4. The 42122's steering goes to partly: its end of travel had come from the fault. Your 854 Go-Kart's scrub line is out of its file, and its tests state 4.2% at full lock."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Claude pushed a commit with five failing tests on 2 December at 00:08, before reading the test result, and mended it within the hour: two new errata needed their errata page and stored helper files written again. No result was affected. A push now waits on the tests' own exit, and an erratum's branch must carry those files."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Tunnelling within one step (decision 436), corrected on 2 December: the measure shows the exposure (parts that travel further in one step than they are thin), but no result is yet shown to be wrong by it. The one stop Claude first reported as missed, on the 42080's function 1, was a push that took another path at the smaller step, not a part passing through another. The bound is built and kept unmerged until a true case is shown."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Settling is merged (decision 440): a model drawn with wheels in the air now stands on all the wheels that can bear it. Three functions gained and three lost, so the count stays at 720: the 42114's drive, the 8824's steering and the 8261's steering work (http://localhost:5174/?file=omr/8261-1+Rally+Truck.mpd); the 42075's and 8824's rolling and the 8208's steering go to partly, each for a fault that settling uncovers. Five list changes accepted by Claude under decision 424: two functions worked lifted, three wheels out of 'stays'."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Tunnelling within one step: the full test found no result that is wrong by it (decision 439). The bound stays built and unmerged. A speed mend for the 42042's slower steps gained 2% and cost results, so it is not merged either."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The 43093 as a friction pin is parked after four rounds (decision 441). The narrowed rule frees 108 pin ends where the first freed 1,054 and took a posed engine block apart; with it three more functions work, but the 42078's function 7 and the 42079's function 2, which work today, are lost. The branch is kept unmerged."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "A small mend to the order of two tests after a step gives the 42022's steering one of its two ways back (decision 444). Two more suspension functions are worked lifted (list changes accepted by Claude, decision 424): the 8466's now works, the 42125's goes from no to partly. A contact that may lift off the floor was measured and not built: it would reach eight functions (decision 443)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The Porsche 42056's paddle gearbox works (decisions 445, 450): each paddle's pawl steps a knob wheel a quarter turn and the selector shifts the rings. It is read as a recognised stepper, with the step taken from the wheel's own knobs and no new tuned number. The function list now names the paddle levers as controls (accepted by Claude, decision 424). 722 functions work, 232 partly, 90 do not."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "An outside analysis of the train branch is checked and passed to the train owner (decision 451). Most of its facts hold; nine points do not, among them that a click on a train motor does nothing and that part 57878 is another name for 55423. First order to the train owner: four facts with no build, then motor wheels that turn and the layout's collision values only where they are needed. The other eight gaps wait."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Main is offered (decision 452): preview at 947cf442 is staged in the main checkout with its commit message. The last gate, a whole viewer sweep of that state, passed: 742 functions swept, 720 shown, and not one verdict differs from the stored records."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "Main moved to 23a1967f on your word (\"Commit and push main\"): the whole of preview at 947cf442 as one commit, 721 working functions where main had 693 (decision 453). Main is merged back into preview."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You agreed with Claude's order of the train gaps and kept the train work on this Mac (decision 453). The MacBook Air is not used for now."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The Bugatti 42083's and the Lamborghini 42115's paddle gearboxes work (decision 459): a paddle's pawl strikes a roller of a pin wheel and steps it a quarter turn, and a kicker arm steps the second selector once in four. 724 functions work, 230 partly, 90 do not. Claude judged both \"shown\" in the viewer: the paddle's travel before the strike is short in the model itself; what the viewer leaves out is the pawl carrying the roller round after the strike."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The not-driven functions hold no general rule any more; pneumatics is planned first (decision 458). The clips plan is ruled on and parked, and the trial set 10179's list proposal is not accepted for want of its booklet (decision 455)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The train work, in one day: the wheels of a 9V train motor turn; the layout's looser collision values apply only between cars, to track and scenery and to running gear; a fault in the viewer's push is mended (it also reaches the Technic sets and is in Claude's gate); 41 trains sold without track are laid on a generated oval, of which 23 run a full lap, 6 partly and 12 not. The whole train check: 115 of 136 functions work on 65 layouts. The Crocodile's side rods go round with its wheels; the part the analysis took for a rod is its buffer beam."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "System hinges, first branch, and the push mend from the train work are merged (decision 462): doors on studs are hinges, a round peg wider than a stud turns in its socket. No function of the 186 sets changes; one trial function is gained. Claude's sweep of 16 sets shows every verdict as stored."
     }
   ]
 }

@@ -1,25 +1,25 @@
 {
   "set": "856-1",
-  "commit": "2a38b27c",
-  "date": "2026-11-29T18:59:35.392Z",
-  "load": 11.5,
+  "commit": "1707b79c",
+  "date": "2026-12-02T04:43:19.329Z",
+  "load": 10.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 373,
-  "seconds": 63,
+  "seconds": 66,
   "functions": [
     {
       "function": 1,
       "does": "The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.",
       "verdict": "shown",
-      "msOneCall": 19,
-      "msPerStep": 2,
+      "msOneCall": 25,
+      "msPerStep": 3,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 8.3,
           "went": 8.3,
-          "ms": 533,
-          "msOneCall": 19,
+          "ms": 697,
+          "msOneCall": 25,
           "stops": [],
           "moved": {
             "p56 3706": [
@@ -72,8 +72,8 @@
           "way": -1,
           "asked": 4.6,
           "went": -4.6,
-          "ms": 262,
-          "msOneCall": 4,
+          "ms": 375,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p56 3706": [
@@ -138,7 +138,7 @@
           ],
           "controlWent": [
             0,
-            131.84
+            118.36
           ],
           "moved": [
             "p56 3706",
@@ -147,52 +147,50 @@
           "went": {
             "p56 3706": [
               0,
-              14.65
+              13.15
             ],
             "p60 3034": [
-              2.56,
+              2.3,
               0
             ],
             "p189 3895": [
               0.24,
-              0
+              0.17
             ],
             "p190 3895": [
               0.24,
-              0
+              0.17
             ],
             "p202 3700": [
               0.54,
-              0
+              0.01
             ]
           },
           "staysWent": {
             "p51 3736": [
               0,
-              0
+              0.01
             ],
             "p115 3737": [
               0,
-              2.14
+              0
             ],
             "p140 3460": [
               0,
               0
             ]
           },
-          "staysMoved": [
-            "p115 3737"
-          ],
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 2,
       "does": "The handwheel at the back on the right tips the bucket: its 8-tooth gear turns a crown gear, which turns the 24-tooth gear on the axle across the top of the cab; that axle's two 8-tooth gears slide two racks along the cab sides, which work a pair of levers on the arms' pivot axle, and rods from there through levers on the arms tip the bucket at the arm tips.",
       "verdict": "shown",
-      "msOneCall": 22,
+      "msOneCall": 30,
       "msPerStep": 4,
       "time": {
         "open": 3,
@@ -220,8 +218,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 139,
-          "msOneCall": 22,
+          "ms": 187,
+          "msOneCall": 30,
           "stops": [],
           "moved": {
             "p115 3737": [
@@ -263,8 +261,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.174,
-          "ms": 20,
-          "msOneCall": 4,
+          "ms": 22,
+          "msOneCall": 7,
           "stops": [
             "142/207"
           ],
@@ -331,7 +329,7 @@
           ],
           "controlWent": [
             0,
-            83.74
+            83.75
           ],
           "moved": [
             "p115 3737",
@@ -343,7 +341,7 @@
           "went": {
             "p115 3737": [
               0,
-              27.99
+              27.92
             ],
             "p140 3460": [
               4.91,
@@ -355,17 +353,17 @@
             ],
             "p206 3894": [
               10.77,
-              27.83
+              27.87
             ],
             "p202 3700 against p189 3895": [
               4.63,
-              26.72
+              26.77
             ]
           },
           "staysWent": {
             "p50 3736": [
               0,
-              0
+              0.01
             ],
             "p60 3034": [
               0,
@@ -399,7 +397,7 @@
       "function": 3,
       "does": "The two tracks run freely, each on a 40-tooth gear at the front and back of its side, so the loader can be pushed along.",
       "verdict": "shown",
-      "msOneCall": 20,
+      "msOneCall": 27,
       "msPerStep": 2,
       "time": {
         "open": 6,
@@ -407,7 +405,7 @@
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 30
+        "B": 32
       },
       "stop": null,
       "stops": [],
@@ -417,8 +415,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 87,
-          "msOneCall": 20,
+          "ms": 104,
+          "msOneCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -427,8 +425,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 69,
-          "msOneCall": 5,
+          "ms": 85,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -437,8 +435,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 58,
-          "msOneCall": 4,
+          "ms": 80,
+          "msOneCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -447,7 +445,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 61,
+          "ms": 75,
           "msOneCall": 4,
           "stops": [],
           "moved": {}
@@ -457,8 +455,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 62,
-          "msOneCall": 4,
+          "ms": 77,
+          "msOneCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -467,7 +465,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 63,
+          "ms": 74,
           "msOneCall": 4,
           "stops": [],
           "moved": {}
@@ -477,7 +475,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 62,
+          "ms": 80,
           "msOneCall": 5,
           "stops": [],
           "moved": {}
@@ -487,7 +485,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 56,
+          "ms": 67,
           "msOneCall": 4,
           "stops": [],
           "moved": {}
@@ -520,7 +518,7 @@
           ],
           "controlWent": [
             0,
-            62
+            136.18
           ],
           "moved": [],
           "went": {},
@@ -546,11 +544,15 @@
             {
               "kind": "along",
               "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            165.57
+            125.06
           ],
           "moved": [],
           "went": {},
@@ -572,7 +574,7 @@
           ],
           "controlWent": [
             0,
-            56.11
+            56.29
           ],
           "moved": [],
           "went": {},
@@ -606,7 +608,7 @@
           ],
           "controlWent": [
             0,
-            156.32
+            155.85
           ],
           "moved": [],
           "went": {},
@@ -615,7 +617,7 @@
           "stops": []
         }
       ],
-      "seconds": 37
+      "seconds": 40
     }
   ]
 }

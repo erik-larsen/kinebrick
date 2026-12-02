@@ -59,7 +59,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { loadavg } from 'node:os';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer } from './drag.ts';
+import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -350,6 +350,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const stopsA = new Set<string>();
   const msA: number[] = [];
   const oneCalls: number[] = [];
+  // How far A asked each control to turn, by the joint's way ([its + way, its - way], as the check's
+  // record turned): the most B's strokes in that way go (see keepTurning).
+  const askedA = new Map<string, number[]>();
   const settings = listed && fn.lifted ? 'lifted=1' : '';
   // The model opened, the list's first steps done, and (--listed) what it says is held frozen.
   const prepare = async (ref: string, noteLimits: boolean) => {
@@ -370,10 +373,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // Controls worked together (`together`, a vehicle pushed along by its wheels): the first is
     // worked and the others turn with it (Kinematics.turnTogether), as the check works them.
     const withIt = fn.together ? controls.slice(1).map((r) => refOf(r).part) : [];
+    // Whether the last way worked the mechanism out afresh (a ring shifted): the next control is then
+    // given a viewer opened afresh, as the next way is, not the model left where that way left it
+    // (decision 449: the 42083's second paddle met the pin wheel the first had stepped).
+    let rebuiltLast = false;
     for (const [ci, ref] of (fn.together ? controls.slice(0, 1) : controls).entries()) {
       progress(`${fnKey} A ${ref}`);
       const control = refOf(ref).part;
-      if (ci > 0 && listed && fn.held && !Array.isArray(fn.held)) {
+      if (ci > 0 && ((listed && fn.held && !Array.isArray(fn.held)) || rebuiltLast)) {
         if (!viewerFor) await v.close();
         v = await prepare(ref, false);
       }
@@ -427,7 +434,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const checkTurned = Math.abs(g.turned?.[ci]?.[wi] ?? 1.5) || 1.5;
         // KB_SWEEP_FULL=1: every control the full turn at least, to find where the viewer itself
         // stops whatever the check turned (decision 297: the booklet's functions swept again).
-        const asked = process.env.KB_SWEEP_FULL === '1' || endlessPart(ref.split(' ').slice(1).join(' ')) ? Math.max(1.5, checkTurned) : checkTurned;
+        // A way whose pull ended on a stop that stepped a wheel (a pawl's strike, a stepper's end) is
+        // asked what the check asked, and the viewer's own collision test ends it (decision 449):
+        // asked only as far as the check reached, it stops just short of the strike.
+        const stepAsked = g.stepAsked?.[ci]?.[wi] ?? 0;
+        const asked = stepAsked > 0 ? stepAsked : process.env.KB_SWEEP_FULL === '1' || endlessPart(ref.split(' ').slice(1).join(' ')) ? Math.max(1.5, checkTurned) : checkTurned;
+        if (!askedA.has(ref)) askedA.set(ref, [NaN, NaN]);
+        askedA.get(ref)![wi] = asked;
         const r = (await v.page.evaluate(
           ({ control, asked, way, step, parts, dragEnd, withIt }) => {
             const k = (window as any).kinebrick;
@@ -549,6 +562,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           }
         });
         stays.forEach((m: Ref, k: number) => { const x = moved[moves.length + k]; if (x[0] >= MOVED || x[1] >= MOVED) staysMovedByA.add(m.ref); });
+        rebuiltLast = r.rebuilt;
         if (r.rebuilt && way === 1) {
           // Worked out afresh (a ring shifted): opened afresh for the other way, Shift pressed again.
           if (!viewerFor) await v.close();
@@ -658,15 +672,42 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // As a person drags (decision 329): round the control's middle where it turns like a knob,
       // and straight along the way its fastest point goes as its joint turns (as the check aims a
       // push, wayOnJoint), each way; the four fixed pushes only where neither applies.
+      // A slow knob is turned on, as a person does (ordered on 2026-12-01): where a stroke moved the control
+      // and no listed part has yet moved MOVED, the stroke is made again in the same way, every
+      // reading from before the first. It stops at the first of: a listed part moved MOVED; the
+      // control turned as far as A asked it in that way of its joint (askedA); a stroke that moved
+      // the control less than MOVED. With no turn of A's to go by, one stroke, as before. The
+      // 42100's boom (function 5): one stroke turned its motor's axle 1.3 to 2.4 rad, where the
+      // check turns it 6.1 rad for 1 LDU of the boom, and the boom moved 0.39 LDU.
+      const jointNow = () => v.page.evaluate((control) => {
+        const k = (window as any).kinebrick;
+        const link = k.kin.parentLink(k.mech.bodyOf[control]);
+        return link ? (k.kin.jointAngles[link.joint] as number) : null;
+      }, control);
+      const reached = (x: [number, number] | undefined) => !!x && (x[0] >= MOVED || x[1] >= MOVED);
       const ways = await handWays(v, control);
       for (const w of ways) {
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
-        await v.press();
-        if (w.kind === 'round') await v.turn(control, w.amount);
-        else await v.push(w.dx, w.dy);
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount) });
-        await measure(before);
+        const start = await jointNow();
+        let strokes = 0;
+        for (;;) {
+          const strokeFrom = await v.where([control]);
+          await v.press();
+          if (w.kind === 'round') await v.turn(control, w.amount);
+          else await v.push(w.dx, w.dy);
+          strokes++;
+          await measure(before);
+          const [stroke] = await v.moved([control], strokeFrom);
+          const now = await jointNow();
+          const limit = start === null || now === null ? NaN : (askedA.get(ref)?.[now - start >= 0 ? 0 : 1] ?? NaN);
+          const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
+          if (!keepTurning || !(await v.aim(control))) break;
+        }
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}) });
+        // The control's turn over all the strokes, by its joint: read from its matrix alone, a
+        // turn of more than half a turn reads as less.
+        if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
       }
     }
     const moved = moves.filter((m: Ref) => { const x = most.get(m.ref); return !!x && (x[0] >= MOVED || x[1] >= MOVED); }).map((m: Ref) => m.ref);
@@ -875,27 +916,32 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
 // gone; then paused, and the parts measured, and everything put back.
 async function runMotor(v: Viewer, control: number, way: number, asked: number, parts: Ref[]) {
   const t0 = Date.now();
-  await v.page.evaluate(({ control, way }) => {
+  await v.page.evaluate(() => {
     const k = (window as any).kinebrick;
     (window as any).sweepSnap = k.kin.snapshot();
     (window as any).sweepBefore = k.matrices().map((m: any) => m.clone());
+  });
+  // Stopped in the page as it comes that far, not only when a poll finds it there (see watchMotor).
+  await v.page.evaluate(watchMotor, { asked });
+  await v.page.evaluate(({ control, way }) => {
+    const k = (window as any).kinebrick;
     k.interaction.startMotor(control, k.setup.camera.position, way < 0);
   }, { control, way });
   let went = 0;
-  while (Date.now() - t0 < MOTOR_MOST_MS && Math.abs(went) < asked) {
+  let ended = false; // at an end of its travel (see watchMotor): what it went there is what it goes
+  while (Date.now() - t0 < MOTOR_MOST_MS && Math.abs(went) < asked && !ended) {
     await v.page.waitForTimeout(SETTLE_POLL);
-    went = await v.page.evaluate(() => {
-      const k = (window as any).kinebrick;
-      const part = k.interaction.motorPart();
-      const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
-      const snap = (window as any).sweepSnap;
-      return link ? k.kin.jointAngles[link.joint] - snap.jointAngles[link.joint] : 0;
-    });
+    ({ went, ended } = await v.page.evaluate(() => {
+      const w = window as any;
+      const joint = w.sweepJoint ?? -1;
+      return { went: joint >= 0 ? w.kinebrick.kin.jointAngles[joint] - w.sweepSnap.jointAngles[joint] : 0, ended: !!w.sweepEnded };
+    }));
   }
   const ms = Date.now() - t0;
   const moved = (await v.page.evaluate((pairs) => {
     const k = (window as any).kinebrick;
     k.interaction.pauseMotor(true);
+    (window as any).sweepUnwatch();
     const before = (window as any).sweepBefore;
     const now = k.matrices();
     const frame = k.mech.bodyOf.indexOf(0);

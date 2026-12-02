@@ -1,18 +1,18 @@
 {
   "set": "42110-1",
-  "commit": "2a38b27c",
-  "date": "2026-11-29T16:31:57.723Z",
-  "load": 6.1,
+  "commit": "05641e17",
+  "date": "2026-12-01T11:50:19.883Z",
+  "load": 4.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 2565,
-  "seconds": 618,
+  "seconds": 575,
   "functions": [
     {
       "function": 1,
       "does": "The gear knob on the roof (hand of God) steers the front wheels: a vertical shaft down the left of the cab turns a long shaft forward through bevel gears, and a train of gears at the front turns the 12 tooth pinion on the steering rack, which pushes the steering links to swing both front hubs.",
       "verdict": "shown",
-      "msOneCall": 715,
-      "msPerStep": 85,
+      "msOneCall": 830,
+      "msPerStep": 87,
       "time": {
         "open": 9,
         "collisions": 0,
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 3373,
-          "msOneCall": 715,
+          "ms": 3744,
+          "msOneCall": 830,
           "stops": [],
           "moved": {
             "p171 87761": [
@@ -60,8 +60,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3622,
-          "msOneCall": 245,
+          "ms": 3470,
+          "msOneCall": 237,
           "stops": [],
           "moved": {
             "p171 87761": [
@@ -158,15 +158,15 @@
       "function": 2,
       "does": "The steering wheel turns with the steering, through universal joints from the steering gear train.",
       "verdict": "shown",
-      "msOneCall": 764,
-      "msPerStep": 83,
+      "msOneCall": 733,
+      "msPerStep": 79,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 8,
-        "B": 30
+        "B": 29
       },
       "stop": null,
       "stops": [],
@@ -176,8 +176,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 3560,
-          "msOneCall": 764,
+          "ms": 3216,
+          "msOneCall": 733,
           "stops": [],
           "moved": {
             "p849 2741": [
@@ -191,8 +191,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3431,
-          "msOneCall": 220,
+          "ms": 3379,
+          "msOneCall": 222,
           "stops": [],
           "moved": {
             "p849 2741": [
@@ -248,21 +248,21 @@
           ]
         }
       ],
-      "seconds": 47
+      "seconds": 45
     },
     {
       "function": 4,
       "does": "Open differentials in the front and rear axles and a centre differential between them let every wheel turn at its own speed: with the engine held, turning one front wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 588,
-      "msPerStep": 27,
+      "msOneCall": 561,
+      "msPerStep": 26,
       "time": {
-        "open": 9,
+        "open": 8,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 3,
-        "B": 17
+        "B": 16
       },
       "stop": null,
       "stops": [],
@@ -272,8 +272,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1142,
-          "msOneCall": 588,
+          "ms": 1091,
+          "msOneCall": 561,
           "stops": [],
           "moved": {
             "p2613 42110 - 49294": [
@@ -295,8 +295,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1105,
-          "msOneCall": 132,
+          "ms": 1102,
+          "msOneCall": 126,
           "stops": [],
           "moved": {
             "p2613 42110 - 49294": [
@@ -350,7 +350,7 @@
           "went": {
             "p2613 42110 - 49294": [
               0,
-              2.59
+              2.62
             ],
             "p38 62821": [
               0,
@@ -367,7 +367,7 @@
           "stops": []
         }
       ],
-      "seconds": 29
+      "seconds": 28
     },
     {
       "function": 5,
@@ -377,15 +377,15 @@
         "reason": "The booklet shows the knob turned about half a turn each way (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=490), but in the viewer a collision stops p385 at 0.17 rad (parts 641/642) and 0.105 rad (parts 648/714); the check stops there too. Viewer sweep on today's code, decision 298."
       },
       "verdict": "not decided",
-      "msOneCall": 699,
-      "msPerStep": 77,
+      "msOneCall": 652,
+      "msPerStep": 75,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
-        "reach": 10,
+        "reach": 9,
         "A": 1,
-        "B": 14
+        "B": 13
       },
       "stop": {
         "control": "p385 3706",
@@ -406,8 +406,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.174,
-          "ms": 294,
-          "msOneCall": 699,
+          "ms": 318,
+          "msOneCall": 652,
           "stops": [
             "641/642"
           ],
@@ -431,8 +431,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.105,
-          "ms": 230,
-          "msOneCall": 163,
+          "ms": 225,
+          "msOneCall": 154,
           "stops": [
             "648/714"
           ],
@@ -479,7 +479,7 @@
           ],
           "controlWent": [
             0,
-            18.77
+            18.72
           ],
           "moved": [
             "p723 32072",
@@ -489,15 +489,15 @@
           "went": {
             "p723 32072": [
               0,
-              18.77
+              18.72
             ],
             "p715 32072": [
               0,
-              18.71
+              18.72
             ],
             "p578 42110 - 35188": [
               0,
-              18.71
+              18.72
             ]
           },
           "staysWent": {},
@@ -525,21 +525,21 @@
         "verdict": "shown"
       },
       "why": "not decided: p385 3706: a travel of 0.2 rad or less each way, stopped at +0.174 rad (641/642); -0.105 rad (648/714)",
-      "seconds": 34
+      "seconds": 33
     },
     {
       "function": 6,
       "does": "The D-N-R lever in the console slides a driving ring in the gearbox in front of the console, choosing forward, neutral or reverse.",
       "verdict": "shown",
-      "msOneCall": 684,
-      "msPerStep": 29,
+      "msOneCall": 696,
+      "msPerStep": 32,
       "time": {
         "open": 13,
         "collisions": 0,
         "first": 0,
         "reach": 4,
         "A": 9,
-        "B": 14
+        "B": 12
       },
       "stop": null,
       "stops": [],
@@ -550,8 +550,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 412,
-          "msOneCall": 684,
+          "ms": 457,
+          "msOneCall": 696,
           "stops": [],
           "moved": {
             "p330 18947": [
@@ -566,8 +566,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": -0.5,
-          "ms": 416,
-          "msOneCall": 663,
+          "ms": 448,
+          "msOneCall": 696,
           "stops": [],
           "moved": {
             "p330 18947": [
@@ -615,21 +615,21 @@
           ]
         }
       ],
-      "seconds": 35
+      "seconds": 34
     },
     {
       "function": 7,
       "does": "The HI-LO lever beside it slides the other driving ring in the same gearbox, choosing the high or low range.",
       "verdict": "shown",
-      "msOneCall": 749,
-      "msPerStep": 32,
+      "msOneCall": 692,
+      "msPerStep": 31,
       "time": {
-        "open": 14,
+        "open": 13,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 10,
-        "B": 25
+        "A": 9,
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -640,8 +640,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 463,
-          "msOneCall": 749,
+          "ms": 438,
+          "msOneCall": 692,
           "stops": [],
           "moved": {
             "p331 18947": [
@@ -656,8 +656,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": -0.5,
-          "ms": 447,
-          "msOneCall": 681,
+          "ms": 445,
+          "msOneCall": 675,
           "stops": [],
           "moved": {
             "p331 18947": [
@@ -693,8 +693,8 @@
             }
           ],
           "controlWent": [
-            19.56,
-            58.55
+            19.58,
+            58.61
           ],
           "moved": [
             "p331 18947"
@@ -713,21 +713,21 @@
           ]
         }
       ],
-      "seconds": 46
+      "seconds": 39
     },
     {
       "function": 8,
       "does": "The winch in the front bumper: the hook pulls the string out, and turning the 12 tooth knob under the bonnet, front right, winds it back in through a vertical shaft, bevel gears and a shaft across the bumper to the reel.",
       "verdict": "shown",
-      "msOneCall": 625,
-      "msPerStep": 21,
+      "msOneCall": 660,
+      "msPerStep": 19,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
-        "reach": 29,
-        "A": 3,
-        "B": 17
+        "reach": 26,
+        "A": 2,
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -737,8 +737,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 884,
-          "msOneCall": 625,
+          "ms": 823,
+          "msOneCall": 660,
           "stops": [],
           "moved": {
             "p958 32012": [
@@ -752,8 +752,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 842,
-          "msOneCall": 132,
+          "ms": 793,
+          "msOneCall": 148,
           "stops": [],
           "moved": {
             "p958 32012": [
@@ -798,7 +798,7 @@
           "went": {
             "p958 32012": [
               0,
-              126.44
+              126.45
             ]
           },
           "staysWent": {},
@@ -806,7 +806,7 @@
           "stops": []
         }
       ],
-      "seconds": 58
+      "seconds": 52
     },
     {
       "function": 10,
@@ -819,8 +819,8 @@
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 44,
-        "B": 70
+        "A": 46,
+        "B": 66
       },
       "stop": null,
       "stops": [],
@@ -1026,8 +1026,8 @@
             }
           ],
           "controlWent": [
-            113.73,
-            56.57
+            114.72,
+            57.11
           ],
           "moved": [],
           "went": {},
@@ -1038,21 +1038,21 @@
           ]
         }
       ],
-      "seconds": 151
+      "seconds": 146
     },
     {
       "function": 11,
       "does": "The bonnet lifts, hinged at its back edge, showing the engine.",
       "verdict": "shown",
-      "msOneCall": 705,
-      "msPerStep": 22,
+      "msOneCall": 681,
+      "msPerStep": 23,
       "time": {
-        "open": 10,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 17
+        "B": 15
       },
       "stop": {
         "control": "p2203 62531",
@@ -1072,7 +1072,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 177,
+          "ms": 181,
           "msOneCall": 246,
           "stops": [
             "2139/2207"
@@ -1084,8 +1084,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 941,
-          "msOneCall": 705,
+          "ms": 970,
+          "msOneCall": 681,
           "stops": [],
           "moved": {}
         }
@@ -1140,7 +1140,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 29
+      "seconds": 26
     },
     {
       "function": 12,
@@ -1149,12 +1149,12 @@
       "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 10,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -1209,7 +1209,7 @@
           ],
           "controlWent": [
             3.68,
-            6.03
+            6.04
           ],
           "moved": [
             "p1504 32065"
@@ -1217,7 +1217,7 @@
           "went": {
             "p1504 32065": [
               6.32,
-              2.25
+              2.28
             ]
           },
           "staysWent": {},
@@ -1228,21 +1228,21 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 19
+      "seconds": 18
     },
     {
       "function": 13,
       "does": "The lid of the box on the roof rack lifts open.",
       "verdict": "shown",
-      "msOneCall": 736,
-      "msPerStep": 200,
+      "msOneCall": 698,
+      "msPerStep": 173,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 17,
-        "B": 32
+        "A": 16,
+        "B": 27
       },
       "stop": null,
       "stops": [],
@@ -1264,8 +1264,8 @@
           },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 939,
-          "msOneCall": 736,
+          "ms": 856,
+          "msOneCall": 698,
           "stops": [],
           "moved": {}
         },
@@ -1286,8 +1286,8 @@
           },
           "asked": 0.03,
           "went": -0.03,
-          "ms": 200,
-          "msOneCall": 199,
+          "ms": 173,
+          "msOneCall": 173,
           "stops": [],
           "moved": {}
         }
@@ -1332,21 +1332,21 @@
           ]
         }
       ],
-      "seconds": 59
+      "seconds": 52
     },
     {
       "function": 14,
       "does": "The lid of the case on the right side of the roof swings open.",
       "verdict": "shown",
-      "msOneCall": 686,
-      "msPerStep": 108,
+      "msOneCall": 674,
+      "msPerStep": 109,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
-        "reach": 3,
-        "A": 20,
-        "B": 31
+        "reach": 2,
+        "A": 18,
+        "B": 26
       },
       "stop": null,
       "stops": [],
@@ -1366,8 +1366,8 @@
           },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 906,
-          "msOneCall": 686,
+          "ms": 890,
+          "msOneCall": 674,
           "stops": [],
           "moved": {}
         },
@@ -1386,8 +1386,8 @@
           },
           "asked": 0.07,
           "went": -0.07,
-          "ms": 216,
-          "msOneCall": 197,
+          "ms": 219,
+          "msOneCall": 181,
           "stops": [],
           "moved": {}
         }
@@ -1434,7 +1434,7 @@
           ]
         }
       ],
-      "seconds": 64
+      "seconds": 56
     }
   ]
 }

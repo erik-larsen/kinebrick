@@ -1,11 +1,11 @@
 {
   "set": "42060-1",
-  "commit": "2a38b27c",
-  "date": "2026-11-29T18:41:50.996Z",
-  "load": 12.1,
+  "commit": "d27c448a",
+  "date": "2026-12-02T09:11:23.704Z",
+  "load": 17.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 357,
-  "seconds": 107,
+  "seconds": 110,
   "functions": [
     {
       "function": 2,
@@ -19,7 +19,7 @@
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 11
       },
       "stop": {
         "control": "p30 59443",
@@ -42,8 +42,8 @@
           ],
           "asked": 1.5,
           "went": 0,
-          "ms": 5,
-          "msOneCall": 6,
+          "ms": 3,
+          "msOneCall": 7,
           "stops": [
             "26/172"
           ],
@@ -74,7 +74,7 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 62,
+          "ms": 63,
           "msOneCall": 10,
           "stops": [],
           "moved": {
@@ -127,7 +127,7 @@
           ],
           "controlWent": [
             0,
-            132.89
+            132.95
           ],
           "moved": [
             "p159 32525",
@@ -171,20 +171,20 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 3,
       "does": "The truck's four wheels roll freely.",
       "verdict": "shown",
       "msOneCall": 20,
-      "msPerStep": 2,
+      "msPerStep": 1,
       "time": {
         "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 3,
-        "A": 1,
+        "A": 0,
         "B": 38
       },
       "stop": null,
@@ -195,7 +195,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 65,
+          "ms": 36,
           "msOneCall": 20,
           "stops": [],
           "moved": {}
@@ -205,68 +205,68 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 49,
+          "ms": 27,
+          "msOneCall": 4,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p196 55981",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 27,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p196 55981",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 27,
+          "msOneCall": 4,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p198 55981",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 28,
+          "msOneCall": 4,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p198 55981",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 25,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p200 55981",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 26,
+          "msOneCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p200 55981",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 22,
           "msOneCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p196 55981",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 51,
-          "msOneCall": 4,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p196 55981",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 49,
-          "msOneCall": 4,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p198 55981",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 55,
-          "msOneCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p198 55981",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 49,
-          "msOneCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p200 55981",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 48,
-          "msOneCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p200 55981",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 46,
-          "msOneCall": 3,
           "stops": [],
           "moved": {}
         }
@@ -332,7 +332,7 @@
           ],
           "controlWent": [
             0,
-            117.79
+            146.99
           ],
           "moved": [],
           "went": {},
@@ -400,7 +400,7 @@
           ],
           "controlWent": [
             0,
-            142.82
+            125.4
           ],
           "moved": [],
           "went": {},
@@ -409,13 +409,13 @@
           "stops": []
         }
       ],
-      "seconds": 47
+      "seconds": 48
     },
     {
       "function": 4,
       "does": "The trailer hangs on a hitch behind the truck and swings from side to side as it is towed; its two small wheels roll.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 20,
       "msPerStep": 3,
       "time": {
         "open": 2,
@@ -423,7 +423,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p216 32062",
@@ -444,8 +444,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.314,
-          "ms": 23,
-          "msOneCall": 19,
+          "ms": 26,
+          "msOneCall": 20,
           "stops": [
             "159/294"
           ],
@@ -461,8 +461,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.314,
-          "ms": 17,
-          "msOneCall": 3,
+          "ms": 20,
+          "msOneCall": 6,
           "stops": [
             "173/294"
           ],
@@ -537,10 +537,10 @@
       "function": 5,
       "does": "The round knob on top of the excavator's engine cover raises and lowers the boom: its upright shaft carries a worm, which turns a 20 tooth gear, whose crank arm pushes the boom up or lets it down.",
       "verdict": "shown",
-      "msOneCall": 26,
+      "msOneCall": 27,
       "msPerStep": 2,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -565,8 +565,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.012,
-          "ms": 63,
-          "msOneCall": 26,
+          "ms": 54,
+          "msOneCall": 27,
           "stops": [
             "259/277"
           ],
@@ -590,8 +590,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
-          "msOneCall": 8,
+          "ms": 68,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p244 42060 - 18575": [
@@ -649,7 +649,7 @@
             ],
             "p277 32316": [
               11.03,
-              15.9
+              15.84
             ]
           },
           "staysWent": {
@@ -675,7 +675,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 6,
@@ -688,12 +688,12 @@
       "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 5
+        "B": 6
       },
       "stop": null,
       "stops": [],
@@ -766,8 +766,8 @@
             }
           ],
           "controlWent": [
-            67.92,
-            30.01
+            41.29,
+            8.07
           ],
           "moved": [
             "p288 42060 - 33299b",
@@ -775,41 +775,41 @@
           ],
           "went": {
             "p288 42060 - 33299b": [
-              77.07,
-              30.01
+              43.95,
+              8.07
             ],
             "p295 32524 against p277 32316": [
-              1.93,
-              5.55
+              2.27,
+              6.52
             ]
           },
           "staysWent": {
             "p277 32316": [
-              66.83,
-              31.59
+              31.23,
+              14.19
             ]
           },
           "staysMoved": [
             "p277 32316"
           ],
           "stops": [
-            "202/304",
-            "294/308"
+            "294/308",
+            "202/304"
           ]
         }
       ],
       "why": "by hand: p277 32316 listed to stay moved",
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 8
+      "seconds": 9
     },
     {
       "function": 8,
       "does": "The excavator's bucket sits on a hinge arm at the end of the arm and can be set at an angle by hand.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 16,
       "msPerStep": 2,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -841,8 +841,8 @@
           },
           "asked": 0.23,
           "went": 0.23,
-          "ms": 16,
-          "msOneCall": 19,
+          "ms": 13,
+          "msOneCall": 16,
           "stops": [],
           "moved": {}
         },
@@ -858,8 +858,8 @@
           },
           "asked": 0.57,
           "went": -0.536,
-          "ms": 22,
-          "msOneCall": 3,
+          "ms": 14,
+          "msOneCall": 5,
           "stops": [
             "172/294"
           ],
@@ -893,7 +893,7 @@
           ],
           "controlWent": [
             0,
-            47.7
+            47.69
           ],
           "moved": [],
           "went": {},
@@ -902,8 +902,7 @@
           "stops": [
             "172/294",
             "167/294",
-            "294/308",
-            "159/294"
+            "294/308"
           ]
         }
       ],

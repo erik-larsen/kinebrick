@@ -64,10 +64,12 @@
         ],
         "source": "book: box 1 introduction (paddle shifters, dual clutch gearbox); the paddles and the selector linkage are read from the model (the gearshift submodels)",
         "control": [
-          "p424 43093",
-          "p425 43093"
+          "p399 32006",
+          "p400 32006"
         ],
         "moves": [
+          "p424 43093",
+          "p425 43093",
           "p340 32072",
           "p155 32072",
           "p234 18947",
@@ -76,7 +78,7 @@
         "stays": [
           "p467 2741"
         ],
-        "note": "unsure how many speeds the selector gives and which paddle shifts up; the selector clicks between its places rather than following a plain drag"
+        "note": "unsure how many speeds the selector gives and which paddle shifts up; the selector clicks between its places rather than following a plain drag. Controls: the levers each paddle pin sits in (p399 and p400, 32006), not the pins themselves, which only spin in place on their own axes; the pins are listed to move with them (decision 445; accepted by the orchestrator under decision 424 on 2026-12-02)"
       },
       {
         "does": "The gear lever on the centre console between the seats selects reverse, neutral or drive: it moves a changeover catch that slides a driving ring between the forward and reverse gears.",
@@ -199,12 +201,14 @@
     ]
   },
   "generated": {
-    "commit": "d3e2db12",
-    "date": "2026-12-01",
-    "seconds": 132,
+    "commit": "2418ff02",
+    "date": "2026-12-02",
+    "seconds": 197,
     "counts": {
-      "works": 7,
-      "partly": 3,
+      "works": 8,
+      "partly": 2,
+      "not back": 1,
+      "free-turned": 1,
       "skipped": 1,
       "no": 1
     },
@@ -316,7 +320,7 @@
             1.27
           ]
         ],
-        "seconds": 10.8
+        "seconds": 16.2
       },
       {
         "result": "partly",
@@ -339,7 +343,7 @@
           {
             "p689 62821": [
               1,
-              3.88e-13
+              3.92e-13
             ],
             "p910 2853": [
               0,
@@ -347,27 +351,27 @@
             ],
             "p917 2851": [
               0,
-              1.98e-13
+              1.59e-13
             ],
             "p919 2851": [
               0,
-              1.64e-13
+              1.29e-13
             ],
             "p921 2851": [
               0,
-              1.44e-13
+              1.23e-13
             ],
             "p923 2851": [
               0,
-              1.72e-13
+              7.33e-14
             ],
             "p925 2851": [
               0,
-              1.94e-13
+              5.71e-14
             ],
             "p927 2851": [
               0,
-              1.69e-13
+              2.13e-13
             ]
           }
         ],
@@ -411,35 +415,37 @@
         ],
         "cause": "part-fixed",
         "detail": "p917 2851",
-        "seconds": 21.5
+        "seconds": 33.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0,
+            -0.5
           ],
           [
-            1.5,
-            -1.5
+            0.5,
+            0
           ]
-        ],
-        "still": [
-          "p340 32072",
-          "p155 32072",
-          "p234 18947",
-          "p235 18947"
         ],
         "rates": [
           {
-            "p340 32072": [
+            "p424 43093": [
+              1,
+              60
+            ],
+            "p425 43093": [
               0,
-              0
+              2.43e-13
+            ],
+            "p340 32072": [
+              2,
+              5.4e-13
             ],
             "p155 32072": [
-              0,
-              0
+              2,
+              7.11e-14
             ],
             "p234 18947": [
               0,
@@ -455,13 +461,21 @@
             ]
           },
           {
-            "p340 32072": [
+            "p424 43093": [
               0,
-              0
+              5.68e-14
+            ],
+            "p425 43093": [
+              1,
+              60
+            ],
+            "p340 32072": [
+              2,
+              3.41e-13
             ],
             "p155 32072": [
-              0,
-              0
+              2,
+              8.53e-14
             ],
             "p234 18947": [
               0,
@@ -484,14 +498,14 @@
               0
             ],
             [
-              0,
-              0
+              28.28,
+              90
             ]
           ],
           [
             [
-              0,
-              0
+              28.28,
+              90
             ],
             [
               0,
@@ -506,14 +520,14 @@
               0
             ],
             [
-              0,
-              0
+              28.28,
+              90
             ]
           ],
           [
             [
-              0,
-              0
+              28.28,
+              90
             ],
             [
               0,
@@ -521,17 +535,85 @@
             ]
           ]
         ],
+        "freeTurned": true,
+        "strayed": [
+          "p384 87083"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "stepAsked": [
+          [
+            1.5,
+            1.5
+          ],
+          [
+            1.5,
+            1.5
+          ]
+        ],
+        "pushed": [
+          true,
+          true
+        ],
         "movedBy": [
-          [],
-          []
+          [
+            "p424 43093",
+            "p340 32072",
+            "p155 32072",
+            "p234 18947",
+            "p235 18947"
+          ],
+          [
+            "p425 43093",
+            "p340 32072",
+            "p155 32072",
+            "p234 18947",
+            "p235 18947"
+          ]
         ],
-        "judged": [
-          0,
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            423,
+            430,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            409,
+            414,
+            0.5,
+            0.5
+          ],
+          [
+            1,
+            1,
+            410,
+            415,
+            0.5,
+            0.5
+          ],
+          [
+            1,
+            -1,
+            422,
+            430,
+            0,
+            0
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p340 32072",
-        "seconds": 10.4
+        "seconds": 18.5
       },
       {
         "result": "partly",
@@ -602,7 +684,7 @@
             1.4
           ]
         ],
-        "seconds": 5
+        "seconds": 7.7
       },
       {
         "result": "works",
@@ -718,7 +800,7 @@
             0.27
           ]
         ],
-        "seconds": 7
+        "seconds": 10.4
       },
       {
         "result": "works",
@@ -739,13 +821,13 @@
               100
             ],
             "p2728 23800": [
-              0.00703,
+              0.00697,
               28.9
             ]
           },
           {
             "p2725 23800": [
-              0.00718,
+              0.00717,
               28.9
             ],
             "p2728 23800": [
@@ -790,7 +872,7 @@
           [
             [
               0.08,
-              0.05
+              0.06
             ],
             [
               0.09,
@@ -818,7 +900,7 @@
             "p2728 23800"
           ]
         ],
-        "seconds": 10.2
+        "seconds": 15.9
       },
       {
         "result": "skipped",
@@ -973,7 +1055,7 @@
             "for": "p2437 64394"
           }
         ],
-        "seconds": 17.6
+        "seconds": 25
       },
       {
         "result": "works",
@@ -1034,7 +1116,7 @@
             0
           ]
         ],
-        "seconds": 10.5
+        "seconds": 14.3
       },
       {
         "result": "no",
@@ -1119,7 +1201,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 15.5
+        "seconds": 21.6
       },
       {
         "result": "works",
@@ -1180,7 +1262,7 @@
             1.01
           ]
         ],
-        "seconds": 8.1
+        "seconds": 10.8
       },
       {
         "result": "works",
@@ -1246,16 +1328,16 @@
           [],
           []
         ],
-        "seconds": 10.1
+        "seconds": 14.6
       }
     ],
-    "peak": 1516,
+    "peak": 1323,
     "replay": {
-      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f7e33fa62d0d6d2edaa4887ed9fd991644c0c3703b763191767f9a349d1b2f4f"
+      "readings": "a1ee28292ae6f01c83b8234427b223cf05c390b5334d37fe84bdf5fabe1f65f4"
     }
   }
 }

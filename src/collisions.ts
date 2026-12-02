@@ -812,14 +812,16 @@ export class Collisions {
     return this.groups.reduce((sum, g) => sum + g.count, 0);
   }
 
-  // A part that has gone below the ground (LDraw y `ground`, which points down), as a pair of
-  // it with itself, or null if none has: a crane's hook let down too far. Parts that reach to
-  // within NEAR of the ground at `start` (tyres, outrigger pads) aren't checked (by the box
-  // round each part as it was built).
-  belowGround(partMatrices: Matrix4[], ground: number, start: Matrix4[]): [number, number] | null {
+  // A part that has gone below the ground, as a pair of it with itself, or null if none has: a
+  // crane's hook let down too far. `groundOf(i)` is part i's ground (LDraw y, which points down):
+  // its own model's, where a file has models standing at different heights (decision 419), or
+  // null for none. Parts that reach to within NEAR of their ground at `start` (tyres, outrigger
+  // pads) aren't checked (by the box round each part as it was built).
+  belowGround(partMatrices: Matrix4[], groundOf: (part: number) => number | null, start: Matrix4[]): [number, number] | null {
     for (let i = 0; i < this.shapes.length; i++) {
       const box = this.ground[i].box;
-      if (this.ignored.has(i) || box.isEmpty() || box.clone().applyMatrix4(start[i]).max.y > ground - NEAR) continue;
+      const ground = groundOf(i);
+      if (ground === null || this.ignored.has(i) || box.isEmpty() || box.clone().applyMatrix4(start[i]).max.y > ground - NEAR) continue;
       // A box turned with its part reaches further than the part (a big wheel's rim, turned an
       // eighth of a turn, would reach below its tyre): so where it does, the part's own shape
       // is looked at.

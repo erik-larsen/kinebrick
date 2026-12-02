@@ -202,7 +202,7 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
     if (hit) return `${name(hit[0])} ran into ${name(hit[1])}`;
     if (kin.atLimit() !== null) return 'a joint came to its limit';
     // (The ground is the table under the track, as in the viewer: not the rail heads.)
-    const below = kin.groundY === null ? null : collisions.belowGround(at, collisions.table(starts), starts);
+    const below = kin.groundY === null ? null : collisions.belowGround(at, () => collisions.table(starts), starts);
     return below ? `${name(below[0])} went into the ground` : null;
   };
 }

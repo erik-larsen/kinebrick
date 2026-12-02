@@ -33,10 +33,11 @@ import { loops } from './constraints/loops.ts';
 import { rails } from './constraints/rails.ts';
 import { rests, restingOn } from './constraints/rests.ts';
 import { screws } from './constraints/screws.ts';
-import { hungFrom, strings } from './constraints/strings.ts';
+import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { railLift, tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { GROUND_TOLERANCE } from './inference/treads.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -44,10 +45,7 @@ export { acrossDirections, nullSpace };
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
 const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, tyres, rails, loops, strings];
 
-// How close a tyre must be to the ground to count as touching it, in LDU. Models are often
-// built half an LDU out (an official tractor's front tyres sit half an LDU above its rear ones).
-const GROUND_TOLERANCE = 1;
-const RAIL_TOLERANCE = 4; // on a train layout (see findGround)
+const RAIL_TOLERANCE = 4; // on a train layout (see findGround): GROUND_TOLERANCE elsewhere
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
 const LIMIT_TOLERANCE = 1e-6;
@@ -61,6 +59,11 @@ const MIN_ROLL = 0.01;
 // wheel turning round one centre, and real tyres scrub. Enough for a car whose front wheels
 // turn alike (an official fork-lift truck's) to roll with its steering well turned.
 export const DEFAULT_SCRUB = 0.1;
+// The most a tyre's scrub allowance is raised to, in percent, when a motion needs more than the
+// model allows (the viewer's Tyre scrub option, and the check, see raiseScrub there); and how far
+// over what the motion needs it's raised.
+export const MAX_SCRUB = 30;
+export const SCRUB_MARGIN = 2;
 // How far a tyre may scrub sideways rolling any way but the one that scrubs least, however
 // much more scrub is allowed (see freeMotionsApart): else a steered car could also scrub its
 // way straight on.
@@ -379,6 +382,9 @@ export class Kinematics {
   scrubNeeded: number | null = null;
   // The ground's height (LDraw y), or null if no tyre touches it.
   groundY: number | null = null;
+  // Each model's own ground (LDraw y), by its frame: level with its lowest tyre (see findGround).
+  // A model with no tyres of its own has none here.
+  frameGrounds = new Map<number, number>();
   // How far a tyre may scrub sideways, as a fraction of how far it rolls (see freeMotions).
   // More lets a car whose steering is further from every wheel turning round one centre (both
   // front wheels turned alike, say) roll at a bigger steering angle; but too much would let a
@@ -418,6 +424,18 @@ export class Kinematics {
   frameOf: number[] = [];
   stillFrames = new Set<number>(); // further frames kept still: no tyres on the ground, or the model lifted
   frozen = new Set<number>(); // bodies the user has frozen (Alt-click)
+  // Pawls held on their own joints while a control that carries them is worked: a stepper's pawl
+  // pushes its wheel round instead of rolling round it (see src/steps.ts).
+  stepHeld = new Set<number>();
+  // Each stepper's pawl mesh (by the mesh's index), with its pawl: it counts only while its pawl is
+  // held, as the real pawl touches the wheel only while it pushes (see steppedMeshOff).
+  readonly pawlMeshes = new Map<number, number>();
+  // Each root's pose at the start, where settleFooting tipped its model onto a complete footing
+  // (else where it was built), and every body's pose at the start: what the floor test and the
+  // viewer take as "as built".
+  private settledRoots = new Map<number, Matrix4>();
+  private rootModels = new Map<number, number>(); // each root's model, as modelOfRoot worked it out
+  startPoses: Matrix4[] = [];
   springsHeld = false; // slides that springs hold at rest held still (see steeringBodies)
   drag = new Drag(); // the drag going on, or an empty one between drags (see Drag)
   private stepByTiers = false; // one problem: whether the last step's motion was chosen by least motion's tiers (see jointMotion)
@@ -480,12 +498,17 @@ export class Kinematics {
   couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis' }[] = [];
   // For each string (see Mechanism.strings): its free length at the start, and where its hook
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
-  strings: { length: number; hookOffset: Vector3 | null }[] = [];
+  strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
 
   constructor(mech: Mechanism, options: Partial<Options> = {}) {
     this.options = { ...experiments, ...options };
     this.mech = mech;
     this.bodyCount = mech.bodies.length;
+    mech.meshes.forEach((m, k) => {
+      const parts = [mech.gears[m.gearA].part, mech.gears[m.gearB].part];
+      const s = (mech.steppers ?? []).find((x) => parts.includes(x.wheelPart) && parts.includes(x.pawlPart));
+      if (s) this.pawlMeshes.set(k, s.pawl);
+    });
     this.findLinks();
     this.findFrames();
     this.findGround();
@@ -493,6 +516,7 @@ export class Kinematics {
     this.findCouplings();
     this.findMounts();
     this.reset();
+    this.settleFooting();
     // With centres (see onAxis), where each tyre touches the ground at the start is where it
     // touches with its centre on its axle's axis, so that settling doesn't move the car at once.
     if (this.options.centres) {
@@ -504,9 +528,12 @@ export class Kinematics {
     this.strings = (mech.strings ?? []).map((s) => ({
       length: this.stringNow(s).layout.length,
       hookOffset: s.hook ? this.hookOffset(s) : null,
+      // How far what the hook hangs from had turned about the upright at the start (see strings.ts).
+      hookHeading: s.hook ? headingOf(this.poses[this.stringNow(s).bodies[s.hook.pulley]]) : undefined,
     }));
     this.built = true;
     this.setOnRails();
+    this.startPoses = this.poses.map((p) => p.clone());
   }
 
   // The track under a train wheel (see Track.under), whose lowest point is `p`, with the track
@@ -643,7 +670,7 @@ export class Kinematics {
     this.treadTravel = this.mech.treads.map(() => 0);
     this.treadScrub = this.mech.treads.map(() => 0);
     this.treadScrubRate = this.mech.treads.map(() => 0);
-    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, this.settledRoots.get(root)?.clone() ?? new Matrix4());
     this.updatePoses();
     if (this.built) this.setOnRails();
   }
@@ -833,6 +860,7 @@ export class Kinematics {
     const track = this.mech.track;
     const head = track?.head();
     this.groundY = head ?? lowest.get(0) ?? Math.max(...lowest.values());
+    this.frameGrounds = lowest;
     // Only train wheels touch it there (a road-rail vehicle's road wheels ride just above it),
     // within RAIL_TOLERANCE of the rail heads: a file may stand a locomotive's wheels a little
     // apart in height, and their rails hold them all.
@@ -847,6 +875,308 @@ export class Kinematics {
       this.railOffsets[i] = p ? p.y - ground + (under ? railLift(t.radius, under.rise) : 0) : 0;
       if (p && Math.abs(p.y - ground) < tolerance && onRails(t.part)) this.contactTreads.push(i);
     });
+    // A model whose contacts are all of one track isn't stood on the ground: kept still, as one with
+    // no tyres is (decision 422). One track can't be the whole footing of a built model; the 42021
+    // and 8272 Snowmobiles also stand on their skis, which aren't read as contacts yet, so their
+    // footing is read only in part. Stood on their one track's line, nothing held their roll: the
+    // 42021 rolled further across it with each step until it lay on its side, and the 8272 tipped
+    // as its ski arm swung. (That roll growing is a fault of its own, not traced: a motorbike on its
+    // two wheels, its whole footing, rolls balanced without it.) The rule goes when skis are read as
+    // sliding contacts.
+    for (const f of this.frames) {
+      const own = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      const track = own.length ? this.mech.treads[own[0]].track : undefined;
+      if (track === undefined || !own.every((i) => this.mech.treads[i].track === track)) continue;
+      this.contactTreads = this.contactTreads.filter((i) => !own.includes(i));
+      lowest.delete(f);
+      if (f === 0) this.fixedBody = 0;
+      else this.stillFrames.add(f);
+    }
+    // (A train layout's ground stays the rail heads, as above.)
+    this.groundY = head ?? (lowest.size ? (lowest.get(0) ?? Math.max(...lowest.values())) : null);
+  }
+
+  // A model standing on contacts that aren't a complete footing is tipped as one, before anything
+  // moves, until they are (decision 430): about the line of its contacts (or the point, for one),
+  // the way that brings its next tread down to the floor soonest, until that tread touches (to
+  // within GROUND_TOLERANCE); then its footing is asked again. Complete is three contacts not on
+  // one line, or, for a model whose treads all roll in one line (a bike), two in that line. A
+  // model with no other tread to come down on stays as it stands, and so does one drawn touching
+  // another model of its file, its support (see Mechanism.drawnOn). No constant: what touches is
+  // what findGround says touches. Without masses, the way the next tread touches soonest stands for
+  // the way the model's weight would tip it. A model drawn on one wheel (the 42058 Stunt Bike, in
+  // a wheelie) is drawn standing on both, as the built model rests; the 42022 Hot Rod, on one rear
+  // tyre (its others drawn 8 and 28 LDU up), tips onto its other rear tyre, then nose down onto
+  // its fronts. The pose it settles in is where it starts, and where reset puts it.
+  private settleFooting() {
+    if (this.options.lifted) return;
+    const built = this.poses.map((pose) => pose.clone());
+    for (const f of this.frames) {
+      const ground = this.frameGrounds.get(f);
+      if (ground === undefined || this.stillFrames.has(f) || (f === 0 && this.fixedBody === 0) || this.mech.drawnOn?.includes(f)) continue;
+      const own = this.mech.treads.map((_, i) => i).filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      // A tread whose contact lies, as built, within a loose part's box rests on that part (the 42058
+      // Stunt Bike, drawn launching off its ramp, whose 11 parts read as loose): its model stands
+      // on it, not on the floor, and is left as drawn (decision 433).
+      // A loose part whose box holds the wheel's own middle is its tyre (the 42063's tyres read as
+      // loose), not a thing it rests on.
+      const within = (p: Vector3, min: Vector3, max: Vector3) => p.x >= min.x - GROUND_TOLERANCE && p.x <= max.x + GROUND_TOLERANCE && p.y >= min.y - GROUND_TOLERANCE && p.y <= max.y + GROUND_TOLERANCE && p.z >= min.z - GROUND_TOLERANCE && p.z <= max.z + GROUND_TOLERANCE;
+      const onLoose = (this.mech.looseBoxes ?? []).some(({ min, max }) => own.some((i) => {
+        const p = this.contactTreads.includes(i) ? this.contactPoint(i) : null;
+        const t = this.mech.treads[i];
+        return p !== null && within(p, min, max) && !within(t.center.clone().applyMatrix4(this.poses[t.body]), min, max);
+      }));
+      if (onLoose) continue;
+      for (let round = 0; round < 4; round++) {
+        // The footing is the contacts that bear (see bears): one that can't, the model doesn't stand
+        // on. A model standing on none that bear (the 42060 Roadwork Crew, drawn on its arm's two
+        // small wheels, its own wheels 4 LDU up) stays as it stands.
+        const touching = own.filter((i) => this.contactTreads.includes(i) && this.bears(i));
+        const at = touching.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
+        if (at.length === 0 || this.footingComplete(own, at)) break;
+        const next = this.nextSupport(own.filter((i) => !this.contactTreads.includes(i) && this.bears(i)), at, ground);
+        if (!next) break;
+        // Tipped about the axis through `next.through`, a few times over: a tread's lowest point
+        // moves round it as it tips, so the first turn leaves it a hair off the floor.
+        for (let k = 0; k < 6; k++) {
+          const p = this.contactPoint(next.tread);
+          if (!p) break;
+          const h = ground - p.y; // how far above the floor (LDraw's y points down)
+          if (Math.abs(h) < 1e-9) break;
+          const off = p.clone().sub(next.through);
+          off.addScaledVector(next.axis, -off.dot(next.axis));
+          const across = Math.hypot(off.x, off.z);
+          if (across < 1e-9) break;
+          const angle = Math.atan2(h, across);
+          const turn = (sign: number) => new Matrix4().makeTranslation(next.through.x, next.through.y, next.through.z).multiply(new Matrix4().makeRotationAxis(next.axis, sign * angle)).multiply(new Matrix4().makeTranslation(-next.through.x, -next.through.y, -next.through.z));
+          // The way that brings it to the floor.
+          const [up, down] = [turn(1), turn(-1)];
+          const tip = Math.abs(ground - p.clone().applyMatrix4(up).y) < Math.abs(ground - p.clone().applyMatrix4(down).y) ? up : down;
+          for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(tip);
+          this.updatePoses();
+          // Its lowest tread back on the floor: turned about an axis that isn't their axles, the
+          // treads' lowest points move round their circles, and the model sinks or rises a hair.
+          const lowest = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity));
+          if (Number.isFinite(lowest) && lowest !== ground) {
+            const lift = new Matrix4().makeTranslation(0, ground - lowest, 0);
+            for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(lift);
+            this.updatePoses();
+          }
+        }
+        // What touches now: the treads within GROUND_TOLERANCE of the floor, as posed.
+        for (const i of own) {
+          const p = this.contactPoint(i);
+          if (!p) continue;
+          this.contactHeights[i] = p.y;
+          const on = Math.abs(p.y - ground) < GROUND_TOLERANCE;
+          if (on && !this.contactTreads.includes(i)) this.contactTreads.push(i);
+          if (!on) this.contactTreads = this.contactTreads.filter((c) => c !== i);
+        }
+      }
+      this.hangHooks(f, built);
+      for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) this.settledRoots.set(root, pose.clone());
+    }
+  }
+
+  // A hook that hangs on a string of model `f` hangs as gravity has it once the model is settled
+  // (decision 435): beneath what it hangs from as it hung as built, and as upright, not tipped with
+  // the model. Tipped with it, the 9396 Helicopter's hook hung 3.52 degrees off plumb, swung plumb at
+  // the first step, and every function counted it 1.61 LDU from where it started. Only a hook that
+  // is a root of its own (one hanging on nothing but its string) is moved so; `built` is every
+  // body's pose as built.
+  private hangHooks(f: number, built: Matrix4[]) {
+    for (const s of this.mech.strings ?? []) {
+      const hook = s.hook?.body;
+      if (hook === undefined || !this.rootPoses.has(hook) || this.frames.includes(hook) || this.modelOfRoot(hook) !== f) continue;
+      const h = s.hook!.pulley + 1;
+      const then = this.stringNow(s, (body) => built[body]).circles;
+      const now = this.stringNow(s).circles;
+      const target = hungFrom(now, h).add(then[h].center.clone().sub(hungFrom(then, h)));
+      this.rootPoses.set(hook, new Matrix4().makeTranslation(target.sub(then[h].center)).multiply(built[hook]));
+    }
+    this.updatePoses();
+  }
+
+  // The model a root is tipped with (see settleFooting): its own, or, for a root that only slides or
+  // swivels on another (see mounts), its mount's. A loose part riding on the 8245's second model,
+  // its own root, was tipped with the first, and every function left it 5.43 LDU from where its
+  // mount held it.
+  // A root that hangs, by its joints and those of other such roots, on one model's bodies alone is
+  // tipped with that model: the 8245's loose chain (b20 to b23), counted with the first model,
+  // hangs by a ball on the second's b4, and tipped with the first it was 6 LDU from it, which every
+  // function's first step closed (p130 strayed 4.63 LDU).
+  private modelOfRoot(root: number): number {
+    const mount = this.mounts.get(root);
+    if (mount !== undefined) return this.modelOfRoot(this.rootOf(mount));
+    const known = this.rootModels.get(root);
+    if (known !== undefined) return known;
+    const models = new Set<number>();
+    const seen = new Set<number>([root]);
+    const queue = [root];
+    while (queue.length) {
+      const body = queue.pop()!;
+      for (const j of this.mech.joints) {
+        const other = j.bodyA === body ? j.bodyB : j.bodyB === body ? j.bodyA : -1;
+        if (other < 0 || seen.has(other)) continue;
+        seen.add(other);
+        const r = this.rootOf(other);
+        if (this.frames.includes(r)) models.add(this.frameOf[r]);
+        else queue.push(other);
+      }
+    }
+    const [only] = models;
+    const model = models.size === 1 && only !== undefined ? only : this.frameOf[root];
+    this.rootModels.set(root, model);
+    return model;
+  }
+
+  // The root of the tree a body turns in (itself, for a root).
+  private rootOf(body: number): number {
+    for (let link = this.parentLink(body); link; link = this.parentLink(body)) body = link.parent;
+    return body;
+  }
+
+  // How settleFooting moved model `f` (a frame) onto its footing: the tip and the drop, as one
+  // matrix (none if it wasn't moved).
+  settlingOf(f: number): Matrix4 {
+    for (const [root, pose] of this.settledRoots) if (this.modelOfRoot(root) === f) return pose.clone();
+    return new Matrix4();
+  }
+
+  // Each body's pose with its model's settling (see settleFooting) taken back: where it would be
+  // had its model stood as built, moved as it has since. A model worked out afresh is read from
+  // these (the check, after a function's first steps shift a ring): the reading takes a string's
+  // path where the model file draws it, so the parts must stand as they were drawn. Read from
+  // where they stood settled, the 9396 Helicopter, tipped 3.52 degrees onto its nose wheels, lost
+  // its winch's string, and the hook hung fixed.
+  unsettledPoses(): Matrix4[] {
+    const undo = new Map<number, Matrix4>();
+    return this.poses.map((pose, b) => {
+      const f = this.modelOfRoot(this.rootOf(b));
+      if (!undo.has(f)) {
+        const frame = this.poses[f];
+        undo.set(f, frame.clone().multiply(this.settlingOf(f).invert()).multiply(frame.clone().invert()));
+      }
+      return undo.get(f)!.clone().multiply(pose);
+    });
+  }
+
+  // Whether contacts at `at` are a complete footing for a model with treads `own` (see settleFooting).
+  private footingComplete(own: number[], at: Vector3[]): boolean {
+    const line = lineFromAbove(at);
+    if (!line) return true; // three or more, not on one line
+    if (at.length < 2 || line.far <= GROUND_TOLERANCE) return false;
+    // Two or more in a line: complete only for a model whose treads all roll in that line.
+    const all = own.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
+    if (lineFromAbove(all) === null) return false;
+    return own.every((i) => {
+      const t = this.mech.treads[i];
+      const forward = new Vector3().crossVectors(DOWN, t.axis.clone().transformDirection(this.poses[t.body]));
+      return forward.lengthSq() > 0.25 && Math.abs(forward.normalize().dot(line.dir)) > Math.SQRT1_2;
+    });
+  }
+
+  // The tread that the model, tipped about the line of its contacts (or their point), brings down to
+  // the floor soonest, and the axis it's tipped about (horizontal, through `through`).
+  // Whether a tread can bear its model (decision 435): no motion of the model against its frame
+  // raises it while lowering none of the model's other treads, its springs holding their slides
+  // and its steering held. A tread that can rise so bears nothing, and is no part of a footing nor
+  // a support to settle onto: the 42060's two small wheels hang on a free arm (b20 on j22, on b21
+  // on j23), which raises both together; settled onto them, the truck pitched about its front axle
+  // as a wheel turned. A pair on a rocking axle bears: rocking raises one and lowers the other (the
+  // 42114's rear half, the 8849's front axle). The steering is held as the springs are, each
+  // tread's body kept from turning about the upright against its frame: a steered wheel bears
+  // through its steering, but turned, a raked fork or a kingpin with caster lifts or lowers its
+  // contact. A wheel's height is taken under its spin axis (its centre put on the axis of the
+  // joint it turns on), so its spinning, which moves the point at its bottom where its centre sits
+  // a hair off that axis, lifts nothing (the 8208's rear wheel). Worked out once for every tread,
+  // where the model was built (before it's tipped), with no tread on the ground; a tread rises
+  // freely if its rise isn't, to within rounding, a sum of the others' falls (Farkas: then every
+  // motion that raises it lowers one of them).
+  private bearing: boolean[] | null = null;
+  private bears(i: number): boolean {
+    if (!this.bearing) {
+      const contacts = this.contactTreads;
+      this.contactTreads = [];
+      const basis = this.treeBasis();
+      const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
+      // Each tread's body kept from turning about the upright against its frame: its steering.
+      const headings = this.mech.treads.map((tread) => {
+        const row = new BodyRow(6 * this.bodyCount);
+        const frame = this.frameOf[tread.body];
+        for (let k = 0; k < 3; k++) {
+          row.add(6 * tread.body + k, DOWN.getComponent(k));
+          row.sub(6 * frame + k, DOWN.getComponent(k));
+        }
+        return row;
+      });
+      const rows = [...this.buildEquations(null, slip, true), ...this.springRows(), ...headings];
+      const motions = nullSpace(inBasis(rows, basis), basis[0].length).map((z) => fromBasis(z, basis));
+      this.contactTreads = contacts;
+      // Where each tread's height is measured: its contact, moved by as much as its centre is off
+      // the axis of the joint it turns on.
+      const under = this.mech.treads.map((tread, k) => {
+        const p = this.contactPoint(k);
+        if (!p) return null;
+        const link = this.parentLink(tread.body);
+        const j = link ? this.mech.joints[link.joint] : null;
+        if (!j || j.kind !== 'revolute') return p;
+        const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+        const dir = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
+        const centre = tread.center.clone().applyMatrix4(this.poses[tread.body]);
+        const off = centre.clone().sub(from);
+        const onAxis = from.addScaledVector(dir, off.dot(dir));
+        return p.clone().add(onAxis.sub(centre));
+      });
+      // For each frame, its own motions (the frame still), and each tread's rise in each.
+      const ownOf = new Map<number, number[][]>();
+      const rise = this.mech.treads.map((tread, k) => {
+        const frame = this.frameOf[tread.body];
+        if (!ownOf.has(frame)) {
+          const still = [0, 1, 2, 3, 4, 5].map((c) => motions.map((m) => m[6 * frame + c]));
+          ownOf.set(frame, motions.length ? mixes(motions, nullSpace(still, motions.length)) : []);
+        }
+        const q = under[k];
+        return q ? ownOf.get(frame)!.map((m) => -this.pointVelocity(m, tread.body, q).y) : [];
+      });
+      this.bearing = this.mech.treads.map((tread, k) => {
+        const frame = this.frameOf[tread.body];
+        const r = rise[k];
+        if (tread.body === frame || r.length === 0 || Math.hypot(...r) < 1e-6) return true;
+        const others = rise.filter((o, m) => m !== k && o.length === r.length && this.frameOf[this.mech.treads[m].body] === frame);
+        return coneMiss(others, r) < 1e-6;
+      });
+    }
+    return this.bearing[i];
+  }
+
+  private nextSupport(others: number[], at: Vector3[], ground: number): { tread: number; axis: Vector3; through: Vector3 } | null {
+    const line = lineFromAbove(at);
+    let best: { tread: number; axis: Vector3; through: Vector3; angle: number } | null = null;
+    for (const i of others) {
+      const q = this.contactPoint(i);
+      if (!q) continue;
+      const h = ground - q.y;
+      let axis: Vector3;
+      let through: Vector3;
+      if (line && line.far > GROUND_TOLERANCE) {
+        axis = line.dir.clone();
+        through = new Vector3(line.a.x, ground, line.a.z);
+      } else {
+        const p = at[0];
+        const d = new Vector3(q.x - p.x, 0, q.z - p.z);
+        if (d.lengthSq() < 1e-12) continue;
+        axis = new Vector3(-d.z, 0, d.x).normalize();
+        through = new Vector3(p.x, ground, p.z);
+      }
+      const off = q.clone().sub(through);
+      off.addScaledVector(axis, -off.dot(axis));
+      const across = Math.hypot(off.x, off.z);
+      if (across < 1e-9) continue;
+      const angle = Math.atan2(h, across);
+      if (!best || angle < best.angle) best = { tread: i, axis, through, angle };
+    }
+    return best;
   }
 
   private findMounts() {
@@ -1119,7 +1449,18 @@ export class Kinematics {
   // more than PIVOT_REACH ahead of or behind that axis, along `forward`, the way the tyre rolls
   // (its trail). Carried round the axis, the contact rolls along by its distance out to the side
   // of it, which the tyre turning on its axle takes up, and slides sideways by its trail.
-  steeringPivot(tread: number, contact: Vector3, forward: Vector3): { joint: number; at: Vector3; axis: Vector3 } | null {
+  steeringPivot(tread: number, contact: Vector3, forward: Vector3): { joint: number; at: Vector3; axis: Vector3; body: number } | null {
+    const upright = this.uprightJoint(tread);
+    if (!upright) return null;
+    const off = contact.clone().sub(upright.at);
+    off.addScaledVector(upright.axis, -off.dot(upright.axis));
+    return Math.abs(off.dot(forward)) <= PIVOT_REACH ? upright : null;
+  }
+
+  // Of the turning joints on the tree's path from a tread's body to its model's frame, the first
+  // whose axis is within 45 degrees of upright, with where its axis is now and the body that turns
+  // on it (see steeringPivot); or null if there's none.
+  uprightJoint(tread: number): { joint: number; at: Vector3; axis: Vector3; body: number } | null {
     const t = this.mech.treads[tread];
     const frame = this.frameOf[t.body];
     let body = t.body;
@@ -1128,16 +1469,12 @@ export class Kinematics {
       if (!link) return null;
       const j = this.mech.joints[link.joint];
       const axis = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
-      if (Math.abs(axis.dot(DOWN)) > Math.SQRT1_2) {
-        const at = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
-        const off = contact.clone().sub(at);
-        off.addScaledVector(axis, -off.dot(axis));
-        return Math.abs(off.dot(forward)) <= PIVOT_REACH ? { joint: link.joint, at, axis } : null;
-      }
+      if (Math.abs(axis.dot(DOWN)) > Math.SQRT1_2) return { joint: link.joint, at: j.from.clone().applyMatrix4(this.poses[j.bodyA]), axis, body };
       body = link.parent;
     }
     return null;
   }
+
 
   // Whether the drag works the car's steering, or rolls it: the part grabbed is one of its
   // steering bodies (see steeringBodies), or turns one through gears, or carries a tyre. Only then
@@ -1418,6 +1755,15 @@ export class Kinematics {
     return { point: j.from.clone().applyMatrix4(pose), dir: axisOf(j.from, j.to).transformDirection(pose) };
   }
 
+  // The ground a body stands over: its own model's (see frameGrounds), or where that model has no
+  // tyres, the main model's (groundY); null with no ground at all (a lifted model). Two models in
+  // one file may stand at different heights: tested against the main model's ground, the 42055's
+  // mine truck, 170 LDU below the excavator's, had its dump body stopped by a floor through it.
+  groundOf(body: number): number | null {
+    if (this.groundY === null) return null;
+    return this.frameGrounds.get(this.frameOf[body]) ?? this.groundY;
+  }
+
   // Whether the frame is kept still (the model has no tyres on the ground).
   frameFixed(): boolean {
     return this.fixedBody >= 0;
@@ -1601,12 +1947,48 @@ export class Kinematics {
     return wormLocked;
   }
 
+  // The steering bodies (see findSteeringBodies), found once, on the model as built, and kept for
+  // every drag (decision 428): which bodies steer is the mechanism's, not the pose's. Found afresh
+  // for each drag, where the model now stands, they came back empty once the steering had gone on
+  // play (no exact motion left to find them by): the 42084's and the 42120's drags back then
+  // weren't steering drags, their tyres had no pivot, and a play step could steer the wheels only by
+  // moving the whole truck. A mechanism read afresh from the model moved (a shift, a pin freed) is
+  // handed the old one's, by their parts (see steeringParts and keepSteeringParts).
+  private keptSteering: Set<number> | null = null;
+  private steeringBodies(): Set<number> {
+    if (!this.keptSteering) {
+      // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
+      // cars on its rails, closing the loops, which asks for these again).
+      const now = this.snapshot();
+      this.jointAngles = this.mech.joints.map(() => 0);
+      for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+      this.updatePoses();
+      try {
+        this.keptSteering = this.findSteeringBodies();
+      } finally {
+        this.restore(now);
+      }
+    }
+    return this.keptSteering;
+  }
+
+  // The kept steering bodies' parts, to hand to a solver of the mechanism read afresh.
+  steeringParts(): number[] {
+    return [...this.steeringBodies()].flatMap((b) => this.mech.bodies[b].parts);
+  }
+
+  // Keeps as the steering bodies those `parts` (another solver's steeringParts) are now in, but
+  // for a body that turns on no joint (it can't steer).
+  keepSteeringParts(parts: number[]) {
+    this.keptSteering = new Set(parts.map((p) => this.mech.bodyOf[p]).filter((b) => this.parentJoint[b] >= 0));
+  }
+
   // The bodies that steer a car: those that turn when, and only when, its wheels turn about
   // upright axes (a steering wheel, and the gears and shafts down to its rack). Found with the
   // tyres it stands on lifted off the ground and not turning on their axles, so that steering
   // doesn't roll them. A model lifted (see Options.lifted) stands on none: its steering is what
   // turns any of its tyres so, as held in the hand.
-  private steeringBodies(): Set<number> {
+  private findSteeringBodies(): Set<number> {
     const standing = this.options.lifted ? this.mech.treads.map((_, i) => i) : this.contactTreads;
     const treads = [...new Set(standing.map((i) => this.mech.treads[i].body))];
     const [contact, held, toFrame] = [this.contactTreads, this.drag.held, this.drag.heldToFrame];
@@ -2517,9 +2899,9 @@ export class Kinematics {
     this.slipRows = [];
     const [sideways, travel, lift, rise] = [slip.sideways, slip.travel, slip.lift, slip.rise].map((r) => inBasis(r, basis));
     // Whether anything stands on the ground with slip: every tread on the ground, tyre or track, has a
-    // row for its lift, where only a tyre has one for scrubbing sideways (a track's sideways rows are
-    // its average, kept exactly; see tyres). Asked of the sideways rows, a model on tracks alone had
-    // none, so its motions were taken unjudged, and its tracks could sink into the ground or rise off
+    // row for its lift, where a tyre has one for scrubbing sideways and a track one for its middle's
+    // (see tyres). Asked of the sideways rows, when a track's were its average kept exactly, a model
+    // on tracks alone had none, so its motions were taken unjudged, and its tracks could sink into the ground or rise off
     // it as freely as roll (the 42021 Snowmobile, on one track wheel, sank 23.6 LDU as it rolled).
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
@@ -3351,10 +3733,31 @@ export class Kinematics {
         ahead = null;
         continue;
       }
+      const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j, k) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       // Nor past the end of a train's track (see src/track.ts): a buffer is a dead point, so
       // a motor turns back there.
       const notAllowed = allowed !== undefined && !allowed();
       if (notAllowed || this.pastBuffer()) {
+        // A step after which another joint would turn wild is undone and halved, as below, before
+        // a collision may end the turn (decision 442): its motion went where the drag's holds
+        // didn't mean it to go, and a smaller step, with the strayed bodies held, may go as the
+        // turn meant. On the 42022 Hot Rod, standing on a front tyre since it settles, the first
+        // step of each way swung the knuckle's free arm (j28) and carried the steering link p61 13.65
+        // LDU into p200; stopped there, the steering turned 0 one way and could not come back the
+        // other, where a smaller step held the arm and steered.
+        // An exact motion only: one found on play here is the play's, not the step's (the 8261's
+        // trailing arm, whose motion past its stop is all play, went a hair further on play and
+        // came back 1.34 LDU out).
+        this.gripped = false;
+        const next = notAllowed ? this.jointMotion(joint, false) : null;
+        if (next && wild(next) && most / 2 >= LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'undone', joint, turned, why: 'wild ahead, met' });
+          this.restore(before);
+          ahead = null;
+          most /= 2;
+          if (this.piece) this.piece.most = most;
+          continue;
+        }
         if (TRACE) trace({ event: 'stopped', joint, turned, why: notAllowed ? 'not allowed' : 'past a buffer' });
         this.restore(before);
         if (!notAllowed) this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice() };
@@ -3383,7 +3786,6 @@ export class Kinematics {
         this.gripped = false;
         ahead = this.jointMotion(joint);
       }
-      const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j, k) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (!ahead || wild(ahead)) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: ahead ? 'wild ahead' : 'no motion ahead' });
         this.restore(before);
@@ -3558,7 +3960,7 @@ export class Kinematics {
         if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
         if (!z && this.options.loopPlay) {
-          z = this.playMotion(along, size);
+          z = this.playMotion(along, size, [body]);
           played = z !== null;
         }
         if (!z) {
@@ -3944,7 +4346,7 @@ export class Kinematics {
     // which then went 5 radians on play and never lifted, where freeing two pins lifts it).
     if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint)) return null;
     if (TRACE) traceJam(this, joint, rate);
-    const played = this.playMotion(rate, size);
+    const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
     return played ? fromBasis(played, basis) : null;
@@ -4036,7 +4438,7 @@ export class Kinematics {
   // at most PLAY_RATE. Null if there's none. (A loop that fits only as built moves exactly for a
   // step, to first order, and not after: its rows, which repeat each other there, don't a hair
   // further on.)
-  private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[]): number[] | null {
+  private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
     const play: number[] = [];
     const basis = this.treeBasis();
@@ -4047,8 +4449,20 @@ export class Kinematics {
     // scrubbing more than allowed (a steered car that can't roll).
     const firm = [...rows.filter((_, i) => !play[i]), ...inBasis([...slip.sideways, ...slip.lift], basis)];
     const apply = (z: number[]) => loops.map((row) => dot(row, z));
-    const motions = orthonormalize(nullSpace(firm, basis[0].length));
-    if (motions.length === 0) return null;
+    const free = orthonormalize(nullSpace(firm, basis[0].length));
+    if (free.length === 0) return null;
+    // The frame kept still if it can be, as in motionChoices: of the motions, those with no frame
+    // part, if any of them turns the joint. Else a model standing on the ground rolled and tipped to
+    // open its loops a hair less: the 42100 Excavator's bucket motor, all on play, rolled the truck
+    // 0.97 LDU for each radian and swung a pin in its undercarriage round until two parts met; the
+    // 8272 Snowmobile, on its one track's line, tipped as its ski arm swung, and didn't come back.
+    // But not where what's driven (the joint's two bodies, or the part pushed) carries a tyre on the
+    // ground, as in motionChoices too: turning it rolls the model, and kept still, the 42078 Mack
+    // Anthem's front wheel went on turning in place on play for 0.4 rad, and the truck came back 25
+    // LDU short.
+    const rolls = this.contactTreads.some((i) => driven.includes(this.mech.treads[i].body));
+    const still = rolls ? [] : orthonormalize(mixes(free, nullSpace(dotsWith(basis.slice(0, 6), free), free.length)));
+    const motions = still.some((m) => Math.abs(rate(m)) > EPSILON) ? still : free;
     // The mix a of the motions with Σ a_k rate_k = 1 that makes aᵀ G a least, G holding how much
     // each pair of them opens the loops together, and turns the joints together times TIE_BREAK²:
     // a = G⁻¹ rates / (ratesᵀ G⁻¹ rates). (Not smallestTurning, which leaves out as no motion at
@@ -4532,6 +4946,20 @@ function screwMotion(w: Vector3, v: Vector3): Matrix4 {
   return new Matrix4().makeTranslation(slide.x, slide.y, slide.z).multiply(rotationAbout(pointOnAxis, axis, angle));
 }
 
+// The line points lie on, seen from above (their x and z), to within GROUND_TOLERANCE of it: its
+// first point, its direction (horizontal) and how far apart its farthest two points are; or null
+// where they don't all lie on one (see settleFooting).
+function lineFromAbove(points: Vector3[]): { a: Vector3; dir: Vector3; far: number } | null {
+  let [a, b, far] = [points[0], points[0], 0];
+  for (const p of points) for (const q of points) {
+    const d = Math.hypot(p.x - q.x, p.z - q.z);
+    if (d > far) [a, b, far] = [p, q, d];
+  }
+  if (far <= GROUND_TOLERANCE) return { a, dir: new Vector3(1, 0, 0), far };
+  const dir = new Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+  return points.every((p) => Math.abs((p.x - a.x) * dir.z - (p.z - a.z) * dir.x) <= GROUND_TOLERANCE) ? { a, dir, far } : null;
+}
+
 // Of orthonormal motions, the mixes in which the tyres scrub sideways by at most `limit` of how
 // far they travel, as orthonormal motions. Worked out in the motions' own coordinates:
 //   - mixes in which no tyre travels are kept only if no tyre scrubs (steering on its own);
@@ -4621,4 +5049,44 @@ function leastScrub(motions: number[][], slip: Slip, limit: number, usual = limi
   }
 
   return orthonormalize(mixes(motions, kept));
+}
+
+// How far `b` is from the cone of `columns`' falls: the least |Σ y_j columns_j + b| over y_j ≥ 0
+// (non-negative least squares, Lawson and Hanson's way). 0 where b's rise is a sum of their falls.
+function coneMiss(columns: number[][], b: number[]): number {
+  const n = columns.length;
+  const target = b.map((x) => -x);
+  const x = new Array(n).fill(0);
+  const passive = new Set<number>();
+  const residual = () => target.map((t, r) => t - columns.reduce((sum, c, j) => sum + c[r] * x[j], 0));
+  const solveOn = (set: number[]) => {
+    const a = set.map((p) => set.map((q) => dot(columns[p], columns[q])));
+    return solveSymmetric(a, set.map((p) => dot(columns[p], target)), 1e-12);
+  };
+  for (let round = 0; round < 3 * n + 3; round++) {
+    const res = residual();
+    const w = columns.map((c) => dot(c, res));
+    let t = -1;
+    for (let j = 0; j < n; j++) if (!passive.has(j) && w[j] > 1e-12 && (t < 0 || w[j] > w[t])) t = j;
+    if (t < 0) break;
+    passive.add(t);
+    for (let inner = 0; inner < 3 * n + 3; inner++) {
+      const set = [...passive];
+      const z = solveOn(set);
+      if (z.every((v) => v > 0)) {
+        set.forEach((p, k) => (x[p] = z[k]));
+        break;
+      }
+      let alpha = Infinity;
+      set.forEach((p, k) => {
+        if (z[k] <= 0) alpha = Math.min(alpha, x[p] / (x[p] - z[k]));
+      });
+      set.forEach((p, k) => (x[p] += alpha * (z[k] - x[p])));
+      for (const p of set) if (x[p] <= 1e-15) {
+        x[p] = 0;
+        passive.delete(p);
+      }
+    }
+  }
+  return Math.hypot(...residual());
 }

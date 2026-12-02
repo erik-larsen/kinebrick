@@ -3,6 +3,7 @@
 // Here are the types the rest of the code reads, and the order the rules run in (see
 // buildMechanism). Each rule is a file in src/inference/.
 
+import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
 import { Kinematics } from './kinematics.ts';
@@ -14,7 +15,7 @@ import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts'
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
 import { findConnections } from './inference/fits.ts';
-import { findGears, findMeshes, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
+import { findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
@@ -112,6 +113,10 @@ export interface Tread {
   // moves at the path's speed, though its links reach further out (to `radius`) under the wheel.
   rollRadius?: number;
   fixed?: boolean; // a wheel that's part of its body and can't turn (a train motor's), which slides along the rail rather than rolling
+  // For an end of a track's run along the ground (see trackTreads), on what carries the run there
+  // and doesn't turn with the track: the track's wheel that drives the run, and the radius it
+  // drives it at (its path's). The run there moves as that wheel's rim does at that radius.
+  roll?: { body: number; center: Vector3; radius: number };
 }
 
 // A piece of a train track's centreline (see findRails), in model coordinates as built, at the
@@ -220,6 +225,13 @@ export interface Mechanism {
   slideWhy?: Record<number, string>; // why each other part asked can't slide
   // The parts of each further frame's model (each second model's group), in the order of frames.
   frameParts?: number[][];
+  // The frames of the models drawn touching another model of the file (see buildMechanism): left
+  // as drawn, not settled (see Kinematics.settleFooting).
+  drawnOn?: number[];
+  // Each loose part's box as placed (model coordinates), where the shapes were known (set by whoever
+  // read them, after the reading): a model with a tread whose contact lies in one rests on that part,
+  // and isn't settled (see Kinematics.settleFooting).
+  looseBoxes?: { part: number; min: Vector3; max: Vector3 }[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];
@@ -231,6 +243,9 @@ export interface Mechanism {
   couplings: Coupling[];
   loops: Loop[]; // chains, tracks and rubber bands looped round wheels
   strings: StringLine[]; // strings wound on drums and run over pulleys
+  steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
+  pinWheels?: PinWheel[]; // wheels a paddle's pawl strikes round (see findPinWheels); only where there are some
+  kickers?: Kicker[]; // intermittent drives (see findKickers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
   rests: Rest[]; // parts resting on others under gravity: push rods on a camshaft, rockers on the rods
   centers?: Vector3[]; // each body's middle as built: the mean of its parts' origins
@@ -484,6 +499,13 @@ export function libraryName(name: string, table: ConnectionTable): string {
 // were structure (see frameRoles in buildMechanism).
 const AXLES_COUNTED_AS_STRUCTURE = new Set(['3737.dat', '23948.dat', '50450.dat', '50451.dat', '60485.dat', '44294.dat', '24316.dat', '87083.dat', '15462.dat', '55013.dat', '59426.dat', '6587.dat']);
 
+// For a probe: told each gear with pins that would be a pin wheel but for its drive reaching no
+// selector (see findPinWheels). Not used by the reading itself.
+let crankSeen: ((gear: Gear) => void) | undefined;
+export function onCrank(f: ((gear: Gear) => void) | undefined) {
+  crankSeen = f;
+}
+
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
@@ -660,7 +682,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   loose.sort((a, b) => a - b);
   // A removed part rides along with what's nearest, as a loose part does, but isn't loose: it isn't there.
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
-  treads.push(...trackTreads(loops));
+  treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
@@ -671,5 +693,31 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     return [...count].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
   };
   const frames = [0, ...models.map(biggest)];
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
+  const baseName = (i: number) => libraryName(parts[i].name, table).replace(/^.* - /, '');
+  // A body that carries a changeover catch, rotary or swinging (see findCatches in shift.ts).
+  const selects = (body: number) => bodies[body].parts.some((i) => baseName(i) === '35188.dat' || roles[i] === 'changeover catch');
+  const pinWheels = findPinWheels(gears, meshes, couplings, joints, frames, (body) => bodies[body].parts.map(baseName), (lobe, wheel) => connections.some((c) => bodyOf[c.male] === lobe && bodyOf[c.female] === wheel), selects, crankSeen);
+  const balls = cyls.filter((c) => c.gender === 'M' && c.secs.length === 1 && c.secs[0].shape === 'O').map((c) => ({ body: bodyOf[c.part], at: c.start.clone().addScaledVector(c.dir, c.secs[0].length / 2), radius: c.secs[0].radius }));
+  const pieces = (body: number) => cyls.filter((c) => bodyOf[c.part] === body).map((c): [Vector3, Vector3] => [c.start.clone(), c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, x) => sum + x.length, 0))]);
+  const kickers = findKickers(gears, meshes, joints, frames, balls, pieces, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''), MESH_TOLERANCE);
+  // The models drawn touching another model of their file, or a thing standing apart in it (see
+  // accessories), as built (decision 430): that is their support (the 42058 Stunt Bike's ramp, the
+  // 42062 Container Yard's base plate for its reach stacker), so they aren't settled onto their own
+  // treads (see Kinematics.settleFooting). By what touches as built (see touchingFrom).
+  const drawnOn: number[] = [];
+  const others = [...models, ...accessories];
+  if (touching && others.length) {
+    const inGroup = new Map<number, number>();
+    others.forEach((g, k) => g.forEach((i) => inGroup.set(i, k + 1)));
+    const main = parts.map((_, i) => i).filter((i) => !inGroup.has(i) && !loose.includes(i));
+    const groups = [main, ...models];
+    const matrices = parts.map((p) => p.matrix);
+    groups.forEach((g, k) => {
+      const meets = touching(matrices, g);
+      const own = k === 0 ? 0 : k;
+      if ([...meets.values()].some((with_) => with_.some((j) => (inGroup.get(j) ?? 0) !== own && !loose.includes(j)))) drawnOn.push(frames[k]);
+    });
+  }
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

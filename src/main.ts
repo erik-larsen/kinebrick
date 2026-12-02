@@ -39,7 +39,7 @@ import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
 import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
 import { makeJointAxes } from './jointAxes.ts';
-import { DEFAULT_SCRUB, experiments, Kinematics } from './kinematics.ts';
+import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -165,10 +165,6 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
-// The most the Tyre scrub option allows, in percent; and how far over what a motion needs it's
-// raised when a motion needs more than it allows (see allowScrub below).
-const MAX_SCRUB = 30;
-const SCRUB_MARGIN = 2;
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
@@ -822,7 +818,28 @@ async function start() {
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
     mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, placed === startParts ? keptPins : null, slid, touching);
+    // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
+    // Kinematics.steeringParts); read as built, it finds its own.
+    const steering = kin && placed !== startParts ? kin.steeringParts() : null;
+    // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
+    // Mechanism.looseBoxes).
+    if (mech.loose.length) mech.looseBoxes = mech.loose.flatMap((i) => {
+      const obj = partObjects[i];
+      obj.updateMatrixWorld(true);
+      const inverse = obj.matrixWorld.clone().invert();
+      const box = new Box3();
+      obj.traverse((o) => {
+        const g = (o as Mesh).geometry;
+        if (!g) return;
+        g.computeBoundingBox();
+        box.union(g.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
+      });
+      if (box.isEmpty()) return [];
+      box.applyMatrix4(placed[i].matrix);
+      return [{ part: i, min: box.min, max: box.max }];
+    });
     kin = new Kinematics(mech, { lifted });
+    if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);
@@ -947,6 +964,18 @@ async function start() {
   }
 
   // Moves every part and joint axis to where the kinematics says its body is.
+  // Each part where its model stands at the start, settled onto its footing (see
+  // Kinematics.settleFooting): what the floor test takes as built. Kept for the solver it was made for.
+  let settledFor: Kinematics | null = null;
+  let settled: Matrix4[] = [];
+  function settledStart(): Matrix4[] {
+    if (settledFor !== kin) {
+      settled = partObjects.map((obj, i) => kin.startPoses[mech.bodyOf[i]].clone().multiply(obj.userData.startMatrix));
+      settledFor = kin;
+    }
+    return settled;
+  }
+
   function showPoses() {
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       const near = obj.userData.nearPart;
@@ -1015,11 +1044,14 @@ async function start() {
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
     const frame = kin.poses[0].clone();
+    // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
+    // it's carried by how far it has moved since it settled, not by its settling over again.
+    const moved = frame.clone().multiply(kin.settlingOf(0).invert());
     const back = frame.clone().invert();
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     read(now);
-    kin.carry(frame);
+    kin.carry(moved);
     showPoses();
   }
 
@@ -1203,6 +1235,18 @@ async function start() {
     else params.delete('view');
     history.replaceState(null, '', address());
   };
+  // Where the cards at the upper right would cover the card at the upper left (on a phone),
+  // they go to the bottom, side by side (see #cards.bottom in index.html). Options tells: it's
+  // as wide as a closed card, where Stats, open, can be wider.
+  const panel = document.getElementById('panel')!;
+  const placeCards = () => {
+    cards.classList.remove('bottom');
+    const covers = gui.domElement.getBoundingClientRect().left < panel.getBoundingClientRect().right + 8;
+    cards.classList.toggle('bottom', covers);
+  };
+  placeCards();
+  window.addEventListener('resize', placeCards);
+  new ResizeObserver(placeCards).observe(panel);
   const settings = {
     bodyColours: appearance.showBodyColours,
     axes: axes.visible,
@@ -1302,7 +1346,7 @@ async function start() {
       const start = partObjects.map((obj) => obj.userData.startMatrix);
       const now = placeMoved(kin.poses, mech.bodyOf, start);
       // (On a train layout, the ground is the table under the track.)
-      return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, mech.track ? collisions!.table(start) : kin.groundY, start));
+      return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, mech.track ? () => collisions!.table(start) : (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
     },
     slideOf,
     stickOf,
@@ -1776,7 +1820,7 @@ function updateReadout(mech: Mechanism, kin: Kinematics, still = false) {
     if (turn.mount !== 0) line += ` in ${mech.bodies[turn.mount].name}`;
     if (kin.isFrozen(b)) line += ' (frozen)';
     // A wheel on the ground: its turn should match how far it rolled ÷ its radius.
-    const t = mech.treads.findIndex((tr) => tr.body === b);
+    const t = mech.treads.findIndex((tr) => tr.body === b && !tr.roll);
     if (t >= 0 && kin.groundY !== null) {
       const rolled = Math.abs(kin.treadTravel[t]);
       const radius = mech.treads[t].rollRadius ?? mech.treads[t].radius; // a track rolls at its path's radius

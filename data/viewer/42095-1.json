@@ -1,25 +1,25 @@
 {
   "set": "42095-1",
-  "commit": "2a38b27c",
-  "date": "2026-11-29T19:13:59.740Z",
-  "load": 3.8,
+  "commit": "1707b79c",
+  "date": "2026-12-02T04:35:28.429Z",
+  "load": 9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 318,
-  "seconds": 49,
+  "seconds": 53,
   "functions": [
     {
       "function": 1,
       "does": "The left track: a Power Functions L motor, worked by one lever on the remote through the IR receiver, turns a 16 tooth gear on its shaft, which drives the 16 tooth gear on the big yellow sprocket at the back of the left track, running the track forward or back.",
       "verdict": "shown",
-      "msOneCall": 23,
-      "msPerStep": 2,
+      "msOneCall": 32,
+      "msPerStep": 3,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 64,
-          "msOneCall": 23,
+          "ms": 138,
+          "msOneCall": 32,
           "stops": [],
           "moved": {
             "p232 94925": [
@@ -60,8 +60,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 53,
-          "msOneCall": 3,
+          "ms": 112,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p232 94925": [
@@ -114,7 +114,7 @@
           ],
           "controlWent": [
             0,
-            99.25
+            153.25
           ],
           "moved": [
             "p232 94925",
@@ -124,44 +124,41 @@
           "went": {
             "p232 94925": [
               0,
-              99.25
+              153.25
             ],
             "p335 42095 - 42529": [
               0,
-              99.25
+              153.25
             ],
             "p306 57519": [
               0,
-              134.78
+              169.5
             ]
           },
           "staysWent": {
             "p334 42095 - 42529": [
               0,
-              2.76
+              0
             ],
             "p287 57519": [
               0,
-              2.76
+              0
             ]
           },
-          "staysMoved": [
-            "p334 42095 - 42529",
-            "p287 57519"
-          ],
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 2,
       "does": "The right track: the other L motor, worked by the remote's other lever, drives the right track's big yellow sprocket the same way.",
       "verdict": "shown",
-      "msOneCall": 23,
-      "msPerStep": 1,
+      "msOneCall": 31,
+      "msPerStep": 3,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -176,8 +173,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 59,
-          "msOneCall": 23,
+          "ms": 134,
+          "msOneCall": 31,
           "stops": [],
           "moved": {
             "p272 94925": [
@@ -207,8 +204,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 47,
-          "msOneCall": 3,
+          "ms": 100,
+          "msOneCall": 5,
           "stops": [],
           "moved": {
             "p272 94925": [
@@ -261,7 +258,7 @@
           ],
           "controlWent": [
             0,
-            146.35
+            65.4
           ],
           "moved": [
             "p272 94925",
@@ -271,41 +268,38 @@
           "went": {
             "p272 94925": [
               0,
-              146.33
+              65.4
             ],
             "p334 42095 - 42529": [
               0,
-              146.35
+              65.4
             ],
             "p287 57519": [
               0,
-              160.85
+              88.85
             ]
           },
           "staysWent": {
             "p335 42095 - 42529": [
               0,
-              3.04
+              0
             ],
             "p306 57519": [
               0,
-              2.76
+              0
             ]
           },
-          "staysMoved": [
-            "p335 42095 - 42529",
-            "p306 57519"
-          ],
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 14
     },
     {
       "function": 5,
       "does": "The two small yellow wheels on the tail, behind and above the tracks, roll freely, so the racer can run on them when it rears up.",
       "verdict": "shown",
-      "msOneCall": 23,
+      "msOneCall": 28,
       "msPerStep": 1,
       "time": {
         "open": 4,
@@ -323,8 +317,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 29,
-          "msOneCall": 23,
+          "ms": 47,
+          "msOneCall": 28,
           "stops": [],
           "moved": {}
         },
@@ -333,8 +327,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
-          "msOneCall": 4,
+          "ms": 35,
+          "msOneCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -343,8 +337,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
-          "msOneCall": 2,
+          "ms": 35,
+          "msOneCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -353,8 +347,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
-          "msOneCall": 2,
+          "ms": 29,
+          "msOneCall": 7,
           "stops": [],
           "moved": {}
         }
@@ -386,7 +380,7 @@
           ],
           "controlWent": [
             0,
-            127.44
+            127.49
           ],
           "moved": [],
           "went": {},
@@ -420,7 +414,7 @@
           ],
           "controlWent": [
             0,
-            156.24
+            156.39
           ],
           "moved": [],
           "went": {},
@@ -429,7 +423,7 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 24
     }
   ]
 }

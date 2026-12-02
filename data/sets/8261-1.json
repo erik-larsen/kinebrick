@@ -87,215 +87,206 @@
     ]
   },
   "generated": {
-    "commit": "d3e2db12",
-    "date": "2026-12-01",
-    "seconds": 2,
+    "commit": "2418ff02",
+    "date": "2026-12-02",
+    "seconds": 3,
     "counts": {
-      "partly": 2,
-      "skipped": 1,
-      "works": 1
+      "works": 3,
+      "pivoted": 1,
+      "skipped": 1
     },
     "loose": [
       "p199 41837"
     ],
     "functions": [
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet shows the roof shaft steering to full lock (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4548627.pdf#page=32), but in the viewer p131 stops at 0.105 rad each way, at a part against itself (193/193 and 191/191); the check turns 1.47 rad. Viewer sweep on today's code, decision 298.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.1,
-              -0.1
+        "result": "works",
+        "turned": [
+          [
+            0.83,
+            -0.83
+          ]
+        ],
+        "rates": [
+          {
+            "p33 6589": [
+              1,
+              3.51e-14
+            ],
+            "p18 32269": [
+              0.6,
+              5.12e-14
+            ],
+            "p93 32072": [
+              0.6,
+              5.12e-14
+            ],
+            "p82 32072": [
+              0.6,
+              2.63e-13
+            ],
+            "p75 33299": [
+              0.6,
+              2.71e-13
+            ],
+            "p76 32524": [
+              0,
+              24
+            ],
+            "p66 48989": [
+              0.6,
+              12
+            ],
+            "p67 48989": [
+              0.6,
+              12
+            ],
+            "p0 32526": [
+              0,
+              1.85e-32
+            ],
+            "p194 56145": [
+              0,
+              8.53e-15
             ]
-          ],
-          "rates": [
-            {
-              "p33 6589": [
-                1,
-                0
-              ],
-              "p18 32269": [
-                0.6,
-                0
-              ],
-              "p93 32072": [
-                0.6,
-                0
-              ],
-              "p82 32072": [
-                0.427,
-                5.33
-              ],
-              "p75 33299": [
-                0.427,
-                16
-              ],
-              "p76 32524": [
-                0.267,
-                2.68
-              ],
-              "p66 48989": [
-                0.427,
-                18.4
-              ],
-              "p67 48989": [
-                0.427,
-                18.6
-              ],
-              "p0 32526": [
-                0,
-                0
-              ],
-              "p194 56145": [
-                0,
-                0
-              ]
-            }
-          ],
-          "expected": [
-            {
-              "p18 32269": 0.6,
-              "p93 32072": 0.6
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "expected": [
+          {
+            "p18 32269": 0.6,
+            "p93 32072": 0.6
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              193,
-              193,
-              0.1,
-              0.1
+              0
             ],
             [
               0,
-              -1,
-              191,
-              191,
-              0.1,
-              0.1
-            ]
-          ],
-          "seconds": 0.1
-        }
-      },
-      {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the control p45 turns 0.63 degrees and no listed part moves 1: parts 3/198 stop it. The viewer's own turn goes 0.236 rad one way, the listed parts moving 31 LDU, and 0 the other, stopped by the same pair. The sweep at f3b86e27, decision 376.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.27,
               0
             ]
-          ],
-          "rates": [
-            {
-              "p45 32271": [
-                1,
-                0
-              ],
-              "p51 32271": [
-                1,
-                0
-              ],
-              "p43 59426": [
-                1,
-                133
-              ],
-              "p52 59426": [
-                1,
-                133
-              ],
-              "p194 56145": [
-                1,
-                133
-              ],
-              "p196 56145": [
-                1,
-                133
-              ],
-              "p55 44294": [
-                1,
-                0
-              ],
-              "p0 32526": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            75,
+            77,
+            0.83,
+            0.83
           ],
-          "stop": [
+          [
+            0,
+            -1,
+            75,
+            78,
+            0.83,
+            0.83
+          ]
+        ],
+        "pivoted": {
+          "slide": 0.6,
+          "rise": 0.42,
+          "tyre": "p191 55976"
+        },
+        "seconds": 0.4
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.27,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p45 32271": [
+              1,
+              0
+            ],
+            "p51 32271": [
+              1,
+              0
+            ],
+            "p43 59426": [
+              1,
+              133
+            ],
+            "p52 59426": [
+              1,
+              133
+            ],
+            "p194 56145": [
+              1,
+              133
+            ],
+            "p196 56145": [
+              1,
+              133
+            ],
+            "p55 44294": [
+              1,
+              0
+            ],
+            "p0 32526": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
             [
-              "limit",
-              "limit"
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "seconds": 0.1
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "skipped",
@@ -417,16 +408,16 @@
           [],
           []
         ],
-        "seconds": 0.6
+        "seconds": 1.5
       }
     ],
-    "peak": 362,
+    "peak": 375,
     "replay": {
-      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "4f934e54c81e7b8174d4d3a752b1ff732dbef264d023b5801c762642e65c95ac",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ba0089b13d0094d982706e5ae266f4836a0ae9546ada6c7dc7bc9b2e42a5afe9"
+      "readings": "f0f82842cf756e5c53751fffedea622997b7d933be3db1d0fccd3706d93b0974"
     }
   }
 }

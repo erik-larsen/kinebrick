@@ -62,9 +62,9 @@
     ]
   },
   "generated": {
-    "commit": "d3e2db12",
-    "date": "2026-12-01",
-    "seconds": 1,
+    "commit": "2418ff02",
+    "date": "2026-12-02",
+    "seconds": 2,
     "counts": {
       "partly": 1,
       "works": 1,
@@ -75,8 +75,8 @@
       {
         "result": "partly",
         "hold": {
-          "reason": "The viewer's own turn of the knob goes 1.5 rad the way that lowers the blade, where the check stops at the floor after 0.2 rad, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. By hand the drag does stop at the floor (part p142), but p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376.",
-          "date": "2026-11-25"
+          "reason": "The viewer's own turn of the knob goes 1.5 rad the way that raises the blade, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. The check turns them at the same rate and passes the function on its other way, which the floor stops after 0.2 rad with the gears at 0.39 degree. By hand p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376; the ways set right by the worker's trace, decision 415.",
+          "date": "2026-12-01"
         },
         "found": {
           "result": "works",
@@ -94,15 +94,15 @@
               ],
               "p39 3647 against p0 32523": [
                 0.124,
-                1.42e-12
+                1.54e-12
               ],
               "p57 2825 against p0 32523": [
                 0.124,
-                1.42e-12
+                1.54e-12
               ],
               "p58 2825 against p0 32523": [
                 0.124,
-                1.42e-12
+                1.54e-12
               ],
               "p157 3832 against p0 32523": [
                 0.0678,
@@ -120,7 +120,7 @@
           ],
           "expected": [
             {
-              "p56 4716 against p0 32523": 0.00000533
+              "p56 4716 against p0 32523": 0
             }
           ],
           "back": [
@@ -163,7 +163,7 @@
               0.2
             ]
           ],
-          "seconds": 0.3
+          "seconds": 0.4
         }
       },
       {
@@ -230,7 +230,7 @@
           [],
           []
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -239,11 +239,11 @@
     ],
     "peak": 299,
     "replay": {
-      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "397563d0243566e77abeb7e736ebc91233182c4d7e7d305d32485b29a74d68bb",
+      "holds": "45dbbf7dd883a9b250cc5309ed637b53be1d59ae03445c877fb58f08c036053b",
       "plan": "one",
-      "readings": "fc45fb3ebc8ca0e577bc1e234ad0904bec02ad4daf879283268efafddf6b32d7"
+      "readings": "49b5197d2c4527a3be502a3305031fe4eaabeecc193f547cb831df2f553725a8"
     }
   }
 }

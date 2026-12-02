@@ -177,12 +177,14 @@
     ]
   },
   "generated": {
-    "commit": "d3e2db12",
-    "date": "2026-12-01",
-    "seconds": 488,
+    "commit": "2418ff02",
+    "date": "2026-12-02",
+    "seconds": 752,
     "counts": {
-      "partly": 4,
-      "works": 4,
+      "partly": 3,
+      "works": 5,
+      "not back": 1,
+      "free-turned": 1,
       "skipped": 1,
       "no": 2
     },
@@ -259,23 +261,23 @@
           {
             "p38 62821": [
               1,
-              1.13e-13
+              1.44e-13
             ],
             "p797 62821": [
               1,
-              1.81e-12
+              1.17e-12
             ],
             "p681 2854": [
               0,
-              6.3e-27
+              6.25e-27
             ],
             "p702 2851": [
               0,
-              1.66e-13
+              2.55e-13
             ],
             "p708 2851": [
               0,
-              2.83e-13
+              1.83e-13
             ]
           }
         ],
@@ -316,23 +318,16 @@
         ],
         "cause": "not-driven",
         "detail": "p681 2854",
-        "seconds": 52.3,
-        "peak": 1306
+        "seconds": 86.9,
+        "peak": 1164
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.03,
             -0.03
           ]
-        ],
-        "still": [
-          "p579 32072",
-          "p439 32072",
-          "p441 32072",
-          "p323 35188",
-          "p329 35188"
         ],
         "rates": [
           {
@@ -361,26 +356,31 @@
         "back": [
           [
             [
-              0,
-              0
+              28.28,
+              90
             ],
             [
-              0,
-              0
+              28.28,
+              90
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              28.28,
+              90
             ],
             [
-              0,
-              0
+              28.28,
+              90
             ]
           ]
+        ],
+        "freeTurned": true,
+        "strayed": [
+          "p1028 3705",
+          "p571 3673"
         ],
         "stop": [
           [
@@ -388,11 +388,12 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
+        "stepAsked": [
+          [
+            1.5,
+            1.5
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p579 32072",
         "collisionStops": [
           [
             0,
@@ -411,8 +412,8 @@
             0.03
           ]
         ],
-        "seconds": 7.9,
-        "peak": 1177
+        "seconds": 25.9,
+        "peak": 1241
       },
       {
         "result": "works",
@@ -482,8 +483,8 @@
             0.5
           ]
         ],
-        "seconds": 8.2,
-        "peak": 1152
+        "seconds": 9.5,
+        "peak": 1123
       },
       {
         "result": "works",
@@ -496,7 +497,7 @@
         "rates": [
           {
             "p1017 87761": [
-              0,
+              7.02e-8,
               15
             ],
             "p886 35189": [
@@ -508,19 +509,19 @@
               11.3
             ],
             "p97 35189": [
-              6.7e-7,
-              0.00000161
+              0.0000653,
+              1.46e-7
             ],
             "p105 35189": [
-              6.7e-7,
-              0.00000161
+              0.0000653,
+              1.46e-7
             ]
           }
         ],
         "back": [
           [
             [
-              0.02,
+              0,
               0
             ],
             [
@@ -565,8 +566,8 @@
             0.6
           ]
         ],
-        "seconds": 27.7,
-        "peak": 1317
+        "seconds": 48.3,
+        "peak": 1297
       },
       {
         "result": "works",
@@ -684,8 +685,8 @@
           [],
           []
         ],
-        "seconds": 208.1,
-        "peak": 1390
+        "seconds": 312.4,
+        "peak": 1173
       },
       {
         "result": "skipped"
@@ -771,8 +772,8 @@
             0.13
           ]
         ],
-        "seconds": 9.1,
-        "peak": 1202
+        "seconds": 12.8,
+        "peak": 1104
       },
       {
         "result": "partly",
@@ -894,8 +895,8 @@
           ]
         ],
         "onPlay": 0.13,
-        "seconds": 16.2,
-        "peak": 1249
+        "seconds": 21,
+        "peak": 1159
       },
       {
         "result": "works",
@@ -964,8 +965,8 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 23.1,
-        "peak": 1445
+        "seconds": 30.9,
+        "peak": 1492
       },
       {
         "result": "no",
@@ -1024,8 +1025,8 @@
         ],
         "cause": "part-fixed",
         "detail": "p2772 32140",
-        "seconds": 16.3,
-        "peak": 1033
+        "seconds": 23.4,
+        "peak": 1020
       },
       {
         "result": "no",
@@ -1106,16 +1107,16 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 51.1,
-        "peak": 1056
+        "seconds": 85,
+        "peak": 995
       }
     ],
     "replay": {
-      "code": "0745c10eaf4d3c73b42aa761b09600528ae29090df6769839b8a8f76c17905d2",
+      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "6b0808a0ce23d84c76a3dc8448f5bcb44f8340570a40c8b0bfe9d8cdf632c2a3"
+      "readings": "5b638bf6992ef70c1152be6c2f5bf1c7fb696f06e0f3501e8e6aa7d4e39475fd"
     }
   }
 }

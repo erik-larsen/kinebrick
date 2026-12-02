@@ -89,7 +89,7 @@ el('span', '', 'preview: ' + s.preview.works + ' of ' + s.preview.functions.toLo
 document.getElementById('viewer').textContent = s.viewer;
 
 const waiting = document.getElementById('waiting');
-if (!DATA.waiting.length) el('p', 'muted', 'Nothing waits for you.', waiting);
+if (!DATA.waiting.length) el('p', 'muted', 'Not held up by anything currently.', waiting);
 for (const w of DATA.waiting) {
   const item = el('article', 'item', undefined, waiting);
   item.id = w.id;

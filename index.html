@@ -33,14 +33,18 @@
          narrow screen). */
       #model { position: relative; display: inline-block; margin: 2px 0 4px; }
       #model button { font: inherit; color: inherit; background: none; border: 0; padding: 4px 10px; text-align: left; white-space: nowrap; cursor: pointer; }
-      #modelButton { border: 1px solid #b9c0cc !important; border-radius: 6px; background: #fff !important; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+      #modelButton { border: 1px solid #b9c0cc !important; border-radius: 6px; background: #fff !important; max-width: min(260px, 100%); overflow: hidden; text-overflow: ellipsis; }
       #modelMenu, #model .sub { position: absolute; z-index: 20; display: flex; flex-direction: column; min-width: 100%; padding: 4px 0; background: #fff; border: 1px solid #b9c0cc; border-radius: 6px; box-shadow: 0 6px 18px rgba(29, 36, 48, 0.18); }
       #modelMenu { left: 0; top: 100%; }
       #model [hidden] { display: none; }
       /* The card's last row: the model menu with the reset button beside it, and at the right
-         the speed between two buttons (pause or play, reverse), which go under the menu where the
-         window is too narrow for both. */
-      #row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+         the speed between two buttons (pause or play, reverse). */
+      #row { display: flex; align-items: flex-end; gap: 4px 12px; }
+      /* On a narrow screen the card is no wider than the window, and the model menu's button
+         narrows (cutting the name short) to keep the buttons beside it on its line. */
+      #panel { max-width: calc(100% - 48px); }
+      #model { min-width: 0; }
+      #reset, #motor { flex-shrink: 0; }
       #motor { display: flex; gap: 4px; margin: 2px 0 4px auto; }
       #motor button, #reset, #views button { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; color: #1d2430; background: #fff; border: 1px solid #b9c0cc; border-radius: 6px; cursor: pointer; }
       #motor button:hover:not(:disabled), #motor button:focus-visible, #reset:hover, #reset:focus-visible, #views button:hover, #views button:focus-visible { background: #e8edf5; outline: none; }
@@ -93,6 +97,17 @@
       .lil-gui.root.stats:not(.closed) { width: max-content; min-width: var(--width); max-width: calc(100vw - 24px); }
       .lil-gui.root.stats:not(.closed) #readout { width: auto; }
       .lil-gui.root { border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
+      /* On a narrow screen (a phone), where they would cover the card at the upper left (see
+         placeCards in src/main.ts): at the bottom, side by side, a third of the width each. One
+         that's open takes the whole width, over the other two, and scrolls if the window is too
+         short for it. */
+      #cards.bottom { top: auto; bottom: 8px; left: 8px; right: 8px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 4px; max-height: none; overflow: visible; }
+      #cards.bottom > .lil-gui.root { grid-row: 1; width: auto; min-width: 0; max-width: none; }
+      #cards.bottom > .lil-gui.root:nth-child(1) { grid-column: 1; }
+      #cards.bottom > .lil-gui.root:nth-child(2) { grid-column: 2; }
+      #cards.bottom > .lil-gui.root:nth-child(3) { grid-column: 3; }
+      #cards.bottom > .lil-gui.root:not(.closed) { grid-column: 1 / -1; z-index: 1; --background-color: #fff; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
+      #cards.bottom .lil-gui.root.stats:not(.closed) #readout { width: 0; }
       /* The FPS card, above Options: its title shows the frames drawn each second, and its number
          keeps its width as it changes. Inside: the average and the 1% low, one to a line. */
       .lil-gui.root.fps > .title { font-variant-numeric: tabular-nums; }
