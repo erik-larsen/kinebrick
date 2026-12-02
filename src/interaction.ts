@@ -18,7 +18,7 @@
 //          out afresh.
 
 import type { Stepper } from './inference/steppers.ts';
-import { endSteps, holdPawls, stepsWorked } from './steps.ts';
+import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from './steps.ts';
 import {
   Box3,
   Camera,
@@ -42,7 +42,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { knobTurn } from './turn.ts';
 
@@ -164,6 +164,7 @@ interface Drag {
   sideOn: boolean; // its plane of turning is seen edge-on, so it's turned by pushing its near side (turn only)
   putSlidesBack: () => void; // puts back the friction on the slides the drag let go (see letGoOwnSlides)
   steps: { steppers: Stepper[]; from: number }; // the steppers whose pawls the drag carries, and its body's joint angle at the start (see src/steps.ts)
+  struck: [number, number] | null; // the two parts that stopped the drag's last step, if a collision did and nothing has moved since (see pawlStrike)
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
@@ -547,6 +548,7 @@ export function setUpInteraction(s: InteractionSetup) {
       const pair = s.blockedBy();
       if (pair) s.appearance.flashBlocked(pair);
       if (pair) stopped = true;
+      if (pair) d.struck = pair;
       return !pair;
     };
     while (d.owed !== 0 && performance.now() < deadline) {
@@ -554,6 +556,7 @@ export function setUpInteraction(s: InteractionSetup) {
       stopped = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
       const short = Math.abs(turned - step) > 1e-12;
+      if (!short) d.struck = null;
       // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
       if (short && stopped) d.endedWay = Math.sign(step);
       // Stopped short on play, not by a collision: a jam that play only put off is a jam, and the
@@ -611,6 +614,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // was before the step, outlines the two parts in red, and says so.
   function stopIfBlocked(before: ReturnType<Kinematics['snapshot']>): boolean {
     const pair = s.blockedBy();
+    if (drag) drag.struck = pair;
     if (!pair) return false;
     s.kin.restore(before);
     s.appearance.flashBlocked(pair);
@@ -847,18 +851,28 @@ export function setUpInteraction(s: InteractionSetup) {
   function turnPart(part: number, angle: number, seenFrom: Vector3): number {
     const body = s.mech.bodyOf[part];
     const link = s.kin.parentLink(body);
-    if (!link || !s.kin.turnsLikeAKnob(body)) return 0;
+    // A stepper's driver (a paddle's lever, in a loop of links) is turned on its joint as the check
+    // turns it, though a drag would push it (decision 449: autospin and the sweep turn it).
+    const steppers = link ? stepsWorked(s.kin, body) : [];
+    if (!link || (!s.kin.turnsLikeAKnob(body) && !steppers.length)) return 0;
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     const way = sign * counterClockwiseFrom(part, seenFrom, true);
     // A stepper's pawl it carries pushes the wheel round, as a drag's does (see src/steps.ts).
-    const steppers = stepsWorked(s.kin, body);
     const from = s.kin.jointAngles[link.joint];
     holdPawls(s.kin, steppers);
     s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
-    const allowed = () => s.blockedBy() === null;
+    let struck: [number, number] | null = null;
+    const allowed = () => {
+      const pair = s.blockedBy();
+      if (pair) struck = pair;
+      return pair === null;
+    };
     const turned = s.kin.turnJoint(link.joint, way * angle, allowed);
     s.kin.letGoAfterDrag();
+    const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
     if (steppers.length) endSteps(s.kin, steppers, body, from);
+    else if (strike) endStrike(s.kin, strike, body, from);
+    else settleKicks(s.kin);
     motorHeldIn = null;
     s.onMoved();
     return turned * way;
@@ -962,9 +976,8 @@ export function setUpInteraction(s: InteractionSetup) {
     let ranInto = false;
     for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
-        const g = push.grabStart.clone().applyMatrix4(s.kin.poses[body]);
-        const directions = pointDirections(body, g);
-        if (directions > 0) s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) === directions);
+        // Held afresh where it stands now, the holds it had let go first (see holdForPush).
+        holdForPush(s.kin, body, push.grabStart);
         motorHeldIn = s.kin;
       }
       stuck = false;
@@ -998,12 +1011,12 @@ export function setUpInteraction(s: InteractionSetup) {
         motorReversed = false;
         motorMoved = false;
       } else {
-        // As in runMotor: stopped by scrub, it goes on with more if it can.
+        // As in runMotor: stopped by scrub, it goes on with more if it can. Else it stops, and
+        // says why, whatever stopped it.
         const at = onScreen(motorPart);
         if (ranInto || !raiseScrub(at.x, at.y)) {
-          const scrubbing = !ranInto && s.kin.scrubNeeded !== null;
           setMotor(-1);
-          if (scrubbing) showMessage(`Stopped: ${whyStuck()}`, at.x, at.y);
+          showMessage(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`, at.x, at.y);
         }
       }
     }
@@ -1034,8 +1047,13 @@ export function setUpInteraction(s: InteractionSetup) {
     if (!drag) return;
     s.kin.letGoAfterDrag();
     drag.putSlidesBack();
-    // The wheels a stepper's pawl pushed go to their nearest step, the control back (see src/steps.ts).
+    // The wheels a stepper's pawl pushed go to their nearest step, the control back; or a pin wheel
+    // a pawl struck a step on, the control back; the kicks settled either way (see src/steps.ts).
+    const link = s.kin.parentLink(drag.body);
+    const strike = drag.steps.steppers.length || !link ? null : pawlStrike(s.kin, drag.body, drag.struck, Math.sign(s.kin.jointAngles[link.joint] - drag.steps.from));
     if (drag.steps.steppers.length) endSteps(s.kin, drag.steps.steppers, drag.body, drag.steps.from);
+    else if (strike) endStrike(s.kin, strike, drag.body, drag.steps.from);
+    else settleKicks(s.kin);
     const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
     if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
     if (drag.arc) {
@@ -1165,7 +1183,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 } };
+      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null };
       // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
       holdPawls(s.kin, drag.steps.steppers);
       hideLabel();

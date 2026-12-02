@@ -19,6 +19,20 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
   return basis.length;
 }
 
+// Holds what a push of a body by the point `grab` (in the body's own coordinates) doesn't need,
+// chosen afresh where the model stands now: the holds kept before (another drag's, or the push's
+// own, chosen where it was) are let go first, and the point's ways are counted without them.
+// Counted under them, they may be none: the holds a train's push chose on the straight it started
+// on hold its bogies on the curve it has come to, and leave it no way to go (the 7730's 12V motor,
+// kept moving in the viewer, stopped after 190 LDU with nothing said). Returns the number of ways.
+export function holdForPush(kin: Kinematics, body: number, grab: Vector3): number {
+  kin.letGoAfterDrag();
+  const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+  const directions = pointDirections(kin, body, now());
+  if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  return directions;
+}
+
 // The way the point `g` (where it is now) on a body goes as the body's own joint turns, against
 // the frame, or null if the joint can't turn or the point doesn't move that way. A hand pushing a
 // door follows it round its hinge: the function check aims each step of a push this way, rather

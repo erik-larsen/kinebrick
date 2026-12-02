@@ -5,8 +5,8 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 722,
-      "partly": 232,
+      "works": 725,
+      "partly": 229,
       "no": 90,
       "functions": 1223
     },
@@ -22,11 +22,21 @@
       }
     ]
   },
-  "waiting": [],
+  "waiting": [
+    {
+      "id": "lan-test-runners",
+      "kind": "Your choice",
+      "title": "Test runners: start the build",
+      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. On each iMac: Remote Login for that account only, Node.js 26.13.0 and git; a short setup note comes with the build.",
+      "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
+      "reply": "Build the test runners",
+      "since": "2026-12-02"
+    }
+  ],
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "The worker builds the paddle gearboxes as a recognised stepper (decisions 445, 448, 449): the Porsche 42056's is merged and works; the Bugatti 42083's and the Lamborghini 42115's are on a second branch that waits for one change to the viewer sweep and then for Claude's gate. After that the worker starts System hinges (decision 446). The solver owner works on the free-parts rule, a rule that keeps still what nothing drives and a turn does not need: its mode \"wheels\" gains three functions and loses one, and it comes to Claude's gate when it loses none (decision 447). The 43093 as a friction pin is parked on its branch (decision 441)."
+      "what": "Merged on 2 December: all three paddle gearboxes, the first System hinges branch, a mend of the viewer's push, a small data batch, and the first pneumatics branch, which reads the air lines from valve to cylinder and moves nothing yet (decisions 450, 459, 462, 470). Pneumatics is the next mechanism: 41 functions in 12 sets, 16 expected to gain; its second branch, the coupling, waits for Claude's word after the solver owner's report. The worker is building the rope rule for crane hooks (decision 466) and then a stud held in a plate's tube (decision 467). Clips are planned and parked; the train Horizon Express is the first model to ask for them. The solver owner is proving the free-parts rule (decision 447)."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -46,7 +56,7 @@
     },
     {
       "title": "The train work: ten gaps from the outside analysis, in Claude's order",
-      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. The train owner first answers three facts with no build, then builds: motor wheels that turn; the layout's collision values only where they are needed; trains sold without track on a generated oval; the Crocodile 10277's side rods; missing track pieces; switch blades drawn as thrown and the monorail's stop track. It stops there, with one report per item. Driving from the cab view, shunting and curved grades do not start without Claude's word; functions on trains and beside the track wait for System hinges and clips (decision 446)."
+      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. Done that day: motor wheels that turn, the layout's collision values only where needed, and 41 trains sold without track laid on a generated oval (23 run a full lap). The whole train check: 115 of 136 functions work on 65 layouts, and the Train status page marks the 18 layouts not working in full as WIP. Next: the fault that leaves seven trains off the track (the Emerald Night and the Horizon Express among them), then a table of causes for the others, then switch blades drawn as thrown and the monorail's stop track. Missing track pieces are not built: no OMR file uses them. The Crocodile's side rods already go round."
     }
   ],
   "done": [
@@ -681,6 +691,38 @@
     {
       "date": "2026-12-02",
       "what": "You agreed with Claude's order of the train gaps and kept the train work on this Mac (decision 453). The MacBook Air is not used for now."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The Bugatti 42083's and the Lamborghini 42115's paddle gearboxes work (decision 459): a paddle's pawl strikes a roller of a pin wheel and steps it a quarter turn, and a kicker arm steps the second selector once in four. 724 functions work, 230 partly, 90 do not. Claude judged both \"shown\" in the viewer: the paddle's travel before the strike is short in the model itself; what the viewer leaves out is the pawl carrying the roller round after the strike."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The not-driven functions hold no general rule any more; pneumatics is planned first (decision 458). The clips plan is ruled on and parked, and the trial set 10179's list proposal is not accepted for want of its booklet (decision 455)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The train work, in one day: the wheels of a 9V train motor turn; the layout's looser collision values apply only between cars, to track and scenery and to running gear; a fault in the viewer's push is mended (it also reaches the Technic sets and is in Claude's gate); 41 trains sold without track are laid on a generated oval, of which 23 run a full lap, 6 partly and 12 not. The whole train check: 115 of 136 functions work on 65 layouts. The Crocodile's side rods go round with its wheels; the part the analysis took for a rod is its buffer beam."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "System hinges, first branch, and the push mend from the train work are merged (decision 462): doors on studs are hinges, a round peg wider than a stud turns in its socket. No function of the 186 sets changes; one trial function is gained. Claude's sweep of 16 sets shows every verdict as stored."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You kept the 62 files the train work had downloaded, and gave a standing word (decision 464): any session may download model files from the LDraw OMR, LEGO's booklet PDFs and part libraries as needed; beyond that, it asks. Claude keeps two limits: booklets are read from disk, and an update of a part library is Claude's decision with a full gate."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "An erratum for the Crocodile 10277's jackshaft is accepted by Claude (decisions 424, 465): the file places its two axles 6 LDU below the holes the booklet's page 86 sets them in. The trains stand at 119 of 134 functions on 65 layouts. Planned and accepted for building: ropes drawn without a wind round their drum (decision 466), and a stud held in a plate's tube (decision 467)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You let the train owner merge preview down into preview-train as needed (\"Yes, as needed\", decision 469). It covers the merge down only; merging preview-train into preview is still not proposed."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The first pneumatics branch and a small data batch are merged (decision 470): valves and their levers, hoses and cylinders are read as air lines in four sets, with nothing moving yet; the 42057's function 3 works. 725 functions work, 229 partly, 90 do not. The viewer still tells a person that pneumatic parts do not move yet."
     }
   ]
 }
