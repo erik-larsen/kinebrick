@@ -480,7 +480,8 @@ export function motorOutput(mech: Mechanism, motor: number): number {
 // "<set> - <part>.dat" (42116 - 42924.dat). Most are in the library now: such a part is read as
 // the library's, if Kinebrick knows nothing of its own name.
 export function libraryName(name: string, table: ConnectionTable): string {
-  const part = / - ([^/]+)$/.exec(name)?.[1];
+  // "42078 - 209b.dat", and the one-space form "42057 -32523p01.dat" (decision 461).
+  const part = /(?: - | -)([^ /][^/]*)$/.exec(name)?.[1];
   return !table.parts[name] && part && table.parts[part] ? part : name;
 }
 
