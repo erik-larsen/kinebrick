@@ -4,7 +4,7 @@ A stick or pedals work the ailerons, elevators or rudder through rods and links.
 
 First appears in 1988, in [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane): Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle.
 
-Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 3 works, 3 partly, 2 no.
+Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 2 partly, 2 no.
 
 ## By decade
 
@@ -48,7 +48,7 @@ Each detail by the set it first appears in.
 
 **2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
 
-- *rudder:* The red lever on the helicopter's right side, under the engine, swings the tail rudder: a steering link runs back from the lever's ball to a bellcrank (the beam with the 40 years print) under the engine, and a second steering link runs from the bellcrank to a ball on the rudder. (partly)
+- *rudder:* The red lever on the helicopter's right side, under the engine, swings the tail rudder: a steering link runs back from the lever's ball to a bellcrank (the beam with the 40 years print) under the engine, and a second steering link runs from the bellcrank to a ball on the rudder. (works)
 
 **2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1)**
 

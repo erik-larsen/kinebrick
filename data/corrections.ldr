@@ -874,6 +874,14 @@
 0 // Technic Pneumatic Valve with Axle Hole Box: the hole its lever (u9419) turns in, along x at the lever's place in 19474 (its origin)
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
 
+0 FILE 2908.dat
+0 // Technic Helicopter Rotor Holder: the socket at its middle that clips over the 2907 Technic Ball with Grooves (its ball, radius 15, centred where the holder's origin sits on it: the 8856's p462 on p461), and the four balls of its arms, radius 8 at 40 LDU out along x and z (its shape's 8-8sphe scaled 8), the towballs its rotor blades clip on; the part had no connection points, so the holder was loose (the 8856's functions 5 and 6, decision 461)
+0 !LDCAD SNAP_GEN [gender=F] [bounding=sph 15]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=40 0 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=-40 0 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=0 0 40]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=0 0 -40]
+
 0 FILE 30516.dat
 0 // Turntable 4 x 4 Locking Grooved Base: the socket for its top's peg (30658), the bore inside its raised hub from y -13 down to 2, as 3403's; the shadow library gives only its six locking pegs, so a top on it was read loose (the 10179's radar dish)
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 10 11   _L 11 4] [pos=0 -13 0] [ori=1 0 0 0 -1 0 0 0 -1]
