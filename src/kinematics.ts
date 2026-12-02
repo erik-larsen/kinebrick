@@ -4616,7 +4616,10 @@ export class Kinematics {
     // balanced one still, and what it turns on carries it round. The 855 Mobile Crane's boom
     // shafts, kept as still as they could be as the cab slewed, moved its boom extension out.
     // So does a train coupling's holder, which swivels about the upright: nothing keeps its
-    // heading as its car rounds a curve, and its pin's friction carries it round.
+    // heading as its car rounds a curve, and its pin's friction carries it round. On a train
+    // layout, so does anything else that turns about the upright, as weight can't hold it: a
+    // train door on its hinge (decision 446). Kept at its heading, the 7735's door swung shut
+    // into the window beside it as its car rounded the oval's first curve.
     const centers = this.mech.centers;
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
     const against = bodies.map((b) => {
@@ -4627,6 +4630,7 @@ export class Kinematics {
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
+      if (this.mech.track && Math.abs(d.dot(DOWN)) > 1 - LEVEL_AXIS) return link.parent;
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
