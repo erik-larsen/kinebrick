@@ -92,6 +92,28 @@ export interface Tier {
   joints?: boolean; // every joint's turning: what judges whether a motion turns the joint at all
 }
 
+// Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
+function applyCosts(costs: number[][], v: number[]): number[] {
+  const c = costs[0].length;
+  const out = new Array(c).fill(0);
+  for (let i = 0; i < costs.length; i++) {
+    const vi = v[i];
+    if (vi === 0) continue;
+    const s = costs[i];
+    for (let j = 0; j < c; j++) out[j] += vi * s[j];
+  }
+  return out;
+}
+
+// The eigenvalues and eigenvectors of a symmetric matrix, scaled to its largest entry first:
+// symmetricEigen's cut-offs are absolute, and a tier's costs may be small. Null if it's all 0.
+function scaledEigen(matrix: number[][]) {
+  const unit = Math.max(...matrix.map((row, i) => row[i]));
+  if (!(unit > 0)) return null;
+  const scaled = symmetricEigen(matrix.map((row) => row.map((x) => x / unit)));
+  return { values: scaled.values.map((x) => x * unit), vectors: scaled.vectors, unit };
+}
+
 export function leastTurning(motions: number[][], rate: (m: number[]) => number, tiers: Tier[], offset: number[] | null = null, target = 1): number[] | null {
   const k = motions.length;
   if (k === 0) return null;
@@ -126,26 +148,10 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     // steering, which nothing steers, swinging its wheels round wildly).
     if (!(tierScale > NOISE * scale)) return;
     // C a, and C N (one column per free direction).
-    const apply = (v: number[]) => {
-      const out = new Array(c).fill(0);
-      for (let i = 0; i < k; i++) {
-        const vi = v[i];
-        if (vi === 0) continue;
-        const s = costs[i];
-        for (let j = 0; j < c; j++) out[j] += vi * s[j];
-      }
-      return out;
-    };
+    const apply = (v: number[]) => applyCosts(costs, v);
     const m = free.length;
     const tiny = TIER_TOLERANCE * tierScale;
-    // The eigenvalues and eigenvectors of a symmetric matrix, scaled to its largest entry first:
-    // symmetricEigen's cut-offs are absolute, and a tier's costs may be small. Null if it's all 0.
-    const eigen = (matrix: number[][]) => {
-      const unit = Math.max(...matrix.map((row, i) => row[i]));
-      if (!(unit > 0)) return null;
-      const scaled = symmetricEigen(matrix.map((row) => row.map((x) => x / unit)));
-      return { values: scaled.values.map((x) => x * unit), vectors: scaled.vectors, unit };
-    };
+    const eigen = scaledEigen;
     if (!tier.sparse && c < m) {
       // Fewer components than free directions (most tiers on a big model): C N has rank at most
       // c, so the problem is solved from (C N)(C N)ᵀ, c by c, rather than (C N)ᵀ(C N), m by m.
@@ -282,6 +288,101 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   }
   const mix = combine(motions, a);
   return offset ? mix.map((x, i) => x + offset[i]) : mix;
+}
+
+// leastTurning for one problem's closing of the loops (see Kinematics.closeLoops): an offset
+// given, and a target of 0. The motions, the tiers' costs of each motion and their eigen-solves
+// don't depend on the offset, which enters only in what the mix must turn and in each tier's
+// costs of the offset itself: they're worked out here once, and the function returned gives
+// leastTurning(motions, rate, tiers, offset, 0) for any offset, to the last bit, from them alone.
+// Null if a tier is sparse or has stillness: what those choose depends on the offset.
+export function preparedTurning(motions: number[][], rate: (m: number[]) => number, tiers: Tier[]): ((offset: number[]) => number[] | null) | null {
+  if (tiers.some((t) => t.sparse || ((t.stillness ?? 0) > 0 && t.bodies))) return null;
+  const k = motions.length;
+  if (k === 0) return () => null;
+  const rates = motions.map(rate);
+  const last = motions.map(tiers.find((t) => t.joints)!.cost);
+  const scale = Math.max(1, ...last.map((s) => s.reduce((sum, x) => sum + x * x, 0)));
+  const rr = rates.reduce((sum, r) => sum + r * r, 0);
+  if (!(scale > 0)) return () => null;
+  const none = rr < EPSILON * scale;
+  let free = none ? motions.map((_, i) => motions.map((_, j) => (i === j ? 1 : 0))) : orthonormalize(nullSpace([rates], k));
+  // What each tier takes out of the mix, in order: its costs of each motion, the free directions
+  // it chose among, and the directions it chose with what they cost (as leastTurning's keepStill).
+  type Step =
+    | { tier: Tier; costs: number[][]; free: number[][]; outer: { u: number[]; s: number; v: number[] }[] }
+    | { tier: Tier; costs: number[][]; free: number[][]; kn: number[][]; kept: { v: number[]; value: number }[] };
+  const steps: Step[] = [];
+  for (const tier of tiers) {
+    if (free.length === 0) break;
+    const costs = motions.map(tier.cost);
+    const c = costs[0].length;
+    if (c === 0) continue;
+    const tierScale = Math.max(...costs.map((s) => s.reduce((sum, x) => sum + x * x, 0)));
+    if (!(tierScale > NOISE * scale)) continue;
+    const m = free.length;
+    const tiny = TIER_TOLERANCE * tierScale;
+    if (c < m) {
+      const columns = free.map((f) => applyCosts(costs, f));
+      const outer = Array.from({ length: c }, (_, i) => Array.from({ length: c }, (_, j) => columns.reduce((sum, col) => sum + col[i] * col[j], 0)));
+      const solved = scaledEigen(outer);
+      if (!solved) continue;
+      const chosen: { u: number[]; s: number; v: number[] }[] = [];
+      const cut = freeCut(solved.values, tiny, solved.unit);
+      solved.vectors.forEach((u, e) => {
+        if (solved.values[e] <= cut) return;
+        const s = Math.sqrt(solved.values[e]);
+        chosen.push({ u, s, v: columns.map((col) => dot(col, u) / s) });
+      });
+      steps.push({ tier, costs, free, outer: chosen });
+      free = withoutDirections(free, orthonormalize(chosen.map((x) => x.v)));
+      continue;
+    }
+    const among = gramOf(costs, costs);
+    const kn = free.map((f) => among.map((row) => dot(row, f)));
+    const solved = scaledEigen(gramOf(free, kn));
+    const kept: { v: number[]; value: number }[] = [];
+    const left: number[][] = [];
+    if (!solved) left.push(...free.slice());
+    else {
+      const cut = freeCut(solved.values, tiny, solved.unit);
+      solved.vectors.forEach((v, e) => {
+        if (solved.values[e] <= cut) left.push(combine(free, v));
+        else kept.push({ v, value: solved.values[e] });
+      });
+    }
+    steps.push({ tier, costs, free, kn, kept });
+    free = orthonormalize(left);
+  }
+  return (offset: number[]) => {
+    const want = 0 - rate(offset);
+    let a = none ? new Array(k).fill(0) : rates.map((r) => (r * want) / rr);
+    for (const step of steps) {
+      const base = step.tier.cost(offset);
+      const m = step.free.length;
+      const y = new Array(m).fill(0);
+      if ('outer' in step) {
+        const b = applyCosts(step.costs, a);
+        base.forEach((x, j) => (b[j] += x));
+        for (const { u, s, v } of step.outer) {
+          const amount = -dot(u, b) / s;
+          for (let i = 0; i < m; i++) y[i] += amount * v[i];
+        }
+      } else {
+        const h = step.costs.map((s) => dot(s, base));
+        const g = step.kn.map((x) => dot(x, a));
+        step.free.forEach((f, i) => (g[i] += dot(f, h)));
+        for (const { v, value } of step.kept) {
+          const amount = -v.reduce((sum, vi, i) => sum + vi * g[i], 0) / value;
+          for (let i = 0; i < m; i++) y[i] += amount * v[i];
+        }
+      }
+      const f = step.free;
+      a = a.map((x, i) => x + f.reduce((sum, fj, j) => sum + y[j] * fj[i], 0));
+    }
+    const mix = combine(motions, a);
+    return mix.map((x, i) => x + offset[i]);
+  };
 }
 
 // A vector with its parts along each of some orthonormal vectors taken out.

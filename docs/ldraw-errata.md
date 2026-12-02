@@ -499,6 +499,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
 | [42042-1](#42042-1-left-tread-on-its-wheels) | left-tread-on-its-wheels | moves `42042 - technicChainTread38Closed-1.ldr` to -210 -70 60 | Signed off by Erik, 2026-11-18 |
+| [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
@@ -511,6 +512,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-has-no-blue-pin-at-y-minus-280) | door-2-has-no-blue-pin-at-y-minus-280 | removes `6558.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
 | [42078-1](#42078-1-door-2-has-no-blue-pin-at-y-minus-400) | door-2-has-no-blue-pin-at-y-minus-400 | removes `6558.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
+| [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 250 -123 420, turned | Proposed, not applied until signed off |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
 | [42093-1](#42093-1-8-tooth-on-the-engine-shaft) | 8-tooth-on-the-engine-shaft | adds 1 line to the main model | Signed off by Erik, 2026-11-15 |
@@ -525,6 +527,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42110-1](#42110-1-front-driver-at-z-plus-177-on-its-hub-axis) | front-driver-at-z-plus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 177.81 | Signed off by Erik, 2026-11-18 |
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
+| [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 
 ### 850-1: handwheel-down
 
@@ -1263,6 +1266,20 @@ In the main model, the line
 
 is read with its part at -210 -70 60.
 
+### 42045-1: axle-p39-in-crankshaft
+
+Signed off by orchestrator (decision 424), 2026-12-01.
+
+Book 1 page 11 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6143804.pdf#page=11) puts the 24-tooth gear on the 3L axle that comes out of the crankshaft's front crank (2853) through the frame. The file has that axle (4519) ending at the mouth of the crank's axle hole (the hole runs 10 LDU into the crank), not in it; 10 LDU further in, it fills the hole and still carries the gear (3648b).
+
+In the main model (p39 4519), the line
+
+```
+1 71 -20 -43.355 20.695 0 1 0 -0.017 0 1 1 0 0.017 4519.dat
+```
+
+is read with its part at -20 -43.355 10.695.
+
 ### 42050-1: wheelie-actuator-bevel-on-its-axis
 
 Signed off by Erik, 2026-11-17.
@@ -1439,6 +1456,20 @@ Added to the main model:
 1 0 50 -280 800 -1 0 0 0 -1 0 0 0 1 2780.dat
 1 0 50 -400 800 -1 0 0 0 -1 0 0 0 1 2780.dat
 ```
+
+### 42082-1: gear-p154-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-01.
+
+Book 1 page 17 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=17) builds the gear stack of the gearbox (in the file 42082 - gearbox4.ldr, its step 5). The file puts the 24-tooth gear (24505) at z -78, 2 LDU off the axle it is on (the 15462 at x 0, z -80, placed a step before with its bush 3713 at z -80); every other part of the stack is on the 20 LDU grid. Centred on its axle, the gear is 44.7 LDU from the 12-tooth double bevel (32270) at x -20, z -40, where the two mesh (36/16 studs, 45 LDU); as placed it is 42.9 LDU from it. A 2 LDU offset is below what a picture shows: the page shows the parts, not the offset.
+
+In `42082 - gearbox4.ldr` (p154 24505), the line
+
+```
+1 72 0 -80 -78 -1 0 0 0 0 1 0 1 0 24505.dat
+```
+
+is read with its part at 0 -80 -80.
 
 ### 42083-1: speed-key-in-its-hole
 
@@ -1633,5 +1664,19 @@ In the main model (p326 18575), the line
 ```
 
 is read with its part at 20 0 184.
+
+### 42114-1: front-shaft-axle-a-stud-back
+
+Signed off by Erik, 2026-11-25.
+
+The front axle's differential gets no drive: one axle of the drive shaft that runs forward under the cab, an axle 4 with a stop in its middle (99008, p1030, in 42114 - cabin.ldr), is a stud off. From the LDraw shapes alone: as the file has it, the axle's rear end only touches the connector that should drive it, without entering it, and its front half fills the next connector from end to end, in the same socket as another axle, the two overlapping by 19 LDU. Moved one stud (20 LDU) back, to local z -210, the axle sits 20 LDU in each connector and overlaps nothing, and its stop sits in the round hole it is made for. The booklet's step 275 (page 172, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6332383.pdf#page=172) does not show the shaft clearly enough to settle it.
+
+In `42114 - cabin.ldr`, the line
+
+```
+1 19 0 -20 -190 0 1 0 0 0 1 1 0 0 99008.dat
+```
+
+is read with its part at 0 -20 -210.
 
 <!-- errata: end -->

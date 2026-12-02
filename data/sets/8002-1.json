@@ -136,12 +136,12 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 7,
+    "commit": "a81012d5",
+    "date": "2026-12-02",
+    "seconds": 9,
     "counts": {
-      "works": 4,
-      "partly": 2,
+      "works": 3,
+      "partly": 3,
       "skipped": 3
     },
     "loose": [
@@ -230,7 +230,7 @@
             0.08
           ]
         ],
-        "seconds": 1
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -292,151 +292,158 @@
             0.1
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.6,
-            0
-          ],
-          [
-            0.6,
-            0
-          ]
-        ],
-        "rates": [
-          {
-            "p619 6536 against p0 32009": [
-              0.924,
-              135
-            ],
-            "p856 6536 against p0 32009": [
-              0,
-              4.76e-13
-            ],
-            "p0 32009": [
-              0,
-              2.2e-12
-            ]
-          },
-          {
-            "p619 6536 against p0 32009": [
-              0,
-              1.24e-12
-            ],
-            "p856 6536 against p0 32009": [
-              0.924,
-              135
-            ],
-            "p0 32009": [
-              0,
-              2.24e-12
-            ]
-          }
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "Under a hand each arm swings (18 and 91 LDU), but the body p0, listed to stay, shifts 3.3 LDU and turns 3.69 degrees with it, over a tenth of the least-moved listed part (18.5). The viewer's own turn does not take the controls p238 and p250. Full viewer sweep at ac22e339, decision 363.",
+          "date": "2026-11-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0.2,
+              0.6,
               0
             ],
             [
-              0,
+              0.6,
               0
             ]
           ],
-          [
+          "rates": [
+            {
+              "p619 6536 against p0 32009": [
+                0.924,
+                135
+              ],
+              "p856 6536 against p0 32009": [
+                0,
+                2.37e-13
+              ],
+              "p0 32009": [
+                0,
+                1.02e-12
+              ]
+            },
+            {
+              "p619 6536 against p0 32009": [
+                0,
+                3.01e-13
+              ],
+              "p856 6536 against p0 32009": [
+                0.924,
+                135
+              ],
+              "p0 32009": [
+                0,
+                4.84e-13
+              ]
+            }
+          ],
+          "back": [
             [
-              0.2,
-              0
+              [
+                0.2,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0.2,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.2,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0.2,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true,
+            true
+          ],
+          "movedBy": [
+            [
+              "p619 6536 against p0 32009"
+            ],
+            [
+              "p856 6536 against p0 32009"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              548,
+              617,
+              0.6,
+              0.6
             ],
             [
               0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.2,
+              -1,
+              204,
+              249,
+              0,
               0
             ],
             [
+              1,
+              1,
+              539,
+              854,
+              0.6,
+              0.6
+            ],
+            [
+              1,
+              -1,
+              204,
+              261,
               0,
               0
             ]
           ],
-          [
-            [
-              0.2,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true,
-          true
-        ],
-        "movedBy": [
-          [
-            "p619 6536 against p0 32009"
-          ],
-          [
-            "p856 6536 against p0 32009"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            548,
-            617,
-            0.6,
-            0.6
-          ],
-          [
-            0,
-            -1,
-            204,
-            249,
-            0,
-            0
-          ],
-          [
-            1,
-            1,
-            539,
-            854,
-            0.6,
-            0.6
-          ],
-          [
-            1,
-            -1,
-            204,
-            261,
-            0,
-            0
-          ]
-        ],
-        "seconds": 0.6
+          "seconds": 0.7
+        }
       },
       {
         "result": "partly",
@@ -458,7 +465,7 @@
           {
             "p619 6536 against p238 6632": [
               5.62e-8,
-              9.97e-13
+              1e-12
             ],
             "p856 6536 against p250 6632": [
               0,
@@ -476,11 +483,11 @@
             ],
             "p856 6536 against p250 6632": [
               5.62e-8,
-              9.19e-13
+              9.42e-13
             ],
             "p0 32009 against p305 32016": [
               0,
-              4.74e-15
+              0
             ]
           }
         ],
@@ -538,7 +545,7 @@
         ],
         "cause": "not-driven",
         "detail": "p619 6536 against p238 6632",
-        "seconds": 1.2
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -614,7 +621,7 @@
               0.07
             ]
           ],
-          "seconds": 0.3
+          "seconds": 0.5
         }
       },
       {
@@ -684,7 +691,7 @@
             0.06
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1
       },
       {
         "result": "skipped",
@@ -699,6 +706,13 @@
         "seconds": 0
       }
     ],
-    "peak": 527
+    "peak": 501,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "dbd0d7bdf6d1509767315d7977184f3096e7868d80546aed5b539895d6f6cb04",
+      "plan": "one",
+      "readings": "8bb0964b0312d1d91d88e8b58cc65cb83e6038426c404adf71fc83fe6ccc0c5f"
+    }
   }
 }

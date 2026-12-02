@@ -57,7 +57,7 @@ Each detail by the set it first appears in.
 
 **1993, [8824 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8824-1)**
 
-- *propeller:* Rolling the hovercraft on its front wheels spins the propeller: a bevel gear on the front wheels' axle turns a lengthwise shaft, whose crown gear turns an upright shaft with two 16 tooth gears; those drive a chain of 16 tooth clutch gears riding free on the steering knob's shaft and on the steering column, and the last one turns the crown gear on the propeller's shaft. (works)
+- *propeller:* Rolling the hovercraft on its front wheels spins the propeller: a bevel gear on the front wheels' axle turns a lengthwise shaft, whose crown gear turns an upright shaft with two 16 tooth gears; those drive a chain of 16 tooth clutch gears riding free on the steering knob's shaft and on the steering column, and the last one turns the crown gear on the propeller's shaft. (partly)
 
 **1998, [8204 Sky Flyer 1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8204-1)**
 
@@ -82,7 +82,7 @@ Each detail by the set it first appears in.
 
 **2016, [42045 Hydroplane Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42045-1)**
 
-- *propeller:* The engine spins the propeller at the back: an axle in the crankshaft's rear end carries a 24-tooth gear, which turns an 8-tooth gear on the propeller's shaft above it, three times as fast. (partly)
+- *propeller:* The engine spins the propeller at the back: an axle in the crankshaft's rear end carries a 24-tooth gear, which turns an 8-tooth gear on the propeller's shaft above it, three times as fast. (works)
 
 **2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
 

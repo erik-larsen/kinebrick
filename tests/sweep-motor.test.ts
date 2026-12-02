@@ -1,0 +1,129 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { watchMotor } from '../scripts/drags/drag.ts';
+
+// The viewer's motor as the sweep's motor run sees it: one joint, its angle after each frame's
+// turn, setup.onMoved called once a frame, pauseMotor, and setup.onMotorChanged called where it
+// turns back at an end of its travel (as runMotor in interaction.ts does, before that frame's
+// onMoved) or stops there for good. The angles are the 42129 Zetros Truck's
+// steering motor (function 5) as the viewer turned it on 1 December 2026: out to the end of the
+// rack's travel at 0.4086, which it stayed at for one frame, then back the other way.
+const SWING = [0.1571, 0.3142, 0.3878, 0.4086, 0.2516, 0.1843, 0.1224, 0.0865, 0.0499, 0.0144, -0.0222];
+
+function viewer() {
+  const page = { angle: 0, paused: false, running: true, frames: 0, moved: 0, changed: 0 };
+  const k = {
+    kin: { jointAngles: [0], parentLink: () => ({ joint: 0 }) },
+    mech: { bodyOf: [0] },
+    interaction: {
+      motorPart: () => (page.running ? 0 : -1),
+      motorPaused: () => page.paused,
+      motorRunning: () => page.running,
+      pauseMotor: (paused: boolean) => {
+        page.paused = paused;
+        k.setup.onMotorChanged();
+      },
+    },
+    setup: { onMoved: () => page.moved++, onMotorChanged: () => page.changed++ },
+  };
+  (globalThis as any).window = { kinebrick: k, sweepSnap: { jointAngles: [0] } };
+  // Runs the motor's frames through `angles`, as long as it isn't paused: where the angle comes
+  // back from the last, the motor turned back at an end, and said so first. With `stuck`, it
+  // stops for good after the last.
+  const run = (angles: number[], stuck = false) => {
+    let way = 0;
+    for (const a of angles) {
+      if (page.paused || !page.running) return;
+      const now = Math.sign(a - k.kin.jointAngles[0]);
+      if (way && now && now !== way) {
+        k.setup.onMotorChanged();
+        if (page.paused) return;
+      }
+      if (now) way = now;
+      k.kin.jointAngles[0] = a;
+      page.frames++;
+      k.setup.onMoved();
+    }
+    if (stuck && !page.paused) {
+      page.running = false;
+      k.setup.onMotorChanged();
+    }
+  };
+  return { page, k, run };
+}
+
+afterEach(() => {
+  delete (globalThis as any).window;
+});
+
+describe('watchMotor, the sweep stopping a motor as it comes far enough', () => {
+  it('pauses the 42129 steering motor at the end of its travel, the one frame it is past the turn asked', () => {
+    const { page, run } = viewer();
+    watchMotor({ asked: 0.4 });
+    run(SWING);
+    expect(page.paused).toBe(true);
+    expect(page.frames).toBe(4);
+    expect((globalThis as any).window.kinebrick.kin.jointAngles[0]).toBe(0.4086);
+    expect(page.moved).toBe(4); // the viewer's own onMoved still called each frame
+  });
+
+  it('pauses it the other way too', () => {
+    const { page, run } = viewer();
+    watchMotor({ asked: 0.4 });
+    run(SWING.map((a) => -a));
+    expect(page.paused).toBe(true);
+    expect(page.frames).toBe(4);
+  });
+
+  it('pauses a motor that comes to an end first at that end, not at the turn asked on the way back', () => {
+    // The 42109's function 3: to an end, then back past the turn asked the other way.
+    const { page, run } = viewer();
+    watchMotor({ asked: 0.41 });
+    run([...SWING, -0.2, -0.41, -0.5]);
+    expect(page.paused).toBe(true);
+    expect(page.frames).toBe(4);
+    expect((globalThis as any).window.kinebrick.kin.jointAngles[0]).toBe(0.4086);
+    expect((globalThis as any).window.sweepEnded).toBe(true);
+  });
+
+  it('counts a motor stopped for good at an end, and keeps its joint for the reading', () => {
+    const { page, run } = viewer();
+    watchMotor({ asked: 0.41 });
+    run(SWING.slice(0, 4), true);
+    expect(page.running).toBe(false);
+    expect((globalThis as any).window.sweepEnded).toBe(true);
+    expect((globalThis as any).window.sweepJoint).toBe(0);
+  });
+
+  it('leaves a motor that does not come that far, nor to an end, running', () => {
+    const { page, run } = viewer();
+    watchMotor({ asked: 0.41 });
+    run(SWING.slice(0, 4));
+    expect(page.paused).toBe(false);
+    expect(page.frames).toBe(4);
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+  });
+
+  it('does not take its start, or its own pause, for an end', () => {
+    const { page, k, run } = viewer();
+    watchMotor({ asked: 0.4 });
+    k.setup.onMotorChanged(); // the motor started: nothing turned yet
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+    run(SWING);
+    expect(page.paused).toBe(true);
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+  });
+
+  it('puts the viewer\'s onMoved and onMotorChanged back', () => {
+    const { page, k, run } = viewer();
+    const own = k.setup.onMoved;
+    const ownChanged = k.setup.onMotorChanged;
+    watchMotor({ asked: 0.4 });
+    expect(k.setup.onMoved).not.toBe(own);
+    expect(k.setup.onMotorChanged).not.toBe(ownChanged);
+    (globalThis as any).window.sweepUnwatch();
+    expect(k.setup.onMoved).toBe(own);
+    expect(k.setup.onMotorChanged).toBe(ownChanged);
+    run(SWING);
+    expect(page.paused).toBe(false);
+  });
+});

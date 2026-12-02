@@ -189,12 +189,13 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 15,
+    "commit": "a81012d5",
+    "date": "2026-12-02",
+    "seconds": 31,
     "counts": {
-      "works": 10,
-      "partly": 1,
+      "works": 8,
+      "pivoted": 1,
+      "partly": 3,
       "skipped": 1
     },
     "loose": [],
@@ -210,16 +211,16 @@
         "rates": [
           {
             "p368 3743": [
-              0,
+              2.81e-8,
               10.2
             ],
             "p360 4261": [
               0.256,
-              0
+              2.27e-13
             ],
             "p370 4261": [
               0.256,
-              9.47e-15
+              3.13e-13
             ]
           }
         ],
@@ -247,7 +248,12 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "pivoted": {
+          "slide": 0.07,
+          "rise": 0.03,
+          "tyre": "p369 4266c01"
+        },
+        "seconds": 2.5
       },
       {
         "result": "partly",
@@ -280,11 +286,11 @@
             ],
             "p396 3708": [
               0,
-              0
+              8.32e-51
             ],
             "p224 3404": [
               0,
-              2.85e-54
+              7.81e-51
             ]
           }
         ],
@@ -317,7 +323,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p596 3702 against p580 3895",
-        "seconds": 1.6
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -334,8 +340,8 @@
               2.21
             ],
             "p580 3895": [
-              0,
-              5.49e-13
+              5.62e-8,
+              4.8e-13
             ],
             "p596 3702 against p580 3895": [
               0.0039,
@@ -367,7 +373,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -389,7 +395,7 @@
             ],
             "p224 3404": [
               0,
-              6.31e-54
+              8.05e-48
             ]
           }
         ],
@@ -417,7 +423,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -511,7 +517,7 @@
             0.97
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -525,7 +531,7 @@
           {
             "p224 3404": [
               0.0417,
-              0
+              1.14e-13
             ],
             "p264 3702": [
               0.0417,
@@ -566,14 +572,14 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 2.1
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -0.07
+            -0.03
           ]
         ],
         "rates": [
@@ -618,151 +624,165 @@
           [
             0,
             -1,
-            230,
-            233,
-            0.07,
-            0.07
+            302,
+            302,
+            0.03,
+            0.03
           ]
         ],
-        "seconds": 0.4
+        "seconds": 1.1
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.17,
-            -0.07
-          ]
-        ],
-        "rates": [
-          {
-            "p281 2796c01 against p280 2793c03": [
-              1,
-              60.2
-            ],
-            "p264 3702": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "Under a hand the cylinder moves 22.9 LDU, but the beam p264, listed to stay, moves 3.71 LDU with it, over a tenth of that. The viewer's own turn does not take the control p292. Full viewer sweep at ac22e339, decision 363.",
+          "date": "2026-11-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.17,
+              -0.07
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
-              0.01,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
-              0.01,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            264,
-            281,
-            0.17,
-            0.17
           ],
-          [
-            0,
-            -1,
-            306,
-            318,
-            0.07,
-            0.07
-          ]
-        ],
-        "seconds": 0.7
+          "rates": [
+            {
+              "p281 2796c01 against p280 2793c03": [
+                1,
+                60.2
+              ],
+              "p264 3702": [
+                0,
+                3.43e-13
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0.03,
+                0
+              ],
+              [
+                0.01,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.03,
+                0
+              ],
+              [
+                0.01,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              264,
+              281,
+              0.17,
+              0.17
+            ],
+            [
+              0,
+              -1,
+              306,
+              318,
+              0.07,
+              0.07
+            ]
+          ],
+          "seconds": 1.4
+        }
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p319 2796c01 against p318 2793c03": [
-              0.826,
-              49.4
-            ],
-            "p292 3703": [
+        "result": "partly",
+        "hold": {
+          "reason": "Under a hand the cylinder moves 31.6 LDU, but the axle p292, listed to stay, moves 14.8 LDU and turns 13.7 degrees with it. The viewer's own turn does not take the control p302. Full viewer sweep at ac22e339, decision 363.",
+          "date": "2026-11-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
               0,
-              8.09e-12
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p319 2796c01 against p318 2793c03": [
+                0.826,
+                49.4
+              ],
+              "p292 3703": [
+                0,
+                4.23e-12
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              null
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
             [
               0,
-              0
-            ],
-            [
+              1,
+              306,
+              318,
               0,
               0
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            null
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            306,
-            318,
-            0,
-            0
-          ]
-        ],
-        "seconds": 0.6
+          ],
+          "seconds": 1.2
+        }
       },
       {
         "result": "skipped",
@@ -827,7 +847,7 @@
             0.63
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -945,9 +965,16 @@
           [],
           []
         ],
-        "seconds": 3.7
+        "seconds": 9.1
       }
     ],
-    "peak": 466
+    "peak": 526,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "b457d5ad5eea1ff9a4fd52ef8b409ee5b0b92209def1b3f71b7b688fd04916fa",
+      "plan": "one",
+      "readings": "1d927c9f7673874558a5c7a77d34a23ddc590fa0b3a5f63be857e58945878a22"
+    }
   }
 }

@@ -57,6 +57,12 @@
           "turntable: boom"
         ],
         "source": "book: page 187 (top insets: the lever each way, the boom rising or slewing; lower right inset: the knob at the back); the gear trains are read from the model",
+        "first": [
+          {
+            "control": "p327 18947",
+            "by": 10
+          }
+        ],
         "control": "p309 32270",
         "moves": [
           "p471 3648b",
@@ -129,9 +135,9 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 59,
+    "commit": "a81012d5",
+    "date": "2026-12-02",
+    "seconds": 136,
     "counts": {
       "works": 4,
       "partly": 1,
@@ -226,7 +232,7 @@
             0.37
           ]
         ],
-        "seconds": 2.2
+        "seconds": 4
       },
       {
         "result": "works",
@@ -244,15 +250,15 @@
           {
             "p52 62821": [
               1,
-              2.23e-13
+              2.07e-13
             ],
             "p4 94925": [
               1.4,
-              2.16e-13
+              2.46e-13
             ],
             "p493 2853": [
               1.4,
-              3.32e-13
+              2.96e-13
             ],
             "p496 2851": [
               0,
@@ -262,15 +268,15 @@
           {
             "p52 62821": [
               1,
-              2.58e-13
+              1.65e-13
             ],
             "p4 94925": [
               1.4,
-              2.1e-13
+              2.25e-13
             ],
             "p493 2853": [
               1.4,
-              3e-13
+              2.29e-13
             ],
             "p496 2851": [
               0,
@@ -344,28 +350,27 @@
             "p496 2851"
           ]
         ],
-        "seconds": 12.6
+        "seconds": 24.7
       },
       {
         "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.37,
+            -18.85
           ]
         ],
         "still": [
-          "p471 3648b",
           "p425 99010"
         ],
         "rates": [
           {
             "p471 3648b": [
-              0,
-              8.07e-32
+              0.0417,
+              0.00129
             ],
             "p425 99010": [
-              0,
+              0.0000322,
               0
             ]
           }
@@ -394,12 +399,36 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "limit",
+            null
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p471 3648b",
-        "seconds": 2.1
+        "judged": [
+          1
+        ],
+        "cause": "too-little",
+        "detail": "p425 99010",
+        "collisionStops": [
+          [
+            0,
+            1,
+            786,
+            994,
+            0.37,
+            0.37
+          ],
+          [
+            0,
+            1,
+            786,
+            994,
+            0.37,
+            0.37
+          ]
+        ],
+        "seconds": 31.2
       },
       {
         "result": "works",
@@ -421,11 +450,11 @@
             ],
             "p1002 10928": [
               0.125,
-              3.55e-16
+              9.67e-17
             ],
             "p471 3648b": [
               0,
-              3.62e-17
+              9.87e-18
             ],
             "p425 99010": [
               0,
@@ -473,7 +502,7 @@
             0.07
           ]
         ],
-        "seconds": 1.1
+        "seconds": 2.5
       },
       {
         "result": "skipped",
@@ -677,9 +706,16 @@
           [],
           []
         ],
-        "seconds": 38.1
+        "seconds": 68.6
       }
     ],
-    "peak": 682
+    "peak": 801,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "08d598b07dfb71ae2ea4fd639676363054dddcb178d2e19417e1c33af63f0e38"
+    }
   }
 }

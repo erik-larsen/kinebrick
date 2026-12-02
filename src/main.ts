@@ -29,6 +29,7 @@ import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Appearance } from './appearance.ts';
+import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
@@ -37,11 +38,12 @@ import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
 import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
 import { makeJointAxes } from './jointAxes.ts';
-import { DEFAULT_SCRUB, experiments, Kinematics } from './kinematics.ts';
+import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
+import { Instancing, STAND_IN_LAYER } from './instancing.ts';
 import { LoopPath, loopLinks } from './paths.ts';
 import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
@@ -139,6 +141,10 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                and `status` both mean `warnings`
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
+//   onebyone     each part drawn by its own objects, as before the parts were drawn in batches
+//                (see instancing.ts): to compare the two
+// Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
+const INSTANCED_CONDITIONAL_LINES = true;
 // The free-parts rule (see Options.freeParts in kinematics.ts): ?freeparts=wheels or all; off unless asked.
 const FREE_PARTS: { freeParts?: 'wheels' | 'all' } = ['wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
@@ -158,10 +164,6 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
-// The most the Tyre scrub option allows, in percent; and how far over what a motion needs it's
-// raised when a motion needs more than it allows (see allowScrub below).
-const MAX_SCRUB = 30;
-const SCRUB_MARGIN = 2;
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
@@ -236,6 +238,10 @@ scene.add(sun);
 const camera = new PerspectiveCamera(35, window.innerWidth / window.innerHeight, 1, 10000);
 // Somewhere sensible to start, looking at the middle, until frameCamera points it at the model.
 camera.position.set(450, 350, 550);
+// The camera draws everything but the parts' own objects that a batch draws for them (see
+// instancing.ts).
+camera.layers.enableAll();
+camera.layers.disable(STAND_IN_LAYER);
 const controls = new OrbitControls(camera, renderer.domElement);
 
 // LDraw's y axis points down; flipping this group turns the model the right way up.
@@ -243,6 +249,9 @@ const controls = new OrbitControls(camera, renderer.domElement);
 const ldrawSpace = new Group();
 ldrawSpace.rotation.x = Math.PI;
 scene.add(ldrawSpace);
+// Every place in the scene is worked out once a frame, before the batches copy the parts' places
+// (see beforeDraw), not again by each of the drawings the outlines make.
+scene.matrixWorldAutoUpdate = false;
 
 // Outlines are drawn after the scene; badges are HTML laid over it.
 const outlines = new Outlines(renderer, scene, camera);
@@ -261,6 +270,8 @@ window.addEventListener('resize', () => {
 
 // Called every frame with the seconds since the last one, once the model has loaded.
 let onFrame = (_seconds: number) => {};
+// Called every frame just before it is drawn, with every place in the scene up to date.
+let beforeDraw = () => {};
 let lastFrame = performance.now();
 // The frames drawn each second, shown on the FPS card (made with the Options card, below) and
 // counted afresh every half second. The card, opened, also shows two numbers over the last 10
@@ -305,6 +316,8 @@ renderer.setAnimationLoop(() => {
   onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
   lastFrame = now;
   controls.update();
+  scene.updateMatrixWorld();
+  beforeDraw();
   outlines.render();
   badgeRenderer.render(scene, camera);
 });
@@ -480,14 +493,27 @@ async function start() {
   // A shape lies flat on the part it's drawn on (a sticker, a quarter of an LDU above the
   // surface), where the depth buffer can't tell the two apart: its faces are pulled a hair
   // towards the camera, so it's drawn on top rather than flickering.
+  // (One copy for each material, so that shapes of one colour can be drawn together.)
+  const offsetCopies = new Map<Material, Material>();
   for (const obj of shapeObjects) {
     obj.traverse((o) => {
       if (!(o instanceof Mesh)) return;
-      const offset = (m: Material) => Object.assign(m.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+      const offset = (m: Material) => {
+        let copy = offsetCopies.get(m);
+        if (!copy) offsetCopies.set(m, (copy = Object.assign(m.clone(), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
+        return copy;
+      };
       o.material = Array.isArray(o.material) ? o.material.map(offset) : offset(o.material);
     });
   }
   shapeObjects.forEach((obj) => obj.updateMatrix());
+  // The parts and shapes drawn in batches, one for each shape and material (see instancing.ts),
+  // unless option=onebyone. The conditional lines too, through their changed shader.
+  const instancing = OPTIONS.includes('onebyone') ? null : new Instancing(model, INSTANCED_CONDITIONAL_LINES);
+  if (instancing) {
+    scene.add(instancing.root);
+    beforeDraw = () => instancing.sync(outlines.outlined());
+  }
   const loadedShapeMatrices = shapeObjects.map((obj) => obj.matrix.clone());
   partObjects.forEach((obj, i) => {
     if (!startParts[i].removed && normalizePartName(obj.name) !== startParts[i].name) {
@@ -745,6 +771,9 @@ async function start() {
     appearance.update();
   }
   const partMatrices = () => partObjects.map((obj, i) => kin.poses[mech.bodyOf[i]].clone().multiply(obj.userData.startMatrix));
+  // The same, for the test at each step of a drag (blockedBy): only the parts of bodies that moved
+  // since the last call are placed again (see placements).
+  const placeMoved = placements();
   let collisions: Collisions | null = null;
   // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17):
   // a loose group that touches nothing of the model as built and meets the ground lies beside the
@@ -780,7 +809,28 @@ async function start() {
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
     mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, placed === startParts ? keptPins : null, slid, touching);
+    // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
+    // Kinematics.steeringParts); read as built, it finds its own.
+    const steering = kin && placed !== startParts ? kin.steeringParts() : null;
+    // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
+    // Mechanism.looseBoxes).
+    if (mech.loose.length) mech.looseBoxes = mech.loose.flatMap((i) => {
+      const obj = partObjects[i];
+      obj.updateMatrixWorld(true);
+      const inverse = obj.matrixWorld.clone().invert();
+      const box = new Box3();
+      obj.traverse((o) => {
+        const g = (o as Mesh).geometry;
+        if (!g) return;
+        g.computeBoundingBox();
+        box.union(g.boundingBox!.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)));
+      });
+      if (box.isEmpty()) return [];
+      box.applyMatrix4(placed[i].matrix);
+      return [{ part: i, min: box.min, max: box.max }];
+    });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
+    if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);
@@ -822,6 +872,8 @@ async function start() {
     for (const c of catches) for (const ring of c.ring.riders ?? [c.ring.part]) connected.add(c.part < ring ? `${c.part},${ring}` : `${ring},${c.part}`);
     if (collisions) {
       collisions.ignored = new Set(mech.loose);
+      // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
+      for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       collisions.watch(mech.bodyOf, connected, partMatrices());
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
@@ -829,6 +881,7 @@ async function start() {
       // stop until they're known.
       const placedAt = partMatrices();
       collisions = new Collisions(shapes, mech.bodyOf, connected, placedAt, true);
+      for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = new Set(mech.loose);
       const tested = collisions.candidates(mech.bodyOf, connected, placedAt);
@@ -893,6 +946,18 @@ async function start() {
   }
 
   // Moves every part and joint axis to where the kinematics says its body is.
+  // Each part where its model stands at the start, settled onto its footing (see
+  // Kinematics.settleFooting): what the floor test takes as built. Kept for the solver it was made for.
+  let settledFor: Kinematics | null = null;
+  let settled: Matrix4[] = [];
+  function settledStart(): Matrix4[] {
+    if (settledFor !== kin) {
+      settled = partObjects.map((obj, i) => kin.startPoses[mech.bodyOf[i]].clone().multiply(obj.userData.startMatrix));
+      settledFor = kin;
+    }
+    return settled;
+  }
+
   function showPoses() {
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       const near = obj.userData.nearPart;
@@ -961,11 +1026,14 @@ async function start() {
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
     const frame = kin.poses[0].clone();
+    // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
+    // it's carried by how far it has moved since it settled, not by its settling over again.
+    const moved = frame.clone().multiply(kin.settlingOf(0).invert());
     const back = frame.clone().invert();
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     read(now);
-    kin.carry(frame);
+    kin.carry(moved);
     showPoses();
   }
 
@@ -1138,6 +1206,18 @@ async function start() {
     showReadoutFade();
     showReadout(!card._closed);
   });
+  // Where the cards at the upper right would cover the card at the upper left (on a phone),
+  // they go to the bottom, side by side (see #cards.bottom in index.html). Options tells: it's
+  // as wide as a closed card, where Stats, open, can be wider.
+  const panel = document.getElementById('panel')!;
+  const placeCards = () => {
+    cards.classList.remove('bottom');
+    const covers = gui.domElement.getBoundingClientRect().left < panel.getBoundingClientRect().right + 8;
+    cards.classList.toggle('bottom', covers);
+  };
+  placeCards();
+  window.addEventListener('resize', placeCards);
+  new ResizeObserver(placeCards).observe(panel);
   const settings = {
     bodyColours: appearance.showBodyColours,
     axes: axes.visible,
@@ -1233,8 +1313,8 @@ async function start() {
     },
     scrubLimit: MAX_SCRUB,
     blockedBy: () => {
-      const now = partMatrices();
-      return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, kin.groundY, partObjects.map((obj) => obj.userData.startMatrix)));
+      const now = placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
+      return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
     },
     slideOf,
     stickOf,
@@ -1280,7 +1360,7 @@ async function start() {
   // Where the camera starts, for Reset (the camera follows the model while a part turns).
   const startCamera = { position: camera.position.clone(), target: controls.target.clone() };
   const interaction = setUpInteraction(setup);
-  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections };
+  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections };
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
@@ -1696,7 +1776,7 @@ function updateReadout(mech: Mechanism, kin: Kinematics, still = false) {
     if (turn.mount !== 0) line += ` in ${mech.bodies[turn.mount].name}`;
     if (kin.isFrozen(b)) line += ' (frozen)';
     // A wheel on the ground: its turn should match how far it rolled ÷ its radius.
-    const t = mech.treads.findIndex((tr) => tr.body === b);
+    const t = mech.treads.findIndex((tr) => tr.body === b && !tr.roll);
     if (t >= 0 && kin.groundY !== null) {
       const rolled = Math.abs(kin.treadTravel[t]);
       const radius = mech.treads[t].rollRadius ?? mech.treads[t].radius; // a track rolls at its path's radius

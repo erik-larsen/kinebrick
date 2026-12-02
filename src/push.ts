@@ -31,7 +31,7 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3): Vector3 |
   if (!link) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
   // way to aim one, and on a big model each takes seconds to find.
-  const motion = kin.jointMotion(link.joint, false);
+  const motion = kin.jointMotionForAim(link.joint);
   if (!motion) return null;
   const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, 0, g));
   return v.length() < 1e-6 ? null : v.normalize();

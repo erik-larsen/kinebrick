@@ -1,25 +1,25 @@
 {
   "set": "8272-1",
-  "commit": "25b50532",
-  "date": "2026-11-25T03:34:20.615Z",
-  "load": 6.8,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:31:25.364Z",
+  "load": 3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 313,
-  "seconds": 134,
+  "seconds": 54,
   "functions": [
     {
       "function": 2,
       "does": "The left ski has independent suspension: it rides on two wishbones of thin grey beams, upper and lower, and moves up and down, the yellow shock absorber squeezing.",
       "verdict": "shown",
-      "msOneCall": 24,
-      "msPerStep": 11,
+      "msOneCall": 30,
+      "msPerStep": 7,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 8
+        "A": 1,
+        "B": 6
       },
       "stop": {
         "control": "p12 32063",
@@ -41,9 +41,7 @@
             {
               "part": 17,
               "seen": true,
-              "said": [
-                "Finding the pins that hold it…"
-              ],
+              "said": [],
               "freed": [
                 20
               ]
@@ -60,8 +58,8 @@
           },
           "asked": 0.3,
           "went": 0.3,
-          "ms": 92,
-          "msOneCall": 24,
+          "ms": 63,
+          "msOneCall": 30,
           "stops": [],
           "moved": {
             "p43 32063": [
@@ -105,9 +103,7 @@
             {
               "part": 17,
               "seen": true,
-              "said": [
-                "Finding the pins that hold it…"
-              ],
+              "said": [],
               "freed": [
                 20
               ]
@@ -124,8 +120,8 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 11,
-          "msOneCall": 12,
+          "ms": 6,
+          "msOneCall": 6,
           "stops": [
             "33/648"
           ],
@@ -175,9 +171,7 @@
             {
               "part": 17,
               "seen": true,
-              "said": [
-                "Finding the pins that hold it…"
-              ],
+              "said": [],
               "freed": [
                 20
               ]
@@ -197,8 +191,8 @@
             }
           ],
           "controlWent": [
-            15.46,
-            17.68
+            14.2,
+            16.33
           ],
           "moved": [
             "p43 32063",
@@ -210,30 +204,41 @@
           ],
           "went": {
             "p43 32063": [
-              15.46,
-              17.79
+              14.2,
+              16.33
             ],
             "p17 32063": [
-              15.46,
-              17.68
+              14.2,
+              16.33
             ],
             "p36 32063": [
-              15.46,
-              17.78
+              14.2,
+              16.33
             ],
             "p13 6587": [
-              30.92,
+              28.41,
               0
             ],
             "p53 2736": [
-              30.86,
-              0
+              28.36,
+              0.46
             ],
             "p615 32271": [
-              30.92,
-              0.51
+              28.41,
+              0.46
             ]
           },
+          "staysWent": {
+            "p9 32063": [
+              0,
+              0
+            ],
+            "p626 32271": [
+              0.1,
+              0.28
+            ]
+          },
+          "staysMoved": [],
           "stops": [
             "33/648"
           ]
@@ -250,30 +255,26 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 15
+      "seconds": 9
     },
     {
       "function": 3,
       "does": "The right ski has independent suspension, as the left.",
-      "held": {
-        "result": "partly",
-        "reason": "The viewer sweep does not show it: with the mended pointer (decision 339), working the right ski's arm p9 moved none of the listed parts. Marked before the offer of main, decision 341; to look at after 2026-11-23."
-      },
       "verdict": "shown",
-      "msOneCall": 22,
-      "msPerStep": 11,
+      "msOneCall": 23,
+      "msPerStep": 7,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
-        "reach": 11,
-        "A": 29,
-        "B": 8
+        "reach": 1,
+        "A": 3,
+        "B": 6
       },
       "stop": {
         "control": "p9 32063",
-        "way": 1,
-        "went": 0.279,
+        "way": -1,
+        "went": 0,
         "asked": 1.5,
         "by": [
           "34/650"
@@ -290,75 +291,7 @@
             {
               "part": 21,
               "seen": true,
-              "said": [
-                "Finding the pins that hold it…"
-              ],
-              "freed": [
-                24
-              ]
-            }
-          ],
-          "shift": {
-            "seen": true,
-            "said": [
-              "No friction pins hold this part: drag it"
-            ],
-            "freed": [
-              24
-            ]
-          },
-          "asked": 1.5,
-          "went": 0.279,
-          "ms": 89,
-          "msOneCall": 22,
-          "stops": [
-            "34/650"
-          ],
-          "moved": {
-            "p42 32063": [
-              13.95,
-              15.99
-            ],
-            "p21 32063": [
-              13.95,
-              15.99
-            ],
-            "p35 32063": [
-              13.95,
-              15.99
-            ],
-            "p10 6587": [
-              27.91,
-              0
-            ],
-            "p51 2736": [
-              27.85,
-              0.5
-            ],
-            "p626 32271": [
-              27.91,
-              0.5
-            ],
-            "p12 32063": [
-              0,
-              0
-            ],
-            "p615 32271": [
-              0.08,
-              0.22
-            ]
-          }
-        },
-        {
-          "control": "p9 32063",
-          "way": -1,
-          "shiftOthers": [
-            {
-              "part": 21,
-              "seen": true,
-              "said": [
-                "Finding the pins that hold it…"
-              ],
+              "said": [],
               "freed": [
                 24
               ]
@@ -374,9 +307,71 @@
             ]
           },
           "asked": 0.3,
+          "went": 0.3,
+          "ms": 58,
+          "msOneCall": 23,
+          "stops": [],
+          "moved": {
+            "p42 32063": [
+              15,
+              17.19
+            ],
+            "p21 32063": [
+              15,
+              17.19
+            ],
+            "p35 32063": [
+              15,
+              17.19
+            ],
+            "p10 6587": [
+              30,
+              0
+            ],
+            "p51 2736": [
+              29.94,
+              0.55
+            ],
+            "p626 32271": [
+              30,
+              0.55
+            ],
+            "p12 32063": [
+              0,
+              0
+            ],
+            "p615 32271": [
+              0.08,
+              0.24
+            ]
+          }
+        },
+        {
+          "control": "p9 32063",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 21,
+              "seen": true,
+              "said": [],
+              "freed": [
+                24
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "No friction pins hold this part: drag it"
+            ],
+            "freed": [
+              24
+            ]
+          },
+          "asked": 1.5,
           "went": 0,
-          "ms": 9,
-          "msOneCall": 10,
+          "ms": 5,
+          "msOneCall": 7,
           "stops": [
             "34/650"
           ],
@@ -426,9 +421,7 @@
             {
               "part": 21,
               "seen": true,
-              "said": [
-                "Finding the pins that hold it…"
-              ],
+              "said": [],
               "freed": [
                 24
               ]
@@ -448,8 +441,8 @@
             }
           ],
           "controlWent": [
-            14.91,
-            17.04
+            15.32,
+            17.63
           ],
           "moved": [
             "p42 32063",
@@ -461,30 +454,41 @@
           ],
           "went": {
             "p42 32063": [
-              14.91,
-              17.15
+              15.32,
+              17.63
             ],
             "p21 32063": [
-              14.91,
-              17.04
+              15.32,
+              17.63
             ],
             "p35 32063": [
-              14.91,
-              17.15
+              15.32,
+              17.63
             ],
             "p10 6587": [
-              29.82,
+              30.65,
               0
             ],
             "p51 2736": [
-              29.76,
-              0
+              30.59,
+              0.56
             ],
             "p626 32271": [
-              29.82,
-              0.55
+              30.65,
+              0.56
             ]
           },
+          "staysWent": {
+            "p12 32063": [
+              0,
+              0
+            ],
+            "p615 32271": [
+              0.09,
+              0.25
+            ]
+          },
+          "staysMoved": [],
           "stops": [
             "34/650"
           ]
@@ -494,28 +498,28 @@
         {
           "control": "p9 32063",
           "judged": "stands",
-          "why": "stopped at +0.279 rad (34/650); -0 rad (34/650); kinds double-wishbone"
+          "why": "stopped at -0 rad (34/650); kinds double-wishbone"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 69
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "The track runs round its three black sprockets and the grey wheels beside them as the snowmobile is pushed along; nothing drives it.",
       "verdict": "shown",
       "msOneCall": 27,
-      "msPerStep": 2,
+      "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -525,7 +529,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 88,
+          "ms": 49,
           "msOneCall": 27,
           "stops": [],
           "moved": {
@@ -544,8 +548,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 67,
-          "msOneCall": 6,
+          "ms": 33,
+          "msOneCall": 3,
           "stops": [],
           "moved": {
             "p142 57520": [
@@ -586,7 +590,7 @@
           ],
           "controlWent": [
             0,
-            117.67
+            117.13
           ],
           "moved": [
             "p142 57520",
@@ -595,55 +599,45 @@
           "went": {
             "p142 57520": [
               0,
-              109.44
+              108.94
             ],
             "p150 57520": [
               0,
-              106.21
+              105.72
             ]
           },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 18
+      "seconds": 11
     },
     {
       "function": 6,
       "does": "Each ski rocks nose up and nose down on the pin that holds it under its spindle, following the ground.",
-      "verdict": "not decided",
-      "msOneCall": 28,
-      "msPerStep": 4,
+      "verdict": "shown",
+      "msOneCall": 27,
+      "msPerStep": 3,
       "time": {
-        "open": 7,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 25
+        "B": 19
       },
-      "stop": {
-        "control": "p615 32271",
-        "way": 1,
-        "went": 0.2,
-        "asked": 0.3,
-        "by": [
-          "52/614"
-        ]
-      },
-      "stops": [
-        "52/614"
-      ],
+      "stop": null,
+      "stops": [],
       "A": [
         {
           "control": "p615 32271",
           "way": 1,
-          "asked": 0.3,
+          "asked": 0.2,
           "went": 0.2,
-          "ms": 21,
-          "msOneCall": 28,
-          "stops": [
-            "52/614"
-          ],
+          "ms": 14,
+          "msOneCall": 27,
+          "stops": [],
           "moved": {
             "p53 2736": [
               0,
@@ -658,10 +652,10 @@
         {
           "control": "p615 32271",
           "way": -1,
-          "asked": 0.2,
-          "went": -0.2,
+          "asked": 0.3,
+          "went": -0.3,
           "ms": 12,
-          "msOneCall": 6,
+          "msOneCall": 5,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -679,7 +673,7 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 16,
+          "ms": 8,
           "msOneCall": 6,
           "stops": [],
           "moved": {
@@ -698,8 +692,8 @@
           "way": -1,
           "asked": 0.3,
           "went": -0.3,
-          "ms": 16,
-          "msOneCall": 6,
+          "ms": 9,
+          "msOneCall": 4,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -739,14 +733,25 @@
             }
           ],
           "controlWent": [
-            36.33,
-            29.18
+            36.35,
+            29.2
           ],
           "moved": [],
           "went": {},
+          "staysWent": {
+            "p53 2736": [
+              0,
+              0
+            ],
+            "p51 2736": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": [
-            "52/614",
-            "14/614"
+            "14/614",
+            "52/614"
           ]
         },
         {
@@ -774,30 +779,29 @@
             }
           ],
           "controlWent": [
-            36.11,
-            29
+            35.72,
+            28.68
           ],
           "moved": [],
           "went": {},
+          "staysWent": {
+            "p53 2736": [
+              0,
+              0
+            ],
+            "p51 2736": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": [
-            "50/631",
-            "11/631"
+            "11/631",
+            "50/631"
           ]
         }
       ],
-      "stopsJudged": [
-        {
-          "control": "p615 32271",
-          "judged": "to compare with the booklet",
-          "why": "a travel of 0.2 rad or less each way, stopped at +0.2 rad (52/614)"
-        }
-      ],
-      "stopVerdict": "not decided",
-      "moved": {
-        "verdict": "shown"
-      },
-      "why": "not decided: p615 32271: a travel of 0.2 rad or less each way, stopped at +0.2 rad (52/614)",
-      "seconds": 32
+      "seconds": 21
     }
   ]
 }

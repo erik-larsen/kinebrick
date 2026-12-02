@@ -210,9 +210,9 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 41,
+    "commit": "a81012d5",
+    "date": "2026-12-02",
+    "seconds": 63,
     "counts": {
       "partly": 7,
       "not checked": 1,
@@ -324,7 +324,7 @@
         ],
         "cause": "not-driven",
         "detail": "p718 3647",
-        "seconds": 5
+        "seconds": 4.1
       },
       {
         "result": "partly",
@@ -402,7 +402,7 @@
         ],
         "cause": "not-driven",
         "detail": "p705 6592",
-        "seconds": 3.2
+        "seconds": 3.7
       },
       {
         "result": "partly",
@@ -425,39 +425,39 @@
           {
             "p1067 22969": [
               1,
-              6.72e-10
+              7.71e-10
             ],
             "p655 22969": [
               1,
-              5.72e-13
+              4.26e-13
             ],
             "p676 22969": [
               0,
-              1.16e-13
+              1.54e-13
             ],
             "p1017 6573": [
               0,
-              4.74e-15
+              1.96e-27
             ],
             "p634 6573": [
               0,
-              1.42e-14
+              4.74e-15
             ],
             "p802 6573": [
               0,
-              7.11e-15
+              4.74e-15
             ],
             "p944 3737": [
               0,
-              2.07e-19
+              1.69e-19
             ],
             "p421 2854": [
               0,
-              1.33e-27
+              3.32e-27
             ],
             "p398 2851": [
               0,
-              6.25e-14
+              6.63e-14
             ]
           }
         ],
@@ -495,7 +495,7 @@
         ],
         "cause": "loose-part",
         "detail": "p676 22969",
-        "seconds": 4.6
+        "seconds": 9.6
       },
       {
         "result": "not checked",
@@ -567,7 +567,7 @@
         ],
         "cause": "loose-part",
         "detail": "p676 22969",
-        "seconds": 1.8
+        "seconds": 3
       },
       {
         "result": "partly",
@@ -635,7 +635,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1067 22969",
-        "seconds": 1.9
+        "seconds": 3.1
       },
       {
         "result": "partly",
@@ -698,7 +698,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1017 6573",
-        "seconds": 1.9
+        "seconds": 2.9
       },
       {
         "result": "partly",
@@ -716,7 +716,7 @@
             0
           ],
           [
-            0,
+            0.03,
             0
           ]
         ],
@@ -759,8 +759,8 @@
           ],
           [
             [
-              0,
-              0
+              0.76,
+              0.86
             ],
             [
               0,
@@ -801,8 +801,8 @@
           ],
           [
             [
-              0,
-              0
+              0.76,
+              0.86
             ],
             [
               0,
@@ -811,7 +811,8 @@
           ]
         ],
         "strayed": [
-          "p1161 32016"
+          "p1161 32016",
+          "p1067 22969"
         ],
         "stop": [
           [
@@ -823,12 +824,12 @@
             "limit"
           ],
           [
-            "limit",
-            "limit"
+            "dead point",
+            "dead point"
           ],
           [
-            "limit",
-            "limit"
+            "dead point",
+            "dead point"
           ]
         ],
         "movedBy": [
@@ -868,41 +869,10 @@
             1147,
             0,
             0
-          ],
-          [
-            2,
-            1,
-            627,
-            1151,
-            0,
-            0
-          ],
-          [
-            2,
-            -1,
-            1048,
-            1134,
-            0,
-            0
-          ],
-          [
-            3,
-            1,
-            627,
-            1151,
-            0,
-            0
-          ],
-          [
-            3,
-            -1,
-            1048,
-            1134,
-            0,
-            0
           ]
         ],
-        "seconds": 3.2
+        "onPlay": 0.07,
+        "seconds": 12.2
       },
       {
         "result": "skipped",
@@ -928,13 +898,13 @@
             ],
             "p274 32189": [
               0,
-              8.4e-13
+              2.98e-13
             ]
           },
           {
             "p257 32188": [
               0,
-              1.56e-12
+              9.03e-13
             ],
             "p274 32189": [
               1,
@@ -1022,7 +992,7 @@
             0
           ]
         ],
-        "seconds": 7.6
+        "seconds": 6.5
       },
       {
         "result": "skipped",
@@ -1107,9 +1077,16 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 5.3
+        "seconds": 9
       }
     ],
-    "peak": 980
+    "peak": 1050,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "20c6adc9034aeca1a239347555e9f954d1ef78874a373d3d48fd06f2d2c7185f"
+    }
   }
 }

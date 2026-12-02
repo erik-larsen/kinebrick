@@ -108,13 +108,16 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
-    "seconds": 3,
+    "commit": "a81012d5",
+    "date": "2026-12-02",
+    "seconds": 4,
     "counts": {
       "partly": 3,
       "works": 1,
       "skipped": 1,
+      "not back": 1,
+      "torn": 1,
+      "pivoted": 1,
       "not checked": 1
     },
     "loose": [],
@@ -194,7 +197,7 @@
         ],
         "cause": "not-driven",
         "detail": "p51 4261 against p0 3703",
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -208,11 +211,11 @@
           {
             "p101 3648a against p86 3701": [
               1,
-              8.59e-13
+              8.85e-13
             ],
             "p116 2853 against p86 3701": [
               3,
-              4.27e-13
+              2.66e-14
             ],
             "p117 2852 against p86 3701": [
               0.751,
@@ -223,7 +226,7 @@
               31.2
             ],
             "p121 2851 against p86 3701": [
-              1.4,
+              1.41,
               28.2
             ]
           }
@@ -232,7 +235,7 @@
           [
             [
               0.09,
-              0.12
+              0.13
             ],
             [
               0.09,
@@ -244,7 +247,7 @@
           [
             [
               0.09,
-              0.12
+              0.13
             ],
             [
               0.09,
@@ -301,7 +304,7 @@
             "for": "p210 4266"
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -372,7 +375,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -382,20 +385,20 @@
         "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.33,
+            -0.33
           ],
           [
-            1.5,
-            -1.5
+            0.37,
+            -0.37
           ],
           [
             0.07,
             -0.03
           ],
           [
-            1.5,
-            -1.5
+            0.07,
+            -0.13
           ]
         ],
         "rates": [
@@ -428,7 +431,7 @@
           [
             [
               0.09,
-              0.12
+              0.13
             ],
             [
               0.09,
@@ -437,12 +440,12 @@
           ],
           [
             [
-              0.03,
-              0
+              4.16,
+              11.5
             ],
             [
-              0.02,
-              0
+              8.32,
+              22.97
             ]
           ]
         ],
@@ -470,7 +473,7 @@
           [
             [
               0.09,
-              0.12
+              0.13
             ],
             [
               0.09,
@@ -479,31 +482,34 @@
           ],
           [
             [
-              0,
-              0
+              3.45,
+              11.53
             ],
             [
-              0,
-              0
+              7.43,
+              23.03
             ]
           ]
         ],
+        "strayed": [
+          "p116 2853"
+        ],
         "stop": [
           [
-            null,
-            null
-          ],
-          [
-            null,
-            null
+            "limit",
+            "limit"
           ],
           [
             "limit",
             "limit"
           ],
           [
-            null,
-            null
+            "limit",
+            "limit"
+          ],
+          [
+            "dead point",
+            "dead point"
           ]
         ],
         "freed": 5,
@@ -513,9 +519,46 @@
           [],
           []
         ],
-        "cause": "stopped-endless",
-        "detail": "p210 4266: p104 3040b against p113 4274",
+        "judged": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "cause": "stopped-early",
         "collisionStops": [
+          [
+            0,
+            1,
+            4,
+            52,
+            0.33,
+            0.33
+          ],
+          [
+            0,
+            -1,
+            12,
+            51,
+            0.33,
+            0.33
+          ],
+          [
+            1,
+            1,
+            12,
+            51,
+            0.37,
+            0.37
+          ],
+          [
+            1,
+            -1,
+            4,
+            52,
+            0.37,
+            0.37
+          ],
           [
             2,
             1,
@@ -555,13 +598,26 @@
             "for": "p210 4266"
           }
         ],
-        "seconds": 0.8
+        "onPlay": 0.2,
+        "pivoted": {
+          "slide": 4.42,
+          "rise": 3.9,
+          "tyre": "p209 2857"
+        },
+        "seconds": 0.7
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 311
+    "peak": 332,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "9d68f19baf1b0e3b6ba06042a592fd060302a2d94143a956feba147576c0b593"
+    }
   }
 }

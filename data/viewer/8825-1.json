@@ -1,11 +1,11 @@
 {
   "set": "8825-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T13:51:31.795Z",
-  "load": 12.7,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:44:07.902Z",
+  "load": 4.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 105,
-  "seconds": 31,
+  "seconds": 21,
   "functions": [
     {
       "function": 1,
@@ -14,12 +14,12 @@
       "msOneCall": 8,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,7 +29,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 27,
+          "ms": 22,
           "msOneCall": 8,
           "stops": [],
           "moved": {
@@ -56,7 +56,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
+          "ms": 15,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -86,29 +86,72 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            122.6
+          ],
           "moved": [
             "p57 3706 against p0 2825",
             "p82 4477 against p0 2825",
             "p83 4477 against p0 2825"
           ],
+          "went": {
+            "p57 3706 against p0 2825": [
+              0,
+              156.29
+            ],
+            "p82 4477 against p0 2825": [
+              215.31,
+              156.29
+            ],
+            "p83 4477 against p0 2825": [
+              215.31,
+              156.29
+            ]
+          },
+          "staysWent": {
+            "p96 3895 against p0 2825": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The round white light on the nose turns freely on its pin.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "msOneCall": 8,
       "msPerStep": 0,
       "time": {
-        "open": 4,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 12
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -118,8 +161,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
-          "msOneCall": 9,
+          "ms": 12,
+          "msOneCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -128,7 +171,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 11,
+          "ms": 8,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -141,11 +184,36 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            103.31
+          ],
           "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 11
     }
   ]
 }

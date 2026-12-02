@@ -62,14 +62,11 @@
     ]
   },
   "generated": {
-    "commit": "25b50532",
-    "uncommitted": true,
-    "date": "2026-11-25",
+    "commit": "a81012d5",
+    "date": "2026-12-02",
     "seconds": 2,
     "counts": {
       "partly": 1,
-      "not back": 1,
-      "torn": 1,
       "works": 1,
       "skipped": 1
     },
@@ -77,84 +74,97 @@
     "functions": [
       {
         "result": "partly",
-        "turned": [
-          [
-            1.6,
-            -1.63
-          ]
-        ],
-        "moved": [
-          "p75 4019 against p0 32523",
-          "p74 4019 against p0 32523"
-        ],
-        "rates": [
-          {
-            "p56 4716 against p0 32523": [
-              1,
-              6.06e-14
-            ],
-            "p39 3647 against p0 32523": [
-              0.122,
-              2.65e-11
-            ],
-            "p57 2825 against p0 32523": [
-              0.122,
-              2.65e-11
-            ],
-            "p58 2825 against p0 32523": [
-              0.122,
-              2.65e-11
-            ],
-            "p157 3832 against p0 32523": [
-              0.0658,
-              9.11
-            ],
-            "p75 4019 against p0 32523": [
-              0.0692,
-              1.67e-14
-            ],
-            "p74 4019 against p0 32523": [
-              0.159,
-              5.53e-14
+        "hold": {
+          "reason": "The viewer's own turn of the knob goes 1.5 rad the way that raises the blade, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. The check turns them at the same rate and passes the function on its other way, which the floor stops after 0.2 rad with the gears at 0.39 degree. By hand p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376; the ways set right by the worker's trace, decision 415.",
+          "date": "2026-12-01"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -0.2
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p56 4716 against p0 32523": [
+                1,
+                0
+              ],
+              "p39 3647 against p0 32523": [
+                0.124,
+                1.54e-12
+              ],
+              "p57 2825 against p0 32523": [
+                0.124,
+                1.54e-12
+              ],
+              "p58 2825 against p0 32523": [
+                0.124,
+                1.54e-12
+              ],
+              "p157 3832 against p0 32523": [
+                0.0678,
+                9.38
+              ],
+              "p75 4019 against p0 32523": [
+                0.0339,
+                0
+              ],
+              "p74 4019 against p0 32523": [
+                0.0339,
+                0
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "p56 4716 against p0 32523": 0
+            }
+          ],
+          "back": [
             [
-              92.92,
-              144.95
-            ],
-            [
-              70.42,
-              142.55
+              [
+                0.16,
+                0.11
+              ],
+              [
+                0.02,
+                0.01
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              59.67,
-              144.54
-            ],
-            [
-              38.43,
-              142.06
+              [
+                0.14,
+                0.06
+              ],
+              [
+                0.02,
+                0.01
+              ]
             ]
-          ]
-        ],
-        "strayed": [
-          "p14 32073"
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "stay-chosen",
-        "detail": "p75 4019 against p0 32523",
-        "seconds": 0.7
+          ],
+          "stop": [
+            [
+              null,
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              -1,
+              142,
+              142,
+              0.2,
+              0.2
+            ]
+          ],
+          "seconds": 0.7
+        }
       },
       {
         "result": "works",
@@ -220,13 +230,20 @@
           [],
           []
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 296
+    "peak": 297,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "45dbbf7dd883a9b250cc5309ed637b53be1d59ae03445c877fb58f08c036053b",
+      "plan": "one",
+      "readings": "49b5197d2c4527a3be502a3305031fe4eaabeecc193f547cb831df2f553725a8"
+    }
   }
 }

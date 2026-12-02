@@ -1,25 +1,25 @@
 {
   "set": "8466-1",
-  "commit": "b55a79f6",
-  "date": "2026-11-21T15:18:37.226Z",
-  "load": 19.7,
+  "commit": "05641e17",
+  "date": "2026-12-01T13:41:32.693Z",
+  "load": 2.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 1044,
-  "seconds": 50,
+  "seconds": 36,
   "functions": [
     {
       "function": 10,
       "does": "The two doors swing up and out like gull wings: each is a black frame running from the roof edge down to the front fender, with green panels, hinged at the roof.",
       "verdict": "shown",
-      "msOneCall": 120,
-      "msPerStep": 37,
+      "msOneCall": 163,
+      "msPerStep": 9,
       "time": {
-        "open": 18,
+        "open": 13,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 3,
-        "B": 28
+        "A": 1,
+        "B": 22
       },
       "stop": {
         "control": "p134 32009",
@@ -40,8 +40,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1574,
-          "msOneCall": 120,
+          "ms": 375,
+          "msOneCall": 163,
           "stops": [],
           "moved": {
             "p257 32188": [
@@ -59,8 +59,8 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 39,
-          "msOneCall": 43,
+          "ms": 33,
+          "msOneCall": 35,
           "stops": [
             "251/605"
           ],
@@ -80,8 +80,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 38,
-          "msOneCall": 39,
+          "ms": 34,
+          "msOneCall": 33,
           "stops": [
             "268/569"
           ],
@@ -101,8 +101,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1457,
-          "msOneCall": 56,
+          "ms": 346,
+          "msOneCall": 50,
           "stops": [],
           "moved": {
             "p257 32188": [
@@ -123,10 +123,43 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
-          "moved": [
-            "p257 32188",
-            "p274 32189"
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
           ],
+          "controlWent": [
+            184.7,
+            70.51
+          ],
+          "moved": [
+            "p257 32188"
+          ],
+          "went": {
+            "p257 32188": [
+              253.13,
+              70.51
+            ],
+            "p274 32189": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": [
             "251/605"
           ]
@@ -137,11 +170,45 @@
           "cameraTurns": 0,
           "motor": false,
           "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            244.86,
+            99.85
+          ],
           "moved": [
-            "p257 32188",
             "p274 32189"
           ],
+          "went": {
+            "p257 32188": [
+              0,
+              0
+            ],
+            "p274 32189": [
+              335.57,
+              99.85
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
           "stops": [
+            "185/218",
             "268/569"
           ]
         }
@@ -162,7 +229,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 50
+      "seconds": 36
     }
   ]
 }

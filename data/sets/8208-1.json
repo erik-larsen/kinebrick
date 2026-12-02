@@ -50,21 +50,27 @@
     ]
   },
   "generated": {
-    "commit": "4929054b",
-    "date": "2026-11-22",
+    "commit": "a81012d5",
+    "date": "2026-12-02",
     "seconds": 1,
     "counts": {
-      "works": 2
+      "partly": 1,
+      "not back": 1,
+      "moved whole": 1,
+      "works": 1
     },
     "loose": [],
     "functions": [
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
             0.77,
             -0.77
           ]
+        ],
+        "moved": [
+          "p26 2994"
         ],
         "rates": [
           {
@@ -77,46 +83,49 @@
               36
             ],
             "p47 3705": [
-              1,
+              1.86,
               20
             ],
             "p49 2994": [
-              1,
-              21
+              1.86,
+              20.7
             ],
             "p26 2994": [
-              0,
-              0
+              1.45,
+              1.45
             ],
             "p0 6575": [
-              0,
-              0
+              1.1e-7,
+              4.55e-14
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.96,
+              1.48
             ],
             [
-              0,
-              0
+              0.96,
+              1.48
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
+              0.03,
               0
             ],
             [
-              0,
+              0.03,
               0
             ]
           ]
+        ],
+        "strayed": [
+          "p47 3705"
         ],
         "stop": [
           [
@@ -125,6 +134,11 @@
           ]
         ],
         "freed": 1,
+        "judged": [
+          0
+        ],
+        "cause": "stay-chosen",
+        "detail": "p26 2994",
         "collisionStops": [
           [
             0,
@@ -149,7 +163,7 @@
             "for": "p36 32073"
           }
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -170,11 +184,11 @@
         "back": [
           [
             [
-              0,
+              0.06,
               0
             ],
             [
-              0,
+              0.06,
               0
             ]
           ],
@@ -184,7 +198,7 @@
               0
             ],
             [
-              0.05,
+              0.07,
               0
             ]
           ]
@@ -218,6 +232,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 264
+    "peak": 245,
+    "replay": {
+      "code": "9d2ce27ab87347dcfd6e29235f36a0b1bd13fa10cafc0382f345805493317b81",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "e38820deac41046c906281c31e29aa6af2a61bcdb6e8145ade3efe8543e2cf5b"
+    }
   }
 }
