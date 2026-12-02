@@ -58,6 +58,11 @@ const MIN_ROLL = 0.01;
 // wheel turning round one centre, and real tyres scrub. Enough for a car whose front wheels
 // turn alike (an official fork-lift truck's) to roll with its steering well turned.
 export const DEFAULT_SCRUB = 0.1;
+// The most a tyre's scrub allowance is raised to, in percent, when a motion needs more than the
+// model allows (the viewer's Tyre scrub option, and the check, see raiseScrub there); and how far
+// over what the motion needs it's raised.
+export const MAX_SCRUB = 30;
+export const SCRUB_MARGIN = 2;
 // How far a tyre may scrub sideways rolling any way but the one that scrubs least, however
 // much more scrub is allowed (see freeMotionsApart): else a steered car could also scrub its
 // way straight on.

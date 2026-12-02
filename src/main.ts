@@ -38,7 +38,7 @@ import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
 import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
 import { makeJointAxes } from './jointAxes.ts';
-import { DEFAULT_SCRUB, experiments, Kinematics } from './kinematics.ts';
+import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -162,10 +162,6 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
-// The most the Tyre scrub option allows, in percent; and how far over what a motion needs it's
-// raised when a motion needs more than it allows (see allowScrub below).
-const MAX_SCRUB = 30;
-const SCRUB_MARGIN = 2;
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
