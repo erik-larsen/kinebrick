@@ -851,11 +851,13 @@ export function setUpInteraction(s: InteractionSetup) {
   function turnPart(part: number, angle: number, seenFrom: Vector3): number {
     const body = s.mech.bodyOf[part];
     const link = s.kin.parentLink(body);
-    if (!link || !s.kin.turnsLikeAKnob(body)) return 0;
+    // A stepper's driver (a paddle's lever, in a loop of links) is turned on its joint as the check
+    // turns it, though a drag would push it (decision 449: autospin and the sweep turn it).
+    const steppers = link ? stepsWorked(s.kin, body) : [];
+    if (!link || (!s.kin.turnsLikeAKnob(body) && !steppers.length)) return 0;
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     const way = sign * counterClockwiseFrom(part, seenFrom, true);
     // A stepper's pawl it carries pushes the wheel round, as a drag's does (see src/steps.ts).
-    const steppers = stepsWorked(s.kin, body);
     const from = s.kin.jointAngles[link.joint];
     holdPawls(s.kin, steppers);
     s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);

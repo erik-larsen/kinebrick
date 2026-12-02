@@ -430,7 +430,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const checkTurned = Math.abs(g.turned?.[ci]?.[wi] ?? 1.5) || 1.5;
         // KB_SWEEP_FULL=1: every control the full turn at least, to find where the viewer itself
         // stops whatever the check turned (decision 297: the booklet's functions swept again).
-        const asked = process.env.KB_SWEEP_FULL === '1' || endlessPart(ref.split(' ').slice(1).join(' ')) ? Math.max(1.5, checkTurned) : checkTurned;
+        // A way whose pull ended on a stop that stepped a wheel (a pawl's strike, a stepper's end) is
+        // asked what the check asked, and the viewer's own collision test ends it (decision 449):
+        // asked only as far as the check reached, it stops just short of the strike.
+        const stepAsked = g.stepAsked?.[ci]?.[wi] ?? 0;
+        const asked = stepAsked > 0 ? stepAsked : process.env.KB_SWEEP_FULL === '1' || endlessPart(ref.split(' ').slice(1).join(' ')) ? Math.max(1.5, checkTurned) : checkTurned;
         if (!askedA.has(ref)) askedA.set(ref, [NaN, NaN]);
         askedA.get(ref)![wi] = asked;
         const r = (await v.page.evaluate(
