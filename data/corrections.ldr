@@ -1042,3 +1042,11 @@
 0 FILE 51149.dat
 0 // Technic Transmission Changeover Catch with Two-toothed Axlehole: the newer changeover catch, the 6641's shape with an axle hole along its arm at the end away from its fork (z -11 to 6, its shape's axle hole primitive, which the table had), and the 6641's cross axle hole at z -20 (its shape's axl4hole primitive, from x -10 to 10), which the table lacked. It turns with the axle through that cross hole (the 42112's selector lever, booklet 1 pages 28 and 29), as a 6641 turns on its pin
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 20] [center=true] [slide=true] [pos=0 0 -20] [ori=0 -1 0 -1 0 0 0 0 -1]
+
+
+0 FILE 29085.dat
+0 // Train Buffer Beam with Closed Buffer Bottom for Sealed Magnet (Type 3), the modern trains' buffer beam (29084 and 29085c01 are it with its magnet and screw): where it sits on a frame. Its shape: a flat top with a screw hole and no studs; under its round end, at its origin, an open stud tube (stud4h, radius 8), which grips the four studs round it. So four anti-studs, 10 LDU either way from its origin along x and z, 8 LDU below its top. The library's data gave it only its magnet's points, so a beam was read loose (the 10277's, on a Technic brick and a plate)
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 10]

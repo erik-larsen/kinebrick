@@ -156,6 +156,12 @@ const ERRATA: Record<string, [string, string, string][]> = {
       '1 0 0 -56 -1560 1 0 0 0 1 0 0 0 1 3010.dat\n1 0 0 -56 -1360 1 0 0 0 1 0 0 0 1 3010.dat\n',
       '0 // Kinebrick: the display stand\'s two bricks under the middle section left out\n',
     ],
+    [
+      // Signed by the orchestrator (decision 424), 2026-12-02: "Accepted under decision 424: book page 86 sets each axle into the brick's hole, and page 91's side views show the disc's centre above the wheels' axles; the 32064a's hole is 10 below the brick's top, at y -22, where the file has the axles at -16." The disc is a dummy: nothing drives it (page 91).
+      "Each driveline's jackshaft (a notched axle 32062 with its disc 2723 and wedge belt wheel 4185a) is pushed into the axle hole in the middle of the bogie's side (book page 86, step 122: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6328112.pdf#page=86), its disc's centre above the wheels' axles (page 91: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6328112.pdf#page=91). The file places the six parts at y -16, 6 LDU below the holes of the Technic bricks 32064a (10 below the bricks' top, at y -22), so they ride loose. Moved 6 LDU up into the holes, in the Front Driveline submodel the locomotive places twice",
+      '1 0 -20 -16 -40 0 0 -1 0 1 0 1 0 0 32062.dat\n1 0 -20 -16 40 0 0 -1 0 1 0 1 0 0 32062.dat\n1 0 -20 -16 -45 -1 0 0 0 1 0 0 0 -1 4185a.dat\n1 0 -20 -16 45 -1 0 0 0 1 0 0 0 -1 4185a.dat\n1 0 -20 -16 -50 -1 0 0 0 0 -1 0 -1 0 2723.dat\n1 0 -20 -16 60 -1 0 0 0 0 -1 0 -1 0 2723.dat\n',
+      '1 0 -20 -22 -40 0 0 -1 0 1 0 1 0 0 32062.dat\n1 0 -20 -22 40 0 0 -1 0 1 0 1 0 0 32062.dat\n1 0 -20 -22 -45 -1 0 0 0 1 0 0 0 -1 4185a.dat\n1 0 -20 -22 45 -1 0 0 0 1 0 0 0 -1 4185a.dat\n1 0 -20 -22 -50 -1 0 0 0 0 -1 0 -1 0 2723.dat\n1 0 -20 -22 60 -1 0 0 0 0 -1 0 -1 0 2723.dat\n',
+    ],
   ],
 };
 const OUT_DIR = join('models', 'trains');
