@@ -39,6 +39,29 @@ export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: M
   return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact));
 }
 
+// The pins that bind a loop further on, for a drag that stopped at a dead point with pins already
+// freed (decision 433, as the check's second asking): the held pins on the bodies the drag moved
+// (`bodies`) tried first, then the others nearest first (see heldPins), and a set counts if, with it
+// freed, a drag of the part from where it was built, the same way (`sign`), goes past the angle the
+// dead point stopped it at (`beyond`, from its start) and stops at no dead point on the way: it is
+// tried to twice that angle. None if no pins were freed before (then the dead point is the loop's
+// own, as built, and the first asking's search is the one that applies).
+export function pinsAtDeadPoint(build: (freed: Set<number>) => Mechanism, part: number, freed: Set<number>, bodies: Set<number>, sign: number, beyond: number, lifted = false): number[] {
+  if (!freed.size || !(beyond > 0)) return [];
+  const further = (mech: Mechanism) => {
+    const kin = new Kinematics(mech, { lifted });
+    const body = mech.roles[part] === 'motor' ? motorOutput(mech, part) : mech.bodyOf[part];
+    const link = kin.parentLink(body);
+    if (kin.frames.includes(body) || !link) return false;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
+    const went = Math.abs(kin.turnJoint(link.joint, sign * 2 * beyond, () => true));
+    const dead = went < 2 * beyond - 1e-9 && kin.atDeadPoint(link.joint);
+    kin.letGoAfterDrag();
+    return went > beyond && !dead;
+  };
+  return pinsByTrial(heldPins(build(freed), part, freed, bodies), (more) => further(build(new Set([...freed, ...more]))));
+}
+
 // The friction pins a press with Shift frees (decision 173 of 2026-11-17): those that hold `part`
 // in its body as read (`read`), where that body comes apart with every friction pin free
 // (`allFree`): pinsToFree's, from that build. The 42082 Rough Terrain Crane's cab door: friction

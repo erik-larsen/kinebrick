@@ -123,7 +123,7 @@ export interface InteractionSetup {
   stickOf: (part: number) => { ends: Vector3[]; position: number } | null; // where a gear lever's stick ends in each of its gate positions (LDraw coordinates), and which it's in, if it's one
   shiftStick: (part: number, position: number) => void; // clicks a gear lever into one of its gate positions
   shift: (part: number, position: number) => void; // slides a part to one of its positions
-  pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
+  pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean, dead?: { bodies: number[]; sign: number; beyond: number }) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
@@ -164,6 +164,7 @@ interface Drag {
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
+  deadAsked: boolean; // whether this drag, stopped at a dead point, has asked for the pins that bind its loop (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
 }
@@ -572,6 +573,25 @@ export function setUpInteraction(s: InteractionSetup) {
           s.kin.restore(d.startState);
           s.onMoved();
         }, true);
+      }
+      // Stopped at a dead point, not by a collision or an end it met: where pins were freed before,
+      // those that bind the loop further on are asked for, once a drag (decision 433): the 42077's
+      // rear body, which its first pins let swing 0.13 rad. The bodies this drag moved are where
+      // they are looked for first (see pinsAtDeadPoint).
+      else if (short && !stopped && !d.deadAsked && d.endedWay !== Math.sign(step) && s.kin.atDeadPoint(d.joint)) {
+        d.deadAsked = true;
+        const posesNow = s.kin.poses.map((m) => m.clone());
+        const now = s.kin.snapshot();
+        s.kin.restore(d.startState);
+        const moved = posesNow.flatMap((m, b) => (m.equals(s.kin.poses[b]) ? [] : [b]));
+        s.kin.restore(now);
+        const turnedSoFar = Math.abs(s.kin.jointAngles[d.joint] - d.startAngle);
+        s.pinsToFree(d.part, true, d.grabStart, false, { bodies: moved, sign: Math.sign(step), beyond: turnedSoFar }).then((pins) => {
+          if (!pins.length) return;
+          if (drag === d) endDrag();
+          s.freePins(pins);
+          showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held its loop can now turn: drag it again`, d.lastX, d.lastY);
+        });
       }
       d.owed = short ? 0 : d.owed - step;
       if (Math.abs(d.owed) < 1e-12) d.owed = 0;
@@ -1155,7 +1175,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body) };
+      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, deadAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body) };
       hideLabel();
       s.onMotionStarted();
 
