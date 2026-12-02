@@ -33,7 +33,7 @@ import { loops } from './constraints/loops.ts';
 import { rails } from './constraints/rails.ts';
 import { rests, restingOn } from './constraints/rests.ts';
 import { screws } from './constraints/screws.ts';
-import { hungFrom, strings } from './constraints/strings.ts';
+import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
@@ -478,7 +478,7 @@ export class Kinematics {
   couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis' }[] = [];
   // For each string (see Mechanism.strings): its free length at the start, and where its hook
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
-  strings: { length: number; hookOffset: Vector3 | null }[] = [];
+  strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
 
   constructor(mech: Mechanism, options: Partial<Options> = {}) {
     this.options = { ...experiments, ...options };
@@ -502,6 +502,8 @@ export class Kinematics {
     this.strings = (mech.strings ?? []).map((s) => ({
       length: this.stringNow(s).layout.length,
       hookOffset: s.hook ? this.hookOffset(s) : null,
+      // How far what the hook hangs from had turned about the upright at the start (see strings.ts).
+      hookHeading: s.hook ? headingOf(this.poses[this.stringNow(s).bodies[s.hook.pulley]]) : undefined,
     }));
     this.built = true;
     this.setOnRails();
