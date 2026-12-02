@@ -129,7 +129,9 @@ const shrunk = new WeakMap<PartMesh[], number>();
 // So a 4.5V or 12V car, whose wheels turn on pins in its own brick, is running gear whole: a
 // mechanism on such a car (a tipper, a crane) is compared as the layout's, not as a model's.
 // Functions on the trains (gap 8 of decision 453) must look at that.
-const RUNNING_ROLES = new Set(['coupling', 'magnet', 'monorail chassis', 'monorail motor', 'monorail clip', 'monorail drive gear', 'monorail motor switch', 'monorail base', 'monorail coupling', 'train motor']);
+// A minifig's part (role "figure") counts with them (decision 465): a figure riding on a car is
+// no mechanism, and one sat on a car's turning part (the 4543's driver) moves with it as built.
+const RUNNING_ROLES = new Set(['coupling', 'magnet', 'monorail chassis', 'monorail motor', 'monorail clip', 'monorail drive gear', 'monorail motor switch', 'monorail base', 'monorail coupling', 'train motor', 'figure']);
 export function layoutPairs(mech: Mechanism): (a: number, b: number) => boolean {
   const lead = mech.bodies.map((_, i) => i);
   const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
