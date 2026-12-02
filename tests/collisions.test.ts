@@ -87,6 +87,23 @@ describe('collisions', () => {
     expect(later.check(dragged)).toBeNull(); // not stuck where it is
     expect(later.check([at(0), at(40)])).toBeNull(); // and free to come back out
   });
+
+  it('tests each part against its own ground: a part of a model standing lower is not stopped by a higher model\'s floor', () => {
+    // Two cubes side by side at y 0 (LDraw's y points down). Cube 0's model stands on a ground at
+    // y 100, cube 1's at y 20, as the 42055's excavator and its mine truck stand at different heights.
+    const built = [at(0), at(50)];
+    const c = new Collisions([cube(), cube()], [0, 1], new Set(), built);
+    const own = (i: number) => (i === 0 ? 100 : 20);
+    const down = (x: number, y: number) => new Matrix4().makeTranslation(x, y, 0);
+    expect(c.belowGround(built, own, built)).toBeNull();
+    // Cube 1 let down 15 LDU: through its own ground, though far above the other's.
+    expect(c.belowGround([at(0), down(50, 15)], own, built)).toEqual([1, 1]);
+    expect(c.belowGround([at(0), down(50, 15)], () => 100, built)).toBeNull();
+    // Cube 0 let down as far: still above its own ground.
+    expect(c.belowGround([down(0, 15), at(50)], own, built)).toBeNull();
+    // A part with no ground is not tested.
+    expect(c.belowGround([at(0), down(50, 15)], (i) => (i === 1 ? null : 100), built)).toBeNull();
+  });
 });
 
 // A model's shapes for the check (scripts/part-shapes.ts): every copy of a part in one colour

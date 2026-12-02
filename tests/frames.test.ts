@@ -73,6 +73,15 @@ describe('two models in one file, each a frame of its own', () => {
     expect(kin.parentLink(5)).toBeNull();
   });
 
+  it('gives each car its own ground, and a model with no tyres the main one\'s (decision 419)', () => {
+    const kin = new Kinematics(twoCars(true).mech);
+    expect(kin.groundY).toBeCloseTo(30, 6);
+    expect(kin.groundOf(1)).toBeCloseTo(30, 6);
+    expect(kin.groundOf(5)).toBeCloseTo(-20, 6);
+    expect(kin.groundOf(7)).toBeCloseTo(-20, 6);
+    expect(kin.groundOf(10)).toBeCloseTo(30, 6);
+  });
+
   it('rolls the second car on its wheel, and the main car stays where it is; and back', () => {
     const { mech, wheels } = twoCars();
     const kin = new Kinematics(mech);

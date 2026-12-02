@@ -164,6 +164,7 @@ interface Drag {
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
+  endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
 }
 
@@ -538,22 +539,32 @@ export function setUpInteraction(s: InteractionSetup) {
   // Turns the part by what it's owed, a step at a time, until `deadline` (from
   // performance.now()). If it runs into something, it stops there and is owed nothing more.
   function turnOwed(d: Drag, deadline: number) {
+    let stopped = false;
     const allowed = () => {
       const pair = s.blockedBy();
       if (pair) s.appearance.flashBlocked(pair);
+      if (pair) stopped = true;
       return !pair;
     };
     while (d.owed !== 0 && performance.now() < deadline) {
       const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), TURN_STEP);
+      stopped = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
       const short = Math.abs(turned - step) > 1e-12;
+      // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
+      if (short && stopped) d.endedWay = Math.sign(step);
       // Stopped short on play, not by a collision: a jam that play only put off is a jam, and the
       // friction pins that make it are asked for, as for a drag that can't move at all (decision
       // 331: the 42004's knob, held by a pin in the boom it raises, turned 0.3 rad on play and
       // stopped, and nothing offered the pin). Once a drag. Only pins that give it an exact motion
       // count: where it would still move only on play, it keeps what it turned and nothing is
       // freed (see pinsForDrag; the 8272 Snowmobile's ski arm).
-      if (short && !d.pinsAsked && s.kin.lastTurnPlayed && !s.blockedBy()) {
+      // Not where this drag has already met an end this way (decision 420): a short step after it
+      // is that end, met again on play, and not a jam. The 8261's rear trailing arm swung 0.27 rad
+      // to its shock absorber's end of travel, crept back inside it on play, and was taken for
+      // jammed: friction pin p2 was freed and the drag put back to its start. Within one drag
+      // only, so that a jam met in a later drag is still asked about.
+      if (short && !d.pinsAsked && d.endedWay !== Math.sign(step) && s.kin.lastTurnPlayed && !s.blockedBy()) {
         d.pinsAsked = true;
         showMessage('Finding the pins that hold it…', d.lastX, d.lastY);
         waitingForPins = d;
@@ -1144,7 +1155,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body) };
+      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body) };
       hideLabel();
       s.onMotionStarted();
 
