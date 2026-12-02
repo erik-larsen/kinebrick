@@ -840,7 +840,8 @@ export class Kinematics {
   // the way that brings its next tread down to the floor soonest, until that tread touches (to
   // within GROUND_TOLERANCE); then its footing is asked again. Complete is three contacts not on
   // one line, or, for a model whose treads all roll in one line (a bike), two in that line. A
-  // model with no other tread to come down on stays as it stands. No constant: what touches is
+  // model with no other tread to come down on stays as it stands, and so does one drawn touching
+  // another model of its file, its support (see Mechanism.drawnOn). No constant: what touches is
   // what findGround says touches. Without masses, the way the next tread touches soonest stands for
   // the way the model's weight would tip it. A model drawn on one wheel (the 42058 Stunt Bike, in
   // a wheelie) is drawn standing on both, as the built model rests; the 42022 Hot Rod, on one rear
@@ -850,7 +851,7 @@ export class Kinematics {
     if (this.options.lifted) return;
     for (const f of this.frames) {
       const ground = this.frameGrounds.get(f);
-      if (ground === undefined || this.stillFrames.has(f) || (f === 0 && this.fixedBody === 0)) continue;
+      if (ground === undefined || this.stillFrames.has(f) || (f === 0 && this.fixedBody === 0) || this.mech.drawnOn?.includes(f)) continue;
       const own = this.mech.treads.map((_, i) => i).filter((i) => this.frameOf[this.mech.treads[i].body] === f);
       for (let round = 0; round < 4; round++) {
         const touching = own.filter((i) => this.contactTreads.includes(i));

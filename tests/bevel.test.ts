@@ -121,8 +121,10 @@ describe("the 8865 Test Car's differential, the old one (73071), with its 28 too
     expect(has(149, 176) && has(150, 147) && has(150, 148)).toBe(true);
   });
 
-  it('with the engine held, turning one rear wheel turns the other the opposite way, the car standing on the ground', () => {
-    const kin = new Kinematics(mech);
+  // Lifted: standing on all four wheels, as it settles (decision 430), the car can't turn one rear
+  // wheel against the other without its tyres scrubbing round, and that is refused.
+  it('with the engine held, turning one rear wheel turns the other the opposite way, the car lifted off the ground', () => {
+    const kin = new Kinematics(mech, { lifted: true });
     kin.toggleFreeze(mech.bodyOf[175]); // the pinion's shaft, which the engine turns
     const wheel = (part: number) => kin.parentLink(mech.bodyOf[part])!.joint;
     expect(kin.turnJoint(wheel(900), 0.8)).toBeCloseTo(0.8, 6);
