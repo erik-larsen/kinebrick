@@ -422,6 +422,7 @@ export class Kinematics {
   // (else where it was built), and every body's pose at the start: what the floor test and the
   // viewer take as "as built".
   private settledRoots = new Map<number, Matrix4>();
+  private rootModels = new Map<number, number>(); // each root's model, as modelOfRoot worked it out
   startPoses: Matrix4[] = [];
   springsHeld = false; // slides that springs hold at rest held still (see steeringBodies)
   drag = new Drag(); // the drag going on, or an empty one between drags (see Drag)
@@ -916,9 +917,39 @@ export class Kinematics {
   // swivels on another (see mounts), its mount's. A loose part riding on the 8245's second model,
   // its own root, was tipped with the first, and every function left it 5.43 LDU from where its
   // mount held it.
+  // A root that hangs, by its joints and those of other such roots, on one model's bodies alone is
+  // tipped with that model: the 8245's loose chain (b20 to b23), counted with the first model,
+  // hangs by a ball on the second's b4, and tipped with the first it was 6 LDU from it, which every
+  // function's first step closed (p130 strayed 4.63 LDU).
   private modelOfRoot(root: number): number {
     const mount = this.mounts.get(root);
-    return this.frameOf[mount ?? root];
+    if (mount !== undefined) return this.modelOfRoot(this.rootOf(mount));
+    const known = this.rootModels.get(root);
+    if (known !== undefined) return known;
+    const models = new Set<number>();
+    const seen = new Set<number>([root]);
+    const queue = [root];
+    while (queue.length) {
+      const body = queue.pop()!;
+      for (const j of this.mech.joints) {
+        const other = j.bodyA === body ? j.bodyB : j.bodyB === body ? j.bodyA : -1;
+        if (other < 0 || seen.has(other)) continue;
+        seen.add(other);
+        const r = this.rootOf(other);
+        if (this.frames.includes(r)) models.add(this.frameOf[r]);
+        else queue.push(other);
+      }
+    }
+    const [only] = models;
+    const model = models.size === 1 && only !== undefined ? only : this.frameOf[root];
+    this.rootModels.set(root, model);
+    return model;
+  }
+
+  // The root of the tree a body turns in (itself, for a root).
+  private rootOf(body: number): number {
+    for (let link = this.parentLink(body); link; link = this.parentLink(body)) body = link.parent;
+    return body;
   }
 
   // How settleFooting moved model `f` (a frame) onto its footing: the tip and the drop, as one
@@ -936,12 +967,8 @@ export class Kinematics {
   // its winch's string, and the hook hung fixed.
   unsettledPoses(): Matrix4[] {
     const undo = new Map<number, Matrix4>();
-    const rootOf = (body: number) => {
-      for (let link = this.parentLink(body); link; link = this.parentLink(body)) body = link.parent;
-      return body;
-    };
     return this.poses.map((pose, b) => {
-      const f = this.modelOfRoot(rootOf(b));
+      const f = this.modelOfRoot(this.rootOf(b));
       if (!undo.has(f)) {
         const frame = this.poses[f];
         undo.set(f, frame.clone().multiply(this.settlingOf(f).invert()).multiply(frame.clone().invert()));
