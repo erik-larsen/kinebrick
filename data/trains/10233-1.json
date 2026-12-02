@@ -1,0 +1,140 @@
+{
+  "set": "10233-1",
+  "curated": {
+    "model": "models/trains/10233-Horizon Express.mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p374 55423",
+        "wheelsets": [
+          "p372 3706",
+          "p373 3706",
+          "p355 57878",
+          "p358 57878",
+          "p889 57878",
+          "p892 57878"
+        ]
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p927 57878",
+        "wheelsets": [
+          "p927 57878",
+          "p930 57878"
+        ]
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p1276 57878",
+        "wheelsets": [
+          "p1276 57878",
+          "p1279 57878"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "ecc86ba2",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 170,
+    "counts": {
+      "works": 1,
+      "no": 3
+    },
+    "loose": [
+      "p357 57877",
+      "p360 57877",
+      "p384 4092b",
+      "p688 60602",
+      "p689 60602",
+      "p705 60602",
+      "p708 60602",
+      "p711 60602",
+      "p723 60602",
+      "p727 60602",
+      "p731 60602",
+      "p751 60602",
+      "p786 60601",
+      "p802 60601",
+      "p891 57877",
+      "p894 57877",
+      "p929 57877",
+      "p932 57877",
+      "p935 3068bpt3",
+      "p936 3068bpt3",
+      "p937 4449-f1",
+      "p1071 4536",
+      "p1072 4536",
+      "p1097 60602",
+      "p1098 60602",
+      "p1114 60602",
+      "p1117 60602",
+      "p1120 60602",
+      "p1128 60602",
+      "p1129 60602",
+      "p1145 60602",
+      "p1148 60602",
+      "p1151 60602",
+      "p1177 60601",
+      "p1193 60601",
+      "p1278 57877",
+      "p1281 57877"
+    ],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 10147 LDU lap",
+          "a wheelset came 620.0 LDU off the track",
+          "went 0.0 LDU for each radian its wheel turned, not 22"
+        ],
+        "travelled": 0,
+        "length": 10147,
+        "offTrack": 620,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 22
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 10147 LDU lap",
+          "a wheelset came 1170.0 LDU off the track",
+          "went 0.0 LDU for each radian its wheel turned, not 22"
+        ],
+        "travelled": 0,
+        "length": 10147,
+        "offTrack": 1170,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 22
+      },
+      {
+        "result": "no",
+        "why": [
+          "went 0 of a 10147 LDU lap",
+          "a wheelset came 1640.0 LDU off the track",
+          "went 0.0 LDU for each radian its wheel turned, not 22"
+        ],
+        "travelled": 0,
+        "length": 10147,
+        "offTrack": 1640,
+        "apart": 0,
+        "rolled": 0,
+        "radius": 22
+      }
+    ],
+    "peak": 736
+  }
+}

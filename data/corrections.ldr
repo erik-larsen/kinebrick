@@ -624,6 +624,8 @@
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 2.5 112] [center=true] [ori=0 1 0 -1 0 0 0 0 1]
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 22 6] [center=true] [pos=50 0 0] [ori=0 1 0 -1 0 0 0 0 1]
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 22 6] [center=true] [pos=-50 0 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 // Its wheels' own snap lines, for a 57878 placed single (see 57878), aren't its: cleared
+0 !LDCAD SNAP_CLEAR [ID=wheel57878]
 
 0 FILE 2878.dat
 0 // Train Wheel Bogie Single Axle without Wheelset: the clips at either end that hold the wheelset's axle, round holes 2.5 LDU in radius along x, 32 LDU below its origin, 50 to 58 LDU out
@@ -670,6 +672,11 @@
 0 FILE 996.dat
 0 // Train Wheel Small with Pin Axle Hole: its tread, 20 LDU in radius (its flange reaches 28), where it runs on the rail, about its z axis at its origin; and its hole, which turns on the pin the brick holds (here the brick's hole, see 4180a)
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 20 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 2 12] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 995.dat
+0 // Train Wheel Large with Pin Axle Hole (the 4.5V and 12V trains' large wheel block, 4180c01, read as its pieces as 4180c02 is): its tread, 28 LDU in radius (its flange reaches 36), about its z axis at its origin, as the small wheel's (996); and its hole, which turns on the pin the brick holds
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 2 12] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 4180a.dat
@@ -816,6 +823,23 @@
 0 FILE 55423.dat
 0 // Train Wheel for RC Train: its tread, 22 LDU in radius (its flange reaches 30), about its z axis at its origin
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 22 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 57878.dat
+0 // Train Wheel with Closed Centre for Wheel Bogie, placed as a single wheel (the 10233 Horizon Express places two at the ends of an axle it doesn't draw, 100 LDU apart): its tread, 22 LDU in radius, about its z axis at its origin, as the assembled wheelset's (57877c01); and a stub of its steel axle, round, 2.5 LDU in radius, reaching 8 LDU in from its face along z, which turns in a bogie's clip (2878, 54 LDU out)
+0 // (ID wheel57878: the assembled wheelset clears them, having its own; see 57877c01)
+0 !LDCAD SNAP_CYL [ID=wheel57878] [gender=M] [caps=none] [secs=W 22 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [ID=wheel57878] [gender=M] [caps=none] [secs=R 2.5 8] [center=true] [pos=0 0 -4] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 243c01.dat
+0 // Train Wheel Spoked with Cylindrical Rim with Stub Axle (the 1960s trains', in the 126-1): read afresh, its pieces' lines cleared. Its tread, 20 LDU in radius, 8 wide, about its z axis (as the wheel's own, 243); and its metal axle (35b), round, 4 LDU in radius, from 12 to 30 LDU along z, open at both ends, so that it turns in a wheel holder's axle bush (7049b): as the library has it, closed at one end with a groove part-way, no rule takes it into a hole
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 20 8] [center=true] [pos=0 0 0] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 18] [center=true] [pos=0 0 21] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 7049b.dat
+0 // Brick 2 x 4 with 4 Red Axle Bushes (the 1960s trains' wheel holder, in the 126-1): the round holes through its two axle bushes (3111), along x, 22 LDU either side of its middle and 10 below its origin, that the wheels' metal axles (243c01, 245c01) turn in
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 10] [center=true] [pos=25 10 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 10] [center=true] [pos=-25 10 0] [ori=0 1 0 -1 0 0 0 0 1]
 
 0 FILE 2959.dat
 0 // Magnet Cylindrical Casing: holds its magnet (70023) fast, at its origin

@@ -1,0 +1,46 @@
+{
+  "set": "126-1",
+  "curated": {
+    "model": "models/trains/126-Steam Locomotive (Push).mpd",
+    "functions": [
+      {
+        "kind": "track",
+        "does": "The track's pieces join end to end into one layout"
+      },
+      {
+        "kind": "run",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p54 243c01",
+        "wheelsets": [
+          "p54 243c01",
+          "p57 243c01"
+        ]
+      }
+    ]
+  },
+  "generated": {
+    "commit": "ecc86ba2",
+    "uncommitted": true,
+    "date": "2026-12-02",
+    "seconds": 10,
+    "counts": {
+      "works": 2
+    },
+    "loose": [],
+    "functions": [
+      {
+        "result": "works"
+      },
+      {
+        "result": "works",
+        "travelled": 6298,
+        "length": 6307,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 20.1,
+        "radius": 20
+      }
+    ],
+    "peak": 423
+  }
+}
