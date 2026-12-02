@@ -37,6 +37,7 @@ import { hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { GROUND_TOLERANCE } from './inference/treads.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -44,9 +45,6 @@ export { acrossDirections, nullSpace };
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
 const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, tyres, rails, loops, strings];
 
-// How close a tyre must be to the ground to count as touching it, in LDU. Models are often
-// built half an LDU out (an official tractor's front tyres sit half an LDU above its rear ones).
-const GROUND_TOLERANCE = 1;
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
 const LIMIT_TOLERANCE = 1e-6;
@@ -810,6 +808,24 @@ export class Kinematics {
       this.contactHeights[i] = p ? p.y : 0;
       if (p && Math.abs(p.y - lowest.get(this.frameOf[t.body])!) < GROUND_TOLERANCE) this.contactTreads.push(i);
     });
+    // A model whose contacts are all of one track isn't stood on the ground: kept still, as one with
+    // no tyres is (decision 422). One track can't be the whole footing of a built model; the 42021
+    // and 8272 Snowmobiles also stand on their skis, which aren't read as contacts yet, so their
+    // footing is read only in part. Stood on their one track's line, nothing held their roll: the
+    // 42021 rolled further across it with each step until it lay on its side, and the 8272 tipped
+    // as its ski arm swung. (That roll growing is a fault of its own, not traced: a motorbike on its
+    // two wheels, its whole footing, rolls balanced without it.) The rule goes when skis are read as
+    // sliding contacts.
+    for (const f of this.frames) {
+      const own = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      const track = own.length ? this.mech.treads[own[0]].track : undefined;
+      if (track === undefined || !own.every((i) => this.mech.treads[i].track === track)) continue;
+      this.contactTreads = this.contactTreads.filter((i) => !own.includes(i));
+      lowest.delete(f);
+      if (f === 0) this.fixedBody = 0;
+      else this.stillFrames.add(f);
+    }
+    this.groundY = lowest.size ? (lowest.get(0) ?? Math.max(...lowest.values())) : null;
   }
 
   private findMounts() {
@@ -1082,7 +1098,18 @@ export class Kinematics {
   // more than PIVOT_REACH ahead of or behind that axis, along `forward`, the way the tyre rolls
   // (its trail). Carried round the axis, the contact rolls along by its distance out to the side
   // of it, which the tyre turning on its axle takes up, and slides sideways by its trail.
-  steeringPivot(tread: number, contact: Vector3, forward: Vector3): { joint: number; at: Vector3; axis: Vector3 } | null {
+  steeringPivot(tread: number, contact: Vector3, forward: Vector3): { joint: number; at: Vector3; axis: Vector3; body: number } | null {
+    const upright = this.uprightJoint(tread);
+    if (!upright) return null;
+    const off = contact.clone().sub(upright.at);
+    off.addScaledVector(upright.axis, -off.dot(upright.axis));
+    return Math.abs(off.dot(forward)) <= PIVOT_REACH ? upright : null;
+  }
+
+  // Of the turning joints on the tree's path from a tread's body to its model's frame, the first
+  // whose axis is within 45 degrees of upright, with where its axis is now and the body that turns
+  // on it (see steeringPivot); or null if there's none.
+  uprightJoint(tread: number): { joint: number; at: Vector3; axis: Vector3; body: number } | null {
     const t = this.mech.treads[tread];
     const frame = this.frameOf[t.body];
     let body = t.body;
@@ -1091,16 +1118,12 @@ export class Kinematics {
       if (!link) return null;
       const j = this.mech.joints[link.joint];
       const axis = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
-      if (Math.abs(axis.dot(DOWN)) > Math.SQRT1_2) {
-        const at = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
-        const off = contact.clone().sub(at);
-        off.addScaledVector(axis, -off.dot(axis));
-        return Math.abs(off.dot(forward)) <= PIVOT_REACH ? { joint: link.joint, at, axis } : null;
-      }
+      if (Math.abs(axis.dot(DOWN)) > Math.SQRT1_2) return { joint: link.joint, at: j.from.clone().applyMatrix4(this.poses[j.bodyA]), axis, body };
       body = link.parent;
     }
     return null;
   }
+
 
   // Whether the drag works the car's steering, or rolls it: the part grabbed is one of its
   // steering bodies (see steeringBodies), or turns one through gears, or carries a tyre. Only then
@@ -2487,9 +2510,9 @@ export class Kinematics {
     this.slipRows = [];
     const [sideways, travel, lift, rise] = [slip.sideways, slip.travel, slip.lift, slip.rise].map((r) => inBasis(r, basis));
     // Whether anything stands on the ground with slip: every tread on the ground, tyre or track, has a
-    // row for its lift, where only a tyre has one for scrubbing sideways (a track's sideways rows are
-    // its average, kept exactly; see tyres). Asked of the sideways rows, a model on tracks alone had
-    // none, so its motions were taken unjudged, and its tracks could sink into the ground or rise off
+    // row for its lift, where a tyre has one for scrubbing sideways and a track one for its middle's
+    // (see tyres). Asked of the sideways rows, when a track's were its average kept exactly, a model
+    // on tracks alone had none, so its motions were taken unjudged, and its tracks could sink into the ground or rise off
     // it as freely as roll (the 42021 Snowmobile, on one track wheel, sank 23.6 LDU as it rolled).
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
