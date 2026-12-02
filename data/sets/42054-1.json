@@ -231,9 +231,9 @@
     ]
   },
   "generated": {
-    "commit": "e71df821",
+    "commit": "26044f38",
     "date": "2026-12-02",
-    "seconds": 520,
+    "seconds": 554,
     "counts": {
       "works": 12,
       "partly": 2
@@ -313,8 +313,8 @@
             ]
           ]
         ],
-        "seconds": 9.6,
-        "peak": 979
+        "seconds": 9.7,
+        "peak": 875
       },
       {
         "result": "partly",
@@ -362,8 +362,8 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 4.9,
-        "peak": 997
+        "seconds": 7.4,
+        "peak": 975
       },
       {
         "result": "works",
@@ -385,7 +385,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              1.97e-71
+              0
             ]
           }
         ],
@@ -434,8 +434,8 @@
             1.43
           ]
         ],
-        "seconds": 17.6,
-        "peak": 881
+        "seconds": 20.7,
+        "peak": 888
       },
       {
         "result": "works",
@@ -448,7 +448,7 @@
         "rates": [
           {
             "p1820 92696 against p1818 92693c01": [
-              1.04e-7,
+              1e-7,
               0.096
             ],
             "p1841 40490 against p1659 42054 - 18938": [
@@ -485,8 +485,15 @@
             ]
           ]
         ],
-        "seconds": 158.9,
-        "peak": 1047
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p1714 43093",
+            "for": "p1714 43093, worked first"
+          }
+        ],
+        "seconds": 164.2,
+        "peak": 898
       },
       {
         "result": "works",
@@ -532,8 +539,15 @@
             ]
           ]
         ],
-        "seconds": 41,
-        "peak": 999
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p1715 43093",
+            "for": "p1715 43093, worked first"
+          }
+        ],
+        "seconds": 62.9,
+        "peak": 885
       },
       {
         "result": "works",
@@ -575,8 +589,8 @@
             ]
           ]
         ],
-        "seconds": 8.3,
-        "peak": 1019
+        "seconds": 8,
+        "peak": 923
       },
       {
         "result": "works",
@@ -590,19 +604,19 @@
           {
             "p1943 4716": [
               1,
-              2.08e-13
+              1.33e-13
             ],
             "p1924 3648b": [
               0.0417,
-              1.41e-14
+              1.56e-14
             ],
             "p1929 32348": [
               0.0417,
-              1.39e-13
+              1.24e-13
             ],
             "p1933 32348": [
               0.0417,
-              1.22e-13
+              3.79e-14
             ]
           }
         ],
@@ -630,8 +644,8 @@
             ]
           ]
         ],
-        "seconds": 7.6,
-        "peak": 998
+        "seconds": 7.4,
+        "peak": 916
       },
       {
         "result": "works",
@@ -697,8 +711,8 @@
             0.4
           ]
         ],
-        "seconds": 4.7,
-        "peak": 982
+        "seconds": 4.4,
+        "peak": 922
       },
       {
         "result": "works",
@@ -778,8 +792,8 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 25.4,
-        "peak": 1001
+        "seconds": 24.8,
+        "peak": 922
       },
       {
         "result": "works",
@@ -873,7 +887,6 @@
           true,
           true
         ],
-        "freed": 1,
         "movedBy": [
           [
             "p1768 6558"
@@ -916,18 +929,8 @@
             0.49
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p1764 6558",
-            "for": "p1765 32524"
-          },
-          {
-            "pin": "p1775 6558",
-            "for": "p1776 32524"
-          }
-        ],
-        "seconds": 67.7,
-        "peak": 1089
+        "seconds": 31.8,
+        "peak": 879
       },
       {
         "result": "partly",
@@ -995,6 +998,11 @@
             ]
           ]
         ],
+        "why": [
+          "p200 3648b is held by friction pins the control doesn't reach",
+          "p480 42054 - 23801 is held by friction pins the control doesn't reach",
+          "p484 42054 - 23801 is held by friction pins the control doesn't reach"
+        ],
         "stop": [
           [
             "limit",
@@ -1025,14 +1033,14 @@
           ]
         ],
         "seconds": 3.8,
-        "peak": 889
+        "peak": 882
       },
       {
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.67,
+            -0.03
           ]
         ],
         "rates": [
@@ -1062,8 +1070,32 @@
             ]
           ]
         ],
-        "seconds": 7.3,
-        "peak": 951
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            249,
+            988,
+            0.67,
+            0.67
+          ],
+          [
+            0,
+            -1,
+            27,
+            248,
+            0.03,
+            0.03
+          ]
+        ],
+        "seconds": 4.5,
+        "peak": 912
       },
       {
         "result": "works",
@@ -1181,8 +1213,8 @@
           [],
           []
         ],
-        "seconds": 69.9,
-        "peak": 974
+        "seconds": 62,
+        "peak": 884
       },
       {
         "result": "works",
@@ -1243,16 +1275,16 @@
             0.03
           ]
         ],
-        "seconds": 3.6,
-        "peak": 897
+        "seconds": 3.1,
+        "peak": 867
       }
     ],
     "replay": {
-      "code": "d6133378baf2eded272bc431838882fcd49c6b63b3a1c496a3067128afb9d919",
+      "code": "85e03e51b7fca2d920af303ba8b80b3528c7924d474727d912ffe66fa588dc6e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "467b78c6aa5c9c70fe259f611d58de8826ab42b1ed48bfa26928a75a0548a0af"
+      "readings": "2d77369cfa90e5d2e1b4ce64370a1fcb83710abfd95f070926b6c2e5f893f33a"
     }
   }
 }

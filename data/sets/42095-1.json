@@ -95,9 +95,9 @@
     ]
   },
   "generated": {
-    "commit": "e71df821",
+    "commit": "26044f38",
     "date": "2026-12-02",
-    "seconds": 5,
+    "seconds": 9,
     "counts": {
       "works": 3,
       "not checked": 1,
@@ -134,23 +134,23 @@
           {
             "p232 94925": [
               1,
-              2.06e-13
+              2.5e-13
             ],
             "p335 42095 - 42529": [
               1,
-              2.31e-13
+              2.68e-13
             ],
             "p306 57519": [
               1.36,
-              8.85e-13
+              7.01e-13
             ],
             "p334 42095 - 42529": [
-              8.43e-8,
-              1.4e-13
+              5.62e-8,
+              9.71e-14
             ],
             "p287 57519": [
-              8.43e-8,
-              2.84e-13
+              5.62e-8,
+              2.22e-13
             ]
           }
         ],
@@ -185,7 +185,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -199,23 +199,23 @@
           {
             "p272 94925": [
               1,
-              1.79e-13
+              1.9e-13
             ],
             "p334 42095 - 42529": [
               1,
-              2.19e-13
+              1.96e-13
             ],
             "p287 57519": [
               1.36,
-              5.54e-13
+              7.74e-13
             ],
             "p335 42095 - 42529": [
               5.62e-8,
-              1.02e-13
+              1.36e-13
             ],
             "p306 57519": [
               5.62e-8,
-              2.56e-13
+              2.12e-13
             ]
           }
         ],
@@ -316,12 +316,27 @@
         "pushed": [
           true
         ],
+        "freed": 3,
         "judged": [
           0
         ],
-        "cause": "part-fixed",
+        "cause": "not-driven",
         "detail": "p541 98138p0e",
-        "seconds": 0.5
+        "freedFor": [
+          {
+            "pin": "p222 6558",
+            "for": "p250 32524"
+          },
+          {
+            "pin": "p339 2780",
+            "for": "p250 32524, out of the frame"
+          },
+          {
+            "pin": "p538 2780",
+            "for": "p541 98138p0e"
+          }
+        ],
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -387,16 +402,16 @@
           [],
           []
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       }
     ],
-    "peak": 441,
+    "peak": 468,
     "replay": {
-      "code": "d6133378baf2eded272bc431838882fcd49c6b63b3a1c496a3067128afb9d919",
+      "code": "85e03e51b7fca2d920af303ba8b80b3528c7924d474727d912ffe66fa588dc6e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0cd2d57a4b6d181e56fea55efdfafbe8ea5dcc4cdf67976d7746fd28e6f3ec14"
+      "readings": "ef0eda3ef2d1e6d15edbf94820b42ab0a2bb9c89c224088b91b77b6d12e55fc8"
     }
   }
 }

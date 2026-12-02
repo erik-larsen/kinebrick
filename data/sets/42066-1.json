@@ -150,13 +150,13 @@
     ]
   },
   "generated": {
-    "commit": "e71df821",
+    "commit": "26044f38",
     "date": "2026-12-02",
-    "seconds": 65,
+    "seconds": 78,
     "counts": {
-      "works": 4,
+      "works": 5,
       "partly": 1,
-      "no": 2
+      "no": 1
     },
     "loose": [
       "p22 58120",
@@ -269,15 +269,15 @@
             ],
             "p140 32269": [
               0.2,
-              6.12e-13
+              6.13e-13
             ],
             "p804 10928": [
               0.2,
-              5.5e-13
+              4.93e-13
             ],
             "p800 94925": [
               0.2,
-              3.42e-13
+              4.68e-13
             ]
           }
         ],
@@ -313,7 +313,7 @@
             ]
           ]
         ],
-        "seconds": 3.7
+        "seconds": 4.6
       },
       {
         "result": "works",
@@ -327,11 +327,11 @@
           {
             "p158 3648b": [
               0.0417,
-              6.79e-13
+              5.01e-13
             ],
             "p244 3706": [
               0.0485,
-              4.15e-13
+              3.76e-13
             ],
             "p400 40490": [
               0.0197,
@@ -346,8 +346,8 @@
               0.293
             ],
             "p1117 4716": [
-              8.16e-8,
-              4.54e-13
+              6.8e-8,
+              3.48e-13
             ]
           }
         ],
@@ -386,6 +386,7 @@
             null
           ]
         ],
+        "freed": 1,
         "collisionStops": [
           [
             0,
@@ -404,7 +405,13 @@
             0.6
           ]
         ],
-        "seconds": 32
+        "freedFor": [
+          {
+            "pin": "p1081 43093",
+            "for": "p1096 6641, worked first"
+          }
+        ],
+        "seconds": 31.9
       },
       {
         "result": "partly",
@@ -476,12 +483,19 @@
             ]
           ]
         ],
+        "freed": 1,
         "judged": [
           0
         ],
         "cause": "not-driven",
         "detail": "p669 60483",
-        "seconds": 4.3
+        "freedFor": [
+          {
+            "pin": "p1092 43093",
+            "for": "p1095 6641, worked first"
+          }
+        ],
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -507,7 +521,7 @@
             ],
             "p1166 32524": [
               0,
-              3.14e-45
+              4.66e-45
             ]
           }
         ],
@@ -559,7 +573,7 @@
             0.23
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.9
       },
       {
         "result": "no",
@@ -628,7 +642,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.7
+        "seconds": 8.3
       },
       {
         "result": "works",
@@ -720,29 +734,25 @@
           [],
           []
         ],
-        "seconds": 15.3
+        "seconds": 15.1
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.5
           ]
-        ],
-        "still": [
-          "p997 32015",
-          "p998 32015"
         ],
         "rates": [
           {
             "p997 32015": [
-              0,
-              0
+              1,
+              236
             ],
             "p998 32015": [
-              0,
-              0
+              1,
+              236
             ]
           }
         ],
@@ -772,27 +782,30 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            null
           ]
         ],
-        "pushed": [
-          true
+        "collisionStops": [
+          [
+            0,
+            1,
+            644,
+            1002,
+            0,
+            0
+          ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 1.8
+        "seconds": 1.5
       }
     ],
-    "peak": 766,
+    "peak": 784,
     "replay": {
-      "code": "d6133378baf2eded272bc431838882fcd49c6b63b3a1c496a3067128afb9d919",
+      "code": "85e03e51b7fca2d920af303ba8b80b3528c7924d474727d912ffe66fa588dc6e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "db743e5e3b197fc3a7b0244869126ac440c1a98e193762d55a4f86f2a4dbea36"
+      "readings": "2532703d91557d342e40e094422d2d2d4b18ce356d26c24a94aea2b2553afd01"
     }
   }
 }

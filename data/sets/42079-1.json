@@ -115,15 +115,15 @@
     ]
   },
   "generated": {
-    "commit": "e71df821",
+    "commit": "26044f38",
     "date": "2026-12-02",
-    "seconds": 30,
+    "seconds": 51,
     "counts": {
+      "no": 2,
       "partly": 1,
-      "works": 4,
       "not back": 1,
       "torn": 1,
-      "no": 1
+      "works": 3
     },
     "loose": [
       "p516 64179",
@@ -191,30 +191,35 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            1.33,
-            -1.33
+            0,
+            0
           ]
+        ],
+        "still": [
+          "p471 18942",
+          "p524 32524",
+          "p531 32524"
         ],
         "rates": [
           {
             "p471 18942": [
-              0.0000797,
-              1.25
+              0,
+              0
             ],
             "p524 32524": [
-              0.0000797,
-              1.25
+              0,
+              0
             ],
             "p531 32524": [
-              0.0000803,
-              1.25
+              0,
+              0
             ],
             "p458 86652": [
               0,
-              1.25e-21
+              0
             ]
           }
         ],
@@ -244,8 +249,8 @@
         ],
         "stop": [
           [
-            "limit",
-            "limit"
+            "dead point",
+            "dead point"
           ]
         ],
         "judged": [
@@ -253,38 +258,37 @@
         ],
         "cause": "loose-part",
         "detail": "p524 32524",
-        "onPlay": 5.33,
-        "seconds": 7.8
+        "seconds": 0.5
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
+            0.73,
             -0.07
           ]
         ],
         "rates": [
           {
             "p13 6629": [
-              0.169,
-              24.4
+              0.0724,
+              10.5
             ],
             "p471 18942": [
-              0.169,
-              37.9
+              0.0726,
+              16.3
             ],
             "p448 3941": [
-              8.63e-7,
-              0.000149
+              0.0000021,
+              0.000362
             ]
           }
         ],
         "back": [
           [
             [
-              48.45,
-              57.96
+              35.85,
+              51.23
             ],
             [
               0,
@@ -295,8 +299,8 @@
         "torn": [
           [
             [
-              48.45,
-              57.96
+              35.85,
+              51.23
             ],
             [
               0,
@@ -305,14 +309,19 @@
           ]
         ],
         "strayed": [
-          "p178 41677"
+          "p209 32054"
         ],
         "stop": [
           [
-            null,
+            "dead point",
             "limit"
           ]
         ],
+        "freed": 2,
+        "judged": [
+          0
+        ],
+        "cause": "control-jammed",
         "collisionStops": [
           [
             0,
@@ -323,8 +332,17 @@
             0.07
           ]
         ],
-        "onPlay": 1.99,
-        "seconds": 3.5
+        "freedFor": [
+          {
+            "pin": "p14 43093",
+            "for": "p13 6629"
+          },
+          {
+            "pin": "p31 43093",
+            "for": "p13 6629"
+          }
+        ],
+        "seconds": 17.4
       },
       {
         "result": "works",
@@ -346,7 +364,7 @@
             ],
             "p458 86652": [
               0,
-              2.28e-31
+              0
             ]
           }
         ],
@@ -432,7 +450,7 @@
             ],
             "p448 3941": [
               0,
-              7.82e-14
+              7.86e-14
             ]
           },
           {
@@ -454,7 +472,7 @@
             ],
             "p448 3941": [
               0,
-              7.84e-14
+              7.94e-14
             ]
           }
         ],
@@ -516,7 +534,7 @@
             "p251 2851"
           ]
         ],
-        "seconds": 9.3
+        "seconds": 10
       },
       {
         "result": "works",
@@ -664,6 +682,7 @@
             "dead point"
           ]
         ],
+        "freed": 2,
         "movedBy": [
           [],
           []
@@ -673,16 +692,34 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 3.3
+        "freedFor": [
+          {
+            "pin": "p359 43093",
+            "for": "p349 42003, out of the frame"
+          },
+          {
+            "pin": "p360 43093",
+            "for": "p349 42003, out of the frame"
+          },
+          {
+            "pin": "p438 43093",
+            "for": "p428 42003, out of the frame"
+          },
+          {
+            "pin": "p439 43093",
+            "for": "p428 42003, out of the frame"
+          }
+        ],
+        "seconds": 15.7
       }
     ],
-    "peak": 732,
+    "peak": 657,
     "replay": {
-      "code": "d6133378baf2eded272bc431838882fcd49c6b63b3a1c496a3067128afb9d919",
+      "code": "85e03e51b7fca2d920af303ba8b80b3528c7924d474727d912ffe66fa588dc6e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "4f80fcf224447f26cfb2f9c741167bdbe69b890dd9cd87866fe3add053948a0a"
+      "readings": "600a0349c0ed177c55d79eeff583cc5e21d3705d0efa7e2bf5350b8f2800265b"
     }
   }
 }
