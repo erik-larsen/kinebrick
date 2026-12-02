@@ -29,15 +29,26 @@
         "kind": "switch",
         "does": "The switch flips, and a train taking it from its shared end goes the other way",
         "control": "p119 74780-f2"
+      },
+      {
+        "kind": "stop",
+        "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
+        "control": "p61 74013"
+      },
+      {
+        "kind": "stop",
+        "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
+        "control": "p282 74013"
       }
     ]
   },
   "generated": {
-    "commit": "200a0b75",
+    "commit": "944f9a61",
     "date": "2026-12-02",
-    "seconds": 196,
+    "seconds": 339,
     "counts": {
-      "works": 4
+      "works": 5,
+      "no": 1
     },
     "loose": [
       "p9 4740",
@@ -76,8 +87,17 @@
       },
       {
         "result": "works"
+      },
+      {
+        "result": "works"
+      },
+      {
+        "result": "no",
+        "why": [
+          "the train's motor never came to it, either way round"
+        ]
       }
     ],
-    "peak": 574
+    "peak": 561
   }
 }

@@ -19,15 +19,25 @@
           "p861 2688",
           "p862 2688"
         ]
+      },
+      {
+        "kind": "stop",
+        "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
+        "control": "p43 2774c01"
+      },
+      {
+        "kind": "stop",
+        "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
+        "control": "p443 2774c01"
       }
     ]
   },
   "generated": {
-    "commit": "200a0b75",
+    "commit": "944f9a61",
     "date": "2026-12-02",
-    "seconds": 308,
+    "seconds": 392,
     "counts": {
-      "works": 2
+      "works": 4
     },
     "loose": [
       "p61 4740",
@@ -394,8 +404,14 @@
         "apart": 0,
         "rolled": 12,
         "radius": 12
+      },
+      {
+        "result": "works"
+      },
+      {
+        "result": "works"
       }
     ],
-    "peak": 561
+    "peak": 661
   }
 }
