@@ -46,6 +46,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   const males = cyls.filter((c) => c.gender === 'M');
   const females = cyls.filter((c) => c.gender === 'F');
   const near = nearbyFemales(females);
+  const pivots: Connection[] = [];
   for (const m of males) {
     for (const f of near(m)) {
       if (f.part === m.part) continue;
@@ -53,7 +54,10 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       if (isBall(m) && isBall(f)) c = ballConnect(m, f, links.has(m.part) || links.has(f.part) ? LOOSE_BALL_TOLERANCE : BALL_TOLERANCE);
       else if (goesInForTechnic(m) && opensForTechnic(f)) c = connect(m, f, align);
       else if (goesInForTechnic(m) && hasRound(m, 6) && isAntiStud(f)) c = studConnect(m, f, align);
-      else if (isStud(m) && isDeepBore(f)) c = studInHole(m, f, align);
+      else if (isStud(m) && isDeepBore(f)) {
+        c = studInHole(m, f, align);
+        if (c) pivots.push(c);
+      }
       else if ((isStud(m) && (isAntiStud(f) || endsInAntiStud(f))) || (isBottomPin(m) && isHollowStud(f))) c = studConnect(m, f, align);
       else if (isStud(m) && isTechnicHole(f)) c = studInHole(m, f, align);
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
@@ -70,6 +74,8 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   // (a 1 x 1 round brick, 3062b, turns on the stud under it, as it does in the real set). A stud
   // joint with no turn between the same two parts on the same axis (a half pin's end in the
   // underside of a plate, a brick on its studs) still holds.
+  // PROTOTYPE: a stud on a door's pivot axis (the door's top stud in the hole above) turns with it.
+  for (const s of connections) if (s.kind === 'stud' && pivots.some((r) => [r.male, r.female].some((q) => q === s.male || q === s.female) && onOneAxis(r, s, align))) s.kind = 'revolute';
   return connections.filter((s) => s.kind !== 'stud' || !connections.some((r) => r.kind === 'revolute' && r.male === s.male && r.female === s.female && onOneAxis(r, s, align)));
 }
 
