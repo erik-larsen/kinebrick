@@ -26,11 +26,12 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Matrix4, Vector3 } from 'three';
+import { Box3, Matrix4, Vector3 } from 'three';
 import { parseModel } from '../src/ldr.ts';
 import { drawnDirectly } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
 import { loadModel } from './load-model.ts';
+import { partShapes } from './part-shapes.ts';
 import { trainFunctions } from './train-checks.ts';
 
 const CSV = 'models/train-sets.csv';
@@ -178,11 +179,6 @@ const COUPLE = 16;
 const REACH = 40;
 // A figure this close (LDU) to a car's part, as built, rides in or on it.
 const RIDING = 40;
-// On a laid oval, how far from the track's centre line a line the file stood beside its train is
-// set down (LDU): half the track's width (8 studs, 160) and the track's width again; and how far
-// above the rail heads a line may stand and count as standing on the track (LDU).
-const BESIDE = 240;
-const LOW = 24;
 // The gap left between trains set on at the start of the track, and before the first (LDU).
 const GAP = 80;
 
@@ -442,8 +438,6 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
   // figure the file places part by part, some of them figures and some not (the 10002's: its torso
   // and arms aren't), would otherwise come apart.
   const carPartsAt = parts.flatMap((p, i) => (moves.has(find(i)) && mech.roles[i] !== 'figure' ? [{ car: find(i), at: new Vector3().setFromMatrixPosition(p.matrix) }] : []));
-  // (The lines that follow a car only for being nearest it, on a laid oval: see BESIDE below.)
-  const followers = new Set<number>();
   parts.forEach((p, i) => {
     if ((mech.roles[i] !== 'figure' && !generated) || votes.has(lineOf[i])) return;
     if (generated && (mech.roles[i] === 'rail' || SLEEPERS.test(p.name))) return;
@@ -452,7 +446,6 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     if (!near || (!generated && near.at.distanceTo(at) > RIDING)) return;
     const lineParts = lineOf.filter((l) => l === lineOf[i]).length;
     votes.set(lineOf[i], new Map([[near.car, lineParts]]));
-    if (generated) followers.add(lineOf[i]);
   });
   // The parts on each line, those joined to nothing aside (they don't hold a line back: a
   // road-rail vehicle's loose road wheels).
@@ -468,27 +461,67 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     const [move, n] = [...byMove].sort((a, b) => b[1] - a[1])[0];
     if (!generated && n * 2 < (partsOnLine.get(line) ?? 0)) continue;
     const tokens = lines[line].trim().split(/\s+/);
-    let placed = move.clone().multiply(lineMatrix(tokens));
-    // On a laid oval nothing but a train stands on the track (decision 468): a line that only
-    // follows its nearest car and, moved, stands low on the track (a figure the file stood beside
-    // its train) is set down beside it, BESIDE from the track's centre line.
-    if (followers.has(line)) {
-      const mine = parts.flatMap((_, i) => (lineOf[i] === line ? [new Vector3().setFromMatrixPosition(move.clone().multiply(parts[i].matrix))] : []));
-      const low = mine.length > 0 && Math.max(...mine.map((v) => v.y)) > track.head() - LOW;
-      let nearest: { n: Vector3; offset: number } | null = null;
-      for (const v of mine) {
-        const x = track.near(v, identity, key--);
-        if (x && (!nearest || Math.abs(x.offset) < Math.abs(nearest.offset))) nearest = x;
-      }
-      if (low && nearest && Math.abs(nearest.offset) < BESIDE) {
-        const side = nearest.offset < 0 ? -1 : 1;
-        placed = new Matrix4().makeTranslation(nearest.n.clone().multiplyScalar(side * (BESIDE - Math.abs(nearest.offset)))).multiply(placed);
-      }
-    }
+    const placed = move.clone().multiply(lineMatrix(tokens));
     lines[line] = partLine(tokens, placed);
     moved++;
   }
   return { text: lines.join('\n'), trains: trains.length, moved };
+}
+
+// On an oval laid for a set sold without track, nothing but a train stands on the track (decision
+// 468): a line of the main model with a part joined to a track piece, other than a train's wheels
+// or motor (a figure the file stood beside its train, which the oval came to pass under, its feet
+// on the sleepers: the 4537's, the 10158's), is set down beside it. Each such line is moved out
+// along the track's normal until its part nearest the centre line is half the track's width and
+// the track's width again from it, its width that of the oval's own straight piece (see
+// trackWidth), and so joined to nothing there.
+async function clearTheTrack(text: string, width: number): Promise<{ text: string; moved: number }> {
+  const lines = text.split(/\r?\n/);
+  const { parts, mech } = await mechanismOf(text);
+  const track = mech.track;
+  if (!track) return { text, moved: 0 };
+  const lineOf = lineOfEachPart(lines);
+  const train = (i: number) => ['train wheel', 'train motor'].includes(mech.roles[i]);
+  const rail = (i: number) => mech.roles[i] === 'rail';
+  const onTrack = new Set(mech.connections.flatMap((c) => (rail(c.male) !== rail(c.female) && !train(rail(c.male) ? c.female : c.male) ? [lineOf[rail(c.male) ? c.female : c.male]] : [])));
+  const identity = new Matrix4();
+  let key = -1;
+  let moved = 0;
+  for (const line of onTrack) {
+    let nearest: { n: Vector3; offset: number } | null = null;
+    parts.forEach((p, i) => {
+      if (lineOf[i] !== line) return;
+      const x = track.near(new Vector3().setFromMatrixPosition(p.matrix), identity, key--);
+      if (x && (!nearest || Math.abs(x.offset) < Math.abs(nearest.offset))) nearest = x;
+    });
+    if (!nearest) continue;
+    const { n, offset } = nearest as { n: Vector3; offset: number };
+    const clear = width / 2 + width;
+    if (Math.abs(offset) >= clear) continue;
+    const tokens = lines[line].trim().split(/\s+/);
+    lines[line] = partLine(tokens, new Matrix4().makeTranslation(n.clone().multiplyScalar((offset < 0 ? -1 : 1) * (clear - Math.abs(offset)))).multiply(lineMatrix(tokens)));
+    moved++;
+  }
+  return { text: lines.join('\n'), moved };
+}
+
+// A track piece's width (LDU): the narrower of its shape's two extents across the ground, as the
+// part's shape has it (a straight piece is longer than it is wide).
+async function trackWidth(piece: string): Promise<number> {
+  const file = join(tmpdir(), `kinebrick-piece-${process.pid}.ldr`);
+  writeFileSync(file, `1 7 0 0 0 1 0 0 0 1 0 0 0 1 ${piece}\n`);
+  try {
+    const [shape] = await partShapes(file);
+    const box = new Box3();
+    for (const m of shape.shape) {
+      m.geometry.computeBoundingBox();
+      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
+    }
+    const size = box.getSize(new Vector3());
+    return Math.min(size.x, size.z);
+  } finally {
+    rmSync(file);
+  }
 }
 
 // The track as one run, for laying trains along it: from the start of its first line, on through
@@ -641,7 +674,11 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const [start] = mainRange(lines);
   const firstPart = lines.findIndex((l, i) => i > start && !/^\s*0\s/.test(l) && l.trim() !== '');
   lines.splice(firstPart < 0 ? start + 1 : firstPart, 0, `0 // Kinebrick: ${note}, with the trains set on it (scripts/train-layouts.ts)`);
-  const made = await setTrainsOnTrack(lines.join('\n'), trackless !== undefined);
+  let made = await setTrainsOnTrack(lines.join('\n'), trackless !== undefined);
+  if (trackless !== undefined) {
+    const cleared = await clearTheTrack(made.text, await trackWidth(add.find((n) => trackPiece(n)?.kind === 'straight')!));
+    made = { ...made, text: cleared.text, moved: made.moved + cleared.moved };
+  }
   const out = join(OUT_DIR, `${set.startsWith('test') ? 'Test' : set.replace(/-1$/, '')}-${name}`.replace(/[/\\:]/g, '-') + '.mpd');
   writeFileSync(out, made.text.replace(/\n*$/, '\n'));
   const json = join(SETS_DIR, `${set}.json`);
