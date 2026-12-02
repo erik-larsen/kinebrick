@@ -3513,6 +3513,8 @@ export class Kinematics {
   // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
   // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
   stopsGivenWay = 0;
+  // Set where a step's search chose the free-parts rule's holds (see jointMotion).
+  private heldChosenNow = false;
 
   private turnJointClassified(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     try {
@@ -3558,6 +3560,7 @@ export class Kinematics {
       this.restoreStepState(state);
       this.lastSearch = null;
       if (!m) {
+        if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no motion`);
         holdAgain();
         break;
       }
@@ -3569,15 +3572,32 @@ export class Kinematics {
         // holds, from here, says which: those held joints that it moved (the turn between a joint's two
         // bodies, or the slide).
         const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
-        const was = rel();
+        let was = rel();
         const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
         this.drag.heldJoints = new Set();
         this.deadPoint = null;
-        const went = this.turnJointGuarded(joint, step, asked, maxStep);
-        const now = rel();
+        let went = this.turnJointGuarded(joint, step, asked, maxStep);
+        let now = rel();
         this.restoreStepState(state);
         this.lastSearch = null;
+        // Stopped, and no step without the holds either: the holds may have brought a part where it meets
+        // on the way here (the 8840 Safari's p104, at 0.033 rad where free it meets at 0.07). The drag so
+        // far without the holds, from where it began, says which held joints the motion turns.
+        const far = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
+        if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12) {
+          this.restoreStepState(this.drag.begun);
+          this.drag.heldJoints = new Set();
+          this.lastSearch = null;
+          this.deadPoint = null;
+          was = rel();
+          went = this.turnJointGuarded(joint, far, undefined, maxStep);
+          now = rel();
+          this.restoreStepState(state);
+          this.lastSearch = null;
+          refused = false;
+        }
         if (Math.abs(went) < 1e-12) {
+          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no step without the holds`);
           holdAgain();
           break;
         }
@@ -3588,6 +3608,7 @@ export class Kinematics {
         };
         blocking = held.filter((j) => moved(j) > 1e-6 * Math.abs(went));
         if (!blocking.length) {
+          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: the step without the holds moves no held joint (went ${went.toFixed(4)})`);
           holdAgain();
           break;
         }
@@ -3597,10 +3618,21 @@ export class Kinematics {
       this.deadPoint = null;
       this.aheadKept = null;
       if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${blocking.length} held joints give way at ${turned.toFixed(4)} of ${angle}${stopped ? ' (stopped)' : ''}: ${blocking.join(' ')}`);
-      const more = this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+      let more = this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+      // Let go where the turn stopped, a part may already stand where it meets (the 9393 Tow Truck's
+      // fast free gears, held still with their shafts, stood in each other's way 0.033 rad out): the
+      // drag so far is taken again from where it began with them let go, and the rest tried from there.
+      // If that still gains nothing, the holds stay let go: the drag so far went that way.
+      let retaken = false;
+      if (Math.abs(more) < 1e-12 && stopped && this.drag.begun && this.takeAgainOnce(joint, asked, maxStep)) {
+        retaken = true;
+        refused = false;
+        more = this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+      }
       turned += more;
       if (Math.abs(more) < 1e-12) {
-        holdAgain();
+        if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: nothing gained${retaken ? ' (taken again)' : ''}`);
+        if (!retaken) holdAgain();
         break;
       }
       if (stopped) this.stopsGivenWay++;
@@ -3618,29 +3650,38 @@ export class Kinematics {
   // If the drag can't be taken again as far (a collision on the way), it stays as it was.
   private takeAgainLoosened(joint: number, allowed: (() => boolean) | undefined, maxStep: number) {
     for (let tries = 0; this.drag.loosened && this.drag.begun && tries < 4; tries++) {
-      const begun = this.drag.begun;
-      this.drag.loosened = false;
-      const now = this.stepState();
-      const held = new Set(this.drag.heldJoints);
-      const far = this.jointAngles[joint] - begun.state.jointAngles[joint];
-      this.restoreStepState(begun);
-      this.drag.heldJoints = held;
-      this.lastSearch = null;
-      this.aheadKept = null;
-      this.deadPoint = null;
-      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
-      const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
-      if (Math.abs(got - far) > 1e-9) {
-        this.restoreStepState(now);
-        this.drag.heldJoints = held;
-        this.drag.loosened = false;
-        this.lastSearch = null;
-        this.aheadKept = null;
-        if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: taken again only to ${got.toFixed(4)}; left as it was`);
-        return;
-      }
+      if (!this.takeAgainOnce(joint, allowed, maxStep)) return;
     }
   }
+
+  // The drag so far taken again from where it began, with the holds as they now are; true if it got as
+  // far, else the state is left as it was.
+  private takeAgainOnce(joint: number, allowed: (() => boolean) | undefined, maxStep: number): boolean {
+    const begun = this.drag.begun;
+    if (!begun) return false;
+    this.drag.loosened = false;
+    const now = this.stepState();
+    const held = new Set(this.drag.heldJoints);
+    const far = this.jointAngles[joint] - begun.state.jointAngles[joint];
+    this.restoreStepState(begun);
+    this.drag.heldJoints = held;
+    this.lastSearch = null;
+    this.aheadKept = null;
+    this.deadPoint = null;
+    if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
+    const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
+    if (Math.abs(got - far) > 1e-9) {
+      this.restoreStepState(now);
+      this.drag.heldJoints = held;
+      this.drag.loosened = false;
+      this.lastSearch = null;
+      this.aheadKept = null;
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: taken again only to ${got.toFixed(4)}; left as it was`);
+      return false;
+    }
+    return true;
+  }
+
 
   private turnJointGuarded(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     const before = this.stepState();
@@ -4593,6 +4634,10 @@ export class Kinematics {
     const searching = this.wsSearching;
     this.wsSearching = true;
     try {
+      const motion = this.jointMotionWhole(joint, play);
+      if (!this.heldChosenNow) return motion;
+      this.heldChosenNow = false;
+      this.syncHeldColumns();
       return this.jointMotionWhole(joint, play);
     } catch (err) {
       if (!(err instanceof NotFinite)) throw err;
@@ -4831,6 +4876,7 @@ export class Kinematics {
         if (held.length) {
           this.drag.heldJoints = new Set(held);
           heldHere = true;
+          this.heldChosenNow = true;
           const { rateOf } = this.measures(joint, basis);
           const keep = (motions: number[][]) => {
             if (!motions.length) return motions;
