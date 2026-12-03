@@ -67,6 +67,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
       if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
       if (c) connections.push(c);
     }
   }
@@ -196,6 +197,13 @@ function isHollowStud(c: WorldCylinder): boolean {
 function isSwivelPin(c: WorldCylinder): boolean {
   const [first, ...rest] = c.secs;
   return c.caps === 'one' && first.shape === 'R' && Math.abs(first.radius - 4) < AXIS_TOLERANCE && rest.length > 0 && rest.every((s) => s.shape === 'L');
+}
+
+// A clip (SNAP_CLP) of a bar's radius (decision 455): what a bar (see isBar) turns in under the
+// clip rule. A clip of any other radius (the old piston's wrist-pin clips, radius 6, which a stud
+// turns in) is not the clip rule's, nor is a pin with a shoulder or a stud: they fit as before.
+function isBarClip(c: WorldCylinder): boolean {
+  return c.secs.length === 1 && !!c.secs[0].clip && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
 }
 
 function isSwivelHole(c: WorldCylinder): boolean {

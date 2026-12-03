@@ -235,13 +235,17 @@ function fingersFromMeta(meta: Meta): WorkingCylinder[] {
 }
 
 // A SNAP_CLP line: a clip, which grips a bar or pin of its radius and lets it turn (a
-// universal joint's ends grip its centre's arms so). Stored as a round hole.
+// universal joint's ends grip its centre's arms so). Stored as a round hole, marked a clip
+// (decision 455: a flag, not a shape of its own, so that every fit is read as before but for
+// the clip rule; see clipPins in pins.ts).
 function clipFromMeta(meta: Meta): WorkingCylinder[] {
   const p = meta.params;
   p.set('secs', `R ${p.get('radius') ?? '4'} ${p.get('length') ?? '8'}`);
   p.set('gender', 'F');
   p.set('caps', 'none');
-  return cylindersFromMeta(meta);
+  const result = cylindersFromMeta(meta);
+  for (const c of result) for (const sec of c.secs) sec.clip = true;
+  return result;
 }
 
 // "R 8 2 R 6 16 R 8 2" -> three sections. "_L" and "L_" (a flexible bit, such as a pin's
