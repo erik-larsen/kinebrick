@@ -1,23 +1,28 @@
 {
   "set": "855-1",
-  "commit": "2ecf4eb7",
-  "date": "2026-12-03T03:11:44.337Z",
-  "load": 17.9,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T16:45:09.263Z",
+  "load": 5.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 512,
-  "seconds": 242,
+  "seconds": 234,
   "functions": [
     {
       "function": 1,
       "does": "The cab slews round on its turntable, carrying the boom with it.",
       "verdict": "shown",
-      "msOneCall": 29,
+      "msOneCall": 30,
       "msPerStep": 5,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 12,
+        "reach": 11,
         "A": 0,
         "B": 10
       },
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 216,
-          "msOneCall": 29,
+          "ms": 218,
+          "msOneCall": 30,
           "stops": [],
           "moved": {
             "p315 3029": [
@@ -48,8 +53,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 153,
-          "msOneCall": 9,
+          "ms": 145,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p315 3029": [
@@ -77,15 +82,18 @@
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "fromLast": true
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true
             }
           ],
           "controlWent": [
@@ -111,14 +119,14 @@
           "stops": []
         }
       ],
-      "seconds": 26
+      "seconds": 25
     },
     {
       "function": 2,
       "does": "The crank at the front of the cab's left side raises and lowers the boom: two racks slide under the cab and push the boom up on two struts.",
       "verdict": "shown",
-      "msOneCall": 32,
-      "msPerStep": 5,
+      "msOneCall": 27,
+      "msPerStep": 4,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -135,8 +143,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 220,
-          "msOneCall": 32,
+          "ms": 178,
+          "msOneCall": 27,
           "stops": [],
           "moved": {
             "p315 3029 against p162 3404": [
@@ -162,7 +170,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 180,
+          "ms": 151,
           "msOneCall": 8,
           "stops": [],
           "moved": {
@@ -220,8 +228,8 @@
           ],
           "went": {
             "p315 3029 against p162 3404": [
-              8.88,
-              1.02
+              8.81,
+              1.01
             ],
             "p245 3743 against p162 3404": [
               2.19,
@@ -242,14 +250,14 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "The crank at the back of the cab's left side winds the winch, raising or lowering the hook, which hangs on its string over a pulley at the boom tip and round its own pulley.",
       "verdict": "shown",
-      "msOneCall": 30,
-      "msPerStep": 3,
+      "msOneCall": 26,
+      "msPerStep": 2,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -266,8 +274,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 112,
-          "msOneCall": 30,
+          "ms": 96,
+          "msOneCall": 26,
           "stops": [],
           "moved": {
             "p497 3651 against p315 3029": [
@@ -285,8 +293,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 92,
-          "msOneCall": 9,
+          "ms": 74,
+          "msOneCall": 8,
           "stops": [],
           "moved": {
             "p497 3651 against p315 3029": [
@@ -348,13 +356,13 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 13
     },
     {
       "function": 4,
       "does": "The crank high on the cab's right side, on the boom's pivot axle, extends the boom's blue inner section: a crown gear and a shaft with two universal joints inside the boom drive a gear at the boom tip, which drives the rack under the blue section.",
       "verdict": "shown",
-      "msOneCall": 27,
+      "msOneCall": 30,
       "msPerStep": 4,
       "time": {
         "open": 3,
@@ -372,8 +380,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 151,
-          "msOneCall": 27,
+          "ms": 160,
+          "msOneCall": 30,
           "stops": [],
           "moved": {
             "p402 3703 against p315 3029": [
@@ -395,8 +403,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 162,
-          "msOneCall": 7,
+          "ms": 184,
+          "msOneCall": 8,
           "stops": [],
           "moved": {
             "p402 3703 against p315 3029": [
@@ -466,7 +474,7 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 13
     },
     {
       "function": 5,
@@ -475,12 +483,12 @@
       "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 8,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 19
+        "B": 18
       },
       "stop": null,
       "stops": [],
@@ -584,7 +592,7 @@
             }
           ],
           "controlWent": [
-            119.72,
+            79.99,
             0
           ],
           "moved": [],
@@ -613,7 +621,7 @@
             }
           ],
           "controlWent": [
-            120,
+            80,
             0
           ],
           "moved": [],
@@ -642,7 +650,7 @@
             }
           ],
           "controlWent": [
-            120.45,
+            79.92,
             0
           ],
           "moved": [],
@@ -671,7 +679,7 @@
             }
           ],
           "controlWent": [
-            120,
+            80,
             0
           ],
           "moved": [],
@@ -684,13 +692,13 @@
           ]
         }
       ],
-      "seconds": 28
+      "seconds": 27
     },
     {
       "function": 6,
       "does": "The four road wheels roll freely; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 22,
+      "msOneCall": 21,
       "msPerStep": 2,
       "time": {
         "open": 8,
@@ -708,8 +716,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 105,
-          "msOneCall": 22,
+          "ms": 104,
+          "msOneCall": 21,
           "stops": [],
           "moved": {}
         },
@@ -718,8 +726,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 85,
-          "msOneCall": 6,
+          "ms": 88,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -728,8 +736,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 85,
-          "msOneCall": 4,
+          "ms": 88,
+          "msOneCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -738,16 +746,6 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 85,
-          "msOneCall": 4,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p189 3482",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
           "ms": 87,
           "msOneCall": 5,
           "stops": [],
@@ -755,11 +753,21 @@
         },
         {
           "control": "p189 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 84,
+          "msOneCall": 5,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p189 3482",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 86,
-          "msOneCall": 5,
+          "ms": 80,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -768,7 +776,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 86,
+          "ms": 80,
           "msOneCall": 4,
           "stops": [],
           "moved": {}
@@ -778,7 +786,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 85,
+          "ms": 84,
           "msOneCall": 4,
           "stops": [],
           "moved": {}
@@ -811,7 +819,7 @@
           ],
           "controlWent": [
             0,
-            124.51
+            83.78
           ],
           "moved": [],
           "went": {},
@@ -845,7 +853,7 @@
           ],
           "controlWent": [
             0,
-            93.01
+            88.73
           ],
           "moved": [],
           "went": {},
@@ -879,7 +887,7 @@
           ],
           "controlWent": [
             0,
-            98.82
+            93.32
           ],
           "moved": [],
           "went": {},
@@ -913,7 +921,7 @@
           ],
           "controlWent": [
             0,
-            93.62
+            89.91
           ],
           "moved": [],
           "went": {},
@@ -922,20 +930,20 @@
           "stops": []
         }
       ],
-      "seconds": 51
+      "seconds": 50
     },
     {
       "function": 7,
       "does": "The four black window shutters on the chassis sides swing open.",
       "verdict": "shown",
-      "msOneCall": 21,
-      "msPerStep": 5,
+      "msOneCall": 20,
+      "msPerStep": 6,
       "time": {
-        "open": 8,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 2,
-        "A": 17,
+        "A": 16,
         "B": 41
       },
       "stop": null,
@@ -985,8 +993,8 @@
           },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 54,
-          "msOneCall": 21,
+          "ms": 52,
+          "msOneCall": 20,
           "stops": [],
           "moved": {}
         },
@@ -1034,57 +1042,6 @@
           },
           "asked": 0.03,
           "went": -0.03,
-          "ms": 5,
-          "msOneCall": 7,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p158 3582",
-          "way": 1,
-          "shiftOthers": [
-            {
-              "part": 157,
-              "seen": true,
-              "said": [
-                "No friction pins hold this part: drag it"
-              ],
-              "freed": [
-                157,
-                158,
-                159,
-                160
-              ]
-            },
-            {
-              "part": 159,
-              "seen": true,
-              "said": [
-                "No friction pins hold this part: drag it"
-              ],
-              "freed": [
-                157,
-                158,
-                159,
-                160
-              ]
-            },
-            {
-              "part": 160,
-              "seen": true,
-              "said": [
-                "No friction pins hold this part: drag it"
-              ],
-              "freed": [
-                157,
-                158,
-                159,
-                160
-              ]
-            }
-          ],
-          "asked": 0.03,
-          "went": 0.03,
           "ms": 4,
           "msOneCall": 6,
           "stops": [],
@@ -1092,6 +1049,57 @@
         },
         {
           "control": "p158 3582",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 157,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                157,
+                158,
+                159,
+                160
+              ]
+            },
+            {
+              "part": 159,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                157,
+                158,
+                159,
+                160
+              ]
+            },
+            {
+              "part": 160,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                157,
+                158,
+                159,
+                160
+              ]
+            }
+          ],
+          "asked": 0.03,
+          "went": 0.03,
+          "ms": 5,
+          "msOneCall": 6,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p158 3582",
           "way": -1,
           "shiftOthers": [
             {
@@ -1136,8 +1144,8 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 42,
-          "msOneCall": 4,
+          "ms": 51,
+          "msOneCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -1187,7 +1195,7 @@
           ],
           "asked": 0.03,
           "went": 0.03,
-          "ms": 5,
+          "ms": 6,
           "msOneCall": 6,
           "stops": [],
           "moved": {}
@@ -1238,8 +1246,8 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 42,
-          "msOneCall": 4,
+          "ms": 48,
+          "msOneCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -1289,8 +1297,8 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 45,
-          "msOneCall": 6,
+          "ms": 41,
+          "msOneCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -1402,15 +1410,14 @@
           ],
           "controlWent": [
             0,
-            98.56
+            129.63
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
           "stops": [
-            "30/157",
-            "157/186"
+            "30/157"
           ]
         },
         {
@@ -1468,15 +1475,14 @@
           ],
           "controlWent": [
             0,
-            167.15
+            164.19
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
           "stops": [
-            "30/158",
-            "158/188"
+            "30/158"
           ]
         },
         {
@@ -1534,15 +1540,14 @@
           ],
           "controlWent": [
             0,
-            167.18
+            164.02
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
           "stops": [
-            "31/159",
-            "159/191"
+            "31/159"
           ]
         },
         {
@@ -1600,25 +1605,24 @@
           ],
           "controlWent": [
             0,
-            90.14
+            135.58
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
           "stops": [
-            "31/160",
-            "160/192"
+            "31/160"
           ]
         }
       ],
-      "seconds": 82
+      "seconds": 81
     },
     {
       "function": 8,
       "does": "The hook hangs straight down beneath the boom tip as the cab slews and the boom luffs.",
       "verdict": "shown",
-      "msOneCall": 31,
+      "msOneCall": 33,
       "msPerStep": 5,
       "time": {
         "open": 3,
@@ -1636,8 +1640,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 215,
-          "msOneCall": 31,
+          "ms": 194,
+          "msOneCall": 33,
           "stops": [],
           "moved": {
             "p497 3651 against p162 3404": [
@@ -1651,8 +1655,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 185,
-          "msOneCall": 8,
+          "ms": 167,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p497 3651 against p162 3404": [
@@ -1696,7 +1700,7 @@
           ],
           "went": {
             "p497 3651 against p162 3404": [
-              13.1,
+              12.99,
               0
             ]
           },
@@ -1705,7 +1709,7 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 13
     }
   ]
 }

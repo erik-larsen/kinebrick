@@ -1,11 +1,16 @@
 {
   "set": "8856-1",
-  "commit": "4ddb89d7",
-  "date": "2026-12-03T00:03:31.279Z",
-  "load": 15.8,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:54:49.500Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 480,
-  "seconds": 31,
+  "seconds": 29,
   "functions": [
     {
       "function": 2,
@@ -15,15 +20,15 @@
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p79 4263 turned 0.82 degrees, 0.825 predicted (rate 0.0295, turn 0.488)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p82 4263 turned 0.82 degrees, 0.825 predicted (rate 0.0295, turn 0.488)"
       ],
-      "msOneCall": 32,
-      "msPerStep": 5,
+      "msOneCall": 27,
+      "msPerStep": 4,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": {
         "control": "p390 8856 - 4185a",
@@ -43,8 +48,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.488,
-          "ms": 69,
-          "msOneCall": 32,
+          "ms": 56,
+          "msOneCall": 27,
           "stops": [
             "93/105"
           ],
@@ -96,8 +101,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 109,
-          "msOneCall": 9,
+          "ms": 96,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p17 3708": [
@@ -170,7 +175,7 @@
           ],
           "controlWent": [
             0,
-            84.92
+            82.89
           ],
           "moved": [
             "p17 3708",
@@ -185,35 +190,35 @@
           "went": {
             "p17 3708": [
               0,
-              3.54
+              3.45
             ],
             "p79 4263": [
-              1.31,
-              2.51
+              1.28,
+              2.45
             ],
             "p82 4263": [
-              1.31,
-              2.51
+              1.28,
+              2.45
             ],
             "p87 3482": [
-              2.63,
-              4.24
+              2.56,
+              4.14
             ],
             "p103 4519": [
-              1.23,
-              3.54
+              1.21,
+              3.45
             ],
             "p109 4519": [
-              1.23,
-              3.54
+              1.21,
+              3.45
             ],
             "p129 3482": [
-              3.7,
-              2.67
+              3.62,
+              2.61
             ],
             "p131 3482": [
-              3.7,
-              2.67
+              3.62,
+              2.61
             ]
           },
           "staysWent": {
@@ -243,16 +248,16 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 15
+      "seconds": 14
     },
     {
       "function": 3,
       "does": "The small crank low on the left side winds the winch: a 16-tooth gear and a bevel pair turn the drum behind the seats, and the rope runs up over the tip of the hoist arm to the hook, which rises or falls.",
       "verdict": "shown",
-      "msOneCall": 34,
+      "msOneCall": 30,
       "msPerStep": 2,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -267,8 +272,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 105,
-          "msOneCall": 34,
+          "ms": 86,
+          "msOneCall": 30,
           "stops": [],
           "moved": {
             "p193 3706": [
@@ -290,8 +295,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 86,
-          "msOneCall": 9,
+          "ms": 68,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p193 3706": [
@@ -362,7 +367,7 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 14
     }
   ]
 }

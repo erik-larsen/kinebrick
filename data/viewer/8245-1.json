@@ -1,25 +1,30 @@
 {
   "set": "8245-1",
-  "commit": "d27c448a",
-  "date": "2026-12-02T09:03:24.382Z",
-  "load": 19.2,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:05:51.128Z",
+  "load": 4.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 236,
-  "seconds": 137,
+  "seconds": 136,
   "functions": [
     {
       "function": 2,
       "does": "The buggy rolls on three wheels with yellow hubs: two on one axle at the back and one at the front, held in a fork; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 42,
-      "msPerStep": 9,
+      "msOneCall": 36,
+      "msPerStep": 7,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 26
+        "B": 32
       },
       "stop": null,
       "stops": [],
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 372,
-          "msOneCall": 42,
+          "ms": 318,
+          "msOneCall": 36,
           "stops": [],
           "moved": {}
         },
@@ -39,48 +44,48 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 311,
-          "msOneCall": 12,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p30 2994",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 335,
-          "msOneCall": 14,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p30 2994",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 282,
-          "msOneCall": 12,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p37 2994",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 337,
-          "msOneCall": 14,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p37 2994",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 269,
+          "ms": 257,
           "msOneCall": 11,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p30 2994",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 278,
+          "msOneCall": 12,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p30 2994",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 241,
+          "msOneCall": 10,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p37 2994",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 270,
+          "msOneCall": 9,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p37 2994",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 243,
+          "msOneCall": 10,
           "stops": [],
           "moved": {}
         }
@@ -96,11 +101,23 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
-            150.16,
-            132.31
+            287.27,
+            133.4
           ],
           "moved": [],
           "went": {},
@@ -133,8 +150,8 @@
             }
           ],
           "controlWent": [
-            60.87,
-            91.35
+            59.93,
+            89.3
           ],
           "moved": [],
           "went": {},
@@ -167,8 +184,8 @@
             }
           ],
           "controlWent": [
-            85.22,
-            128.47
+            83.15,
+            125.36
           ],
           "moved": [],
           "went": {},
@@ -177,21 +194,21 @@
           "stops": []
         }
       ],
-      "seconds": 36
+      "seconds": 39
     },
     {
       "function": 3,
       "does": "The robot's rubber-band motor: rolling the robot on its two big wheels turns the purple reel inside it, through an 8-tooth gear on the wheel axle and a 24-tooth gear on the reel's axle, so the reel makes a third of a turn for each turn of the wheels.",
       "verdict": "shown",
-      "msOneCall": 32,
+      "msOneCall": 31,
       "msPerStep": 2,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 20
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -201,8 +218,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 77,
-          "msOneCall": 32,
+          "ms": 73,
+          "msOneCall": 31,
           "stops": [],
           "moved": {
             "p181 32012 against p177 32009": [
@@ -224,8 +241,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 58,
-          "msOneCall": 11,
+          "ms": 53,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p181 32012 against p177 32009": [
@@ -247,8 +264,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 53,
-          "msOneCall": 8,
+          "ms": 52,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p181 32012 against p177 32009": [
@@ -270,7 +287,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 51,
+          "ms": 52,
           "msOneCall": 7,
           "stops": [],
           "moved": {
@@ -316,7 +333,7 @@
           ],
           "controlWent": [
             0,
-            127.49
+            126.74
           ],
           "moved": [
             "p181 32012 against p177 32009",
@@ -325,11 +342,11 @@
           "went": {
             "p181 32012 against p177 32009": [
               0,
-              42.5
+              42.25
             ],
             "p180 3648a against p177 32009": [
               0,
-              42.5
+              42.25
             ]
           },
           "staysWent": {
@@ -393,21 +410,21 @@
           "stops": []
         }
       ],
-      "seconds": 26
+      "seconds": 24
     },
     {
       "function": 5,
       "does": "The two small black wheels at the end of the purple tail roll freely.",
       "verdict": "shown",
-      "msOneCall": 33,
+      "msOneCall": 28,
       "msPerStep": 2,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 20
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -417,8 +434,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 68,
-          "msOneCall": 33,
+          "ms": 67,
+          "msOneCall": 28,
           "stops": [],
           "moved": {}
         },
@@ -427,7 +444,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 58,
+          "ms": 52,
           "msOneCall": 9,
           "stops": [],
           "moved": {}
@@ -437,7 +454,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 101,
+          "ms": 87,
           "msOneCall": 9,
           "stops": [],
           "moved": {}
@@ -447,8 +464,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 57,
-          "msOneCall": 12,
+          "ms": 51,
+          "msOneCall": 11,
           "stops": [],
           "moved": {}
         }
@@ -480,7 +497,7 @@
           ],
           "controlWent": [
             0,
-            118.2
+            118.88
           ],
           "moved": [],
           "went": {},
@@ -523,21 +540,21 @@
           "stops": []
         }
       ],
-      "seconds": 25
+      "seconds": 24
     },
     {
       "function": 6,
       "does": "The robot's head (the eyes, the black hoses and the purple target disc on top) is set folded forward and flips up and back on its axle at the back of the body when the buggy's punch hits it.",
       "verdict": "shown",
-      "msOneCall": 27,
-      "msPerStep": 4,
+      "msOneCall": 26,
+      "msPerStep": 3,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -547,8 +564,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 135,
-          "msOneCall": 27,
+          "ms": 129,
+          "msOneCall": 26,
           "stops": [],
           "moved": {
             "p285 2723 against p177 32009": [
@@ -574,8 +591,8 @@
           "way": -1,
           "asked": 0.13,
           "went": -0.13,
-          "ms": 14,
-          "msOneCall": 9,
+          "ms": 13,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p285 2723 against p177 32009": [
@@ -623,8 +640,8 @@
             }
           ],
           "controlWent": [
-            227.41,
-            104.07
+            214.33,
+            95.98
           ],
           "moved": [
             "p285 2723 against p177 32009",
@@ -632,12 +649,12 @@
           ],
           "went": {
             "p285 2723 against p177 32009": [
-              223.54,
-              104.07
+              210.68,
+              95.98
             ],
             "p189 99773 against p177 32009": [
-              63.07,
-              104.07
+              59.44,
+              95.98
             ]
           },
           "staysWent": {
@@ -663,10 +680,10 @@
       "function": 8,
       "does": "The two purple arms with yellow claws swing round on upright pins at the front corners of the body; in the book they swing forward, round to the front, and snap at the buggy when the robot is hit.",
       "verdict": "shown",
-      "msOneCall": 20,
+      "msOneCall": 26,
       "msPerStep": 1,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -691,8 +708,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 5,
-          "msOneCall": 20,
+          "ms": 9,
+          "msOneCall": 26,
           "stops": [
             "244/249"
           ],
@@ -708,8 +725,8 @@
           "way": -1,
           "asked": 1.13,
           "went": -1.13,
-          "ms": 38,
-          "msOneCall": 10,
+          "ms": 40,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p188 6629 against p177 32009": [
@@ -723,8 +740,8 @@
           "way": 1,
           "asked": 1.13,
           "went": 1.13,
-          "ms": 29,
-          "msOneCall": 11,
+          "ms": 31,
+          "msOneCall": 10,
           "stops": [],
           "moved": {
             "p188 6629 against p177 32009": [
@@ -738,8 +755,8 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 4,
-          "msOneCall": 4,
+          "ms": 5,
+          "msOneCall": 7,
           "stops": [
             "244/249"
           ],
@@ -777,8 +794,8 @@
             }
           ],
           "controlWent": [
-            132.92,
-            67.26
+            131.63,
+            66.52
           ],
           "moved": [],
           "went": {},
@@ -819,8 +836,8 @@
             }
           ],
           "controlWent": [
-            95.23,
-            46.75
+            129.55,
+            65.34
           ],
           "moved": [],
           "went": {},
@@ -853,21 +870,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 24
+      "seconds": 23
     },
     {
       "function": 10,
       "does": "A black T-shaped foot hangs on a cross axle under the front of the body and swings.",
       "verdict": "shown",
       "msOneCall": 26,
-      "msPerStep": 3,
+      "msPerStep": 4,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -897,7 +914,7 @@
           "asked": 0.5,
           "went": -0.5,
           "ms": 21,
-          "msOneCall": 11,
+          "msOneCall": 10,
           "stops": [],
           "moved": {
             "p188 6629 against p177 32009": [
@@ -937,8 +954,8 @@
             }
           ],
           "controlWent": [
-            29.43,
-            38.42
+            22.29,
+            28.87
           ],
           "moved": [],
           "went": {},

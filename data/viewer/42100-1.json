@@ -1,23 +1,28 @@
 {
   "set": "42100-1",
-  "commit": "3ab84165",
-  "date": "2026-12-02T06:32:32.687Z",
-  "load": 17.4,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T16:14:19.371Z",
+  "load": 5.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 4079,
-  "seconds": 496,
+  "seconds": 458,
   "functions": [
     {
       "function": 4,
       "does": "The L motor in the undercarriage slews the whole superstructure on the big turntable: a 12 tooth bevel gear on its axle turns a vertical shaft, and spur gears and a slipping clutch take the drive to a 20 tooth gear that runs round the turntable's teeth.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 61,
+      "msPerStep": 57,
       "time": {
-        "open": 12,
+        "open": 13,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
+        "reach": 0,
         "A": 4,
         "B": 3
       },
@@ -28,18 +33,18 @@
           "control": "p536 42100 - 22169",
           "way": 1,
           "asked": 1.5,
-          "went": -1.535,
-          "ms": 2692,
+          "went": -1.64,
+          "ms": 2688,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p1927 42003 against p87 42003": [
-              4.42,
-              1.09
+              4.72,
+              1.16
             ],
             "p516 18938 against p515 18939": [
               0,
-              1.09
+              1.16
             ],
             "p313 42100 - 42529 against p87 42003": [
               0,
@@ -51,18 +56,18 @@
           "control": "p536 42100 - 22169",
           "way": -1,
           "asked": 1.5,
-          "went": 1.502,
-          "ms": 1388,
+          "went": 1.516,
+          "ms": 1273,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p1927 42003 against p87 42003": [
-              4.33,
-              1.06
+              4.36,
+              1.07
             ],
             "p516 18938 against p515 18939": [
               0,
-              1.06
+              1.07
             ],
             "p313 42100 - 42529 against p87 42003": [
               0,
@@ -80,8 +85,8 @@
           "shift": [],
           "drags": [],
           "controlWent": [
-            1.77,
-            114.003
+            1.76,
+            112.968
           ],
           "moved": [
             "p1927 42003 against p87 42003",
@@ -89,12 +94,12 @@
           ],
           "went": {
             "p1927 42003 against p87 42003": [
-              5.73,
-              1.41
+              5.68,
+              1.39
             ],
             "p516 18938 against p515 18939": [
               0,
-              1.41
+              1.39
             ]
           },
           "staysWent": {
@@ -107,21 +112,21 @@
           "stops": []
         }
       ],
-      "seconds": 20
+      "seconds": 21
     },
     {
       "function": 5,
       "does": "The XL motor in the superstructure raises and lowers the boom: a 12 tooth gear on its axle drives two 20 tooth gears, one each side, and through 16 tooth gears and 12 tooth bevel gears the two big linear actuators under the boom, which push it up about its pivot.",
       "verdict": "shown",
-      "msOneCall": 1417,
-      "msPerStep": 73,
+      "msOneCall": 1610,
+      "msPerStep": 72,
       "time": {
-        "open": 12,
+        "open": 13,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 27,
-        "B": 53
+        "B": 51
       },
       "stop": null,
       "stops": [],
@@ -131,8 +136,8 @@
           "way": 1,
           "asked": 6.1,
           "went": 6.1,
-          "ms": 12744,
-          "msOneCall": 1417,
+          "ms": 12387,
+          "msOneCall": 1610,
           "stops": [],
           "moved": {
             "p2971 42003 against p1927 42003": [
@@ -158,8 +163,8 @@
           "way": -1,
           "asked": 6,
           "went": -6,
-          "ms": 12035,
-          "msOneCall": 220,
+          "ms": 12296,
+          "msOneCall": 233,
           "stops": [],
           "moved": {
             "p2971 42003 against p1927 42003": [
@@ -239,21 +244,21 @@
           "stops": []
         }
       ],
-      "seconds": 93
+      "seconds": 91
     },
     {
       "function": 6,
       "does": "Two L motors on the boom swing the stick in and out together: each turns a 16 tooth gear whose axle drives, through a universal joint, one of the two big linear actuators between the boom and the stick; a 16 tooth gear between them keeps the two drives in step.",
       "verdict": "shown",
-      "msOneCall": 1430,
-      "msPerStep": 79,
+      "msOneCall": 1580,
+      "msPerStep": 80,
       "time": {
         "open": 18,
         "collisions": 0,
         "first": 0,
-        "reach": 25,
-        "A": 19,
-        "B": 155
+        "reach": 14,
+        "A": 20,
+        "B": 134
       },
       "stop": null,
       "stops": [],
@@ -263,8 +268,8 @@
           "way": 1,
           "asked": 1.9,
           "went": 1.9,
-          "ms": 4305,
-          "msOneCall": 1430,
+          "ms": 4362,
+          "msOneCall": 1580,
           "stops": [],
           "moved": {
             "p3322 42003 against p2971 42003": [
@@ -290,8 +295,8 @@
           "way": -1,
           "asked": 1.9,
           "went": -1.9,
-          "ms": 4169,
-          "msOneCall": 282,
+          "ms": 4293,
+          "msOneCall": 249,
           "stops": [],
           "moved": {
             "p3322 42003 against p2971 42003": [
@@ -317,8 +322,8 @@
           "way": 1,
           "asked": 1.9,
           "went": 1.9,
-          "ms": 4172,
-          "msOneCall": 212,
+          "ms": 4369,
+          "msOneCall": 240,
           "stops": [],
           "moved": {
             "p3322 42003 against p2971 42003": [
@@ -344,8 +349,8 @@
           "way": -1,
           "asked": 1.9,
           "went": -1.9,
-          "ms": 4270,
-          "msOneCall": 227,
+          "ms": 4313,
+          "msOneCall": 233,
           "stops": [],
           "moved": {
             "p3322 42003 against p2971 42003": [
@@ -460,8 +465,8 @@
           ],
           "went": {
             "p3322 42003 against p2971 42003": [
-              5.4,
-              1.71
+              5.5,
+              1.74
             ],
             "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
               5.82,
@@ -482,7 +487,7 @@
           "stops": []
         }
       ],
-      "seconds": 218
+      "seconds": 186
     },
     {
       "function": 9,
@@ -492,14 +497,14 @@
         "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p4660 at 0.035 rad and at once (parts 4244/4678 and 4678/4743); the ladder should swing up and down. Viewer sweep, decision 279."
       },
       "verdict": "not shown",
-      "msOneCall": 1333,
-      "msPerStep": 138,
+      "msOneCall": 1268,
+      "msPerStep": 135,
       "time": {
         "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 67,
+        "A": 63,
         "B": 85
       },
       "stop": {
@@ -528,8 +533,8 @@
           },
           "asked": 0.07,
           "went": 0.035,
-          "ms": 138,
-          "msOneCall": 1333,
+          "ms": 135,
+          "msOneCall": 1268,
           "stops": [
             "4244/4678"
           ],
@@ -552,8 +557,8 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 63,
-          "msOneCall": 66,
+          "ms": 81,
+          "msOneCall": 88,
           "stops": [
             "4678/4743"
           ],
@@ -591,25 +596,25 @@
             }
           ],
           "controlWent": [
-            7.04,
-            5.05
+            5.41,
+            3.87
           ],
           "moved": [
             "p4686 40490"
           ],
           "went": {
             "p4686 40490": [
-              28.64,
-              5.05
+              21.99,
+              3.87
             ]
           },
           "staysWent": {},
           "staysMoved": [],
           "stops": [
             "4678/4743",
+            "4244/4678",
             "4242/4676",
-            "4242/4684",
-            "4244/4678"
+            "4242/4684"
           ]
         }
       ],
@@ -630,7 +635,7 @@
         "verdict": "shown"
       },
       "why": "a collision stops a control: p4660 40490: a travel of 0.2 rad or less each way, stopped at +0.035 rad (4244/4678); -0 rad (4678/4743) (the ladder swings up out of the way and down to the ground, far past 0.07 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=307)",
-      "seconds": 165
+      "seconds": 160
     }
   ]
 }
