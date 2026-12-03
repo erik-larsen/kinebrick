@@ -122,6 +122,18 @@ const SUSPENSION_GAIN = 2;
 // A joint whose axis lies this near level (the sine of its angle to the level) rocks or tips
 // what it carries rather than turning it round (see leastTiers' keepSteering).
 const LEVEL_AXIS = 0.1;
+// Whether an axis (a direction) is upright for the upright pivot (see leafBodies) and for the count of
+// off-balance holds (decision 492): nearer the upright than the level, |axis . DOWN| > √½ (decision 501).
+// No angle between is more than a choice: what decides in the real model is the pivot's friction
+// against the part's weight, and the viewer has neither. A bound tuned to which cases it keeps is a
+// number fitted to the proof, and LEVEL_AXIS, read as a cosine for this (25.8 degrees), was a number
+// borrowed for a meaning it never had. The two ways of being wrong aren't alike: a part carried round
+// that would in truth swing a little on a tilted pivot looks as if friction held it, a small error;
+// a part left standing in the world while what it turns on turns away under it (a blade that doesn't
+// go round with its rotor) is a plainly wrong picture. So where it is a choice, the rule carries.
+function upright(axis: Vector3): boolean {
+  return Math.abs(axis.dot(DOWN)) > Math.SQRT1_2;
+}
 // Play. Real parts have a little of it, and a loop of rigid parts built to fit only as the model
 // was built (an upright on two towballs a hair further apart than the arms it hangs from) turns
 // on it. When nothing turns a joint exactly, a motion that opens the loops at most PLAY_RATE (LDU
@@ -1956,7 +1968,8 @@ export class Kinematics {
   // with every joint at 0 and every root where it was built, as the steering bodies are (see
   // steeringBodies): upright where the model stands now, the 8002's blasters, on pivots 23 degrees
   // off the upright, counted against their arms while the arms swung out, and against the frame
-  // once the pivots had tipped past LEVEL_AXIS, and the arms' way back turned them into the arms.
+  // once the pivots had tipped past the bound then taken (25.8 degrees), and the arms' way back
+  // turned them into the arms. Upright: see upright.
   private leafBodies(): Set<number> {
     const now = this.snapshot();
     this.jointAngles = this.mech.joints.map(() => 0);
@@ -1974,9 +1987,13 @@ export class Kinematics {
     // A body with a pneumatic part with a port (a valve, cylinder, pump or junction) is tied by its hoses
     // to the rest of the air system, whatever its joints say. Counted as free, the 42053 Volvo EW160E's
     // T-piece and its hoses on the cab knob's upright shaft turned round with the shaft into the upper
-    // body, and stopped the knob at 0.47 rad one way. Not a body with a flexible section drawn along a
-    // path alone: a string, cable or flexible axle is often on the body alone, and ties nothing (16 sets
-    // have such leaves, the 8012's and 42125's among the carried ones).
+    // body, and stopped the knob at 0.47 rad one way. What this stands for is a hose from the body to
+    // another body; an air line (Mechanism.airLines) that reaches a port on another body would be the
+    // better test, but lines are read only in a model with a valve, and the 42053 has none: its hoses'
+    // ends lie 55 to 57 LDU off the T-piece's ports, near misses that make no line. So the part's kind
+    // stands in for the tie. Not a body with a flexible section drawn along a path alone: a string,
+    // cable or flexible axle is often on the body alone, and ties nothing (16 sets have such leaves,
+    // the 8012's and 42125's among the carried ones).
     const tied = new Set<number>();
     this.mech.roles.forEach((r, i) => {
       if (r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(this.mech.bodyOf[i]);
@@ -1985,7 +2002,7 @@ export class Kinematics {
       const link = this.parentLink(b);
       if (!link) continue;
       const j = this.mech.joints[link.joint];
-      if (j.kind !== 'revolute' || tied.has(b) || Math.abs(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]).dot(DOWN)) <= 1 - LEVEL_AXIS) continue;
+      if (j.kind !== 'revolute' || tied.has(b) || !upright(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]))) continue;
       const others = this.mech.joints.some((j) => (j.bodyA === b || j.bodyB === b) && j.bodyA !== link.parent && j.bodyB !== link.parent);
       const gears = this.mech.gears.some((g) => g.body === b);
       const couplings = this.mech.couplings.some((c) => c.bodyA === b || c.bodyB === b);
@@ -2809,7 +2826,7 @@ export class Kinematics {
       const carrier = child === joint.bodyB ? joint.bodyA : joint.bodyB;
       const from = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
       const axis = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
-      if (Math.abs(axis.dot(DOWN)) > 1 - LEVEL_AXIS) return [];
+      if (upright(axis)) return [];
       const off = this.mech.centers![child].clone().applyMatrix4(this.poses[child]).sub(from);
       const offAxis = off.sub(axis.clone().multiplyScalar(off.dot(axis))).length();
       if (offAxis < BALANCE) return [];
@@ -5334,12 +5351,11 @@ export class Kinematics {
     // shafts, kept as still as they could be as the cab slewed, moved its boom extension out.
     // So does a train coupling's holder, which swivels about the upright: nothing keeps its
     // heading as its car rounds a curve, and its pin's friction carries it round.
-    // So does any body that turns on an upright joint (its axis within LEVEL_AXIS of the model's
-    // up as built: |axis . DOWN| > 1 - LEVEL_AXIS, the sine LEVEL_AXIS that keepSteering takes for
-    // level, taken here for upright; see leafBodies), balanced or not, on a layout or not, with
-    // the free-parts rule or without (decision 475): gravity gives no torque about an upright
-    // axis, so only the pivot's
-    // friction acts, and that carries the part round with what it turns on. Kept at its heading
+    // So does any body that turns on an upright joint (nearer the model's up than the level as built;
+    // see upright and leafBodies), balanced or not, on a layout or not, with the free-parts rule or
+    // without (decision 475): gravity gives no torque about an upright axis, and less than about a
+    // level one near it, so the pivot's friction carries the part round with what it turns on (where
+    // it is a choice, see upright). Kept at its heading
     // against the frame, the 42031 and 42088 Cherry Pickers' baskets stood still in the world as
     // their booms' mounts slewed, the 8844 Helicopter's blades as its rotor turned, and a train
     // door, as its car rounded a curve, swung into the window beside it (the 7735, decision 446).
