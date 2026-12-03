@@ -55,6 +55,8 @@
 //      stored as `mode`) is written over; without both, such a run says so at its start and end and
 //      leaves the record as it is (decision 474).
 //   … --back   part B's stroke back after each way, kept as `back` (decision 502; off by default).
+//   … --no-settle  part B's strokes without the wait after each pointer move (decision 506; the
+//      wait is on by default, and part of the mode).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
@@ -85,6 +87,10 @@ const PUSHES: [number, number][] = [[120, 0], [-120, 0], [0, 120], [0, -120]];
 // radians, as a knob is turned; or this many pixels along the way it goes.
 const HAND_TURN = 1.5;
 const HAND_PUSH = 150;
+// Part B waits after each pointer move of a stroke until the viewer has worked it off (decision 506),
+// at most this long a move, in ms: a control that turns without end or a slow model doesn't hang the
+// sweep. A way whose moves met it says how many (movesLimited in its drag).
+const MOVE_SETTLE_MS = 10_000;
 // How a collision stop is judged (decision 252 of 2026-11-20). A stop is right where the real part
 // has an end (a door against its frame, steering at its lock), and wrong where it turns without
 // end. The kinds that turn without end are a first sieve (a function with one of them and no kind
@@ -112,21 +118,27 @@ const listed = args.includes('--listed');
 // where B began kept as the drag's `back`. Off by default: nobody judges it, and it nearly doubled part
 // B's time. Not in the mode (decision 474), as it turns no verdict (proved on six sets).
 const strokeBack = args.includes('--back');
+// Decision 506: part B waits after each pointer move until the viewer has worked it off (see
+// MOVE_SETTLE_MS), so that how far a stroke takes the model doesn't turn on the machine's load (the
+// 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
+// one after another, as before; it is part of the mode.
+const settleMoves = !args.includes('--no-settle');
 const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
 // a set's stored record says so as it starts and as it ends, and writes no record over it unless
 // given --force and --new-mode both (a sweep without --shift --listed gives other verdicts).
-type Mode = { a: boolean; shift: boolean; listed: boolean };
-const mode: Mode = { a: aOnly, shift: shiftFirst, listed };
+type Mode = { a: boolean; shift: boolean; listed: boolean; settle: boolean };
+const mode: Mode = { a: aOnly, shift: shiftFirst, listed, settle: settleMoves };
 const newMode = args.includes('--new-mode');
 // A record's mode: its own, or, for a record from before decision 474, read from its `part`.
-const modeOf = (rec: { mode?: Mode; part?: string }): Mode => rec.mode ?? { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held') };
-const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : ''].filter(Boolean).join(' ') || 'no options';
+// A record from before decision 506 was swept without the settle.
+const modeOf = (rec: { mode?: Partial<Mode>; part?: string }): Mode => (rec.mode ? { a: !!rec.mode.a, shift: !!rec.mode.shift, listed: !!rec.mode.listed, settle: rec.mode.settle === true } : { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held'), settle: false });
+const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.settle ? '' : '--no-settle'].filter(Boolean).join(' ') || 'no options';
 // How the set's stored record's mode differs from this run's, or null where it doesn't (or there is none).
 const modeDiffers = (set: string): string | null => {
   if (!existsSync(outFile(set))) return null;
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
-  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
+  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
 const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
@@ -244,7 +256,7 @@ if (args[0] === '--judge') {
     for (let set = queue.shift(); set; set = queue.shift()) {
       const started = Date.now();
       const code = await new Promise<number>((done) => {
-        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(strokeBack ? ['--back'] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
+        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(strokeBack ? ['--back'] : []), ...(settleMoves ? [] : ['--no-settle'])], { stdio: ['ignore', 'inherit', 'inherit'] });
         child.on('close', (c) => done(c ?? 1));
       });
       console.log(`${set}: ${code === 0 ? 'done' : `failed (${code})`} in ${Math.round((Date.now() - started) / 1000)} s`);
@@ -629,6 +641,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     progress(`${fnKey} B ${ref}`);
     const control = refOf(ref).part;
     const v = own(await timed('open', open(file, settings)));
+    v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
     await timed('collisions', collisionsReady(v));
     await timed('first', firstSteps(v, fn.first ?? []));
     const freeAskedB = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
@@ -656,7 +669,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const was = most.get(ref) ?? [0, 0];
       most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
     };
-    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][]) => {
@@ -755,6 +768,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const before = await v.where(watch);
         const start = await jointNow();
         let strokes = 0;
+        v.movesLimited = 0;
         for (;;) {
           const strokeFrom = await v.where([control]);
           await v.press();
@@ -780,7 +794,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const [b] = await v.moved([control], bStart);
           back = [b.ldu, b.degrees];
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}) });
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
