@@ -4635,11 +4635,13 @@ export class Kinematics {
     const searching = this.wsSearching;
     this.wsSearching = true;
     try {
-      const motion = this.jointMotionWhole(joint, play);
-      if (!this.heldChosenNow) return motion;
-      this.heldChosenNow = false;
-      this.syncHeldColumns();
-      return this.jointMotionWhole(joint, play);
+      let motion = this.jointMotionWhole(joint, play);
+      if (this.heldChosenNow) {
+        this.heldChosenNow = false;
+        this.syncHeldColumns();
+        motion = this.jointMotionWhole(joint, play);
+      }
+      return this.letGoForScrub(joint, play, motion);
     } catch (err) {
       if (!(err instanceof NotFinite)) throw err;
       this.refuseNotFinite(err);
@@ -4648,6 +4650,39 @@ export class Kinematics {
       this.wsSearching = searching;
     }
   }
+
+  // The free-parts rule (decision 480): a step whose held joints leave the tyres no way to roll but by
+  // scrubbing more than they may, where the same step with no joint held needs no scrub, lets go the
+  // held joints that step moves, and is sought again. The choice holds what the drag's first step
+  // leaves still, and a joint still there to first order may have to move a step later: the 9397
+  // Logging Truck's rear wheel, rolled, held four slides of its shock absorbers that rolling moves 0.5
+  // to 0.86 LDU a radian from its second step, and from then on scrubbed (1.38 needed, 0.1 allowed),
+  // its working set refused and its free pins turning in the scrubbing motion: 387 columns where 65
+  // do without the rule, and 2.5 times as long. Tried once for each held set of a drag (a step that
+  // scrubs with nothing held too is left as it is). Only ever loosened, as the choice is (decision 319).
+  private letGoForScrub(joint: number, play: boolean, motion: number[] | null): number[] | null {
+    if (motion === null || this.scrubNeeded === null || this.wsActive || !this.freeRuleOn() || !this.drag.heldJoints.size) return motion;
+    const held = this.drag.heldJoints;
+    const key = [...held].sort((a, b) => a - b).join(',');
+    if (this.scrubTried?.drag === this.drag && this.scrubTried.key === key) return motion;
+    this.scrubTried = { drag: this.drag, key };
+    const kept = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    this.drag.heldJoints = new Set();
+    this.syncHeldColumns();
+    const free = this.jointMotionWhole(joint, play);
+    const rate = free ? Math.abs(this.anyJointRate(free, joint)) : 0;
+    const moved = free && this.scrubNeeded === null && rate > 0 ? [...held].filter((j) => Math.abs(this.anyJointRate(free, j)) > 1e-9 * rate) : [];
+    this.drag.heldJoints = new Set([...held].filter((j) => !moved.includes(j)));
+    this.syncHeldColumns();
+    if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: a held step scrubs ${kept[0]}; ${moved.length ? `let go ${moved.join(' ')}` : 'the free step scrubs too, nothing let go'}`);
+    if (!moved.length) {
+      [this.scrubNeeded, this.leastScrub, this.slipRows] = kept;
+      return motion;
+    }
+    this.scrubTried = { drag: this.drag, key: [...this.drag.heldJoints].sort((a, b) => a - b).join(',') };
+    return this.jointMotionWhole(joint, play);
+  }
+  private scrubTried: { drag: Drag; key: string } | null = null;
 
   // A joint's exact motion, worked on the drag's working set for that joint where it has a confirmed
   // one it may use (Options.wsPush), else in full: a push's aim at each step (see wayOnJoint in
