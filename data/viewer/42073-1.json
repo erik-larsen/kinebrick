@@ -1,25 +1,30 @@
 {
   "set": "42073-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:34:17.980Z",
-  "load": 4.5,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:48:59.881Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 138,
-  "seconds": 52,
+  "seconds": 54,
   "functions": [
     {
       "function": 1,
       "does": "The rear wheels turn together on the axle through the pull-back motor: pulled back along the ground they wind it up, and let go the motor drives the car forward.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msPerStep": 0,
+      "msOneCall": 7,
+      "msPerStep": 1,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
-          "msOneCall": 8,
+          "ms": 24,
+          "msOneCall": 7,
           "stops": [],
           "moved": {
             "p61 3708": [
@@ -56,7 +61,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 19,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -83,7 +88,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
+          "ms": 19,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -110,7 +115,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 18,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -160,7 +165,7 @@
           ],
           "controlWent": [
             0,
-            96.62
+            99.19
           ],
           "moved": [
             "p61 3708",
@@ -170,15 +175,15 @@
           "went": {
             "p61 3708": [
               0,
-              96.62
+              99.19
             ],
             "p117 54087": [
               0,
-              96.62
+              99.19
             ],
             "p120 54087": [
               0,
-              96.62
+              99.19
             ]
           },
           "staysWent": {
@@ -216,7 +221,7 @@
           ],
           "controlWent": [
             0,
-            123.68
+            128.72
           ],
           "moved": [
             "p61 3708",
@@ -226,15 +231,15 @@
           "went": {
             "p61 3708": [
               0,
-              123.68
+              128.72
             ],
             "p117 54087": [
               0,
-              123.68
+              128.72
             ],
             "p120 54087": [
               0,
-              123.68
+              128.72
             ]
           },
           "staysWent": {
@@ -253,15 +258,15 @@
       "function": 2,
       "does": "The front wheels roll freely on their axle.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msPerStep": 0,
+      "msOneCall": 9,
+      "msPerStep": 1,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -271,8 +276,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
-          "msOneCall": 8,
+          "ms": 26,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p62 3708": [
@@ -286,7 +291,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
+          "ms": 20,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -301,7 +306,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 9,
+          "ms": 20,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -316,7 +321,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
+          "ms": 19,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -354,7 +359,7 @@
           ],
           "controlWent": [
             0,
-            115.89
+            98.07
           ],
           "moved": [
             "p62 3708"
@@ -362,7 +367,7 @@
           "went": {
             "p62 3708": [
               0,
-              115.89
+              98.07
             ]
           },
           "staysWent": {},
@@ -372,7 +377,7 @@
         {
           "control": "p124 54087",
           "seen": true,
-          "cameraTurns": 0,
+          "cameraTurns": 1,
           "motor": false,
           "shift": [],
           "drags": [
@@ -395,7 +400,7 @@
           ],
           "controlWent": [
             0,
-            121.92
+            107.31
           ],
           "moved": [
             "p62 3708"
@@ -403,7 +408,7 @@
           "went": {
             "p62 3708": [
               0,
-              121.92
+              107.31
             ]
           },
           "staysWent": {},
@@ -411,16 +416,16 @@
           "stops": []
         }
       ],
-      "seconds": 21
+      "seconds": 22
     },
     {
       "function": 3,
       "does": "When the car runs into a wall, the red lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 9,
       "msPerStep": 1,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -435,8 +440,8 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 4,
-          "msOneCall": 7,
+          "ms": 5,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p41 18654": [
@@ -450,8 +455,8 @@
           "way": -1,
           "asked": 0.07,
           "went": -0.07,
-          "ms": 1,
-          "msOneCall": 1,
+          "ms": 2,
+          "msOneCall": 2,
           "stops": [],
           "moved": {
             "p41 18654": [
@@ -487,16 +492,16 @@
             }
           ],
           "controlWent": [
-            11.98,
-            17.22
+            8.76,
+            12.57
           ],
           "moved": [
             "p41 18654"
           ],
           "went": {
             "p41 18654": [
-              5.98,
-              17.22
+              4.38,
+              12.57
             ]
           },
           "staysWent": {},

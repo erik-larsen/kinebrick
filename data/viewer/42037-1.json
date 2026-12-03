@@ -1,20 +1,25 @@
 {
   "set": "42037-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:03:46.517Z",
-  "load": 5.3,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:17:33.084Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 482,
-  "seconds": 99,
+  "seconds": 105,
   "functions": [
     {
       "function": 1,
       "does": "Pushed along, the rear wheels run the inline four-cylinder engine in front of the seat: the rear differential's 28 tooth crown drives a 20 tooth bevel gear on a shaft running forward under the seat, and a 16 tooth gear on it drives the crankshaft's 16 tooth gear through a 16 tooth idler, so the four pistons pump up and down, about 1.4 times per turn of the wheels.",
       "verdict": "shown",
-      "msOneCall": 110,
-      "msPerStep": 29,
+      "msOneCall": 98,
+      "msPerStep": 28,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1079,
-          "msOneCall": 110,
+          "ms": 1112,
+          "msOneCall": 98,
           "stops": [],
           "moved": {
             "p225 62821": [
@@ -80,8 +85,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1235,
-          "msOneCall": 41,
+          "ms": 1215,
+          "msOneCall": 40,
           "stops": [],
           "moved": {
             "p225 62821": [
@@ -151,7 +156,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 8
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -205,7 +210,8 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "strokes": 2
             },
             {
               "kind": "along",
@@ -213,8 +219,8 @@
             }
           ],
           "controlWent": [
-            52.01,
-            101.25
+            43.73,
+            101.08
           ],
           "moved": [
             "p493 45982",
@@ -227,7 +233,7 @@
             ],
             "p225 62821": [
               0,
-              38.74
+              38.66
             ]
           },
           "staysWent": {},
@@ -239,13 +245,13 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 11
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "The black gear on top of the roll cage behind the seat steers the front wheels (hand of god steering): its vertical shaft turns, through bevel gears, a long shaft running forward under the car to a 12 tooth gear on the front steering rack, and the rack's links turn both front hubs.",
       "verdict": "shown",
-      "msOneCall": 85,
+      "msOneCall": 95,
       "msPerStep": 15,
       "time": {
         "open": 3,
@@ -274,8 +280,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.151,
-          "ms": 428,
-          "msOneCall": 85,
+          "ms": 432,
+          "msOneCall": 95,
           "stops": [
             "76/85"
           ],
@@ -319,7 +325,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.081,
-          "ms": 456,
+          "ms": 475,
           "msOneCall": 38,
           "stops": [
             "76/84"
@@ -387,7 +393,7 @@
           ],
           "controlWent": [
             0,
-            123.53
+            67.54
           ],
           "moved": [
             "p34 3737",
@@ -400,27 +406,27 @@
           "went": {
             "p34 3737": [
               0,
-              123.42
+              67.48
             ],
             "p54 87761": [
-              32.32,
+              17.67,
               0
             ],
             "p66 11949": [
-              0.4,
-              47.07
+              0.22,
+              25.77
             ],
             "p76 11949": [
-              0.41,
-              48.3
+              0.23,
+              26.55
             ],
             "p491 45982": [
-              39.93,
-              47.07
+              22.3,
+              25.77
             ],
             "p495 45982": [
-              40.92,
-              48.3
+              22.97,
+              26.55
             ]
           },
           "staysWent": {
@@ -435,7 +441,8 @@
           },
           "staysMoved": [],
           "stops": [
-            "76/85"
+            "76/85",
+            "66/88"
           ]
         }
       ],
@@ -460,15 +467,15 @@
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p97 4254 turned 0.06 degrees, 0.052 predicted (rate 0.0305, turn -0.03)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p96 4254 turned 0.06 degrees, 0.064 predicted (rate 0.0372, turn 0.03)"
       ],
-      "msOneCall": 108,
-      "msPerStep": 83,
+      "msOneCall": 105,
+      "msPerStep": 77,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 5,
-        "B": 17
+        "B": 18
       },
       "stop": null,
       "stops": [],
@@ -493,8 +500,8 @@
           ],
           "asked": 0.63,
           "went": 0.63,
-          "ms": 885,
-          "msOneCall": 108,
+          "ms": 896,
+          "msOneCall": 105,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -536,7 +543,7 @@
           "asked": 0.03,
           "went": -0.03,
           "ms": 77,
-          "msOneCall": 77,
+          "msOneCall": 75,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -607,8 +614,8 @@
           },
           "asked": 0.03,
           "went": 0.03,
-          "ms": 83,
-          "msOneCall": 97,
+          "ms": 70,
+          "msOneCall": 87,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -679,8 +686,8 @@
           },
           "asked": 0.63,
           "went": -0.63,
-          "ms": 859,
-          "msOneCall": 84,
+          "ms": 819,
+          "msOneCall": 70,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -738,7 +745,7 @@
           ],
           "controlWent": [
             0,
-            37.05
+            35.32
           ],
           "moved": [
             "p66 11949",
@@ -748,20 +755,20 @@
           ],
           "went": {
             "p66 11949": [
-              63.54,
+              60.67,
               0.01
             ],
             "p76 11949": [
-              7.38,
+              7.04,
               0.01
             ],
             "p96 4254": [
-              25.42,
-              8.33
+              24.27,
+              7.92
             ],
             "p97 4254": [
-              2.95,
-              1.13
+              2.82,
+              1.08
             ]
           },
           "staysWent": {},
@@ -795,7 +802,8 @@
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "fromLast": true
             }
           ],
           "controlWent": [
@@ -830,21 +838,21 @@
           ]
         }
       ],
-      "seconds": 27
+      "seconds": 28
     },
     {
       "function": 5,
       "does": "The rear wheels each have independent suspension: each hub rides on two pairs of arms with a shock absorber, and the drive shafts' constant velocity joints let it move up and down while driven.",
       "verdict": "shown",
-      "msOneCall": 96,
-      "msPerStep": 30,
+      "msOneCall": 97,
+      "msPerStep": 28,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 22
+        "B": 25
       },
       "stop": null,
       "stops": [],
@@ -854,8 +862,8 @@
           "way": 1,
           "asked": 0.43,
           "went": 0.43,
-          "ms": 167,
-          "msOneCall": 96,
+          "ms": 165,
+          "msOneCall": 97,
           "stops": [],
           "moved": {
             "p235 11950": [
@@ -881,8 +889,8 @@
           "way": -1,
           "asked": 0.07,
           "went": -0.07,
-          "ms": 50,
-          "msOneCall": 30,
+          "ms": 46,
+          "msOneCall": 28,
           "stops": [],
           "moved": {
             "p235 11950": [
@@ -908,8 +916,8 @@
           "way": 1,
           "asked": 0.07,
           "went": 0.07,
-          "ms": 59,
-          "msOneCall": 38,
+          "ms": 56,
+          "msOneCall": 34,
           "stops": [],
           "moved": {
             "p235 11950": [
@@ -935,8 +943,8 @@
           "way": -1,
           "asked": 0.43,
           "went": -0.43,
-          "ms": 136,
-          "msOneCall": 33,
+          "ms": 124,
+          "msOneCall": 32,
           "stops": [],
           "moved": {
             "p235 11950": [
@@ -984,8 +992,8 @@
             }
           ],
           "controlWent": [
-            27.37,
-            31.77
+            22.66,
+            26.19
           ],
           "moved": [
             "p235 11950",
@@ -993,7 +1001,7 @@
           ],
           "went": {
             "p235 11950": [
-              54.73,
+              45.32,
               0.02
             ],
             "p236 11950": [
@@ -1001,8 +1009,8 @@
               0
             ],
             "p290 4254": [
-              21.18,
-              7.6
+              17.46,
+              6.06
             ],
             "p292 4254": [
               0,
@@ -1041,8 +1049,8 @@
             }
           ],
           "controlWent": [
-            26.49,
-            30.72
+            22.88,
+            26.45
           ],
           "moved": [
             "p236 11950",
@@ -1054,16 +1062,16 @@
               0
             ],
             "p236 11950": [
-              52.97,
-              0
+              44.7,
+              0.01
             ],
             "p290 4254": [
               0,
               0
             ],
             "p292 4254": [
-              21.19,
-              7.61
+              17.45,
+              6.06
             ]
           },
           "staysWent": {},
@@ -1074,13 +1082,13 @@
           ]
         }
       ],
-      "seconds": 28
+      "seconds": 31
     },
     {
       "function": 7,
       "does": "The steering wheel in front of the seat turns freely; it isn't linked to the steering.",
       "verdict": "shown",
-      "msOneCall": 95,
+      "msOneCall": 102,
       "msPerStep": 3,
       "time": {
         "open": 3,
@@ -1098,8 +1106,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 136,
-          "msOneCall": 95,
+          "ms": 145,
+          "msOneCall": 102,
           "stops": [],
           "moved": {}
         },
@@ -1108,8 +1116,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 119,
-          "msOneCall": 32,
+          "ms": 130,
+          "msOneCall": 36,
           "stops": [],
           "moved": {}
         }
@@ -1141,7 +1149,7 @@
           ],
           "controlWent": [
             0,
-            107.87
+            107.89
           ],
           "moved": [],
           "went": {},

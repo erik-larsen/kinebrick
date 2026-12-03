@@ -1,9 +1,14 @@
 {
   "set": "42024-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:44:51.723Z",
-  "load": 3.5,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:57:33.536Z",
+  "load": 4.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 950,
   "seconds": 13,
   "functions": [
@@ -11,14 +16,14 @@
       "function": 1,
       "does": "The black gear on top of the upright axle behind the cab steers the front wheels: knob gears at the axle's foot turn a lengthwise axle whose 12-tooth gear drives the steering rack between the front wheels.",
       "verdict": "shown",
-      "msOneCall": 92,
+      "msOneCall": 91,
       "msPerStep": 5,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 0,
+        "A": 1,
         "B": 10
       },
       "stop": {
@@ -40,8 +45,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.256,
-          "ms": 191,
-          "msOneCall": 92,
+          "ms": 197,
+          "msOneCall": 91,
           "stops": [
             "1/224"
           ],
@@ -81,8 +86,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.256,
-          "ms": 175,
-          "msOneCall": 24,
+          "ms": 192,
+          "msOneCall": 21,
           "stops": [
             "13/223"
           ],
@@ -145,7 +150,7 @@
           ],
           "controlWent": [
             0,
-            80.51
+            72.14
           ],
           "moved": [
             "p462 32072 against p0 4519",
@@ -158,27 +163,27 @@
           "went": {
             "p462 32072 against p0 4519": [
               0,
-              80.51
+              72.14
             ],
             "p439 32072 against p0 4519": [
               0,
-              80.51
+              72.14
             ],
             "p436 32270 against p0 4519": [
               0,
-              80.51
+              72.14
             ],
             "p249 87761 against p0 4519": [
-              21.56,
+              19.44,
               0
             ],
             "p223 48989 against p0 4519": [
-              10.78,
-              31.27
+              9.72,
+              28.13
             ],
             "p224 48989 against p0 4519": [
-              10.78,
-              31.27
+              9.72,
+              28.13
             ]
           },
           "staysWent": {
@@ -189,7 +194,8 @@
           },
           "staysMoved": [],
           "stops": [
-            "13/223"
+            "13/223",
+            "1/224"
           ]
         }
       ],

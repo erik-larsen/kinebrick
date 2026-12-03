@@ -1,11 +1,16 @@
 {
   "set": "42102-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:34:18.322Z",
-  "load": 4.5,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:48:27.226Z",
+  "load": 4.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 128,
-  "seconds": 53,
+  "seconds": 61,
   "functions": [
     {
       "function": 1,
@@ -39,7 +44,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.384,
-          "ms": 24,
+          "ms": 22,
           "msOneCall": 12,
           "stops": [
             "0/8"
@@ -92,7 +97,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.384,
-          "ms": 18,
+          "ms": 17,
           "msOneCall": 2,
           "stops": [
             "0/8"
@@ -168,7 +173,7 @@
           ],
           "controlWent": [
             0,
-            44.55
+            22.31
           ],
           "moved": [
             "p13 94925",
@@ -182,31 +187,31 @@
           "went": {
             "p13 94925": [
               0,
-              44.55
+              22.31
             ],
             "p22 94925": [
               0,
-              44.55
+              22.31
             ],
             "p15 94925": [
               0,
-              44.55
+              22.31
             ],
             "p0 48989": [
-              15.16,
-              44.55
+              7.74,
+              22.31
             ],
             "p5 48989": [
-              15.16,
-              44.55
+              7.74,
+              22.31
             ],
             "p121 55982": [
-              30.33,
-              63.8
+              15.48,
+              32.29
             ],
             "p123 55982": [
-              30.33,
-              63.8
+              15.48,
+              32.29
             ]
           },
           "staysWent": {
@@ -264,7 +269,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 59,
+          "ms": 57,
           "msOneCall": 12,
           "stops": [],
           "moved": {
@@ -299,7 +304,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 47,
+          "ms": 46,
           "msOneCall": 3,
           "stops": [],
           "moved": {
@@ -457,8 +462,8 @@
             }
           ],
           "controlWent": [
-            13.92,
-            5.81
+            11.82,
+            4.61
           ],
           "moved": [
             "p103 32524",
@@ -467,16 +472,16 @@
           ],
           "went": {
             "p103 32524": [
-              33.41,
-              19.24
+              28.8,
+              16.56
             ],
             "p107 32498": [
-              34.07,
-              21.98
+              29.37,
+              18.93
             ],
             "p108 32498": [
-              34.07,
-              21.98
+              29.37,
+              18.93
             ]
           },
           "staysWent": {
@@ -501,13 +506,13 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "seconds": 7
     },
     {
       "function": 4,
       "does": "The four wheels roll freely: each front wheel on its own short axle in its steering knuckle, the two rear wheels together on the 7-long rear axle that drives the rake.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 13,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -515,7 +520,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 31
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -525,8 +530,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 58,
-          "msOneCall": 12,
+          "ms": 57,
+          "msOneCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -535,7 +540,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 47,
+          "ms": 46,
           "msOneCall": 3,
           "stops": [],
           "moved": {}
@@ -575,7 +580,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 40,
+          "ms": 39,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -662,7 +667,7 @@
           ],
           "controlWent": [
             0,
-            156.3
+            155.91
           ],
           "moved": [],
           "went": {},
@@ -696,7 +701,7 @@
           ],
           "controlWent": [
             0,
-            122.83
+            59.69
           ],
           "moved": [],
           "went": {},
@@ -714,11 +719,23 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            56.53
+            62.99
           ],
           "moved": [],
           "went": {},
@@ -727,7 +744,7 @@
           "stops": []
         }
       ],
-      "seconds": 35
+      "seconds": 42
     }
   ]
 }

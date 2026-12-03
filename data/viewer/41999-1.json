@@ -1,25 +1,30 @@
 {
   "set": "41999-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T12:55:07.381Z",
-  "load": 5.6,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:10:31.099Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 1530,
-  "seconds": 119,
+  "seconds": 130,
   "functions": [
     {
       "function": 1,
       "does": "Driving (remote, one stick): two Power Functions XL motors, one on each axle, each turn their axle's pinion into its differential, and the differential drives both portal hubs, so all four wheels drive.",
       "verdict": "shown",
-      "msOneCall": 202,
-      "msPerStep": 25,
+      "msOneCall": 193,
+      "msPerStep": 24,
       "time": {
-        "open": 8,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 2,
-        "A": 2,
-        "B": 23
+        "A": 1,
+        "B": 25
       },
       "stop": {
         "control": "p366 32270",
@@ -40,8 +45,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.419,
-          "ms": 301,
-          "msOneCall": 202,
+          "ms": 281,
+          "msOneCall": 193,
           "stops": [
             "351/362"
           ],
@@ -77,8 +82,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.419,
-          "ms": 293,
-          "msOneCall": 51,
+          "ms": 277,
+          "msOneCall": 44,
           "stops": [
             "342/363"
           ],
@@ -114,8 +119,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.419,
-          "ms": 304,
-          "msOneCall": 54,
+          "ms": 248,
+          "msOneCall": 41,
           "stops": [
             "342/363"
           ],
@@ -151,8 +156,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.419,
-          "ms": 286,
-          "msOneCall": 50,
+          "ms": 261,
+          "msOneCall": 44,
           "stops": [
             "351/362"
           ],
@@ -211,7 +216,7 @@
           ],
           "controlWent": [
             0,
-            48.36
+            24.65
           ],
           "moved": [
             "p94 62821",
@@ -224,27 +229,27 @@
           "went": {
             "p94 62821": [
               0,
-              20.72
+              10.56
             ],
             "p192 62821": [
               0,
-              20.72
+              10.56
             ],
             "p1539 44772": [
               0,
-              7.46
+              3.8
             ],
             "p1541 44772": [
               0,
-              7.46
+              3.8
             ],
             "p1543 44772": [
               0,
-              7.46
+              3.8
             ],
             "p1545 44772": [
               0,
-              7.46
+              3.8
             ]
           },
           "staysWent": {},
@@ -280,7 +285,7 @@
           ],
           "controlWent": [
             0,
-            48.96
+            24.59
           ],
           "moved": [
             "p94 62821",
@@ -293,27 +298,27 @@
           "went": {
             "p94 62821": [
               0,
-              20.98
+              10.54
             ],
             "p192 62821": [
               0,
-              20.98
+              10.54
             ],
             "p1539 44772": [
               0,
-              7.55
+              3.79
             ],
             "p1541 44772": [
               0,
-              7.55
+              3.79
             ],
             "p1543 44772": [
               0,
-              7.55
+              3.79
             ],
             "p1545 44772": [
               0,
-              7.55
+              3.79
             ]
           },
           "staysWent": {},
@@ -340,19 +345,19 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 35
+      "seconds": 36
     },
     {
       "function": 5,
       "does": "The front winch: a Power Functions M motor, switched by hand with the pole-reverser switch behind the cab, turns a worm that drives a 24-tooth clutch gear on the winch reel, winding the hook's rope in or out; the clutch gear slips when the hook is all the way in.",
       "verdict": "shown",
-      "msOneCall": 208,
-      "msPerStep": 7,
+      "msOneCall": 183,
+      "msPerStep": 6,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
-        "reach": 16,
+        "reach": 15,
         "A": 1,
         "B": 10
       },
@@ -364,8 +369,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 317,
-          "msOneCall": 208,
+          "ms": 278,
+          "msOneCall": 183,
           "stops": [],
           "moved": {
             "p722 76244": [
@@ -383,8 +388,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 306,
-          "msOneCall": 40,
+          "ms": 233,
+          "msOneCall": 37,
           "stops": [],
           "moved": {
             "p722 76244": [
@@ -425,7 +430,7 @@
           ],
           "controlWent": [
             0,
-            119.3
+            112.3
           ],
           "moved": [
             "p722 76244",
@@ -434,11 +439,11 @@
           "went": {
             "p722 76244": [
               0,
-              4.97
+              4.68
             ],
             "p720 32012": [
               0,
-              4.97
+              4.68
             ]
           },
           "staysWent": {},
@@ -446,21 +451,21 @@
           "stops": []
         }
       ],
-      "seconds": 32
+      "seconds": 31
     },
     {
       "function": 6,
       "does": "The two front doors open.",
       "verdict": "shown",
-      "msOneCall": 179,
+      "msOneCall": 183,
       "msPerStep": 7,
       "time": {
         "open": 7,
         "collisions": 0,
         "first": 0,
-        "reach": 34,
+        "reach": 33,
         "A": 1,
-        "B": 10
+        "B": 23
       },
       "stop": {
         "control": "p1190 43093",
@@ -483,8 +488,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.291,
-          "ms": 257,
-          "msOneCall": 179,
+          "ms": 273,
+          "msOneCall": 183,
           "stops": [
             "1177/1524"
           ],
@@ -504,8 +509,8 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 25,
-          "msOneCall": 23,
+          "ms": 26,
+          "msOneCall": 28,
           "stops": [
             "1025/1174"
           ],
@@ -525,8 +530,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 25,
-          "msOneCall": 22,
+          "ms": 26,
+          "msOneCall": 26,
           "stops": [
             "908/1229"
           ],
@@ -546,8 +551,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.291,
-          "ms": 257,
-          "msOneCall": 40,
+          "ms": 223,
+          "msOneCall": 31,
           "stops": [
             "1222/1534"
           ],
@@ -574,19 +579,31 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             24.38,
-            75.1
+            75.12
           ],
           "moved": [
             "p1171 11954"
           ],
           "went": {
             "p1171 11954": [
-              146.26,
-              75.1
+              146.3,
+              75.12
             ],
             "p1216 11954": [
               0,
@@ -596,7 +613,8 @@
           "staysWent": {},
           "staysMoved": [],
           "stops": [
-            "1177/1524"
+            "1177/1524",
+            "1025/1174"
           ]
         },
         {
@@ -613,11 +631,19 @@
             {
               "kind": "round",
               "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
-            23.88,
-            73.31
+            24.37,
+            75.08
           ],
           "moved": [
             "p1216 11954"
@@ -628,15 +654,16 @@
               0
             ],
             "p1216 11954": [
-              143.28,
-              73.31
+              146.23,
+              75.08
             ]
           },
           "staysWent": {},
           "staysMoved": [],
           "stops": [
             "908/1229",
-            "1222/1534"
+            "1222/1534",
+            "1030/1219"
           ]
         }
       ],
@@ -656,7 +683,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 52
+      "seconds": 64
     }
   ]
 }

@@ -1,17 +1,22 @@
 {
   "set": "8835-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:19:11.743Z",
-  "load": 6.1,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:32:58.798Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 235,
-  "seconds": 77,
+  "seconds": 79,
   "functions": [
     {
       "function": 1,
       "does": "The crank handle on the big grey wheel on the cab's right side raises and lowers the forks: its worm turns a 24-tooth gear on a shaft under the cab, which through two 16-tooth gears and the crown gear on the front axle turns an 8-tooth gear on the mast's bottom axle, and that axle's sprocket drives the chain that carries the forks up the mast.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 11,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 44,
-          "msOneCall": 10,
+          "ms": 46,
+          "msOneCall": 11,
           "stops": [],
           "moved": {
             "p63 2823 against p29 3703": [
@@ -174,7 +179,7 @@
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 0,
+        "A": 1,
         "B": 10
       },
       "stop": {
@@ -198,7 +203,7 @@
           ],
           "asked": 1.5,
           "went": 1.081,
-          "ms": 50,
+          "ms": 61,
           "msOneCall": 7,
           "stops": [
             "179/208"
@@ -234,7 +239,7 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 60,
+          "ms": 62,
           "msOneCall": 3,
           "stops": [],
           "moved": {
@@ -323,7 +328,9 @@
             ]
           },
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "179/208"
+          ]
         }
       ],
       "stopsJudged": [
@@ -337,13 +344,13 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "The yellow round knob on the cab roof steers the rear wheels: its vertical axle runs down through the cab to a bevel gear, which turns an 8-tooth gear on the rack under the rear, pushing the steering arms.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 11,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -362,7 +369,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 31,
-          "msOneCall": 10,
+          "msOneCall": 11,
           "stops": [],
           "moved": {
             "p13 3743": [
@@ -404,7 +411,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
+          "ms": 24,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -470,7 +477,7 @@
           ],
           "controlWent": [
             0,
-            119.73
+            118.52
           ],
           "moved": [
             "p13 3743",
@@ -481,24 +488,24 @@
           ],
           "went": {
             "p13 3743": [
-              20.94,
+              21.44,
               0
             ],
             "p9 4261": [
               0,
-              30.35
+              31.1
             ],
             "p15 4261": [
               0,
-              30.35
+              31.1
             ],
             "p14 2695c01": [
-              10.47,
-              34.1
+              10.72,
+              34.94
             ],
             "p18 2695c01": [
-              10.47,
-              34.1
+              10.72,
+              34.94
             ]
           },
           "staysWent": {
@@ -516,7 +523,10 @@
             ]
           },
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "0/15",
+            "1/9"
+          ]
         }
       ],
       "seconds": 11
@@ -525,7 +535,7 @@
       "function": 4,
       "does": "The four wheels roll freely; there's no drive to them.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 12,
       "msPerStep": 1,
       "time": {
         "open": 4,
@@ -533,7 +543,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -544,7 +554,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 44,
-          "msOneCall": 11,
+          "msOneCall": 12,
           "stops": [],
           "moved": {}
         },
@@ -553,8 +563,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 36,
-          "msOneCall": 3,
+          "ms": 38,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -563,33 +573,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 34,
-          "msOneCall": 3,
+          "ms": 32,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p232 2695c01",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 30,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p14 2695c01",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 30,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p14 2695c01",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
@@ -599,11 +589,31 @@
           "moved": {}
         },
         {
+          "control": "p14 2695c01",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 29,
+          "msOneCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p14 2695c01",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 28,
+          "msOneCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
           "control": "p18 2695c01",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
+          "ms": 32,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -613,8 +623,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 29,
-          "msOneCall": 2,
+          "ms": 27,
+          "msOneCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -646,7 +656,7 @@
           ],
           "controlWent": [
             0,
-            101.21
+            129.25
           ],
           "moved": [],
           "went": {},
@@ -680,7 +690,7 @@
           ],
           "controlWent": [
             0,
-            122.35
+            142.05
           ],
           "moved": [],
           "went": {},
@@ -714,7 +724,7 @@
           ],
           "controlWent": [
             0,
-            172.12
+            172.01
           ],
           "moved": [],
           "went": {},
@@ -748,7 +758,7 @@
           ],
           "controlWent": [
             0,
-            63.81
+            155.15
           ],
           "moved": [],
           "went": {},
@@ -757,7 +767,7 @@
           "stops": []
         }
       ],
-      "seconds": 42
+      "seconds": 43
     }
   ]
 }

@@ -1,25 +1,30 @@
 {
   "set": "42125-1",
-  "commit": "1a05f38f",
-  "date": "2026-12-02T11:50:00.582Z",
-  "load": 8.6,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T16:24:30.742Z",
+  "load": 4.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 1644,
-  "seconds": 400,
+  "seconds": 427,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel steers the front wheels: its column runs forward through two universal joints to a pair of 16 tooth gears, then a pair of 8 tooth gears to a 12 tooth gear that slides the steering rack across, turning both front hubs.",
       "verdict": "shown",
-      "msOneCall": 405,
-      "msPerStep": 34,
+      "msOneCall": 407,
+      "msPerStep": 36,
       "time": {
         "open": 29,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 3,
-        "B": 18
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.27,
           "went": 1.27,
-          "ms": 1213,
-          "msOneCall": 405,
+          "ms": 1323,
+          "msOneCall": 407,
           "stops": [],
           "moved": {
             "p441 87761": [
@@ -56,8 +61,8 @@
           "way": -1,
           "asked": 1.27,
           "went": -1.27,
-          "ms": 1244,
-          "msOneCall": 104,
+          "ms": 1291,
+          "msOneCall": 73,
           "stops": [],
           "moved": {
             "p441 87761": [
@@ -106,7 +111,7 @@
           ],
           "controlWent": [
             0,
-            77.53
+            74.18
           ],
           "moved": [
             "p441 87761",
@@ -115,16 +120,16 @@
           ],
           "went": {
             "p441 87761": [
-              20.3,
+              19.42,
               0
             ],
             "p339 42125 - 23801": [
-              0.43,
-              29.94
+              0.42,
+              28.84
             ],
             "p343 42125 - 23801": [
-              0.44,
-              30.27
+              0.43,
+              29.27
             ]
           },
           "staysWent": {
@@ -135,7 +140,8 @@
           },
           "staysMoved": [],
           "stops": [
-            "339/431"
+            "339/431",
+            "343/434"
           ]
         }
       ],
@@ -145,10 +151,10 @@
       "function": 2,
       "does": "Rolling the car turns the V8 engine: the rear wheels drive the differential, which turns a shaft forward to a 20 tooth gear, which turns the crankshaft's 12 tooth gear, and the crankshaft pumps the eight pistons up and down in their two tilted banks.",
       "verdict": "shown",
-      "msOneCall": 370,
-      "msPerStep": 41,
+      "msOneCall": 432,
+      "msPerStep": 42,
       "time": {
-        "open": 42,
+        "open": 44,
         "collisions": 0,
         "first": 0,
         "reach": 2,
@@ -163,8 +169,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1693,
-          "msOneCall": 370,
+          "ms": 1780,
+          "msOneCall": 432,
           "stops": [],
           "moved": {
             "p15 62821": [
@@ -190,8 +196,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1719,
-          "msOneCall": 93,
+          "ms": 1817,
+          "msOneCall": 105,
           "stops": [],
           "moved": {
             "p15 62821": [
@@ -217,8 +223,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1738,
-          "msOneCall": 97,
+          "ms": 1815,
+          "msOneCall": 108,
           "stops": [],
           "moved": {
             "p15 62821": [
@@ -244,7 +250,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1668,
+          "ms": 1764,
           "msOneCall": 97,
           "stops": [],
           "moved": {
@@ -294,7 +300,7 @@
           ],
           "controlWent": [
             0,
-            90.08
+            86.65
           ],
           "moved": [
             "p15 62821",
@@ -304,14 +310,14 @@
           "went": {
             "p15 62821": [
               0,
-              90.07
+              86.64
             ],
             "p165 2853": [
-              19.99,
-              177.36
+              20,
+              178.19
             ],
             "p181 2851 against p150 2850b": [
-              17.01,
+              17.41,
               0
             ]
           },
@@ -381,16 +387,16 @@
           "stops": []
         }
       ],
-      "seconds": 87
+      "seconds": 90
     },
     {
       "function": 3,
       "does": "The rear differential lets the rear wheels turn at different speeds in a corner: holding the engine, one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 293,
-      "msPerStep": 11,
+      "msOneCall": 321,
+      "msPerStep": 12,
       "time": {
-        "open": 27,
+        "open": 30,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -405,8 +411,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 487,
-          "msOneCall": 293,
+          "ms": 502,
+          "msOneCall": 321,
           "stops": [],
           "moved": {
             "p3025 44771 against p15 62821": [
@@ -420,7 +426,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 487,
+          "ms": 503,
           "msOneCall": 27,
           "stops": [],
           "moved": {
@@ -458,7 +464,7 @@
           ],
           "controlWent": [
             0,
-            108.67
+            108.98
           ],
           "moved": [
             "p3025 44771 against p15 62821"
@@ -466,7 +472,7 @@
           "went": {
             "p3025 44771 against p15 62821": [
               0,
-              108.67
+              108.98
             ]
           },
           "staysWent": {},
@@ -474,21 +480,21 @@
           "stops": []
         }
       ],
-      "seconds": 42
+      "seconds": 44
     },
     {
       "function": 6,
       "does": "The rear wheels ride on their own suspension arms with shock absorbers.",
       "verdict": "shown",
-      "msOneCall": 349,
-      "msPerStep": 36,
+      "msOneCall": 406,
+      "msPerStep": 41,
       "time": {
-        "open": 40,
+        "open": 44,
         "collisions": 0,
         "first": 0,
         "reach": 2,
-        "A": 7,
-        "B": 26
+        "A": 8,
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -498,8 +504,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1525,
-          "msOneCall": 349,
+          "ms": 1627,
+          "msOneCall": 406,
           "stops": [],
           "moved": {}
         },
@@ -508,8 +514,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1539,
-          "msOneCall": 86,
+          "ms": 1658,
+          "msOneCall": 95,
           "stops": [],
           "moved": {}
         },
@@ -518,8 +524,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1559,
-          "msOneCall": 85,
+          "ms": 1740,
+          "msOneCall": 98,
           "stops": [],
           "moved": {}
         },
@@ -528,8 +534,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1520,
-          "msOneCall": 85,
+          "ms": 1773,
+          "msOneCall": 100,
           "stops": [],
           "moved": {}
         }
@@ -561,7 +567,7 @@
           ],
           "controlWent": [
             0,
-            155.33
+            148.67
           ],
           "moved": [],
           "went": {},
@@ -579,11 +585,23 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            60.16
+            67.22
           ],
           "moved": [],
           "went": {},
@@ -592,7 +610,7 @@
           "stops": []
         }
       ],
-      "seconds": 75
+      "seconds": 92
     },
     {
       "function": 7,
@@ -601,12 +619,12 @@
       "msOneCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 40,
+        "open": 44,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -670,8 +688,8 @@
             }
           ],
           "controlWent": [
-            25.4,
-            32.98
+            24.41,
+            31.67
           ],
           "moved": [],
           "went": {},
@@ -698,8 +716,8 @@
             }
           ],
           "controlWent": [
-            45.89,
-            61.71
+            45.14,
+            60.6
           ],
           "moved": [],
           "went": {},
@@ -711,21 +729,21 @@
           ]
         }
       ],
-      "seconds": 59
+      "seconds": 61
     },
     {
       "function": 8,
       "does": "The front wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 374,
-      "msPerStep": 37,
+      "msOneCall": 401,
+      "msPerStep": 40,
       "time": {
-        "open": 40,
+        "open": 42,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 7,
-        "B": 40
+        "B": 41
       },
       "stop": null,
       "stops": [],
@@ -735,8 +753,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1574,
-          "msOneCall": 374,
+          "ms": 1631,
+          "msOneCall": 401,
           "stops": [],
           "moved": {}
         },
@@ -745,8 +763,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1585,
-          "msOneCall": 101,
+          "ms": 1638,
+          "msOneCall": 100,
           "stops": [],
           "moved": {}
         },
@@ -755,8 +773,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1566,
-          "msOneCall": 98,
+          "ms": 1699,
+          "msOneCall": 100,
           "stops": [],
           "moved": {}
         },
@@ -765,8 +783,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1545,
-          "msOneCall": 95,
+          "ms": 1638,
+          "msOneCall": 112,
           "stops": [],
           "moved": {}
         }
@@ -797,8 +815,8 @@
             }
           ],
           "controlWent": [
-            0.46,
-            122.27
+            0.5,
+            108.61
           ],
           "moved": [],
           "went": {},
@@ -831,8 +849,8 @@
             }
           ],
           "controlWent": [
-            0.56,
-            92.36
+            0.5,
+            108.53
           ],
           "moved": [],
           "went": {},
@@ -841,7 +859,7 @@
           "stops": []
         }
       ],
-      "seconds": 88
+      "seconds": 91
     }
   ]
 }

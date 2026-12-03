@@ -1,25 +1,30 @@
 {
   "set": "9396-1",
-  "commit": "d27c448a",
-  "date": "2026-12-02T09:12:27.452Z",
-  "load": 17.4,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T16:44:18.215Z",
+  "load": 4.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 956,
-  "seconds": 252,
+  "seconds": 272,
   "functions": [
     {
       "function": 3,
       "does": "With the other lever toward the hoist symbol, the knob winds the rescue winch above the side door, raising or lowering the hook on its string.",
       "verdict": "shown",
-      "msOneCall": 508,
-      "msPerStep": 73,
+      "msOneCall": 520,
+      "msPerStep": 71,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
-        "first": 3,
+        "first": 2,
         "reach": 0,
         "A": 5,
-        "B": 23
+        "B": 33
       },
       "stop": {
         "control": "p367 32269",
@@ -39,8 +44,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.907,
-          "ms": 1881,
-          "msOneCall": 508,
+          "ms": 1836,
+          "msOneCall": 520,
           "stops": [
             "347/1039"
           ],
@@ -60,8 +65,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 2543,
-          "msOneCall": 326,
+          "ms": 2363,
+          "msOneCall": 304,
           "stops": [],
           "moved": {
             "p570 32073": [
@@ -93,16 +98,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true
             }
           ],
           "controlWent": [
             0,
-            124.82
+            82.83
           ],
           "moved": [
             "p570 32073",
@@ -111,16 +118,19 @@
           "went": {
             "p570 32073": [
               0,
-              151.96
+              138.06
             ],
             "p575 30395": [
-              41.59,
+              27.6,
               0
             ]
           },
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "347/1039",
+            "1045/1472"
+          ]
         }
       ],
       "stopsJudged": [
@@ -134,21 +144,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 36
+      "seconds": 45
     },
     {
       "function": 6,
       "does": "The wheels roll freely when the landing gear is down.",
       "verdict": "shown",
-      "msOneCall": 543,
-      "msPerStep": 102,
+      "msOneCall": 551,
+      "msPerStep": 96,
       "time": {
-        "open": 11,
+        "open": 10,
         "collisions": 0,
         "first": 0,
-        "reach": 22,
-        "A": 25,
-        "B": 159
+        "reach": 20,
+        "A": 22,
+        "B": 175
       },
       "stop": null,
       "stops": [],
@@ -158,8 +168,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4350,
-          "msOneCall": 543,
+          "ms": 3894,
+          "msOneCall": 551,
           "stops": [],
           "moved": {}
         },
@@ -168,8 +178,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 4256,
-          "msOneCall": 287,
+          "ms": 4108,
+          "msOneCall": 290,
           "stops": [],
           "moved": {}
         },
@@ -178,8 +188,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4170,
-          "msOneCall": 297,
+          "ms": 3869,
+          "msOneCall": 259,
           "stops": [],
           "moved": {}
         },
@@ -188,8 +198,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 4199,
-          "msOneCall": 312,
+          "ms": 3763,
+          "msOneCall": 250,
           "stops": [],
           "moved": {}
         },
@@ -198,8 +208,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1243,
-          "msOneCall": 271,
+          "ms": 1031,
+          "msOneCall": 256,
           "stops": [],
           "moved": {}
         },
@@ -208,8 +218,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1248,
-          "msOneCall": 293,
+          "ms": 1006,
+          "msOneCall": 252,
           "stops": [],
           "moved": {}
         },
@@ -218,8 +228,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1196,
-          "msOneCall": 276,
+          "ms": 921,
+          "msOneCall": 290,
           "stops": [],
           "moved": {}
         },
@@ -228,8 +238,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1213,
-          "msOneCall": 270,
+          "ms": 985,
+          "msOneCall": 253,
           "stops": [],
           "moved": {}
         }
@@ -261,7 +271,7 @@
           ],
           "controlWent": [
             0,
-            141.72
+            142.02
           ],
           "moved": [],
           "went": {},
@@ -287,11 +297,15 @@
             {
               "kind": "along",
               "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0,
-            171.66
+            147.04
           ],
           "moved": [],
           "went": {},
@@ -325,7 +339,7 @@
           ],
           "controlWent": [
             0,
-            106.32
+            102.86
           ],
           "moved": [],
           "went": {},
@@ -368,7 +382,7 @@
           "stops": []
         }
       ],
-      "seconds": 217
+      "seconds": 227
     }
   ]
 }
