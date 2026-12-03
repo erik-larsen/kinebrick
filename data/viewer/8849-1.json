@@ -1,22 +1,24 @@
 {
   "set": "8849-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:15:48.958Z",
-  "load": 4.5,
+  "commit": "02425ccf",
+  "date": "2026-12-03T22:16:34.853Z",
+  "load": 13.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 329,
-  "seconds": 98,
+  "seconds": 100,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel steers the front wheels: the column drives a shaft under the bonnet through a universal joint, and two 8-tooth gears at the front of that shaft slide the rack on the tie rod, which swings both steering arms.",
       "verdict": "shown",
-      "msOneCall": 18,
+      "msOneCall": 16,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 84,
-          "msOneCall": 18,
+          "ms": 115,
+          "msOneCall": 16,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p118 3707": [
@@ -69,8 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 63,
-          "msOneCall": 3,
+          "ms": 67,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p118 3707": [
@@ -171,13 +175,14 @@
           ]
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 2,
       "does": "The exhaust stack on the bonnet turns as the steering wheel turns: a bevel gear on the steering shaft drives a bevel gear at the foot of the stack's long upright axle.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 17,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -185,7 +190,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -195,8 +200,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 87,
-          "msOneCall": 19,
+          "ms": 103,
+          "msOneCall": 17,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p150 3708": [
@@ -214,8 +220,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 69,
-          "msOneCall": 3,
+          "ms": 65,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p150 3708": [
@@ -290,8 +297,9 @@
         "result": "partly",
         "reason": "Under a hand the front axle rocks 63 degrees, but the axle p118, listed to stay, turns 9.85 degrees with it. The viewer's own turn does not take the control p97. Full viewer sweep at ac22e339, decision 363."
       },
-      "verdict": "not shown",
+      "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
         "open": 2,
@@ -311,6 +319,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p100 4261": [
@@ -338,6 +347,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p100 4261": [
@@ -388,33 +398,30 @@
           "went": {
             "p100 4261": [
               41.76,
-              32.5
+              32.78
             ],
             "p101 4261": [
               41.76,
-              32.5
+              32.78
             ],
             "p114 3743": [
-              2.02,
+              1.72,
               31.82
             ]
           },
           "staysWent": {
             "p118 3707": [
               0,
-              5.04
+              0
             ]
           },
-          "staysMoved": [
-            "p118 3707"
-          ],
+          "staysMoved": [],
           "stops": [
             "116/155",
             "117/154"
           ]
         }
       ],
-      "why": "by hand: p118 3707 listed to stay moved",
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
       "seconds": 7
     },
@@ -422,7 +429,8 @@
       "function": 4,
       "does": "Rolling the tractor turns the power take-off shaft sticking out at the back: a 24-tooth gear on the left rear half-axle drives an 8-tooth gear on a cross shaft, whose 24-tooth gear turns a crown gear on the short shaft out the back, three times as fast as the wheels.",
       "verdict": "shown",
-      "msOneCall": 20,
+      "msOneCall": 17,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -440,8 +448,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 87,
-          "msOneCall": 20,
+          "ms": 107,
+          "msOneCall": 17,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p52 3707": [
@@ -460,7 +469,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 60,
-          "msOneCall": 3,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p52 3707": [
@@ -528,7 +538,8 @@
       "function": 5,
       "does": "The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "msOneCall": 20,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -546,8 +557,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 74,
-          "msOneCall": 17,
+          "ms": 100,
+          "msOneCall": 20,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p55 4716": [
@@ -589,8 +601,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 49,
+          "ms": 61,
           "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p55 4716": [
@@ -711,7 +724,8 @@
       "function": 7,
       "does": "The four wheels roll; the front wheels turn freely on their own axles.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 15,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 5,
@@ -729,8 +743,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 91,
-          "msOneCall": 19,
+          "ms": 106,
+          "msOneCall": 15,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -739,8 +754,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 60,
-          "msOneCall": 3,
+          "ms": 67,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -749,8 +765,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 55,
+          "ms": 63,
           "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -759,8 +776,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 54,
+          "ms": 62,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -769,18 +787,20 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 58,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p263 4266",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
           "ms": 56,
+          "msOneCall": 1,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p263 4266",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 62,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -789,8 +809,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 59,
-          "msOneCall": 3,
+          "ms": 61,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -800,7 +821,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 57,
-          "msOneCall": 3,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }

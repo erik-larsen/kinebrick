@@ -1,30 +1,32 @@
 {
   "set": "9394-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:35:52.624Z",
-  "load": 3.1,
+  "commit": "02425ccf",
+  "date": "2026-12-03T22:32:25.234Z",
+  "load": 21.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 466,
-  "seconds": 72,
+  "seconds": 113,
   "functions": [
     {
       "function": 1,
       "does": "Turning the round exhaust nozzle at the tail sweeps both wings back and forward together: the nozzle's 24-tooth gear turns a small gear on an axle with a worm, the worm turns a 24-tooth gear whose two gears drive a pair of racks along the fuselage, and the racks' cross axle pushes a link to each wing, which pivots near the wing root.",
       "verdict": "shown",
-      "msOneCall": 73,
-      "msPerStep": 9,
+      "msOneCall": 98,
+      "msNextCall": 37,
+      "msPerStep": 12,
       "time": {
-        "open": 2,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 16
       },
       "stop": {
         "control": "p284 56145",
@@ -44,8 +46,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.395,
-          "ms": 344,
-          "msOneCall": 73,
+          "ms": 574,
+          "msOneCall": 98,
+          "msNextCall": 37,
           "stops": [
             "315/477"
           ],
@@ -89,8 +92,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 323,
-          "msOneCall": 27,
+          "ms": 503,
+          "msOneCall": 32,
+          "msNextCall": 37,
           "stops": [],
           "moved": {
             "p79 3648b": [
@@ -219,21 +223,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 21
     },
     {
       "function": 2,
       "does": "The smooth grey axle joiner low on the fuselage's left side raises and lowers the landing gear: it turns a worm, which turns a small gear on a long axle along the belly, and knob gears at its ends swing the nose leg and, through a cross axle, the two main legs.",
       "verdict": "shown",
-      "msOneCall": 70,
-      "msPerStep": 13,
+      "msOneCall": 125,
+      "msNextCall": 49,
+      "msPerStep": 21,
       "time": {
-        "open": 2,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -243,8 +248,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 407,
-          "msOneCall": 70,
+          "ms": 881,
+          "msOneCall": 125,
+          "msNextCall": 49,
           "stops": [],
           "moved": {
             "p28 4716": [
@@ -290,8 +296,9 @@
           "way": -1,
           "asked": 0.17,
           "went": -0.17,
-          "ms": 61,
-          "msOneCall": 22,
+          "ms": 97,
+          "msOneCall": 18,
+          "msNextCall": 41,
           "stops": [],
           "moved": {
             "p28 4716": [
@@ -419,21 +426,22 @@
           ]
         }
       ],
-      "seconds": 13
+      "seconds": 21
     },
     {
       "function": 4,
       "does": "Moving the control stick in the cockpit forward and back tilts the two tailplanes: rods along the fuselage carry the stick's movement to a crank on the tailplanes' common axle.",
       "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 5
+        "B": 7
       },
       "stop": null,
       "stops": [],
@@ -445,6 +453,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p196 40490": [
@@ -484,6 +493,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p196 40490": [
@@ -586,21 +596,22 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 8
+      "seconds": 11
     },
     {
       "function": 5,
       "does": "The three landing gear wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 73,
-      "msPerStep": 9,
+      "msOneCall": 107,
+      "msNextCall": 32,
+      "msPerStep": 13,
       "time": {
-        "open": 4,
+        "open": 10,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
-        "A": 1,
-        "B": 30
+        "reach": 3,
+        "A": 2,
+        "B": 44
       },
       "stop": null,
       "stops": [],
@@ -610,8 +621,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 389,
-          "msOneCall": 73,
+          "ms": 636,
+          "msOneCall": 107,
+          "msNextCall": 28,
           "stops": [],
           "moved": {}
         },
@@ -620,8 +632,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 366,
-          "msOneCall": 23,
+          "ms": 524,
+          "msOneCall": 18,
+          "msNextCall": 26,
           "stops": [],
           "moved": {}
         },
@@ -630,8 +643,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 116,
-          "msOneCall": 21,
+          "ms": 195,
+          "msOneCall": 18,
+          "msNextCall": 29,
           "stops": [],
           "moved": {}
         },
@@ -640,8 +654,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 114,
-          "msOneCall": 26,
+          "ms": 195,
+          "msOneCall": 22,
+          "msNextCall": 25,
           "stops": [],
           "moved": {}
         },
@@ -650,8 +665,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 118,
-          "msOneCall": 21,
+          "ms": 196,
+          "msOneCall": 17,
+          "msNextCall": 32,
           "stops": [],
           "moved": {}
         },
@@ -660,8 +676,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 117,
-          "msOneCall": 21,
+          "ms": 206,
+          "msOneCall": 20,
+          "msNextCall": 29,
           "stops": [],
           "moved": {}
         }
@@ -770,7 +787,7 @@
           "stops": []
         }
       ],
-      "seconds": 38
+      "seconds": 59
     }
   ]
 }
