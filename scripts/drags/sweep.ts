@@ -644,7 +644,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const was = most.get(ref) ?? [0, 0];
       most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
     };
-    const drags: { kind: string; amount: number }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; back?: [number, number] | null }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][]) => {
@@ -714,7 +714,17 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       }, control);
       const reached = (x: [number, number] | undefined) => !!x && (x[0] >= MOVED || x[1] >= MOVED);
       const ways = await handWays(v, control);
+      // Every way begins from where B began (decision 493), as part A restores before each
+      // function: a way tests what a hand can do from the built pose, and its verdict doesn't
+      // depend on the order of the ways, which a joint's sense sets and which renumbered bodies
+      // flip (the 42106's function 4 on the clips branch: its second way began where the first left
+      // the legs, and rolled the trailer 4.2 LDU). Snapshot before the first way, restored before each later one.
+      const bStart = await v.where([control]);
+      await v.page.evaluate(() => { (window as any).sweepB = (window as any).kinebrick.kin.snapshot(); });
+      let firstWay = true;
       for (const w of ways) {
+        if (!firstWay) await v.page.evaluate(() => { const k = (window as any).kinebrick; k.kin.restore((window as any).sweepB); k.setup.onMoved(); });
+        firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
         const start = await jointNow();
@@ -732,7 +742,18 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
           if (!keepTurning || !(await v.aim(control))) break;
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}) });
+        // Whether a hand brings the control back (decision 493: what the next way, begun where this
+        // one ended, used to show): one stroke the other way, and the control's distance from where
+        // B began, in LDU and degrees, as `back`; null where the control can't be taken again.
+        let back: [number, number] | null = null;
+        if (await v.aim(control)) {
+          await v.press();
+          if (w.kind === 'round') await v.turn(control, -w.amount);
+          else await v.push(-w.dx, -w.dy);
+          const [b] = await v.moved([control], bStart);
+          back = [b.ldu, b.degrees];
+        }
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), back });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
