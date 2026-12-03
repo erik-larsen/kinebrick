@@ -55,6 +55,8 @@
 //      stored as `mode`) is written over; without both, such a run says so at its start and end and
 //      leaves the record as it is (decision 474).
 //   … --back   part B's stroke back after each way, kept as `back` (decision 502; off by default).
+//   … --no-settle  part B's strokes without the wait after each pointer move (decision 506; the
+//      wait is on by default, and part of the mode).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
 //   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record's mode as `viewer` (in the mode guard). Never with records in data/viewer: give KB_SWEEP_OUT too.
@@ -87,6 +89,10 @@ const PUSHES: [number, number][] = [[120, 0], [-120, 0], [0, 120], [0, -120]];
 // radians, as a knob is turned; or this many pixels along the way it goes.
 const HAND_TURN = 1.5;
 const HAND_PUSH = 150;
+// Part B waits after each pointer move of a stroke until the viewer has worked it off (decision 506),
+// at most this long a move, in ms: a control that turns without end or a slow model doesn't hang the
+// sweep. A way whose moves met it says how many (movesLimited in its drag).
+const MOVE_SETTLE_MS = 10_000;
 // How a collision stop is judged (decision 252 of 2026-11-20). A stop is right where the real part
 // has an end (a door against its frame, steering at its lock), and wrong where it turns without
 // end. The kinds that turn without end are a first sieve (a function with one of them and no kind
@@ -114,6 +120,11 @@ const listed = args.includes('--listed');
 // where B began kept as the drag's `back`. Off by default: nobody judges it, and it nearly doubled part
 // B's time. Not in the mode (decision 474), as it turns no verdict (proved on six sets).
 const strokeBack = args.includes('--back');
+// Decision 506: part B waits after each pointer move until the viewer has worked it off (see
+// MOVE_SETTLE_MS), so that how far a stroke takes the model doesn't turn on the machine's load (the
+// 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
+// one after another, as before; it is part of the mode.
+const settleMoves = !args.includes('--no-settle');
 const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
 // a set's stored record says so as it starts and as it ends, and writes no record over it unless
@@ -121,17 +132,18 @@ const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check 
 // `viewer`: the settings KB_VIEWER_SETTINGS put on every viewer address (e.g. freeparts=off), absent
 // where there are none (the orchestrator's ruling of 2026-12-03): a record made with a setting never
 // writes over one made without, or the other way, unless --force --new-mode.
-type Mode = { a: boolean; shift: boolean; listed: boolean; viewer?: string };
-const mode: Mode = { a: aOnly, shift: shiftFirst, listed, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}) };
+type Mode = { a: boolean; shift: boolean; listed: boolean; settle: boolean; viewer?: string };
+const mode: Mode = { a: aOnly, shift: shiftFirst, listed, settle: settleMoves, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}) };
 const newMode = args.includes('--new-mode');
 // A record's mode: its own, or, for a record from before decision 474, read from its `part`.
-const modeOf = (rec: { mode?: Mode; part?: string }): Mode => rec.mode ?? { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held') };
-const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.viewer ? `KB_VIEWER_SETTINGS=${m.viewer}` : ''].filter(Boolean).join(' ') || 'no options';
+// A record from before decision 506 was swept without the settle.
+const modeOf = (rec: { mode?: Partial<Mode>; part?: string }): Mode => (rec.mode ? { a: !!rec.mode.a, shift: !!rec.mode.shift, listed: !!rec.mode.listed, settle: rec.mode.settle === true, ...(rec.mode.viewer ? { viewer: rec.mode.viewer } : {}) } : { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held'), settle: false });
+const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.settle ? '' : '--no-settle', m.viewer ? `KB_VIEWER_SETTINGS=${m.viewer}` : ''].filter(Boolean).join(' ') || 'no options';
 // How the set's stored record's mode differs from this run's, or null where it doesn't (or there is none).
 const modeDiffers = (set: string): string | null => {
   if (!existsSync(outFile(set))) return null;
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
-  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
+  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
 const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
@@ -255,7 +267,7 @@ if (args[0] === '--judge') {
     for (let set = queue.shift(); set; set = queue.shift()) {
       const started = Date.now();
       const code = await new Promise<number>((done) => {
-        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(strokeBack ? ['--back'] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
+        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(strokeBack ? ['--back'] : []), ...(settleMoves ? [] : ['--no-settle'])], { stdio: ['ignore', 'inherit', 'inherit'] });
         child.on('close', (c) => done(c ?? 1));
       });
       console.log(`${set}: ${code === 0 ? 'done' : `failed (${code})`} in ${Math.round((Date.now() - started) / 1000)} s`);
@@ -401,6 +413,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const stopsA = new Set<string>();
   const msA: number[] = [];
   const oneCalls: number[] = [];
+  const nextCalls: number[] = [];
   // How far A asked each control to turn, by the joint's way ([its + way, its - way], as the check's
   // record turned): the most B's strokes in that way go (see keepTurning).
   const askedA = new Map<string, number[]>();
@@ -502,8 +515,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             let went = 0;
             let how = 'turned';
             // One call of one step from the start pose, as a drag makes them (decision 258): what
-            // the user waits for each time the pointer moves.
+            // the user waits for on the first pointer move. The measured turn's own first step, from
+            // the built state (its start to the end of its first collision test), so that no call
+            // before it warms the solver. nextCall: one more call of one step, timed after the measured
+            // turn and its restore, on the solver that turn warmed (what each later move waits for);
+            // none where the turn rebuilt the mechanism (orders of 2026-12-03).
             let oneCall: number | null = null;
+            let nextCall: number | null = null;
             // Controls worked together are turned as the check turns them (its turn in
             // check-functions.ts): the others set to turn with this one, the drag's holds, its joint
             // turned. Not turnPart, which turns only a part that turns like a knob: a car's wheel on
@@ -520,12 +538,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               return turned;
             };
             const turn = (amount: number) => (withIt.length ? turnTogether(amount) : k.interaction.turnPart(control, amount, k.setup.camera.position));
-            if (k.mech.roles[control] !== 'motor') {
-              const t1 = performance.now();
-              turn(way * step);
-              oneCall = performance.now() - t1;
-              k.kin.restore(snap);
-            }
             // Each part's motion added up over the turn, piece by piece (decision 291): sampled at
             // each of the solver's steps, which ask the collision test (blockedBy) whether they may
             // stand, as the check's turnMeasuring adds them up. Measured from start to end alone, a
@@ -570,14 +582,16 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             k.kin.onRestore = () => {
               putBack = poseKey();
             };
-            const [gaveWay, retakes] = [k.kin.stopsGivenWay, k.kin.retakes];
+            const [gaveWay, retakes] = [k.kin.stopsGivenWay ?? 0, k.kin.retakes ?? 0];
             const blockedBy = k.setup.blockedBy;
+            let t0 = 0;
             k.setup.blockedBy = () => {
               const hit = blockedBy();
+              if (oneCall === null) oneCall = performance.now() - t0;
               if (!hit) sample();
               return hit;
             };
-            const t0 = performance.now();
+            t0 = performance.now();
             if (k.mech.roles[control] === 'motor') how = 'motor';
             else {
               try {
@@ -590,6 +604,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             k.setup.blockedBy = blockedBy;
             sample();
             const ms = performance.now() - t0;
+            // A turn that never asked the collision test made no step: its whole time is the one call.
+            if (how !== 'motor' && oneCall === null) oneCall = ms;
             // The drag let go: a catch past its shift angle shifts its ring (see shiftDue).
             let shiftedRing = false;
             if (dragEnd && k.setup.shiftDue?.()) {
@@ -612,19 +628,28 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
             const rebuilt = k.mech !== mechBefore;
             if (!rebuilt) k.kin.restore(snap);
-            return { went, ms, how, moved, oneCall, shiftedRing, rebuilt, gaveWay: k.kin.stopsGivenWay - gaveWay, retakes: k.kin.retakes - retakes, dropped };
+            if (!rebuilt && k.mech.roles[control] !== 'motor') {
+              const t1 = performance.now();
+              turn(way * step);
+              nextCall = performance.now() - t1;
+              k.kin.restore(snap);
+            }
+            return { went, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt, gaveWay: (k.kin.stopsGivenWay ?? 0) - gaveWay, retakes: (k.kin.retakes ?? 0) - retakes, dropped };
           },
           { control, asked, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
-        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
-        // The ways where the free-parts rule's holds gave way or it took the drag again, and how many
-        // samples of steps put back were dropped (decision 498), on the error output.
+        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
+        // The ways where the free-parts rule's holds gave way or it took the drag again (counts the
+        // rule keeps; 0 without it), and how many samples of steps put back were dropped (decision
+        // 498), on the error output.
         if (r.gaveWay || r.retakes || r.dropped) console.error(`put back: ${fnKey} ${ref} way ${way > 0 ? '+' : '-'}: ${r.gaveWay} gave way, ${r.retakes} taken again, ${r.dropped} samples dropped, ${Math.round(r.ms)} ms`);
         if (r.oneCall !== null) oneCalls.push(r.oneCall);
+        if (r.nextCall !== null) nextCalls.push(r.nextCall);
         let { went, ms } = r;
         let moved = r.moved;
         if (r.how === 'motor') ({ went, ms, moved } = await runMotor(v, control, way, asked, [...moves, ...stays]));
+        // The time a step over the measured turn's steps after the first (the first is the one call).
         const steps = Math.max(1, Math.abs(went) / MAX_STEP);
-        if (Math.abs(went) > 1e-6) msA.push(ms / steps);
+        if (Math.abs(went) > 1e-6) msA.push(r.how === 'motor' || r.oneCall === null || steps <= 1 ? ms / steps : (ms - r.oneCall) / (steps - 1));
         // A collision counts as a stop only where the turn fell short of what it asked: the solver
         // meets one on a long step and gets past it in shorter ones (the 8063's power take-off
         // went its full 1.5 rad, and its 60/106 was judged a stop of a part that turns without end).
@@ -653,7 +678,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (shifted?.seen && (await v.reach(control)) >= 0 && (await v.aim(control))) await v.press({ shift: true, release: true });
           if (askedPins.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), askedPins);
         }
-        A.push({ control: ref, way, ...(shiftedOthers.length ? { shiftOthers: shiftedOthers } : {}), ...(shifted ? { shift: shifted } : {}), ...(askedPins.length ? { pinsAsked: askedPins } : {}), ...(r.shiftedRing ? { ringShifted: true } : {}), asked: round(asked), went: round(went), ms: Math.round(ms), msOneCall: r.oneCall === null ? null : Math.round(r.oneCall), stops, ...(passed.length ? { passed } : {}), moved: Object.fromEntries([...moves, ...stays].map((m: Ref, k: number) => [m.ref, moved[k]])) });
+        A.push({ control: ref, way, ...(shiftedOthers.length ? { shiftOthers: shiftedOthers } : {}), ...(shifted ? { shift: shifted } : {}), ...(askedPins.length ? { pinsAsked: askedPins } : {}), ...(r.shiftedRing ? { ringShifted: true } : {}), asked: round(asked), went: round(went), ms: Math.round(ms), msOneCall: r.oneCall === null ? null : Math.round(r.oneCall), ...(r.nextCall !== null ? { msNextCall: Math.round(r.nextCall) } : {}), stops, ...(passed.length ? { passed } : {}), moved: Object.fromEntries([...moves, ...stays].map((m: Ref, k: number) => [m.ref, moved[k]])) });
       }
     }
     time.A += (Date.now() - tA) / 1000;
@@ -671,6 +696,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     progress(`${fnKey} B ${ref}`);
     const control = refOf(ref).part;
     const v = own(await timed('open', open(file, settings)));
+    v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
     await timed('collisions', collisionsReady(v));
     await timed('first', firstSteps(v, fn.first ?? []));
     const freeAskedB = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
@@ -698,7 +724,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const was = most.get(ref) ?? [0, 0];
       most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
     };
-    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][]) => {
@@ -797,6 +823,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const before = await v.where(watch);
         const start = await jointNow();
         let strokes = 0;
+        v.movesLimited = 0;
         for (;;) {
           const strokeFrom = await v.where([control]);
           await v.press();
@@ -822,7 +849,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const [b] = await v.moved([control], bStart);
           back = [b.ldu, b.degrees];
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}) });
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
@@ -857,7 +884,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   // The farthest the control turned in a way that a collision stopped, and the pair that stopped it.
   const stopped = (A as any[]).filter((a) => a.stops.length).sort((a, b) => Math.abs(b.went) - Math.abs(a.went))[0];
   const stop = stopped ? { control: stopped.control, way: stopped.way, went: stopped.went, asked: stopped.asked, by: stopped.stops } : null;
-  return { verdict: aShows && bShows ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  return { verdict: aShows && bShows ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The list's first steps, as a user does them: a catch or lever turned by its joint's angle (turned

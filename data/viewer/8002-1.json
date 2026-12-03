@@ -1,25 +1,27 @@
 {
   "set": "8002-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:46:28.000Z",
-  "load": 2.9,
+  "commit": "da73e5da",
+  "date": "2026-12-03T21:19:33.066Z",
+  "load": 7.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 535,
-  "seconds": 54,
+  "seconds": 57,
   "functions": [
     {
       "function": 1,
       "does": "The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor.",
       "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,6 +38,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p0 32009 against p305 32016": [
@@ -51,6 +54,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p0 32009 against p305 32016": [
@@ -106,14 +110,15 @@
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
       "msOneCall": 48,
-      "msPerStep": 5,
+      "msNextCall": 10,
+      "msPerStep": 6,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p551 32073",
@@ -133,8 +138,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
+          "ms": 120,
           "msOneCall": 48,
+          "msNextCall": 10,
           "stops": [],
           "moved": {
             "p564 6536 against p305 32016": [
@@ -152,8 +158,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.105,
-          "ms": 15,
-          "msOneCall": 6,
+          "ms": 17,
+          "msOneCall": 5,
+          "msNextCall": 8,
           "stops": [
             "558/560"
           ],
@@ -244,9 +251,10 @@
       },
       "verdict": "not shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -263,6 +271,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p619 6536 against p0 32009": [
@@ -286,6 +295,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p619 6536 against p0 32009": [
@@ -309,6 +319,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p619 6536 against p0 32009": [
@@ -332,6 +343,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p619 6536 against p0 32009": [
@@ -450,7 +462,7 @@
       ],
       "why": "by hand: p0 32009 listed to stay moved",
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 13
+      "seconds": 15
     },
     {
       "function": 5,
@@ -460,8 +472,9 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 49,
-      "msPerStep": 12,
+      "msOneCall": 47,
+      "msNextCall": 10,
+      "msPerStep": 58,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -489,8 +502,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.035,
-          "ms": 12,
-          "msOneCall": 49,
+          "ms": 58,
+          "msOneCall": 47,
+          "msNextCall": 10,
           "stops": [
             "16/45"
           ],
@@ -510,8 +524,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.663,
-          "ms": 39,
-          "msOneCall": 7,
+          "ms": 43,
+          "msOneCall": 5,
+          "msNextCall": 8,
           "stops": [
             "24/118"
           ],
@@ -596,6 +611,7 @@
       "does": "The single back leg swings up over the back to close the wheel, and down again to stand on.",
       "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
         "open": 3,
@@ -615,6 +631,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p197 32310 against p0 32009": [
@@ -630,6 +647,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p197 32310 against p0 32009": [
