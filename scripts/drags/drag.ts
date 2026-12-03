@@ -26,6 +26,8 @@ export type Viewer = {
   // With the pointer pressed: moves it by (dx, dy) pixels, or round `part`'s middle by `turn`
   // radians on the screen, then waits until nothing moves; then lets go.
   push(dx: number, dy: number): Promise<void>;
+  // Where aim() last put the pointer, in pixels: the point a press grabs.
+  pointer(): [number, number];
   // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
   // worked it off (interaction.dragBusy), at most that long a move (decision 506): how far a stroke
   // takes the model then turns on the strokes, not on how fast the machine works each move off.
@@ -245,6 +247,9 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         down = false;
       }
       return { said, freed: await freedNow() };
+    },
+    pointer() {
+      return [at[0], at[1]];
     },
     async push(dx, dy) {
       for (let i = 1; i <= 20; i++) {
