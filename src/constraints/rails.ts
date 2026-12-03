@@ -2,6 +2,7 @@
 
 import { Vector3 } from 'three';
 import type { Kinematics } from '../kinematics.ts';
+import { ALIGN_TOLERANCE } from '../inference/shared.ts';
 import { BodyRow, addPointVelocity, axisOf, STUD, UP, type Equations } from './equations.ts';
 
 export function rails(solver: Kinematics, eq: Equations) {
@@ -13,7 +14,8 @@ export function rails(solver: Kinematics, eq: Equations) {
   // one truck (a two-axle bogie, whose axles turn in it about level axes) are kept square by
   // both their middles being on the line: a row each would disagree where the truck straddles
   // a straight and a curve. The gaps, for closing the loops: how far the middle is off the
-  // line, and how far the axle is from square to it.
+  // line, and how far the axle is from square to it. (An axle alone on an arm, not square: see
+  // below.)
   const ridersOn = (solver.mech.riders ?? []).filter((r) => solver.contactTreads.some((i) => solver.mech.treads[i].body === r.body));
   // The body a rider's axle yaws with: up the tree through joints about level axes (its axle
   // in its bogie), stopping at one about the upright (the bogie's pivot).
@@ -41,6 +43,19 @@ export function rails(solver: Kinematics, eq: Equations) {
     }
     add(across, -near.offset);
     if (trucks.filter((t) => t === trucks[ridersOn.indexOf(rider)]).length > 1) continue;
+    // Nor an axle on an arm, its truck's upright pivot away from the axle's middle (by more than
+    // ALIGN_TOLERANCE): the arm steers it. The pivot and the axle's own place on the line already
+    // set its heading, and a third condition is one too many (decision 490). Kept square as well,
+    // the 4551 Crocodile's bonnets, each turning on a pivot on its bogie with an axle of its own 90
+    // LDU from it, held each end of the locomotive still. A truck with no pivot keeps its row.
+    const pivot = solver.parentJoint[trucks[ridersOn.indexOf(rider)]];
+    if (pivot >= 0) {
+      const j = solver.mech.joints[pivot];
+      const from = j.from.clone().applyMatrix4(solver.poses[j.bodyA]);
+      const up = axisOf(j.from, j.to).transformDirection(solver.poses[j.bodyA]);
+      const off = c.clone().sub(from);
+      if (off.addScaledVector(up, -off.dot(up)).length() > ALIGN_TOLERANCE) continue;
+    }
     const axis = rider.axis.clone().transformDirection(pose);
     if (axis.dot(near.n) < 0) axis.negate();
     const skew = Math.atan2(new Vector3().crossVectors(near.n, axis).dot(UP), axis.dot(near.n));
