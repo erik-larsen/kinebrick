@@ -39,15 +39,19 @@ export interface AirCylinder {
   cylinder: number; // the cylinder's part
   piston: number; // its piston's part
   axis: Vector3; // the way the piston goes out, in the model's coordinates
-  stroke: [number, number]; // how far the piston may go along the axis from where it is built: in (<= 0) and out (>= 0)
+  stroke: [number, number]; // how far the piston may go along the axis from where it is built: to the in end and to the out end
+  past?: number; // LDU the piston is built outside its stroke, where it is (its slide then refuses the first step: an erratum candidate, never a wider stroke)
 }
 
 // Each cylinder of the table with the piston of its kinds that stands on its axis, within the stroke
 // (off it by at most ACTUATOR_REACH, the reach a linear actuator's piston has, measured as there:
 // off the axis plus past either end), the nearest if several; a piston goes to one cylinder only,
 // the nearest. Each pair is read as a slide of the piston in the cylinder, along the axis, as far as
-// the stroke (a hair more, if the piston is built a little past either end), in place of whatever
-// their shapes connect them by. Returns the pairs; the slides are added to `connections`.
+// the stroke's ends and no further, in place of whatever their shapes connect them by; a slide only,
+// with no turn about the axis (no `turns`: with its end pins off the axis, a turning slide would let
+// the cylinder and rod spin about the strut, read as play or a loose part). A piston built outside its
+// stroke keeps the stroke as it is and says how far out it is (`past`). Returns the pairs; the slides
+// are added to `connections`.
 export function airCylinders(parts: PlacedPart[], connections: Connection[]): AirCylinder[] {
   // Every candidate pair, with how far the piston is off its place.
   const candidates: { cylinder: number; piston: number; off: number; head: number }[] = [];
@@ -76,14 +80,15 @@ export function airCylinders(parts: PlacedPart[], connections: Connection[]): Ai
     const axis = new Vector3(0, -1, 0).transformDirection(m);
     const head = -c.head;
     const [inAt, outAt] = [-kind.stroke[0], -kind.stroke[1]];
-    const stroke: [number, number] = [Math.min(0, inAt - head), Math.max(0, outAt - head)];
+    const stroke: [number, number] = [inAt - head, outAt - head];
+    const past = Math.max(0, stroke[0], -stroke[1]);
     for (let k = connections.length - 1; k >= 0; k--) {
       const x = connections[k];
       if ((x.male === c.piston && x.female === c.cylinder) || (x.male === c.cylinder && x.female === c.piston)) connections.splice(k, 1);
     }
     const at = new Vector3().setFromMatrixPosition(parts[c.piston].matrix);
     connections.push({ male: c.piston, female: c.cylinder, kind: 'slide', from: at, to: at.clone().addScaledVector(axis, 20), extents: { male: [0, 0], female: stroke, overlap: 0 } });
-    pairs.push({ cylinder: c.cylinder, piston: c.piston, axis, stroke });
+    pairs.push({ cylinder: c.cylinder, piston: c.piston, axis, stroke, ...(past > 0 ? { past } : {}) });
   }
   return pairs;
 }

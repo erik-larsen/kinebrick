@@ -34,6 +34,16 @@ describe('a pneumatic piston slides in its cylinder (decision 512)', () => {
     expect(pairs[0].axis.distanceTo(out)).toBeLessThan(1e-9);
   });
 
+  it('does not widen the stroke for a piston built past its end, but says how far past it is', () => {
+    // Built 2 LDU past the extended end (y -190 where the stroke ends at -188): it may go 70 in and
+    // none out, as the stroke is, and the slide's first step out of the range is refused.
+    const pairs = airCylinders([part('2793c03.dat', 0, 0), part('2796c01.dat', 0, -190)], []);
+    expect(pairs).toHaveLength(1);
+    expect(pairs[0].stroke[0]).toBeCloseTo(-70);
+    expect(pairs[0].stroke[1]).toBeCloseTo(-2);
+    expect(pairs[0].past).toBeCloseTo(2);
+  });
+
   it('takes no piston off the axis or beyond the stroke by more than the reach, nor one of another kind', () => {
     const parts = [part('2793c03.dat', 0, 0), part('2796c01.dat', 5, -150), part('2796c01.dat', 0, -200), part('2944c01.dat', 0, -150)];
     expect(airCylinders(parts, [])).toHaveLength(0);
