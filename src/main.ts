@@ -1479,9 +1479,10 @@ async function start() {
     if (!interaction.motorRunning()) return views.update();
     const before = frameMiddleNow();
     interaction.runMotor(seconds);
-    // A monorail's motor come to a stop/go piece set to stop is switched off there.
-    // (Its lever under the motor, where the motor is now.)
-    if (mech.track?.stops.some((t) => t.stop)) {
+    // A monorail's motor come to a stop/go piece set to stop is switched off there (its lever
+    // under the motor, where the motor is now): paused, still the part chosen, so that Play
+    // starts it again once the piece is set to go.
+    if (!interaction.motorPaused() && mech.track?.stops.some((t) => t.stop)) {
       const meets = (piece: number, lever: Vector3) => {
         const at = lever.clone().applyMatrix4(kin.poses[0].clone().multiply(startParts[piece].matrix));
         return mech.roles.some((r, i) => {
@@ -1492,7 +1493,7 @@ async function start() {
         });
       };
       if (mech.track.stopReached(meets) !== null) {
-        interaction.stopMotor();
+        interaction.pauseMotor(true);
         summary.textContent = 'The train stopped at a stop track: click the track to set it to go, then start the train again';
       }
     }
