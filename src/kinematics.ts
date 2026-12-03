@@ -481,6 +481,7 @@ export class Kinematics {
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
+  private pivotLeaves: Set<number> | null = null; // the bodies joined to their parent in the tree alone (see leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -1945,6 +1946,23 @@ export class Kinematics {
     }
     this.chooseHolds(grabbed, stillPossible);
     return wormLocked;
+  }
+
+  // The bodies joined to their parent in the tree and nothing else: no joint to another body, no
+  // gear, coupling or rest of their own, nothing hung from them (a door, a basket, a rotor blade on
+  // its pin). Found once, on the model as built.
+  private leafBodies(): Set<number> {
+    const out = new Set<number>();
+    for (let b = 1; b < this.bodyCount; b++) {
+      const link = this.parentLink(b);
+      if (!link) continue;
+      const others = this.mech.joints.some((j) => (j.bodyA === b || j.bodyB === b) && j.bodyA !== link.parent && j.bodyB !== link.parent);
+      const gears = this.mech.gears.some((g) => g.body === b);
+      const couplings = this.mech.couplings.some((c) => c.bodyA === b || c.bodyB === b);
+      const rests = (this.mech.rests ?? []).some((r) => r.body === b);
+      if (!others && !gears && !couplings && !rests) out.add(b);
+    }
+    return out;
   }
 
   // The steering bodies (see findSteeringBodies), found once, on the model as built, and kept for
@@ -5223,8 +5241,13 @@ export class Kinematics {
     // against the frame, the 42031 and 42088 Cherry Pickers' baskets stood still in the world as
     // their booms' mounts slewed, the 8844 Helicopter's blades as its rotor turned, and a train
     // door, as its car rounded a curve, swung into the window beside it (the 7735, decision 446).
+    // Only a free part, though, joined to what it turns on and nothing else (see leafBodies): what
+    // else a body is joined to (a knuckle's tie rod, a link's other pin) sets its heading. Counted
+    // against their parents, the 9395's steering links and knuckles chose otherwise, and its winch
+    // stopped early.
     const centers = this.mech.centers;
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
+    const leaves = this.pivotLeaves ??= this.leafBodies();
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -5233,7 +5256,7 @@ export class Kinematics {
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
-      if (Math.abs(d.dot(DOWN)) > 1 - LEVEL_AXIS) return link.parent;
+      if (Math.abs(d.dot(DOWN)) > 1 - LEVEL_AXIS && leaves.has(b)) return link.parent;
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
