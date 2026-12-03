@@ -390,6 +390,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const stopsA = new Set<string>();
   const msA: number[] = [];
   const oneCalls: number[] = [];
+  const nextCalls: number[] = [];
   // How far A asked each control to turn, by the joint's way ([its + way, its - way], as the check's
   // record turned): the most B's strokes in that way go (see keepTurning).
   const askedA = new Map<string, number[]>();
@@ -491,8 +492,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             let went = 0;
             let how = 'turned';
             // One call of one step from the start pose, as a drag makes them (decision 258): what
-            // the user waits for each time the pointer moves.
+            // the user waits for on the first pointer move. The measured turn's own first step, from
+            // the built state (its start to the end of its first collision test), so that no call
+            // before it warms the solver. nextCall: one more call of one step, timed after the measured
+            // turn and its restore, on the solver that turn warmed (what each later move waits for);
+            // none where the turn rebuilt the mechanism (orders of 2026-12-03).
             let oneCall: number | null = null;
+            let nextCall: number | null = null;
             // Controls worked together are turned as the check turns them (its turn in
             // check-functions.ts): the others set to turn with this one, the drag's holds, its joint
             // turned. Not turnPart, which turns only a part that turns like a knob: a car's wheel on
@@ -509,12 +515,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               return turned;
             };
             const turn = (amount: number) => (withIt.length ? turnTogether(amount) : k.interaction.turnPart(control, amount, k.setup.camera.position));
-            if (k.mech.roles[control] !== 'motor') {
-              const t1 = performance.now();
-              turn(way * step);
-              oneCall = performance.now() - t1;
-              k.kin.restore(snap);
-            }
             // Each part's motion added up over the turn, piece by piece (decision 291): sampled at
             // each of the solver's steps, which ask the collision test (blockedBy) whether they may
             // stand, as the check's turnMeasuring adds them up. Measured from start to end alone, a
@@ -534,12 +534,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               });
             };
             const blockedBy = k.setup.blockedBy;
+            let t0 = 0;
             k.setup.blockedBy = () => {
               const hit = blockedBy();
+              if (oneCall === null) oneCall = performance.now() - t0;
               if (!hit) sample();
               return hit;
             };
-            const t0 = performance.now();
+            t0 = performance.now();
             if (k.mech.roles[control] === 'motor') how = 'motor';
             else {
               try {
@@ -551,6 +553,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             k.setup.blockedBy = blockedBy;
             sample();
             const ms = performance.now() - t0;
+            // A turn that never asked the collision test made no step: its whole time is the one call.
+            if (how !== 'motor' && oneCall === null) oneCall = ms;
             // The drag let go: a catch past its shift angle shifts its ring (see shiftDue).
             let shiftedRing = false;
             if (dragEnd && k.setup.shiftDue?.()) {
@@ -573,16 +577,24 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
             const rebuilt = k.mech !== mechBefore;
             if (!rebuilt) k.kin.restore(snap);
-            return { went, ms, how, moved, oneCall, shiftedRing, rebuilt };
+            if (!rebuilt && k.mech.roles[control] !== 'motor') {
+              const t1 = performance.now();
+              turn(way * step);
+              nextCall = performance.now() - t1;
+              k.kin.restore(snap);
+            }
+            return { went, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt };
           },
           { control, asked, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
-        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; shiftedRing: boolean; rebuilt: boolean };
+        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean };
         if (r.oneCall !== null) oneCalls.push(r.oneCall);
+        if (r.nextCall !== null) nextCalls.push(r.nextCall);
         let { went, ms } = r;
         let moved = r.moved;
         if (r.how === 'motor') ({ went, ms, moved } = await runMotor(v, control, way, asked, [...moves, ...stays]));
+        // The time a step over the measured turn's steps after the first (the first is the one call).
         const steps = Math.max(1, Math.abs(went) / MAX_STEP);
-        if (Math.abs(went) > 1e-6) msA.push(ms / steps);
+        if (Math.abs(went) > 1e-6) msA.push(r.how === 'motor' || r.oneCall === null || steps <= 1 ? ms / steps : (ms - r.oneCall) / (steps - 1));
         // A collision counts as a stop only where the turn fell short of what it asked: the solver
         // meets one on a long step and gets past it in shorter ones (the 8063's power take-off
         // went its full 1.5 rad, and its 60/106 was judged a stop of a part that turns without end).
@@ -611,7 +623,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (shifted?.seen && (await v.reach(control)) >= 0 && (await v.aim(control))) await v.press({ shift: true, release: true });
           if (askedPins.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), askedPins);
         }
-        A.push({ control: ref, way, ...(shiftedOthers.length ? { shiftOthers: shiftedOthers } : {}), ...(shifted ? { shift: shifted } : {}), ...(askedPins.length ? { pinsAsked: askedPins } : {}), ...(r.shiftedRing ? { ringShifted: true } : {}), asked: round(asked), went: round(went), ms: Math.round(ms), msOneCall: r.oneCall === null ? null : Math.round(r.oneCall), stops, ...(passed.length ? { passed } : {}), moved: Object.fromEntries([...moves, ...stays].map((m: Ref, k: number) => [m.ref, moved[k]])) });
+        A.push({ control: ref, way, ...(shiftedOthers.length ? { shiftOthers: shiftedOthers } : {}), ...(shifted ? { shift: shifted } : {}), ...(askedPins.length ? { pinsAsked: askedPins } : {}), ...(r.shiftedRing ? { ringShifted: true } : {}), asked: round(asked), went: round(went), ms: Math.round(ms), msOneCall: r.oneCall === null ? null : Math.round(r.oneCall), ...(r.nextCall !== null ? { msNextCall: Math.round(r.nextCall) } : {}), stops, ...(passed.length ? { passed } : {}), moved: Object.fromEntries([...moves, ...stays].map((m: Ref, k: number) => [m.ref, moved[k]])) });
       }
     }
     time.A += (Date.now() - tA) / 1000;
@@ -815,7 +827,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   // The farthest the control turned in a way that a collision stopped, and the pair that stopped it.
   const stopped = (A as any[]).filter((a) => a.stops.length).sort((a, b) => Math.abs(b.went) - Math.abs(a.went))[0];
   const stop = stopped ? { control: stopped.control, way: stopped.way, went: stopped.went, asked: stopped.asked, by: stopped.stops } : null;
-  return { verdict: aShows && bShows ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  return { verdict: aShows && bShows ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The list's first steps, as a user does them: a catch or lever turned by its joint's angle (turned
