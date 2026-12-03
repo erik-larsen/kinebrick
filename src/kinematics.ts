@@ -568,7 +568,8 @@ export class Kinematics {
         const pose = this.poses[t.body];
         const p = lowestPoint(t.center.clone().applyMatrix4(pose), t.axis.clone().transformDirection(pose), t.radius);
         const under = p && this.railUnder(i, p, this.poses[0]);
-        if (p && under) this.railOffsets[i] = p.y - under.y + railLift(t.radius, under.rise);
+        const on = this.railPoint(i);
+        if (p && under && on) this.railOffsets[i] = on.y - under.y + railLift(t.radius, under.rise);
       }
       this.closeLoops(-1);
     }
@@ -872,7 +873,9 @@ export class Kinematics {
       // (On a track, the rail heads under the wheel: a monorail's run at more than one height.)
       const under = p && track ? this.railUnder(i, p, new Matrix4()) : null;
       const ground = under?.y ?? head ?? lowest.get(this.frameOf[t.body])!;
-      this.railOffsets[i] = p ? p.y - ground + (under ? railLift(t.radius, under.rise) : 0) : 0;
+      // (A train wheel on its rail, from its centre on its own axis: see railPoint.)
+      const from = under && onRails(t.part) ? this.railPoint(i) ?? p : p;
+      this.railOffsets[i] = from ? from.y - ground + (under ? railLift(t.radius, under.rise) : 0) : 0;
       if (p && Math.abs(p.y - ground) < tolerance && onRails(t.part)) this.contactTreads.push(i);
     });
     // A model whose contacts are all of one track isn't stood on the ground: kept still, as one with
@@ -2759,6 +2762,30 @@ export class Kinematics {
     return best;
   }
 
+  // A train wheel's lowest point on its rail, its centre taken on the axis of the joint it turns
+  // on (within ON_AXIS), whatever the centres option: a wheel a file draws a hair off its pin,
+  // turning, would otherwise lift and sink on the rail, and the rail row that holds it there
+  // would hold the train still (the 4541's, 0.25 LDU off, and the 4546's, 0.01; decision 482).
+  // As built (no poses yet, while the ground is found), or as it stands now.
+  railPoint(treadIndex: number): Vector3 | null {
+    const t = this.mech.treads[treadIndex];
+    const poseOf = (b: number) => this.poses[b] ?? new Matrix4();
+    const pose = poseOf(t.body);
+    const axis = t.axis.clone().transformDirection(pose);
+    const c = t.center.clone().applyMatrix4(pose);
+    let best = c;
+    let nearest = ON_AXIS;
+    for (const j of this.mech.joints) {
+      if (j.kind !== 'revolute' || (j.bodyA !== t.body && j.bodyB !== t.body)) continue;
+      const d = axisOf(j.from, j.to).transformDirection(poseOf(j.bodyA));
+      if (Math.abs(d.dot(axis)) < 0.999) continue;
+      const from = j.from.clone().applyMatrix4(poseOf(j.bodyA));
+      const on = from.addScaledVector(d, new Vector3().subVectors(c, from).dot(d));
+      if (on.distanceTo(c) < nearest) [nearest, best] = [on.distanceTo(c), on];
+    }
+    return lowestPoint(best, axis, t.radius);
+  }
+
   contactPoint(treadIndex: number): Vector3 | null {
     const t = this.mech.treads[treadIndex];
     const pose = this.poses[t.body];
@@ -2775,9 +2802,9 @@ export class Kinematics {
   // so two gears no longer turn in the ratio of their teeth, and a gear train that closes on itself
   // jams (the 858 Auto Engines' gears, every part nudged by up to 0.05 LDU). Not the joint the body
   // turns on in the tree: a body may turn on one axle and carry a gear on another (the 42066's spur
-  // gear, 97 LDU from it). Without the option, or with no such joint, `c` as it is.
-  onAxis(body: number, c: Vector3, axis: Vector3): Vector3 {
-    if (!this.options.centres) return c;
+  // gear, 97 LDU from it). Without the option (unless `always`), or with no such joint, `c` as it is.
+  onAxis(body: number, c: Vector3, axis: Vector3, always = false): Vector3 {
+    if (!this.options.centres && !always) return c;
     if (!this.turningJointsOf) {
       this.turningJointsOf = Array.from({ length: this.bodyCount }, () => [] as number[]);
       this.mech.joints.forEach((j, i) => {

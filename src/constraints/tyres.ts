@@ -25,6 +25,12 @@ export function tyres(solver: Kinematics, eq: Equations) {
   // Whether a steered tyre pivots on the ground (see below): only for a drag that works the
   // steering (see dragSteers).
   const pivots = solver.contactTreads.length > 0 && solver.dragSteers();
+  // (On a track, every train wheel is on its rail: a wheelset of two wheels turning apart,
+  // a 4.5V wheel block's, has its rider on one of them.)
+  const onRailsOf = (i: number) => {
+    const tread = solver.mech.treads[i];
+    return riderBodies.has(tread.body) || (solver.mech.track !== undefined && ['train wheel', 'train motor'].includes(solver.mech.roles[tread.part]));
+  };
   for (const i of solver.contactTreads) {
     const p = solver.contactPoint(i);
     if (!p) continue;
@@ -88,9 +94,7 @@ export function tyres(solver: Kinematics, eq: Equations) {
       if (!rolling.has(r.body)) rolling.set(r.body, { axis, rows: [] });
       rolling.get(r.body)!.rows.push(pivoting(along(rim, forward, r.body), forward, carried, rim));
     } else if (!tread.fixed) rolling.get(tread.body)!.rows.push(pivoting(along(rollAt, forward), forward, carried, rollAt));
-    // (On a track, every train wheel is on its rail: a wheelset of two wheels turning apart,
-    // a 4.5V wheel block's, has its rider on one of them.)
-    const onRails = riderBodies.has(tread.body) || (solver.mech.track !== undefined && ['train wheel', 'train motor'].includes(solver.mech.roles[tread.part]));
+    const onRails = onRailsOf(i);
     if (tread.track !== undefined) {
       if (!tracks.has(tread.track)) tracks.set(tread.track, { axis, rows: [] });
       tracks.get(tread.track)!.rows.push(pivoting(along(p, sideways), sideways));
@@ -109,14 +113,18 @@ export function tyres(solver: Kinematics, eq: Equations) {
       const under = solver.railUnder(i, p, solver.poses[0]);
       if (under) {
         const rider = solver.mech.riders?.find((r) => r.body === tread.body);
-        const middle = rider ? rider.center.clone().applyMatrix4(pose) : hub;
-        const row = along(hub, DOWN);
+        // (Its hub on its own axis, the option or not, as its contact point above: a wheel a file
+        // draws a hair off its pin, turning, would lift its hub and the rail hold it, so that
+        // nothing rolls: the 4541's, 0.25 LDU off, and the 4546's, 0.01. Decision 482.)
+        const onIts = solver.onAxis(tread.body, tread.center.clone().applyMatrix4(pose), axis, true);
+        const middle = rider ? rider.center.clone().applyMatrix4(pose) : onIts;
+        const row = along(onIts, DOWN);
         const ahead = along(middle, under.t);
         for (const [k, v] of ahead.entries()) row.sub(k, under.rise * v);
         // (On a slope its hub stands its radius from the rail square to it, so higher above it
         // than on the level: else it would sink into the rail, 0.8 LDU for a monorail wheel on a
         // ramp's steepest part.)
-        add(row, under.y + solver.railOffsets[i] - railLift(tread.radius, under.rise) - p.y);
+        add(row, under.y + solver.railOffsets[i] - railLift(tread.radius, under.rise) - (solver.railPoint(i) ?? p).y);
       } else add(along(p, DOWN), solver.contactHeights[i] - p.y);
     } else if (slip) {
       if (tread.track === undefined) slip.sideways.push(pivoting(along(p, sideways), sideways));
