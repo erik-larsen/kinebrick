@@ -3758,6 +3758,13 @@ export class Kinematics {
     return dead !== null && dead.joint === joint && this.jointAngles.every((a, k) => a === dead.angles[k]);
   }
 
+  // Told each time the model is put back where it was (see restore): a step undone (halved, wild ahead,
+  // past a slide's end, stopped), a probe step put back, and with the free-parts rule a drag taken again
+  // from where it began. For a measure that adds up motion over a turn's steps from its `allowed` (the
+  // viewer sweep's): a step taken from a pose put back replaces the steps taken since the model was last
+  // there, which aren't motion the model made. Changes no motion.
+  onRestore: (() => void) | null = null;
+
   // Where everything is, so it can be put back (to undo a step).
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
@@ -3771,6 +3778,7 @@ export class Kinematics {
     this.treadTravel = state.treadTravel.slice();
     this.treadScrub = state.treadScrub.slice();
     this.updatePoses();
+    this.onRestore?.();
   }
 
   // Whether a push of `body` goes by least motion (see Options.leastPush): its holds were
