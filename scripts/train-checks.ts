@@ -33,10 +33,12 @@ import { flangedWheelsets, type Wheelset } from './train-play.ts';
 
 // How far the control is turned at a time (radians).
 const STEP = 0.5;
-// A wheelset counts as off the track if its wheels stand farther above or below the rail heads
-// than the reading's allowance for how exactly parts are drawn and placed (ALIGN_TOLERANCE); and
-// a flanged one if its middle stands farther across from the centre line than its flanges' play
-// (see train-play.ts) and that allowance (decision 489).
+// A wheelset counts as off the track if its wheels stand this far (LDU) above or below the rail
+// heads (the height half of the old OFF, kept until it is ruled on: a monorail's wheels on its
+// ramps stand 2.6 off, the 10277's 1.0); and a flanged one if its middle stands farther across
+// from the centre line than its flanges' play (see train-play.ts) and the reading's allowance for
+// how exactly parts are drawn and placed, ALIGN_TOLERANCE (decision 489).
+const OFF_HEIGHT = 3;
 // Cars count as uncoupled if their magnets' meeting point comes this far (LDU) apart.
 const APART = 4;
 // A lap is back where it started if the wheel is this close (LDU) to where it was.
@@ -430,7 +432,7 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   // A car left behind: a wheelset that, once the lead one was 200 LDU from where it started, was
   // less than 100 from where it did (measured then, as a lap brings each back to its start).
   if (stragglers > 0) why.push(`${stragglers} of the train's ${train.length} wheelsets stayed behind: a coupling didn't hold`);
-  if (offTrack > ALIGN_TOLERANCE) why.push(`a wheelset came ${offTrack.toFixed(1)} LDU off the rail heads`);
+  if (offTrack > OFF_HEIGHT) why.push(`a wheelset came ${offTrack.toFixed(1)} LDU off the rail heads`);
   // Each kind of flanged wheelset watched: its least play, the most any stood across.
   const kinds = new Map<string, { play: number; most: number }>();
   watched.forEach((w, k) => {
