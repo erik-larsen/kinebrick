@@ -724,7 +724,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const was = most.get(ref) ?? [0, 0];
       most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
     };
-    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number; wayOff?: number | null }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][]) => {
@@ -823,12 +823,21 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const before = await v.where(watch);
         const start = await jointNow();
         let strokes = 0;
+        // The way of an "along" stroke, taken afresh at each stroke where the hand grabs (decision
+        // 509); wayOff is the first stroke's angle from the way handWays took at the part's fastest point.
+        let [dx, dy] = w.kind === 'round' ? [0, 0] : [w.dx, w.dy];
+        let wayOff: number | null | undefined;
         v.movesLimited = 0;
         for (;;) {
           const strokeFrom = await v.where([control]);
+          if (w.kind === 'along') {
+            const at = await wayAtGrab(v, control);
+            if (at) [dx, dy] = [Math.sign(w.amount) * HAND_PUSH * at[0], Math.sign(w.amount) * HAND_PUSH * at[1]];
+            if (wayOff === undefined) wayOff = at ? round((Math.acos(Math.max(-1, Math.min(1, (at[0] * w.dx + at[1] * w.dy) * Math.sign(w.amount) / HAND_PUSH))) * 180) / Math.PI) : null;
+          }
           await v.press();
           if (w.kind === 'round') await v.turn(control, w.amount);
-          else await v.push(w.dx, w.dy);
+          else await v.push(dx, dy);
           strokes++;
           await measure(before);
           const [stroke] = await v.moved([control], strokeFrom);
@@ -845,11 +854,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         if (strokeBack && (await v.aim(control))) {
           await v.press();
           if (w.kind === 'round') await v.turn(control, -w.amount);
-          else await v.push(-w.dx, -w.dy);
+          else await v.push(-dx, -dy);
           const [b] = await v.moved([control], bStart);
           back = [b.ldu, b.degrees];
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}) });
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
@@ -1114,6 +1123,33 @@ async function collisionsReady(v: Viewer) {
 }
 
 // The rows of `before` (from where(parts)) for the parts `want`, then the frame's, as moved() takes them.
+// The way an "along" stroke goes (decision 509): the travel on the screen, as the control's own joint
+// turns, of the point the pointer grabs (interaction.hitAt where aim() put it), as a unit vector in
+// pixels; null where the pointer finds no part of the control's body there or the point doesn't move
+// on the screen. For a part that turns, the way differs from point to point: handWays takes it at the
+// part's fastest point, and the 8862's function 9 grabbed near its axle went 79 degrees off its travel.
+async function wayAtGrab(v: Viewer, control: number): Promise<[number, number] | null> {
+  const [x, y] = v.pointer();
+  return v.page.evaluate(({ control, x, y }) => {
+    const k = (window as any).kinebrick;
+    const kin = k.kin;
+    const body = k.mech.bodyOf[control];
+    const hit = k.interaction.hitAt(x, y);
+    if (!hit || k.mech.bodyOf[hit.part] !== body) return null;
+    const link = kin.parentLink(body);
+    const motion = link ? kin.jointMotion(link.joint, false) : null;
+    if (!motion) return null;
+    const vel = kin.pointVelocity(motion, body, hit.point).sub(kin.pointVelocity(motion, 0, hit.point));
+    if (vel.length() < 1e-6) return null;
+    const world = (p: any) => p.clone().applyMatrix4(k.setup.ldrawSpace.matrixWorld);
+    const r = k.setup.renderer.domElement.getBoundingClientRect();
+    const px = (p: any) => { const q = world(p).project(k.setup.camera); return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height]; };
+    const a = px(hit.point), b = px(hit.point.clone().addScaledVector(vel.normalize(), 30));
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return len > 1 ? ([(b[0] - a[0]) / len, (b[1] - a[1]) / len] as [number, number]) : null;
+  }, { control, x, y });
+}
+
 // The drags a person makes on a control (decision 329): round its middle on the screen, each way,
 // where it turns like a knob (Kinematics.turnsLikeAKnob); straight along the way its fastest point
 // goes as its own joint turns, each way, where it has one (the screen direction of that point's

@@ -1,8 +1,8 @@
 {
   "set": "8002-1",
-  "commit": "da73e5da",
-  "date": "2026-12-03T21:19:33.066Z",
-  "load": 7.3,
+  "commit": "d881782a",
+  "date": "2026-12-03T22:48:53.125Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 535,
-  "seconds": 57,
+  "seconds": 55,
   "functions": [
     {
       "function": 1,
@@ -21,7 +21,7 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -74,11 +74,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 1.292
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 1.292
             }
           ],
           "controlWent": [
@@ -109,8 +111,8 @@
       "function": 2,
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
-      "msOneCall": 48,
-      "msNextCall": 10,
+      "msOneCall": 43,
+      "msNextCall": 11,
       "msPerStep": 6,
       "time": {
         "open": 3,
@@ -138,9 +140,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 120,
-          "msOneCall": 48,
-          "msNextCall": 10,
+          "ms": 112,
+          "msOneCall": 43,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p564 6536 against p305 32016": [
@@ -158,9 +160,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.105,
-          "ms": 17,
-          "msOneCall": 5,
-          "msNextCall": 8,
+          "ms": 18,
+          "msOneCall": 7,
+          "msNextCall": 7,
           "stops": [
             "558/560"
           ],
@@ -194,11 +196,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 2.291
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 2.291
             }
           ],
           "controlWent": [
@@ -249,12 +253,12 @@
         "result": "partly",
         "reason": "Under a hand each arm swings (18 and 91 LDU), but the body p0, listed to stay, shifts 3.3 LDU and turns 3.69 degrees with it, over a tenth of the least-moved listed part (18.5). The viewer's own turn does not take the controls p238 and p250. Full viewer sweep at ac22e339, decision 363."
       },
-      "verdict": "not shown",
+      "verdict": "shown",
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -371,42 +375,41 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 23.936
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 23.936
             }
           ],
           "controlWent": [
-            1.06,
-            7.34
+            0,
+            32.22
           ],
           "moved": [
-            "p619 6536 against p0 32009",
-            "p856 6536 against p0 32009"
+            "p619 6536 against p0 32009"
           ],
           "went": {
             "p619 6536 against p0 32009": [
-              18.35,
-              7.48
+              80.77,
+              34.15
             ],
             "p856 6536 against p0 32009": [
-              1.13,
-              1.18
+              0.03,
+              0.01
             ]
           },
           "staysWent": {
             "p0 32009": [
-              3.3,
-              0.72
+              0,
+              0
             ]
           },
-          "staysMoved": [
-            "p0 32009"
-          ],
+          "staysMoved": [],
           "stops": [
-            "65/98",
+            "549/609",
             "204/249"
           ]
         },
@@ -419,50 +422,47 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 162.732
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 162.732
             }
           ],
           "controlWent": [
-            1.05,
-            38.3
+            0,
+            34.37
           ],
           "moved": [
-            "p619 6536 against p0 32009",
             "p856 6536 against p0 32009"
           ],
           "went": {
             "p619 6536 against p0 32009": [
-              2.69,
-              1.21
+              0.05,
+              0.02
             ],
             "p856 6536 against p0 32009": [
-              90.84,
-              35.85
+              82.12,
+              32.35
             ]
           },
           "staysWent": {
             "p0 32009": [
-              3.27,
-              0.71
+              0,
+              0
             ]
           },
-          "staysMoved": [
-            "p0 32009"
-          ],
+          "staysMoved": [],
           "stops": [
-            "204/261",
-            "65/98",
-            "539/854"
+            "540/846",
+            "204/261"
           ]
         }
       ],
-      "why": "by hand: p0 32009 listed to stay moved",
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 15
+      "seconds": 14
     },
     {
       "function": 5,
@@ -472,16 +472,16 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 47,
-      "msNextCall": 10,
-      "msPerStep": 58,
+      "msOneCall": 45,
+      "msNextCall": 11,
+      "msPerStep": 57,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p11 3707",
@@ -502,9 +502,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.035,
-          "ms": 58,
-          "msOneCall": 47,
-          "msNextCall": 10,
+          "ms": 57,
+          "msOneCall": 45,
+          "msNextCall": 11,
           "stops": [
             "16/45"
           ],
@@ -524,7 +524,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.663,
-          "ms": 43,
+          "ms": 44,
           "msOneCall": 5,
           "msNextCall": 8,
           "stops": [
@@ -560,16 +560,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 23.129
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 23.129
             }
           ],
           "controlWent": [
-            30.35,
-            39.69
+            30.11,
+            39.36
           ],
           "moved": [
             "p164 32310 against p0 32009",
@@ -577,12 +579,12 @@
           ],
           "went": {
             "p164 32310 against p0 32009": [
-              115.13,
-              39.69
+              114.21,
+              39.36
             ],
             "p182 32310 against p0 32009": [
-              115.13,
-              39.69
+              114.21,
+              39.36
             ]
           },
           "staysWent": {},
@@ -667,11 +669,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 0.004
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 0.004
             }
           ],
           "controlWent": [
