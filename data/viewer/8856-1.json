@@ -1,11 +1,11 @@
 {
   "set": "8856-1",
-  "commit": "d2521b8d",
-  "date": "2026-12-02T21:30:20.634Z",
-  "load": 25.8,
-  "part": "A and B",
+  "commit": "4ddb89d7",
+  "date": "2026-12-03T00:03:31.279Z",
+  "load": 15.8,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 480,
-  "seconds": 32,
+  "seconds": 31,
   "functions": [
     {
       "function": 2,
@@ -15,10 +15,10 @@
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p79 4263 turned 0.82 degrees, 0.825 predicted (rate 0.0295, turn 0.488)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p82 4263 turned 0.82 degrees, 0.825 predicted (rate 0.0295, turn 0.488)"
       ],
-      "msOneCall": 36,
-      "msPerStep": 6,
+      "msOneCall": 32,
+      "msPerStep": 5,
       "time": {
-        "open": 6,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -43,8 +43,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.488,
-          "ms": 80,
-          "msOneCall": 36,
+          "ms": 69,
+          "msOneCall": 32,
           "stops": [
             "93/105"
           ],
@@ -96,7 +96,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 130,
+          "ms": 109,
           "msOneCall": 9,
           "stops": [],
           "moved": {
@@ -243,14 +243,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16
+      "seconds": 15
     },
     {
       "function": 3,
       "does": "The small crank low on the left side winds the winch: a 16-tooth gear and a bevel pair turn the drum behind the seats, and the rope runs up over the tip of the hoist arm to the hook, which rises or falls.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msPerStep": 5,
+      "msOneCall": 34,
+      "msPerStep": 2,
       "time": {
         "open": 5,
         "collisions": 0,
@@ -266,17 +266,17 @@
           "control": "p182 8856 - 4185a",
           "way": 1,
           "asked": 1.5,
-          "went": 0.733,
-          "ms": 98,
-          "msOneCall": 39,
+          "went": 1.5,
+          "ms": 105,
+          "msOneCall": 34,
           "stops": [],
           "moved": {
             "p193 3706": [
               0,
-              41.97
+              85.94
             ],
             "p468 70278 against p408 2738": [
-              43.15,
+              11.26,
               0
             ],
             "p408 2738": [
@@ -290,8 +290,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 121,
-          "msOneCall": 10,
+          "ms": 86,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p193 3706": [
@@ -299,7 +299,7 @@
               85.94
             ],
             "p468 70278 against p408 2738": [
-              39.47,
+              11.25,
               0
             ],
             "p408 2738": [
@@ -336,7 +336,7 @@
           ],
           "controlWent": [
             0,
-            85.04
+            142.13
           ],
           "moved": [
             "p193 3706",
@@ -345,10 +345,10 @@
           "went": {
             "p193 3706": [
               0,
-              85.04
+              142.13
             ],
             "p468 70278 against p408 2738": [
-              68.75,
+              18.62,
               0
             ]
           },
@@ -362,7 +362,7 @@
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 16
     }
   ]
 }
