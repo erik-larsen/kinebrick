@@ -9,6 +9,7 @@
 // curve, and a crossing is 16 studs each way.
 
 import { Matrix4, Vector3 } from 'three';
+import { ALIGN_TOLERANCE } from './inference/shared.ts';
 import type { Joint, Rail, Rider, Tread } from './mechanism.ts';
 
 const UP = new Vector3(0, -1, 0);
@@ -243,6 +244,13 @@ export function railPieces(parts: { name: string; matrix: Matrix4 }[]): { part: 
 }
 
 // A part's shape as track, or null if it isn't track Kinebrick knows.
+// A system's own straight piece (the first the pieces list has), for what is the same on every
+// piece of it: its rails' section (see train-play.ts), where a layout has no straight piece.
+export function straightPiece(system: string): string | null {
+  for (const [key, [sys, shape]] of Object.entries(PIECES)) if (sys === system && shape === 'straight') return `${key}.dat`;
+  return null;
+}
+
 export function trackPiece(name: string): PieceShape | null {
   const key = name.toLowerCase().replace(/\.dat$/, '').replace(/^.*[\\/]/, '');
   const known = PIECES[key];
@@ -779,10 +787,20 @@ export function wheelPairs(treads: Tread[], riders: Rider[], roles: string[]): R
 // frame, or a motor's three axles), only the two outermost are held to the track's line: on a
 // curve no rigid body can keep three or more axles on it (two 120 LDU apart on a 40-stud curve
 // put a third between them 9 LDU off), and on a real train the others have play. A wheelset's
-// body is the one it turns in (its axle's joint about a level axis), or its own if it's fixed.
+// body is the one it turns in (its axle's joint: about a level axis, through the wheelset's
+// middle, within ALIGN_TOLERANCE), or its own if it's fixed. Not the first joint along its axle:
+// a driver's side rod turns on its crank pin about a parallel axis, and the 10194's drivers were
+// each taken to be carried by their side rod, so that its frame's three axles were never seen
+// together (decision 489).
 export function outermostRiders(riders: Rider[], joints: Joint[]): Rider[] {
   const carrier = (r: Rider) => {
-    const axle = joints.find((j) => j.kind === 'revolute' && (j.bodyA === r.body || j.bodyB === r.body) && Math.abs(j.to.clone().sub(j.from).normalize().dot(r.axis)) > 0.9);
+    const axle = joints.find((j) => {
+      if (j.kind !== 'revolute' || (j.bodyA !== r.body && j.bodyB !== r.body)) return false;
+      const d = j.to.clone().sub(j.from).normalize();
+      if (Math.abs(d.dot(r.axis)) <= 0.9) return false;
+      const off = r.center.clone().sub(j.from);
+      return off.addScaledVector(d, -off.dot(d)).length() <= ALIGN_TOLERANCE;
+    });
     return axle ? (axle.bodyA === r.body ? axle.bodyB : axle.bodyA) : r.body;
   };
   const groups = new Map<number, Rider[]>();

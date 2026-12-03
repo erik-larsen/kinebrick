@@ -22,18 +22,21 @@
 import { Matrix4, Vector3 } from 'three';
 import { Collisions, connectedPairs, INSET, layoutPairs, NEAR, PartMesh } from '../src/collisions.ts';
 import { railLift } from '../src/constraints/tyres.ts';
+import { ALIGN_TOLERANCE } from '../src/inference/shared.ts';
 import { trainsOf } from '../src/inference/trains.ts';
 import { holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
 import type { Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
+import { flangedWheelsets, type Wheelset } from './train-play.ts';
 
 // How far the control is turned at a time (radians).
 const STEP = 0.5;
-// A wheelset counts as off the track if its middle is this far (LDU) across from the centre
-// line, or its wheels this far above or below the rail heads.
-const OFF = 3;
+// A wheelset counts as off the track if its wheels stand farther above or below the rail heads
+// than the reading's allowance for how exactly parts are drawn and placed (ALIGN_TOLERANCE); and
+// a flanged one if its middle stands farther across from the centre line than its flanges' play
+// (see train-play.ts) and that allowance (decision 489).
 // Cars count as uncoupled if their magnets' meeting point comes this far (LDU) apart.
 const APART = 4;
 // A lap is back where it started if the wheel is this close (LDU) to where it was.
@@ -59,7 +62,8 @@ export interface TrainChecked {
   why?: string[];
   travelled?: number; // how far the train went (LDU)
   length?: number; // how far it had to go: a lap, or the line's length less the train's
-  offTrack?: number; // the furthest a wheelset came off the track (LDU)
+  offTrack?: number; // the furthest a wheelset's wheels came above or below the rail heads (LDU)
+  across?: { wheel: string; play: number; most: number }[]; // each kind of flanged wheelset watched: its play, the most any of them stood across the track (LDU)
   apart?: number; // the furthest a coupling came apart (LDU)
   rolled?: number; // how far the train went for each radian its wheel turned (LDU), the wheel's running radius if it rolls
   radius?: number; // the wheel's running radius (LDU)
@@ -70,7 +74,10 @@ export interface TrainChecked {
 export const KNOWN: Record<string, Partial<Record<TrainFunction['kind'], string>>> = {
   // Decision 483 (1), from the measure of decision 481.
   '10194-1': {
-    run: 'The frame holds its two flanged driver axles and its trailing axle rigidly; on an R40 curve they need up to 8.9 LDU across the track, and the wheels\' shapes give none at the drivers and 2.5 at the trailing wheels. The real locomotive gets round on play its parts\' shapes do not show.',
+    // (Its figures as the check measures them since decision 489: placed by its frame's two
+    // outermost axles, its rear driver stands 12.9 LDU across; the trailing wheels' play on its
+    // oval's own rail is 1.3, and the drivers' none, -0.5.)
+    run: 'The frame holds its two flanged driver axles and its trailing axle rigidly; on an R40 curve they need up to 12.9 LDU across the track, and the wheels\' shapes give none at the drivers and 1.3 at the trailing wheels. The real locomotive gets round on play its parts\' shapes do not show.',
   },
 };
 
@@ -154,9 +161,12 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
   const shapes = await partShapes(model, read.text, read.parts);
   const checked: TrainChecked[] = [];
   let loose: string[] = [];
+  // The flanged wheelsets and their play, once for the model as built (see train-play.ts).
+  let flanged: Wheelset[] | null = null;
   for (const fn of functions) {
     // Each function on the model as loaded, afresh.
     const { parts, mech, kin } = await loadModel(model, true, undefined, shapes);
+    flanged ??= await flangedWheelsets(mech, parts, parts.map((p) => p.matrix), shapesOfParts(mech, parts, shapes), ALIGN_TOLERANCE);
     loose = mech.loose.map((p) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`);
     const track = mech.track;
     try {
@@ -196,7 +206,7 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
           checked.push(came === null ? { result: 'no', why: ["the train has no wheel to turn, or no motor"] } : came ? { result: 'works' } : { result: 'no', why: ["the train's motor never came to it, either way round"] });
         }
       } else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
-      else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push));
+      else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push, flanged, parts));
     } catch (err) {
       checked.push({ result: 'error', why: [(err as Error).message] });
     }
@@ -213,9 +223,9 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
 
 // The viewer's collision test (blockedBy in src/main.ts), for a model's parts: what stops them
 // where they stand now (two parts that run into each other, a joint at its limit), or null.
-function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[]) {
-  // Each part's shape, in order, passing over shapes with no part's name: primitives a split
-  // part's pieces draw (the monorail motor's shaft), which the scripts' part list leaves out.
+// Each part's shape, in order, passing over shapes with no part's name: primitives a split
+// part's pieces draw (the monorail motor's shaft), which the scripts' part list leaves out.
+function shapesOfParts(mech: Mechanism, parts: { name: string; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[]): PartMesh[][] {
   const shapeOf: PartMesh[][] = [];
   let k = 0;
   for (const p of parts) {
@@ -226,6 +236,11 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
     shapeOf.push(p.path || mech.roles[shapeOf.length] === 'cable' ? [] : shapes[k].shape);
     k++;
   }
+  return shapeOf;
+}
+
+function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[]) {
+  const shapeOf = shapesOfParts(mech, parts, shapes);
   const poses = (kin as unknown as { poses: Matrix4[] }).poses;
   const now = () => parts.map((p, i) => poses[mech.bodyOf[i]].clone().multiply(p.matrix));
   // (The pairs on two cars, or with the track and its scenery, or on a car's running gear, as a
@@ -247,7 +262,7 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
 // Runs a train by turning one of its wheels: a lap of a loop, or to each end of a line.
 // With `push`, the control is the train's motor, rolling whole: pushed along the track a step at a
 // time as the viewer pushes a part (pushStep), rather than turned.
-async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, wheelsets: number[], blockedBy: () => string | null, push = false): Promise<TrainChecked> {
+async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, wheelsets: number[], blockedBy: () => string | null, push = false, flanged: Wheelset[] = [], parts: { name: string }[] = []): Promise<TrainChecked> {
   const body = mech.bodyOf[wheel];
   const joint = push ? -1 : mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
   if (!push && joint < 0) return { result: 'no', why: ['the wheel turns on nothing'] };
@@ -269,7 +284,26 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   // The worst of the train's wheelsets off the track, and of its couplings apart, now.
   let offTrack = 0;
   let apart = 0;
+  // Each flanged wheelset standing on the track as the train starts (its wheels either side of
+  // the line, at the rail heads' height), a rider or not: the most it stands across the track.
+  const middleOf = (w: Wheelset) => {
+    const [a, b] = w.treads.map((t) => mech.treads[t]);
+    return a.center.clone().applyMatrix4(poses[a.body]).lerp(b.center.clone().applyMatrix4(poses[b.body]), 0.5);
+  };
+  const acrossOf = (w: Wheelset, k: number) => Math.abs(track.near(middleOf(w), poses[0], 100000 + k)!.offset);
+  const heightOf = (w: Wheelset) => {
+    const t = mech.treads[w.treads[0]];
+    const c = t.center.clone().applyMatrix4(poses[t.body]);
+    const under = track.under(c.clone().setY(c.y + t.radius), poses[0]);
+    return under ? Math.abs(c.y + t.radius - (under.y - railLift(t.radius, under.rise))) : Infinity;
+  };
+  const watched = flanged.filter((w, k) => {
+    const half = mech.treads[w.treads[0]].center.distanceTo(mech.treads[w.treads[1]].center) / 2;
+    return acrossOf(w, k) < half && heightOf(w) <= ALIGN_TOLERANCE;
+  });
+  const mostAcross = watched.map(() => 0);
   const measure = () => {
+    watched.forEach((w, k) => (mostAcross[k] = Math.max(mostAcross[k], acrossOf(w, flanged.indexOf(w)))));
     for (const [i, r] of riders.entries()) {
       // Only the train's own wheelsets (another train, or spare wheels, may stand elsewhere).
       if (wheelsets.length && !wheelsets.includes(r.body)) continue;
@@ -280,7 +314,7 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
       // (Up a slope it stands a little higher, its radius square to the rail.)
       const under = track.under(c.clone().setY(c.y + rr), poses[0]);
       const rail = under ? under.y - railLift(rr, under.rise) : head;
-      offTrack = Math.max(offTrack, Math.abs(near.offset), Math.abs(c.y + rr - rail));
+      offTrack = Math.max(offTrack, Math.abs(c.y + rr - rail));
     }
     for (const j of couplings) apart = Math.max(apart, j.from.clone().applyMatrix4(poses[j.bodyA]).distanceTo(j.to.clone().applyMatrix4(poses[j.bodyB])));
   };
@@ -396,11 +430,22 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   // A car left behind: a wheelset that, once the lead one was 200 LDU from where it started, was
   // less than 100 from where it did (measured then, as a lap brings each back to its start).
   if (stragglers > 0) why.push(`${stragglers} of the train's ${train.length} wheelsets stayed behind: a coupling didn't hold`);
-  if (offTrack > OFF) why.push(`a wheelset came ${offTrack.toFixed(1)} LDU off the track`);
+  if (offTrack > ALIGN_TOLERANCE) why.push(`a wheelset came ${offTrack.toFixed(1)} LDU off the rail heads`);
+  // Each kind of flanged wheelset watched: its least play, the most any stood across.
+  const kinds = new Map<string, { play: number; most: number }>();
+  watched.forEach((w, k) => {
+    const name = parts[w.parts[0]]?.name.replace(/\.dat$/i, '') ?? '?';
+    const was = kinds.get(name);
+    kinds.set(name, { play: Math.min(was?.play ?? Infinity, w.play), most: Math.max(was?.most ?? 0, mostAcross[k]) });
+  });
+  watched.forEach((w, k) => {
+    if (mostAcross[k] > w.play + ALIGN_TOLERANCE) why.push(`a wheelset (p${w.parts[0]} ${parts[w.parts[0]]?.name.replace(/\.dat$/i, '')}) stood ${mostAcross[k].toFixed(1)} LDU across the track, its flanges' play ${w.play.toFixed(1)} and the allowance ${ALIGN_TOLERANCE}`);
+  });
+  const across = [...kinds].map(([wheel, k]) => ({ wheel, play: round(k.play), most: round(k.most) }));
   if (apart > APART) why.push(`a coupling came ${apart.toFixed(1)} LDU apart`);
   if (!push && Math.abs(rolled - radius) > ROLL_OFF * radius) why.push(`went ${rolled.toFixed(1)} LDU for each radian its wheel turned, not ${radius}`);
   const result = travelled < 1 ? 'no' : reached && why.length === 0 ? 'works' : 'partly';
-  return { result, ...(why.length ? { why } : {}), travelled: Math.round(travelled), length: Math.round(length), offTrack: round(offTrack), apart: round(apart), rolled: round(rolled), radius };
+  return { result, ...(why.length ? { why } : {}), travelled: Math.round(travelled), length: Math.round(length), offTrack: round(offTrack), ...(across.length ? { across } : {}), apart: round(apart), rolled: round(rolled), radius };
 }
 
 // Whether a train, run by its first rolling wheelset's axle each way in turn, gets onto a line
