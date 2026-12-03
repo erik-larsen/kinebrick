@@ -3537,6 +3537,13 @@ export class Kinematics {
   // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
   // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
   stopsGivenWay = 0;
+  // Told when the free-parts rule takes a drag again from where it began ('start', see
+  // takeAgainOnce: the model is back where the drag began, and the steps that follow replace those
+  // taken), and when such a retake is undone ('undone': the model is back where the retake began, and
+  // the steps taken before it stand). For a measure that adds up motion over a turn's steps, from its
+  // `allowed` (the viewer sweep's): steps a retake replaces are not motion the model made. Changes no
+  // motion.
+  onRetake: ((what: 'start' | 'undone') => void) | null = null;
   // Set where a step's search chose the free-parts rule's holds (see jointMotion).
   private heldChosenNow = false;
 
@@ -3688,6 +3695,7 @@ export class Kinematics {
     const held = new Set(this.drag.heldJoints);
     const far = this.jointAngles[joint] - begun.state.jointAngles[joint];
     this.restoreStepState(begun);
+    this.onRetake?.('start');
     this.drag.heldJoints = held;
     this.lastSearch = null;
     this.aheadKept = null;
@@ -3696,6 +3704,7 @@ export class Kinematics {
     const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
     if (Math.abs(got - far) > 1e-9) {
       this.restoreStepState(now);
+      this.onRetake?.('undone');
       this.drag.heldJoints = held;
       this.drag.loosened = false;
       this.lastSearch = null;

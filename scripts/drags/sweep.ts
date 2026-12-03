@@ -493,6 +493,27 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
                 was[i] = is;
               });
             };
+            // Where the free-parts rule takes the drag again from where it began (see
+            // Kinematics.onRetake), the steps taken so far are replaced: what they added is set aside,
+            // and the sums start again from the model as it is then; put back if the retake is undone.
+            // Added up, the 956 Auto Chassis's first turn of a rear wheel counted both runs (its
+            // pistons twice as far) and a part held, carried a step, then let go (p559, 12 degrees),
+            // though the turn left every part where it is with the rule off.
+            const setAside: { summed: number[][]; was: any[] }[] = [];
+            k.kin.onRetake = (what: 'start' | 'undone') => {
+              if (what === 'start') {
+                setAside.push({ summed: summed.map((x: number[]) => [...x]), was });
+                summed.forEach((x: number[]) => x.fill(0));
+                const now = k.matrices();
+                was = parts.map((p: number[]) => relOf(now, p));
+              } else {
+                const kept = setAside.pop();
+                if (kept) {
+                  kept.summed.forEach((x: number[], i: number) => (summed[i] = x));
+                  was = kept.was;
+                }
+              }
+            };
             const blockedBy = k.setup.blockedBy;
             k.setup.blockedBy = () => {
               const hit = blockedBy();
@@ -506,6 +527,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
                 went = turn(way * asked);
               } finally {
                 k.setup.blockedBy = blockedBy;
+                k.kin.onRetake = null;
               }
             }
             k.setup.blockedBy = blockedBy;
