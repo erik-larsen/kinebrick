@@ -1971,13 +1971,15 @@ export class Kinematics {
 
   private findLeafBodies(): Set<number> {
     const out = new Set<number>();
-    // A body with a hose on it is tied by the hose to the rest of the air system, whatever its joints
-    // say: a pneumatic part with a port, or a flexible section drawn along a path. Counted as free, the
-    // 42053 Volvo EW160E's T-piece and its hoses on the cab knob's upright shaft turned round with the
-    // shaft into the upper body, and stopped the knob at 0.47 rad one way.
+    // A body with a pneumatic part with a port (a valve, cylinder, pump or junction) is tied by its hoses
+    // to the rest of the air system, whatever its joints say. Counted as free, the 42053 Volvo EW160E's
+    // T-piece and its hoses on the cab knob's upright shaft turned round with the shaft into the upper
+    // body, and stopped the knob at 0.47 rad one way. Not a body with a flexible section drawn along a
+    // path alone: a string, cable or flexible axle is often on the body alone, and ties nothing (16 sets
+    // have such leaves, the 8012's and 42125's among the carried ones).
     const tied = new Set<number>();
     this.mech.roles.forEach((r, i) => {
-      if (r === 'path' || r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(this.mech.bodyOf[i]);
+      if (r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(this.mech.bodyOf[i]);
     });
     for (let b = 1; b < this.bodyCount; b++) {
       const link = this.parentLink(b);
