@@ -1353,6 +1353,9 @@ export function setUpInteraction(s: InteractionSetup) {
     },
     motorRunning: () => motorPart >= 0,
     turnCentre, // (clientX, clientY): see turnCentre
+    // Whether a drag has pointer movements not yet worked through (see workSoon): a turn still owed,
+    // or a push's target not reached. The viewer sweep waits on it after each move (decision 506).
+    dragBusy: () => !!drag && (drag.owed !== 0 || !!drag.target),
     hitAt, // (clientX, clientY): the part under that pixel and the point hit, LDraw coordinates (see hitAt)
   };
 }

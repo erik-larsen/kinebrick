@@ -26,6 +26,13 @@ export type Viewer = {
   // With the pointer pressed: moves it by (dx, dy) pixels, or round `part`'s middle by `turn`
   // radians on the screen, then waits until nothing moves; then lets go.
   push(dx: number, dy: number): Promise<void>;
+  // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
+  // worked it off (interaction.dragBusy), at most that long a move (decision 506): how far a stroke
+  // takes the model then turns on the strokes, not on how fast the machine works each move off.
+  // Null (the default): the moves go one after another, as before. movesLimited counts the moves
+  // that met the limit since it was last read and reset.
+  moveSettle: number | null;
+  movesLimited: number;
   turn(part: number, turn: number): Promise<void>;
   // Where the parts are now, to compare with later (see moved).
   where(parts: number[]): Promise<number[][]>;
@@ -157,9 +164,28 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return out;
     }, { p: part, grab: GRAB });
 
+  // After a pointer move of a stroke: waits until the viewer has worked it off (see moveSettle).
+  const caughtUp = async () => {
+    if (viewer.moveSettle === null) return;
+    // As a string: a function here would be given esbuild's __name, which the page lacks.
+    const done = await page.evaluate(`new Promise((resolve) => {
+      const k = window.kinebrick;
+      const until = performance.now() + ${viewer.moveSettle};
+      const look = () => {
+        if (!k.interaction.dragBusy()) resolve(true);
+        else if (performance.now() > until) resolve(false);
+        else requestAnimationFrame(look);
+      };
+      look();
+    })`);
+    if (!done) viewer.movesLimited++;
+  };
+
   const viewer: Viewer = {
     page,
     browser,
+    moveSettle: null,
+    movesLimited: 0,
     async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
       // the pointer, appearance.hoveredPart); then the pointer itself goes where it was found.
@@ -221,7 +247,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return { said, freed: await freedNow() };
     },
     async push(dx, dy) {
-      for (let i = 1; i <= 20; i++) await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
+      for (let i = 1; i <= 20; i++) {
+        await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
+        await caughtUp();
+      }
       await settle();
       if (down) await page.mouse.up();
       down = false;
@@ -237,6 +266,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       for (let i = 1; i <= 40; i++) {
         const a = a0 + (turn * i) / 40;
         await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        await caughtUp();
       }
       await settle();
       if (down) await page.mouse.up();
