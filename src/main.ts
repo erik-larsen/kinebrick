@@ -145,8 +145,8 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
 const INSTANCED_CONDITIONAL_LINES = true;
-// The free-parts rule (see Options.freeParts in kinematics.ts): ?freeparts=wheels or all; off unless asked.
-const FREE_PARTS: { freeParts?: 'wheels' | 'all' } = ['wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'wheels' | 'all' } : {};
+// The free-parts rule (see Options.freeParts in kinematics.ts): "wheels" unless ?freeparts=off (or all) asks otherwise.
+const FREE_PARTS: { freeParts?: 'off' | 'wheels' | 'all' } = ['off', 'wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'off' | 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).

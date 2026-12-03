@@ -174,8 +174,9 @@ export interface Options {
   // The free-parts rule (decisions 291, 295 and 309): a drag keeps every joint that it doesn't drive
   // as still as it can, before everything else in its choice of motion: as few of them turning as
   // can, as friction holds them (see leastTiers and classifyDrag). 'wheels': for a drag of a wheel
-  // on the ground only; 'all': for every drag; 'off': not at all, and the joints aren't classified.
-  // KINEBRICK_FREE_PARTS sets it, ?freeparts= in the viewer; off by default in both.
+  // on the ground only; 'all': for every drag, a trial; 'off': not at all, and the joints aren't
+  // classified. 'wheels' by default (decision 479); KINEBRICK_FREE_PARTS=off (or =all) sets it for
+  // the tests and scripts, ?freeparts=off (or =all) in the viewer.
   freeParts: 'off' | 'wheels' | 'all';
   // Least motion: a drag that turns a joint is solved only over the parts it can reach, the rest
   // held where they are on the frame (see outOfReach). It's far quicker on a big model.
@@ -262,7 +263,7 @@ export interface Options {
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
 // KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
-// KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME and KINEBRICK_WS_PUSH=0.
+// KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME, KINEBRICK_WS_PUSH=0 and KINEBRICK_FREE_PARTS=off or all.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
 // The free-parts count (see Kinematics.countFree): off unless asked for.
 const FREE_COUNT = () => setting('KINEBRICK_FREE_COUNT') === '1';
@@ -272,7 +273,7 @@ export const experiments: Options = {
   closeStill: setting('KINEBRICK_CLOSE_STILL') !== undefined ? Number(setting('KINEBRICK_CLOSE_STILL')) : 1e-3,
   balanced: setting('KINEBRICK_BALANCED') !== '0',
   stillness: setting('KINEBRICK_STILLNESS') !== undefined ? Number(setting('KINEBRICK_STILLNESS')) : 0.2,
-  freeParts: (['wheels', 'all'].includes(setting('KINEBRICK_FREE_PARTS') ?? '') ? setting('KINEBRICK_FREE_PARTS') : 'off') as Options['freeParts'],
+  freeParts: (['off', 'all'].includes(setting('KINEBRICK_FREE_PARTS') ?? '') ? setting('KINEBRICK_FREE_PARTS') : 'wheels') as Options['freeParts'],
   reach: setting('KINEBRICK_REACH') !== '0',
   centres: setting('KINEBRICK_CENTRES') === '1',
   leastPush: setting('KINEBRICK_LEAST_PUSH') !== '0',

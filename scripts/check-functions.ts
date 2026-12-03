@@ -66,7 +66,7 @@
 // the last time, a function to a process (see main): the whole check then takes about as long as
 // its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
 // "uncommitted": true if src/ or data/ had changes not yet committed, and "holds": true if checked
-// with KINEBRICK_LEAST=0), the date, how many functions came out each way, the model's loose
+// with KINEBRICK_LEAST=0), the free-parts rule's mode (`freeParts`, see Options.freeParts), the date, how many functions came out each way, the model's loose
 // parts, and one entry per function, in the same order as curated.functions: its result, how long
 // it took (`seconds`), how far
 // each control went each way, and the parts that didn't do what they should ("still": in `moves`
@@ -2141,7 +2141,7 @@ async function main() {
       // Its readings, for a later check's --skip: only if every process finished with them.
       const { readings: _, ...result } = found as Found & { readings?: unknown };
       const kept: Kept | null = 'functions' in found && processes.length && processes.every((p) => p !== null) ? { code, options, holds: holdsOf(data.set), plan: planOf(s), readings: keepProcesses((processes as Process[]).sort((a, b) => (a.only ?? -1) - (b.only ?? -1) || (a.way ?? -1) - (b.way ?? -1))) } : null;
-      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
+      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), freeParts: experiments.freeParts, date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
     }
     if (!proposed) writeFileSync(s.file, JSON.stringify(data, null, 2) + '\n');
     if ('functions' in found) for (const c of found.functions) if (c.cause) caused[c.cause] = (caused[c.cause] ?? 0) + 1;
