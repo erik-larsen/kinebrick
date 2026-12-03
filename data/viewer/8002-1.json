@@ -1,8 +1,8 @@
 {
   "set": "8002-1",
-  "commit": "02425ccf",
-  "date": "2026-12-03T22:14:21.316Z",
-  "load": 8.9,
+  "commit": "d881782a",
+  "date": "2026-12-03T22:48:53.125Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 535,
-  "seconds": 58,
+  "seconds": 55,
   "functions": [
     {
       "function": 1,
@@ -21,7 +21,7 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -74,11 +74,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 1.292
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 1.292
             }
           ],
           "controlWent": [
@@ -109,7 +111,7 @@
       "function": 2,
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
-      "msOneCall": 44,
+      "msOneCall": 43,
       "msNextCall": 11,
       "msPerStep": 6,
       "time": {
@@ -138,8 +140,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 119,
-          "msOneCall": 44,
+          "ms": 112,
+          "msOneCall": 43,
           "msNextCall": 11,
           "stops": [],
           "moved": {
@@ -159,7 +161,7 @@
           "asked": 1.5,
           "went": -0.105,
           "ms": 18,
-          "msOneCall": 6,
+          "msOneCall": 7,
           "msNextCall": 7,
           "stops": [
             "558/560"
@@ -194,11 +196,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 2.291
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 2.291
             }
           ],
           "controlWent": [
@@ -254,7 +258,7 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -371,11 +375,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 23.936
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 23.936
             }
           ],
           "controlWent": [
@@ -416,11 +422,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 162.732
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 162.732
             }
           ],
           "controlWent": [
@@ -448,13 +456,13 @@
           },
           "staysMoved": [],
           "stops": [
-            "204/261",
-            "540/846"
+            "540/846",
+            "204/261"
           ]
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 15
+      "seconds": 14
     },
     {
       "function": 5,
@@ -464,9 +472,9 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 51,
+      "msOneCall": 45,
       "msNextCall": 11,
-      "msPerStep": 62,
+      "msPerStep": 57,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -494,8 +502,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.035,
-          "ms": 62,
-          "msOneCall": 51,
+          "ms": 57,
+          "msOneCall": 45,
           "msNextCall": 11,
           "stops": [
             "16/45"
@@ -516,9 +524,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.663,
-          "ms": 45,
-          "msOneCall": 6,
-          "msNextCall": 9,
+          "ms": 44,
+          "msOneCall": 5,
+          "msNextCall": 8,
           "stops": [
             "24/118"
           ],
@@ -552,16 +560,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 23.129
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 23.129
             }
           ],
           "controlWent": [
-            30.35,
-            39.69
+            30.11,
+            39.36
           ],
           "moved": [
             "p164 32310 against p0 32009",
@@ -569,12 +579,12 @@
           ],
           "went": {
             "p164 32310 against p0 32009": [
-              115.13,
-              39.69
+              114.21,
+              39.36
             ],
             "p182 32310 against p0 32009": [
-              115.13,
-              39.69
+              114.21,
+              39.36
             ]
           },
           "staysWent": {},
@@ -659,11 +669,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 0.004
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 0.004
             }
           ],
           "controlWent": [
