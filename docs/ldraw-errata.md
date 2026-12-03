@@ -450,9 +450,9 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-down) | handwheel-down | moves `3736.dat` to -90 -198 -100 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
-| [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Proposed, not applied until signed off |
-| [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Proposed, not applied until signed off |
-| [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Proposed, not applied until signed off |
+| [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8110-1](#8110-1-crane-shaft-universal-joint-whole) | crane-shaft-universal-joint-whole | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
@@ -576,7 +576,7 @@ Added to the main model:
 
 ### 8001-1: gear-axle-5-over
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-03.
 
 The backpack's gear group, the 4L axle 3705 p895, the 20 tooth double bevel gear 32269 p897 (function 5's control) and the 24 tooth gear 3648b p898, is drawn 5 LDU to one side (x 45 in backpack.ldr) of the line it turns on: the round pin hole of the grey 6536 p893 and the bush 3713 p896 are both at x 40 (model x -21 against -16), parallel, so the group is loose and function 5 has no control. Book 1 (8001-1-1.pdf) page 42, step 13: the 4L axle with the 24 tooth gear goes through the grey 6536's round hole, a bush above it, the double bevel gear on top. Moved to x 40 the axle runs in that hole under the bush, and the 24 tooth gear's centre is 40 LDU from the 8 tooth gear 3647 p105's (pitch radii 30 and 10: they mesh); as drawn it is 40.3. Each of the three moved 5 LDU along the backpack's x.
 
@@ -590,7 +590,7 @@ is read with its part at 40 20 10.
 
 ### 8001-1: bevel-gear-5-over
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-03.
 
 As gear-axle-5-over: the same group, moved with it.
 
@@ -604,7 +604,7 @@ is read with its part at 40 20 40.
 
 ### 8001-1: gear-24-5-over
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-03.
 
 As gear-axle-5-over: the same group, moved with it.
 
