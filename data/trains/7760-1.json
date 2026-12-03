@@ -9,17 +9,22 @@
       },
       {
         "kind": "run",
-        "does": "Turning a wheel of the train runs it the full length of the track (no train found on the track yet)"
+        "does": "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole",
+        "control": "p0 501bc01",
+        "wheelsets": [
+          "p0 501bc01"
+        ],
+        "push": true
       }
     ]
   },
   "generated": {
-    "commit": "e7232568",
+    "commit": "4cbe8f24",
+    "uncommitted": true,
     "date": "2026-12-03",
-    "seconds": 2,
+    "seconds": 4,
     "counts": {
-      "works": 1,
-      "no": 1
+      "works": 2
     },
     "loose": [
       "p8 4023",
@@ -37,12 +42,15 @@
         "result": "works"
       },
       {
-        "result": "no",
-        "why": [
-          "Kinebrick doesn't find the train's wheels on the track"
-        ]
+        "result": "works",
+        "travelled": 6938,
+        "length": 6947,
+        "offTrack": 0,
+        "apart": 0,
+        "rolled": 21.9,
+        "radius": 22.001
       }
     ],
-    "peak": 335
+    "peak": 344
   }
 }

@@ -20,6 +20,7 @@ import type { Matrix4 } from 'three';
 import { Collisions, connectedPairs, INSET, layoutPairs, NEAR, PartMesh } from '../src/collisions.ts';
 import { railLift } from '../src/constraints/tyres.ts';
 import { trainsOf } from '../src/inference/trains.ts';
+import { holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
 import type { Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -47,6 +48,7 @@ export interface TrainFunction {
   does: string;
   control?: string;
   wheelsets?: string[]; // a run's: the train's wheelsets, each by a part of it, all of which should go along
+  push?: boolean; // a run's: its control is pushed along, not turned (see trainFunctions)
 }
 
 export interface TrainChecked {
@@ -106,15 +108,23 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
   const functions: TrainFunction[] = [{ kind: 'track', does: "The track's pieces join end to end into one layout" }];
   // One run for each train: its first wheelset that rolls, turned by one of its wheels.
+  // A train none of whose wheelsets turns, whose motor part rolls whole on the rails (its wheels
+  // drawn as one part with it, and the motor its only running gear: the 7760's 12V motor), is run
+  // by its motor pushed along the track, as a person runs it with a Ctrl-click (decision 482). A
+  // train with a wheelset that turns has its run by that wheelset only.
   const seen = new Set<number>();
   for (const { riders: train } of trainsOf(mech)) {
-    const rider = train.find((r) => r.rolls && !seen.has(r.body));
-    if (!rider) continue;
-    train.forEach((r) => seen.add(r.body));
-    const wheel = mech.bodies[rider.body].parts.find((p) => mech.roles[p] === 'train wheel') ?? mech.bodies[rider.body].parts[0];
+    if (train.some((r) => seen.has(r.body))) continue;
     // Each wheelset's body, by one of its parts, so the check can see that every car goes along.
     const wheelsets = [...new Set(train.map((r) => r.body))].map((b) => name(mech.bodies[b].parts[0]));
-    functions.push({ kind: 'run', does: 'Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled', control: name(wheel), wheelsets });
+    const rider = train.find((r) => r.rolls);
+    const motor = rider ? null : train.flatMap((r) => mech.bodies[r.body].parts.filter((p) => mech.roles[p] === 'train motor'))[0];
+    if (!rider && motor === undefined) continue;
+    train.forEach((r) => seen.add(r.body));
+    if (rider) {
+      const wheel = mech.bodies[rider.body].parts.find((p) => mech.roles[p] === 'train wheel') ?? mech.bodies[rider.body].parts[0];
+      functions.push({ kind: 'run', does: 'Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled', control: name(wheel), wheelsets });
+    } else functions.push({ kind: 'run', does: "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole", control: name(motor!), wheelsets, push: true });
   }
   // Every set in the list has a train (see scripts/find-train-sets.ts). If none of its wheels ride
   // the track as Kinebrick reads it, its run is still a function, and doesn't work.
@@ -164,7 +174,7 @@ export async function checkTrainSet(set: { curated: { model: string; functions: 
           }
         }
       } else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
-      else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes)));
+      else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push));
     } catch (err) {
       checked.push({ result: 'error', why: [(err as Error).message] });
     }
@@ -208,10 +218,12 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
 }
 
 // Runs a train by turning one of its wheels: a lap of a loop, or to each end of a line.
-async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, wheelsets: number[], blockedBy: () => string | null): Promise<TrainChecked> {
+// With `push`, the control is the train's motor, rolling whole: pushed along the track a step at a
+// time as the viewer pushes a part (pushStep), rather than turned.
+async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, wheelsets: number[], blockedBy: () => string | null, push = false): Promise<TrainChecked> {
   const body = mech.bodyOf[wheel];
-  const joint = mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
-  if (joint < 0) return { result: 'no', why: ['the wheel turns on nothing'] };
+  const joint = push ? -1 : mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
+  if (!push && joint < 0) return { result: 'no', why: ['the wheel turns on nothing'] };
   const poses = (kin as unknown as { poses: import('three').Matrix4[] }).poses;
   const riders = mech.riders ?? [];
   const lead = riders.find((r) => r.body === body) ?? riders[0];
@@ -252,16 +264,31 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   const start = center(lead);
   track.near(start, poses[0], riders.indexOf(lead));
   const place = track.placeOf(riders.indexOf(lead))!;
-  // Which way along its line the train goes when the wheel turns positive: found by trying.
-  const before = kin.snapshot();
-  kin.turnJoint(joint, STEP);
-  const tried = center(lead).sub(start).setY(0);
-  kin.restore(before);
+  // Which way along its line the train goes when the wheel turns positive: found by trying. (A
+  // push goes along the line, from the lead wheelset's middle, held on the motor as built.)
   const t = track.pointAt(place.line, place.s).t;
-  const dir = tried.dot(t) >= 0 ? 1 : -1;
-  // As the viewer's motor does: whatever the turning doesn't need is held where it is (a cab
-  // roof on a slide rides with its cab, rather than staying put as the cab moves on).
-  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  const grab = lead.center.clone();
+  const aim = t.clone();
+  let dir = 1;
+  if (push) holdForPush(kin, body, grab);
+  else {
+    const before = kin.snapshot();
+    kin.turnJoint(joint, STEP);
+    const tried = center(lead).sub(start).setY(0);
+    kin.restore(before);
+    dir = tried.dot(t) >= 0 ? 1 : -1;
+    // As the viewer's motor does: whatever the turning doesn't need is held where it is (a cab
+    // roof on a slide rides with its cab, rather than staying put as the cab moves on).
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  }
+  // One step of the run, the way `way`: the wheel turned STEP, or the motor pushed as far as its
+  // rim would have gone; how far it turned (for a push, STEP if it went).
+  let aimWay = 1;
+  const advance = (way: number, allowed: () => boolean) => {
+    if (!push) return kin.turnJoint(joint, way * STEP, allowed);
+    if (way !== aimWay) [aimWay, aim.x, aim.y, aim.z] = [way, -aim.x, -aim.y, -aim.z];
+    return pushStep(kin, body, grab, aim, STEP * radius, allowed) === 'moved' ? way * STEP : 0;
+  };
   // A lap if the track loops the way the train goes; or, if it leads that way into a siding and
   // the other way round a loop (as 6991's, its points set as built), a lap the other way.
   let lap = loopLength(track, place.line, place.s, dir);
@@ -294,7 +321,7 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
     for (let i = 0; i < most; i++) {
       // (Now and then, a turn for whatever else waits: a long run held a test runner's worker past its timeout.)
       if (i % 20 === 19) await new Promise((resolve) => setImmediate(resolve));
-      const done = kin.turnJoint(joint, way * STEP, allowed);
+      const done = advance(way, allowed);
       turned += Math.abs(done);
       const now = center(lead);
       // (As it goes, up and down a ramp too, as the track's lengths are measured.)
@@ -344,7 +371,7 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   if (stragglers > 0) why.push(`${stragglers} of the train's ${train.length} wheelsets stayed behind: a coupling didn't hold`);
   if (offTrack > OFF) why.push(`a wheelset came ${offTrack.toFixed(1)} LDU off the track`);
   if (apart > APART) why.push(`a coupling came ${apart.toFixed(1)} LDU apart`);
-  if (Math.abs(rolled - radius) > ROLL_OFF * radius) why.push(`went ${rolled.toFixed(1)} LDU for each radian its wheel turned, not ${radius}`);
+  if (!push && Math.abs(rolled - radius) > ROLL_OFF * radius) why.push(`went ${rolled.toFixed(1)} LDU for each radian its wheel turned, not ${radius}`);
   const result = travelled < 1 ? 'no' : reached && why.length === 0 ? 'works' : 'partly';
   return { result, ...(why.length ? { why } : {}), travelled: Math.round(travelled), length: Math.round(length), offTrack: round(offTrack), apart: round(apart), rolled: round(rolled), radius };
 }
