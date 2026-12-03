@@ -4,6 +4,8 @@ import { Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
+import { drumAt, guidesOf, hangsFrom, type PartShapes, type Rope } from './ropes.ts';
+import type { WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
 // findStrings): LSynth runs a crane's rope round the edge of a cross block 12 LDU from its middle.
@@ -17,9 +19,42 @@ const GUIDE_REACH = 15;
 // crane's hook block) hangs on the string: its `hook`. So do parts attached to nothing else
 // tied to its end (a hook on a single rope, as LSynth draws a crane's), if no pulley hangs on
 // it. A string that goes round no wheel at all moves nothing, and is left out.
-export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], paths: PlacedPath[], hanging: Set<number>, loose: number[]): StringLine[] {
+//
+// A rope drawn with no circle (see ropes.ts, decision 466) is a string too, where one of its ends
+// lies at a drum (drumAt) and the other hangs what's there (hangingParts): it's turned to start at
+// its drum, with the circle it's wound round there, and goes straight to its hook. One with a drum
+// at both ends, or at neither, or tied at its other end to anything not hanging on it, is left
+// out: tied to the boom, it would hold the drum still.
+export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], paths: PlacedPath[], hanging: Set<number>, loose: number[], ropes: Rope[] = [], cyls: WorldCylinder[] = [], shapes: PartShapes | null = null): StringLine[] {
   const at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
-  return paths
+  const nearestTo = (p: Vector3) => parts.reduce((best, _, i) => (roles[i] !== 'path' && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
+  const hungBodies = new Set([...hanging].map((i) => bodyOf[i]));
+  const wound = shapes
+    ? ropes.flatMap((rope): StringLine[] => {
+        const pts = rope.path.points;
+        const ends = [
+          drumAt(pts[0].center, pts[1].center, rope, parts, bodyOf, joints, cyls, shapes, hungBodies),
+          drumAt(pts[pts.length - 1].center, pts[pts.length - 2].center, rope, parts, bodyOf, joints, cyls, shapes, hungBodies),
+        ];
+        if (!ends[0] === !ends[1]) return [];
+        const drum = (ends[0] ?? ends[1])!;
+        const looseSet = new Set(loose);
+        const guides = guidesOf(rope, cyls, (part) => looseSet.has(part) || hungBodies.has(bodyOf[part]) || bodyOf[part] === drum.body, drum.circle);
+        if (!guides) return [];
+        const index = (k: number) => (ends[0] ? k : pts.length - 1 - k);
+        const points = ends[0] ? [...pts] : [...pts].reverse();
+        points[0] = drum.circle;
+        // Each guide a point the string runs through, on its part's body (joint -1).
+        const pulleys = [...guides].map(([k, part]) => ({ body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index(k) })).sort((a, b) => a.point - b.point);
+        for (const w of pulleys) points[w.point] = { ...points[w.point], circle: true, radius: 0, turn: 1 };
+        const last = points[points.length - 1].center;
+        const tied = nearestTo(last);
+        if (tied < 0 || !hanging.has(tied)) return [];
+        const path = { ...rope.path, points };
+        return [{ path, drum: { body: drum.body, joint: drum.joint, mount: drum.mount, point: 0 }, start: null, pulleys, end: { body: bodyOf[tied], at: last.clone() }, hook: { body: bodyOf[tied], pulley: pulleys.length }, pieces: rope.pieces }];
+      })
+    : [];
+  return [...paths
     .filter((path) => !path.looped && path.points.some((p) => p.circle))
     .flatMap((path) => {
       const drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints, undefined, undefined, true);
@@ -47,13 +82,18 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
       const end = { body: bodyOf[tied], at: last.clone() };
       const hook = hung >= 0 ? { body: pulleys[hung].mount, pulley: hung } : hanging.has(tied) ? { body: end.body, pulley: pulleys.length } : null;
       return [{ path, drum, start, pulleys, end, hook }];
-    });
+    }), ...wound];
 }
 
 // The loose parts that hang on a string: each group of loose parts attached to each other, one
 // of whose parts is inside a circle the string goes round (a crane's hook block, with its
 // pulley), or is the part nearest where it ends, if it hangs down there (a hook tied to it).
-export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[]): Set<number> {
+//
+// And a rope drawn with no circle (see ropes.ts): the loose group nearest where one of its ends is
+// (by origin, as above), if its other end lies at a drum (`atDrum`, see drumAt, by the bodies so
+// far) and the group hangs on it, as hangsFrom has it: the straight line from the rope's last
+// guide (see guidesOf), else its drum end, within 30 degrees of plumb.
+export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], shapes: PartShapes | null = null, atDrum: (end: Vector3, next: Vector3, rope: Rope) => { body: number; circle: PathPoint } | null = () => null, cyls: WorldCylinder[] = [], drumParts: (body: number) => Set<number> = () => new Set()): Set<number> {
   const strings = paths.filter((p) => !p.looped && p.points.some((q) => q.circle));
   // Not the circles of a knot at its end (LSynth ties a rope to its hook so).
   const circles = strings.flatMap((p) => p.points.slice(1, -1).filter((q) => q.circle && q.center.distanceTo(p.points[p.points.length - 1].center) >= 20));
@@ -75,5 +115,23 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
   };
   for (const c of connections) if (isLoose.has(c.male) && isLoose.has(c.female)) leader.set(find(c.male), find(c.female));
   const groups = new Set(loose.filter((i) => ends.includes(i) || circles.some((q) => at[i].distanceTo(q.center) < q.radius)).map(find));
+  if (shapes) {
+    const nearestPart = (p: Vector3) => parts.reduce((best, part, i) => (!part.path && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
+    for (const rope of ropes) {
+      const pts = rope.path.points;
+      for (const [hookEnd, drumEnd] of [[pts.length - 1, 0], [0, pts.length - 1]]) {
+        const hook = nearestPart(pts[hookEnd].center);
+        if (hook < 0 || !isLoose.has(hook)) continue;
+        const drum = atDrum(pts[drumEnd].center, pts[drumEnd ? drumEnd - 1 : 1].center, rope);
+        if (drum === null) continue;
+        // Its guides: on no loose part (the hook and what hangs with it among them), nor the drum,
+        // nor its winding.
+        const guides = guidesOf(rope, cyls, (part) => isLoose.has(part) || drumParts(drum.body).has(part), drum.circle);
+        if (!guides) continue;
+        const fixed = [...guides.keys()].reduce((m, k) => (hookEnd ? Math.max(m, k) : Math.min(m, k)), drumEnd);
+        if (hangsFrom(pts[fixed].center, pts[hookEnd].center)) groups.add(find(hook));
+      }
+    }
+  }
   return new Set(loose.filter((i) => groups.has(find(i))));
 }

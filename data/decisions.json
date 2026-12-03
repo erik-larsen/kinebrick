@@ -5,8 +5,8 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 725,
-      "partly": 229,
+      "works": 730,
+      "partly": 226,
       "no": 90,
       "functions": 1223
     },
@@ -36,7 +36,7 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "Merged on 2 December: all three paddle gearboxes, the first System hinges branch, a mend of the viewer's push, a small data batch, and the first pneumatics branch, which reads the air lines from valve to cylinder and moves nothing yet (decisions 450, 459, 462, 470). Pneumatics is the next mechanism: 41 functions in 12 sets, 16 expected to gain; its second branch, the coupling, waits for Claude's word after the solver owner's report. The worker is building the rope rule for crane hooks (decision 466) and then a stud held in a plate's tube (decision 467). Clips are planned and parked; the train Horizon Express is the first model to ask for them. The solver owner is proving the free-parts rule (decision 447)."
+      "what": "Merged on 2 December: three paddle gearboxes, System hinges, the reading of pneumatic air lines, the rope rule for crane hooks, and a stud held in a plate's tube (decisions 450, 459, 462, 470, 478, 484). Next in Claude's gate: the free-parts rule, which keeps still what nothing drives when a wheel is dragged; it is now on by default, a loss of speed it caused on one model is mended, and its new proof over all sets is running (decisions 475, 479). It gets a whole viewer sweep because it reaches 232 functions. Behind it: a part on an upright pivot carried round by what it sits on; then pneumatics branch two, the coupling of valve and cylinder; then clips, which the train Horizon Express asks for."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -56,7 +56,7 @@
     },
     {
       "title": "The train work: ten gaps from the outside analysis, in Claude's order",
-      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. Done that day: motor wheels that turn, the layout's collision values only where needed, and 41 trains sold without track laid on a generated oval (23 run a full lap). The whole train check: 115 of 136 functions work on 65 layouts, and the Train status page marks the 18 layouts not working in full as WIP. Next: the fault that leaves seven trains off the track (the Emerald Night and the Horizon Express among them), then a table of causes for the others, then switch blades drawn as thrown and the monorail's stop track. Missing track pieces are not built: no OMR file uses them. The Crocodile's side rods already go round."
+      "what": "The train work stays on this Mac. At the end of 2 December: 126 of 133 functions work on 65 layouts, and 58 layouts work in full (24 layouts and 51 functions that morning). Done that day: motor wheels that turn, collision values only where needed, 41 trains sold without track on a generated oval, the train base plate's data, a wheel held on its own axis, a motor as the control where no wheel turns. The Emerald Night 10194 is marked as not running, truly: its rigid frame needs more side play than its parts' shapes give (decision 481). Next: switch blades and the monorail's stop track, an erratum for the 4525, the Horizon Express's wheelsets, and a plan for measuring every flanged wheelset against its play."
     }
   ],
   "done": [
@@ -723,6 +723,22 @@
     {
       "date": "2026-12-02",
       "what": "The first pneumatics branch and a small data batch are merged (decision 470): valves and their levers, hoses and cylinders are read as air lines in four sets, with nothing moving yet; the 42057's function 3 works. 725 functions work, 229 partly, 90 do not. The viewer still tells a person that pneumatic parts do not move yet."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The rope rule is merged (decision 478): a rope drawn without a wind round its drum is now read, it runs through guides such as a boom tip, and the hook hangs at its end. Three crane hook functions work (the 8270, the 8285, the 8856). 728 functions work, 226 partly, 90 do not. A hold Claude had announced on the 42038's steering was withdrawn before it was recorded: Claude's own sweep shows it steering (decision 473)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "A power loss at 16:50 cost only running jobs; the repository and everything pushed were whole. The free-parts rule's proof, run again, holds on today's preview (decision 475)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The tube rule is merged (decision 484): a stud alone in the tube under a plate, tile or brick is a stiff turning joint, and two hold a part. 197 loose parts fewer in 14 models. The 42094's function 2 works; two hook functions that were listed with no control are now checked (the 855's works). 730 functions work, 226 partly, 90 do not."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "No features for Studio-only parts for now (your word, decision 485). The viewer's Warnings panel already lists the parts it cannot connect."
     }
   ]
 }

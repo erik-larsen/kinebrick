@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { ConnectionTable, Section } from '../connections.ts';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
+import { withTubes } from './tubes.ts';
 
 // How far apart two connection points may be and still count as connected, in LDU.
 export const AXIS_TOLERANCE = 0.5;
@@ -54,7 +55,8 @@ export function rigidGroups(count: number, connections: Connection[]): number[] 
 export function worldCylinders(parts: PlacedPart[], table: ConnectionTable): WorldCylinder[] {
   const result: WorldCylinder[] = [];
   parts.forEach((part, index) => {
-    for (const cyl of table.parts[part.name] ?? []) {
+    // Its tubes too (see tubes.ts).
+    for (const cyl of withTubes(part.name, table.parts[part.name] ?? [])) {
       const start = new Vector3(...cyl.start).applyMatrix4(part.matrix);
       const dir = new Vector3(...cyl.dir).transformDirection(part.matrix);
       const rack = cyl.secs[0].rack;
