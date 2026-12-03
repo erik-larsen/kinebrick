@@ -1,18 +1,18 @@
 {
   "set": "42066-1",
-  "commit": "3ab84165",
-  "date": "2026-12-02T06:23:55.569Z",
-  "load": 16.4,
+  "commit": "2ecf4eb7",
+  "date": "2026-12-03T03:15:17.777Z",
+  "load": 9.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 1140,
-  "seconds": 145,
+  "seconds": 148,
   "functions": [
     {
       "function": 1,
       "does": "The M motor, switched on at the battery box, runs a gearbox with two outputs; the two red levers on top of the fuselage, behind the cockpit, each connect one output forwards, backwards or not at all. Inside, the motor's 8 tooth gear drives a 24 tooth clutch gear, whose 12 tooth gear turns a 20 tooth gear on a long shaft down to two 16 tooth gears on each output axle, one turning each way; a driving ring on each output axle, slid by its lever, picks one.",
       "verdict": "shown",
-      "msOneCall": 159,
-      "msPerStep": 8,
+      "msOneCall": 162,
+      "msPerStep": 9,
       "time": {
         "open": 5,
         "collisions": 0,
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 341,
-          "msOneCall": 159,
+          "ms": 367,
+          "msOneCall": 162,
           "stops": [],
           "moved": {
             "p135 76019": [
@@ -56,8 +56,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 331,
-          "msOneCall": 31,
+          "ms": 348,
+          "msOneCall": 36,
           "stops": [],
           "moved": {
             "p135 76019": [
@@ -137,7 +137,7 @@
           "stops": []
         }
       ],
-      "seconds": 39
+      "seconds": 38
     },
     {
       "function": 2,
@@ -146,15 +146,15 @@
       "decidedBy": [
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p499 11478 turned 0.28 degrees, 0.248 predicted (rate 0.0073, turn -0.593)"
       ],
-      "msOneCall": 186,
-      "msPerStep": 41,
+      "msOneCall": 178,
+      "msPerStep": 43,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 1,
         "reach": 1,
         "A": 5,
-        "B": 19
+        "B": 21
       },
       "stop": {
         "control": "p1116 4716",
@@ -174,8 +174,8 @@
           "way": 1,
           "asked": 3.1,
           "went": 3.1,
-          "ms": 3606,
-          "msOneCall": 186,
+          "ms": 3839,
+          "msOneCall": 178,
           "stops": [],
           "moved": {
             "p158 3648b": [
@@ -209,8 +209,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.593,
-          "ms": 660,
-          "msOneCall": 66,
+          "ms": 648,
+          "msOneCall": 90,
           "stops": [
             "497/507"
           ],
@@ -269,7 +269,7 @@
           ],
           "controlWent": [
             0,
-            34.94
+            34.71
           ],
           "moved": [
             "p158 3648b",
@@ -288,16 +288,16 @@
               15.75
             ],
             "p400 40490": [
-              10.3,
-              7.38
+              10.31,
+              7.39
             ],
             "p411 40490": [
-              10.3,
-              7.38
+              10.31,
+              7.39
             ],
             "p499 11478": [
               2.44,
-              3.48
+              3.49
             ]
           },
           "staysWent": {
@@ -323,21 +323,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 31
+      "seconds": 33
     },
     {
       "function": 4,
       "does": "The black knob on top of the fuselage between the tail fins turns both red rudders together: it turns a cross block whose two steering links push the rudders' arms.",
       "verdict": "shown",
-      "msOneCall": 197,
-      "msPerStep": 23,
+      "msOneCall": 202,
+      "msPerStep": 27,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 12
+        "B": 13
       },
       "stop": {
         "control": "p1164 32269",
@@ -358,8 +358,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.244,
-          "ms": 161,
-          "msOneCall": 197,
+          "ms": 188,
+          "msOneCall": 202,
           "stops": [
             "1184/1192"
           ],
@@ -387,8 +387,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.244,
-          "ms": 139,
-          "msOneCall": 43,
+          "ms": 171,
+          "msOneCall": 54,
           "stops": [
             "1218/1226"
           ],
@@ -484,14 +484,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 19
     },
     {
       "function": 6,
       "does": "The two main wheels and the twin nose wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 170,
-      "msPerStep": 13,
+      "msOneCall": 173,
+      "msPerStep": 14,
       "time": {
         "open": 10,
         "collisions": 0,
@@ -508,8 +508,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 561,
-          "msOneCall": 170,
+          "ms": 555,
+          "msOneCall": 173,
           "stops": [],
           "moved": {}
         },
@@ -518,48 +518,48 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 486,
+          "ms": 550,
+          "msOneCall": 34,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p412 55982",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 567,
+          "msOneCall": 37,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p412 55982",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 594,
           "msOneCall": 33,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p412 55982",
+          "control": "p526 42066 - 18976",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 530,
-          "msOneCall": 38,
+          "ms": 584,
+          "msOneCall": 42,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p412 55982",
+          "control": "p526 42066 - 18976",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 529,
+          "ms": 546,
           "msOneCall": 31,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p526 42066 - 18976",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 519,
-          "msOneCall": 30,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p526 42066 - 18976",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 530,
-          "msOneCall": 30,
           "stops": [],
           "moved": {}
         }
@@ -591,7 +591,7 @@
           ],
           "controlWent": [
             0,
-            178.54
+            178.8
           ],
           "moved": [],
           "went": {},
@@ -624,8 +624,8 @@
             }
           ],
           "controlWent": [
-            2.82,
-            129.45
+            2.81,
+            128.87
           ],
           "moved": [],
           "went": {},
@@ -668,7 +668,7 @@
           "stops": []
         }
       ],
-      "seconds": 57
+      "seconds": 58
     }
   ]
 }

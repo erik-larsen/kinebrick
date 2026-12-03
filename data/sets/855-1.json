@@ -117,7 +117,11 @@
           "hangs-free: hook"
         ],
         "source": "book: chassis step 10",
-        "note": "checked by tests/sets/855-mobile-crane.test.ts"
+        "note": "checked by tests/sets/855-mobile-crane.test.ts",
+        "control": "p272 3736",
+        "moves": [
+          "p497 3651 against p162 3404"
+        ]
       },
       {
         "does": "A ratchet holds the boom up: the yellow lever's pawl rests on the luffing gears, so the boom can be raised, and lifting the lever lets it be lowered.",
@@ -139,12 +143,11 @@
     ]
   },
   "generated": {
-    "commit": "ad648417",
-    "date": "2026-12-02",
-    "seconds": 23,
+    "commit": "2ecf4eb7",
+    "date": "2026-12-03",
+    "seconds": 27,
     "counts": {
-      "works": 7,
-      "not checked": 1,
+      "works": 8,
       "skipped": 2
     },
     "loose": [],
@@ -193,7 +196,7 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -252,7 +255,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -298,7 +301,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -348,7 +351,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -368,124 +371,6 @@
           [
             20,
             -20
-          ]
-        ],
-        "rates": [
-          {},
-          {},
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "movedBy": [
-          [],
-          [],
-          [],
-          []
-        ],
-        "seconds": 2.7
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
           ]
         ],
         "rates": [
@@ -585,6 +470,124 @@
           []
         ],
         "seconds": 3
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {},
+          {},
+          {},
+          {}
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "movedBy": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -773,11 +776,49 @@
             "for": "p160 3582"
           }
         ],
-        "seconds": 3.2
+        "seconds": 3.4
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p497 3651 against p162 3404": [
+              0,
+              6.61
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.7
       },
       {
         "result": "skipped",
@@ -788,13 +829,13 @@
         "seconds": 0
       }
     ],
-    "peak": 525,
+    "peak": 523,
     "replay": {
       "code": "ba59b9166607db95de7323eb3964b6019b3c2899388a9d7954ff0aa57fc08143",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f4d87f3b43a61adc908cda5ce2500f88554cf746565eaafa965c4aa14d3a4926"
+      "readings": "beea0bc14ca8fe7f348feafe975de6d9e73fe7c1850b2f3b15387a6f1b5d59c0"
     }
   }
 }
