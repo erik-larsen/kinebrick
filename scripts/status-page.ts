@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
 import { history, setState } from './status-history.ts';
+import { KNOWN } from './train-checks.ts';
 
 const trains = process.argv.includes('--trains');
 const SETS_DIR = trains ? join('data', 'trains') : join('data', 'sets');
@@ -52,6 +53,7 @@ const viewerModels = new Set(Object.keys(JSON.parse(readFileSync('packed/models.
 // On the train sets' page, what a set's card says besides its counts, by set.
 const NOTES: Record<string, string> = {
   '10277-1': 'Its side rods (32293) go round with the wheels: each rides on the towball pins of two wheels as they turn.',
+  ...Object.fromEntries(Object.entries(KNOWN).flatMap(([set, known]) => (known.run ? [[set, known.run]] : []))),
 };
 
 // One entry per set that has results: what the page shows for it.

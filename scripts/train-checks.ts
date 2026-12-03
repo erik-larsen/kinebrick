@@ -65,6 +65,15 @@ export interface TrainChecked {
   radius?: number; // the wheel's running radius (LDU)
 }
 
+// What is known of a function that the check finds not working, said in its place (by set, by
+// function kind): what is true of the model, where the check's own figures don't say it.
+export const KNOWN: Record<string, Partial<Record<TrainFunction['kind'], string>>> = {
+  // Decision 483 (1), from the measure of decision 481.
+  '10194-1': {
+    run: 'The frame holds its two flanged driver axles and its trailing axle rigidly; on an R40 curve they need up to 8.9 LDU across the track, and the wheels\' shapes give none at the drivers and 2.5 at the trailing wheels. The real locomotive gets round on play its parts\' shapes do not show.',
+  },
+};
+
 // A part named as the function lists name it ("p483 70720c01").
 const partOf = (ref: string) => Number(/^p(\d+)\b/.exec(ref.trim())![1]);
 
@@ -137,7 +146,7 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
   return functions;
 }
 
-export async function checkTrainSet(set: { curated: { model: string; functions: TrainFunction[] } }) {
+export async function checkTrainSet(set: { set?: string; curated: { model: string; functions: TrainFunction[] } }) {
   const { model, functions } = set.curated;
   // The parts' shapes, for collisions, as the viewer makes them: one for each part, matched by
   // name, as the Technic check reads them (decision 242).
@@ -192,6 +201,11 @@ export async function checkTrainSet(set: { curated: { model: string; functions: 
       checked.push({ result: 'error', why: [(err as Error).message] });
     }
   }
+  // (What is known of a function not working, in place of the check's reasons.)
+  checked.forEach((c, k) => {
+    const known = set.set ? KNOWN[set.set]?.[functions[k].kind] : undefined;
+    if (known && c.result !== 'works') c.why = [known];
+  });
   const counts: Record<string, number> = {};
   for (const c of checked) counts[c.result] = (counts[c.result] ?? 0) + 1;
   return { counts, loose, functions: checked };
