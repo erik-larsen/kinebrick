@@ -53,7 +53,7 @@ import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
 import { thumbnail } from './thumbnail.ts';
-import { flipSwitch, switchMarks, TRAIN, TRAIN_SETS, trainText } from './trains.ts';
+import { flipSwitch, switchForms, switchMarks, TRAIN, TRAIN_SETS, trainText } from './trains.ts';
 import connectionsUrl from '../data/connections.json?url';
 import libraryConnectionsUrl from '../data/library-connections.json?url';
 import rolesUrl from '../data/roles.json?url';
@@ -411,6 +411,9 @@ async function start() {
   let table: ConnectionTable;
   let load: (onProgress: (event: ProgressEvent) => void) => Promise<Group>;
   let missingFiles: string[] = [];
+  // A part on its own, packed and loaded as the model is, placed at its origin in a colour (a
+  // switch's other form, see switchForms in trains.ts). For a file the viewer packs itself.
+  let loadPart: ((name: string, color: number | string) => Promise<Object3D>) | null = null;
   if (FILE) {
     // A file this browser doesn't keep is looked for beside the page, where npm run dev serves
     // the sets' own files, e.g. ?file=omr/8081-1+Extreme+Cruiser.mpd.
@@ -451,6 +454,10 @@ async function start() {
     titles = Promise.resolve(result.titles);
     missingFiles = result.missing;
     load = () => new Promise((resolve, reject) => loader.parse(result.text, resolve, reject));
+    loadPart = async (name, color) => {
+      const one = await packModel('part', `0 FILE part.ldr\n1 ${color} 0 0 0 1 0 0 0 1 0 0 0 1 ${name}\n`, colours.trimEnd(), readFile, (n) => drawnDirectly(n, primitiveSet), roles);
+      return new Promise<Object3D>((resolve, reject) => loader.parse(one.text, resolve, reject));
+    };
   } else {
     modelText = await (await fetch(MODEL_URL)).text();
     packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
@@ -1398,7 +1405,17 @@ async function start() {
   // A train set's switches: which way each is set, and a click flips it.
   const marks = switchMarks(mech);
   ldrawSpace.add(marks);
-  setup.flipSwitch = (part) => flipSwitch(mech, marks, part);
+  setup.flipSwitch = (part) => {
+    const said = flipSwitch(mech, marks, part);
+    if (said && summary.textContent?.startsWith('The train stopped at a stop track')) summary.textContent = '';
+    return said;
+  };
+  // Their blades drawn the way each is set, once the other forms are loaded.
+  // (Their parts fetched say so on the summary line, cleared once they're in.)
+  if (loadPart && mech.track?.switches.length)
+    switchForms(mech, startParts, partObjects, loadPart)
+      .catch((err) => console.warn('switch forms', err))
+      .finally(() => summary.textContent?.startsWith('Fetching parts') && (summary.textContent = ''));
   const interaction = setUpInteraction(setup);
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, views };
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
@@ -1459,6 +1476,14 @@ async function start() {
     if (!interaction.motorRunning()) return views.update();
     const before = frameMiddleNow();
     interaction.runMotor(seconds);
+    // A monorail's motor come to a stop/go piece set to stop is switched off there.
+    if (mech.track?.stops.some((t) => t.stop)) {
+      const motors = mech.roles.flatMap((r, i) => (r === 'monorail motor' ? [new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[i]].clone().multiply(startParts[i].matrix))] : []));
+      if (mech.track.stopReached(motors) !== null) {
+        interaction.stopMotor();
+        summary.textContent = 'The train stopped at a stop track: click the track to set it to go, then start the train again';
+      }
+    }
     const moved = frameMiddleNow().sub(before);
     camera.position.add(moved);
     controls.target.add(moved);

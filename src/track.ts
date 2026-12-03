@@ -45,6 +45,7 @@ export interface PieceShape {
   kind: 'straight' | 'curve' | 'switch' | 'crossing';
   lines: Segment[][];
   state?: number;
+  stop?: boolean; // a monorail's stop/go piece (see Track.stops)
 }
 
 // An arc of the 9V curve's circle in one segment: from `start`, heading `heading` (the direction
@@ -247,7 +248,7 @@ export function trackPiece(name: string): PieceShape | null {
   const known = PIECES[key];
   if (!known) return null;
   const [system, shape, state] = known;
-  return { system, head: system === '9V' || system === 'plastic' ? HEAD : 0, ...SHAPES[shape](), ...(state !== undefined ? { state } : {}) };
+  return { system, head: system === '9V' || system === 'plastic' ? HEAD : 0, ...SHAPES[shape](), ...(state !== undefined ? { state } : {}), ...(shape === 'monorail stop' ? { stop: true } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -280,9 +281,17 @@ interface Place {
   s: number;
 }
 
+// How near (LDU, across the ground) a monorail motor's middle comes to the middle of a stop/go
+// piece set to stop before the lever there switches it off: within the piece, 320 long.
+const STOP_REACH = 60;
+
 export class Track {
   lines: TrackLine[] = [];
   switches: TrackSwitch[] = [];
+  // A monorail's stop/go pieces (74013): each one's part and line, and whether its lever is set
+  // to stop, which switches a train's motor off as the motor comes over it (set to go, a train
+  // runs through, as the file draws it). A click sets it the other way (see flipSwitch).
+  stops: { part: number; line: number; stop: boolean }[] = [];
   // For each line's start and end, the ends of other pieces' lines it meets.
   links: End[][][] = [];
   // Where each wheelset was last found, by its key (see near).
@@ -297,6 +306,18 @@ export class Track {
   head(): number {
     const ys = this.lines.map((l) => l.rails[0].from.y).sort((a, b) => a - b);
     return ys[Math.floor(ys.length / 2)];
+  }
+
+  // The stop/go piece set to stop that a monorail's motor has come to, or null: `motors`, where
+  // each motor (role "monorail motor") is now. Come to it: its middle within STOP_REACH of the
+  // piece's middle, across the ground, where the lever meets the motor's switch.
+  stopReached(motors: Vector3[]): number | null {
+    for (const stop of this.stops) {
+      if (!stop.stop) continue;
+      const middle = this.pointAt(stop.line, this.lines[stop.line].length / 2).point;
+      if (motors.some((m) => Math.hypot(m.x - middle.x, m.z - middle.z) < STOP_REACH)) return stop.part;
+    }
+    return null;
   }
 
   // The switch whose part this is, or undefined.
@@ -589,6 +610,7 @@ export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | 
     const first = placed.length;
     for (const line of shape.lines) placed.push({ part, points: line.map((seg) => ({ from: at(seg.from, seg.y?.[0]), ...(seg.mid ? { mid: at(seg.mid) } : {}), to: at(seg.to, seg.y?.[1]) })) });
     if (shape.kind === 'switch') track.switches.push({ part, lines: [first, first + 1], state: shape.state ?? 0 });
+    if (shape.stop) track.stops.push({ part, line: first, stop: false });
   }
   if (placed.length === 0) return null;
   // Each line's ends, with the way out of the line there.
