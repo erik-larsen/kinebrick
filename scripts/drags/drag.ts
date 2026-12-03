@@ -29,7 +29,7 @@ export type Viewer = {
   // Where aim() last put the pointer, in pixels: the point a press grabs.
   pointer(): [number, number];
   // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
-  // worked it off (interaction.dragBusy), at most that long a move (decision 506): how far a stroke
+  // worked it off (interaction.dragBusy, and no search for pins running), at most that long a move (decision 506): how far a stroke
   // takes the model then turns on the strokes, not on how fast the machine works each move off.
   // Null (the default): the moves go one after another, as before. movesLimited counts the moves
   // that met the limit since it was last read and reset.
@@ -65,6 +65,11 @@ export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw
 // How often settle() asks whether a part still moves, in ms (decision 389's step 9).
 export const SETTLE_POLL = 250;
 
+// How long the settle (see Viewer.moveSettle) waits for a search for pins to answer, in ms: as long as
+// press() waits for one (600 polls of 100 ms). Searches beside other runs took over the 10 s a move
+// is given (the 42083's steering, once in each of three runs side by side).
+const PIN_SEARCH_MS = 60_000;
+
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
 // needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
 export async function frames(page: Page) {
@@ -91,6 +96,19 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     return k && k.kin && k.kin.poses.length > 0;
   }, null, { timeout: 300_000 });
   await frames(page);
+  // The viewer's searches for the friction pins that hold a part (setup.pinsToFree, answered by a
+  // worker), counted while they run: one that answers frees pins, works the mechanism out afresh
+  // and ends the drag, at a moment that turns on the machine's load (the 42083's steering: a search
+  // begun on play in one way of part B answered before that way ended, between ways, or in the next
+  // way's first move, and that way's control went 86, 0 or 6 degrees and back). The settle waits for
+  // it as for a move (see caughtUp). As a string, as the page lacks esbuild's __name.
+  await page.evaluate(`(() => {
+    const s = window.kinebrick.setup;
+    if (s.pinSearches !== undefined) return;
+    s.pinSearches = 0;
+    const ask = s.pinsToFree;
+    s.pinsToFree = (...args) => { s.pinSearches++; return ask(...args).finally(() => { s.pinSearches--; }); };
+  })()`);
   // Every stop the viewer makes for a collision, kept for stops().
   await page.evaluate(() => {
     const k = (window as any).kinebrick;
@@ -166,16 +184,20 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return out;
     }, { p: part, grab: GRAB });
 
-  // After a pointer move of a stroke: waits until the viewer has worked it off (see moveSettle).
+  // After a pointer move of a stroke, and after its last before letting go: waits until the viewer
+  // has worked it off, and any search for pins it began has answered (see moveSettle).
   const caughtUp = async () => {
     if (viewer.moveSettle === null) return;
     // As a string: a function here would be given esbuild's __name, which the page lacks.
     const done = await page.evaluate(`new Promise((resolve) => {
       const k = window.kinebrick;
       const until = performance.now() + ${viewer.moveSettle};
+      const pinsUntil = performance.now() + ${PIN_SEARCH_MS};
       const look = () => {
-        if (!k.interaction.dragBusy()) resolve(true);
-        else if (performance.now() > until) resolve(false);
+        const busy = k.interaction.dragBusy();
+        const searching = k.setup.pinSearches > 0;
+        if (!busy && !searching) resolve(true);
+        else if ((busy && performance.now() > until) || (searching && performance.now() > pinsUntil)) resolve(false);
         else requestAnimationFrame(look);
       };
       look();
@@ -257,6 +279,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await caughtUp();
       }
       await settle();
+      await caughtUp();
       if (down) await page.mouse.up();
       down = false;
     },
@@ -274,6 +297,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await caughtUp();
       }
       await settle();
+      await caughtUp();
       if (down) await page.mouse.up();
       down = false;
     },
