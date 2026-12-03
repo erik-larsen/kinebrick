@@ -1971,11 +1971,19 @@ export class Kinematics {
 
   private findLeafBodies(): Set<number> {
     const out = new Set<number>();
+    // A body with a hose on it is tied by the hose to the rest of the air system, whatever its joints
+    // say: a pneumatic part with a port, or a flexible section drawn along a path. Counted as free, the
+    // 42053 Volvo EW160E's T-piece and its hoses on the cab knob's upright shaft turned round with the
+    // shaft into the upper body, and stopped the knob at 0.47 rad one way.
+    const tied = new Set<number>();
+    this.mech.roles.forEach((r, i) => {
+      if (r === 'path' || r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(this.mech.bodyOf[i]);
+    });
     for (let b = 1; b < this.bodyCount; b++) {
       const link = this.parentLink(b);
       if (!link) continue;
       const j = this.mech.joints[link.joint];
-      if (j.kind !== 'revolute' || Math.abs(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]).dot(DOWN)) <= 1 - LEVEL_AXIS) continue;
+      if (j.kind !== 'revolute' || tied.has(b) || Math.abs(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]).dot(DOWN)) <= 1 - LEVEL_AXIS) continue;
       const others = this.mech.joints.some((j) => (j.bodyA === b || j.bodyB === b) && j.bodyA !== link.parent && j.bodyB !== link.parent);
       const gears = this.mech.gears.some((g) => g.body === b);
       const couplings = this.mech.couplings.some((c) => c.bodyA === b || c.bodyB === b);
