@@ -1,11 +1,11 @@
 {
   "set": "8856-1",
-  "commit": "dbda9827",
-  "date": "2026-12-02T20:44:59.125Z",
-  "load": 16.5,
+  "commit": "4ddb89d7",
+  "date": "2026-12-03T00:03:31.279Z",
+  "load": 15.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 480,
-  "seconds": 16,
+  "seconds": 31,
   "functions": [
     {
       "function": 2,
@@ -15,10 +15,10 @@
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p79 4263 turned 0.82 degrees, 0.825 predicted (rate 0.0295, turn 0.488)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p82 4263 turned 0.82 degrees, 0.825 predicted (rate 0.0295, turn 0.488)"
       ],
-      "msOneCall": 37,
-      "msPerStep": 6,
+      "msOneCall": 32,
+      "msPerStep": 5,
       "time": {
-        "open": 6,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -43,8 +43,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.488,
-          "ms": 77,
-          "msOneCall": 37,
+          "ms": 69,
+          "msOneCall": 32,
           "stops": [
             "93/105"
           ],
@@ -96,8 +96,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 111,
-          "msOneCall": 14,
+          "ms": 109,
+          "msOneCall": 9,
           "stops": [],
           "moved": {
             "p17 3708": [
@@ -170,7 +170,7 @@
           ],
           "controlWent": [
             0,
-            141.78
+            84.92
           ],
           "moved": [
             "p17 3708",
@@ -185,35 +185,35 @@
           "went": {
             "p17 3708": [
               0,
-              5.91
+              3.54
             ],
             "p79 4263": [
-              2.19,
-              4.19
+              1.31,
+              2.51
             ],
             "p82 4263": [
-              2.19,
-              4.19
+              1.31,
+              2.51
             ],
             "p87 3482": [
-              4.38,
-              7.08
+              2.63,
+              4.24
             ],
             "p103 4519": [
-              2.06,
-              5.91
+              1.23,
+              3.54
             ],
             "p109 4519": [
-              2.06,
-              5.91
+              1.23,
+              3.54
             ],
             "p129 3482": [
-              6.18,
-              4.46
+              3.7,
+              2.67
             ],
             "p131 3482": [
-              6.18,
-              4.46
+              3.7,
+              2.67
             ]
           },
           "staysWent": {
@@ -243,6 +243,125 @@
       "moved": {
         "verdict": "shown"
       },
+      "seconds": 15
+    },
+    {
+      "function": 3,
+      "does": "The small crank low on the left side winds the winch: a 16-tooth gear and a bevel pair turn the drum behind the seats, and the rope runs up over the tip of the hoist arm to the hook, which rises or falls.",
+      "verdict": "shown",
+      "msOneCall": 34,
+      "msPerStep": 2,
+      "time": {
+        "open": 5,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p182 8856 - 4185a",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 105,
+          "msOneCall": 34,
+          "stops": [],
+          "moved": {
+            "p193 3706": [
+              0,
+              85.94
+            ],
+            "p468 70278 against p408 2738": [
+              11.26,
+              0
+            ],
+            "p408 2738": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p182 8856 - 4185a",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 86,
+          "msOneCall": 9,
+          "stops": [],
+          "moved": {
+            "p193 3706": [
+              0,
+              85.94
+            ],
+            "p468 70278 against p408 2738": [
+              11.25,
+              0
+            ],
+            "p408 2738": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p182 8856 - 4185a",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            142.13
+          ],
+          "moved": [
+            "p193 3706",
+            "p468 70278 against p408 2738"
+          ],
+          "went": {
+            "p193 3706": [
+              0,
+              142.13
+            ],
+            "p468 70278 against p408 2738": [
+              18.62,
+              0
+            ]
+          },
+          "staysWent": {
+            "p408 2738": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
       "seconds": 16
     }
   ]

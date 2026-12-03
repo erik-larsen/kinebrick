@@ -33,6 +33,7 @@ import { slidesAsked } from './inference/slideOnDemand.ts';
 import { findLooseParts, worldCylinders } from './inference/shared.ts';
 import type { Touching } from './collisions.ts';
 import { findStrings, hangingParts } from './inference/strings.ts';
+import { drumAt, type Rope, ropesOf } from './inference/ropes.ts';
 import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.ts';
 import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
@@ -297,6 +298,7 @@ export interface StringLine {
   pulleys: LoopWheel[]; // in order along it, guides (joint -1) among them
   end: { body: number; at: Vector3 }; // where it's tied at its end
   hook: { body: number; pulley: number } | null; // the body hanging on it, and its pulley (an index into pulleys; pulleys.length if it hangs from the string's end)
+  pieces?: PlacedPath[]; // a rope read from its ends (see ropes.ts): the paths it was drawn as, joined into `path`
 }
 
 // A universal joint: bodyA and bodyB, each a shaft turning in something, turn at the same rate
@@ -587,7 +589,18 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const figures = figureSubmodels(parts, roles);
   const { models, carried: carriedGroups, accessories, missedJoints } = secondModels(parts, roles, connections, findLoose(parts.length, connections, anchors), figures, new Set(cyls.filter((c) => c.secs.some((s) => s.shape === 'T')).map((c) => c.part)), cyls);
   for (const model of models) for (const i of model) anchors.add(i);
-  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths);
+  // Ropes drawn with no wind round a drum (decision 466): read from where their ends lie, which
+  // the parts' shapes say (see ropes.ts); without them (a caller with no shapes), as before.
+  const shapes = touching?.shapes ?? null;
+  const ropes = shapes ? ropesOf(paths, roleList) : [];
+  // Whether a rope's end lies at a drum, for hangingParts, which is asked before the bodies are:
+  // by the bodies and joints of the connections so far (what a drum is made of is attached by
+  // then), as findStrings asks it again of the bodies at the end.
+  const early = ropes.length ? groupIntoBodies(parts.length, frameRoles, connections) : [];
+  const earlyJoints = ropes.length ? findJoints(connections, early) : [];
+  const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set());
+  const drumParts = (body: number) => new Set(early.flatMap((b, i) => (b === body ? [i] : [])));
+  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls, drumParts);
   const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
   const riding = findLoose(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures
@@ -672,7 +685,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
-  const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose);
+  const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
   const centers = bodyCenters(bodies, parts);
   const biggest = (model: number[]) => {
