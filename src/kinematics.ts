@@ -483,7 +483,7 @@ export class Kinematics {
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
-  private pivotLeaves: Set<number> | null = null; // the bodies joined to their parent in the tree alone (see leastTiers)
+  private pivotLeaves: Set<number> | null = null; // the bodies joined to their parent in the tree alone, on an upright pivot as built (see leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -1952,12 +1952,30 @@ export class Kinematics {
 
   // The bodies joined to their parent in the tree and nothing else: no joint to another body, no
   // gear, coupling or rest of their own, nothing hung from them (a door, a basket, a rotor blade on
-  // its pin). Found once, on the model as built.
+  // its pin), whose joint to the parent is a pivot upright as built (see leastTiers). Found once,
+  // with every joint at 0 and every root where it was built, as the steering bodies are (see
+  // steeringBodies): upright where the model stands now, the 8002's blasters, on pivots 23 degrees
+  // off the upright, counted against their arms while the arms swung out, and against the frame
+  // once the pivots had tipped past LEVEL_AXIS, and the arms' way back turned them into the arms.
   private leafBodies(): Set<number> {
+    const now = this.snapshot();
+    this.jointAngles = this.mech.joints.map(() => 0);
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    this.updatePoses();
+    try {
+      return this.findLeafBodies();
+    } finally {
+      this.restore(now);
+    }
+  }
+
+  private findLeafBodies(): Set<number> {
     const out = new Set<number>();
     for (let b = 1; b < this.bodyCount; b++) {
       const link = this.parentLink(b);
       if (!link) continue;
+      const j = this.mech.joints[link.joint];
+      if (j.kind !== 'revolute' || Math.abs(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]).dot(DOWN)) <= 1 - LEVEL_AXIS) continue;
       const others = this.mech.joints.some((j) => (j.bodyA === b || j.bodyB === b) && j.bodyA !== link.parent && j.bodyB !== link.parent);
       const gears = this.mech.gears.some((g) => g.body === b);
       const couplings = this.mech.couplings.some((c) => c.bodyA === b || c.bodyB === b);
@@ -5307,9 +5325,10 @@ export class Kinematics {
     // So does a train coupling's holder, which swivels about the upright: nothing keeps its
     // heading as its car rounds a curve, and its pin's friction carries it round.
     // So does any body that turns on an upright joint (its axis within LEVEL_AXIS of the model's
-    // up: |axis . DOWN| > 1 - LEVEL_AXIS, the sine LEVEL_AXIS that keepSteering takes for level,
-    // taken here for upright), balanced or not, on a layout or not, with the free-parts rule or
-    // without (decision 475): gravity gives no torque about an upright axis, so only the pivot's
+    // up as built: |axis . DOWN| > 1 - LEVEL_AXIS, the sine LEVEL_AXIS that keepSteering takes for
+    // level, taken here for upright; see leafBodies), balanced or not, on a layout or not, with
+    // the free-parts rule or without (decision 475): gravity gives no torque about an upright
+    // axis, so only the pivot's
     // friction acts, and that carries the part round with what it turns on. Kept at its heading
     // against the frame, the 42031 and 42088 Cherry Pickers' baskets stood still in the world as
     // their booms' mounts slewed, the 8844 Helicopter's blades as its rotor turned, and a train
@@ -5328,8 +5347,8 @@ export class Kinematics {
       if (j.kind !== 'revolute') return 0;
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+      if (leaves.has(b)) return link.parent;
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
-      if (Math.abs(d.dot(DOWN)) > 1 - LEVEL_AXIS && leaves.has(b)) return link.parent;
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
