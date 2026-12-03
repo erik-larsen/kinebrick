@@ -54,6 +54,7 @@
 //   … --new-mode  with --force, a record swept in another mode (its options --a, --shift, --listed,
 //      stored as `mode`) is written over; without both, such a run says so at its start and end and
 //      leaves the record as it is (decision 474).
+//   … --back   part B's stroke back after each way, kept as `back` (decision 502; off by default).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
@@ -107,6 +108,10 @@ const force = args.includes('--force');
 const aOnly = args.includes('--a');
 const shiftFirst = args.includes('--shift');
 const listed = args.includes('--listed');
+// --back (decision 502): after each of part B's ways, one stroke back, and the control's distance from
+// where B began kept as the drag's `back`. Off by default: nobody judges it, and it nearly doubled part
+// B's time. Not in the mode (decision 474), as it turns no verdict (proved on six sets).
+const strokeBack = args.includes('--back');
 const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
 // a set's stored record says so as it starts and as it ends, and writes no record over it unless
@@ -234,7 +239,7 @@ if (args[0] === '--judge') {
     for (let set = queue.shift(); set; set = queue.shift()) {
       const started = Date.now();
       const code = await new Promise<number>((done) => {
-        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
+        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(strokeBack ? ['--back'] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
         child.on('close', (c) => done(c ?? 1));
       });
       console.log(`${set}: ${code === 0 ? 'done' : `failed (${code})`} in ${Math.round((Date.now() - started) / 1000)} s`);
@@ -747,16 +752,17 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         }
         // Whether a hand brings the control back (decision 493: what the next way, begun where this
         // one ended, used to show): one stroke the other way, and the control's distance from where
-        // B began, in LDU and degrees, as `back`; null where the control can't be taken again.
+        // B began, in LDU and degrees, as `back`; null where the control can't be taken again. With --back
+        // only (decision 502); without it, no stroke back and no `back`.
         let back: [number, number] | null = null;
-        if (await v.aim(control)) {
+        if (strokeBack && (await v.aim(control))) {
           await v.press();
           if (w.kind === 'round') await v.turn(control, -w.amount);
           else await v.push(-w.dx, -w.dy);
           const [b] = await v.moved([control], bStart);
           back = [b.ldu, b.degrees];
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), back });
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(strokeBack ? { back } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
