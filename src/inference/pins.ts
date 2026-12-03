@@ -33,6 +33,30 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
   });
 }
 
+// The part that holds a held fit, and that freeing frees (see pinsToFree, heldPins): a friction
+// pin's own part, or for a bar in a clip, the clip's part (decision 455: keyed by the clip's side,
+// so that a bar held in several clips of one part is freed with that part, and a part with clips
+// for several bars frees them all).
+export function pinOf(c: Connection): number {
+  return c.clip ? c.female : c.male;
+}
+
+// A bar in a clip of its radius (see isBarClip in fits.ts) turns stiffly in it, as on a friction
+// pin: held where it is set (a cab's cover opened on its handle), unless it is the only way the
+// model can move, or its clip's part is in `freed`. Not a universal joint's cross in its forks,
+// which the clips there hold but which turns freely.
+export function clipPins(connections: Connection[], roles: string[], frictionRigid: boolean, freed: Set<number>) {
+  for (const c of connections) {
+    if (!c.clip) continue;
+    if (c.kind !== 'revolute' || roles[c.male] === 'universal joint' || roles[c.female] === 'universal joint') {
+      delete c.clip;
+      continue;
+    }
+    if (frictionRigid && !freed.has(c.female)) [c.kind, c.held] = ['rigid', true];
+    else c.stiff = true;
+  }
+}
+
 // A slip clutch's two halves (role "slip clutch": 46834 and 46835) turn on each other at their
 // faces, a round fit (data/corrections.ldr). The clutch turns as one until what it drives can go
 // no further, then slips: so the fit is held, as a friction pin's other joints are (rigid, marked
