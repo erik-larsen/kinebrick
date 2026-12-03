@@ -185,14 +185,19 @@ interface Drag {
 // ?pushstill=off in the viewer turns it off.
 const PUSH_STILL = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushstill') !== 'off';
 
-// The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): those the exact
-// motion of the joint it hangs on (jointMotion) leaves still. None if it hangs on nothing, or that
-// joint has no exact motion. Worked out once a drag, under the drag's holds.
+// The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): the pivots on its
+// path to the root, past the joint it hangs on, that the exact motion of that joint (jointMotion)
+// leaves still. Only those: a joint off that path may be the push's own way of working (the 42056
+// Porsche's gear lever, pushed, turns its selector's joints a quarter turn, which that exact motion
+// leaves still). None if it hangs on nothing, or that joint has no exact motion. Worked out once a
+// drag, under the drag's holds.
 export function stillCandidates(kin: Kinematics, body: number): number[] {
   const link = kin.parentLink(body);
   const turn = link ? kin.jointMotion(link.joint, false) : null;
   if (!link || !turn) return [];
-  return kin.mech.joints.flatMap((j, i) => (i !== link.joint && j.kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9 ? [i] : []));
+  const path: number[] = [];
+  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) path.push(up.joint);
+  return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
 }
 
 // One step of a free push (see pushTowards): of the motions `all` (the part's own, or the whole
