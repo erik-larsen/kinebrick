@@ -328,6 +328,7 @@ async function sweepSet(set: string) {
         if (why) line.reopened = why;
       }
     } catch (e) {
+      for (const viewer of fnViewers) await viewer.close().catch(() => {});
       for (const [key, viewer] of [...viewers].filter(([key]) => key.startsWith(`${file}?`))) {
         await viewer.close().catch(() => {});
         viewers.delete(key);
@@ -336,6 +337,7 @@ async function sweepSet(set: string) {
       const fail = fails.get(file);
       line = fail ? { verdict: 'does not open', why: fail } : { verdict: 'not shown', why: `the sweep failed: ${String(e).slice(0, 200)}` };
     }
+    fnViewers.clear();
     const record: Record<string, any> = { function: i + 1, does: fn.does, ...(stored?.hold ? { held: { result: stored.result, reason: stored.hold.reason } } : {}), ...line, seconds: Math.round((Date.now() - fnStarted) / 1000) };
     out.functions.push(record);
     console.log(`${set} fn${i + 1}: ${record.verdict}${record.why ? ` (${record.why})` : ''}; ${(line.msOneCall as number | undefined) ?? '-'} ms one call, ${(line.msPerStep as number | undefined) ?? '-'} ms a step${line.time ? `; s: ${Object.entries(line.time as Record<string, number>).map(([k, n]) => `${k} ${n}`).join(', ')}` : ''}`);
@@ -362,6 +364,11 @@ async function sweepSet(set: string) {
 
 // One function, A and B. `fn` is the list's entry, `g` the check's record of it.
 // With `viewerFor`, part A alone, on a viewer kept open for the set (see --a).
+// The viewers a function opened for itself (not part A's kept ones), closed by sweepSet if the
+// function fails: a part B viewer left open kept its process from ending (the 42037's function 4,
+// whose process then stood idle until the hung-task check found it).
+const fnViewers = new Set<Viewer>();
+const own = (v: Viewer) => (fnViewers.add(v), v);
 async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: string) => Promise<Viewer>) | null = null, fnKey = ''): Promise<Record<string, any>> {
   const controls: string[] = [fn.control].flat();
   const moves = (fn.moves ?? []).map(refOf);
@@ -389,7 +396,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const settings = listed && fn.lifted ? 'lifted=1' : '';
   // The model opened, the list's first steps done, and (--listed) what it says is held frozen.
   const prepare = async (ref: string, noteLimits: boolean) => {
-    const v = viewerFor ? await timed('open', viewerFor(file)) : await timed('open', open(file, settings));
+    const v = viewerFor ? await timed('open', viewerFor(file)) : own(await timed('open', open(file, settings)));
     if (!viewerFor) await timed('collisions', collisionsReady(v));
     const notDone = await timed('first', firstSteps(v, fn.first ?? []));
     // KB_FREE_PINS (decision 304): {"set fn": [pins]}, the pins the viewer's Shift frees on a listed
@@ -621,7 +628,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   for (const ref of viewerFor || fn.together ? [] : controls) {
     progress(`${fnKey} B ${ref}`);
     const control = refOf(ref).part;
-    const v = await timed('open', open(file, settings));
+    const v = own(await timed('open', open(file, settings)));
     await timed('collisions', collisionsReady(v));
     await timed('first', firstSteps(v, fn.first ?? []));
     const freeAskedB = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
@@ -649,7 +656,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const was = most.get(ref) ?? [0, 0];
       most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
     };
-    const drags: { kind: string; amount: number; strokes?: number; back?: [number, number] | null }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][]) => {
@@ -728,10 +735,21 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // a frame updates, and without one it saw the control where the stroke back left it (the 8272's
       // function 2: its second way could not be aimed, in 232 controls of 109 sets).
       const bStart = await v.where([control]);
-      await v.page.evaluate(() => { (window as any).sweepB = (window as any).kinebrick.kin.snapshot(); });
+      await v.page.evaluate(() => { const k = (window as any).kinebrick; (window as any).sweepB = { snap: k.kin.snapshot(), mech: k.mech }; });
       let firstWay = true;
       for (const w of ways) {
-        if (!firstWay) await v.page.evaluate(() => { const k = (window as any).kinebrick; k.kin.restore((window as any).sweepB); k.setup.onMoved(); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))); });
+        // Where a way worked the mechanism out afresh (a ring shifted at its drag's end), the snapshot
+        // fits it no more (the 42037's function 4: 181 joint angles put on 214, its poses not numbers,
+        // and the aim's pointer not a number): the way begins where the last ended, as before
+        // decision 493, and its drag says so (fromLast).
+        const fromLast = !firstWay && !(await v.page.evaluate(() => {
+          const k = (window as any).kinebrick;
+          const b = (window as any).sweepB;
+          if (k.mech !== b.mech) return false;
+          k.kin.restore(b.snap);
+          k.setup.onMoved();
+          return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
+        }));
         firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
@@ -762,7 +780,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const [b] = await v.moved([control], bStart);
           back = [b.ldu, b.degrees];
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(strokeBack ? { back } : {}) });
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
