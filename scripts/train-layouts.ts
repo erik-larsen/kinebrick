@@ -693,12 +693,16 @@ async function makeModel(set: string, name: string, source: string, add: string[
   if (!laid) {
     // Every track piece taken out, wherever it was, and laid out afresh in the main model. Single
     // rails go as the whole pieces they make (see railPieces), with their sleepers.
-    const pieces: { name: string; color: string }[] = railPieces(parts).map((p) => ({ name: p.name, color: '7' }));
+    const rails = railPieces(parts);
+    const pieces: { name: string; color: string }[] = rails.map((p) => ({ name: p.name, color: '7' }));
     lines = lines.filter((l) => {
       const tokens = l.trim().split(/\s+/);
       const name = tokens.slice(14).join(' ');
       if (tokens[0] !== '1' || tokens.length < 15) return true;
-      if (SLEEPERS.test(name) || railPieces([{ name, matrix: new Matrix4() }, { name, matrix: new Matrix4().makeTranslation(0, 0, 100) }]).length) return false;
+      // (A sleeper only where the set has single rails to lie on it: the 3034 is a 2 x 8 plate
+      // too, and a set without them builds with it. Taken as a sleeper, the 4525's truck lost
+      // the plate that joins its two halves, and left one of its wheelsets behind.)
+      if ((SLEEPERS.test(name) && (rails.length > 0 || !/^3034\.dat$/i.test(name))) || railPieces([{ name, matrix: new Matrix4() }, { name, matrix: new Matrix4().makeTranslation(0, 0, 100) }]).length) return false;
       if (!trackPiece(name)) return true;
       pieces.push({ name, color: tokens[1] });
       return false;
