@@ -1,25 +1,25 @@
 {
   "set": "8001-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:22:59.580Z",
-  "load": 3.7,
+  "commit": "a7f67907",
+  "date": "2026-12-03T08:45:55.523Z",
+  "load": 16.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "parts": 300,
-  "seconds": 67,
+  "seconds": 80,
   "functions": [
     {
       "function": 1,
       "does": "The droid folds up for transport: the legs swing up against the body at the hips, turning round the axle of the 24-tooth gear in the hips, and a catch clicks into the gear to hold them folded.",
       "verdict": "shown",
-      "msOneCall": 32,
-      "msPerStep": 6,
+      "msOneCall": 38,
+      "msPerStep": 10,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -29,8 +29,8 @@
           "way": 1,
           "asked": 0.03,
           "went": 0.03,
-          "ms": 6,
-          "msOneCall": 32,
+          "ms": 10,
+          "msOneCall": 38,
           "stops": [],
           "moved": {
             "p42 32165 against p95 32184": [
@@ -52,8 +52,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 45,
-          "msOneCall": 5,
+          "ms": 59,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p42 32165 against p95 32184": [
@@ -124,21 +124,21 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 2,
       "does": "Pressing the round button on the back of the hips tips the lever it sits on, lifting the catch out of the 24-tooth gear so the folded droid can open.",
       "verdict": "shown",
-      "msOneCall": 33,
+      "msOneCall": 43,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 7
+        "B": 3
       },
       "stop": null,
       "stops": [],
@@ -148,8 +148,8 @@
           "way": 1,
           "asked": 0.83,
           "went": 0.83,
-          "ms": 21,
-          "msOneCall": 33,
+          "ms": 22,
+          "msOneCall": 43,
           "stops": [],
           "moved": {
             "p9 32034 against p0 32140": [
@@ -165,15 +165,15 @@
         {
           "control": "p18 2654",
           "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 22,
-          "msOneCall": 7,
+          "asked": 1,
+          "went": -1,
+          "ms": 27,
+          "msOneCall": 10,
           "stops": [],
           "moved": {
             "p9 32034 against p0 32140": [
               0,
-              85.94
+              57.3
             ],
             "p62 32177 against p0 32140": [
               0,
@@ -193,19 +193,11 @@
             {
               "kind": "round",
               "amount": 1.5
-            },
-            {
-              "kind": "round",
-              "amount": -1.5
-            },
-            {
-              "kind": "along",
-              "amount": 1
             }
           ],
           "controlWent": [
-            80.16,
-            82.17
+            59.1,
+            57.96
           ],
           "moved": [
             "p9 32034 against p0 32140"
@@ -213,7 +205,7 @@
           "went": {
             "p9 32034 against p0 32140": [
               0,
-              82.17
+              57.96
             ]
           },
           "staysWent": {
@@ -223,19 +215,21 @@
             ]
           },
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "15/898"
+          ]
         }
       ],
-      "seconds": 10
+      "seconds": 6
     },
     {
       "function": 4,
       "does": "The head folds down onto the back for transport and swings back up, pivoting on an axle at the top of the torso.",
       "verdict": "shown",
-      "msOneCall": 36,
-      "msPerStep": 6,
+      "msOneCall": 42,
+      "msPerStep": 9,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -250,8 +244,8 @@
           "way": 1,
           "asked": 0.8,
           "went": 0.8,
-          "ms": 49,
-          "msOneCall": 36,
+          "ms": 69,
+          "msOneCall": 42,
           "stops": [],
           "moved": {
             "p165 32015 against p95 32184": [
@@ -269,8 +263,8 @@
           "way": -1,
           "asked": 0.07,
           "went": -0.07,
-          "ms": 11,
-          "msOneCall": 8,
+          "ms": 17,
+          "msOneCall": 10,
           "stops": [],
           "moved": {
             "p165 32015 against p95 32184": [
@@ -339,13 +333,214 @@
       "seconds": 12
     },
     {
+      "function": 5,
+      "does": "Turning the grey gear on the backpack swings the right arm back over the shoulder to the blaster on the backpack, then forward to aim with it: the gear's axle carries a 24-tooth gear driving an 8-tooth gear in the torso, whose 12-tooth bevel gear turns a 20-tooth bevel gear on the right shoulder's axle.",
+      "verdict": "shown",
+      "msOneCall": 44,
+      "msPerStep": 5,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 1,
+        "A": 0,
+        "B": 10
+      },
+      "stop": {
+        "control": "p897 32269",
+        "way": 1,
+        "went": 0.349,
+        "asked": 1.5,
+        "by": [
+          "848/869"
+        ]
+      },
+      "stops": [
+        "848/869",
+        "857/913"
+      ],
+      "A": [
+        {
+          "control": "p897 32269",
+          "way": 1,
+          "asked": 1.5,
+          "went": 0.349,
+          "ms": 52,
+          "msOneCall": 44,
+          "stops": [
+            "848/869"
+          ],
+          "moved": {
+            "p898 3648b": [
+              0,
+              19.99
+            ],
+            "p105 3647": [
+              0,
+              59.96
+            ],
+            "p117 32198": [
+              0,
+              35.98
+            ],
+            "p848 32177 against p95 32184": [
+              37.67,
+              35.98
+            ],
+            "p846 32177 against p95 32184": [
+              84.23,
+              35.98
+            ],
+            "p95 32184": [
+              0,
+              0
+            ],
+            "p830 32177 against p95 32184": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p897 32269",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 9,
+          "msOneCall": 9,
+          "stops": [
+            "857/913"
+          ],
+          "moved": {
+            "p898 3648b": [
+              0,
+              0
+            ],
+            "p105 3647": [
+              0,
+              0
+            ],
+            "p117 32198": [
+              0,
+              0
+            ],
+            "p848 32177 against p95 32184": [
+              0,
+              0
+            ],
+            "p846 32177 against p95 32184": [
+              0,
+              0
+            ],
+            "p95 32184": [
+              0,
+              0
+            ],
+            "p830 32177 against p95 32184": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p897 32269",
+          "seen": true,
+          "cameraTurns": 1,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
+            }
+          ],
+          "controlWent": [
+            0,
+            22.68
+          ],
+          "moved": [
+            "p898 3648b",
+            "p105 3647",
+            "p117 32198",
+            "p848 32177 against p95 32184",
+            "p846 32177 against p95 32184"
+          ],
+          "went": {
+            "p898 3648b": [
+              0,
+              22.68
+            ],
+            "p105 3647": [
+              0,
+              68.03
+            ],
+            "p117 32198": [
+              0,
+              40.82
+            ],
+            "p848 32177 against p95 32184": [
+              41.85,
+              40.82
+            ],
+            "p846 32177 against p95 32184": [
+              93.57,
+              40.82
+            ]
+          },
+          "staysWent": {
+            "p95 32184": [
+              0,
+              0
+            ],
+            "p830 32177 against p95 32184": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "848/869",
+            "857/913",
+            "857/916",
+            "855/913"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p897 32269",
+          "judged": "stands",
+          "why": "stopped at +0.349 rad (848/869); -0 rad (857/913); kinds hinge: right arm"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 13
+    },
+    {
       "function": 6,
       "does": "The left arm swings at the shoulder and bends at the elbow, so it can be posed.",
       "verdict": "shown",
-      "msOneCall": 30,
+      "msOneCall": 38,
       "msPerStep": 2,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -360,8 +555,8 @@
           "way": 1,
           "asked": 0.8,
           "went": 0.8,
-          "ms": 36,
-          "msOneCall": 30,
+          "ms": 38,
+          "msOneCall": 38,
           "stops": [],
           "moved": {
             "p825 32177 against p95 32184": [
@@ -463,10 +658,10 @@
       "function": 7,
       "does": "Each leg bends at the knee, and a rubber band across the knee pulls it straight again.",
       "verdict": "shown",
-      "msOneCall": 30,
-      "msPerStep": 1,
+      "msOneCall": 37,
+      "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -481,8 +676,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 38,
-          "msOneCall": 30,
+          "ms": 51,
+          "msOneCall": 37,
           "stops": [],
           "moved": {
             "p42 32165 against p62 32177": [
@@ -500,8 +695,8 @@
           "way": -1,
           "asked": 0.43,
           "went": -0.43,
-          "ms": 17,
-          "msOneCall": 5,
+          "ms": 21,
+          "msOneCall": 6,
           "stops": [],
           "moved": {
             "p42 32165 against p62 32177": [
@@ -519,8 +714,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 27,
-          "msOneCall": 4,
+          "ms": 36,
+          "msOneCall": 8,
           "stops": [],
           "moved": {
             "p42 32165 against p62 32177": [
@@ -538,7 +733,7 @@
           "way": -1,
           "asked": 0.43,
           "went": -0.43,
-          "ms": 16,
+          "ms": 18,
           "msOneCall": 5,
           "stops": [],
           "moved": {
@@ -650,7 +845,7 @@
           ]
         }
       ],
-      "seconds": 22
+      "seconds": 23
     }
   ]
 }
