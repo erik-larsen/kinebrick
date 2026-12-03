@@ -1,17 +1,22 @@
 {
   "set": "8012-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:04:21.364Z",
-  "load": 4.3,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:15:40.142Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 364,
-  "seconds": 103,
+  "seconds": 112,
   "functions": [
     {
       "function": 1,
       "does": "The black lever at the top of the back swings the right arm up and down: the lever carries a 20-tooth double bevel gear on its pivot axle, which turns the 16-tooth gear on the right arm's shoulder axle.",
       "verdict": "shown",
-      "msOneCall": 60,
+      "msOneCall": 54,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -19,7 +24,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": {
         "control": "p96 32449",
@@ -40,7 +45,7 @@
           "asked": 1.5,
           "went": 0,
           "ms": 6,
-          "msOneCall": 60,
+          "msOneCall": 54,
           "stops": [
             "3854/3865"
           ],
@@ -84,8 +89,8 @@
           "way": -1,
           "asked": 1.03,
           "went": -1.03,
-          "ms": 53,
-          "msOneCall": 7,
+          "ms": 49,
+          "msOneCall": 5,
           "stops": [],
           "moved": {
             "p95 32269": [
@@ -213,13 +218,13 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "The left arm swings at the shoulder on a long pin.",
       "verdict": "shown",
-      "msOneCall": 61,
+      "msOneCall": 57,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -227,7 +232,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 8
+        "B": 10
       },
       "stop": {
         "control": "p3474 6538b",
@@ -247,8 +252,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.395,
-          "ms": 36,
-          "msOneCall": 61,
+          "ms": 39,
+          "msOneCall": 57,
           "stops": [
             "158/3471"
           ],
@@ -276,7 +281,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 34,
+          "ms": 29,
           "msOneCall": 4,
           "stops": [],
           "moved": {
@@ -318,11 +323,15 @@
             {
               "kind": "along",
               "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
-            0.17,
-            125.68
+            0.13,
+            80.99
           ],
           "moved": [
             "p3456 41680",
@@ -330,12 +339,12 @@
           ],
           "went": {
             "p3456 41680": [
-              320.3,
-              125.68
+              233.78,
+              80.99
             ],
             "p3441 3705": [
-              527.62,
-              125.68
+              385.11,
+              80.99
             ]
           },
           "staysWent": {
@@ -349,7 +358,9 @@
             ]
           },
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "158/3471"
+          ]
         }
       ],
       "stopsJudged": [
@@ -363,13 +374,13 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 10
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "Each arm bends at the elbow on a click hinge, which holds where it's set.",
       "verdict": "shown",
-      "msOneCall": 58,
+      "msOneCall": 59,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -377,7 +388,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 11
+        "B": 19
       },
       "stop": {
         "control": "p3441 3705",
@@ -397,8 +408,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
-          "msOneCall": 58,
+          "ms": 30,
+          "msOneCall": 59,
           "stops": [],
           "moved": {
             "p3851 32291 against p3869 41681": [
@@ -417,7 +428,7 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 24,
-          "msOneCall": 4,
+          "msOneCall": 5,
           "stops": [],
           "moved": {
             "p3851 32291 against p3869 41681": [
@@ -435,7 +446,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 24,
+          "ms": 25,
           "msOneCall": 3,
           "stops": [],
           "moved": {
@@ -486,19 +497,27 @@
             {
               "kind": "round",
               "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
-            154.37,
-            83.98
+            221.58,
+            147.59
           ],
           "moved": [
             "p3851 32291 against p3869 41681"
           ],
           "went": {
             "p3851 32291 against p3869 41681": [
-              103.41,
-              83.98
+              148.42,
+              147.59
             ],
             "p3083 6538b against p3462 41681": [
               0,
@@ -519,11 +538,23 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
-            23.32,
-            17.24
+            116.95,
+            97.45
           ],
           "moved": [
             "p3083 6538b against p3462 41681"
@@ -534,8 +565,8 @@
               0
             ],
             "p3083 6538b against p3462 41681": [
-              28.99,
-              17.24
+              145.37,
+              97.45
             ]
           },
           "staysWent": {},
@@ -557,21 +588,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16
+      "seconds": 23
     },
     {
       "function": 6,
       "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set.",
       "verdict": "shown",
-      "msOneCall": 62,
-      "msPerStep": 2,
+      "msOneCall": 56,
+      "msPerStep": 1,
       "time": {
         "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 56
+        "B": 57
       },
       "stop": null,
       "stops": [],
@@ -581,8 +612,8 @@
           "way": 1,
           "asked": 0.7,
           "went": 0.7,
-          "ms": 24,
-          "msOneCall": 62,
+          "ms": 22,
+          "msOneCall": 56,
           "stops": [],
           "moved": {}
         },
@@ -591,7 +622,7 @@
           "way": -1,
           "asked": 1.1,
           "went": -1.1,
-          "ms": 24,
+          "ms": 23,
           "msOneCall": 4,
           "stops": [],
           "moved": {}
@@ -601,8 +632,8 @@
           "way": 1,
           "asked": 0.13,
           "went": 0.13,
-          "ms": 6,
-          "msOneCall": 4,
+          "ms": 5,
+          "msOneCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -611,7 +642,7 @@
           "way": -1,
           "asked": 0.13,
           "went": -0.13,
-          "ms": 6,
+          "ms": 5,
           "msOneCall": 3,
           "stops": [],
           "moved": {}
@@ -651,8 +682,8 @@
           "way": -1,
           "asked": 0.13,
           "went": -0.13,
-          "ms": 5,
-          "msOneCall": 3,
+          "ms": 4,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -661,8 +692,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
-          "msOneCall": 2,
+          "ms": 21,
+          "msOneCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -671,7 +702,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 18,
           "msOneCall": 3,
           "stops": [],
           "moved": {}
@@ -682,7 +713,7 @@
           "asked": 0.13,
           "went": 0.13,
           "ms": 4,
-          "msOneCall": 3,
+          "msOneCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -723,8 +754,8 @@
             }
           ],
           "controlWent": [
-            0.02,
-            108.77
+            0.01,
+            64.59
           ],
           "moved": [],
           "went": {},
@@ -761,7 +792,7 @@
           ],
           "controlWent": [
             0,
-            16.31
+            8.02
           ],
           "moved": [],
           "went": {},
@@ -797,14 +828,16 @@
             }
           ],
           "controlWent": [
-            0.06,
-            91.22
+            0.07,
+            119.92
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "2010/2016"
+          ]
         },
         {
           "control": "p2416 41681",
@@ -832,7 +865,7 @@
           ],
           "controlWent": [
             0,
-            15.85
+            7.92
           ],
           "moved": [],
           "went": {},
@@ -869,7 +902,7 @@
           ],
           "controlWent": [
             0,
-            92.66
+            136.7
           ],
           "moved": [],
           "went": {},
@@ -903,7 +936,7 @@
           ],
           "controlWent": [
             0,
-            15.12
+            7.93
           ],
           "moved": [],
           "went": {},

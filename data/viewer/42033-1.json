@@ -1,20 +1,25 @@
 {
   "set": "42033-1",
-  "commit": "0f57b3c9",
-  "date": "2026-12-03T05:45:28.545Z",
-  "load": 15.9,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:52:31.720Z",
+  "load": 4.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 122,
-  "seconds": 48,
+  "seconds": 44,
   "functions": [
     {
       "function": 1,
       "does": "The two big rear wheels turn together on their axle, which runs through the pull-back motor in the tail.",
       "verdict": "shown",
-      "msOneCall": 11,
-      "msPerStep": 1,
+      "msOneCall": 8,
+      "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 22,
-          "msOneCall": 11,
+          "ms": 21,
+          "msOneCall": 8,
           "stops": [],
           "moved": {
             "p118 56145 against p12 12799": [
@@ -52,7 +57,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 18,
+          "ms": 16,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -75,7 +80,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 16,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -98,7 +103,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
+          "ms": 15,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -144,7 +149,7 @@
           ],
           "controlWent": [
             0,
-            88.84
+            76.82
           ],
           "moved": [
             "p118 56145 against p12 12799",
@@ -153,11 +158,11 @@
           "went": {
             "p118 56145 against p12 12799": [
               0,
-              88.84
+              76.82
             ],
             "p120 56145 against p12 12799": [
               0,
-              88.84
+              76.82
             ]
           },
           "staysWent": {
@@ -195,7 +200,7 @@
           ],
           "controlWent": [
             0,
-            97.96
+            98.08
           ],
           "moved": [
             "p118 56145 against p12 12799",
@@ -204,11 +209,11 @@
           "went": {
             "p118 56145 against p12 12799": [
               0,
-              97.96
+              98.08
             ],
             "p120 56145 against p12 12799": [
               0,
-              97.96
+              98.08
             ]
           },
           "staysWent": {
@@ -221,7 +226,7 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 22
     },
     {
       "function": 4,
@@ -234,8 +239,8 @@
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 10
+        "A": 0,
+        "B": 9
       },
       "stop": {
         "control": "p110 92279",
@@ -253,16 +258,9 @@
         {
           "control": "p110 92279",
           "way": 1,
-          "shift": {
-            "seen": true,
-            "said": [],
-            "freed": [
-              37
-            ]
-          },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
+          "ms": 17,
           "msOneCall": 7,
           "stops": [],
           "moved": {
@@ -279,17 +277,10 @@
         {
           "control": "p110 92279",
           "way": -1,
-          "shift": {
-            "seen": true,
-            "said": [],
-            "freed": [
-              37
-            ]
-          },
           "asked": 0.07,
           "went": -0.035,
           "ms": 2,
-          "msOneCall": 3,
+          "msOneCall": 2,
           "stops": [
             "89/110"
           ],
@@ -331,16 +322,16 @@
             }
           ],
           "controlWent": [
-            60.04,
-            96.28
+            57.91,
+            91.83
           ],
           "moved": [
             "p110 92279 against p0 32278"
           ],
           "went": {
             "p110 92279 against p0 32278": [
-              60.04,
-              96.28
+              57.91,
+              91.83
             ]
           },
           "staysWent": {
@@ -367,7 +358,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 11
     },
     {
       "function": 5,
@@ -381,7 +372,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -391,7 +382,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 18,
           "msOneCall": 8,
           "stops": [],
           "moved": {
@@ -406,7 +397,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
+          "ms": 15,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -444,7 +435,7 @@
           ],
           "controlWent": [
             0,
-            107.3
+            105.43
           ],
           "moved": [],
           "went": {},
@@ -458,7 +449,7 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     }
   ]
 }

@@ -1,17 +1,22 @@
 {
   "set": "42088-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:29:20.484Z",
-  "load": 3.7,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:43:20.891Z",
+  "load": 3.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 148,
-  "seconds": 61,
+  "seconds": 64,
   "functions": [
     {
       "function": 2,
       "does": "The boom's mount turns round on a single upright pin on the chassis, swinging the boom and bucket round.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 12,
       "msPerStep": 1,
       "time": {
         "open": 1,
@@ -19,7 +24,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 7
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 35,
-          "msOneCall": 11,
+          "ms": 34,
+          "msOneCall": 12,
           "stops": [],
           "moved": {
             "p124 11478": [
@@ -56,7 +61,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 28,
+          "ms": 27,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -98,11 +103,15 @@
             {
               "kind": "along",
               "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
             0.02,
-            128.76
+            103.69
           ],
           "moved": [
             "p124 11478",
@@ -111,15 +120,15 @@
           ],
           "went": {
             "p124 11478": [
-              37.79,
-              128.76
+              32.96,
+              103.69
             ],
             "p139 32270": [
-              162.32,
-              128.76
+              141.56,
+              103.69
             ],
             "p140 32249": [
-              302.72,
+              264,
               0
             ]
           },
@@ -133,7 +142,7 @@
           "stops": []
         }
       ],
-      "seconds": 9
+      "seconds": 11
     },
     {
       "function": 3,
@@ -157,7 +166,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 15,
+          "ms": 14,
           "msOneCall": 12,
           "stops": [],
           "moved": {
@@ -176,7 +185,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 12,
+          "ms": 10,
           "msOneCall": 2,
           "stops": [],
           "moved": {
@@ -253,7 +262,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -273,8 +282,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
-          "msOneCall": 2,
+          "ms": 45,
+          "msOneCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -283,7 +292,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 41,
+          "ms": 40,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -293,7 +302,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 39,
+          "ms": 38,
           "msOneCall": 2,
           "stops": [],
           "moved": {}
@@ -477,7 +486,7 @@
           "stops": []
         }
       ],
-      "seconds": 42
+      "seconds": 43
     }
   ]
 }

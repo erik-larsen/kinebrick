@@ -5,9 +5,9 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 730,
+      "works": 731,
       "partly": 226,
-      "no": 90,
+      "no": 89,
       "functions": 1223
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -36,7 +36,7 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "Merged on 2 December: three paddle gearboxes, System hinges, the reading of pneumatic air lines, the rope rule for crane hooks, and a stud held in a plate's tube (decisions 450, 459, 462, 470, 478, 484). Next in Claude's gate: the free-parts rule, which keeps still what nothing drives when a wheel is dragged; it is now on by default, a loss of speed it caused on one model is mended, and its new proof over all sets is running (decisions 475, 479). It gets a whole viewer sweep because it reaches 232 functions. Behind it: a part on an upright pivot carried round by what it sits on; then pneumatics branch two, the coupling of valve and cylinder; then clips, which the train Horizon Express asks for."
+      "what": "The free-parts rule (it keeps still what nothing drives when a wheel is dragged) passed its check of all sets with 732 working functions. Claude's whole viewer sweep then flagged the 956 Auto Chassis; the trace showed the model moves rightly and the sweep had counted a run the solver threw away (decision 498). The sweep's measure is mended first, then the rule goes through the gate again. Going through Claude's gate before it: a guard on the viewer sweep's options and a mend of its hand test (decisions 474, 493), then the clips rule (decision 491). Behind them: a part on an upright pivot carried round by what it sits on, then pneumatics branch two."
     },
     {
       "title": "A sanity check of every working function in the viewer",
@@ -56,7 +56,7 @@
     },
     {
       "title": "The train work: ten gaps from the outside analysis, in Claude's order",
-      "what": "The train work stays on this Mac. At the end of 2 December: 126 of 133 functions work on 65 layouts, and 58 layouts work in full (24 layouts and 51 functions that morning). Done that day: motor wheels that turn, collision values only where needed, 41 trains sold without track on a generated oval, the train base plate's data, a wheel held on its own axis, a motor as the control where no wheel turns. The Emerald Night 10194 is marked as not running, truly: its rigid frame needs more side play than its parts' shapes give (decision 481). Next: switch blades and the monorail's stop track, an erratum for the 4525, the Horizon Express's wheelsets, and a plan for measuring every flanged wheelset against its play."
+      "what": "The train work is paused since the night of 2 December, at 60 of 65 layouts working in full and 134 of 139 functions (24 layouts and 51 functions two days before). The five that do not work in full each wait on something named: the Emerald Night 10194 is marked truly as not running; the Horizon Express 10233 waits for the clips rule; the 4543 and the 7817 wait for the free-parts rule; the 112 has a 1966 motor that is not read. The train owner takes them up when preview has those rules (decision 495)."
     }
   ],
   "done": [
@@ -739,6 +739,14 @@
     {
       "date": "2026-12-02",
       "what": "No features for Studio-only parts for now (your word, decision 485). The viewer's Warnings panel already lists the parts it cannot connect."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "Claude's gate held the free-parts rule back (decision 497): the check of all 186 sets passed, but the whole viewer sweep showed the 956 Auto Chassis running its engine twice as far on the first turn of a rear wheel. The train work is paused at 60 of 65 layouts in full (decision 495). An erratum for the 8001's backpack gears is accepted by Claude (decision 496)."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The 956 Auto Chassis moves rightly under the free-parts rule; Claude had reported the sweep's figure as the model's and corrected it (decision 498). The erratum for the 8001's backpack gears is merged: its function 5 works. 731 functions work, 226 partly, 89 do not."
     }
   ]
 }

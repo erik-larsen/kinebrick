@@ -1,17 +1,22 @@
 {
   "set": "42081-1",
-  "commit": "0f57b3c9",
-  "date": "2026-12-03T05:38:17.755Z",
-  "load": 14.1,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T16:30:20.840Z",
+  "load": 5.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 1155,
-  "seconds": 299,
+  "seconds": 314,
   "functions": [
     {
       "function": 1,
       "does": "The knob on top, between the lift arm and the rear body, steers all four wheels: a shaft down through the chassis turns a pinion on the front steering rack, and a second shaft with universal joints runs back to a pinion on the rear rack, so the front and rear wheels steer opposite ways and the loader turns tightly.",
       "verdict": "shown",
-      "msOneCall": 171,
+      "msOneCall": 167,
       "msPerStep": 25,
       "time": {
         "open": 5,
@@ -19,7 +24,7 @@
         "first": 0,
         "reach": 0,
         "A": 6,
-        "B": 19
+        "B": 18
       },
       "stop": {
         "control": "p559 18575",
@@ -44,8 +49,8 @@
           ],
           "asked": 1.5,
           "went": 1.151,
-          "ms": 812,
-          "msOneCall": 171,
+          "ms": 835,
+          "msOneCall": 167,
           "stops": [
             "213/387"
           ],
@@ -89,8 +94,8 @@
           ],
           "asked": 1.5,
           "went": -1.151,
-          "ms": 762,
-          "msOneCall": 68,
+          "ms": 820,
+          "msOneCall": 67,
           "stops": [
             "186/388"
           ],
@@ -159,7 +164,7 @@
           ],
           "controlWent": [
             0,
-            95.96
+            66.94
           ],
           "moved": [
             "p35 64781",
@@ -171,28 +176,28 @@
           ],
           "went": {
             "p35 64781": [
-              25.28,
+              17.96,
               0
             ],
             "p27 42081 - 23801": [
               0,
-              36.83
+              25.93
             ],
             "p31 42081 - 23801": [
               0,
-              36.83
+              25.93
             ],
             "p335 87761": [
-              25.28,
+              17.96,
               0
             ],
             "p371 42081 - 23801": [
               0,
-              36.83
+              25.93
             ],
             "p375 42081 - 23801": [
               0,
-              36.83
+              25.93
             ]
           },
           "staysWent": {
@@ -219,13 +224,13 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 30
+      "seconds": 29
     },
     {
       "function": 2,
       "does": "Either of the middle pair of knobs low on the chassis sides, just behind the front wheels, raises and lowers the loader arm: the knob turns the screw of a linear actuator lying along the chassis, which pushes the arm up about its pivot, carrying the bucket with it.",
       "verdict": "shown",
-      "msOneCall": 160,
+      "msOneCall": 175,
       "msPerStep": 9,
       "time": {
         "open": 7,
@@ -233,7 +238,7 @@
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 23
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -243,8 +248,8 @@
           "way": 1,
           "asked": 1.7,
           "went": 1.7,
-          "ms": 458,
-          "msOneCall": 160,
+          "ms": 449,
+          "msOneCall": 175,
           "stops": [],
           "moved": {
             "p464 32271 against p0 64179": [
@@ -274,8 +279,8 @@
           "way": -1,
           "asked": 1.7,
           "went": -1.7,
-          "ms": 435,
-          "msOneCall": 55,
+          "ms": 434,
+          "msOneCall": 51,
           "stops": [],
           "moved": {
             "p464 32271 against p0 64179": [
@@ -305,8 +310,8 @@
           "way": 1,
           "asked": 1.7,
           "went": 1.7,
-          "ms": 421,
-          "msOneCall": 49,
+          "ms": 416,
+          "msOneCall": 50,
           "stops": [],
           "moved": {
             "p464 32271 against p0 64179": [
@@ -336,8 +341,8 @@
           "way": -1,
           "asked": 1.7,
           "went": -1.7,
-          "ms": 433,
-          "msOneCall": 47,
+          "ms": 399,
+          "msOneCall": 44,
           "stops": [],
           "moved": {
             "p464 32271 against p0 64179": [
@@ -449,8 +454,8 @@
             }
           ],
           "controlWent": [
-            0.23,
-            111.16
+            0.22,
+            116.12
           ],
           "moved": [
             "p464 32271 against p0 64179",
@@ -459,16 +464,16 @@
           ],
           "went": {
             "p464 32271 against p0 64179": [
-              3.89,
-              0.77
+              4.08,
+              0.81
             ],
             "p442 62274c01 against p441 62271c01": [
-              1.16,
+              1.21,
               0
             ],
             "p1136 15265 against p0 64179": [
-              7.8,
-              0.77
+              8.17,
+              0.81
             ]
           },
           "staysWent": {
@@ -485,13 +490,13 @@
           "stops": []
         }
       ],
-      "seconds": 33
+      "seconds": 32
     },
     {
       "function": 3,
       "does": "Either of the upper pair of knobs, high on the sides by the arm's pivot, tilts the bucket: a shaft with universal joints runs up the arm to a second linear actuator, which works the bucket through a pair of links at the arm's tip.",
       "verdict": "shown",
-      "msOneCall": 185,
+      "msOneCall": 203,
       "msPerStep": 15,
       "time": {
         "open": 7,
@@ -509,8 +514,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 633,
-          "msOneCall": 185,
+          "ms": 652,
+          "msOneCall": 203,
           "stops": [],
           "moved": {
             "p1136 15265 against p464 32271": [
@@ -532,8 +537,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 596,
-          "msOneCall": 65,
+          "ms": 634,
+          "msOneCall": 67,
           "stops": [],
           "moved": {
             "p1136 15265 against p464 32271": [
@@ -555,8 +560,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 591,
-          "msOneCall": 65,
+          "ms": 593,
+          "msOneCall": 67,
           "stops": [],
           "moved": {
             "p1136 15265 against p464 32271": [
@@ -578,8 +583,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 581,
-          "msOneCall": 58,
+          "ms": 594,
+          "msOneCall": 60,
           "stops": [],
           "moved": {
             "p1136 15265 against p464 32271": [
@@ -624,7 +629,7 @@
           ],
           "controlWent": [
             0.19,
-            120.02
+            117.13
           ],
           "moved": [
             "p1136 15265 against p464 32271",
@@ -632,11 +637,11 @@
           ],
           "went": {
             "p1136 15265 against p464 32271": [
-              3.02,
-              4.33
+              3.06,
+              4.39
             ],
             "p506 62274c01 against p505 62271c01": [
-              2.07,
+              2.02,
               0
             ]
           },
@@ -675,7 +680,7 @@
           ],
           "controlWent": [
             0.22,
-            176.31
+            176.3
           ],
           "moved": [
             "p1136 15265 against p464 32271",
@@ -707,15 +712,15 @@
       "function": 4,
       "does": "Either of the lowest pair of knobs, under the chassis sides just behind the front wheels, raises and lowers the back of the loader: a linear actuator lying under the chassis swings the arms that carry the rear axle, so the rear end rises or sinks over the rear wheels.",
       "verdict": "shown",
-      "msOneCall": 225,
-      "msPerStep": 35,
+      "msOneCall": 218,
+      "msPerStep": 39,
       "time": {
         "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 6,
-        "B": 33
+        "A": 12,
+        "B": 40
       },
       "stop": null,
       "stops": [],
@@ -723,10 +728,18 @@
         {
           "control": "p294 32270",
           "way": 1,
+          "pinsAsked": [
+            175,
+            176,
+            180,
+            184,
+            207,
+            211
+          ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1498,
-          "msOneCall": 225,
+          "ms": 1653,
+          "msOneCall": 218,
           "stops": [],
           "moved": {
             "p315 64179 against p0 64179": [
@@ -746,10 +759,18 @@
         {
           "control": "p294 32270",
           "way": -1,
+          "pinsAsked": [
+            175,
+            176,
+            180,
+            184,
+            207,
+            211
+          ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1335,
-          "msOneCall": 86,
+          "ms": 1553,
+          "msOneCall": 91,
           "stops": [],
           "moved": {
             "p315 64179 against p0 64179": [
@@ -769,18 +790,47 @@
         {
           "control": "p300 32270",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 294,
+              "seen": true,
+              "said": [],
+              "freed": [
+                175,
+                176,
+                180,
+                184,
+                207,
+                211
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "No friction pins hold this part: drag it"
+            ],
+            "freed": [
+              175,
+              176,
+              180,
+              184,
+              207,
+              211
+            ]
+          },
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 1433,
-          "msOneCall": 86,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p315 64179 against p0 64179": [
-              2.92,
-              0.32
+              0,
+              0
             ],
             "p243 62274c01 against p242 62271c01": [
-              1.49,
+              0,
               0
             ],
             "p464 32271 against p0 64179": [
@@ -792,18 +842,47 @@
         {
           "control": "p300 32270",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 294,
+              "seen": true,
+              "said": [],
+              "freed": [
+                175,
+                176,
+                180,
+                184,
+                207,
+                211
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "No friction pins hold this part: drag it"
+            ],
+            "freed": [
+              175,
+              176,
+              180,
+              184,
+              207,
+              211
+            ]
+          },
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 1346,
-          "msOneCall": 86,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
           "stops": [],
           "moved": {
             "p315 64179 against p0 64179": [
-              2.94,
-              0.31
+              0,
+              0
             ],
             "p243 62274c01 against p242 62271c01": [
-              1.49,
+              0,
               0
             ],
             "p464 32271 against p0 64179": [
@@ -819,7 +898,17 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
-          "shift": [],
+          "pinsAsked": [
+            175,
+            176,
+            180,
+            184,
+            207,
+            211
+          ],
+          "shift": [
+            "6 friction pins that held it can now turn: drag it again"
+          ],
           "drags": [
             {
               "kind": "round",
@@ -840,7 +929,7 @@
           ],
           "controlWent": [
             0,
-            135.09
+            135.54
           ],
           "moved": [
             "p315 64179 against p0 64179",
@@ -870,40 +959,50 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
-          "shift": [],
+          "shiftOthers": [
+            {
+              "part": 294,
+              "seen": true,
+              "said": [],
+              "freed": []
+            }
+          ],
+          "shift": [
+            "No friction pins hold this part: drag it"
+          ],
           "drags": [
             {
-              "kind": "round",
-              "amount": 1.5
-            },
-            {
-              "kind": "round",
-              "amount": -1.5
-            },
-            {
-              "kind": "along",
+              "kind": "push",
               "amount": 1
             },
             {
-              "kind": "along",
-              "amount": -1
+              "kind": "push",
+              "amount": 1,
+              "fromLast": true
+            },
+            {
+              "kind": "push",
+              "amount": 1,
+              "fromLast": true
+            },
+            {
+              "kind": "push",
+              "amount": 1,
+              "fromLast": true
             }
           ],
           "controlWent": [
-            0,
-            135.12
+            1,
+            0
           ],
-          "moved": [
-            "p315 64179 against p0 64179",
-            "p243 62274c01 against p242 62271c01"
-          ],
+          "moved": [],
           "went": {
             "p315 64179 against p0 64179": [
-              4.58,
-              0.5
+              0,
+              0
             ],
             "p243 62274c01 against p242 62271c01": [
-              2.35,
+              0,
               0
             ]
           },
@@ -914,23 +1013,26 @@
             ]
           },
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "81/252",
+            "279/296"
+          ]
         }
       ],
-      "seconds": 47
+      "seconds": 61
     },
     {
       "function": 5,
       "does": "The knob at the very back slides the whole rear body (the battery pack with the drone pad on top) fore and aft as a counterweight: it turns a worm gear in the body, which walks along a toothed rack on the chassis.",
       "verdict": "shown",
-      "msOneCall": 170,
-      "msPerStep": 15,
+      "msOneCall": 208,
+      "msPerStep": 17,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 1,
+        "A": 2,
         "B": 23
       },
       "stop": null,
@@ -941,8 +1043,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 650,
-          "msOneCall": 170,
+          "ms": 714,
+          "msOneCall": 208,
           "stops": [],
           "moved": {
             "p621 18940 against p0 64179": [
@@ -964,8 +1066,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 462,
-          "msOneCall": 53,
+          "ms": 635,
+          "msOneCall": 55,
           "stops": [],
           "moved": {
             "p621 18940 against p0 64179": [
@@ -1010,7 +1112,7 @@
           ],
           "controlWent": [
             0,
-            170.91
+            147.04
           ],
           "moved": [
             "p621 18940 against p0 64179"
@@ -1035,16 +1137,16 @@
           "stops": []
         }
       ],
-      "seconds": 29
+      "seconds": 30
     },
     {
       "function": 6,
       "does": "The four wheels roll freely; there's no drive to them.",
       "verdict": "shown",
-      "msOneCall": 145,
-      "msPerStep": 16,
+      "msOneCall": 163,
+      "msPerStep": 18,
       "time": {
-        "open": 11,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -1059,8 +1161,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 707,
-          "msOneCall": 145,
+          "ms": 715,
+          "msOneCall": 163,
           "stops": [],
           "moved": {}
         },
@@ -1069,48 +1171,48 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 672,
-          "msOneCall": 39,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1064 15038",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 638,
-          "msOneCall": 40,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1064 15038",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 624,
-          "msOneCall": 49,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1081 15038",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 630,
+          "ms": 724,
           "msOneCall": 41,
           "stops": [],
           "moved": {}
         },
         {
+          "control": "p1064 15038",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 735,
+          "msOneCall": 45,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1064 15038",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 658,
+          "msOneCall": 39,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1081 15038",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 650,
+          "msOneCall": 39,
+          "stops": [],
+          "moved": {}
+        },
+        {
           "control": "p1081 15038",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 615,
-          "msOneCall": 38,
+          "ms": 654,
+          "msOneCall": 39,
           "stops": [],
           "moved": {}
         },
@@ -1119,8 +1221,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 644,
-          "msOneCall": 39,
+          "ms": 758,
+          "msOneCall": 42,
           "stops": [],
           "moved": {}
         },
@@ -1129,8 +1231,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 644,
-          "msOneCall": 38,
+          "ms": 694,
+          "msOneCall": 48,
           "stops": [],
           "moved": {}
         }
@@ -1162,7 +1264,7 @@
           ],
           "controlWent": [
             0,
-            49.94
+            63.79
           ],
           "moved": [],
           "went": {},
@@ -1196,7 +1298,7 @@
           ],
           "controlWent": [
             0,
-            158.73
+            156.63
           ],
           "moved": [],
           "went": {},
@@ -1230,7 +1332,7 @@
           ],
           "controlWent": [
             0,
-            98.83
+            72.15
           ],
           "moved": [],
           "went": {},
@@ -1264,7 +1366,7 @@
           ],
           "controlWent": [
             0,
-            88.69
+            67.47
           ],
           "moved": [],
           "went": {},
@@ -1273,20 +1375,20 @@
           "stops": []
         }
       ],
-      "seconds": 69
+      "seconds": 70
     },
     {
       "function": 7,
       "does": "The drone's four three-bladed propellers spin, and the drone lifts off its pad on top of the rear body to be played with on its own.",
       "verdict": "shown",
-      "msOneCall": 184,
+      "msOneCall": 214,
       "msPerStep": 6,
       "time": {
-        "open": 11,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
+        "A": 3,
         "B": 41
       },
       "stop": null,
@@ -1297,8 +1399,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 245,
-          "msOneCall": 184,
+          "ms": 265,
+          "msOneCall": 214,
           "stops": [],
           "moved": {}
         },
@@ -1307,8 +1409,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 244,
-          "msOneCall": 63,
+          "ms": 239,
+          "msOneCall": 66,
           "stops": [],
           "moved": {}
         },
@@ -1317,58 +1419,58 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 208,
+          "ms": 190,
+          "msOneCall": 55,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1161 92842",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 214,
+          "msOneCall": 59,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1163 92842",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 210,
+          "msOneCall": 58,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1163 92842",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 215,
+          "msOneCall": 58,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1165 92842",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 201,
           "msOneCall": 57,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p1161 92842",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 200,
-          "msOneCall": 51,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1163 92842",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 205,
-          "msOneCall": 52,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1163 92842",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 236,
-          "msOneCall": 52,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1165 92842",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 197,
-          "msOneCall": 52,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p1165 92842",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 197,
-          "msOneCall": 52,
+          "ms": 237,
+          "msOneCall": 62,
           "stops": [],
           "moved": {}
         }
@@ -1400,7 +1502,7 @@
           ],
           "controlWent": [
             0,
-            127.35
+            127.36
           ],
           "moved": [],
           "went": {},
@@ -1511,7 +1613,7 @@
           "stops": []
         }
       ],
-      "seconds": 54
+      "seconds": 56
     }
   ]
 }
