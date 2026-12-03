@@ -51,6 +51,9 @@
 //      turns ended as a drag ends (setup.onDragEnded), so that a catch the turn took past its shift
 //      angle shifts its ring, as the check counts it; where that works the mechanism out afresh, the
 //      model is opened afresh for the next way.
+//   … --new-mode  with --force, a record swept in another mode (its options --a, --shift, --listed,
+//      stored as `mode`) is written over; without both, such a run says so at its start and end and
+//      leaves the record as it is (decision 474).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
@@ -105,6 +108,21 @@ const aOnly = args.includes('--a');
 const shiftFirst = args.includes('--shift');
 const listed = args.includes('--listed');
 const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
+// The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
+// a set's stored record says so as it starts and as it ends, and writes no record over it unless
+// given --force and --new-mode both (a sweep without --shift --listed gives other verdicts).
+type Mode = { a: boolean; shift: boolean; listed: boolean };
+const mode: Mode = { a: aOnly, shift: shiftFirst, listed };
+const newMode = args.includes('--new-mode');
+// A record's mode: its own, or, for a record from before decision 474, read from its `part`.
+const modeOf = (rec: { mode?: Mode; part?: string }): Mode => rec.mode ?? { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held') };
+const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : ''].filter(Boolean).join(' ') || 'no options';
+// How the set's stored record's mode differs from this run's, or null where it doesn't (or there is none).
+const modeDiffers = (set: string): string | null => {
+  if (!existsSync(outFile(set))) return null;
+  const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
+  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
+};
 const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
 const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85 * parts) : 3000);
@@ -207,12 +225,16 @@ if (args[0] === '--judge') {
       return rec.commit !== commit || (rec.part ?? 'A and B') !== part;
     });
   console.log(`${sets.length} sets to sweep, ${jobs} at a time`);
+  for (const set of sets) {
+    const differs = modeDiffers(set);
+    if (differs) console.log(`${differs}; ${force && newMode ? 'its record will be written over (--force --new-mode)' : 'its record will not be written over (that takes --force --new-mode)'}`);
+  }
   const queue = [...sets];
   await Promise.all(Array.from({ length: jobs }, async () => {
     for (let set = queue.shift(); set; set = queue.shift()) {
       const started = Date.now();
       const code = await new Promise<number>((done) => {
-        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
+        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', String(browserMb(counts.get(set))), '--what', `sweep ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, ...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : [])], { stdio: ['ignore', 'inherit', 'inherit'] });
         child.on('close', (c) => done(c ?? 1));
       });
       console.log(`${set}: ${code === 0 ? 'done' : `failed (${code})`} in ${Math.round((Date.now() - started) / 1000)} s`);
@@ -225,7 +247,9 @@ async function sweepSet(set: string) {
   const model: string = data.curated.model;
   // `load`: the machine's load average when the set's timing starts (decision 261): the times
   // hold as ratios on a loaded machine, not as times.
-  const out: { set: string; commit: string; date: string; load: number; part: string; parts: number | null; seconds: number; functions: unknown[] } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
+  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; parts: number | null; seconds: number; functions: unknown[] } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
+  const differs = quiet ? null : modeDiffers(set);
+  if (differs) console.log(`${differs}: the verdicts below are this mode's, not the record's`);
   // Part A alone: one viewer per model file, kept open between functions (see --a).
   const viewers = new Map<string, Viewer>();
   // Keyed by the file and its settings (a lifted model is opened lifted).
@@ -323,6 +347,10 @@ async function sweepSet(set: string) {
     return;
   }
   out.seconds = Math.round((Date.now() - started) / 1000);
+  if (differs) {
+    console.log(`${differs}; ${force && newMode ? 'its record written over (--force --new-mode)' : 'its record NOT written over (that takes --force --new-mode)'}`);
+    if (!(force && newMode)) return;
+  }
   mkdirSync(outDir, { recursive: true });
   writeFileSync(outFile(set), JSON.stringify(out, null, 2) + '\n');
 }
