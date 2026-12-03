@@ -13,10 +13,19 @@
 // A wheel: its shape's points below its axle, by their distance from the axle (r) and how far in
 // they stand along it, towards the wheelset's middle. Its tread stands on the rail at its running
 // radius R; its flange is what reaches past its tread and the tread's edge; at depth d its
-// flange's face towards the rail is the outmost of its points at radius R + d. Its gap at that depth: from that face out to the rail's inner edge. Its play: the least
-// gap over the depths its flange reaches (none where nothing of it reaches past its tread: a
-// flangeless wheel, the 10194's blind driver). A wheelset's play: the lesser of its two wheels',
-// with its middle on the track's line.
+// flange's face towards the rail is the outmost of its points at radius R + d. Its gap at that
+// depth: from that face out to the rail's inner edge. Its play: the least gap over the depths its
+// flange reaches (none where nothing of it reaches past its tread: a flangeless wheel, the 10194's
+// blind driver). A wheelset's play: the lesser of its two wheels', with its middle on the track's
+// line.
+//
+// What it doesn't watch (decision 494): the 70720c01, the 57877c01 and the 57878, the commonest 9V
+// wheelsets, have their treads drawn at radius 20 to 21 against a running radius of 22, so no
+// points stand within a band of R and no flange is found; they get no play and aren't watched.
+// Eleven wheel kinds are (the 243, 243c01, 2895, 2927, 501ac01, 501bc01, 50254, 55423, 85489a,
+// 995 and 996). The drawings don't settle where a wheel stands on its rail to a tenth of an LDU
+// (its drawn tread against its running radius, its flange's root, a flange dipping below the
+// sleepers as drawn): each other way of reading it mended one wheel kind and broke another.
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -110,7 +119,9 @@ function profile(meshes: PartMesh[], matrix: Matrix4, center: Vector3, axis: Vec
     const pos = m.geometry.getAttribute('position');
     const toWorld = matrix.clone().multiply(m.matrix);
     m.geometry.computeBoundingBox();
-    if (!m.geometry.boundingBox!.clone().applyMatrix4(toWorld).expandByScalar(BAND).containsPoint(bottom)) continue;
+    // (In the mesh's own coordinates: a box turned with a car standing on a curve, made square to
+    // the world again, grows to hold what it doesn't, a 12V motor's case its wheel's tread.)
+    if (!m.geometry.boundingBox!.clone().expandByScalar(BAND).containsPoint(bottom.clone().applyMatrix4(toWorld.clone().invert()))) continue;
     for (let k = 0; k < pos.count; k++) {
       v.fromBufferAttribute(pos, k).applyMatrix4(toWorld).sub(center);
       const along = v.dot(axis);

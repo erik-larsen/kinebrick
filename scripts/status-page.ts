@@ -53,7 +53,6 @@ const viewerModels = new Set(Object.keys(JSON.parse(readFileSync('packed/models.
 // On the train sets' page, what a set's card says besides its counts, by set.
 const NOTES: Record<string, string> = {
   '10277-1': 'Its side rods (32293) go round with the wheels: each rides on the towball pins of two wheels as they turn.',
-  ...Object.fromEntries(Object.entries(KNOWN).flatMap(([set, known]) => (known.run ? [[set, known.run]] : []))),
 };
 
 // One entry per set that has results: what the page shows for it.
@@ -89,7 +88,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     ...(trainFps[set.set] ? { fps: [trainFps[set.set].average, trainFps[set.set].lowest] } : {}),
     // A train set not yet working in full is work in progress, and its box and card say so.
     ...(trains && results.some((r: { result: string }) => r.result !== 'works') ? { wip: true } : {}),
-    ...(trains && NOTES[set.set] ? { note: NOTES[set.set] } : {}),
+    // (Or, for a set the check has a known reason for, that reason as its record has it: see KNOWN.)
+    ...(trains && (NOTES[set.set] || KNOWN[set.set]) ? { note: NOTES[set.set] ?? results.find((r: { why?: string[] }, i: number) => KNOWN[set.set]?.[curated[i]?.kind as 'run'] && r.why?.length)?.why?.[0] ?? '' } : {}),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),
