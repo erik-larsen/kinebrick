@@ -1,0 +1,47 @@
+{
+  "set": "8001-1",
+  "entries": [
+    {
+      "id": "gear-axle-5-over",
+      "what": "move",
+      "file": "8001 - backpack.ldr",
+      "line": "1 0 45 20 10 0 0 1 0 1 0 -1 0 0 3705.dat",
+      "part": "p895 3705",
+      "position": [
+        40,
+        20,
+        10
+      ],
+      "evidence": "The backpack's gear group, the 4L axle 3705 p895, the 20 tooth double bevel gear 32269 p897 (function 5's control) and the 24 tooth gear 3648b p898, is drawn 5 LDU to one side (x 45 in backpack.ldr) of the line it turns on: the round pin hole of the grey 6536 p893 and the bush 3713 p896 are both at x 40 (model x -21 against -16), parallel, so the group is loose and function 5 has no control. Book 1 (8001-1-1.pdf) page 42, step 13: the 4L axle with the 24 tooth gear goes through the grey 6536's round hole, a bush above it, the double bevel gear on top. Moved to x 40 the axle runs in that hole under the bush, and the 24 tooth gear's centre is 40 LDU from the 8 tooth gear 3647 p105's (pitch radii 30 and 10: they mesh); as drawn it is 40.3. Each of the three moved 5 LDU along the backpack's x.",
+      "signedOff": null
+    },
+    {
+      "id": "bevel-gear-5-over",
+      "what": "move",
+      "file": "8001 - backpack.ldr",
+      "line": "1 7 45 20 40 0 1 0 -1 0 0 0 0 1 32269.dat",
+      "part": "p897 32269",
+      "position": [
+        40,
+        20,
+        40
+      ],
+      "evidence": "As gear-axle-5-over: the same group, moved with it.",
+      "signedOff": null
+    },
+    {
+      "id": "gear-24-5-over",
+      "what": "move",
+      "file": "8001 - backpack.ldr",
+      "line": "1 19 45 20 -20 0 1 0 -1 0 0 0 0 1 3648b.dat",
+      "part": "p898 3648b",
+      "position": [
+        40,
+        20,
+        -20
+      ],
+      "evidence": "As gear-axle-5-over: the same group, moved with it.",
+      "signedOff": null
+    }
+  ]
+}
