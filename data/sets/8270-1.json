@@ -135,7 +135,11 @@
           "hangs-free: hook"
         ],
         "source": "book: 1 page 2; book 2 steps 18 and 21",
-        "note": "hangs under gravity: the hook p57 30395 and the load p101 3702"
+        "note": "hangs under gravity: the hook p57 30395 and the load p101 3702",
+        "control": "p39 32270",
+        "moves": [
+          "p57 30395 against p0 2905"
+        ]
       }
     ],
     "questions": [
@@ -145,17 +149,16 @@
     ]
   },
   "generated": {
-    "commit": "ad648417",
-    "date": "2026-12-02",
+    "commit": "3b290895",
+    "date": "2026-12-03",
     "seconds": 3,
     "counts": {
       "no": 2,
-      "partly": 2,
+      "partly": 3,
       "works": 2,
       "not back": 1,
       "moved whole": 1,
-      "skipped": 1,
-      "not checked": 1
+      "skipped": 1
     },
     "loose": [
       "p101 3702",
@@ -290,7 +293,7 @@
             1.2
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -340,7 +343,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -694,17 +697,87 @@
         "seconds": 0
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "partly",
+        "turned": [
+          [
+            0.47,
+            -1.2
+          ]
+        ],
+        "still": [
+          "p57 30395 against p0 2905"
+        ],
+        "rates": [
+          {
+            "p57 30395 against p0 2905": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "not-driven",
+        "detail": "p57 30395 against p0 2905",
+        "collisionStops": [
+          [
+            0,
+            1,
+            26,
+            30,
+            0.47,
+            0.47
+          ],
+          [
+            0,
+            -1,
+            17,
+            25,
+            1.2,
+            1.2
+          ]
+        ],
+        "seconds": 0.1
       }
     ],
-    "peak": 363,
+    "peak": 368,
     "replay": {
       "code": "ba59b9166607db95de7323eb3964b6019b3c2899388a9d7954ff0aa57fc08143",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3d815ed5022faaf73a923560412f50e234e3795f0467215704523e77dee1b4be"
+      "readings": "946fd4e9e7c2da3e29acf93fc68bdf5877ab3f9d2be8ee204e5d4afb06fcd146"
     }
   }
 }
