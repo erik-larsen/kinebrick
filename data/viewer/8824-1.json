@@ -1,25 +1,30 @@
 {
   "set": "8824-1",
-  "commit": "d27c448a",
-  "date": "2026-12-02T09:08:40.732Z",
-  "load": 19.5,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:55:50.978Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 185,
-  "seconds": 29,
+  "seconds": 33,
   "functions": [
     {
       "function": 1,
       "does": "The black wheel on top of the cabin steers: an 8 tooth gear at the foot of its shaft turns a 24 tooth gear on the upright steering column at the stern, which swivels the rear wheels below and, through two toothed toggle joints, the propeller above.",
       "verdict": "shown",
       "msOneCall": 8,
-      "msPerStep": 1,
+      "msPerStep": 0,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -29,7 +34,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 22,
+          "ms": 20,
           "msOneCall": 8,
           "stops": [],
           "moved": {
@@ -64,8 +69,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
-          "msOneCall": 2,
+          "ms": 16,
+          "msOneCall": 1,
           "stops": [],
           "moved": {
             "p142 3648a": [
@@ -122,7 +127,7 @@
           ],
           "controlWent": [
             0,
-            138.86
+            112.77
           ],
           "moved": [
             "p142 3648a",
@@ -133,19 +138,19 @@
           "went": {
             "p142 3648a": [
               0,
-              46.29
+              37.59
             ],
             "p151 3482": [
-              31.44,
-              46.29
+              25.78,
+              37.59
             ],
             "p153 3482": [
-              31.44,
-              46.29
+              25.78,
+              37.59
             ],
             "p183 3705": [
-              39.3,
-              55.15
+              32.22,
+              44.93
             ]
           },
           "staysWent": {
@@ -159,10 +164,12 @@
             ]
           },
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "156/157"
+          ]
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 3,
@@ -176,7 +183,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 12
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -186,7 +193,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 26,
+          "ms": 23,
           "msOneCall": 8,
           "stops": [],
           "moved": {}
@@ -196,7 +203,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 21,
+          "ms": 19,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -206,7 +213,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
+          "ms": 17,
           "msOneCall": 1,
           "stops": [],
           "moved": {}
@@ -216,8 +223,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
-          "msOneCall": 2,
+          "ms": 17,
+          "msOneCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -233,6 +240,18 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1
+            },
+            {
+              "kind": "along",
+              "amount": -1
             }
           ],
           "controlWent": [
@@ -280,7 +299,7 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 22
     }
   ]
 }

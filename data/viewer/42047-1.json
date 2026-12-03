@@ -1,9 +1,14 @@
 {
   "set": "42047-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:39:12.518Z",
-  "load": 4.4,
+  "commit": "1a6d10cf",
+  "date": "2026-12-03T17:51:56.157Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true
+  },
   "parts": 183,
   "seconds": 43,
   "functions": [
@@ -11,7 +16,7 @@
       "function": 1,
       "does": "The rear wheels' 12-long axle runs through the pull-back motor at the back of the chassis, so the rear wheels roll, turning the motor's axle with them.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 8,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -19,7 +24,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -29,8 +34,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 33,
-          "msOneCall": 10,
+          "ms": 29,
+          "msOneCall": 8,
           "stops": [],
           "moved": {
             "p166 3708": [
@@ -56,33 +61,6 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 28,
-          "msOneCall": 2,
-          "stops": [],
-          "moved": {
-            "p166 3708": [
-              0,
-              85.94
-            ],
-            "p172 44309": [
-              0,
-              85.94
-            ],
-            "p176 44309": [
-              0,
-              85.94
-            ],
-            "p15 12799": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p175 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
           "ms": 25,
           "msOneCall": 1,
           "stops": [],
@@ -107,10 +85,37 @@
         },
         {
           "control": "p175 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 24,
+          "msOneCall": 2,
+          "stops": [],
+          "moved": {
+            "p166 3708": [
+              0,
+              85.94
+            ],
+            "p172 44309": [
+              0,
+              85.94
+            ],
+            "p176 44309": [
+              0,
+              85.94
+            ],
+            "p15 12799": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p175 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 24,
+          "ms": 22,
           "msOneCall": 1,
           "stops": [],
           "moved": {
@@ -160,7 +165,7 @@
           ],
           "controlWent": [
             0,
-            97.97
+            104.5
           ],
           "moved": [
             "p166 3708",
@@ -170,15 +175,15 @@
           "went": {
             "p166 3708": [
               0,
-              97.97
+              104.5
             ],
             "p172 44309": [
               0,
-              97.97
+              104.5
             ],
             "p176 44309": [
               0,
-              97.97
+              104.5
             ]
           },
           "staysWent": {
@@ -216,7 +221,7 @@
           ],
           "controlWent": [
             0,
-            113.79
+            113.89
           ],
           "moved": [
             "p166 3708",
@@ -226,15 +231,15 @@
           "went": {
             "p166 3708": [
               0,
-              113.79
+              113.89
             ],
             "p172 44309": [
               0,
-              113.79
+              113.89
             ],
             "p176 44309": [
               0,
-              113.79
+              113.89
             ]
           },
           "staysWent": {
@@ -253,7 +258,7 @@
       "function": 2,
       "does": "The front wheels roll freely on their own 12-long axle; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 10,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -271,8 +276,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
-          "msOneCall": 12,
+          "ms": 30,
+          "msOneCall": 10,
           "stops": [],
           "moved": {
             "p165 3708": [
@@ -286,8 +291,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 27,
-          "msOneCall": 1,
+          "ms": 26,
+          "msOneCall": 2,
           "stops": [],
           "moved": {
             "p165 3708": [
@@ -302,7 +307,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 24,
-          "msOneCall": 1,
+          "msOneCall": 2,
           "stops": [],
           "moved": {
             "p165 3708": [
@@ -354,7 +359,7 @@
           ],
           "controlWent": [
             0,
-            46.88
+            46.85
           ],
           "moved": [
             "p165 3708"
@@ -362,7 +367,7 @@
           "went": {
             "p165 3708": [
               0,
-              46.88
+              46.85
             ]
           },
           "staysWent": {},
@@ -395,7 +400,7 @@
           ],
           "controlWent": [
             0,
-            73.59
+            73.61
           ],
           "moved": [
             "p165 3708"
@@ -403,7 +408,7 @@
           "went": {
             "p165 3708": [
               0,
-              73.59
+              73.61
             ]
           },
           "staysWent": {},
