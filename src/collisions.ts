@@ -19,6 +19,7 @@
 
 import { Box3, BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
 import type { Joint, Mechanism } from './mechanism.ts';
+import type { PartShapes } from './inference/ropes.ts';
 
 // How far each part's shape is pulled in at each face of its box for collision checks, in
 // LDU. Faces that merely touch (a beam sliding across the flush head of a pin) then don't
@@ -451,7 +452,11 @@ function boxOf(list: PartMesh[]): Box3 {
 // is left out unless `all`: both are loose, and the rule looks only at the parts a loose part
 // touches that aren't loose. The page gives `all` to its helper (pinWorker.ts), which keeps each
 // part's answer for builds whose loose parts differ.
-export type Touching = (partMatrices: Matrix4[], which: number[], all?: boolean) => Map<number, number[]>;
+//
+// It may carry the parts' shapes too (`shapes`, see shapesFrom), for the ropes a model draws with
+// no wind round a drum (decision 466, see ropes.ts): where they're missing, those ropes are read
+// as before, as nothing.
+export type Touching = ((partMatrices: Matrix4[], which: number[], all?: boolean) => Map<number, number[]>) & { shapes?: PartShapes };
 export function touchingFrom(meshes: PartMesh[][], built?: Matrix4[]): Touching {
   let placed: Matrix4[] | null = built ? built.map((m) => m.clone()) : null;
   let meeting: [number, number][] | null = null;
@@ -493,6 +498,81 @@ export function keptTouching(near: [number, number][]): Touching {
   return (_partMatrices, which, all = false) => {
     const wanted = new Set(which);
     return new Map(which.map((i) => [i, (touches.get(i) ?? []).filter((j) => all || !wanted.has(j))]));
+  };
+}
+
+// The parts' shapes, for the questions a rope asks of them (see PartShapes in ropes.ts): each
+// part's meshes, in its own coordinates, read as placed by the matrix a question gives.
+export function shapesFrom(meshes: PartMesh[][]): PartShapes {
+  // Each part's triangles, in its own coordinates, three corners each.
+  const triangles = new Map<number, Vector3[]>();
+  const trianglesOf = (part: number) => {
+    let out = triangles.get(part);
+    if (!out) {
+      out = [];
+      for (const m of meshes[part] ?? []) {
+        const pos = m.geometry.getAttribute('position');
+        const index = m.geometry.getIndex();
+        const count = index ? index.count : pos.count;
+        const corner = (k: number) => {
+          const v = index ? index.getX(k) : k;
+          return new Vector3(pos.getX(v), pos.getY(v), pos.getZ(v)).applyMatrix4(m.matrix);
+        };
+        for (let k = 0; k + 2 < count; k += 3) out.push(corner(k), corner(k + 1), corner(k + 2));
+      }
+      triangles.set(part, out);
+    }
+    return out;
+  };
+  const boxes = new Map<number, Box3 | null>();
+  return {
+    box(part, matrix) {
+      if (!boxes.has(part)) {
+        const own = trianglesOf(part);
+        boxes.set(part, own.length ? new Box3().setFromPoints(own) : null);
+      }
+      const b = boxes.get(part);
+      return b ? b.clone().applyMatrix4(matrix) : null;
+    },
+    round(part, matrix, from, dir, along, half, sectors, spread) {
+      // The line in the part's own coordinates.
+      const inverse = matrix.clone().invert();
+      const o = from.clone().applyMatrix4(inverse);
+      const d = dir.clone().transformDirection(inverse);
+      const across1 = Math.abs(d.x) < 0.9 ? new Vector3(1, 0, 0).cross(d).normalize() : new Vector3(0, 1, 0).cross(d).normalize();
+      const across2 = d.clone().cross(across1);
+      const far = new Array<number>(sectors).fill(-1);
+      const note = (p: Vector3) => {
+        const w = p.clone().sub(o);
+        w.addScaledVector(d, -w.dot(d));
+        const k = Math.floor(((Math.atan2(w.dot(across2), w.dot(across1)) + Math.PI) / (2 * Math.PI)) * sectors) % sectors;
+        far[k] = Math.max(far[k], w.length());
+      };
+      // Each triangle clipped to the slice, its clipped corners noted: the surface itself in the
+      // slice, not only the corners that happen to fall in it.
+      const lo = along - half;
+      const hi = along + half;
+      const clip = (poly: Vector3[], keep: (a: number) => boolean, edge: number) => {
+        const out: Vector3[] = [];
+        poly.forEach((p, k) => {
+          const q = poly[(k + 1) % poly.length];
+          const ap = p.clone().sub(o).dot(d);
+          const aq = q.clone().sub(o).dot(d);
+          if (keep(ap)) out.push(p);
+          if (keep(ap) !== keep(aq)) out.push(p.clone().lerp(q, (edge - ap) / (aq - ap)));
+        });
+        return out;
+      };
+      const all = trianglesOf(part);
+      for (let k = 0; k + 2 < all.length; k += 3) {
+        let poly = [all[k], all[k + 1], all[k + 2]];
+        poly = clip(poly, (a) => a >= lo, lo);
+        if (poly.length) poly = clip(poly, (a) => a <= hi, hi);
+        for (const p of poly) note(p);
+      }
+      if (far.some((r) => r < 0)) return null;
+      return Math.max(...far) - Math.min(...far) <= spread ? Math.max(...far) : null;
+    },
   };
 }
 
