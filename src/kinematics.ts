@@ -369,6 +369,7 @@ class Drag {
   free: Set<number> | null = null; // the joints free and not driven
   candidates: number[] = []; // the joints the rule may hold: all but the driven, the wheels on the ground and the control's
   heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
+  firstHeld = new Set<number>(); // those joints as first chosen, before any gave way (KINEBRICK_FREE_COUNT's count of them, see countFreeDrag)
   // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
   // state before its first step, and whether any of heldJoints has been let go since the drag was last
   // taken from there.
@@ -2748,7 +2749,29 @@ export class Kinematics {
     const moving = this.mech.joints.map((_, j) => [j, d.counted!.moved[j]] as [number, number]).filter(([, m]) => m > 1e-6 * d.counted!.travel).sort((x, y) => y[1] - x[1]);
     const cands = new Set(d.candidates);
     const topMoving = moving.slice(0, 8).map(([j, m]) => `${j}${cands.has(j) ? 'c' : d.driven!.has(j) ? 'd' : ''}:${m.toFixed(3)}`).join(' ');
-    Kinematics.freeCounts.push({ kind: d.kind, free: d.free.size, driven: d.driven!.size, candidates: d.candidates.length, held: d.heldJoints.size, travel: d.counted.travel, most, mostJoint, over, topMoving } as never);
+    // The held revolutes whose child is off balance (its middle BALANCE or more off the axis, as
+    // leastTiers has it) about an axis that isn't upright, while what it turns on turns in the drag
+    // (some joint on its path to the frame moved): parts that weight would hang, held to their
+    // carrier (decision 487's count, the 8859's brick on its drive shaft). Of the joints as first
+    // chosen, each as joint:part:offset, with a ~ where it had given way by the drag's end.
+    const counted = d.counted;
+    const offBalance = this.mech.centers ? [...d.firstHeld].flatMap((j) => {
+      const joint = this.mech.joints[j];
+      if (joint.kind !== 'revolute') return [];
+      const child = this.parentLink(joint.bodyB)?.joint === j ? joint.bodyB : this.parentLink(joint.bodyA)?.joint === j ? joint.bodyA : -1;
+      if (child < 0) return [];
+      const carrier = child === joint.bodyB ? joint.bodyA : joint.bodyB;
+      const from = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
+      const axis = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+      if (Math.abs(axis.dot(DOWN)) > 1 - LEVEL_AXIS) return [];
+      const off = this.mech.centers![child].clone().applyMatrix4(this.poses[child]).sub(from);
+      const offAxis = off.sub(axis.clone().multiplyScalar(off.dot(axis))).length();
+      if (offAxis < BALANCE) return [];
+      let turned = 0;
+      for (let b = carrier, l = this.parentLink(b); l; b = l.parent, l = this.parentLink(b)) turned += counted.moved[l.joint] ?? 0;
+      return turned > 1e-6 * counted.travel ? [`${d.heldJoints.has(j) ? '' : '~'}${j}:p${this.mech.bodies[child].parts[0]}:${offAxis.toFixed(0)}`] : [];
+    }) : [];
+    Kinematics.freeCounts.push({ kind: d.kind, free: d.free.size, driven: d.driven!.size, candidates: d.candidates.length, held: d.heldJoints.size, travel: d.counted.travel, most, mostJoint, over, topMoving, offBalance } as never);
   }
 
   // ---------------------------------------------------------------------------
@@ -4652,8 +4675,8 @@ export class Kinematics {
   }
 
   // The free-parts rule (decision 480): a step whose held joints leave the tyres no way to roll but by
-  // scrubbing more than they may, where the same step with no joint held needs no scrub, lets go the
-  // held joints that step moves, and is sought again. The choice holds what the drag's first step
+  // scrubbing more than they may, where the same step with no joint held needs no scrub, lets go those
+  // of the held joints that step moves that the scrub needs (see below), and is sought again. The choice holds what the drag's first step
   // leaves still, and a joint still there to first order may have to move a step later: the 9397
   // Logging Truck's rear wheel, rolled, held four slides of its shock absorbers that rolling moves 0.5
   // to 0.86 LDU a radian from its second step, and from then on scrubbed (1.38 needed, 0.1 allowed),
@@ -4671,7 +4694,20 @@ export class Kinematics {
     this.syncHeldColumns();
     const free = this.jointMotionWhole(joint, play);
     const rate = free ? Math.abs(this.anyJointRate(free, joint)) : 0;
-    const moved = free && this.scrubNeeded === null && rate > 0 ? [...held].filter((j) => Math.abs(this.anyJointRate(free, j)) > 1e-9 * rate) : [];
+    let moved = free && this.scrubNeeded === null && rate > 0 ? [...held].filter((j) => Math.abs(this.anyJointRate(free, j)) > 1e-9 * rate) : [];
+    // Of those, only the ones the scrub needs are let go (decision 487): each in turn is held again,
+    // and stays held where the step still needs no scrub. The free step moves a free part too where
+    // nothing then keeps it (the 8859 Tractor's brick on its drive shaft, which the least turning
+    // keeps still in the world once its joint is free): let go with its engine's pistons a step into
+    // the way, the brick stopped there, a step's turn round from where the way out began, and stayed
+    // so the way back (3.82 degrees, where it comes back to 0 with the rule off).
+    for (const j of moved.length > 1 ? [...moved] : []) {
+      const trial = moved.filter((x) => x !== j);
+      this.drag.heldJoints = new Set([...held].filter((x) => !trial.includes(x)));
+      this.syncHeldColumns();
+      const m = this.jointMotionWhole(joint, play);
+      if (m && this.scrubNeeded === null && Math.abs(this.anyJointRate(m, joint)) > 0) moved = trial;
+    }
     this.drag.heldJoints = new Set([...held].filter((j) => !moved.includes(j)));
     this.syncHeldColumns();
     if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: a held step scrubs ${kept[0]}; ${moved.length ? `let go ${moved.join(' ')}` : 'the free step scrubs too, nothing let go'}`);
@@ -4911,6 +4947,7 @@ export class Kinematics {
         const held = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
         if (held.length) {
           this.drag.heldJoints = new Set(held);
+          this.drag.firstHeld = new Set(held);
           heldHere = true;
           this.heldChosenNow = true;
           const { rateOf } = this.measures(joint, basis);
