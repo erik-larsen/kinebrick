@@ -6,7 +6,7 @@ import type { Connection, Screw } from '../mechanism.ts';
 
 // How far off where it should be on its body's axis a linear actuator's input or piston may be
 // built, and still be taken for it, in LDU (see linearActuators).
-const ACTUATOR_REACH = 3;
+export const ACTUATOR_REACH = 3;
 
 // Linear actuators, by their body's part: the parts its input and piston may be, where the input
 // sits along the body's axis (its z, from the input end), how far along it the piston's head may

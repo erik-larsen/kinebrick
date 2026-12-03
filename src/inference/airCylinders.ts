@@ -1,0 +1,89 @@
+// Pneumatic cylinders: a piston that slides in its cylinder's bore (decision 512, pneumatics B2a).
+// Read before this, a cylinder and its piston were two parts, each pinned only at its own end, with
+// nothing between them, so the arm they sit in moved freely and the two dangled (the 8862's three
+// cylinders). Here each cylinder takes the piston on its axis, and the two are read as a slide with
+// the stroke as its ends: a strut with ends. Nothing drives the slide yet (B2b couples a valve to it).
+
+import { Vector3 } from 'three';
+import type { PlacedPart } from '../ldr.ts';
+import type { Connection } from '../mechanism.ts';
+import { ACTUATOR_REACH } from './actuators.ts';
+
+// The cylinders, by their part: the pistons that fit each, and where the piston stands in it, as
+// the piston's y in the cylinder's own coordinates, retracted and extended (the piston goes out
+// along the cylinder's -y). Every figure from the LDraw library's shortcuts of the whole cylinder,
+// which place the cylinder and its piston retracted (-f1) and extended (-f2); the source of each
+// is given. A piston part and the same piston with its gasket (c01) share their coordinates.
+const ROD_2X2 = ['2796.dat', '2796c01.dat'];
+const ROD_1X1 = ['2944.dat', '2944c01.dat'];
+export const AIR_CYLINDERS: Record<string, { pistons: string[]; stroke: [number, number]; source: string }> = {
+  // 2793c01-f1/-f2: 2793c03 at 0, 2796c01 at y -120 and -188.
+  '2793c03.dat': { pistons: ROD_2X2, stroke: [-120, -188], source: '2793c01-f1.dat, 2793c01-f2.dat' },
+  // The same, through 2793c03, which places 2793 at y 14: the piston at -134 and -202 from 2793.
+  '2793.dat': { pistons: ROD_2X2, stroke: [-134, -202], source: '2793c01-f1.dat, 2793c01-f2.dat, 2793c03.dat' },
+  // 47224c01-f1/-f2: 47224 at 0, 2796c01 at y -120 and -188.
+  '47224.dat': { pistons: ROD_2X2, stroke: [-120, -188], source: '47224c01-f1.dat, 47224c01-f2.dat' },
+  // 74981-f1/-f2: 2947a at 0, 2944c01 at y -78 and -116.
+  '2947a.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '74981-f1.dat, 74981-f2.dat' },
+  // 19475-f1/-f2: 2947bc01 at 0 (which places 2947b at 0), 2944c01 at y -78 and -116.
+  '2947b.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '19475-f1.dat, 19475-f2.dat, 2947bc01.dat' },
+  '2947bc01.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '19475-f1.dat, 19475-f2.dat' },
+  // 19478-f1/-f2: 19466c01 at 0 (which places 19466 at 0), 19467c01 at y -200 and -320.
+  '19466c01.dat': { pistons: ['19467.dat', '19467c01.dat'], stroke: [-200, -320], source: '19478-f1.dat, 19478-f2.dat' },
+  '19466.dat': { pistons: ['19467.dat', '19467c01.dat'], stroke: [-200, -320], source: '19478-f1.dat, 19478-f2.dat, 19466c01.dat' },
+  // 127c01-f1/-f2: 4701 at y -14, 337 at y -120 and -192: -106 and -178 from 4701.
+  '4701.dat': { pistons: ['337.dat'], stroke: [-106, -178], source: '127c01-f1.dat, 127c01-f2.dat' },
+};
+
+export interface AirCylinder {
+  cylinder: number; // the cylinder's part
+  piston: number; // its piston's part
+  axis: Vector3; // the way the piston goes out, in the model's coordinates
+  stroke: [number, number]; // how far the piston may go along the axis from where it is built: in (<= 0) and out (>= 0)
+}
+
+// Each cylinder of the table with the piston of its kinds that stands on its axis, within the stroke
+// (off it by at most ACTUATOR_REACH, the reach a linear actuator's piston has, measured as there:
+// off the axis plus past either end), the nearest if several; a piston goes to one cylinder only,
+// the nearest. Each pair is read as a slide of the piston in the cylinder, along the axis, as far as
+// the stroke (a hair more, if the piston is built a little past either end), in place of whatever
+// their shapes connect them by. Returns the pairs; the slides are added to `connections`.
+export function airCylinders(parts: PlacedPart[], connections: Connection[]): AirCylinder[] {
+  // Every candidate pair, with how far the piston is off its place.
+  const candidates: { cylinder: number; piston: number; off: number; head: number }[] = [];
+  parts.forEach((p, cylinder) => {
+    const kind = AIR_CYLINDERS[p.name];
+    if (!kind) return;
+    const toCylinder = p.matrix.clone().invert();
+    const [lo, hi] = [Math.min(...kind.stroke), Math.max(...kind.stroke)];
+    parts.forEach((q, piston) => {
+      if (!kind.pistons.includes(q.name)) return;
+      const at = new Vector3().setFromMatrixPosition(q.matrix).applyMatrix4(toCylinder);
+      const off = Math.hypot(at.x, at.z) + Math.max(0, lo - at.y, at.y - hi);
+      if (off < ACTUATOR_REACH) candidates.push({ cylinder, piston, off, head: at.y });
+    });
+  });
+  candidates.sort((a, b) => a.off - b.off || a.cylinder - b.cylinder);
+  const taken = new Set<number>();
+  const pairs: AirCylinder[] = [];
+  for (const c of candidates) {
+    if (taken.has(c.cylinder) || taken.has(c.piston)) continue;
+    taken.add(c.cylinder);
+    taken.add(c.piston);
+    const m = parts[c.cylinder].matrix;
+    const kind = AIR_CYLINDERS[parts[c.cylinder].name];
+    // Out is -y in the cylinder's coordinates; positions along it are minus the y.
+    const axis = new Vector3(0, -1, 0).transformDirection(m);
+    const head = -c.head;
+    const [inAt, outAt] = [-kind.stroke[0], -kind.stroke[1]];
+    const stroke: [number, number] = [Math.min(0, inAt - head), Math.max(0, outAt - head)];
+    for (let k = connections.length - 1; k >= 0; k--) {
+      const x = connections[k];
+      if ((x.male === c.piston && x.female === c.cylinder) || (x.male === c.cylinder && x.female === c.piston)) connections.splice(k, 1);
+    }
+    const at = new Vector3().setFromMatrixPosition(parts[c.piston].matrix);
+    connections.push({ male: c.piston, female: c.cylinder, kind: 'slide', from: at, to: at.clone().addScaledVector(axis, 20), extents: { male: [0, 0], female: stroke, overlap: 0 } });
+    pairs.push({ cylinder: c.cylinder, piston: c.piston, axis, stroke });
+  }
+  return pairs;
+}

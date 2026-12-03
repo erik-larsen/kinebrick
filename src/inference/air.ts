@@ -60,6 +60,7 @@ export function findAirLines(
   table: ConnectionTable,
   cyls: WorldCylinder[],
   paths: PlacedPath[],
+  pistonOf: Map<number, number> = new Map(),
 ): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number> } {
   // A tube end's bore: its radius, and how deep its socket is.
   const tubeEnd = (table.parts['71533k01.dat'] ?? []).find((c) => c.gender === 'F');
@@ -174,7 +175,7 @@ export function findAirLines(
   // rod's side: of the female points of the cylinder and of its piston (the nearest part with the
   // role "air piston"), the one farthest from the ports' middle along their line is the rod's tip
   // (a pin hole at its end), the cylinder's own mounting hole lying level with its base port. The
-  // reading joins no rod to its cylinder yet (B2): this is by the parts' places only.
+  // piston is the cylinder's own (decision 512, see airCylinders).
   const stroke = (q: (typeof ports)[number]): AirEnd['stroke'] => {
     if (roles[q.part] === 'air pump') return 'pump';
     const own = byPart.get(q.part) ?? [];
@@ -183,8 +184,9 @@ export function findAirLines(
     const centre = mid(own[0]).add(mid(own[1])).multiplyScalar(0.5);
     const axis = mid(own[1]).sub(mid(own[0])).normalize();
     const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
-    let piston = -1;
-    parts.forEach((_, i) => {
+    // Its own piston (see airCylinders); for a cylinder none was found for, the piston nearest it.
+    let piston = pistonOf.get(q.part) ?? -1;
+    if (piston < 0) parts.forEach((_, i) => {
       if (roles[i] === 'air piston' && (piston < 0 || at(i).distanceTo(centre) < at(piston).distanceTo(centre))) piston = i;
     });
     const tips = cyls.filter((c) => (c.part === q.part || c.part === piston) && c.gender === 'F').flatMap((c) => [c.start, c.start.clone().addScaledVector(c.dir, lengthOf(c))]);
