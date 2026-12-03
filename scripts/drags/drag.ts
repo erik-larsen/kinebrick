@@ -59,6 +59,8 @@ export type Viewer = {
 export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
 
 export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw/';
+// More settings put on every viewer address the scripts open (KB_VIEWER_SETTINGS, e.g. freeparts=off to sweep with the free-parts rule off), or none.
+export const VIEWER_SETTINGS = process.env.KB_VIEWER_SETTINGS ? '&' + process.env.KB_VIEWER_SETTINGS : '';
 
 // How often settle() asks whether a part still moves, in ms (decision 389's step 9).
 export const SETTLE_POLL = 250;
@@ -83,7 +85,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = process.argv[2] ?? 'http://localhost:5174';
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
-  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}${settings ? '&' + settings : ''}`);
+  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`);
   await page.waitForFunction(() => {
     const k = (window as any).kinebrick;
     return k && k.kin && k.kin.poses.length > 0;

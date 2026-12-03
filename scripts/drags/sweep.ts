@@ -59,13 +59,14 @@
 //      wait is on by default, and part of the mode).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
+//   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record as `viewer`. Not in the mode.
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
+import { frames, LAUNCH, LIBRARY, open, VIEWER_SETTINGS, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -269,7 +270,7 @@ async function sweepSet(set: string) {
   const model: string = data.curated.model;
   // `load`: the machine's load average when the set's timing starts (decision 261): the times
   // hold as ratios on a loaded machine, not as times.
-  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; parts: number | null; seconds: number; functions: unknown[] } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
+  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; viewer?: string; parts: number | null; seconds: number; functions: unknown[] } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}), parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
   const differs = quiet ? null : modeDiffers(set);
   if (differs) console.log(`${differs}: the verdicts below are this mode's, not the record's`);
   // Part A alone: one viewer per model file, kept open between functions (see --a).
@@ -1180,7 +1181,7 @@ async function opens(file: string): Promise<string | null> {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     let error: string | null = null;
     page.on('pageerror', (e) => { error ??= e.message; });
-    await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}`);
+    await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}${VIEWER_SETTINGS}`);
     for (let t = 0; t < 300; t++) {
       if (error) return `does not open in the viewer: ${String(error).slice(0, 200)}`;
       if (await page.evaluate(() => { const k = (window as any).kinebrick; return !!(k && k.kin && k.kin.poses.length > 0); })) return null;
