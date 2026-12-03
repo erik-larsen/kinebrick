@@ -136,6 +136,11 @@ const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85
 const commit = process.env.KB_SWEEP_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
 process.env.KB_SWEEP_COMMIT = commit;
 const setFile = (set: string) => `data/sets/${set}.json`;
+// The viewers a function opened for itself (not part A's kept ones), closed by sweepSet if the
+// function fails: a part B viewer left open kept its process from ending (the 42037's function 4,
+// whose process then stood idle until the hung-task check found it).
+const fnViewers = new Set<Viewer>();
+const own = (v: Viewer) => (fnViewers.add(v), v);
 const outFile = (set: string) => `${outDir}/${set}.json`;
 // A held function (data/holds.json) is swept by what the check found (decision 279): a sweep that
 // shows it is what may lift its hold.
@@ -364,11 +369,6 @@ async function sweepSet(set: string) {
 
 // One function, A and B. `fn` is the list's entry, `g` the check's record of it.
 // With `viewerFor`, part A alone, on a viewer kept open for the set (see --a).
-// The viewers a function opened for itself (not part A's kept ones), closed by sweepSet if the
-// function fails: a part B viewer left open kept its process from ending (the 42037's function 4,
-// whose process then stood idle until the hung-task check found it).
-const fnViewers = new Set<Viewer>();
-const own = (v: Viewer) => (fnViewers.add(v), v);
 async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: string) => Promise<Viewer>) | null = null, fnKey = ''): Promise<Record<string, any>> {
   const controls: string[] = [fn.control].flat();
   const moves = (fn.moves ?? []).map(refOf);
