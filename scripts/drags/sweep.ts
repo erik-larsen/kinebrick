@@ -491,7 +491,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             let went = 0;
             let how = 'turned';
             // One call of one step from the start pose, as a drag makes them (decision 258): what
-            // the user waits for each time the pointer moves.
+            // the user waits for each time the pointer moves. Timed after the measured turn and its
+            // restore, so that the measured turn starts from the built state, as a person's first
+            // drag does (the orchestrator's order of 2026-12-03); not where the turn rebuilt the mechanism.
             let oneCall: number | null = null;
             // Controls worked together are turned as the check turns them (its turn in
             // check-functions.ts): the others set to turn with this one, the drag's holds, its joint
@@ -509,12 +511,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               return turned;
             };
             const turn = (amount: number) => (withIt.length ? turnTogether(amount) : k.interaction.turnPart(control, amount, k.setup.camera.position));
-            if (k.mech.roles[control] !== 'motor') {
-              const t1 = performance.now();
-              turn(way * step);
-              oneCall = performance.now() - t1;
-              k.kin.restore(snap);
-            }
             // Each part's motion added up over the turn, piece by piece (decision 291): sampled at
             // each of the solver's steps, which ask the collision test (blockedBy) whether they may
             // stand, as the check's turnMeasuring adds them up. Measured from start to end alone, a
@@ -573,6 +569,12 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
             const rebuilt = k.mech !== mechBefore;
             if (!rebuilt) k.kin.restore(snap);
+            if (!rebuilt && k.mech.roles[control] !== 'motor') {
+              const t1 = performance.now();
+              turn(way * step);
+              oneCall = performance.now() - t1;
+              k.kin.restore(snap);
+            }
             return { went, ms, how, moved, oneCall, shiftedRing, rebuilt };
           },
           { control, asked, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
