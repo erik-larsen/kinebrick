@@ -63,6 +63,11 @@ export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw
 // How often settle() asks whether a part still moves, in ms (decision 389's step 9).
 export const SETTLE_POLL = 250;
 
+// How long the settle (see Viewer.moveSettle) waits for a search for pins to answer, in ms: as long as
+// press() waits for one (600 polls of 100 ms). Searches beside other runs took over the 10 s a move
+// is given (the 42083's steering, once in each of three runs side by side).
+const PIN_SEARCH_MS = 60_000;
+
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
 // needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
 export async function frames(page: Page) {
@@ -185,9 +190,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     const done = await page.evaluate(`new Promise((resolve) => {
       const k = window.kinebrick;
       const until = performance.now() + ${viewer.moveSettle};
+      const pinsUntil = performance.now() + ${PIN_SEARCH_MS};
       const look = () => {
-        if (!k.interaction.dragBusy() && !(k.setup.pinSearches > 0)) resolve(true);
-        else if (performance.now() > until) resolve(false);
+        const busy = k.interaction.dragBusy();
+        const searching = k.setup.pinSearches > 0;
+        if (!busy && !searching) resolve(true);
+        else if ((busy && performance.now() > until) || (searching && performance.now() > pinsUntil)) resolve(false);
         else requestAnimationFrame(look);
       };
       look();
