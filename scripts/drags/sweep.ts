@@ -481,39 +481,45 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             // part that turns nearly a whole turn read as hardly moved (the 42075's crankshaft at
             // rate 3.89 turns 5.83 rad for 1.5 in, and read 25.8 degrees).
             const relOf = (now: any[], [a, b]: number[]) => now[b >= 0 ? b : frame].clone().invert().multiply(now[a]);
+            // Only the steps that stand count (decision 498). The solver asks blockedBy before a step
+            // stands: a step it then undoes (halved, wild ahead), a probe step it puts back, and a drag
+            // the free-parts rule takes again from where it began are put back where the model was
+            // (Kinematics.onRestore). So each sample is kept with the pose it was taken at, and a step
+            // taken from a pose put back is added from that pose's sample, the samples after it
+            // dropped. Summed over every step asked about, the 956 Auto Chassis's first turn of a rear
+            // wheel counted the run the rule took again and the one before it (its pistons twice as
+            // far), and a part held, carried a step and let go (p559, 12 degrees), though the turn
+            // left every part where it is with the rule off.
             const summed = parts.map(() => [0, 0]);
-            let was = parts.map((p: number[]) => relOf(before, p));
+            const poseKey = () => k.kin.jointAngles.join(',') + '|' + [...k.kin.rootPoses.values()].map((m: any) => m.elements.join(',')).join('|');
+            const kept: { key: string; was: any[]; summed: number[][] }[] = [{ key: poseKey(), was: parts.map((p: number[]) => relOf(before, p)), summed: parts.map(() => [0, 0]) }];
+            let putBack: string | null = null;
+            let dropped = 0;
             const sample = () => {
-              const now = k.matrices();
-              parts.forEach((p: number[], i: number) => {
-                const is = relOf(now, p);
-                const e = was[i].clone().invert().multiply(is).elements;
-                summed[i][0] += Math.hypot(is.elements[12] - was[i].elements[12], is.elements[13] - was[i].elements[13], is.elements[14] - was[i].elements[14]);
-                summed[i][1] += (Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))) * 180) / Math.PI;
-                was[i] = is;
-              });
-            };
-            // Where the free-parts rule takes the drag again from where it began (see
-            // Kinematics.onRetake), the steps taken so far are replaced: what they added is set aside,
-            // and the sums start again from the model as it is then; put back if the retake is undone.
-            // Added up, the 956 Auto Chassis's first turn of a rear wheel counted both runs (its
-            // pistons twice as far) and a part held, carried a step, then let go (p559, 12 degrees),
-            // though the turn left every part where it is with the rule off.
-            const setAside: { summed: number[][]; was: any[] }[] = [];
-            k.kin.onRetake = (what: 'start' | 'undone') => {
-              if (what === 'start') {
-                setAside.push({ summed: summed.map((x: number[]) => [...x]), was });
-                summed.forEach((x: number[]) => x.fill(0));
-                const now = k.matrices();
-                was = parts.map((p: number[]) => relOf(now, p));
-              } else {
-                const kept = setAside.pop();
-                if (kept) {
-                  kept.summed.forEach((x: number[], i: number) => (summed[i] = x));
-                  was = kept.was;
+              if (putBack !== null) {
+                const at = kept.map((x) => x.key).lastIndexOf(putBack);
+                if (at >= 0) {
+                  dropped += kept.length - 1 - at;
+                  kept.length = at + 1;
                 }
+                putBack = null;
               }
+              const last = kept[kept.length - 1];
+              const now = k.matrices();
+              const is = parts.map((p: number[]) => relOf(now, p));
+              const sums = last.summed.map((x: number[]) => [...x]);
+              parts.forEach((_: number[], i: number) => {
+                const e = last.was[i].clone().invert().multiply(is[i]).elements;
+                sums[i][0] += Math.hypot(is[i].elements[12] - last.was[i].elements[12], is[i].elements[13] - last.was[i].elements[13], is[i].elements[14] - last.was[i].elements[14]);
+                sums[i][1] += (Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))) * 180) / Math.PI;
+              });
+              kept.push({ key: poseKey(), was: is, summed: sums });
+              sums.forEach((x: number[], i: number) => (summed[i] = x));
             };
+            k.kin.onRestore = () => {
+              putBack = poseKey();
+            };
+            const [gaveWay, retakes] = [k.kin.stopsGivenWay, k.kin.retakes];
             const blockedBy = k.setup.blockedBy;
             k.setup.blockedBy = () => {
               const hit = blockedBy();
@@ -527,7 +533,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
                 went = turn(way * asked);
               } finally {
                 k.setup.blockedBy = blockedBy;
-                k.kin.onRetake = null;
+                k.kin.onRestore = null;
               }
             }
             k.setup.blockedBy = blockedBy;
@@ -555,10 +561,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
             const rebuilt = k.mech !== mechBefore;
             if (!rebuilt) k.kin.restore(snap);
-            return { went, ms, how, moved, oneCall, shiftedRing, rebuilt };
+            return { went, ms, how, moved, oneCall, shiftedRing, rebuilt, gaveWay: k.kin.stopsGivenWay - gaveWay, retakes: k.kin.retakes - retakes, dropped };
           },
           { control, asked, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
-        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; shiftedRing: boolean; rebuilt: boolean };
+        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
+        // The ways where the free-parts rule's holds gave way or it took the drag again, and how many
+        // samples of steps put back were dropped (decision 498), on the error output.
+        if (r.gaveWay || r.retakes || r.dropped) console.error(`put back: ${fnKey} ${ref} way ${way > 0 ? '+' : '-'}: ${r.gaveWay} gave way, ${r.retakes} taken again, ${r.dropped} samples dropped, ${Math.round(r.ms)} ms`);
         if (r.oneCall !== null) oneCalls.push(r.oneCall);
         let { went, ms } = r;
         let moved = r.moved;
