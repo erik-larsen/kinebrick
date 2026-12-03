@@ -57,11 +57,12 @@
 //   … --back   part B's stroke back after each way, kept as `back` (decision 502; off by default).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
-//   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record as `viewer`. Not in the mode.
+//   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record's mode as `viewer` (in the mode guard). Never with records in data/viewer: give KB_SWEEP_OUT too.
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
+import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
 import { frames, LAUNCH, LIBRARY, open, VIEWER_SETTINGS, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
@@ -117,20 +118,29 @@ const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check 
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
 // a set's stored record says so as it starts and as it ends, and writes no record over it unless
 // given --force and --new-mode both (a sweep without --shift --listed gives other verdicts).
-type Mode = { a: boolean; shift: boolean; listed: boolean };
-const mode: Mode = { a: aOnly, shift: shiftFirst, listed };
+// `viewer`: the settings KB_VIEWER_SETTINGS put on every viewer address (e.g. freeparts=off), absent
+// where there are none (the orchestrator's ruling of 2026-12-03): a record made with a setting never
+// writes over one made without, or the other way, unless --force --new-mode.
+type Mode = { a: boolean; shift: boolean; listed: boolean; viewer?: string };
+const mode: Mode = { a: aOnly, shift: shiftFirst, listed, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}) };
 const newMode = args.includes('--new-mode');
 // A record's mode: its own, or, for a record from before decision 474, read from its `part`.
 const modeOf = (rec: { mode?: Mode; part?: string }): Mode => rec.mode ?? { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held') };
-const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : ''].filter(Boolean).join(' ') || 'no options';
+const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.viewer ? `KB_VIEWER_SETTINGS=${m.viewer}` : ''].filter(Boolean).join(' ') || 'no options';
 // How the set's stored record's mode differs from this run's, or null where it doesn't (or there is none).
 const modeDiffers = (set: string): string | null => {
   if (!existsSync(outFile(set))) return null;
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
-  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
+  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
 const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
+// A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
+// 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
+if (mode.viewer && resolve(outDir) === resolve('data/viewer')) {
+  console.error(`KB_VIEWER_SETTINGS=${mode.viewer} writes no records into data/viewer: give KB_SWEEP_OUT=<dir>`);
+  process.exit(1);
+}
 const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85 * parts) : 3000);
 // The commit a run records, set once by the run that starts the sets (so the records can be
 // committed while it goes on).
@@ -258,7 +268,7 @@ async function sweepSet(set: string) {
   const model: string = data.curated.model;
   // `load`: the machine's load average when the set's timing starts (decision 261): the times
   // hold as ratios on a loaded machine, not as times.
-  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; viewer?: string; parts: number | null; seconds: number; functions: unknown[] } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}), parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
+  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; parts: number | null; seconds: number; functions: unknown[] } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
   const differs = quiet ? null : modeDiffers(set);
   if (differs) console.log(`${differs}: the verdicts below are this mode's, not the record's`);
   // Part A alone: one viewer per model file, kept open between functions (see --a).
