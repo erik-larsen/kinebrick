@@ -30,7 +30,7 @@ import { Box3, Matrix4, Vector3 } from 'three';
 import { parseModel } from '../src/ldr.ts';
 import { drawnDirectly } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
-import { loadModel } from './load-model.ts';
+import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { trainFunctions } from './train-checks.ts';
 
@@ -469,38 +469,76 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
 }
 
 // On an oval laid for a set sold without track, nothing but a train stands on the track (decision
-// 468): a line of the main model with a part joined to a track piece, other than a train's wheels
-// or motor (a figure the file stood beside its train, which the oval came to pass under, its feet
-// on the sleepers: the 4537's, the 10158's), is set down beside it. Each such line is moved out
-// along the track's normal until its part nearest the centre line is half the track's width and
-// the track's width again from it, its width that of the oval's own straight piece (see
-// trackWidth), and so joined to nothing there.
+// 468): a line of the main model with a part joined to a track piece (a figure the file stood
+// beside its train, which the oval came to pass under, its feet on the sleepers: the 4537's, the
+// 10158's), and so reaching below its rail heads, is set down beside it. A line with a train's wheels or motor in it is a train's, and
+// stays (the 4536's hopper car, a plate under it read as on a rail). Lines joined to each other
+// go as one (the 10158's figure and the 4449 beside it): moved out along the track's normal
+// until their part nearest the centre line is half the track's width and the track's width
+// again from it, its width that of the oval's own straight piece (see trackWidth), and so
+// joined to nothing there.
 async function clearTheTrack(text: string, width: number): Promise<{ text: string; moved: number }> {
   const lines = text.split(/\r?\n/);
-  const { parts, mech } = await mechanismOf(text);
+  const file = join(tmpdir(), `kinebrick-train-${process.pid}.mpd`);
+  writeFileSync(file, text);
+  let read;
+  try {
+    const shapes = await partShapes(file, text, readParts(file, true).parts);
+    read = { ...(await loadModel(file, true, undefined, shapes)), shapes };
+  } finally {
+    rmSync(file);
+  }
+  const { parts, mech, shapes } = read;
   const track = mech.track;
   if (!track) return { text, moved: 0 };
+  // How low each part reaches (LDraw's y points down): the greatest y of its shape as placed.
+  const lowest = (i: number) => {
+    const box = new Box3();
+    for (const m of shapes[i]?.shape ?? []) {
+      m.geometry.computeBoundingBox();
+      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix).applyMatrix4(parts[i].matrix));
+    }
+    return box.isEmpty() ? -Infinity : box.max.y;
+  };
   const lineOf = lineOfEachPart(lines);
   const train = (i: number) => ['train wheel', 'train motor'].includes(mech.roles[i]);
   const rail = (i: number) => mech.roles[i] === 'rail';
-  const onTrack = new Set(mech.connections.flatMap((c) => (rail(c.male) !== rail(c.female) && !train(rail(c.male) ? c.female : c.male) ? [lineOf[rail(c.male) ? c.female : c.male]] : [])));
+  const trains = new Set(parts.flatMap((_, i) => (train(i) || rail(i) ? [lineOf[i]] : [])));
+  const onTrack = new Set(mech.connections.flatMap((c) => (rail(c.male) !== rail(c.female) ? [lineOf[rail(c.male) ? c.female : c.male]] : [])).filter((l) => !trains.has(l)));
+  // (`trains`: the track's lines too, which stay.) The lines joined to each other: each with the lines it goes with.
+  const group = new Map<number, Set<number>>();
+  const groupOf = (l: number) => group.get(l) ?? group.set(l, new Set([l])).get(l)!;
+  for (const c of mech.connections) {
+    const [a, b] = [lineOf[c.male], lineOf[c.female]];
+    if (a === b || trains.has(a) || trains.has(b)) continue;
+    const [ga, gb] = [groupOf(a), groupOf(b)];
+    if (ga === gb) continue;
+    for (const l of gb) { ga.add(l); group.set(l, ga); }
+  }
   const identity = new Matrix4();
   let key = -1;
   let moved = 0;
-  for (const line of onTrack) {
+  for (const set of new Set([...onTrack].map(groupOf))) {
     let nearest: { n: Vector3; offset: number } | null = null;
     parts.forEach((p, i) => {
-      if (lineOf[i] !== line) return;
+      if (!set.has(lineOf[i])) return;
       const x = track.near(new Vector3().setFromMatrixPosition(p.matrix), identity, key--);
       if (x && (!nearest || Math.abs(x.offset) < Math.abs(nearest.offset))) nearest = x;
     });
     if (!nearest) continue;
+    // (Joined to the track: the mechanism welds what stands apart from the trains to the track, a
+    // load it doesn't put on its car too. What stands on the track reaches below its rail heads;
+    // what stands higher, on a car, stays: the 4543's tractor and trailer on its flatbed.)
+    if (Math.max(...parts.flatMap((_, i) => (set.has(lineOf[i]) ? [lowest(i)] : []))) <= track.head()) continue;
     const { n, offset } = nearest as { n: Vector3; offset: number };
     const clear = width / 2 + width;
     if (Math.abs(offset) >= clear) continue;
-    const tokens = lines[line].trim().split(/\s+/);
-    lines[line] = partLine(tokens, new Matrix4().makeTranslation(n.clone().multiplyScalar((offset < 0 ? -1 : 1) * (clear - Math.abs(offset)))).multiply(lineMatrix(tokens)));
-    moved++;
+    const shift = new Matrix4().makeTranslation(n.clone().multiplyScalar((offset < 0 ? -1 : 1) * (clear - Math.abs(offset))));
+    for (const line of set) {
+      const tokens = lines[line].trim().split(/\s+/);
+      lines[line] = partLine(tokens, shift.clone().multiply(lineMatrix(tokens)));
+      moved++;
+    }
   }
   return { text: lines.join('\n'), moved };
 }
