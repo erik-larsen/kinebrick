@@ -5215,6 +5215,14 @@ export class Kinematics {
     // shafts, kept as still as they could be as the cab slewed, moved its boom extension out.
     // So does a train coupling's holder, which swivels about the upright: nothing keeps its
     // heading as its car rounds a curve, and its pin's friction carries it round.
+    // So does any body that turns on an upright joint (its axis within LEVEL_AXIS of the model's
+    // up: |axis . DOWN| > 1 - LEVEL_AXIS, the sine LEVEL_AXIS that keepSteering takes for level,
+    // taken here for upright), balanced or not, on a layout or not, with the free-parts rule or
+    // without (decision 475): gravity gives no torque about an upright axis, so only the pivot's
+    // friction acts, and that carries the part round with what it turns on. Kept at its heading
+    // against the frame, the 42031 and 42088 Cherry Pickers' baskets stood still in the world as
+    // their booms' mounts slewed, the 8844 Helicopter's blades as its rotor turned, and a train
+    // door, as its car rounded a curve, swung into the window beside it (the 7735, decision 446).
     const centers = this.mech.centers;
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
     const against = bodies.map((b) => {
@@ -5225,6 +5233,7 @@ export class Kinematics {
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
+      if (Math.abs(d.dot(DOWN)) > 1 - LEVEL_AXIS) return link.parent;
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
