@@ -6,6 +6,7 @@
 import type { Vector3 } from 'three';
 import { Kinematics } from '../kinematics.ts';
 import { combine, nullSpace } from '../linalg.ts';
+import { pinOf } from './pins.ts';
 import { type Mechanism, motorOutput } from '../mechanism.ts';
 
 // Whether the check frees the friction pins of controls with no motion (on; off with
@@ -120,7 +121,7 @@ const NEAREST = 64;
 // those that join the part's own body (`own` says how many), then the rest, NEAREST in all; none
 // of those in `freed`.
 export function heldPins(read: Mechanism, part: number, freed: Set<number> = new Set()): { pins: number[]; own: number } {
-  const held = new Set(read.connections.filter((c) => c.held && !freed.has(c.male)).map((c) => c.male));
+  const held = new Set(read.connections.filter((c) => c.held && !freed.has(pinOf(c))).map(pinOf));
   const next = new Map<number, number[]>();
   const link = (a: number, b: number) => next.set(a, [...(next.get(a) ?? []), b]);
   for (const c of read.connections) {
@@ -134,7 +135,7 @@ export function heldPins(read: Mechanism, part: number, freed: Set<number> = new
     front = ahead;
   }
   const body = read.bodyOf[part];
-  const touches = (pin: number) => read.connections.some((c) => c.held && c.male === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
+  const touches = (pin: number) => read.connections.some((c) => c.held && pinOf(c) === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
   const sorted = [...held].sort((x, y) => Number(touches(y)) - Number(touches(x)) || (hops.get(x) ?? Infinity) - (hops.get(y) ?? Infinity) || x - y);
   return { pins: sorted.slice(0, NEAREST), own: Math.min(NEAREST, sorted.filter(touches).length) };
 }

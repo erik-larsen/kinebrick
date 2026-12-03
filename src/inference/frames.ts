@@ -5,6 +5,7 @@
 import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
+import { groupIntoBodies } from './bodies.ts';
 import { rigidGroups, type WorldCylinder } from './shared.ts';
 
 // How many parts a second model has at least, and how much of it lies under one submodel of its
@@ -31,7 +32,7 @@ const MISS_ALONG = 20;
 //      outermost submodel each part is in that isn't the main model's (the 42055's
 //      minetruck.ldr); a flat file has no such test,
 //   2. 20 parts or more,
-//   3. a joint or a tyre of its own: something of its own that moves, so a heap of loose bricks
+//   3. a joint (a held one too, see apartWhenFreed) or a tyre of its own: something of its own that moves, so a heap of loose bricks
 //      (the 42055's randombricks.ldr) or a load with no joints stays loose,
 //   4. no part touching the main model: it stands apart,
 //   5. its feet on the ground: its lowest part no more than two bricks above the main model's, and
@@ -56,6 +57,16 @@ export function secondModels(parts: PlacedPart[], roles: string[], connections: 
   const groups = new Map<number, number[]>();
   for (const i of loose) groups.set(find(i), [...(groups.get(find(i)) ?? []), i]);
   const rigid = rigidGroups(parts.length, connections);
+  // A fit held as built (a friction pin, a bar in a clip) is still a joint, which a hand frees
+  // (decision 491: the 42106's fire circle, its flames held in their clips, is a thing of its own
+  // that moves, not a load): where its two parts would be two bodies with every held fit turning.
+  // Not where a second fit on another axis locks them (the 42076's container, beams on two 3L
+  // friction pins each). Worked out only where a group has a held fit.
+  let freedBodies: number[] | null = null;
+  const apartWhenFreed = (c: Connection) => {
+    freedBodies ??= groupIntoBodies(parts.length, roles, connections.map((k) => (k.held ? { ...k, kind: 'revolute' as const } : k)));
+    return freedBodies[c.male] !== freedBodies[c.female];
+  };
   const hasSubmodels = parts.some((p) => p.within !== undefined);
   const main = parts.flatMap((_, i) => (isLoose.has(i) ? [] : [i]));
   // The submodels that are the main model's: those with at least half their parts (with their
@@ -87,7 +98,8 @@ export function secondModels(parts: PlacedPart[], roles: string[], connections: 
     if (group.some((i) => figures.has(parts[i].submodel ?? ''))) continue;
     const inGroup = new Set(group);
     const tyre = group.some((i) => tyres.has(i));
-    const moves = tyre || connections.some((c) => (c.kind === 'revolute' || c.kind === 'slide' || c.kind === 'ball') && inGroup.has(c.male) && inGroup.has(c.female) && rigid[c.male] !== rigid[c.female]);
+    const within = (c: Connection) => inGroup.has(c.male) && inGroup.has(c.female);
+    const moves = tyre || connections.some((c) => (c.kind === 'revolute' || c.kind === 'slide' || c.kind === 'ball') && within(c) && rigid[c.male] !== rigid[c.female]) || connections.some((c) => c.held && within(c) && apartWhenFreed(c));
     if (!moves) continue;
     // Whether its own submodel is one the main file places itself: a model of its own (the 42060's
     // excavator.ldr), not a part of the main model's that is loose for some other reason (the
