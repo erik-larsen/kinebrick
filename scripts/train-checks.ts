@@ -20,7 +20,7 @@
 // all the way, or leaves the track or its coupling on the way.
 
 import { Matrix4, Vector3 } from 'three';
-import { Collisions, connectedPairs, INSET, layoutPairs, NEAR, PartMesh } from '../src/collisions.ts';
+import { Collisions, connectedPairs, extentOf, INSET, layoutPairs, NEAR, PartMesh, underIt } from '../src/collisions.ts';
 import { railLift } from '../src/constraints/tyres.ts';
 import { ALIGN_TOLERANCE } from '../src/inference/shared.ts';
 import { trainsOf } from '../src/inference/trains.ts';
@@ -207,8 +207,16 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
         if (!stop) checked.push({ result: 'no', why: ['not a stop track'] });
         else {
           stop.stop = true;
-          const motors = () => mech.roles.flatMap((r, i) => (r === 'monorail motor' ? [new Vector3().setFromMatrixPosition((kin as unknown as { poses: Matrix4[] }).poses[mech.bodyOf[i]].clone().multiply(parts[i].matrix))] : []));
-          const came = toStop(mech, kin, track, motors);
+          // The motors, each with its shape's extent in its own coordinates (see Track.stopReached):
+          // whether a piece's lever lies under a motor where it is now.
+          const poses = (kin as unknown as { poses: Matrix4[] }).poses;
+          const shapeOf = shapesOfParts(mech, parts, shapes);
+          const motors = mech.roles.flatMap((r, i) => (r === 'monorail motor' ? [{ part: i, box: extentOf(shapeOf[i]) }] : []));
+          const meets = (piece: number, lever: Vector3) => {
+            const at = lever.clone().applyMatrix4(poses[0].clone().multiply(parts[piece].matrix));
+            return motors.some((m) => underIt(m.box, at.clone().applyMatrix4(poses[mech.bodyOf[m.part]].clone().multiply(parts[m.part].matrix).invert())));
+          };
+          const came = motors.length ? toStop(mech, kin, track, meets) : null;
           checked.push(came === null ? { result: 'no', why: ["the train has no wheel to turn, or no motor"] } : came ? { result: 'works' } : { result: 'no', why: ["the train's motor never came to it, either way round"] });
         }
       } else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
@@ -492,10 +500,10 @@ function stopLine(track: Track): number | null {
   return track.stops.find((t) => t.stop)?.line ?? null;
 }
 
-function toStop(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, motors: () => Vector3[]): boolean | null {
+function toStop(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, meets: (part: number, lever: Vector3) => boolean): boolean | null {
   const riders = mech.riders ?? [];
   const lead = riders.findIndex((r) => r.rolls);
-  if (lead < 0 || motors().length === 0) return null;
+  if (lead < 0) return null;
   const joint = mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === riders[lead].body || j.bodyB === riders[lead].body));
   if (joint < 0) return null;
   const start = kin.snapshot();
@@ -532,10 +540,10 @@ function toStop(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin
     if (from === undefined || target === null ? m > 0 : !leadsTo(target)) continue;
     for (const way of [1, -1]) {
       kin.restore(start);
-      if (track.stopReached(motors()) !== null) return true;
+      if (track.stopReached(meets) !== null) return true;
       for (let i = 0; i < lap / (radius * STEP); i++) {
         if (Math.abs(kin.turnJoint(joint, way * STEP)) < STEP - 1e-9) break;
-        if (track.stopReached(motors()) !== null) return true;
+        if (track.stopReached(meets) !== null) return true;
       }
     }
   }

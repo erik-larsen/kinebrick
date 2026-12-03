@@ -289,15 +289,15 @@ interface Place {
   s: number;
 }
 
-// How near (LDU, across the ground) a monorail motor's middle comes to the middle of a stop/go
-// piece set to stop before the lever there switches it off: within the piece, 320 long.
-const STOP_REACH = 60;
+// A monorail stop/go piece's lever, where the 74013 places its lever assembly (2772c02, moved to
+// 2772-f2): "1 16 -80 0 0 1 0 0 0 1 0 0 0 1 2772c02.dat", 80 LDU from the piece's middle along it.
+export const STOP_LEVER = new Vector3(-80, 0, 0);
 
 export class Track {
   lines: TrackLine[] = [];
   switches: TrackSwitch[] = [];
   // A monorail's stop/go pieces (74013): each one's part and line, and whether its lever is set
-  // to stop, which switches a train's motor off as the motor comes over it (set to go, a train
+  // to stop, which switches a train's motor off as its slide meets the motor (set to go, a train
   // runs through, as the file draws it). A click sets it the other way (see flipSwitch).
   stops: { part: number; line: number; stop: boolean }[] = [];
   // For each line's start and end, the ends of other pieces' lines it meets.
@@ -316,15 +316,14 @@ export class Track {
     return ys[Math.floor(ys.length / 2)];
   }
 
-  // The stop/go piece set to stop that a monorail's motor has come to, or null: `motors`, where
-  // each motor (role "monorail motor") is now. Come to it: its middle within STOP_REACH of the
-  // piece's middle, across the ground, where the lever meets the motor's switch.
-  stopReached(motors: Vector3[]): number | null {
-    for (const stop of this.stops) {
-      if (!stop.stop) continue;
-      const middle = this.pointAt(stop.line, this.lines[stop.line].length / 2).point;
-      if (motors.some((m) => Math.hypot(m.x - middle.x, m.z - middle.z) < STOP_REACH)) return stop.part;
-    }
+  // The stop/go piece set to stop that a monorail's motor has come to, or null. Come to it: its
+  // lever (STOP_LEVER, in the piece) lies under the motor, as `under` says (the caller's test, of
+  // the lever's place against the motor's own extent along and across the track, from its shape,
+  // where it is now). The motor's switch, which the lever's slide pushes, isn't drawn (the 2684
+  // has no part for it, and as drawn the slide passes several LDU below the motor's underside), so
+  // the motor standing over the lever stands in for it (decision 488).
+  stopReached(under: (part: number, lever: Vector3) => boolean): number | null {
+    for (const stop of this.stops) if (stop.stop && under(stop.part, STOP_LEVER)) return stop.part;
     return null;
   }
 

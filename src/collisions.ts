@@ -416,6 +416,23 @@ export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH
   return false;
 }
 
+// A part's extent, the box of its shape's meshes in the part's own coordinates.
+export function extentOf(meshes: PartMesh[]): Box3 {
+  const box = new Box3();
+  for (const m of meshes) {
+    m.geometry.computeBoundingBox();
+    box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
+  }
+  return box;
+}
+
+// Whether a point (in a part's own coordinates) lies under or over that part: within its extent
+// along and across the ground (its x and z), at whatever height (a monorail's stop lever under its
+// motor: see Track.stopReached).
+export function underIt(extent: Box3, p: Vector3): boolean {
+  return !extent.isEmpty() && p.x >= extent.min.x && p.x <= extent.max.x && p.z >= extent.min.z && p.z <= extent.max.z;
+}
+
 // The pairs of parts whose boxes, placed as `partMatrices` says, come within `near` of each other,
 // found by sorting the boxes along x rather than by trying every pair (8.9 million on the 42114,
 // of which 1,842 meet). `keep` says which of them are wanted.

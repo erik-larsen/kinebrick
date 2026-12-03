@@ -30,7 +30,7 @@ import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawCondit
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
-import { collisionGeometry, Collisions, connectedPairs, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, touchingFrom } from './collisions.ts';
+import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, touchingFrom, underIt } from './collisions.ts';
 import { isLayout } from './track.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
@@ -1412,6 +1412,9 @@ async function start() {
   };
   // Their blades drawn the way each is set, once the other forms are loaded.
   // (Their parts fetched say so on the summary line, cleared once they're in.)
+  // Each monorail motor's extent in its own coordinates, made when first wanted: whether a stop/go
+  // piece's lever lies under it (see Track.stopReached).
+  const motorExtents = new Map<number, Box3>();
   if (loadPart && mech.track?.switches.length)
     switchForms(mech, startParts, partObjects, loadPart)
       .catch((err) => console.warn('switch forms', err))
@@ -1477,9 +1480,18 @@ async function start() {
     const before = frameMiddleNow();
     interaction.runMotor(seconds);
     // A monorail's motor come to a stop/go piece set to stop is switched off there.
+    // (Its lever under the motor, where the motor is now.)
     if (mech.track?.stops.some((t) => t.stop)) {
-      const motors = mech.roles.flatMap((r, i) => (r === 'monorail motor' ? [new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[i]].clone().multiply(startParts[i].matrix))] : []));
-      if (mech.track.stopReached(motors) !== null) {
+      const meets = (piece: number, lever: Vector3) => {
+        const at = lever.clone().applyMatrix4(kin.poses[0].clone().multiply(startParts[piece].matrix));
+        return mech.roles.some((r, i) => {
+          if (r !== 'monorail motor') return false;
+          let extent = motorExtents.get(i);
+          if (!extent) motorExtents.set(i, (extent = extentOf(shapes[i])));
+          return underIt(extent, at.clone().applyMatrix4(kin.poses[mech.bodyOf[i]].clone().multiply(startParts[i].matrix).invert()));
+        });
+      };
+      if (mech.track.stopReached(meets) !== null) {
         interaction.stopMotor();
         summary.textContent = 'The train stopped at a stop track: click the track to set it to go, then start the train again';
       }
