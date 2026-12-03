@@ -718,12 +718,15 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // function: a way tests what a hand can do from the built pose, and its verdict doesn't
       // depend on the order of the ways, which a joint's sense sets and which renumbered bodies
       // flip (the 42106's function 4 on the clips branch: its second way began where the first left
-      // the legs, and rolled the trailer 4.2 LDU). Snapshot before the first way, restored before each later one.
+      // the legs, and rolled the trailer 4.2 LDU). Snapshot before the first way, restored before each later one,
+      // and two frames drawn before the next aim: the hover test reads the meshes' world matrices, which
+      // a frame updates, and without one it saw the control where the stroke back left it (the 8272's
+      // function 2: its second way could not be aimed, in 232 controls of 109 sets).
       const bStart = await v.where([control]);
       await v.page.evaluate(() => { (window as any).sweepB = (window as any).kinebrick.kin.snapshot(); });
       let firstWay = true;
       for (const w of ways) {
-        if (!firstWay) await v.page.evaluate(() => { const k = (window as any).kinebrick; k.kin.restore((window as any).sweepB); k.setup.onMoved(); });
+        if (!firstWay) await v.page.evaluate(() => { const k = (window as any).kinebrick; k.kin.restore((window as any).sweepB); k.setup.onMoved(); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))); });
         firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
