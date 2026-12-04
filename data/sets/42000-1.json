@@ -179,16 +179,15 @@
     ]
   },
   "generated": {
-    "commit": "31aba27a",
+    "commit": "bff0e789",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 96,
+    "seconds": 85,
     "counts": {
-      "works": 5,
+      "works": 4,
       "no": 1,
-      "not back": 2,
-      "torn": 1,
-      "partly": 1,
+      "partly": 2,
+      "not back": 1,
       "moved whole": 1,
       "skipped": 1
     },
@@ -321,7 +320,7 @@
             1.1
           ]
         ],
-        "seconds": 6.7
+        "seconds": 5.8
       },
       {
         "result": "no",
@@ -401,62 +400,69 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.5
+        "seconds": 1.7
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            4.53,
-            -18.1
-          ]
-        ],
-        "rates": [
-          {
-            "p105 92693c01": [
-              0.000966,
-              7.18e-13
-            ],
-            "p252 3706": [
-              0.0204,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "The viewer's sweep does not show it: the first step, the driving ring p155 6539 slid 10 LDU into the flap's gear, is not one the sweep can make in the viewer (\"it has no joint to turn, or didn't turn\"), so the knob turns 18.1 rad and the flap's actuator p105 and axle p252 stay still, in the viewer's own turn and under the hand. The check passes it with the ring set (4.53 and 18.1 rad). Viewer sweep at 963bc1b1, decision 565.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              4.53,
+              -18.1
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p105 92693c01": [
+                0.000966,
+                7.18e-13
+              ],
+              "p252 3706": [
+                0.0204,
+                0
+              ]
+            }
+          ],
+          "back": [
             [
-              15.85,
-              100.26
-            ],
-            [
-              0,
-              0
+              [
+                15.85,
+                100.26
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              15.85,
-              100.26
-            ],
-            [
-              0,
-              0
+              [
+                15.85,
+                100.26
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "strayed": [
-          "p153 3737"
-        ],
-        "stop": [
-          [
-            "dead point",
-            null
-          ]
-        ],
-        "seconds": 39.6
+          ],
+          "strayed": [
+            "p153 3737"
+          ],
+          "stop": [
+            [
+              "dead point",
+              null
+            ]
+          ],
+          "seconds": 38.6
+        }
       },
       {
         "result": "partly",
@@ -534,7 +540,7 @@
             0.07
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -668,7 +674,7 @@
             0.07
           ]
         ],
-        "seconds": 7.5
+        "seconds": 5.8
       },
       {
         "result": "works",
@@ -792,7 +798,7 @@
             "p459 4254"
           ]
         ],
-        "seconds": 7.4
+        "seconds": 5.9
       },
       {
         "result": "skipped",
@@ -862,14 +868,14 @@
           [],
           []
         ],
-        "seconds": 25.9
+        "seconds": 20.4
       }
     ],
-    "peak": 816,
+    "peak": 815,
     "replay": {
       "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "fd3b3c3a03846314fb13912ab7167d028402d77f450b55c080569d3b30dd92e5",
       "plan": "one",
       "readings": "a58a2e78ce7f3107f15f2931849e71eb518a2a14a4c4be0db674355b917a4609"
     }

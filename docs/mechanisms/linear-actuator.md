@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1) and [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 25 works, 23 partly, 1 no.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 24 works, 24 partly, 1 no.
 
 ## By decade
 
@@ -71,7 +71,7 @@ Each detail by the set it first appears in.
 
 **2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
 
-- *rear wing flap:* The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it. (works)
+- *rear wing flap:* The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it. (partly)
 - *engine cover:* The same knob, with the yellow selector lever pushed toward the front, lifts the whole engine cover: two small linear actuators beside the engine raise it. (partly)
 
 **2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1)**
