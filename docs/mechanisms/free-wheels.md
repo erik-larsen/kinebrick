@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) and [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 140 works, 10 partly, 2 skipped, 2 not checked.
+Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 141 works, 9 partly, 2 skipped, 2 not checked.
 
 ## By decade
 
@@ -88,7 +88,7 @@ Each detail by the set it first appears in.
 
 **1984, [8020 Building Set](https://erik-larsen.github.io/kinebrick/?model=8020-Building%20Set)**
 
-- The four road wheels roll freely, the front ones on pins in the steering arms, the rear ones on pins in the chassis. (works)
+- The four road wheels roll freely, the front ones on pins in the steering arms, the rear ones on pins in the chassis. (partly)
 
 **1985, [1972 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=1972-Go-Kart)**
 
@@ -161,7 +161,7 @@ Each detail by the set it first appears in.
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
-- The three landing gear wheels roll freely. (partly)
+- The three landing gear wheels roll freely. (works)
 
 **1992, [8826 ATX Sport Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8826-1)**
 
@@ -558,7 +558,7 @@ Each detail by the set it first appears in.
 
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
-- The wheels on the three landing gear legs roll freely. (partly)
+- The wheels on the three landing gear legs roll freely. (works)
 
 **2021, [42116 Skid Steer Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42116-1)**
 

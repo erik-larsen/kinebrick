@@ -1,7 +1,7 @@
 {
   "set": "8418-1",
-  "commit": "f8fb003c",
-  "date": "2026-12-04T01:31:38.281Z",
+  "commit": "ac6eee85",
+  "date": "2026-12-04T04:26:09.556Z",
   "load": 2.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
@@ -230,9 +230,9 @@
       "function": 2,
       "does": "The bucket tilts by hand on its click hinge under the arms' crossbar, holding at each click.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 2,
-      "msPerStep": 9,
+      "msOneCall": 4,
+      "msNextCall": 1,
+      "msPerStep": 5,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -256,9 +256,9 @@
           },
           "asked": 0.03,
           "went": 0.03,
-          "ms": 9,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "ms": 5,
+          "msOneCall": 4,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p57 30394 against p47 3706": [
@@ -283,8 +283,8 @@
           },
           "asked": 1.03,
           "went": -1.03,
-          "ms": 12,
-          "msOneCall": 1,
+          "ms": 7,
+          "msOneCall": 0,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -358,16 +358,16 @@
       "function": 3,
       "does": "The four wheels roll freely on pins; there's no steering (a skid loader).",
       "verdict": "shown",
-      "msOneCall": 6,
+      "msOneCall": 7,
       "msNextCall": 1,
-      "msPerStep": 1,
+      "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -378,35 +378,13 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 27,
-          "msOneCall": 6,
+          "msOneCall": 7,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p58 30285",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 18,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p61 30285",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 16,
-          "msOneCall": 0,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p61 30285",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
@@ -417,7 +395,7 @@
           "moved": {}
         },
         {
-          "control": "p63 30285",
+          "control": "p61 30285",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
@@ -428,13 +406,35 @@
           "moved": {}
         },
         {
-          "control": "p63 30285",
+          "control": "p61 30285",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
           "ms": 16,
-          "msOneCall": 0,
-          "msNextCall": 0,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p63 30285",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 15,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p63 30285",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 14,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -444,7 +444,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 14,
-          "msOneCall": 0,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -454,7 +454,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 14,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -607,7 +607,7 @@
           "stops": []
         }
       ],
-      "seconds": 40
+      "seconds": 41
     }
   ]
 }
