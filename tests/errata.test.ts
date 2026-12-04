@@ -75,6 +75,9 @@ describe('errata', () => {
     expect(applyErrata(MODEL, entry('p1 set - 3004'), false, copyAt).applied).toEqual(['c']);
     expect(applyErrata(MODEL, entry('p1 set - 3004.dat'), false, copyAt).applied).toEqual(['c']);
     expect(applyErrata(MODEL, entry('p1 set'), false, copyAt).refused[0]).toMatch(/p1 is set - 3004.dat, not set$/);
+    // Two parts named, each checked.
+    expect(applyErrata(MODEL, entry('p1 set - 3004 and p0 3003'), false, copyAt).applied).toEqual(['c']);
+    expect(applyErrata(MODEL, entry('p1 set - 3004 and p0 3004'), false, copyAt).refused[0]).toMatch(/p0 is 3003.dat, not 3004$/);
   });
 
   it('apply an entry not yet signed off only when asked to', () => {

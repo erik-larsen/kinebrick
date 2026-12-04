@@ -121,14 +121,13 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
       refused.push(`${e.id}: its line is found ${found.length} times in ${e.file || 'the main model'}${e.within ? ` as placed in ${e.within.file || 'the main model'}` : ''}`);
       continue;
     }
-    // The name is the rest of the field: an embedded copy's name has spaces ("p568 42069 - 32198").
-    const number = /^p(\d+)\s+(.+?)\s*$/.exec(e.part ?? '');
-    if (number && partAt) {
-      const now = partAt(Number(number[1]));
-      if (!now || now.toLowerCase().replace(/\.dat$/, '') !== number[2].toLowerCase().replace(/\.dat$/, '')) {
-        refused.push(`${e.id}: p${number[1]} is ${now ?? 'no part'}, not ${number[2]}`);
-        continue;
-      }
+    // Each part the field names ("p101 4255 and p105 4255"), each name the rest of its piece: an
+    // embedded copy's name has spaces ("p568 42069 - 32198").
+    const named = (e.part ?? '').split(/\s+and\s+/).map((piece) => /^p(\d+)\s+(.+?)\s*$/.exec(piece)).filter((m): m is RegExpExecArray => !!m);
+    const wrong = partAt ? named.find((m) => (partAt(Number(m[1])) ?? '').toLowerCase().replace(/\.dat$/, '') !== m[2].toLowerCase().replace(/\.dat$/, '')) : undefined;
+    if (wrong) {
+      refused.push(`${e.id}: p${wrong[1]} is ${partAt!(Number(wrong[1])) ?? 'no part'}, not ${wrong[2]}`);
+      continue;
     }
     if (e.what === 'remove') {
       target[found[0]] = `${REMOVED} ${target[found[0]].trim()}`;
