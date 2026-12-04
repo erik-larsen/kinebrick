@@ -464,6 +464,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
+| [8859-1](#8859-1-top-link-on-both-axles) | top-link-on-both-axles | moves `3702.dat` to -95 -98.999 140.167, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8868-1](#8868-1-rod-line-1368-on-its-piston) | rod-line-1368-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to 10 10 30, turned | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-piston-line-1384-on-its-rod) | piston-line-1384-on-its-rod | moves `2851.dat` (in `8868-1 - Motorblock.ldr`) to -25.908 -7.624 30 | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-rod-line-1372-on-its-piston) | rod-line-1372-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to -10 10 70, turned | Signed off by Erik, 2026-11-18 |
@@ -766,6 +767,20 @@ In `8840 - step4b.ldr` (p121 2851), the line
 ```
 
 is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629 0.777 0.
+
+### 8859-1: top-link-on-both-axles
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The hitch's top link, a Technic brick 1 x 8 (3702), is placed at half-LDU coordinates and level, so its far hole lies 2.55 LDU off the axle p189 (3706) that should go through it, while its near hole is on p231 (3706), the far axle being 2 LDU lower. The booklet's scan 016 (omr/instructions/8859-1/016.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8859) shows the grey top link running from the tractor to the implement's yellow upright, joined at both ends, as a three-point hitch's top link is. Turned 0.95 degrees about x, its holes lie on both axles.
+
+In the main model (p116 3702), the line
+
+```
+1 7 -95 -100.5 139.5 0 0 1 0 1 0 -1 0 0 3702.dat
+```
+
+is read with its part at -95 -98.999 140.167, turned to 0 0 1 -0.016664 0.999861 0 -0.999861 -0.016664 0.
 
 ### 8868-1: rod-line-1368-on-its-piston
 
