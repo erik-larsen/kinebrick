@@ -7,7 +7,7 @@
 // own computer the same way, fetching the files from an LDraw library online (src/library.ts).
 
 import { normalizePartName } from './connections.ts';
-import { embeddedParts, modelFiles, parseModel, partLine, PIECES_AFTER, PlacedPart, PlacedPath, PlacedShape } from './ldr.ts';
+import { embeddedParts, modelFiles, parseModel, partLine, PIECES_AFTER, PIECES_LAST, PlacedPart, PlacedPath, PlacedShape } from './ldr.ts';
 
 export interface Packed {
   text: string; // the packed file
@@ -72,6 +72,9 @@ export const REMOVED_FILE = 'kinebrick-removed.ldr';
 // scripts/load-model.ts) both ask this, so that they read a model's parts alike.
 export function piecesRole(file: string, roles: Record<string, string>, embedded: Map<string, string>): string | undefined {
   const role = roles[file] ?? (embedded.has(file) ? roles[file.replace(/^.* - /, '')] : undefined);
+  // A valve read as its pieces (role "valve pieces", decision 460) only as the library has it: an
+  // embedded copy's pieces are the model file's own, which have no connection points.
+  if (role === 'valve pieces') return embedded.has(file) ? undefined : role;
   return role === 'pieces' || role === 'split' ? role : undefined;
 }
 
@@ -79,7 +82,7 @@ export function piecesRole(file: string, roles: Record<string, string>, embedded
 // file's, if it embeds the file) or the library's; role "pieces" numbers them after the model's
 // other parts (see PIECES_AFTER in ldr.ts).
 export function piecesLines(role: string, text: string): string[] {
-  return [...(role === 'pieces' ? [PIECES_AFTER] : []), ...text.split(/\r?\n/).filter((line) => /^\s*1\s/.test(line))];
+  return [...(role === 'pieces' ? [PIECES_AFTER] : role === 'valve pieces' ? [PIECES_LAST] : []), ...text.split(/\r?\n/).filter((line) => /^\s*1\s/.test(line))];
 }
 
 export async function packModel(

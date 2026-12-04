@@ -121,7 +121,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: lift cylinders step 24 (page 23), boom steps 21-23 (pages 21-23), valves steps 33-34 (pages 34-35), finished model page 48; inferred: which of the model's two valves is which",
-        "control": "p394 4694c01-f1",
+        "control": "p394 4694c04",
         "moves": [
           "p234 3702",
           "p250 3702",
@@ -141,7 +141,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: tilt cylinder step 18 (page 19), boom step 22 (page 22), valves steps 33-34 (pages 34-35), bucket step 43 (page 47), finished model page 48; inferred: which of the model's two valves is which",
-        "control": "p400 4694c01-f1",
+        "control": "p400 4694c04",
         "moves": [
           "p558 32030 against p234 3702",
           "p203 2793c01-f1"
@@ -159,9 +159,10 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
-    "date": "2026-12-02",
-    "seconds": 10,
+    "commit": "7e9b45fa",
+    "freeParts": "wheels",
+    "date": "2026-12-04",
+    "seconds": 12,
     "counts": {
       "partly": 5,
       "works": 2,
@@ -236,7 +237,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p268 3647",
-        "seconds": 0.8
+        "seconds": 1.2
       },
       {
         "result": "partly",
@@ -310,7 +311,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.4
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -329,27 +330,27 @@
           {
             "p569 2995": [
               1,
-              4.55e-13
+              2.27e-13
             ],
             "p8 4019": [
               1,
-              3.59e-13
+              1.89e-13
             ],
             "p31 3650a": [
               0.667,
-              0
+              1.34e-13
             ],
             "p69 3712": [
               0.667,
-              2.84e-14
+              5.68e-14
             ],
             "p132 3650a": [
               0.667,
-              2.84e-14
+              5.68e-14
             ],
             "p126 4019": [
               1,
-              3.98e-13
+              5.12e-13
             ],
             "p427 2854": [
               0,
@@ -357,11 +358,11 @@
             ],
             "p437 2851": [
               0,
-              2.84e-14
+              0
             ],
             "p449 2851": [
               0,
-              1.89e-14
+              0
             ]
           }
         ],
@@ -400,7 +401,7 @@
         ],
         "cause": "not-driven",
         "detail": "p427 2854",
-        "seconds": 1.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -454,7 +455,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -508,7 +509,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
         "result": "skipped",
@@ -626,10 +627,10 @@
           },
           {
             "pin": "p393 6558",
-            "for": "p394 4694c01-f1"
+            "for": "p394 4694c04"
           }
         ],
-        "seconds": 1.6
+        "seconds": 2
       },
       {
         "result": "partly",
@@ -720,19 +721,19 @@
         "freedFor": [
           {
             "pin": "p399 6558",
-            "for": "p400 4694c01-f1"
+            "for": "p400 4694c04"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.9
       }
     ],
-    "peak": 543,
+    "peak": 450,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8da25938d66f0227019c5b71a869681a4ebbdd31d6dc0ac369cb22574d2eb54e"
+      "readings": "777e782ff71d72bb8750a3d2f601292d9b1bdb083d4ce6b3f59b32df7bcb3a23"
     }
   }
 }

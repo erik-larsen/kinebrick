@@ -4,7 +4,7 @@ A pinion drives a toothed rack in a straight line, for anything but steering: fo
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1): The handwheel on the mast's left side raises and lowers the forks: the axle across the top of the mast carries two small gears that run up and down the carriage's two long racks.
 
-Used in 25 of the 186 surveyed sets, by 30 functions. Kinebrick: 19 works, 7 partly, 4 no.
+Used in 25 of the 186 surveyed sets, by 30 functions. Kinebrick: 18 works, 8 partly, 4 no.
 
 ## By decade
 
@@ -69,7 +69,7 @@ Each detail by the set it first appears in.
 
 **1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
 
-- *hitch:* The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links. (works)
+- *hitch:* The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links. (partly)
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 

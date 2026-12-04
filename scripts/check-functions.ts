@@ -67,7 +67,7 @@
 // the last time, a function to a process (see main): the whole check then takes about as long as
 // its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
 // "uncommitted": true if src/ or data/ had changes not yet committed, and "holds": true if checked
-// with KINEBRICK_LEAST=0), the date, how many functions came out each way, the model's loose
+// with KINEBRICK_LEAST=0), the free-parts rule's mode (`freeParts`, see Options.freeParts), the date, how many functions came out each way, the model's loose
 // parts, and one entry per function, in the same order as curated.functions: its result, how long
 // it took (`seconds`), how far
 // each control went each way, and the parts that didn't do what they should ("still": in `moves`
@@ -178,6 +178,8 @@ const stopsReport = process.env.KINEBRICK_CHECK_STOPS === '1';
 // if every listed part moved MOVED and no part to stay did. On by default; KINEBRICK_COLLIDE=0
 // turns it off, for comparing. Each stop is noted in `collisionStops`, as with --stops.
 const collide = process.env.KINEBRICK_COLLIDE !== '0';
+// KINEBRICK_GROUND_COUNT=1: each turn's would-be ground stop (see bothWays), printed for each function.
+const groundCounts: Record<string, unknown>[] = [];
 // Where the friction pins pinsToFree names (from the build with every pin free) don't let a
 // control move, or a listed part held fast come loose, the pins are found by trying them in the
 // build as read (see pinsByTrial; decision 126 of 2026-11-16). On by default;
@@ -662,8 +664,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     while (Math.abs(turned) < Math.abs(amount) - 1e-9) {
       const piece = Math.sign(amount) * Math.min(PIECE, Math.abs(amount) - Math.abs(turned));
+      const gaveWay = kin.stopsGivenWay;
       const step = kin.turnJoint(joint, piece, allowed);
       turned += step;
+      // A stop the free-parts rule's holds gave way to, and the step went its whole way: in the viewer
+      // the drag goes on (it ends only on a short step), so it isn't noted.
+      if (kin.stopsGivenWay > gaveWay && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -1353,12 +1359,22 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const [from, to] = [relative(itself.part, itself.body, startPoses), relative(itself.part, itself.body, kin.poses)];
           return slides ? at[itself.part].clone().applyMatrix4(to).distanceTo(at[itself.part].clone().applyMatrix4(from)) : angle(from, to);
         };
+        // KINEBRICK_GROUND_COUNT=1 (decision 299): where the viewer's ground test (Collisions.belowGround,
+        // as setup.blockedBy asks it) would stop this turn, and how far below the ground that part is at
+        // the turn's end. Counted only: the check has no ground test.
+        const ground: { at: number; part: number } | null = null as { at: number; part: number } | null;
+        const groundSeen = { first: ground };
+        const groundTest = process.env.KINEBRICK_GROUND_COUNT === '1' && watching && kin.groundY !== null ? watching : null;
         // A control that carries a stepper's pawl pushes its wheel round, and when the turn ends the
         // wheel goes to its nearest step and the control back (see src/steps.ts).
         const stepping = slideOf(b) < 0 && ballOf(b) < 0 ? stepsWorked(kin, b) : [];
         const stepFrom = kin.jointAngles[link.joint];
         holdPawls(kin, stepping);
         const measured = measure(way * reach, [...listed, itself, ...pistons.map((p) => p.in)], () => {
+          if (groundTest && !groundSeen.first) {
+            const hit = groundTest.belowGround(matricesNow(), (i) => kin.groundOf(mech.bodyOf[i]), startMatrices);
+            if (hit) groundSeen.first = { at: controlNow(), part: hit[0] };
+          }
           // With the stop on, a step that met parts was undone: the pair is noted where the control
           // then stands. Without it (--stops alone), the first overlap is noted as it comes.
           if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
@@ -1398,6 +1414,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const joint = measured.turned;
         const turned = slides ? joint : Math.sign(joint) * went[listed.length][0];
         if (stop.met) collisionStops.push([wi, way, stop.met.pair[0], stop.met.pair[1], round(stop.met.at), round(Math.abs(turned))]);
+        if (groundTest) {
+          const g = groundSeen.first;
+          const deepest = g ? groundTest.belowBy(g.part, placedNow()[g.part].matrix, kin.groundY!) : 0;
+          groundCounts.push({ control: wi, way, turned: round(Math.abs(turned)), at: g ? Number(g.at.toFixed(4)) : null, part: g ? `p${g.part} ${parts[g.part].name}` : null, below: Number(deepest.toFixed(2)), tyre: g ? mech.treads.some((t) => t.part === g.part) || mech.roles[g.part] === 'tyre' || mech.roles[g.part] === 'rim' : null });
+        }
         const shifted = catchShifts(placedNow(), table, catches);
         const rates: Record<string, [number, number]> = {};
         listed.forEach((m, k) => (rates[m.ref] = Math.abs(turned) > 1e-6 ? [sig(went[k][0] / Math.abs(turned)), sig(went[k][1] / Math.abs(turned))] : [0, 0]));
@@ -1689,6 +1710,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (process.env.KINEBRICK_TIMES === '1') console.error(`function ${i + 1}: ${found.result}, ${seconds} s`);
     // The working set's counts for this function (decision 266), then reset: printed only when
     // KINEBRICK_WORKING_SET=1 asks for them, though the set is on without it.
+    if (process.env.KINEBRICK_GROUND_COUNT === '1') {
+      console.error(`ground-count function ${i + 1}: ${JSON.stringify(groundCounts)}`);
+      groundCounts.length = 0;
+    }
+    if (process.env.KINEBRICK_FREE_COUNT === '1') {
+      console.error(`free-count function ${i + 1}: ${JSON.stringify(Kinematics.freeCounts)}`);
+      Kinematics.freeCounts = [];
+    }
     if (process.env.KINEBRICK_WORKING_SET === '1') {
       const st = Kinematics.wsShared;
       const beyond = st.compared.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6);
@@ -2116,7 +2145,7 @@ async function main() {
       // Its readings, for a later check's --skip: only if every process finished with them.
       const { readings: _, ...result } = found as Found & { readings?: unknown };
       const kept: Kept | null = 'functions' in found && processes.length && processes.every((p) => p !== null) ? { code, options, holds: holdsOf(data.set), plan: planOf(s), readings: keepProcesses((processes as Process[]).sort((a, b) => (a.only ?? -1) - (b.only ?? -1) || (a.way ?? -1) - (b.way ?? -1))) } : null;
-      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
+      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), freeParts: experiments.freeParts, date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
     }
     if (!proposed) writeFileSync(s.file, JSON.stringify(data, null, 2) + '\n');
     if ('functions' in found) for (const c of found.functions) if (c.cause) caused[c.cause] = (caused[c.cause] ?? 0) + 1;

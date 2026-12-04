@@ -52,6 +52,8 @@ export interface Section {
   //              for a round rack (its teeth rings round a bar, facing every way), the bar's
   //              axis, and the rings' pitch radius about it.
   width?: number; // a rack: how wide its teeth are
+  tube?: boolean; // a pivot (V) that is a tube between four anti-studs, added by the reading (see tubes.ts)
+  clip?: boolean; // a clip (SNAP_CLP): grips a bar of its radius, which turns in it stiffly (see clipPins in pins.ts)
 }
 
 export interface Cylinder {

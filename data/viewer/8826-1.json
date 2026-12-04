@@ -1,25 +1,32 @@
 {
   "set": "8826-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:41:23.388Z",
-  "load": 2.6,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:26:41.510Z",
+  "load": 8.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 89,
-  "seconds": 40,
+  "seconds": 43,
   "functions": [
     {
       "function": 2,
       "does": "The four wheels roll freely, each on its own axle pin; there's no drive.",
       "verdict": "shown",
-      "msOneCall": 6,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 2,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 17,
-          "msOneCall": 6,
+          "ms": 24,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p26 3021": [
@@ -44,8 +52,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 12,
+          "ms": 13,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p26 3021": [
@@ -59,53 +68,57 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
+          "ms": 13,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p26 3021": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p89 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 10,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p26 3021": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p87 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 10,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p26 3021": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p87 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
           "ms": 11,
           "msOneCall": 1,
-          "stops": [],
-          "moved": {
-            "p26 3021": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p89 3482",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 10,
-          "msOneCall": 1,
-          "stops": [],
-          "moved": {
-            "p26 3021": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p87 3482",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 10,
-          "msOneCall": 1,
-          "stops": [],
-          "moved": {
-            "p26 3021": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p87 3482",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 10,
-          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p26 3021": [
@@ -121,6 +134,7 @@
           "went": 1.5,
           "ms": 9,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p26 3021": [
@@ -134,8 +148,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 9,
+          "ms": 10,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p26 3021": [
@@ -163,16 +178,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 4.727
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 4.727
             }
           ],
           "controlWent": [
-            0.02,
-            46.18
+            0.05,
+            173.73
           ],
           "moved": [],
           "went": {},
@@ -202,16 +219,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 38.572
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 38.572
             }
           ],
           "controlWent": [
-            0.05,
-            176.45
+            0.04,
+            110.36
           ],
           "moved": [],
           "went": {},
@@ -241,16 +260,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 2.129
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 2.129
             }
           ],
           "controlWent": [
             0,
-            129.78
+            132.89
           ],
           "moved": [],
           "went": {},
@@ -280,16 +301,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 169.702
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 169.702
             }
           ],
           "controlWent": [
             0,
-            80.19
+            92.17
           ],
           "moved": [],
           "went": {},
@@ -303,7 +326,7 @@
           "stops": []
         }
       ],
-      "seconds": 40
+      "seconds": 43
     }
   ]
 }

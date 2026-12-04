@@ -1,9 +1,15 @@
 {
   "set": "8202-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:45:05.632Z",
-  "load": 4,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:31:06.128Z",
+  "load": 13.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 67,
   "seconds": 11,
   "functions": [
@@ -11,7 +17,8 @@
       "function": 4,
       "does": "The twin front wheels roll freely together on their short axle at the end of the long fork; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
+      "msNextCall": 2,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 9,
-          "msOneCall": 8,
+          "ms": 17,
+          "msOneCall": 7,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p62 4185": [
@@ -52,8 +60,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 6,
+          "ms": 7,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p62 4185": [
@@ -89,11 +98,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 107.616
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 107.616
             }
           ],
           "controlWent": [

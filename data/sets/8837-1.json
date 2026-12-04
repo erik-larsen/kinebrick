@@ -19,7 +19,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: cover, steps 11-12 and 17-18 (valves and hoses), 21-23; the cylinder's hoses carry green and yellow marks (steps 18, 22), which start at this valve",
-        "control": "p139 4694c01-f1",
+        "control": "p139 4694c04",
         "moves": [
           "p174 3895",
           "p213 3895",
@@ -41,7 +41,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: cover, arm steps 1-7 (rocker, cylinder, links, bucket), steps 18 and 22 (the cylinder's hoses carry blue and red marks, which start at this valve)",
-        "control": "p138 4694c01-f1",
+        "control": "p138 4694c04",
         "moves": [
           "p212 2950 against p183 3895",
           "p185 2825 against p183 3895",
@@ -133,15 +133,14 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
-    "date": "2026-12-02",
-    "seconds": 5,
+    "commit": "7e9b45fa",
+    "freeParts": "wheels",
+    "date": "2026-12-04",
+    "seconds": 6,
     "counts": {
       "partly": 3,
       "not checked": 1,
       "works": 2,
-      "not back": 1,
-      "moved whole": 1,
       "skipped": 1
     },
     "loose": [
@@ -367,7 +366,7 @@
         "rates": [
           {
             "p19 2790a against p0 3738": [
-              4.08e-8,
+              0,
               21
             ],
             "p16 4261 against p0 3738": [
@@ -388,7 +387,7 @@
             ],
             "p54 3703 against p0 3738": [
               0,
-              0
+              3.44e-15
             ]
           }
         ],
@@ -462,18 +461,18 @@
           {
             "p54 3703 against p0 3738": [
               0,
-              0
+              3.44e-15
             ],
             "p174 3895 against p0 3738": [
               0,
-              1.38e-14
+              1.03e-14
             ],
             "p51 3647 against p54 3703": [
               0,
-              9.84e-32
+              1.9e-31
             ],
             "p19 2790a against p0 3738": [
-              4.08e-8,
+              0,
               21
             ]
           }
@@ -531,7 +530,7 @@
             1.03
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -562,42 +561,42 @@
         "back": [
           [
             [
-              0.96,
+              0,
               0
             ],
             [
-              64.21,
-              27.35
+              0,
+              0
             ]
           ],
           [
             [
-              0.96,
+              0,
               0
             ],
             [
-              58.62,
-              24.87
+              0,
+              0
             ]
           ],
           [
             [
-              1.05,
+              0,
               0
             ],
             [
-              67.54,
-              29
+              0,
+              0
             ]
           ],
           [
             [
-              1.04,
+              0,
               0
             ],
             [
-              72.11,
-              31.07
+              0,
+              0
             ]
           ]
         ],
@@ -643,32 +642,26 @@
             ]
           ]
         ],
-        "strayed": [
-          "p146 3701",
-          "p191 6577",
-          "p147 3701",
-          "p192 6577"
-        ],
         "movedBy": [
           [],
           [],
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 1.6
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 439,
+    "peak": 405,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6c733fd97d841351c395e58b394dafff55f6ce3764ef7eed07909125fadfeb0c"
+      "readings": "b18fcde865fdd5bb2bd342110017513d6a3d6d59965d3b2ab9b80442de6edbed"
     }
   }
 }

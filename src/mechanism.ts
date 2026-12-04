@@ -3,6 +3,7 @@
 // Here are the types the rest of the code reads, and the order the rules run in (see
 // buildMechanism). Each rule is a file in src/inference/.
 
+import { type AirLine, type AirMiss, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
@@ -22,7 +23,7 @@ import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
-import { fixPins, slipClutches } from './inference/pins.ts';
+import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
@@ -33,6 +34,7 @@ import { slidesAsked } from './inference/slideOnDemand.ts';
 import { findLooseParts, worldCylinders } from './inference/shared.ts';
 import type { Touching } from './collisions.ts';
 import { findStrings, hangingParts } from './inference/strings.ts';
+import { drumAt, type Rope, ropesOf } from './inference/ropes.ts';
 import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.ts';
 import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
@@ -63,6 +65,7 @@ export interface Connection {
   stiff?: boolean; // turns on a friction pin, or in a motor
   motor?: boolean; // turns in a motor: an axle in its output (see buildMechanism)
   held?: boolean; // would turn on a friction pin, but the pin holds it (see inferMechanism)
+  clip?: boolean; // a bar in a clip of its radius (see clipPins): held, and freed, by the clip's part (see pinOf)
   // A slide: where the male and female sections lie, as distances along the male's axis
   // (from -> to), and how much they must still overlap. How far it may slide follows from
   // them (see slideRange).
@@ -244,6 +247,8 @@ export interface Mechanism {
   loops: Loop[]; // chains, tracks and rubber bands looped round wheels
   strings: StringLine[]; // strings wound on drums and run over pulleys
   steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
+  airLines?: AirLine[]; // what each valve outlet's hoses reach (see findAirLines); only where there are some
+  airMisses?: AirMiss[]; // hose ends on no port, with how far off (see findAirLines)
   pinWheels?: PinWheel[]; // wheels a paddle's pawl strikes round (see findPinWheels); only where there are some
   kickers?: Kicker[]; // intermittent drives (see findKickers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
@@ -296,6 +301,7 @@ export interface StringLine {
   pulleys: LoopWheel[]; // in order along it, guides (joint -1) among them
   end: { body: number; at: Vector3 }; // where it's tied at its end
   hook: { body: number; pulley: number } | null; // the body hanging on it, and its pulley (an index into pulleys; pulleys.length if it hangs from the string's end)
+  pieces?: PlacedPath[]; // a rope read from its ends (see ropes.ts): the paths it was drawn as, joined into `path`
 }
 
 // A universal joint: bodyA and bodyB, each a shaft turning in something, turn at the same rate
@@ -443,7 +449,7 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   }
   for (const piece of [...near]) if (largest.get(mech.bodyOf[piece]) === piece) near.delete(piece);
   const candidates = new Set<number>();
-  for (const c of mech.connections) if (c.held && (near.has(find(c.male)) || near.has(find(c.female)))) candidates.add(c.male);
+  for (const c of mech.connections) if (c.held && (near.has(find(c.male)) || near.has(find(c.female)))) candidates.add(pinOf(c));
   if (!candidates.size) return null;
 
   const tried = withFreed(candidates);
@@ -482,7 +488,8 @@ export function motorOutput(mech: Mechanism, motor: number): number {
 // "<set> - <part>.dat" (42116 - 42924.dat). Most are in the library now: such a part is read as
 // the library's, if Kinebrick knows nothing of its own name.
 export function libraryName(name: string, table: ConnectionTable): string {
-  const part = / - ([^/]+)$/.exec(name)?.[1];
+  // "42078 - 209b.dat", and the one-space form "42057 -32523p01.dat" (decision 461).
+  const part = /(?: - | -)([^ /][^/]*)$/.exec(name)?.[1];
   return !table.parts[name] && part && table.parts[part] ? part : name;
 }
 
@@ -506,6 +513,9 @@ export function onCrank(f: ((gear: Gear) => void) | undefined) {
   crankSeen = f;
 }
 
+// The pneumatic parts' roles that count as structure where the frame is chosen (see frameRoles).
+const AIR_STRUCTURE = new Set(['air valve', 'valve lever', 'air cylinder', 'air piston', 'air pump', 'air junction']);
+
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
@@ -519,7 +529,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // and it goes when the frame rule is mended. A changeover catch counts as structure too, for
   // the same reason: the 6641 was structure before it had a role, and the 8002 builds its shell
   // of ten of them, so the role alone moved its frame.
-  const frameRoles = roles.map((r, i) => ((r === 'axle' && AXLES_COUNTED_AS_STRUCTURE.has(plain(parts[i].name).replace(/^.* - /, ''))) || r === 'changeover catch' ? 'structure' : r));
+  // The pneumatic parts' roles (decision 460) likewise: they were structure before they had them.
+  const frameRoles = roles.map((r, i) => ((r === 'axle' && AXLES_COUNTED_AS_STRUCTURE.has(plain(parts[i].name).replace(/^.* - /, ''))) || r === 'changeover catch' || AIR_STRUCTURE.has(r) ? 'structure' : r));
   // A part an erratum removed isn't there: no connection points, and never loose.
   const cyls = worldCylinders(parts, table).filter((c) => roles[c.part] !== 'path' && !parts[c.part].removed);
   // A motor's output, its axle hole or (on the old motors) axle stub, turns in the motor: an axle
@@ -557,6 +568,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   fixPins(connections, roles, frictionRigid, freed, new Set(parts.flatMap((p, i) => (shockNames.has(p.name) ? [i] : []))));
   stiffMagnetHinges(connections, roles, frictionRigid, freed);
   slipClutches(connections, roles, frictionRigid, freed);
+  clipPins(connections, roles, frictionRigid, freed);
   // Parts held by more than their connection points say.
   connections.push(...platesOnEdge(cyls));
   connections.push(...onFourStuds(cyls));
@@ -565,7 +577,13 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   connections.push(...onTiles(roles, cyls, connections));
   connections.push(...inGrooves(parts, cyls, table));
   connections.push(...guidedRacks(parts.length, cyls, connections, guide));
-  connections.push(...decorations(parts, roles, cyls, connections));
+  // Pneumatics (decision 460): the air lines, read before the hoses are placed on what they ride
+  // with (see findAirLines): a hose on a port with its port's part, here; a hose on no port with
+  // the frame, once the frame is known (below), and never loose meanwhile.
+  const air = findAirLines(parts, roles, roleList, table, cyls, paths);
+  const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
+  const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors).filter((i) => !toFrame.has(i));
+  connections.push(...decorations(parts, roles, cyls, connections, air.rides));
   connections.push(...guidedPistons(parts, roles, cyls, connections));
   const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
   connections.push(...shocks, ...squareRodsInBores(cyls, shocks));
@@ -587,14 +605,25 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // with what's nearest.
   // A second model in the file stands on its own, never loose (see secondModels).
   const figures = figureSubmodels(parts, roles);
-  const { models, carried: carriedGroups, accessories, missedJoints } = secondModels(parts, roles, connections, findLooseParts(parts.length, connections, anchors), figures, new Set(cyls.filter((c) => c.secs.some((s) => s.shape === 'T')).map((c) => c.part)), cyls);
+  const { models, carried: carriedGroups, accessories, missedJoints } = secondModels(parts, roles, connections, findLoose(parts.length, connections, anchors), figures, new Set(cyls.filter((c) => c.secs.some((s) => s.shape === 'T')).map((c) => c.part)), cyls);
   for (const model of models) for (const i of model) anchors.add(i);
-  const hanging = hangingParts(parts, connections, findLooseParts(parts.length, connections, anchors), paths);
-  const hooked = hookedParts(cyls, connections, findLooseParts(parts.length, connections, anchors), paths);
+  // Ropes drawn with no wind round a drum (decision 466): read from where their ends lie, which
+  // the parts' shapes say (see ropes.ts); without them (a caller with no shapes), as before.
+  const shapes = touching?.shapes ?? null;
+  const ropes = shapes ? ropesOf(paths, roleList) : [];
+  // Whether a rope's end lies at a drum, for hangingParts, which is asked before the bodies are:
+  // by the bodies and joints of the connections so far (what a drum is made of is attached by
+  // then), as findStrings asks it again of the bodies at the end.
+  const early = ropes.length ? groupIntoBodies(parts.length, frameRoles, connections) : [];
+  const earlyJoints = ropes.length ? findJoints(connections, early) : [];
+  const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set());
+  const drumParts = (body: number) => new Set(early.flatMap((b, i) => (b === body ? [i] : [])));
+  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls, drumParts);
+  const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
   // (On a layout, a part joined to a car only by its magnet's coupling to the next car, a buffer
   // beam the file places off its car, is loose: it rides along with its own car.)
   const uncoupled = rails.length ? connections.filter((c) => !(roles[c.male] === 'magnet' && roles[c.female] === 'magnet')) : connections;
-  const riding = findLooseParts(parts.length, uncoupled, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
+  const riding = findLoose(parts.length, uncoupled, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures
   // on it) is scenery, not loose: it rides along with the track, never with a train that happens
   // to stand beside it. A few parts on their own are loose as ever, and ride along with what's
@@ -652,11 +681,21 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     const before = buildMechanism(asParts, table, roleList, frictionRigid, guide, paths.filter((p) => !(p.byHand && p.halfWidth)), freed, slid, touching);
     framePart = before.bodyOf.findIndex((b, i) => b === 0 && roles[i] !== 'path' && !parts[i].removed);
   }
+  // The hoses on no port, with a part of the frame as the rest make it.
+  if (toFrame.size) {
+    const before = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
+    const frame = before.findIndex((b, i) => b === 0 && !toFrame.has(i));
+    for (const i of toFrame) {
+      const at = new Vector3().setFromMatrixPosition(parts[i].matrix);
+      connections.push({ male: i, female: frame, kind: 'rigid', from: at, to: at.clone() });
+    }
+  }
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
   // slidingOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
   connections.push(...slidingOnAxles(roles, cyls, connections, bodyOf));
-  const bodies = nameBodies(bodyOf, roles);
+  // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
+  const bodies = nameBodies(bodyOf, roles.map((r) => (AIR_STRUCTURE.has(r) ? 'structure' : r)));
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
 
   // 4. Joints, then put on one line where built a hair out of it.
@@ -684,7 +723,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
-  const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose);
+  const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
   const centers = bodyCenters(bodies, parts);
   const biggest = (model: number[]) => {
@@ -719,5 +758,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
       if ([...meets.values()].some((with_) => with_.some((j) => (inGroup.get(j) ?? 0) !== own && !loose.includes(j)))) drawnOn.push(frames[k]);
     });
   }
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

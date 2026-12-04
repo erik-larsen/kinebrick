@@ -1,17 +1,24 @@
 {
   "set": "8204-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:45:06.366Z",
-  "load": 4,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:31:08.290Z",
+  "load": 13.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 36,
-  "seconds": 10,
+  "seconds": 11,
   "functions": [
     {
       "function": 2,
       "does": "The propeller spins by hand, turning the two bevel gears and, through the band, the wheels.",
       "verdict": "shown",
-      "msOneCall": 6,
+      "msOneCall": 5,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
-          "msOneCall": 6,
+          "ms": 19,
+          "msOneCall": 5,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p25 6589": [
@@ -52,8 +60,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 7,
-          "msOneCall": 1,
+          "ms": 9,
+          "msOneCall": 0,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p25 6589": [
@@ -89,16 +98,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 31.466
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 31.466
             }
           ],
           "controlWent": [
             0,
-            87.85
+            100.53
           ],
           "moved": [
             "p25 6589",
@@ -107,11 +118,11 @@
           "went": {
             "p25 6589": [
               0,
-              87.85
+              100.53
             ],
             "p10 6589": [
               0,
-              87.85
+              100.53
             ]
           },
           "staysWent": {
@@ -124,7 +135,7 @@
           "stops": []
         }
       ],
-      "seconds": 10
+      "seconds": 11
     }
   ]
 }

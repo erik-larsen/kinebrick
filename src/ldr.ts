@@ -31,6 +31,7 @@ export interface PlacedPath {
   pitch?: number; // placed by hand: how far apart its links' pins are, in LDU (see BY_HAND_LINKS)
   halfWidth?: number; // a track placed by hand: how far each side of its middle its links reach along their pins, in LDU (see BY_HAND_LINKS)
   ends?: [Vector3, Vector3]; // a chain placed by hand that doesn't close up: its last link's pin and its first link's end, either side of the gap
+  radius?: number; // a rope LDCad draws with round segments: their radius, in LDU (see pathOf)
 }
 
 export interface PathPoint {
@@ -63,7 +64,15 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
         turn: param(line, 'cirDir') === 'xyCCW' ? -1 : 1,
       };
     });
-  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points };
+  // A rope LDCad draws with round segments (its fallback lines, 4-4cyli.dat scaled across by the
+  // rope's radius): its radius, from the first of them.
+  const segment = lines.find((line) => /^\s*1\s.*\s4-4cyli\.dat\s*$/i.test(line));
+  let radius: number | undefined;
+  if (segment) {
+    const e = segment.trim().split(/\s+/).slice(5, 14).map(Number);
+    radius = Math.min(Math.hypot(e[0], e[3], e[6]), Math.hypot(e[2], e[5], e[8]));
+  }
+  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}) };
 }
 
 // The paths LSynth drew: runs of its segments, one after another in a submodel (a crane's rope,
@@ -500,6 +509,10 @@ export interface PlacedShape {
 // see parseModel): the first piece takes the part's own place in the order, the rest come after
 // the model's last part, so no part number another part, a function list or a test holds moves.
 export const PIECES_AFTER = '0 !KINEBRICK PIECES AFTER';
+// The same, but numbered after every other part, the pieces numbered after and the parts an erratum
+// adds included (a valve's lever, decision 460): read so, a part newly read as its pieces moves no
+// part number another part holds.
+export const PIECES_LAST = '0 !KINEBRICK PIECES LAST';
 // The line after which the main model's lines are parts an erratum adds (see errata.ts): placed
 // after every other part, the pieces numbered after the model's other parts included, so no part
 // number another part holds moves.
@@ -521,6 +534,8 @@ export function parseModel(
   const parts: PlacedPart[] = [];
   // The pieces numbered after the model's other parts (see PIECES_AFTER), placed at the end.
   const after: { lines: string[]; matrix: Matrix4; color: number; submodel: string | undefined; depth: number; within: string[]; removed: boolean }[] = [];
+  // Those numbered last (see PIECES_LAST).
+  const last: typeof after = [];
   const shapes: PlacedShape[] = [];
   // A path's caps (a cable's plugs, or the receiver it comes out of) are parts in their own
   // right, not links of it: by path, the parts its submodel names as caps.
@@ -549,10 +564,10 @@ export function parseModel(
       const subPath = sub ? pathOf(sub, matrix) : null;
       if (subPath) capsOf.set(subPath, new Set(sub!.filter((line) => /^\s*0\s+!LDCAD\s+PATH_CAP\b/.test(line)).map((line) => normalizePartName(/\[part=([^\]]*)\]/.exec(line)?.[1] ?? ''))));
       if (sub) place(sub, matrix, partColor, name, depth + 1, false, subPath ?? path, [...within, name], gone);
-      else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER)) {
+      else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER || piece.trim() === PIECES_LAST)) {
         const pieceLines = ownPieces.filter((piece) => /^\s*1\s/.test(piece));
         place(pieceLines.slice(0, 1), matrix, partColor, submodel, depth + 1, true, null, within, gone);
-        after.push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
+        (ownPieces.some((piece) => piece.trim() === PIECES_LAST) ? last : after).push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
       } else if (ownPieces) place(ownPieces, matrix, partColor, submodel, depth + 1, true, null, within, gone);
       else parts.push({ name, color: partColor, matrix, ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
     }
@@ -564,6 +579,7 @@ export function parseModel(
   place(addedAt < 0 ? main : main.slice(0, addedAt), new Matrix4(), INHERIT, undefined, 0);
   for (let i = 0; i < after.length; i++) place(after[i].lines, after[i].matrix, after[i].color, after[i].submodel, after[i].depth, true, null, after[i].within, after[i].removed);
   if (addedAt >= 0) place(main.slice(addedAt + 1), new Matrix4(), INHERIT, undefined, 0);
+  for (let i = 0; i < last.length; i++) place(last[i].lines, last[i].matrix, last[i].color, last[i].submodel, last[i].depth, true, null, last[i].within, last[i].removed);
   // A shape whose submodel places no part (a sticker sheet's stickers, drawn in a file of their
   // own) moves with the part nearest where it's drawn.
   for (const shape of shapes) {

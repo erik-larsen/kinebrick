@@ -235,13 +235,17 @@ function fingersFromMeta(meta: Meta): WorkingCylinder[] {
 }
 
 // A SNAP_CLP line: a clip, which grips a bar or pin of its radius and lets it turn (a
-// universal joint's ends grip its centre's arms so). Stored as a round hole.
+// universal joint's ends grip its centre's arms so). Stored as a round hole, marked a clip
+// (decision 455: a flag, not a shape of its own, so that every fit is read as before but for
+// the clip rule; see clipPins in pins.ts).
 function clipFromMeta(meta: Meta): WorkingCylinder[] {
   const p = meta.params;
   p.set('secs', `R ${p.get('radius') ?? '4'} ${p.get('length') ?? '8'}`);
   p.set('gender', 'F');
   p.set('caps', 'none');
-  return cylindersFromMeta(meta);
+  const result = cylindersFromMeta(meta);
+  for (const c of result) for (const sec of c.secs) sec.clip = true;
+  return result;
 }
 
 // "R 8 2 R 6 16 R 8 2" -> three sections. "_L" and "L_" (a flexible bit, such as a pin's
@@ -558,7 +562,7 @@ function partsInModels(): string[] {
   const parts = new Set<string>();
   const isPrimitive = (name: string) => !existsSync(join(LDRAW_DIR, 'parts', name)) && existsSync(join(LDRAW_DIR, 'p', name));
   // A part read as its pieces (role "split") brings those instead.
-  const piecesOf = (name: string) => (roles[name] === 'split' || roles[name] === 'pieces' ? (readLdrawFile(name) ?? '').split(/\r?\n/).filter((line) => /^\s*1\s/.test(line)) : null);
+  const piecesOf = (name: string) => (roles[name] === 'split' || roles[name] === 'pieces' || roles[name] === 'valve pieces' ? (readLdrawFile(name) ?? '').split(/\r?\n/).filter((line) => /^\s*1\s/.test(line)) : null);
   for (const text of modelTexts()) for (const p of parseLdr(text, isPrimitive, piecesOf)) parts.add(p.name);
   return [...parts].sort();
 }

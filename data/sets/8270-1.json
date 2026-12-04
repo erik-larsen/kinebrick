@@ -135,7 +135,11 @@
           "hangs-free: hook"
         ],
         "source": "book: 1 page 2; book 2 steps 18 and 21",
-        "note": "hangs under gravity: the hook p57 30395 and the load p101 3702"
+        "note": "hangs under gravity: the hook p57 30395 and the load p101 3702",
+        "control": "p39 32270",
+        "moves": [
+          "p57 30395 against p0 2905"
+        ]
       }
     ],
     "questions": [
@@ -145,20 +149,17 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
-    "date": "2026-12-02",
-    "seconds": 3,
+    "commit": "7e9b45fa",
+    "freeParts": "wheels",
+    "date": "2026-12-04",
+    "seconds": 5,
     "counts": {
       "no": 2,
       "partly": 3,
-      "works": 1,
-      "not back": 1,
-      "moved whole": 1,
-      "skipped": 1,
-      "not checked": 1
+      "works": 2,
+      "skipped": 1
     },
     "loose": [
-      "p57 30395",
       "p101 3702",
       "p102 2432"
     ],
@@ -291,18 +292,15 @@
             1.2
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p57 30395 against p30 57779"
         ],
         "rates": [
           {
@@ -312,11 +310,11 @@
             ],
             "p57 30395 against p30 57779": [
               0,
-              0
+              10
             ],
             "p30 57779 against p0 2905": [
               0,
-              0
+              8.52e-68
             ]
           }
         ],
@@ -344,21 +342,13 @@
             ]
           ]
         ],
-        "why": [
-          "p57 30395 against p30 57779 is held by friction pins the control doesn't reach"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "loose-part",
-        "detail": "p57 30395",
-        "seconds": 0.2
+        "seconds": 0.5
       },
       {
         "result": "partly",
         "turned": [
           [
-            1.5,
+            1.2,
             -0.03
           ]
         ],
@@ -372,12 +362,12 @@
         "rates": [
           {
             "p55 32278 against p30 57779": [
-              0,
-              2.84e-14
+              3.51e-8,
+              1.06e-13
             ],
             "p50 6632 against p30 57779": [
-              0,
-              4.74e-14
+              3.51e-8,
+              1.95e-13
             ],
             "p30 57779 against p0 2905": [
               1,
@@ -415,7 +405,7 @@
         ],
         "stop": [
           [
-            null,
+            "limit",
             "limit"
           ]
         ],
@@ -427,6 +417,14 @@
         "collisionStops": [
           [
             0,
+            1,
+            55,
+            57,
+            1.2,
+            1.2
+          ],
+          [
+            0,
             -1,
             26,
             30,
@@ -434,7 +432,7 @@
             0.03
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.3
       },
       {
         "result": "no",
@@ -600,41 +598,41 @@
         "back": [
           [
             [
-              0.81,
+              0,
               0
             ],
             [
-              0.65,
+              0,
               0
             ]
           ],
           [
             [
-              0.81,
+              0,
               0
             ],
             [
-              0.65,
+              0,
               0
             ]
           ],
           [
             [
-              0.65,
+              0,
               0
             ],
             [
-              0.81,
+              0,
               0
             ]
           ],
           [
             [
-              0.65,
+              0,
               0
             ],
             [
-              0.81,
+              0,
               0
             ]
           ]
@@ -681,35 +679,100 @@
             ]
           ]
         ],
-        "strayed": [
-          "p101 3702",
-          "p39 32270",
-          "p102 2432"
-        ],
         "movedBy": [
           [],
           [],
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 1.6
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "partly",
+        "turned": [
+          [
+            0.47,
+            -1.2
+          ]
+        ],
+        "still": [
+          "p57 30395 against p0 2905"
+        ],
+        "rates": [
+          {
+            "p57 30395 against p0 2905": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "not-driven",
+        "detail": "p57 30395 against p0 2905",
+        "collisionStops": [
+          [
+            0,
+            1,
+            26,
+            30,
+            0.47,
+            0.47
+          ],
+          [
+            0,
+            -1,
+            17,
+            25,
+            1.2,
+            1.2
+          ]
+        ],
+        "seconds": 0.2
       }
     ],
-    "peak": 330,
+    "peak": 358,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e4e95d6928cb5966851218778ab29d314536dbfcb46adf3160c5c077e90be013"
+      "readings": "946fd4e9e7c2da3e29acf93fc68bdf5877ab3f9d2be8ee204e5d4afb06fcd146"
     }
   }
 }

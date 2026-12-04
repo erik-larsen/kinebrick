@@ -30,7 +30,7 @@ import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawCondit
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
-import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, touchingFrom, underIt } from './collisions.ts';
+import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, shapesFrom, touchingFrom, underIt } from './collisions.ts';
 import { isLayout } from './track.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
@@ -148,6 +148,8 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
 const INSTANCED_CONDITIONAL_LINES = true;
+// The free-parts rule (see Options.freeParts in kinematics.ts): "wheels" unless ?freeparts=off (or all) asks otherwise.
+const FREE_PARTS: { freeParts?: 'off' | 'wheels' | 'all' } = ['off', 'wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'off' | 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
@@ -234,6 +236,40 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new Scene();
 scene.background = new Color(0xe4e8ee);
+// The dark theme, which the viewer opens in: the background black. The moon button on the title
+// card switches to the light theme and back, and the browser remembers the choice (where it
+// may), so it holds from model to model.
+const LIGHT_BACKGROUND = 0xe4e8ee;
+const DARK_BACKGROUND = 0x000000;
+// The ground grid's lines are multiplied by this: as they are on the light background, and
+// dimmed on the black one, where they would otherwise outshine the model.
+const gridTint = new Color(0xffffff);
+const themeButton = document.getElementById('theme')!;
+function setDarkTheme(dark: boolean) {
+  scene.background = new Color(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+  gridTint.set(dark ? 0x383838 : 0xffffff);
+  document.documentElement.classList.toggle('light', !dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#e4e8ee');
+  themeButton.setAttribute('aria-pressed', String(dark));
+}
+function storedTheme(): string | null {
+  try {
+    return localStorage.getItem('kinebrick-theme');
+  } catch {
+    return null;
+  }
+}
+// Dark unless the light theme was chosen. A thumbnail is always drawn light.
+setDarkTheme(storedTheme() !== 'light' && !params.has('thumb'));
+themeButton.addEventListener('click', () => {
+  const dark = themeButton.getAttribute('aria-pressed') !== 'true';
+  setDarkTheme(dark);
+  try {
+    localStorage.setItem('kinebrick-theme', dark ? 'dark' : 'light');
+  } catch {
+    // No storage (a private window): the theme holds until the page is left.
+  }
+});
 scene.add(new HemisphereLight(0xffffff, 0x777777, 2.5));
 const sun = new DirectionalLight(0xffffff, 2);
 sun.position.set(100, 200, 150);
@@ -564,10 +600,13 @@ async function start() {
   const keptName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
   const keptPass = await keptPairs(keptName, keptKey);
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix), layout);
+  // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
+  touching.shapes = shapesFrom(shapes);
   let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptPins, new Set(), touching);
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
-  const strung = mech.strings.map((s) => s.path.points[0].center.toArray().join());
+  // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
+  const strung = mech.strings.filter((s) => !s.pieces).map((s) => s.path.points[0].center.toArray().join());
   if (strung.length !== stringPaths.length || strung.some((k) => !stringPaths.includes(k))) console.warn('The strings found before loading are not the mechanism\'s: a rope may be drawn wrong.');
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
@@ -738,7 +777,7 @@ async function start() {
   let scrub = SCRUB_PARAM ?? modelScrub;
   // Whether the model is lifted off the ground (see LIFTED).
   let lifted = LIFTED;
-  let kin = new Kinematics(mech, { lifted });
+  let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   kin.scrub = scrub / 100;
   let sliders: Slider[] = [];
   let sticks: Stick[] = [];
@@ -845,7 +884,7 @@ async function start() {
       box.applyMatrix4(placed[i].matrix);
       return [{ part: i, min: box.min, max: box.max }];
     });
-    kin = new Kinematics(mech, { lifted });
+    kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
@@ -1018,7 +1057,7 @@ async function start() {
   function showStrings() {
     mech.strings.forEach((s, i) => {
       if (!strings[i]) {
-        const drawn = shapeObjects.filter((_, k) => drawnShapes[k].path === s.path);
+        const drawn = shapeObjects.filter((_, k) => (s.pieces ?? [s.path]).includes(drawnShapes[k].path!));
         drawn.forEach((obj) => (obj.visible = false));
         let material: Material = new MeshStandardMaterial({ color: 0x333333 });
         drawn[0]?.traverse((child) => {
@@ -1458,7 +1497,7 @@ async function start() {
   gui.add(settings, 'lifted').name('Lift off the ground').onChange((on: boolean) => {
     lifted = on;
     const was = kin;
-    kin = new Kinematics(mech, { lifted });
+    kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     kin.scrub = scrub / 100;
     kin.poseAs(was.poses, was.jointAngles);
     for (const body of was.frozenBodies()) kin.toggleFreeze(body);
@@ -1614,6 +1653,7 @@ function frameCamera(model: Object3D, groundY: number | null): GridHelper {
   controls.target.copy(center);
   camera.position.copy(center).add(new Vector3(0.9, 0.7, 1.1).multiplyScalar(size));
   const grid = new GridHelper(size * 6, 60, 0x9aa3b0, 0xc4cad3);
+  grid.material.color = gridTint; // dimmed with the dark theme (see setDarkTheme)
   grid.userData.cell = (size * 6) / 60;
   grid.userData.home = grid.position.clone(); // where it starts, under the camera's target
   // The scene is the right way up, so LDraw's y is flipped.
@@ -1626,7 +1666,7 @@ function frameCamera(model: Object3D, groundY: number | null): GridHelper {
 // file name, each once), other than decoration, which needs none.
 function unconnected(parts: PlacedPart[], table: ConnectionTable, roles: Record<string, string>): string[] {
   const names = new Set(parts.filter((p) => !p.path).map((p) => libraryName(p.name, table)));
-  return [...names].filter((name) => !table.parts[name]?.length && roles[name] !== 'decoration' && !table.stickers?.includes(name));
+  return [...names].filter((name) => !table.parts[name]?.length && roles[name] !== 'decoration' && roles[name] !== 'air hose' && !table.stickers?.includes(name));
 }
 
 // Lists, if there are any, the parts that aren't attached to the rest of the model (outlined red

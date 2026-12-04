@@ -44,6 +44,7 @@ import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
+import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 
 const HANDLE_COLOUR = 0x1d6fe0;
@@ -172,6 +173,81 @@ interface Drag {
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
+  still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
+  stillMode: boolean | null; // whether this push keeps them still, decided at its first step (push only; see freePushStep)
+}
+
+// The push-still rule (decision 505): a free push of a part that hangs on a joint (a part that
+// doesn't turn like a knob, so the hand pushes it rather than turning it; see pushTowards) moves
+// first what that joint's own motion moves, and keeps still, as friction holds them, the joints
+// that motion doesn't need: the pivots the part's arm hangs from, and what they carry. Without it
+// the least squares of a push took, from such a pivot, the part of the pointer's path the part's own
+// joint can't follow: pushed along its travel, the 42004 Wheel Loader's bucket gear turned the
+// loader's turntable 2.67 degrees, and its steering and front wheels with it. On by default;
+// ?pushstill=off in the viewer turns it off.
+const PUSH_STILL = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushstill') !== 'off';
+
+// The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): the pivots on its
+// path to the root, past the joint it hangs on, that the exact motion of that joint (jointMotion)
+// leaves still. Only those: a joint off that path may be the push's own way of working (the 42056
+// Porsche's gear lever, pushed, turns its selector's joints a quarter turn, which that exact motion
+// leaves still). None if it hangs on nothing, or that joint has no exact motion. Worked out once a
+// drag, under the drag's holds.
+export function stillCandidates(kin: Kinematics, body: number): number[] {
+  const link = kin.parentLink(body);
+  const turn = link ? kin.jointMotion(link.joint, false) : null;
+  if (!link || !turn) return [];
+  const path: number[] = [];
+  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) path.push(up.joint);
+  return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
+}
+
+// One step of a free push (see pushTowards): of the motions `all` (the part's own, or the whole
+// model's), those that move the point `g` on `body`, mixed by least squares to close `gap` on screen
+// (`screenSpeed`: how fast a velocity of the point moves it on screen). With the push-still rule
+// (`still`, see stillCandidates), the mixes of `all` that keep those joints still are used as
+// `mode` says: 'try' (a drag's first step) uses them where the point then goes the pointer's way,
+// within 60 degrees of `gap` on screen (as a push by the tiers must: see Kinematics.pushStepByTiers),
+// else every motion, so that a crane's boom pushed sideways still slews the crane; 'still' uses them
+// only (the drag began the part's own way: it stays on its arc to the end, as a turn does, and where
+// they no longer move the point it goes no further); 'all' uses every motion, as without the rule.
+// Decided once a drag (see pushTowards): decided at each step, the pivots took the last of every
+// stroke, where what is left of the gap lies across the part's arc. The mixes are taken from `all`,
+// before those that don't move the point are dropped: a joint's own turn is often partly in those (6
+// of 9 pushes on the 8273, 8849 and 8862 found no still mix that moves the point from the filtered ones).
+// Returns the motion vector, the point moved at most MAX_STEP LDU, and whether the still mixes gave
+// it; or null if none moves the point.
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try'): { motion: number[]; still: boolean } | null {
+  const target = gap.toArray();
+  const choose = (motions: number[][]) => {
+    const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
+    if (moving.length === 0) return null;
+    const speeds = moving.map((m) => kin.pointVelocity(m, body, g));
+    const onScreen = speeds.map((v) => screenSpeed(v).toArray());
+    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap);
+    if (!amounts) return null;
+    const move = new Vector3();
+    amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
+    const shown = target.map((_, k) => amounts.reduce((sum, a, i) => sum + a * onScreen[i][k], 0));
+    return { moving, amounts, move, shown };
+  };
+  let chosen: ReturnType<typeof choose> = null;
+  const useStill = still.length > 0 && all.length > 0 && mode !== 'all';
+  if (useStill) {
+    const rows = still.map((j) => all.map((m) => kin.jointRate(m, j)));
+    const held = choose(mixes(all, nullSpace(rows, all.length)));
+    const along = held ? held.shown.reduce((sum, x, k) => sum + x * target[k], 0) : 0;
+    if (held && (mode === 'still' || (along > 0 && along >= 0.5 * Math.hypot(...held.shown) * Math.hypot(...target)))) chosen = held;
+    else if (mode === 'still') return null;
+  }
+  const byStill = chosen !== null;
+  chosen ??= choose(all);
+  if (!chosen || chosen.move.length() < 1e-6) return null;
+  // Limit how far the point moves in one step.
+  const scale = Math.min(1, MAX_STEP / chosen.move.length());
+  const combined = new Array(all[0].length).fill(0);
+  chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
+  return { motion: combined, still: byStill };
 }
 
 export function setUpInteraction(s: InteractionSetup) {
@@ -459,33 +535,23 @@ export function setUpInteraction(s: InteractionSetup) {
       // The part's own motions first (see Kinematics.ownMotions); the whole model only if none.
       const free = s.kin.freeMotions();
       const own = s.kin.ownMotions(free, d.body, g);
-      // Only those that move the grabbed point: one that doesn't has no speed on screen to weigh,
-      // and many of a part's own motions are other parts' (a model's every free hinge).
-      const motions = (own.length ? own : free).filter((m) => s.kin.pointVelocity(m, d.body, g).length() > 1e-9);
-      if (motions.length === 0) return true;
+      // Only those that move the grabbed point count (see freePushStep): one that doesn't has no speed
+      // on screen to weigh, and many of a part's own motions are other parts' (a model's every free hinge).
+      const all = own.length ? own : free;
+      if (!all.some((m) => s.kin.pointVelocity(m, d.body, g).length() > 1e-9)) return true;
       const gScreen = toScreen(g);
       const gap = target.clone().sub(gScreen);
       if (gap.length() < 0.5) return true;
-
-      // For each motion: how fast the point moves in LDU, and in pixels on screen.
-      const speeds: Vector3[] = [];
-      const screenSpeeds: Vector2[] = [];
-      for (const m of motions) {
-        const v = s.kin.pointVelocity(m, d.body, g);
-        speeds.push(v);
-        const h = 1 / Math.max(v.length(), 1e-9); // a nudge that moves the point 1 LDU
-        screenSpeeds.push(toScreen(g.clone().addScaledVector(v, h)).sub(gScreen).divideScalar(h));
-      }
-
-      const amounts = leastSquares(screenSpeeds, gap);
-      if (!amounts) return true;
-      // Limit how far the point moves in one step.
-      const move = new Vector3();
-      amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
-      if (move.length() < 1e-6) return true;
-      const scale = Math.min(1, MAX_STEP / move.length());
-      const combined = new Array(motions[0].length).fill(0);
-      motions.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * amounts[i] * scale)));
+      d.still ??= PUSH_STILL ? stillCandidates(s.kin, d.body) : [];
+      // How fast a velocity of the point moves it on screen, by a nudge that moves it 1 LDU.
+      const screenSpeed = (v: Vector3) => {
+        const h = 1 / Math.max(v.length(), 1e-9);
+        return toScreen(g.clone().addScaledVector(v, h)).sub(gScreen).divideScalar(h);
+      };
+      const step = freePushStep(s.kin, d.body, g, all, gap, screenSpeed, d.still, d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all');
+      if (!step) return true;
+      d.stillMode ??= step.still;
+      const combined = step.motion;
       const before = s.kin.snapshot();
       s.kin.advance(combined, 1);
       if (stopIfBlocked(before)) return true;
@@ -1192,7 +1258,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null };
+      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null };
       // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
       holdPawls(s.kin, drag.steps.steppers);
       hideLabel();
@@ -1372,6 +1438,9 @@ export function setUpInteraction(s: InteractionSetup) {
     },
     motorRunning: () => motorPart >= 0,
     turnCentre, // (clientX, clientY): see turnCentre
+    // Whether a drag has pointer movements not yet worked through (see workSoon): a turn still owed,
+    // or a push's target not reached. The viewer sweep waits on it after each move (decision 506).
+    dragBusy: () => !!drag && (drag.owed !== 0 || !!drag.target),
     hitAt, // (clientX, clientY): the part under that pixel and the point hit, LDraw coordinates (see hitAt)
   };
 }

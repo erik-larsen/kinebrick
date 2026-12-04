@@ -1,20 +1,27 @@
 {
   "set": "8859-1",
-  "commit": "4fa86509",
-  "date": "2026-12-02T01:31:07.299Z",
-  "load": 15.9,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:05:30.263Z",
+  "load": 14.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 553,
-  "seconds": 75,
+  "seconds": 80,
   "functions": [
     {
       "function": 2,
       "does": "Rolling the tractor runs the engine: the rear wheels turn the differential, a 14-tooth bevel on the drive shaft takes the drive forward, and under the bonnet a 24-tooth gear, two 8-tooth idlers and a second 24-tooth gear turn a crankshaft built from gears, which pumps two pistons up and down.",
       "verdict": "shown",
-      "msOneCall": 55,
+      "msOneCall": 40,
+      "msNextCall": 9,
       "msPerStep": 11,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -29,9 +36,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 456,
-          "msOneCall": 55,
+          "ms": 511,
+          "msOneCall": 40,
+          "msNextCall": 9,
           "stops": [],
+          "passed": [
+            "28/51"
+          ],
           "moved": {
             "p0 73071": [
               0,
@@ -64,8 +75,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 439,
-          "msOneCall": 15,
+          "ms": 221,
+          "msOneCall": 7,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p0 73071": [
@@ -113,16 +125,20 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 145.289
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 146.112
             }
           ],
           "controlWent": [
             0,
-            111.57
+            102.65
           ],
           "moved": [
             "p0 73071",
@@ -135,49 +151,52 @@
           "went": {
             "p0 73071": [
               0,
-              111.57
+              102.65
             ],
             "p7 4143": [
               0,
-              136.86
+              154.7
             ],
             "p411 3648a": [
               0,
-              136.86
+              154.7
             ],
             "p416 3648a": [
               0,
-              136.86
+              154.7
             ],
             "p430 3652": [
-              12.11,
+              24.31,
               0
             ],
             "p431 3652": [
-              16.4,
+              27.04,
               0
             ]
           },
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "29/51"
+          ]
         }
       ],
-      "seconds": 16
+      "seconds": 15
     },
     {
       "function": 3,
       "does": "The differential lets the two rear wheels turn at different speeds in a corner.",
       "verdict": "shown",
-      "msOneCall": 55,
-      "msPerStep": 10,
+      "msOneCall": 44,
+      "msNextCall": 10,
+      "msPerStep": 12,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 15
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -187,9 +206,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 427,
-          "msOneCall": 55,
+          "ms": 549,
+          "msOneCall": 44,
+          "msNextCall": 8,
           "stops": [],
+          "passed": [
+            "28/51"
+          ],
           "moved": {}
         },
         {
@@ -197,8 +220,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 385,
-          "msOneCall": 13,
+          "ms": 223,
+          "msOneCall": 9,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         },
@@ -207,9 +231,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 404,
-          "msOneCall": 10,
+          "ms": 442,
+          "msOneCall": 9,
+          "msNextCall": 8,
           "stops": [],
+          "passed": [
+            "28/51"
+          ],
           "moved": {}
         },
         {
@@ -217,8 +245,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 409,
-          "msOneCall": 14,
+          "ms": 223,
+          "msOneCall": 6,
+          "msNextCall": 10,
           "stops": [],
           "moved": {}
         }
@@ -234,17 +263,36 @@
             {
               "kind": "round",
               "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "fromLast": true
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 36.704
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 27.092
             }
           ],
           "controlWent": [
             0,
-            54.95
+            98.63
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "29/51"
+          ]
         },
         {
           "control": "p595 3740",
@@ -263,32 +311,43 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 145.289
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 146.112
             }
           ],
           "controlWent": [
             0,
-            111.57
+            102.65
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "29/51"
+          ]
         }
       ],
-      "seconds": 23
+      "seconds": 29
     },
     {
       "function": 4,
       "does": "The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links.",
-      "verdict": "not decided",
-      "msOneCall": 58,
-      "msPerStep": 21,
+      "held": {
+        "result": "partly",
+        "reason": "An early stop, by the hand judgement of decision 529: raising, the lever turns 0.93 rad and the hitch rises 19 LDU, but the viewer stops it at 0.105 rad where the cultivator's p149 meets the beam p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189. The check passes it on its 0.1 rad."
+      },
+      "verdict": "not shown",
+      "msOneCall": 40,
+      "msNextCall": 17,
+      "msPerStep": 20,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -316,8 +375,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.105,
-          "ms": 62,
-          "msOneCall": 58,
+          "ms": 80,
+          "msOneCall": 40,
+          "msNextCall": 17,
           "stops": [
             "116/149"
           ],
@@ -365,8 +425,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 14,
-          "msOneCall": 14,
+          "ms": 12,
+          "msOneCall": 11,
+          "msNextCall": 13,
           "stops": [
             "ground: p200"
           ],
@@ -494,26 +555,32 @@
           "why": "a travel of 0.2 rad or less each way, stopped at +0.105 rad (116/149); -0 rad (ground: p200)"
         }
       ],
-      "stopVerdict": "not decided",
+      "stopVerdict": "not shown",
+      "byHand": {
+        "stop": "not shown",
+        "why": "an early stop (decision 529): lowering, the cultivator rests on the ground as built (a true end, p200); raising, the lever turns 0.93 rad to the toothed beams' end with no collision test and the hitch rises 19 LDU, but the sweep stops it at 0.105 rad where the cultivator's 3710 p149 meets the beam 3702 p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189 (scans omr/instructions/8859-1/, the book's steps 11, 14, 18 and 21-25)",
+        "page": "https://lego.brickinstructions.com/en/lego_instructions/set/8859"
+      },
       "moved": {
         "verdict": "shown"
       },
-      "why": "not decided: p503 3706: a travel of 0.2 rad or less each way, stopped at +0.105 rad (116/149); -0 rad (ground: p200)",
+      "why": "a collision stops a control: p503 3706: a travel of 0.2 rad or less each way, stopped at +0.105 rad (116/149); -0 rad (ground: p200) (an early stop (decision 529): lowering, the cultivator rests on the ground as built (a true end, p200); raising, the lever turns 0.93 rad to the toothed beams' end with no collision test and the hitch rises 19 LDU, but the sweep stops it at 0.105 rad where the cultivator's 3710 p149 meets the beam 3702 p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189 (scans omr/instructions/8859-1/, the book's steps 11, 14, 18 and 21-25), https://lego.brickinstructions.com/en/lego_instructions/set/8859)",
       "seconds": 9
     },
     {
       "function": 5,
       "does": "The front wheels turn freely on short axles in the steering arms.",
       "verdict": "shown",
-      "msOneCall": 43,
-      "msPerStep": 8,
+      "msOneCall": 41,
+      "msNextCall": 9,
+      "msPerStep": 12,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 21
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -523,9 +590,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 364,
-          "msOneCall": 43,
+          "ms": 551,
+          "msOneCall": 41,
+          "msNextCall": 9,
           "stops": [],
+          "passed": [
+            "28/51"
+          ],
           "moved": {}
         },
         {
@@ -533,8 +604,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 325,
-          "msOneCall": 12,
+          "ms": 223,
+          "msOneCall": 7,
+          "msNextCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -543,9 +615,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 340,
-          "msOneCall": 12,
+          "ms": 464,
+          "msOneCall": 7,
+          "msNextCall": 8,
           "stops": [],
+          "passed": [
+            "28/51"
+          ],
           "moved": {}
         },
         {
@@ -553,8 +629,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 320,
-          "msOneCall": 13,
+          "ms": 225,
+          "msOneCall": 6,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         }
@@ -573,26 +650,33 @@
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "fromLast": true
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 141.954
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 142.903
             }
           ],
           "controlWent": [
             0,
-            170.72
+            92.83
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "29/51"
+          ]
         },
         {
           "control": "p597 3740",
@@ -611,11 +695,15 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 169.177
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 135.677
             }
           ],
           "controlWent": [
@@ -626,10 +714,12 @@
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "29/51"
+          ]
         }
       ],
-      "seconds": 27
+      "seconds": 28
     }
   ]
 }

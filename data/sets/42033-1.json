@@ -84,8 +84,9 @@
     ]
   },
   "generated": {
-    "commit": "2418ff02",
-    "date": "2026-12-02",
+    "commit": "7e9b45fa",
+    "freeParts": "wheels",
+    "date": "2026-12-04",
     "seconds": 2,
     "counts": {
       "works": 3,
@@ -110,11 +111,11 @@
           {
             "p118 56145 against p12 12799": [
               1,
-              0
+              3.79e-14
             ],
             "p120 56145 against p12 12799": [
               1,
-              0
+              3.79e-14
             ],
             "p12 12799 against p0 32278": [
               0,
@@ -124,11 +125,11 @@
           {
             "p118 56145 against p12 12799": [
               1,
-              0
+              3.79e-14
             ],
             "p120 56145 against p12 12799": [
               1,
-              0
+              3.79e-14
             ],
             "p12 12799 against p0 32278": [
               0,
@@ -331,6 +332,7 @@
             null
           ]
         ],
+        "freed": 2,
         "collisionStops": [
           [
             0,
@@ -341,7 +343,17 @@
             0.07
           ]
         ],
-        "seconds": 0.1
+        "freedFor": [
+          {
+            "pin": "p37 47994",
+            "for": "p110 92279"
+          },
+          {
+            "pin": "p110 92279",
+            "for": "p110 92279"
+          }
+        ],
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -386,13 +398,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 350,
+    "peak": 353,
     "replay": {
-      "code": "343264d0a57fb1ce027ab262f13c884bcfc90db8807c2e82891006890191e44b",
+      "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3083828b691f1d4b392b30c987aba08068d668a0e240b478d34d4f132376af6b"
+      "readings": "4614860c80589e86f808eba37b3d4f240972f4c6f752b03b76460ab7cdd4b2eb"
     }
   }
 }

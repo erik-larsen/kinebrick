@@ -5,9 +5,9 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 724,
-      "partly": 230,
-      "no": 90,
+      "works": 728,
+      "partly": 229,
+      "no": 89,
       "functions": 1223
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -24,19 +24,53 @@
   },
   "waiting": [
     {
-      "id": "train-downloads-2-december",
-      "kind": "Your choice",
-      "title": "The train work downloaded 62 files today without your word: keep them?",
-      "what": "For the trains sold without track, the train owner's scripts fetched files from the LDraw OMR (library.ldraw.org, the same source as every model in the project) on 2 December: 51 model files (.mpd), 10 pages of the OMR's listing and 1 list of versions, 8.6 MB in all. 42 of the model files are the trackless trains' own, in omr/trains; the others are sets the OMR has added since 11 November, in omr/all. No one had given the word, and a download needs yours each time. The fault is partly Claude's: the order for the trackless trains needed their files and did not say so. The train owner has stopped and has the rule now. The 41 trackless train layouts on preview-train are built from these files.",
-      "effect": "If you keep them: the trackless trains stay as built (23 of 41 run a full lap). If not: Claude has the files removed and the trackless layouts taken off preview-train. Either way nothing more is downloaded without your word. You can also give a standing word for model files from the LDraw OMR, so that the train work need not ask for each batch.",
-      "reply": "Keep the downloaded OMR files",
-      "since": "2026-12-02"
-    },
-    {
       "id": "lan-test-runners",
       "kind": "Your choice",
       "title": "Test runners: start the build",
-      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. On each iMac: Remote Login for that account only, Node.js 26.13.0 and git; a short setup note comes with the build.",
+      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. The setup steps for each iMac are below; steps 8 and 9 come out of the build.",
+      "steps": [
+        {
+          "title": "On each iMac now",
+          "numbered": true,
+          "items": [
+            "macOS Sequoia, up to date.",
+            "Xcode command line tools (this gives git). Check with `git --version`",
+            "Node.js, exactly version 26.13.0, the same as this Mac. Use the installer for that version from nodejs.org, not `brew install node`, which gives the newest. Check with `node -v`",
+            "A standard (non-admin) account only for the runner. Its home folder is the one folder the runner uses. No iCloud sign-in on it.",
+            "Remote Login for that account only: System Settings → General → Sharing → Remote Login → allow access for \"Only these users\" → that account.",
+            "Energy settings, so a run is not cut off: prevent sleeping when the display is off, and start up automatically after a power failure.",
+            "Wired network if you can. Note each iMac's local hostname (System Settings → General → Sharing)."
+          ]
+        },
+        {
+          "title": "What comes with the build",
+          "numbered": true,
+          "items": [
+            "One line to paste into the runner account's `~/.ssh/authorized_keys`. It lets this Mac start the runner's script and nothing else.",
+            "Files the checks need, copied once from this Mac: the LDraw parts library (619 MB) and the model files (about 350 MB with the train models). Then `npm ci` in the clone, and the test browser for viewer sweeps. The setup note from the build gives the exact commands."
+          ]
+        },
+        {
+          "title": "About the repository copy",
+          "items": [
+            "The runner makes its own clone inside the runner account and fetches each commit from GitHub. The repository is public, so it needs no GitHub sign-in or key.",
+            "A copy you synced into your own account is not used by the runner. It does no harm."
+          ]
+        },
+        {
+          "title": "Later, only for viewer sweeps and frame rates",
+          "items": [
+            "The runner account must be logged in at the iMac's screen, because the browser needs the graphics card. Function checks and tests do not need this."
+          ]
+        },
+        {
+          "title": "What Claude needs from you",
+          "items": [
+            "The model year or chip, and the memory, of each iMac. This sets how many sets each one runs at once. If they are Intel, the first job is the proof that they give the same records as this Mac.",
+            "The account name and the hostname of each, when they are up."
+          ]
+        }
+      ],
       "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
       "reply": "Build the test runners",
       "since": "2026-12-02"
@@ -45,11 +79,11 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "All three paddle gearboxes work (decisions 450, 459), and the first System hinges branch and a mend of the viewer's push are merged with no function changed (decision 462). In Claude's gate next: a small data batch (one function gained) and the first pneumatics branch, which reads the air lines from valve to cylinder and moves nothing yet (decision 460). Pneumatics is the next mechanism: 41 functions in 12 sets, 16 expected to gain over three branches. After it the worker plans the ropes of crane hooks, which are read only when drawn wound round a drum (decision 461). Clips are planned and parked (decision 455). The solver owner works on the free-parts rule (decision 447)."
+      "what": "In preview since 4 December: the free-parts rule (decision 526) and the upright pivot, by which a part that sits on an upright pivot alone is carried round by what it sits on (decision 547). 728 functions work. That count holds four functions that the viewer stops early where the booklet shows them moving on (the 8448's and the 8466's suspension, the 8859's hitch, the 8880's seat backs), now held at partly by a hand judgement; and the 8020's road wheels, counted as working wrongly until now. Coming through Claude's gate next, in order: three small mends by the worker (the 8448's steering rack and column, which make its steering work for the first time; the 8859's top link; the 42083's speed key); the solver's tolerance mend, which makes the 8020's wheels roll truly; a rule for a push in the viewer (decisions 517, 518); pneumatics branch two's first step, air cylinders read as slides, and behind it the valves' data with the hoses traced (decisions 523 to 525). Behind them: first steps for functions that name a gearbox setting (decision 544), the valve's drive, and the solver owner's speed work on the check."
     },
     {
       "title": "A sanity check of every working function in the viewer",
-      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The last whole sweep ran on 1 December on all the performance work (decision 410): of 731 functions, 707 are shown, 19 are not, and 5 with a very short travel wait for a look at their booklets. Mended on 1 December: the hand now keeps turning a slow control, and the 42100's boom is shown (decisions 414, 426). 21 functions are held now."
+      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. Three whole sweeps ran on 3 and 4 December (decisions 516, 526, 547): of 753 functions 737 are shown and 16 are not. None is left not decided: the six with a very short travel were looked up in their booklets and are early stops (decision 529). 25 functions are held now."
     },
     {
       "title": "System hinges, doors and clips",
@@ -65,7 +99,7 @@
     },
     {
       "title": "The train work: ten gaps from the outside analysis, in Claude's order",
-      "what": "You agreed with the order on 2 December, and the train work stays on this Mac. Done that day: motor wheels that turn, the layout's collision values only where needed, and 41 trains sold without track laid on a generated oval (23 run a full lap). The whole train check: 115 of 136 functions work on 65 layouts, and the Train status page marks the 18 layouts not working in full as WIP. Next: the fault that leaves seven trains off the track (the Emerald Night and the Horizon Express among them), then a table of causes for the others, then switch blades drawn as thrown and the monorail's stop track. Missing track pieces are not built: no OMR file uses them. The Crocodile's side rods already go round."
+      "what": "The train work is paused since the night of 2 December, at 60 of 65 layouts working in full and 134 of 139 functions (24 layouts and 51 functions two days before). The five that do not work in full each wait on something named: the Emerald Night 10194 is marked truly as not running; the Horizon Express 10233 waits for the clips rule; the 4543 and the 7817 wait for the free-parts rule; the 112 has a 1966 motor that is not read. The train owner takes them up when preview has those rules (decision 495)."
     }
   ],
   "done": [
@@ -716,6 +750,86 @@
     {
       "date": "2026-12-02",
       "what": "System hinges, first branch, and the push mend from the train work are merged (decision 462): doors on studs are hinges, a round peg wider than a stud turns in its socket. No function of the 186 sets changes; one trial function is gained. Claude's sweep of 16 sets shows every verdict as stored."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You kept the 62 files the train work had downloaded, and gave a standing word (decision 464): any session may download model files from the LDraw OMR, LEGO's booklet PDFs and part libraries as needed; beyond that, it asks. Claude keeps two limits: booklets are read from disk, and an update of a part library is Claude's decision with a full gate."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "An erratum for the Crocodile 10277's jackshaft is accepted by Claude (decisions 424, 465): the file places its two axles 6 LDU below the holes the booklet's page 86 sets them in. The trains stand at 119 of 134 functions on 65 layouts. Planned and accepted for building: ropes drawn without a wind round their drum (decision 466), and a stud held in a plate's tube (decision 467)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "You let the train owner merge preview down into preview-train as needed (\"Yes, as needed\", decision 469). It covers the merge down only; merging preview-train into preview is still not proposed."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The first pneumatics branch and a small data batch are merged (decision 470): valves and their levers, hoses and cylinders are read as air lines in four sets, with nothing moving yet; the 42057's function 3 works. 725 functions work, 229 partly, 90 do not. The viewer still tells a person that pneumatic parts do not move yet."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The rope rule is merged (decision 478): a rope drawn without a wind round its drum is now read, it runs through guides such as a boom tip, and the hook hangs at its end. Three crane hook functions work (the 8270, the 8285, the 8856). 728 functions work, 226 partly, 90 do not. A hold Claude had announced on the 42038's steering was withdrawn before it was recorded: Claude's own sweep shows it steering (decision 473)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "A power loss at 16:50 cost only running jobs; the repository and everything pushed were whole. The free-parts rule's proof, run again, holds on today's preview (decision 475)."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "The tube rule is merged (decision 484): a stud alone in the tube under a plate, tile or brick is a stiff turning joint, and two hold a part. 197 loose parts fewer in 14 models. The 42094's function 2 works; two hook functions that were listed with no control are now checked (the 855's works). 730 functions work, 226 partly, 90 do not."
+    },
+    {
+      "date": "2026-12-02",
+      "what": "No features for Studio-only parts for now (your word, decision 485). The viewer's Warnings panel already lists the parts it cannot connect."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "Claude's gate held the free-parts rule back (decision 497): the check of all 186 sets passed, but the whole viewer sweep showed the 956 Auto Chassis running its engine twice as far on the first turn of a rear wheel. The train work is paused at 60 of 65 layouts in full (decision 495). An erratum for the 8001's backpack gears is accepted by Claude (decision 496)."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The 956 Auto Chassis moves rightly under the free-parts rule; Claude had reported the sweep's figure as the model's and corrected it (decision 498). The erratum for the 8001's backpack gears is merged: its function 5 works. 731 functions work, 226 partly, 89 do not."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The viewer sweep's mode guard and the reset before each way of its hand test are merged (decisions 502, 503). The whole sweep of 184 sets changed one verdict: the 42004's function 3 reads not shown. The stroke back that Claude had ordered is now an option that is off: it had made the hand test 1.8 times as long."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The clips rule is merged (decision 504): a bar in a clip is held as built and freed by the clip's part. No function changes on the 186 sets: 731 work, 226 partly, 89 do not. The tests now run in 6 processes and take 3 GB less memory in the same time."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "A push in the viewer no longer turns pivots the pushed part does not need, and the hand test takes its push at the point it grabs (decisions 510, 511): seven functions go from not shown to shown, the 42004's loader bucket among them. The hand test's figures now repeat exactly from run to run (decisions 508, 511)."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The 10179 Millennium Falcon's booklet: you gave the worker your word in its chat, and it downloaded LEGO's one book for the set. Claude checked pages 300 and 302 from disk and accepted the worker's list change (decision 515): the radar dish's function gets the turntable's top as a second control. The function stays partly: its cradle is held by friction pins."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "A whole viewer sweep of all 184 sets with the day's mends is the new base (decision 516): 736 of 752 functions shown, 10 not shown, 6 not decided, and no verdict differs from the records before it. Claude's own sweep of eight sets gave the same hand-test figures to the last digit."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The viewer has a dark theme, on your order: it opens with a black background, and a moon button left of the GitHub mark switches to the light one and back. In preview; main gets it when you move main."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "The free-parts rule is in preview (decision 526): when a wheel is dragged, parts that nothing drives stay still. 733 functions work, three more than before; the viewer shows all three. The 8020's road wheels, counted as working wrongly until now, read partly until the solver's tolerance mend lands."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "Pneumatic valves: air goes to the outlet the handle leans away from, by five booklet panels with none against; and an erratum for the 8049, whose model file has the left valve's two outlet hoses swapped (decision 524, accepted by Claude at high confidence after its own look at book 1 page 64, book 2 pages 16 and 36, and the file). On the worker's branch, behind the air cylinders in the gate."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "The upright pivot is in preview (decision 547), with a whole viewer sweep of its own: no verdict changed but the six that Claude and the worker judged by hand. Those six, left not decided for a short travel, are early stops by their booklets; four of them are new holds, so the count reads 728 working functions."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "Three errata accepted by Claude at high confidence after its own look at the pages and the files (decisions 524, 534, 537): the 8049's left valve hoses, the 8859's top link, the 42083's speed key in its socket. And one list change: the 8880's seat backs stay a function, with the two places page 40 draws as its source (decision 529)."
     }
   ]
 }

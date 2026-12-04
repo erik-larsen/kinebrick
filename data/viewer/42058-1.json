@@ -1,25 +1,32 @@
 {
   "set": "42058-1",
-  "commit": "d27c448a",
-  "date": "2026-12-02T09:13:14.594Z",
-  "load": 17.8,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:29:51.958Z",
+  "load": 16.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 138,
-  "seconds": 24,
+  "seconds": 25,
   "functions": [
     {
       "function": 1,
       "does": "Pull the bike back and let go: the pull-back motor drives the rear wheel through three 16 tooth gears, the middle one an idler, and the bike races forward.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 15,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 32,
-          "msOneCall": 12,
+          "ms": 43,
+          "msOneCall": 15,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p18 94925": [
@@ -52,8 +60,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
+          "ms": 22,
           "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p18 94925": [
@@ -89,16 +98,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 13.473
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 13.473
             }
           ],
           "controlWent": [
             0,
-            75.39
+            113.14
           ],
           "moved": [
             "p18 94925",
@@ -108,15 +119,15 @@
           "went": {
             "p18 94925": [
               0,
-              75.39
+              113.14
             ],
             "p21 18946": [
               0,
-              75.39
+              113.14
             ],
             "p17 94925": [
               0,
-              75.39
+              113.14
             ]
           },
           "staysWent": {},
@@ -124,13 +135,14 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "The front wheel rolls freely.",
       "verdict": "shown",
-      "msOneCall": 14,
+      "msOneCall": 13,
+      "msNextCall": 2,
       "msPerStep": 0,
       "time": {
         "open": 2,
@@ -138,7 +150,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -148,8 +160,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
-          "msOneCall": 14,
+          "ms": 33,
+          "msOneCall": 13,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -158,8 +171,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 20,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -182,16 +196,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 117.799
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 117.799
             }
           ],
           "controlWent": [
             0,
-            124.48
+            85.02
           ],
           "moved": [],
           "went": {},

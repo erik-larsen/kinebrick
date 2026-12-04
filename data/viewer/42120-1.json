@@ -1,18 +1,25 @@
 {
   "set": "42120-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:35:57.495Z",
-  "load": 3.8,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:22:09.739Z",
+  "load": 11.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 441,
-  "seconds": 46,
+  "seconds": 54,
   "functions": [
     {
       "function": 1,
       "does": "Pushing the hovercraft along spins the two big fans at the back: two hidden rubber-tyred wheels under the hull turn a bevel gear, a shaft running back, two cross shafts and two upright shafts that come up inside the fans' mounts and drive each fan through bevel gears.",
       "verdict": "shown",
       "msOneCall": 42,
-      "msPerStep": 3,
+      "msNextCall": 9,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 139,
+          "ms": 213,
           "msOneCall": 42,
+          "msNextCall": 8,
           "stops": [],
           "moved": {
             "p580 42120 - 92842": [
@@ -60,8 +68,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 125,
-          "msOneCall": 8,
+          "ms": 179,
+          "msOneCall": 4,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p580 42120 - 92842": [
@@ -97,14 +106,15 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 2
+      "seconds": 3
     },
     {
       "function": 2,
       "does": "Pushing it along also spins the beacon on the tall post in the middle of the deck, the two blue lights going round: a bevel gear on the post's shaft is driven by the hidden wheels' 20 tooth bevel gear.",
       "verdict": "shown",
       "msOneCall": 41,
-      "msPerStep": 3,
+      "msNextCall": 7,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -121,8 +131,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 136,
+          "ms": 201,
           "msOneCall": 41,
+          "msNextCall": 7,
           "stops": [],
           "moved": {
             "p549 27940": [
@@ -144,8 +155,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 124,
-          "msOneCall": 7,
+          "ms": 146,
+          "msOneCall": 5,
+          "msNextCall": 7,
           "stops": [],
           "moved": {
             "p549 27940": [
@@ -173,21 +185,22 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 2
+      "seconds": 3
     },
     {
       "function": 4,
       "does": "The two small front wheels under the bow roll freely.",
       "verdict": "shown",
-      "msOneCall": 43,
-      "msPerStep": 3,
+      "msOneCall": 52,
+      "msNextCall": 6,
+      "msPerStep": 2,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
-        "reach": 8,
+        "reach": 9,
         "A": 1,
-        "B": 16
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -197,8 +210,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 130,
-          "msOneCall": 43,
+          "ms": 153,
+          "msOneCall": 52,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -207,8 +221,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 103,
-          "msOneCall": 7,
+          "ms": 83,
+          "msOneCall": 4,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -217,8 +232,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 99,
-          "msOneCall": 10,
+          "ms": 83,
+          "msOneCall": 5,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -227,8 +243,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 97,
-          "msOneCall": 6,
+          "ms": 82,
+          "msOneCall": 5,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         }
@@ -251,12 +268,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 127.136
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 127.136
             }
           ],
           "controlWent": [
             0,
-            172.74
+            131.89
           ],
           "moved": [],
           "went": {},
@@ -281,7 +304,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 0.729
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.729
             }
           ],
           "controlWent": [
@@ -295,13 +324,14 @@
           "stops": []
         }
       ],
-      "seconds": 30
+      "seconds": 35
     },
     {
       "function": 5,
       "does": "The small fan on the front deck spins freely on its pin.",
       "verdict": "shown",
       "msOneCall": 42,
+      "msNextCall": 7,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -319,8 +349,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 53,
+          "ms": 95,
           "msOneCall": 42,
+          "msNextCall": 7,
           "stops": [],
           "moved": {}
         },
@@ -329,8 +360,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
-          "msOneCall": 8,
+          "ms": 46,
+          "msOneCall": 3,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         }
@@ -353,16 +385,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 155.073
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 155.073
             }
           ],
           "controlWent": [
             0,
-            129.41
+            82.32
           ],
           "moved": [],
           "went": {},

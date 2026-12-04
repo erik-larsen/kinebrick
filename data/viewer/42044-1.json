@@ -1,17 +1,24 @@
 {
   "set": "42044-1",
-  "commit": "d27c448a",
-  "date": "2026-12-02T09:12:14.157Z",
-  "load": 17.4,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:20:07.862Z",
+  "load": 4.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 110,
-  "seconds": 58,
+  "seconds": 56,
   "functions": [
     {
       "function": 1,
       "does": "The 12-tooth bevel gear on the fuselage's right side is a knob that raises and lowers the landing gear: it turns the nose gear's leg up into the fuselage, and a steering link from the nose gear swings the main gear's axle, so the two main wheels fold up too.",
       "verdict": "shown",
-      "msOneCall": 13,
+      "msOneCall": 11,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -40,8 +47,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.977,
-          "ms": 36,
-          "msOneCall": 13,
+          "ms": 48,
+          "msOneCall": 11,
+          "msNextCall": 2,
           "stops": [
             "ground: p109"
           ],
@@ -73,8 +81,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.907,
-          "ms": 27,
-          "msOneCall": 2,
+          "ms": 30,
+          "msOneCall": 1,
+          "msNextCall": 3,
           "stops": [
             "0/9"
           ],
@@ -120,16 +129,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 5.332
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 5.332
             }
           ],
           "controlWent": [
             0,
-            59.02
+            56.57
           ],
           "moved": [
             "p106 42610",
@@ -140,24 +151,24 @@
           ],
           "went": {
             "p106 42610": [
-              39.4,
-              59.02
+              37.91,
+              56.57
             ],
             "p34 32293": [
-              42.29,
-              13.38
+              41.33,
+              12.38
             ],
             "p25 32073": [
               0,
-              63.82
+              62.22
             ],
             "p104 42610": [
-              42.29,
-              63.82
+              41.33,
+              62.22
             ],
             "p105 42610": [
-              42.29,
-              63.82
+              41.33,
+              62.22
             ]
           },
           "staysWent": {},
@@ -179,13 +190,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "The canopy, made of two flexible axles over the cockpit, hinges up at its front to open the cockpit.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 10,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -193,7 +205,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -203,8 +215,9 @@
           "way": 1,
           "asked": 0.67,
           "went": 0.67,
-          "ms": 14,
-          "msOneCall": 12,
+          "ms": 23,
+          "msOneCall": 10,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p43 6536": [
@@ -226,8 +239,9 @@
           "way": -1,
           "asked": 1.33,
           "went": -1.33,
-          "ms": 19,
+          "ms": 23,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p43 6536": [
@@ -263,16 +277,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 94.06
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 94.06
             }
           ],
           "controlWent": [
             0,
-            76.09
+            76.69
           ],
           "moved": [
             "p43 6536",
@@ -282,39 +298,41 @@
           "went": {
             "p43 6536": [
               0,
-              76.09
+              76.69
             ],
             "p82 4274": [
-              27.56,
-              76.09
+              27.74,
+              76.69
             ],
             "p83 4274": [
-              27.56,
-              76.09
+              27.74,
+              76.69
             ]
           },
           "staysWent": {},
           "staysMoved": [],
           "stops": [
+            "0/43",
             "82/86"
           ]
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The three landing gear wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 10,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 29
+        "B": 28
       },
       "stop": null,
       "stops": [],
@@ -324,8 +342,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 46,
-          "msOneCall": 11,
+          "ms": 50,
+          "msOneCall": 10,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -334,8 +353,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 38,
-          "msOneCall": 2,
+          "ms": 32,
+          "msOneCall": 1,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -345,7 +365,8 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 33,
-          "msOneCall": 2,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -354,8 +375,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 32,
-          "msOneCall": 2,
+          "ms": 29,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -364,8 +386,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
+          "ms": 19,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -374,8 +397,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
-          "msOneCall": 2,
+          "ms": 20,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -398,16 +422,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 56.457
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 56.457
             }
           ],
           "controlWent": [
             0,
-            81.54
+            81.34
           ],
           "moved": [],
           "went": {},
@@ -432,16 +458,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 130.17
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 130.17
             }
           ],
           "controlWent": [
             0,
-            135.25
+            163.58
           ],
           "moved": [],
           "went": {},
@@ -466,16 +494,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 19.169
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 19.169
             }
           ],
           "controlWent": [
             0,
-            105.77
+            102.81
           ],
           "moved": [],
           "went": {},
@@ -484,7 +514,7 @@
           "stops": []
         }
       ],
-      "seconds": 34
+      "seconds": 33
     }
   ]
 }

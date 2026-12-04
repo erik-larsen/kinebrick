@@ -32,6 +32,10 @@ section { display: flex; flex-direction: column; gap: 12px; }
 .kind { align-self: flex-start; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 9px; border-radius: 999px; background: var(--wait-bg); color: var(--wait); }
 .kind.look { background: var(--look-bg); color: var(--look); }
 .effect b { font-weight: 600; }
+.steps { display: flex; flex-direction: column; gap: 6px; }
+.steps h4 { font-size: 14px; font-weight: 600; margin: 6px 0 0; }
+.steps ol, .steps ul { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 4px; }
+.steps code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .rows { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
 .rows li { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
@@ -96,6 +100,22 @@ for (const w of DATA.waiting) {
   el('span', 'kind' + (/look/i.test(w.kind) ? ' look' : ''), w.kind, item);
   el('h3', '', w.title, item);
   el('p', '', w.what, item);
+  if (w.steps) {
+    // A checklist in groups, each with a heading. A numbered group goes on counting from the
+    // numbered group before it. Text between backticks is shown as code.
+    const box = el('div', 'steps', undefined, item);
+    let number = 1;
+    for (const group of w.steps) {
+      el('h4', '', group.title, box);
+      const list = el(group.numbered ? 'ol' : 'ul', '', undefined, box);
+      if (group.numbered) list.start = number;
+      for (const text of group.items) {
+        const li = el('li', '', undefined, list);
+        text.split('`').forEach((part, i) => { if (i % 2) el('code', '', part, li); else li.append(part); });
+        if (group.numbered) number++;
+      }
+    }
+  }
   if (w.effect) { const p = el('p', 'effect', undefined, item); el('b', '', 'Effect: ', p); p.append(w.effect); }
   if (w.confidence) el('p', 'muted small', w.confidence, item);
   if (w.links) links(w.links, item);
