@@ -576,6 +576,16 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
   const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors).filter((i) => !toFrame.has(i));
   connections.push(...decorations(parts, roles, cyls, air.rides));
+  // Each air junction rides with the part at the other end of the hose that leads back toward
+  // its valve's outlet (decision 513, applied by decision 558): a T-piece hangs on its hoses, and
+  // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that no fit
+  // of its own holds to anything but hoses (their tubes, caps and paths): one pinned to a brick stays.
+  for (const [junction, on] of air.junctionRides) {
+    const held = connections.some((c) => (c.male === junction || c.female === junction) && !['air hose', 'decoration', 'path'].includes(roles[c.male === junction ? c.female : c.male]));
+    if (held || on === junction) continue;
+    const at = new Vector3().setFromMatrixPosition(parts[junction].matrix);
+    connections.push({ male: junction, female: on, kind: 'rigid', from: at, to: at.clone() });
+  }
   connections.push(...guidedPistons(parts, roles, cyls, connections));
   const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
   connections.push(...shocks, ...squareRodsInBores(cyls, shocks));

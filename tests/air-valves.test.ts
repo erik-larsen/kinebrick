@@ -58,6 +58,12 @@ if (existsSync('ldraw/parts/4694c04.dat')) {
     it("gives each junction the part on its valve's side (decision 513)", () => {
       expect(new Map(mech.junctionRides)).toEqual(new Map([[558, 535], [559, 535]]));
     });
+    it('rides each junction with the part on its valve\'s side, no longer loose (decision 558)', () => {
+      for (const [junction, on] of mech.junctionRides ?? []) {
+        expect(mech.bodyOf[junction]).toBe(mech.bodyOf[on]);
+        expect(mech.loose).not.toContain(junction);
+      }
+    });
   });
 } else describe.skip("a cylinder port's hose is followed back to its valve (the 8854)", () => it('needs the LDraw library', () => {}));
 
