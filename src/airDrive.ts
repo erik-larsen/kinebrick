@@ -1,0 +1,100 @@
+// The air's drive as data for the solver (decision 558, B2b's third item): for the valves' lever
+// places, which cylinders' slides the air drives and which way, and which it holds. Not the drive
+// itself: the solver owner's driveSlides(drives, step, allowed) of decision 513 moves the driven
+// slides, and the air-held set keeps the others where they stand.
+//
+// A valve's place sends its air to one outlet and vents the other (data/valves.json's joins, the
+// "away" rule of decision 524: the air goes to the outlet the handle leans away from); in the middle
+// every nozzle is closed. A cylinder port fed from the outlet under air is pressed: a base port
+// extends its cylinder, a rod's-end port retracts it (AirTrace.stroke). A cylinder with a pressed
+// port is driven that way; one whose ports lead only to closed valves, or to no valve's lever (a
+// pump, or no trace), is held by its air; one pressed both ways is held too, the two ways
+// fighting.
+
+import { Vector3 } from 'three';
+import type { AirTrace } from './inference/air.ts';
+import type { PlacedPart } from './ldr.ts';
+import type { Mechanism } from './mechanism.ts';
+import { PLACES, type Place, valveData } from './valves.ts';
+
+// A cylinder's slide driven by the air: the slide joint (an index into mech.joints), and the way
+// it goes, as the joint measures its bodyB against its bodyA along from -> to (+1 or -1). What
+// driveSlides takes; the rest says why, for a reader.
+export interface AirDrive {
+  joint: number;
+  way: 1 | -1;
+  cylinder: number; // the cylinder's part
+  piston: number; // its piston's part
+  stroke: 'extend' | 'retract';
+  valve: number; // the valve's casing that feeds the pressed port
+  place: Place; // that valve's lever place
+}
+
+// A cylinder's slide that the air holds where it stands: the air-held set of decision 513.
+export interface AirHeld {
+  joint: number;
+  cylinder: number;
+  piston: number;
+  why: 'closed' | 'no lever' | 'both ways'; // its valves in the middle; fed by no valve (a pump, or nothing traced); pressed both ways
+}
+
+export interface AirDriveResult {
+  drives: AirDrive[];
+  held: AirHeld[];
+}
+
+const base = (name: string) => name.replace(/^.* - /, '');
+
+// The slide joint between a cylinder and its piston, and the way it goes when the cylinder
+// extends: from the cylinder's middle toward its piston's, as the joint measures bodyB against
+// bodyA.
+function cylinderSlide(mech: Mechanism, parts: PlacedPart[], cylinder: number, piston: number): { joint: number; extend: 1 | -1 } | null {
+  const [bc, bp] = [mech.bodyOf[cylinder], mech.bodyOf[piston]];
+  const joint = mech.joints.findIndex((j) => j.kind === 'slide' && ((j.bodyA === bc && j.bodyB === bp) || (j.bodyA === bp && j.bodyB === bc)));
+  if (joint < 0) return null;
+  const j = mech.joints[joint];
+  const axis = new Vector3().subVectors(j.to, j.from).normalize();
+  const out = new Vector3().setFromMatrixPosition(parts[piston].matrix).sub(new Vector3().setFromMatrixPosition(parts[cylinder].matrix)).dot(axis) >= 0 ? 1 : -1;
+  return { joint, extend: (j.bodyB === bp ? out : -out) as 1 | -1 };
+}
+
+// The drive for the valves' places (`places`: a valve casing's part to its lever's place; a valve
+// not in it stands in the middle). `traces`: the cylinder ports' traces with the set's pairings
+// applied (see pairTraces).
+export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[], places: Map<number, Place>): AirDriveResult {
+  const data = valveData();
+  const drives: AirDrive[] = [];
+  const held: AirHeld[] = [];
+  for (const { cylinder, piston } of mech.airCylinders ?? []) {
+    const slide = cylinderSlide(mech, parts, cylinder, piston);
+    if (!slide) continue;
+    const ports = traces.filter((t) => t.cylinder === cylinder);
+    const pressed: { stroke: 'extend' | 'retract'; valve: number; place: Place }[] = [];
+    let fedByLever = false;
+    for (const t of ports) {
+      if (t.valve === undefined || !t.nozzle || t.nozzle === 'inlet') continue;
+      const v = data[base(parts[t.valve].name)];
+      if (!v) continue;
+      fedByLever = true;
+      const place = places.get(t.valve) ?? 'middle';
+      if (v.joins[place].air === t.nozzle) pressed.push({ stroke: t.stroke === 'retract' ? 'retract' : 'extend', valve: t.valve, place });
+    }
+    const ways = new Set(pressed.map((p) => p.stroke));
+    if (ways.size === 1) {
+      const p = pressed[0];
+      drives.push({ joint: slide.joint, way: (p.stroke === 'extend' ? slide.extend : -slide.extend) as 1 | -1, cylinder, piston, stroke: p.stroke, valve: p.valve, place: p.place });
+    } else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : fedByLever ? 'closed' : 'no lever' });
+  }
+  return { drives, held };
+}
+
+// For each valve and each place of its lever, the others in the middle: the drive.
+export function airDriveByLever(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[], valves: number[]): Map<number, Record<Place, AirDriveResult>> {
+  const result = new Map<number, Record<Place, AirDriveResult>>();
+  for (const valve of valves) {
+    const byPlace = {} as Record<Place, AirDriveResult>;
+    for (const place of PLACES) byPlace[place] = airDrive(mech, parts, traces, new Map([[valve, place]]));
+    result.set(valve, byPlace);
+  }
+  return result;
+}
