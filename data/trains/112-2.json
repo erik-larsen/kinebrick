@@ -9,12 +9,19 @@
       },
       {
         "kind": "run",
-        "does": "Turning a wheel of the train runs it the full length of the track (no train found on the track yet)"
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p54 245c01",
+        "wheelsets": [
+          "p0 3058b",
+          "p57 458c01"
+        ]
       }
-    ]
+    ],
+    "offLine": 8.9
   },
   "generated": {
-    "commit": "357007a9",
+    "commit": "1c090bce",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-04",
     "seconds": 2,
@@ -23,16 +30,60 @@
       "no": 1
     },
     "loose": [
+      "p0 3058b",
+      "p1 3040b",
+      "p2 3040b",
+      "p3 3004",
+      "p4 3004",
+      "p5 3004",
+      "p6 3004",
+      "p7 3004",
+      "p8 3004",
+      "p9 3002",
+      "p10 3002",
+      "p11 3001",
+      "p12 3004",
+      "p13 3004",
+      "p14 3004",
+      "p15 3004",
+      "p16 3024",
+      "p17 3024",
+      "p18 3024",
+      "p19 3024",
+      "p20 3023",
+      "p21 3023",
+      "p22 3024",
+      "p23 3024",
+      "p24 3087bc01",
+      "p25 3087bc01",
+      "p26 3005",
+      "p27 3005",
+      "p28 3005",
+      "p29 3005",
+      "p30 3004",
+      "p31 3004",
+      "p32 3004",
+      "p33 3004",
+      "p34 3004",
+      "p35 3004",
+      "p36 3004",
+      "p37 3004",
+      "p38 3009",
+      "p39 3009",
+      "p40 3002",
+      "p41 3002",
+      "p42 3020",
+      "p43 3020",
+      "p44 3020",
+      "p45 3020",
+      "p46 3020",
+      "p47 3020",
+      "p48 3020",
+      "p49 3022",
+      "p50 3022",
+      "p51 3020",
       "p52 112-2 - x579",
       "p53 112-2 - x580",
-      "p54 245c01",
-      "p55 458c01",
-      "p56 458c01",
-      "p57 458c01",
-      "p58 458c01",
-      "p59 245c01",
-      "p60 245c01",
-      "p61 245c01",
       "p62 593",
       "p63 563",
       "p64 u9020",
@@ -46,6 +97,8 @@
       "p72 3022",
       "p73 3022",
       "p74 3023",
+      "p75 3176",
+      "p76 509",
       "p77 112-2 - x507"
     ],
     "functions": [
@@ -55,10 +108,10 @@
       {
         "result": "no",
         "why": [
-          "Kinebrick doesn't find the train's wheels on the track"
+          "the wheel turns on nothing"
         ]
       }
     ],
-    "peak": 306
+    "peak": 311
   }
 }
