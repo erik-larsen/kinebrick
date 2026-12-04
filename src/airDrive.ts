@@ -66,6 +66,8 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
   const drives: AirDrive[] = [];
   const held: AirHeld[] = [];
   for (const { cylinder, piston } of mech.airCylinders ?? []) {
+    // A pump's plunger slides in it too, but no air drives it (see springPumps).
+    if (mech.roles[cylinder] === 'air pump') continue;
     const slide = cylinderSlide(mech, parts, cylinder, piston);
     if (!slide) continue;
     const ports = traces.filter((t) => t.cylinder === cylinder);

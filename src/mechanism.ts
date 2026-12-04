@@ -10,7 +10,7 @@ import { ConnectionTable } from './connections.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
-import { type AirCylinder, airCylinders } from './inference/airCylinders.ts';
+import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
 import { holdLevers } from './valves.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
 import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts';
@@ -533,6 +533,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // the same reason: the 6641 was structure before it had a role, and the 8002 builds its shell
   // of ten of them, so the role alone moved its frame.
   // The pneumatic parts' roles (decision 460) likewise: they were structure before they had them.
+  // A pump built of a one-port cylinder's pieces and a spring (the 8851's) is a pump, not a cylinder.
+  for (const i of springPumps(parts)) roles[i] = 'air pump';
   const frameRoles = roles.map((r, i) => ((r === 'axle' && AXLES_COUNTED_AS_STRUCTURE.has(plain(parts[i].name).replace(/^.* - /, ''))) || r === 'changeover catch' || AIR_STRUCTURE.has(r) ? 'structure' : r));
   // A part an erratum removed isn't there: no connection points, and never loose.
   const cyls = worldCylinders(parts, table).filter((c) => roles[c.part] !== 'path' && !parts[c.part].removed);

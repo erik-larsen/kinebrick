@@ -122,3 +122,26 @@ function capsOnCylinders(parts: PlacedPart[], connections: Connection[]): void {
   });
 }
 const AIR_PISTONS = new Set(Object.values(AIR_CYLINDERS).flatMap((k) => k.pistons));
+
+// A pump built of a one-port cylinder's pieces (the 1984 sets'): 4701, 127, 128 and 337, as a
+// cylinder is, with a spring on the rod, which a cylinder has not (the library's 127c02 and 127c03
+// pumps have 70184 or u9351; the 8851's p583 has 108, the old shock absorber's spring, at y -173).
+// Read so, it is a pump: the air lines end at it as at any pump, and the air never drives it. Its
+// rod still slides in it (airCylinders pairs it), as a pump's plunger does. The 4701s with a
+// spring on their axis, between the base and the rod's farthest reach.
+const SPRINGS = new Set(['108.dat', '70184-f1.dat', '70184-f2.dat', 'u9351-f1.dat', 'u9351-f2.dat']);
+export function springPumps(parts: PlacedPart[]): Set<number> {
+  const pumps = new Set<number>();
+  parts.forEach((p, base) => {
+    if (p.name !== '4701.dat') return;
+    const toBase = p.matrix.clone().invert();
+    const reach = Math.min(...AIR_CYLINDERS['4701.dat'].stroke) - 60;
+    const spring = parts.some((q) => {
+      if (!SPRINGS.has(q.name)) return false;
+      const at = new Vector3().setFromMatrixPosition(q.matrix).applyMatrix4(toBase);
+      return Math.hypot(at.x, at.z) < ACTUATOR_REACH && at.y < 0 && at.y > reach;
+    });
+    if (spring) pumps.add(base);
+  });
+  return pumps;
+}

@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { airCylinders } from '../src/inference/airCylinders.ts';
+import { airCylinders, springPumps } from '../src/inference/airCylinders.ts';
 import type { Connection } from '../src/mechanism.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 
@@ -73,5 +73,14 @@ describe('a pneumatic piston slides in its cylinder (decision 512)', () => {
     const connections: Connection[] = [];
     airCylinders(parts, connections);
     expect(connections).toEqual([]);
+  });
+
+  it("reads a one-port cylinder's pieces with a spring on the rod as a pump (the 8851's p583), and without one as a cylinder", () => {
+    // The 8851's stacks: 4701 at 0, 127 at -82, 128 at -91, 337 at -188; the pump's 108 spring at -173.
+    const stack = (x: number, spring: boolean) => [part('4701.dat', x, 0), part('127.dat', x, -82), part('128.dat', x, -91), part('337.dat', x, -150), ...(spring ? [part('108.dat', x, -173)] : [])];
+    const parts = [...stack(0, true), ...stack(100, false)];
+    expect([...springPumps(parts)]).toEqual([0]);
+    // A spring off the axis, or a shock absorber's spring with no 4701 under it, makes no pump.
+    expect([...springPumps([part('4701.dat', 0, 0), part('108.dat', 10, -173)])]).toEqual([]);
   });
 });
