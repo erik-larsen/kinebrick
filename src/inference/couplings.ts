@@ -41,8 +41,36 @@ export function universalJoints(parts: PlacedPart[], roles: string[], cyls: Worl
   const joined: { partA: number; partB: number; center: Vector3; axisA: Vector3; axisB: Vector3 }[] = [];
   const axisOfEnd = (end: number) => cyls.find((c) => c.part === end && c.secs.some((s) => s.shape === 'A'))?.dir.clone() ?? new Vector3(0, 0, 1);
   const base = (name: string) => name.replace(/^.* - /, '');
+  // A cross drawn more than once at one centre (decision 538): a file may draw a bent joint's
+  // cross once for each end, each copy turned so that its arm reaches its own end (the 8448's
+  // steering column, two 3326b at each of its two joints). Each copy then has an arm in one end
+  // only, and alone would be left a hinge. Copies whose centres lie within BALL_TOLERANCE of
+  // each other are one cross: their arms' ends are joined, and where that gives two ends every
+  // copy is fixed to the first end and the two ends are coupled. Of the 11 sets with a 3326b,
+  // only the 8448 draws its crosses so.
+  const crosses = roles.flatMap((role, i) => (role === 'universal joint' ? [i] : []));
+  const centreOf = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  const doubled = new Set<number>();
+  for (const cross of crosses) {
+    if (doubled.has(cross)) continue;
+    const copies = crosses.filter((other) => centreOf(other).distanceTo(centreOf(cross)) <= BALL_TOLERANCE);
+    if (copies.length < 2) continue;
+    const arms = connections.filter((c) => c.kind === 'revolute' && (copies.includes(c.male) || copies.includes(c.female)) && !(copies.includes(c.male) && copies.includes(c.female)));
+    const ends = [...new Set(arms.map((c) => (copies.includes(c.male) ? c.female : c.male)))];
+    if (ends.length !== 2) continue;
+    for (const copy of copies) doubled.add(copy);
+    const center = centreOf(cross);
+    for (const c of arms) {
+      const end = copies.includes(c.male) ? c.female : c.male;
+      if (end === ends[0]) c.kind = 'rigid';
+      else connections.splice(connections.indexOf(c), 1);
+    }
+    for (const copy of copies) if (!connections.some((c) => c.kind === 'rigid' && ((c.male === copy && c.female === ends[0]) || (c.female === copy && c.male === ends[0])))) connections.push({ male: copy, female: ends[0], kind: 'rigid', from: center.clone(), to: center.clone() });
+    connections.push({ male: ends[0], female: ends[1], kind: 'coupling', from: center, to: center.clone() });
+    joined.push({ partA: ends[0], partB: ends[1], center, axisA: axisOfEnd(ends[0]), axisB: axisOfEnd(ends[1]) });
+  }
   roles.forEach((role, cross) => {
-    if (role !== 'universal joint') return;
+    if (role !== 'universal joint' || doubled.has(cross)) return;
     const center = new Vector3().setFromMatrixPosition(parts[cross].matrix);
     const arms = connections.filter((c) => c.kind === 'revolute' && (c.male === cross || c.female === cross));
     let ends = [...new Set(arms.map((c) => (c.male === cross ? c.female : c.male)))];
