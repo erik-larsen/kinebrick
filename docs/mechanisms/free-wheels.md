@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) and [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 141 works, 9 partly, 2 skipped, 2 not checked.
+Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 142 works, 8 partly, 2 skipped, 2 not checked.
 
 ## By decade
 
@@ -88,7 +88,7 @@ Each detail by the set it first appears in.
 
 **1984, [8020 Building Set](https://erik-larsen.github.io/kinebrick/?model=8020-Building%20Set)**
 
-- The four road wheels roll freely, the front ones on pins in the steering arms, the rear ones on pins in the chassis. (partly)
+- The four road wheels roll freely, the front ones on pins in the steering arms, the rear ones on pins in the chassis. (works)
 
 **1985, [1972 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=1972-Go-Kart)**
 

@@ -1,5 +1,6 @@
 // Racks guided along their length past their gear.
 
+import { Vector3 } from 'three';
 import { Kinematics, nullSpace } from '../kinematics.ts';
 import type { Connection, Mechanism } from '../mechanism.ts';
 import { findGears, rackMesh } from './gears.ts';
@@ -27,7 +28,7 @@ export function racksToGuide(mech: Mechanism): Set<number> {
     // shaft, the rack sliding along it as it goes, which doesn't need a guide.
     const apart = (m: number[], a: number, b: number, k: number) => m[6 * a + k] - m[6 * b + k];
     const six = [0, 1, 2, 3, 4, 5];
-    const bearings = [...new Set(mountsOf(gear.part, mech.connections).map((p) => mech.bodyOf[p]))];
+    const bearings = [...new Set(mountsOf(gear.part, mech.connections, gear.axis).map((p) => mech.bodyOf[p]))];
     const still = nullSpace(bearings.flatMap((b) => six.map((k) => motions.map((m) => apart(m, b, gear.body, k)))), motions.length);
     const moves = still.some((c) => six.some((k) => Math.abs(c.reduce((sum, x, i) => sum + x * apart(motions[i], rack.body, gear.body, k), 0)) > 1e-6));
     if (moves) for (const g of mech.gears) if (g.face && g.body === rack.body) guide.add(g.part);
@@ -50,7 +51,7 @@ export function guidedRacks(count: number, cyls: WorldCylinder[], connections: C
     if (!rack.face || !(loose.has(rack.part) || guide.has(rack.part))) continue;
     for (const gear of gears) {
       if (gear.face || loose.has(gear.part) || !rackMesh(gear, rack)) continue;
-      const [mount] = mountsOf(gear.part, connections);
+      const [mount] = mountsOf(gear.part, connections, gear.axis);
       if (mount === undefined) continue;
       const from = rack.center.clone();
       guided.push({ male: rack.part, female: mount, kind: 'slide', from, to: from.clone().add(rack.axis) });
@@ -61,8 +62,10 @@ export function guidedRacks(count: number, cyls: WorldCylinder[], connections: C
 }
 
 // The parts a gear's axle turns in: from the gear, through what's rigidly fixed to it, to the
-// other side of each turning connection.
-function mountsOf(gear: number, connections: Connection[]): number[] {
+// other side of each turning connection about the gear's own axis (not a universal joint's
+// cross turning in a pin hole of an end fixed to the axle, across it: the 8448's steering
+// pinion, whose rack was guided along the cross, decision 538).
+function mountsOf(gear: number, connections: Connection[], axis: Vector3): number[] {
   const fixed = new Set([gear]);
   for (let grew = true; grew; ) {
     grew = false;
@@ -76,5 +79,6 @@ function mountsOf(gear: number, connections: Connection[]): number[] {
       }
     }
   }
-  return connections.flatMap((c) => (c.kind !== 'revolute' || fixed.has(c.male) === fixed.has(c.female) ? [] : [fixed.has(c.male) ? c.female : c.male]));
+  const along = (c: Connection) => new Vector3().subVectors(c.to, c.from).normalize().cross(axis).length() < 0.1;
+  return connections.flatMap((c) => (c.kind !== 'revolute' || fixed.has(c.male) === fixed.has(c.female) || !along(c) ? [] : [fixed.has(c.male) ? c.female : c.male]));
 }
