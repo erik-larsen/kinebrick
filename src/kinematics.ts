@@ -1756,7 +1756,12 @@ export class Kinematics {
   // a rack's teeth.
   atLimit(): [number, number] | null {
     for (let j = 0; j < this.mech.joints.length; j++) {
-      const { range, sliding } = this.mech.joints[j];
+      const { range, sliding, turnStops, stopParts } = this.mech.joints[j];
+      // A turning joint past one of its stops (a valve's lever, see leverStops).
+      if (turnStops && stopParts) {
+        const turn = this.revoluteTurn(j);
+        if (turn < turnStops[0] - LIMIT_TOLERANCE || turn > turnStops[1] + LIMIT_TOLERANCE) return stopParts;
+      }
       if (!range || !sliding) continue;
       const offset = this.slideOffset(j);
       if (offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) return sliding;
@@ -2948,6 +2953,31 @@ export class Kinematics {
   // them all go. Only slides.
   holdByAir(joints: number[]) {
     this.airHeld = new Map(joints.filter((j) => this.mech.joints[j]?.kind === 'slide').map((j) => [j, this.slideOffset(j)]));
+  }
+
+  // How far a turning joint has turned since the model was built: bodyB against bodyA, about the
+  // joint's axis from -> to (radians, -π to π), read from where the bodies are, so for a joint in a
+  // loop as for one in the tree (see Joint.turnStops).
+  revoluteTurn(joint: number): number {
+    const j = this.mech.joints[joint];
+    const relative = (poses: Matrix4[]) => poses[j.bodyA].clone().invert().multiply(poses[j.bodyB]);
+    const start = this.startPoses.length ? this.startPoses : this.poses.map(() => new Matrix4());
+    const turn = relative(this.poses).multiply(relative(start).invert());
+    const q = new Quaternion().setFromRotationMatrix(turn);
+    const axis = axisOf(j.from, j.to);
+    return 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w);
+  }
+
+  // A turning joint with places (see Joint.turnPlaces: a valve's lever) turned to the nearest of
+  // them, as a lever let go clicks into its place. `allowed` as for turnJoint. Returns how far it
+  // turned.
+  snapToPlace(joint: number, allowed?: () => boolean): number {
+    const places = this.mech.joints[joint].turnPlaces;
+    if (!places?.length) return 0;
+    const turn = this.revoluteTurn(joint);
+    const nearest = places.reduce((a, b) => (Math.abs(b - turn) < Math.abs(a - turn) ? b : a));
+    if (Math.abs(nearest - turn) < 1e-9) return 0;
+    return this.turnJoint(joint, nearest - turn, allowed);
   }
 
   // The slides the air holds now (see holdByAir).

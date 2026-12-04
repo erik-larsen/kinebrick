@@ -1158,6 +1158,8 @@ export function setUpInteraction(s: InteractionSetup) {
     if (drag.steps.steppers.length) endSteps(s.kin, drag.steps.steppers, drag.body, drag.steps.from);
     else if (strike) endStrike(s.kin, strike, drag.body, drag.steps.from);
     else settleKicks(s.kin);
+    // A valve's lever let go clicks into its nearest place (see Kinematics.snapToPlace).
+    if (link && s.mech.joints[link.joint].turnPlaces) s.kin.snapToPlace(link.joint, () => s.blockedBy() === null);
     const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
     if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
     if (drag.arc) {

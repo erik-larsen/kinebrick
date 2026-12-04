@@ -77,3 +77,32 @@ describe.skipIf(!ready('omr/8868-1 Air Tech Claw Rig.mpd'))("the 8868's slew pai
     expect(result.stopped.map((s) => s.why).sort()).toEqual(['end', 'stuck']);
   });
 });
+
+// The valve's lever (B2b's third piece): its hinge on the casing stops at the down and up places,
+// 30 degrees each side of the middle, and a lever let go clicks into the nearest of its three.
+describe.skipIf(!ready('omr/8049-1 Tractor with Log Loader.mpd'))("the 8049's valve levers", async () => {
+  const { parts, mech } = ready('omr/8049-1 Tractor with Log Loader.mpd') ? await load('8049-1') : ({} as Awaited<ReturnType<typeof load>>);
+  const { leverAngleNow, placeAt, valveLevers } = await import('../src/valves.ts');
+  const deg = Math.PI / 180;
+  it('stop a turn at 30 degrees either way, and click into the place there, as the valve rule reads it', () => {
+    for (const v of valveLevers(parts)) {
+      const j = mech.joints.findIndex((x) => x.turnPlaces && x.stopParts?.[0] === v.lever);
+      expect(j).toBeGreaterThanOrEqual(0);
+      expect(mech.joints[j].turnStops!.map((x) => x / deg)).toEqual([expect.closeTo(-30, 6), expect.closeTo(30, 6)]);
+      for (const way of [1, -1]) {
+        const kin = new Kinematics(mech);
+        const turned = kin.turnJoint(j, way, () => kin.atLimit() === null);
+        expect(Math.abs(turned)).toBeGreaterThan(29 * deg);
+        expect(Math.abs(turned)).toBeLessThanOrEqual(30 * deg + 1e-6);
+        kin.snapToPlace(j, () => kin.atLimit() === null);
+        expect(Math.abs(kin.revoluteTurn(j))).toBeCloseTo(30 * deg, 6);
+        expect(placeAt(v, leverAngleNow(v, parts, mech, (b) => kin.poses[b]))).toBe(way > 0 === mech.joints[j].turnPlaces![0] > 0 ? 'down' : 'up');
+      }
+      // Let go a few degrees off the middle, it goes back to the middle.
+      const kin = new Kinematics(mech);
+      kin.turnJoint(j, 8 * deg, () => kin.atLimit() === null);
+      kin.snapToPlace(j);
+      expect(kin.revoluteTurn(j)).toBeCloseTo(0, 6);
+    }
+  });
+});

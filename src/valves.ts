@@ -11,7 +11,7 @@
 
 import { Matrix4, Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
-import type { Connection, Mechanism } from './mechanism.ts';
+import type { Connection, Joint, Mechanism } from './mechanism.ts';
 import valvesJson from '../data/valves.json' with { type: 'json' };
 
 export type Place = 'down' | 'middle' | 'up';
@@ -106,4 +106,25 @@ export function holdLevers(parts: PlacedPart[], connections: Connection[]): numb
 export function leverAngleNow(lever: ValveLever, parts: PlacedPart[], mech: Mechanism, placeOf: (body: number) => Matrix4): number {
   const at = (part: number) => placeOf(mech.bodyOf[part]).clone().multiply(parts[part].matrix);
   return leverAngle(at(lever.casing), at(lever.lever), lever.neutral);
+}
+
+// Each valve lever's hinge on its casing (decision 513, B2b's third piece): it stops at the down and
+// up places, 30 degrees each side of the middle, and is left in the nearest of its three places
+// (Kinematics.snapToPlace): the joint's turnStops and turnPlaces, as the joint measures its turn
+// (bodyB against bodyA about from -> to, from where it was built), and the two parts that meet at
+// a stop. A lever on the same body as its casing, or with no hinge joint to it, has none.
+export function leverStops(parts: PlacedPart[], bodyOf: number[], joints: Joint[]) {
+  for (const v of valveLevers(parts)) {
+    const [lever, casing] = [bodyOf[v.lever], bodyOf[v.casing]];
+    if (lever === casing) continue;
+    const j = joints.find((x) => x.kind === 'revolute' && ((x.bodyA === casing && x.bodyB === lever) || (x.bodyA === lever && x.bodyB === casing)));
+    if (!j) continue;
+    // The lever's angle about its axis, against its casing, as the joint's turn.
+    const sign = (j.bodyB === lever ? 1 : -1) * (new Vector3().subVectors(j.to, j.from).dot(v.axis) < 0 ? -1 : 1);
+    const at = (place: Place) => sign * (v.places[place] - v.built);
+    const [a, b] = [at('down'), at('up')];
+    j.turnStops = a < b ? [a, b] : [b, a];
+    j.turnPlaces = PLACES.map(at);
+    j.stopParts = [v.lever, v.casing];
+  }
 }
