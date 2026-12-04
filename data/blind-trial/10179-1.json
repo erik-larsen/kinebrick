@@ -21,7 +21,15 @@
       {
         "does": "radar dish rotates and elevates",
         "source": "blind trial (decision 306): the words from https://www.lego.com/en-in/themes/star-wars/history-of-lego-star-wars-millennium-falcon; the parts read from the file by a read-only reader, without the viewer or the check",
-        "control": "p4980 50990a",
+        "control": [
+          "p4970 10179 - 30658",
+          "p4980 50990a"
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-03",
+          "words": "decision 515: the turntable's top as a second control; booklet page 300 step 1 and page 302 step 7"
+        },
         "moves": [
           "p4970 10179 - 30658 against p4969 30516",
           "p4980 50990a against p4989 32333",
@@ -30,7 +38,7 @@
         "stays": [
           "p4969 30516"
         ],
-        "note": "Submodel 189 is a turntable (base p4969, top p4970) carrying uprights p4989/p4990; submodel 190 hangs the tilted dish p4980 with its cradle p4984/p4988 on long pins p4986/p4987 (axis across x), so it turns on the turntable and tilts on the pins."
+        "note": "Submodel 189 is a turntable (base p4969, top p4970) carrying uprights p4989/p4990; submodel 190 hangs the tilted dish p4980 with its cradle p4984/p4988 on long pins p4986/p4987 (axis across x), so it turns on the turntable and tilts on the pins. Decision 515: the turntable's top p4970 is a second control, for the turn; the booklet builds the dish on the 4x4 locking turntable (page 300, step 1: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4525430.pdf#page=300) and draws its tilt with an arrow (page 302, step 7: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4525430.pdf#page=302)."
       }
     ]
   },
