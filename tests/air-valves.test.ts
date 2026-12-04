@@ -60,3 +60,27 @@ if (existsSync('ldraw/parts/4694c04.dat')) {
     });
   });
 } else describe.skip("a cylinder port's hose is followed back to its valve (the 8854)", () => it('needs the LDraw library', () => {}));
+
+describe("a port no hose reaches takes its valve from the set's pairing (decision 525)", () => {
+  const parts = ['2793.dat', '4694c04.dat', '2947a.dat'].map((name) => ({ name, color: 0, matrix: new Matrix4() }));
+  const traces = [
+    { cylinder: 0, port: 'base' as const, stroke: 'extend' as const, via: [], why: 'no hose on this port in the file' },
+    { cylinder: 0, port: 'rod' as const, stroke: 'retract' as const, via: [], valve: 1, nozzle: 'outlet 1' as const },
+    { cylinder: 2, port: 'base' as const, stroke: 'extend' as const, via: [], why: 'no hose on this port in the file' },
+  ];
+  it('fills a port with no hose, outlet read or not, and never one a hose reaches', async () => {
+    const { pairTraces } = await import('../src/inference/air.ts');
+    const paired = pairTraces(traces, [
+      { cylinder: 'p0 2793', port: 'any', valve: 'p1 4694c04', nozzle: 'outlet 0', source: 'page 1' },
+      { cylinder: 'p2 2947a', port: 'base', valve: 'p1 4694c04', nozzle: null, source: 'page 2' },
+    ], parts);
+    expect(paired[0]).toMatchObject({ valve: 1, nozzle: 'outlet 0', paired: 'page 1' });
+    expect(paired[0].why).toBeUndefined();
+    expect(paired[1]).toEqual(traces[1]);
+    expect(paired[2]).toMatchObject({ valve: 1, nozzleNotRead: true, paired: 'page 2' });
+  });
+  it('leaves out a pairing whose part number names another part', async () => {
+    const { pairTraces } = await import('../src/inference/air.ts');
+    expect(pairTraces(traces, [{ cylinder: 'p0 2947a', port: 'any', valve: 'p1 4694c04', nozzle: null, source: '' }], parts)).toEqual(traces);
+  });
+});

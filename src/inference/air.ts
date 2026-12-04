@@ -58,6 +58,39 @@ export interface AirTrace {
   pump?: number; // or the pump it leads back to
   via: number[]; // the junctions on the way, nearest the cylinder first
   why?: string; // where it leads to no valve or pump: why not
+  paired?: string; // read from the set's pairing, not a hose (see pairTraces): its source
+  nozzleNotRead?: true; // paired at the valve's level only: which outlet feeds this port is not read from a page
+}
+
+// A cylinder port and the valve that feeds it, kept in a set's data where the model file draws no
+// hose there (decision 525, the set's curated.airPairings): read from a page of the booklet, or from
+// the file's own hose names; `nozzle` null where only which valve works which cylinder is read.
+export interface AirPairing {
+  cylinder: string; // "p3204 2947a", as the function lists name parts
+  port: 'base' | 'rod' | 'only' | 'any'; // the cylinder's port, or 'any' for both of a two-port cylinder
+  valve: string; // the valve's casing, "p1949 4694c04"
+  nozzle: 'outlet 0' | 'outlet 1' | null; // which of its outlets, or null: not read
+  source: string; // the page (and link), or the file's hose names
+}
+
+// The traces with each port that no hose reaches given its valve from the set's pairings: a hose
+// the file draws is never overridden, and a pairing whose parts are not the model's (by number and
+// name) is left out. Read only, as the traces are.
+export function pairTraces(traces: AirTrace[], pairings: AirPairing[] | undefined, parts: PlacedPart[]): AirTrace[] {
+  if (!pairings?.length) return traces;
+  const partOf = (ref: string) => {
+    const m = /^p(\d+)\s+(\S+)/.exec(ref);
+    const n = m ? Number(m[1]) : -1;
+    return m && parts[n] && parts[n].name.toLowerCase().replace(/\.dat$/, '') === m[2].toLowerCase().replace(/\.dat$/, '') ? n : -1;
+  };
+  return traces.map((t) => {
+    if (t.valve !== undefined || t.pump !== undefined) return t;
+    const p = pairings.find((x) => partOf(x.cylinder) === t.cylinder && (x.port === t.port || x.port === 'any'));
+    const valve = p ? partOf(p.valve) : -1;
+    if (!p || valve < 0) return t;
+    const { why: _why, ...rest } = t;
+    return { ...rest, valve, ...(p.nozzle ? { nozzle: p.nozzle } : { nozzleNotRead: true as const }), paired: p.source };
+  });
 }
 
 export interface AirMiss {

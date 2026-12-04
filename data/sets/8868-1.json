@@ -11,6 +11,22 @@
   },
   "curated": {
     "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+    "airPairings": [
+      {
+        "cylinder": "p3204 2947a",
+        "port": "base",
+        "valve": "p1949 4694c04",
+        "nozzle": "outlet 1",
+        "source": "the file's hose names: \"8868-1 - hose gripper open green.ldr\" starts at p1949's outlet 1 and its last piece (\"... open seg 4 green\") ends on p3204's base port; the pieces between are drawn with gaps of 95 to 160 LDU. The booklet's step 28 (scan omr/instructions/8868-1/030.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8868), inset 1, fits two hoses to the claw cylinder; the step 32 sticker (scan 034.jpg, sheet 059.jpg) shows the lever toward the front opening the claw, which the valve rule gives with this pairing (decision 525)."
+      },
+      {
+        "cylinder": "p3204 2947a",
+        "port": "rod",
+        "valve": "p1949 4694c04",
+        "nozzle": "outlet 0",
+        "source": "the file's hose names: \"8868-1 - hose gripper close blue.ldr\" starts at p1949's outlet 0 and its last piece (\"... close seg 4 blue\") ends on p3204's rod port; as the base port's pairing (decision 525)."
+      }
+    ],
     "instructions": "omr/instructions/8868-1/ (scans; the claw rig is pages 1-34, steps 1-32, the alternate model after)",
     "functions": [
       {
