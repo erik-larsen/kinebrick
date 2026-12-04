@@ -75,12 +75,12 @@
           "function-selector: 2 functions",
           "linear-actuator: rear wing flap"
         ],
-        "source": "book 3 page 42 inset 1 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6044017.pdf#page=42): the lever pushed toward the rear, the knob turned, the wing's flap moved; book 1 steps 4-12 (the gearbox with driving ring and the yellow lever); book 3 step 104 (the yellow arrows on the lever, knob and wing)",
+        "source": "book 3 page 42 inset 1 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6044017.pdf#page=42): the lever pushed toward the rear, the knob turned, the wing's flap moved; book 1 steps 4-12 (the gearbox with driving ring and the yellow lever); book 3 step 104 (the yellow arrows on the lever, knob and wing) First step (decision 565): the changeover catch p246 6641 turned by its joint, which shifts the driving ring p155 6539 into the flap's gear (+0.4) or the cover's (-0.4), as a person does by the yellow lever p251 32526, which turns the catch: both held by the lever's friction pins p244 and p250 (2780), which a drag of the catch frees. By trial in the check: the catch +0.4 or the lever -0.4 the flap, the catch -0.4 or the lever +0.4 the cover.",
         "control": "p158 32270",
         "first": [
           {
-            "control": "p155 6539",
-            "by": -10
+            "control": "p246 6641",
+            "by": 0.4
           }
         ],
         "moves": [
@@ -100,12 +100,12 @@
           "function-selector: 2 functions",
           "linear-actuator: engine cover"
         ],
-        "source": "book 3 page 42 inset 2 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6044017.pdf#page=42): the lever pushed toward the front, the knob turned, the engine cover lifted",
+        "source": "book 3 page 42 inset 2 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6044017.pdf#page=42): the lever pushed toward the front, the knob turned, the engine cover lifted First step (decision 565): the changeover catch p246 6641 turned by its joint, which shifts the driving ring p155 6539 into the flap's gear (+0.4) or the cover's (-0.4), as a person does by the yellow lever p251 32526, which turns the catch: both held by the lever's friction pins p244 and p250 (2780), which a drag of the catch frees. By trial in the check: the catch +0.4 or the lever -0.4 the flap, the catch -0.4 or the lever +0.4 the cover.",
         "control": "p158 32270",
         "first": [
           {
-            "control": "p155 6539",
-            "by": 10
+            "control": "p246 6641",
+            "by": -0.4
           }
         ],
         "moves": [
@@ -179,15 +179,16 @@
     ]
   },
   "generated": {
-    "commit": "bff0e789",
+    "commit": "89cfb0ae",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 85,
+    "seconds": 92,
     "counts": {
-      "works": 4,
+      "works": 5,
       "no": 1,
-      "partly": 2,
-      "not back": 1,
+      "not back": 2,
+      "torn": 1,
+      "partly": 1,
       "moved whole": 1,
       "skipped": 1
     },
@@ -320,7 +321,7 @@
             1.1
           ]
         ],
-        "seconds": 5.8
+        "seconds": 4.2
       },
       {
         "result": "no",
@@ -400,69 +401,73 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.7
+        "seconds": 1.2
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The viewer's sweep does not show it: the first step, the driving ring p155 6539 slid 10 LDU into the flap's gear, is not one the sweep can make in the viewer (\"it has no joint to turn, or didn't turn\"), so the knob turns 18.1 rad and the flap's actuator p105 and axle p252 stay still, in the viewer's own turn and under the hand. The check passes it with the ring set (4.53 and 18.1 rad). Viewer sweep at 963bc1b1, decision 565.",
-          "date": "2026-12-04"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              4.53,
-              -18.1
+        "result": "works",
+        "turned": [
+          [
+            4.53,
+            -18.1
+          ]
+        ],
+        "rates": [
+          {
+            "p105 92693c01": [
+              0.000966,
+              6.81e-13
+            ],
+            "p252 3706": [
+              0.0204,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p105 92693c01": [
-                0.000966,
-                7.18e-13
-              ],
-              "p252 3706": [
-                0.0204,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                15.85,
-                100.26
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              15.85,
+              100.26
+            ],
             [
-              [
-                15.85,
-                100.26
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "strayed": [
-            "p153 3737"
-          ],
-          "stop": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              "dead point",
-              null
+              15.85,
+              100.26
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "seconds": 38.6
-        }
+          ]
+        ],
+        "strayed": [
+          "p153 3737"
+        ],
+        "stop": [
+          [
+            "dead point",
+            null
+          ]
+        ],
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p244 2780",
+            "for": "p246 6641, worked first"
+          },
+          {
+            "pin": "p250 2780",
+            "for": "p246 6641, worked first"
+          }
+        ],
+        "seconds": 42.3
       },
       {
         "result": "partly",
@@ -480,7 +485,7 @@
           {
             "p1089 92693c01": [
               0.00277,
-              8.53e-13
+              1.07e-13
             ],
             "p1161 92693c01": [
               0.00277,
@@ -518,6 +523,7 @@
             "limit"
           ]
         ],
+        "freed": 2,
         "judged": [
           1
         ],
@@ -540,7 +546,17 @@
             0.07
           ]
         ],
-        "seconds": 2.3
+        "freedFor": [
+          {
+            "pin": "p244 2780",
+            "for": "p246 6641, worked first"
+          },
+          {
+            "pin": "p250 2780",
+            "for": "p246 6641, worked first"
+          }
+        ],
+        "seconds": 13.1
       },
       {
         "result": "works",
@@ -674,7 +690,7 @@
             0.07
           ]
         ],
-        "seconds": 5.8
+        "seconds": 5
       },
       {
         "result": "works",
@@ -798,7 +814,7 @@
             "p459 4254"
           ]
         ],
-        "seconds": 5.9
+        "seconds": 5.5
       },
       {
         "result": "skipped",
@@ -868,16 +884,16 @@
           [],
           []
         ],
-        "seconds": 20.4
+        "seconds": 16.8
       }
     ],
-    "peak": 815,
+    "peak": 842,
     "replay": {
-      "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
+      "code": "e68fec8f5feebba5bcf179d6788845123c4b74552b82bd27c5b07ceef7ee80ba",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "fd3b3c3a03846314fb13912ab7167d028402d77f450b55c080569d3b30dd92e5",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a58a2e78ce7f3107f15f2931849e71eb518a2a14a4c4be0db674355b917a4609"
+      "readings": "020c82bff42f925a4f9983da66c19cf8ca1e9456513883c0486d931933b2b6ca"
     }
   }
 }

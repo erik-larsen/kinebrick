@@ -1171,6 +1171,29 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           else why.push(`${first.control}, worked first, didn't shift`);
           continue;
         }
+        // A control worked first that friction pins hold (the 42000's catch p246, held by its lever's
+        // pins): a user's drag of it frees them, as the viewer's pin search for a drag does, so its
+        // pins are found by trying them as the control's own are (decision 565).
+        const turns = () => {
+          const link = kin.parentLink(worked(p));
+          return !!link && !kin.frames.includes(worked(p)) && kin.jointMotion(link.joint, false) !== null;
+        };
+        if (FREE_PINS && pinTrial && !turns()) {
+          const now = readNow();
+          const current = { parts, mech, kin };
+          const pins = pinsByTrial(heldPins(mech, p, freed), (more) => {
+            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            const ok = turns();
+            use(current);
+            return ok;
+          });
+          if (pins.length) {
+            for (const pin of pins) freed.add(pin);
+            noteFreed(pins, `${first.control}, worked first`);
+            use(loaded.read(now, freed, slid));
+            freedPins = Math.max(freedPins, freed.size);
+          }
+        }
         const b = worked(p);
         const went = kin.parentLink(b) ? turn(b, first.by) : 0;
         if (Math.abs(went) < 0.9 * Math.abs(first.by)) why.push(`${first.control}, worked first, went ${round(went)} of ${first.by}`);
