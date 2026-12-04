@@ -517,7 +517,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-has-no-blue-pin-at-y-minus-400) | door-2-has-no-blue-pin-at-y-minus-400 | removes `6558.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
-| [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 250 -123 420, turned | Proposed, not applied until signed off |
+| [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
 | [42093-1](#42093-1-8-tooth-on-the-engine-shaft) | 8-tooth-on-the-engine-shaft | adds 1 line to the main model | Signed off by Erik, 2026-11-15 |
@@ -1534,9 +1534,9 @@ is read with its part at 0 -80 -80.
 
 ### 42083-1: speed-key-in-its-hole
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
-The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. Book 2 page 310 (42083-1-2.pdf) shows it in place: the axle goes 3 to 4 studs into a hole above and behind the left rear hub, likely the 59443 p2099, into the shaft under the wing (docs/audits, the build-step answers; medium, measured on a perspective picture). Placed with the axle along that hole's line (x, at y -143, z 440), 3.5 studs (70 LDU) in from its outer face at x 210, its tip at x 140; the key's turn about the axle is as built.
+The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. The second booklet (omr/instructions/42083-1-2.pdf) draws it in place on page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310): behind the left rear wheel, with a two-way turning arrow on it and one at the wing, its inset showing the axle going into the structure there. Steps 504 to 512 (pages 28 to 31: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=28, #page=29, #page=30, #page=31) show the hole: step 504 puts a yellow 7L axle through the wing's cranks, step 506 fits a yellow 2L axle connector on its end, and step 512's picture has that yellow end standing out beside the left rear wheel. In the file these are p1934 4519, p1938 59443 and p1906 59443, all yellow, on the line y -143, z 420 along x. Placed with the key's axle on that line, its tip at x 130 (one stud into p1938) and its outer end at x 350; the key's turn about the axle is as built. On its way the axle passes through the round cross hole of the blue p1768 (15100, in 42083 - chiron.ldr), which runs along the same line from x 150 to 170, its pin down in the frame p1765: a guide for the key, not in its way (by the LDraw shapes; the reading joins them by a revolute).
 
 In the main model, the line
 
@@ -1544,7 +1544,7 @@ In the main model, the line
 1 272 426 -10 365 0.866 0 -0.5 0 1 0 0.5 0 0.866 42083 - startkey.ldr
 ```
 
-is read with its part at 250 -123 420, turned to 0 0 -1 0 1 0 1 0 0.
+is read with its part at 240 -123 400, turned to 0 0 -1 0 1 0 1 0 0.
 
 ### 42083-1: ring-p398-in-its-catch
 
