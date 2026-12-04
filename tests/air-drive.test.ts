@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { airDrive, airDriveByLever } from '../src/airDrive.ts';
@@ -19,6 +20,21 @@ async function load(set: string) {
   };
   return { parts, mech, traces, byLever, read };
 }
+
+// A one-port cylinder on a valve's outlet (decision 562): built here, as no set's file has one so.
+describe('a one-port cylinder', () => {
+  const at = (x: number, y: number) => new Matrix4().makeTranslation(x, y, 0);
+  const parts = [{ name: '4694c04.dat', color: 0, matrix: at(0, 0) }, { name: '4701.dat', color: 0, matrix: at(100, 0) }, { name: '337.dat', color: 0, matrix: at(100, -150) }];
+  const mech = { bodyOf: [0, 1, 2], roles: ['air valve', 'air cylinder', 'air piston'], airCylinders: [{ cylinder: 1, piston: 2 }], joints: [{ kind: 'slide', bodyA: 1, bodyB: 2, from: new Vector3(100, -150, 0), to: new Vector3(100, -170, 0) }] } as any;
+  const traces = [{ cylinder: 1, port: 'only' as const, stroke: 'both' as const, valve: 0, nozzle: 'outlet 0' as const, via: [] }];
+  const read = (place: 'down' | 'middle' | 'up') => {
+    const r = airDrive(mech, parts as any, traces as any, new Map([[0, place]]));
+    return { drives: r.drives.map((d) => [d.joint, d.way, d.stroke]), held: r.held.map((h) => h.why), free: r.free.map((f) => [f.joint, f.why]) };
+  };
+  it('extends where its port has the air, out along -y as the piston stands', () => expect(read('down')).toEqual({ drives: [[0, 1, 'extend']], held: [], free: [] }));
+  it('is free where its port is vented: neither driven nor held, its load returns it', () => expect(read('up')).toEqual({ drives: [], held: [], free: [[0, 'vented']] }));
+  it('is held with the lever in the middle', () => expect(read('middle')).toEqual({ drives: [], held: ['closed'], free: [] }));
+});
 
 const ready = (file: string) => existsSync(file) && existsSync('ldraw/parts/4694c04.dat');
 

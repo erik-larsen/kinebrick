@@ -38,9 +38,20 @@ export interface AirHeld {
   why: 'closed' | 'no lever' | 'both ways'; // its valves in the middle; fed by no valve (a pump, or nothing traced); pressed both ways
 }
 
+// A one-port cylinder's slide whose port the valve's place vents (decision 562): the air neither
+// drives it nor holds it, and it goes where its load puts it (the 8851's boom, stick and bucket
+// fall back under their weight, as its booklet's page 2 shows). Not in the air-held set.
+export interface AirFree {
+  joint: number;
+  cylinder: number;
+  piston: number;
+  why: 'vented';
+}
+
 export interface AirDriveResult {
   drives: AirDrive[];
   held: AirHeld[];
+  free: AirFree[];
 }
 
 const base = (name: string) => name.replace(/^.* - /, '');
@@ -65,6 +76,7 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
   const data = valveData();
   const drives: AirDrive[] = [];
   const held: AirHeld[] = [];
+  const free: AirFree[] = [];
   for (const { cylinder, piston } of mech.airCylinders ?? []) {
     // A pump's plunger slides in it too, but no air drives it (see springPumps).
     if (mech.roles[cylinder] === 'air pump') continue;
@@ -73,21 +85,25 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
     const ports = traces.filter((t) => t.cylinder === cylinder);
     const pressed: { stroke: 'extend' | 'retract'; valve: number; place: Place }[] = [];
     let fedByLever = false;
+    let vented = false;
     for (const t of ports) {
       if (t.valve === undefined || !t.nozzle || t.nozzle === 'inlet') continue;
       const v = data[base(parts[t.valve].name)];
       if (!v) continue;
       fedByLever = true;
       const place = places.get(t.valve) ?? 'middle';
-      if (v.joins[place].air === t.nozzle) pressed.push({ stroke: t.stroke === 'retract' ? 'retract' : 'extend', valve: t.valve, place });
+      // A one-port cylinder's port ("only"): air extends it; vented, its load returns it.
+      if (v.joins[place].air === t.nozzle) pressed.push({ stroke: t.port === 'only' || t.stroke !== 'retract' ? 'extend' : 'retract', valve: t.valve, place });
+      else if (t.port === 'only' && v.joins[place].vents === t.nozzle) vented = true;
     }
     const ways = new Set(pressed.map((p) => p.stroke));
     if (ways.size === 1) {
       const p = pressed[0];
       drives.push({ joint: slide.joint, way: (p.stroke === 'extend' ? slide.extend : -slide.extend) as 1 | -1, cylinder, piston, stroke: p.stroke, valve: p.valve, place: p.place });
-    } else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : fedByLever ? 'closed' : 'no lever' });
+    } else if (vented && !ways.size) free.push({ joint: slide.joint, cylinder, piston, why: 'vented' });
+    else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : fedByLever ? 'closed' : 'no lever' });
   }
-  return { drives, held };
+  return { drives, held, free };
 }
 
 // For each valve and each place of its lever, the others in the middle: the drive.
