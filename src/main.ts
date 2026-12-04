@@ -228,6 +228,40 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new Scene();
 scene.background = new Color(0xe4e8ee);
+// The dark theme, which the viewer opens in: the background black. The moon button on the title
+// card switches to the light theme and back, and the browser remembers the choice (where it
+// may), so it holds from model to model.
+const LIGHT_BACKGROUND = 0xe4e8ee;
+const DARK_BACKGROUND = 0x000000;
+// The ground grid's lines are multiplied by this: as they are on the light background, and
+// dimmed on the black one, where they would otherwise outshine the model.
+const gridTint = new Color(0xffffff);
+const themeButton = document.getElementById('theme')!;
+function setDarkTheme(dark: boolean) {
+  scene.background = new Color(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+  gridTint.set(dark ? 0x383838 : 0xffffff);
+  document.documentElement.classList.toggle('light', !dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#e4e8ee');
+  themeButton.setAttribute('aria-pressed', String(dark));
+}
+function storedTheme(): string | null {
+  try {
+    return localStorage.getItem('kinebrick-theme');
+  } catch {
+    return null;
+  }
+}
+// Dark unless the light theme was chosen. A thumbnail is always drawn light.
+setDarkTheme(storedTheme() !== 'light' && !params.has('thumb'));
+themeButton.addEventListener('click', () => {
+  const dark = themeButton.getAttribute('aria-pressed') !== 'true';
+  setDarkTheme(dark);
+  try {
+    localStorage.setItem('kinebrick-theme', dark ? 'dark' : 'light');
+  } catch {
+    // No storage (a private window): the theme holds until the page is left.
+  }
+});
 scene.add(new HemisphereLight(0xffffff, 0x777777, 2.5));
 const sun = new DirectionalLight(0xffffff, 2);
 sun.position.set(100, 200, 150);
@@ -1534,6 +1568,7 @@ function frameCamera(model: Object3D, groundY: number | null): GridHelper {
   controls.target.copy(center);
   camera.position.copy(center).add(new Vector3(0.9, 0.7, 1.1).multiplyScalar(size));
   const grid = new GridHelper(size * 6, 60, 0x9aa3b0, 0xc4cad3);
+  grid.material.color = gridTint; // dimmed with the dark theme (see setDarkTheme)
   grid.userData.cell = (size * 6) / 60;
   grid.userData.home = grid.position.clone(); // where it starts, under the camera's target
   // The scene is the right way up, so LDraw's y is flipped.
