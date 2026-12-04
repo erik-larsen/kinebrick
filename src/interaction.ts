@@ -184,6 +184,9 @@ interface Drag {
 // loader's turntable 2.67 degrees, and its steering and front wheels with it. On by default;
 // ?pushstill=off in the viewer turns it off.
 const PUSH_STILL = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushstill') !== 'off';
+// The push-ends rule (decision 517; see Kinematics.pushStepHoldingEnds): a slide resting at an end of
+// its travel is one-sided for a push step. On unless the address says pushends=off, for comparing.
+const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushends') !== 'off';
 
 // The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): the pivots on its
 // path to the root, past the joint it hangs on, that the exact motion of that joint (jointMotion)
@@ -553,31 +556,28 @@ export function setUpInteraction(s: InteractionSetup) {
       const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';
       const pairs: ([number, number] | null)[] = [];
       const stills: boolean[] = [];
-      const how = s.kin.pushStepHoldingEnds(
-        d.body,
-        (allowed) => {
-          let motions = all;
-          if (stills.length > 0) {
-            const freeNow = s.kin.freeMotions();
-            const ownNow = s.kin.ownMotions(freeNow, d.body, g);
-            motions = ownNow.length ? ownNow : freeNow;
-          }
-          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode);
-          if (!step) return 'none';
-          stills.push(step.still);
-          const before = s.kin.snapshot();
-          s.kin.advance(step.motion, 1);
-          if (allowed()) return 'moved';
-          s.kin.restore(before);
-          return 'blocked';
-        },
-        () => {
-          const pair = s.blockedBy();
-          pairs.push(pair);
-          return pair === null;
-        },
-        (h) => h === 'moved',
-      );
+      const take = (allowed: () => boolean) => {
+        let motions = all;
+        if (stills.length > 0) {
+          const freeNow = s.kin.freeMotions();
+          const ownNow = s.kin.ownMotions(freeNow, d.body, g);
+          motions = ownNow.length ? ownNow : freeNow;
+        }
+        const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode);
+        if (!step) return 'none';
+        stills.push(step.still);
+        const before = s.kin.snapshot();
+        s.kin.advance(step.motion, 1);
+        if (allowed()) return 'moved';
+        s.kin.restore(before);
+        return 'blocked';
+      };
+      const allowed = () => {
+        const pair = s.blockedBy();
+        pairs.push(pair);
+        return pair === null;
+      };
+      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
       const pair = how === 'moved' ? null : pairs[0];
