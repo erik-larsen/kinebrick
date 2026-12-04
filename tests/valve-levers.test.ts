@@ -15,6 +15,13 @@ describe("a valve lever's places", () => {
     const casing = new Matrix4().makeRotationY(1).setPosition(10, 20, 30);
     expect(leverAngle(casing, casing.clone().multiply(down))).toBeCloseTo(Math.PI / 6, 6);
   });
+  it("reads a V2 valve's rotor from its own neutral turn, as 19474-f2 places it for the Down place", () => {
+    const neutral = [-1, 0, 0, 0, 0, 1, 0, 1, 0];
+    const f2 = new Matrix4().set(-1, 0, 0, 0, 0, -0.5, 0.86603, 0, 0, 0.86603, 0.5, 0, 0, 0, 0, 1);
+    const f1 = new Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+    expect(leverAngle(new Matrix4(), f2, neutral)).toBeCloseTo(Math.PI / 6, 4);
+    expect(leverAngle(new Matrix4(), f1, neutral)).toBeCloseTo(0, 6);
+  });
   it('gives the nearest place, and how far the lever turns to each', () => {
     expect(placeAt(lever, 0.4)).toBe('down');
     expect(placeAt(lever, 0.1)).toBe('middle');
