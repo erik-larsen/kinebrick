@@ -433,7 +433,9 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
   const wheelsetsOn = (b: number) => riders.filter((r) => axlesOf(b).has(r.body));
   type Chain = { nodes: number[]; pivots: Vector3[] }; // pivots[k] joins nodes[k] and nodes[k + 1]
   const chainOf = (car: number): Chain | 'none' | 'not a chain' => {
-    let edges = mech.joints.filter((j) => upright(j) && carOf(j.bodyA) === car && carOf(j.bodyB) === car && (wheelsetsOn(j.bodyA).length > 0 || wheelsetsOn(j.bodyB).length > 0) && !axlesOf(j.bodyA).has(j.bodyB));
+    // (Not a coupling's swivel: its holder turning on a bogie, between two cars, as the 7745's.)
+    const couplers = parts.flatMap((p, i) => (['coupling', 'magnet'].includes(mech.roles[i]) ? [new Vector3().setFromMatrixPosition(p.matrix)] : []));
+    let edges = mech.joints.filter((j) => upright(j) && carOf(j.bodyA) === car && carOf(j.bodyB) === car && (wheelsetsOn(j.bodyA).length > 0 || wheelsetsOn(j.bodyB).length > 0) && !axlesOf(j.bodyA).has(j.bodyB) && !couplers.some((p) => p.distanceTo(j.from) < REACH));
     const degrees = () => {
       const n = new Map<number, number>();
       for (const j of edges) for (const b of [j.bodyA, j.bodyB]) n.set(b, (n.get(b) ?? 0) + 1);
@@ -504,7 +506,11 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
       const turned = c.mean.clone().applyMatrix4(levelMove(angle, new Vector3()));
       moves.set(c.car, kept ? lifted(ct.y - c.centers.reduce((sum, p) => sum + p.y, 0) / c.centers.length) : levelMove(angle, ct.clone().sub(turned)));
       // A car on a chain of pivots: set by them (see chainOf).
-      const chain = kept ? 'none' : chainOf(c.car);
+      // (Not a car coupled as built to the next or the one before: it keeps the gap the file gives
+      // it, which the chain's place would change by a little, enough to read the two cars as one
+      // where their magnets meet, as the 7745's did.)
+      const coupledAsBuiltHere = coupledToNext || (k > 0 && coupledAsBuilt(train[k - 1], c));
+      const chain = kept || coupledAsBuiltHere ? 'none' : chainOf(c.car);
       if (chain === 'not a chain') unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (its pivots make no chain)`);
       if (typeof chain === 'object') {
         let { nodes, pivots } = chain;
@@ -521,6 +527,11 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
         }
         const drift = (g[g.length - 1] - (middle + along(pivots[pivots.length - 1]))) / 2;
         const places = g.map((x) => x - drift);
+        // (Not past a line's end, where every place would be the end's.)
+        if (!run.loop && places.some((x) => x < run.start || x > run.length)) {
+          unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (its pivots run off the track's end)`);
+          return;
+        }
         const targets = places.map((x) => at(x).point);
         // (Its wheels to the rail heads, as a car set on its wheelsets is.)
         const height = targets.reduce((sum, p) => sum + p.y, 0) / targets.length;
@@ -634,11 +645,15 @@ function writeChains(lines: string[], lineOf: number[], partMove: Map<number, Ma
   const nameOf = (i: number) => tokensOf(i).slice(14).join(' ');
   const blocks = new Map<string, number[]>();
   lines.forEach((l, i) => /^\s*1\s/.test(l) && blocks.set(fileOf[i], [...(blocks.get(fileOf[i]) ?? []), i]));
-  // How many parts a line places, in the order the model is read (a shortcut may be several).
+  // How many parts a line places, as the model is read (a shortcut may be several, an embedded
+  // part one): the line read alone as the main model, with every block of the file after it.
+  const [mainStart, mainEnd] = mainRange(lines);
+  const before = [...lines.slice(0, mainStart), ...(mainStart < mainEnd && /FILE/i.test(lines[mainStart]) ? [lines[mainStart]] : [])];
+  const after = lines.slice(mainEnd);
   const counts = new Map<string, number>();
   const countOf = (i: number): number => {
     const name = nameOf(i).toLowerCase();
-    if (!counts.has(name)) counts.set(name, blocks.has(name) && name !== '' ? blocks.get(name)!.reduce((sum, k) => sum + countOf(k), 0) : readText(`1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${nameOf(i)}`).length);
+    if (!counts.has(name)) counts.set(name, readText([...before, `1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${nameOf(i)}`, ...after].join('\n')).length);
     return counts.get(name)!;
   };
   const placements = (name: string) => lines.filter((l) => /^\s*1\s/.test(l) && l.trim().split(/\s+/).slice(14).join(' ').toLowerCase() === name).length;
@@ -671,9 +686,13 @@ function writeChains(lines: string[], lineOf: number[], partMove: Map<number, Ma
   for (const [line, first] of firstOf) {
     const own = lineOf.flatMap((l, p) => (l === line ? [p] : []));
     if (!own.some((p) => partMove.has(p))) continue;
-    if (countOf(line) !== own.length) throw new Error(`line ${line + 1} reads as ${countOf(line)} parts, not ${own.length}`);
     const edits = new Map<number, string>();
     const cars = new Set(own.filter((p) => partMove.has(p)).map(carOf));
+    // (A line read as other than its parts: its cars set as a whole.)
+    if (countOf(line) !== own.length) {
+      for (const car of cars) failed.add(car);
+      continue;
+    }
     if (write(line, first, new Matrix4(), new Matrix4(), edits)) byLine.set(line, { edits, cars });
     else for (const car of cars) failed.add(car);
   }
