@@ -1,8 +1,8 @@
 {
   "set": "42111-1",
-  "commit": "f8fb003c",
-  "date": "2026-12-04T00:26:48.970Z",
-  "load": 4.6,
+  "commit": "ac6eee85",
+  "date": "2026-12-04T03:23:18.823Z",
+  "load": 6.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,14 @@
     "settle": true
   },
   "parts": 1055,
-  "seconds": 193,
+  "seconds": 202,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on the rear shelf behind the roof steers the front wheels (hand of God steering): its upright shaft turns, through bevel gears, a shaft running forward through the car to the steering rack between the front wheels.",
       "verdict": "shown",
-      "msOneCall": 166,
-      "msNextCall": 65,
+      "msOneCall": 159,
+      "msNextCall": 64,
       "msPerStep": 19,
       "time": {
         "open": 5,
@@ -26,7 +26,7 @@
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 14
+        "B": 16
       },
       "stop": {
         "control": "p136 18575",
@@ -47,8 +47,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.628,
-          "ms": 490,
-          "msOneCall": 166,
+          "ms": 489,
+          "msOneCall": 159,
           "msNextCall": 64,
           "stops": [
             "286/294"
@@ -101,9 +101,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.628,
-          "ms": 369,
-          "msOneCall": 50,
-          "msNextCall": 65,
+          "ms": 368,
+          "msOneCall": 51,
+          "msNextCall": 62,
           "stops": [
             "285/293"
           ],
@@ -253,22 +253,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 20
+      "seconds": 22
     },
     {
       "function": 2,
       "does": "Rolling the car turns the V8 engine: the rear wheels drive the differential, whose ring gear turns a drive shaft running forward under the car through a universal joint; at the front a 16 tooth gear on it drives a 16 tooth idler, which drives the crankshaft, pumping the eight pistons, and a chain from the crankshaft turns the supercharger's pulley on top of the engine.",
       "verdict": "shown",
-      "msOneCall": 152,
-      "msNextCall": 53,
-      "msPerStep": 26,
+      "msOneCall": 177,
+      "msNextCall": 57,
+      "msPerStep": 22,
       "time": {
-        "open": 7,
+        "open": 8,
         "collisions": 0,
         "first": 0,
         "reach": 2,
-        "A": 5,
-        "B": 31
+        "A": 4,
+        "B": 30
       },
       "stop": null,
       "stops": [],
@@ -278,9 +278,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1176,
-          "msOneCall": 152,
-          "msNextCall": 52,
+          "ms": 1113,
+          "msOneCall": 177,
+          "msNextCall": 53,
           "stops": [],
           "moved": {
             "p8 62821": [
@@ -330,9 +330,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1147,
+          "ms": 967,
           "msOneCall": 45,
-          "msNextCall": 52,
+          "msNextCall": 57,
           "stops": [],
           "moved": {
             "p8 62821": [
@@ -382,9 +382,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1009,
-          "msOneCall": 41,
-          "msNextCall": 47,
+          "ms": 943,
+          "msOneCall": 49,
+          "msNextCall": 52,
           "stops": [],
           "moved": {
             "p8 62821": [
@@ -434,9 +434,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1028,
-          "msOneCall": 37,
-          "msNextCall": 53,
+          "ms": 971,
+          "msOneCall": 44,
+          "msNextCall": 54,
           "stops": [],
           "moved": {
             "p8 62821": [
@@ -664,16 +664,16 @@
       "function": 3,
       "does": "The rear differential lets the rear wheels turn at different speeds in a bend.",
       "verdict": "shown",
-      "msOneCall": 117,
-      "msNextCall": 28,
-      "msPerStep": 5,
+      "msOneCall": 114,
+      "msNextCall": 30,
+      "msPerStep": 6,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -683,9 +683,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 304,
-          "msOneCall": 117,
-          "msNextCall": 28,
+          "ms": 358,
+          "msOneCall": 114,
+          "msNextCall": 30,
           "stops": [],
           "moved": {
             "p473 56908": [
@@ -699,9 +699,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 209,
-          "msOneCall": 13,
-          "msNextCall": 20,
+          "ms": 250,
+          "msOneCall": 16,
+          "msNextCall": 23,
           "stops": [],
           "moved": {
             "p473 56908": [
@@ -756,22 +756,22 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 17
     },
     {
       "function": 4,
       "does": "The front wheels have independent suspension: each rides on a pair of suspension arms, sprung by its own shock absorber, and rises and falls on its own.",
       "verdict": "shown",
-      "msOneCall": 131,
-      "msNextCall": 29,
-      "msPerStep": 31,
+      "msOneCall": 126,
+      "msNextCall": 31,
+      "msPerStep": 38,
       "time": {
-        "open": 7,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 8,
+        "reach": 9,
         "A": 1,
-        "B": 24
+        "B": 26
       },
       "stop": null,
       "stops": [],
@@ -781,9 +781,9 @@
           "way": 1,
           "asked": 0.23,
           "went": 0.23,
-          "ms": 298,
-          "msOneCall": 131,
-          "msNextCall": 29,
+          "ms": 307,
+          "msOneCall": 126,
+          "msNextCall": 31,
           "stops": [],
           "moved": {
             "p297 15460": [
@@ -813,9 +813,9 @@
           "way": -1,
           "asked": 0.03,
           "went": -0.03,
-          "ms": 30,
-          "msOneCall": 23,
-          "msNextCall": 29,
+          "ms": 37,
+          "msOneCall": 28,
+          "msNextCall": 31,
           "stops": [],
           "moved": {
             "p297 15460": [
@@ -845,9 +845,9 @@
           "way": 1,
           "asked": 0.03,
           "went": 0.03,
-          "ms": 31,
-          "msOneCall": 24,
-          "msNextCall": 28,
+          "ms": 38,
+          "msOneCall": 30,
+          "msNextCall": 30,
           "stops": [],
           "moved": {
             "p297 15460": [
@@ -877,8 +877,8 @@
           "way": -1,
           "asked": 0.23,
           "went": -0.23,
-          "ms": 167,
-          "msOneCall": 21,
+          "ms": 182,
+          "msOneCall": 22,
           "msNextCall": 27,
           "stops": [],
           "moved": {
@@ -1035,21 +1035,21 @@
           ]
         }
       ],
-      "seconds": 41
+      "seconds": 43
     },
     {
       "function": 8,
       "does": "The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger.",
       "verdict": "shown",
-      "msOneCall": 138,
-      "msNextCall": 46,
-      "msPerStep": 155,
+      "msOneCall": 144,
+      "msNextCall": 44,
+      "msPerStep": 163,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
+        "A": 0,
         "B": 11
       },
       "stop": null,
@@ -1060,9 +1060,9 @@
           "way": 1,
           "asked": 0.03,
           "went": 0.03,
-          "ms": 155,
-          "msOneCall": 138,
-          "msNextCall": 46,
+          "ms": 163,
+          "msOneCall": 144,
+          "msNextCall": 44,
           "stops": [],
           "moved": {
             "p721 15458": [
@@ -1080,9 +1080,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 245,
-          "msOneCall": 36,
-          "msNextCall": 42,
+          "ms": 191,
+          "msOneCall": 29,
+          "msNextCall": 43,
           "stops": [],
           "moved": {
             "p721 15458": [
@@ -1150,7 +1150,7 @@
           ]
         }
       ],
-      "seconds": 16
+      "seconds": 17
     },
     {
       "function": 9,
@@ -1165,7 +1165,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 29
+        "B": 30
       },
       "stop": null,
       "stops": [],
@@ -1282,22 +1282,22 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 34
+      "seconds": 35
     },
     {
       "function": 10,
       "does": "The red lever between the seats works the wheelie bar: pushing it swings a bar down under the car, so the car rears up as in the film.",
       "verdict": "shown",
-      "msOneCall": 81,
-      "msNextCall": 36,
-      "msPerStep": 12,
+      "msOneCall": 88,
+      "msNextCall": 51,
+      "msPerStep": 16,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 2,
-        "B": 14
+        "A": 3,
+        "B": 15
       },
       "stop": {
         "control": "p328 2825",
@@ -1321,9 +1321,9 @@
           ],
           "asked": 1.5,
           "went": 0,
-          "ms": 86,
-          "msOneCall": 81,
-          "msNextCall": 36,
+          "ms": 94,
+          "msOneCall": 88,
+          "msNextCall": 51,
           "stops": [
             "170/180"
           ],
@@ -1359,9 +1359,9 @@
           ],
           "asked": 0.73,
           "went": -0.73,
-          "ms": 307,
-          "msOneCall": 65,
-          "msNextCall": 32,
+          "ms": 394,
+          "msOneCall": 78,
+          "msNextCall": 40,
           "stops": [],
           "moved": {
             "p326 15462": [
@@ -1471,7 +1471,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 22
+      "seconds": 24
     }
   ]
 }

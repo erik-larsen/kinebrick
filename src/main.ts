@@ -145,6 +145,8 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
 const INSTANCED_CONDITIONAL_LINES = true;
+// The free-parts rule (see Options.freeParts in kinematics.ts): "wheels" unless ?freeparts=off (or all) asks otherwise.
+const FREE_PARTS: { freeParts?: 'off' | 'wheels' | 'all' } = ['off', 'wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'off' | 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
@@ -757,7 +759,7 @@ async function start() {
   let scrub = SCRUB_PARAM ?? modelScrub;
   // Whether the model is lifted off the ground (see LIFTED).
   let lifted = LIFTED;
-  let kin = new Kinematics(mech, { lifted });
+  let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   kin.scrub = scrub / 100;
   let sliders: Slider[] = [];
   let sticks: Stick[] = [];
@@ -864,7 +866,7 @@ async function start() {
       box.applyMatrix4(placed[i].matrix);
       return [{ part: i, min: box.min, max: box.max }];
     });
-    kin = new Kinematics(mech, { lifted });
+    kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
@@ -1433,7 +1435,7 @@ async function start() {
   gui.add(settings, 'lifted').name('Lift off the ground').onChange((on: boolean) => {
     lifted = on;
     const was = kin;
-    kin = new Kinematics(mech, { lifted });
+    kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     kin.scrub = scrub / 100;
     kin.poseAs(was.poses, was.jointAngles);
     for (const body of was.frozenBodies()) kin.toggleFreeze(body);
