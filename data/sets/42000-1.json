@@ -70,21 +70,54 @@
         }
       },
       {
-        "does": "The black knob on the side behind the cockpit, with the yellow selector lever above it, works two things: with the lever one way, the knob tilts the rear wing's upper flap (a small linear actuator behind the engine pushes it); with the lever the other way, it lifts the whole engine cover, raised by two small linear actuators beside the engine.",
+        "does": "The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it.",
         "mechanisms": [
           "function-selector: 2 functions",
-          "linear-actuator: rear wing flap",
-          "linear-actuator: engine cover"
+          "linear-actuator: rear wing flap"
         ],
-        "source": "book 1: steps 4-12 (the gearbox with driving ring and the yellow lever); book 3: step 104 (the yellow arrows on the lever, knob and wing); function page book 3 p42 (insets 1 and 2)",
+        "source": "book 3 page 42 inset 1 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6044017.pdf#page=42): the lever pushed toward the rear, the knob turned, the wing's flap moved; book 1 steps 4-12 (the gearbox with driving ring and the yellow lever); book 3 step 104 (the yellow arrows on the lever, knob and wing)",
         "control": "p158 32270",
+        "first": [
+          {
+            "control": "p155 6539",
+            "by": -10
+          }
+        ],
         "moves": [
           "p105 92693c01",
-          "p252 3706",
+          "p252 3706"
+        ],
+        "note": "the selector lever p251 32526 turns on the pin p244 and, through the link p249 32523, the change-over catch p246 6641 on its axle p247, whose fork slides the driving ring p155 6539 between the clutch gears p156 and p177 6542b; with the lever's handle toward the rear the ring stands toward p177 (-10 LDU), as the file's geometry has it. The first step names the ring: in the file the lever is held by its friction pins (worked first, it goes 0 of 0.4 rad)",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 548: the knob's two functions split by the selector lever, as book 3 page 42's insets 1 and 2 draw them"
+        }
+      },
+      {
+        "does": "The same knob, with the yellow selector lever pushed toward the front, lifts the whole engine cover: two small linear actuators beside the engine raise it.",
+        "mechanisms": [
+          "function-selector: 2 functions",
+          "linear-actuator: engine cover"
+        ],
+        "source": "book 3 page 42 inset 2 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6044017.pdf#page=42): the lever pushed toward the front, the knob turned, the engine cover lifted",
+        "control": "p158 32270",
+        "first": [
+          {
+            "control": "p155 6539",
+            "by": 10
+          }
+        ],
+        "moves": [
           "p1089 92693c01",
           "p1161 92693c01"
         ],
-        "note": "the selector lever is p251 32526, which slides the change-over catch p246 6641 and the driving ring p155 6539 between the clutch gears p156 6542b and p177 6542b; which lever position gives which function isn't stated plainly, and the engine cover's own parts weren't pinned down"
+        "note": "split from the knob's function (decision 548); the ring p155 stands toward p156 (+10 LDU). The engine cover's own parts weren't pinned down",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 548: the knob's two functions split by the selector lever, as book 3 page 42's insets 1 and 2 draw them"
+        }
       },
       {
         "does": "Each front wheel rides on double wishbones with a pushrod to a rocker inside the nose, which works a shock absorber lying across the car (pushrod suspension).",
@@ -146,14 +179,14 @@
     ]
   },
   "generated": {
-    "commit": "d3d8692f",
+    "commit": "bff0e789",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 39,
+    "seconds": 85,
     "counts": {
       "works": 4,
       "no": 1,
-      "partly": 1,
+      "partly": 2,
       "not back": 1,
       "moved whole": 1,
       "skipped": 1
@@ -287,7 +320,7 @@
             1.1
           ]
         ],
-        "seconds": 5
+        "seconds": 5.8
       },
       {
         "result": "no",
@@ -367,38 +400,90 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.3
+        "seconds": 1.7
+      },
+      {
+        "result": "partly",
+        "hold": {
+          "reason": "The viewer's sweep does not show it: the first step, the driving ring p155 6539 slid 10 LDU into the flap's gear, is not one the sweep can make in the viewer (\"it has no joint to turn, or didn't turn\"), so the knob turns 18.1 rad and the flap's actuator p105 and axle p252 stay still, in the viewer's own turn and under the hand. The check passes it with the ring set (4.53 and 18.1 rad). Viewer sweep at 963bc1b1, decision 565.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              4.53,
+              -18.1
+            ]
+          ],
+          "rates": [
+            {
+              "p105 92693c01": [
+                0.000966,
+                7.18e-13
+              ],
+              "p252 3706": [
+                0.0204,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                15.85,
+                100.26
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                15.85,
+                100.26
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "strayed": [
+            "p153 3737"
+          ],
+          "stop": [
+            [
+              "dead point",
+              null
+            ]
+          ],
+          "seconds": 38.6
+        }
       },
       {
         "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.03,
+            -0.07
           ]
         ],
         "still": [
-          "p105 92693c01",
-          "p252 3706",
           "p1089 92693c01",
           "p1161 92693c01"
         ],
         "rates": [
           {
-            "p105 92693c01": [
-              0,
-              0
-            ],
-            "p252 3706": [
-              0,
-              0
-            ],
             "p1089 92693c01": [
-              0,
-              0
+              0.00277,
+              8.53e-13
             ],
             "p1161 92693c01": [
-              0,
+              0.00277,
               0
             ]
           }
@@ -427,12 +512,35 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "cause": "part-fixed",
-        "detail": "p105 92693c01",
-        "seconds": 2.5
+        "judged": [
+          1
+        ],
+        "cause": "stopped-early",
+        "collisionStops": [
+          [
+            0,
+            1,
+            809,
+            890,
+            0.03,
+            0.03
+          ],
+          [
+            0,
+            -1,
+            811,
+            889,
+            0.07,
+            0.07
+          ]
+        ],
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -566,7 +674,7 @@
             0.07
           ]
         ],
-        "seconds": 4.8
+        "seconds": 5.8
       },
       {
         "result": "works",
@@ -690,7 +798,7 @@
             "p459 4254"
           ]
         ],
-        "seconds": 5.4
+        "seconds": 5.9
       },
       {
         "result": "skipped",
@@ -760,16 +868,16 @@
           [],
           []
         ],
-        "seconds": 16.5
+        "seconds": 20.4
       }
     ],
-    "peak": 837,
+    "peak": 815,
     "replay": {
-      "code": "d56d74afbca6bd541da9d4f30ddd065a0f0cb11ec2ffc48432fd34fcd94f6f05",
+      "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "fd3b3c3a03846314fb13912ab7167d028402d77f450b55c080569d3b30dd92e5",
       "plan": "one",
-      "readings": "8856f0342f03c032cef3c10abadc58432da386da04787130176bf683fdc0f62b"
+      "readings": "a58a2e78ce7f3107f15f2931849e71eb518a2a14a4c4be0db674355b917a4609"
     }
   }
 }
