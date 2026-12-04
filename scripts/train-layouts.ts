@@ -31,6 +31,7 @@ import { parseModel } from '../src/ldr.ts';
 import { applyErrata } from '../src/errata.ts';
 import { drawnDirectly } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
+import { ANGLE_TOLERANCE } from '../src/inference/shared.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { trainFunctions } from './train-checks.ts';
@@ -364,7 +365,10 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     // first car's wheelsets to the last's, as the file lists them).
     if (g !== null && u.dot(at(g).t) < 0) u.negate();
     if (g === null && u.dot(row) < 0) u.negate();
-    const ends = [...centers, ...magnets.filter((m) => magnetCar(m) === car).map(partAt)].map((p) => p.clone().sub(mean).dot(u));
+    // (Its ends: its wheelsets, its magnets, and every part of it (decision 563): a car with no
+    // magnets reaches past its wheelsets, as the 10233's, whose cars were closed up wheelset to
+    // wheelset and set 130 LDU into each other.)
+    const ends = [...centers, ...magnets.filter((m) => magnetCar(m) === car).map(partAt), ...parts.flatMap((_, i) => (find(i) === car ? [partAt(i)] : []))].map((p) => p.clone().sub(mean).dot(u));
     return { car, mine, centers, mean, u, g, front: Math.min(...ends), rear: Math.max(...ends), wheels: centers.map((c) => c.clone().sub(mean).dot(u)) };
   });
   // The trains: the cars on the track in order along it, a car joining the one before it if
@@ -410,6 +414,61 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     }
     return best.g;
   };
+  // A car's bogies (decision 563): a body joined to the car by a revolute joint about the upright
+  // (a bogie plate's pin in a train base's hole), that carries wheelsets (its own, or on axles
+  // turning in it). Each turns on its pivot as the car rounds a curve, so a car with two of them
+  // is set with both pivots on the track's centre line, its body along the chord between them,
+  // and each bogie turned to the track's heading at its pivot. That turn is written into the line
+  // that places the bogie's submodel, so the bogie must be one submodel, placed once, holding
+  // nothing else of the car; a car whose bogies aren't (and a car with no bogies, or more) is set
+  // as a whole on its wheelsets' places, as before.
+  const up = new Vector3(0, -1, 0);
+  const upright = (j: (typeof mech.joints)[number]) => j.kind === 'revolute' && new Vector3().crossVectors(j.to.clone().sub(j.from).normalize(), up).length() < ANGLE_TOLERANCE;
+  const level = (j: (typeof mech.joints)[number]) => j.kind === 'revolute' && !upright(j);
+  type Bogie = { pivot: Vector3; riders: typeof riders; line: number; placed: Matrix4; frame: Matrix4 };
+  const fileOfLine: string[] = [];
+  {
+    let file = '';
+    let files = 0;
+    for (const line of lines) {
+      const m = /^\s*0\s+FILE\s+(.*\S)\s*$/i.exec(line);
+      if (m) file = files++ === 0 ? '' : m[1].toLowerCase();
+      fileOfLine.push(file);
+    }
+  }
+  const unplaced: string[] = [];
+  const bogiesOf = (car: number): Bogie[] | null => {
+    const found: Bogie[] = [];
+    for (const j of mech.joints) {
+      if (!upright(j) || carOf(j.bodyA) !== car || carOf(j.bodyB) !== car) continue;
+      for (const b of [j.bodyA, j.bodyB]) {
+        const axles = new Set([b, ...mech.joints.flatMap((k) => (level(k) && (k.bodyA === b || k.bodyB === b) ? [k.bodyA === b ? k.bodyB : k.bodyA] : []))]);
+        const own = riders.filter((r) => axles.has(r.body));
+        if (!own.length || riders.filter((r) => carOf(r.body) === car).length === own.length) continue;
+        // The bogie's submodel: the innermost one holding its first part, which must hold all of
+        // the bogie's parts and nothing else.
+        const mine = new Set([...axles].flatMap((x) => mech.bodies[x].parts));
+        const sub = parts[mech.bodies[b].parts[0]].submodel;
+        const within = parts[mech.bodies[b].parts[0]].within ?? [];
+        const inSub = parts.flatMap((p, i) => ((p.within ?? []).includes(sub ?? '') ? [i] : []));
+        if (!sub || inSub.length !== mine.size || inSub.some((i) => !mine.has(i))) return null;
+        const parent = (within[within.indexOf(sub) - 1] ?? '').toLowerCase();
+        const at = lines.flatMap((l, i) => (fileOfLine[i] === parent && /^\s*1\s/.test(l) && l.trim().split(/\s+/).slice(14).join(' ').toLowerCase() === sub.toLowerCase() ? [i] : []));
+        if (at.length !== 1) return null;
+        // The submodel's frame in the world: from its first part and that part's own line in it.
+        const first = parts.findIndex((p) => p.submodel === sub);
+        const own0 = lines.findIndex((l, i) => fileOfLine[i] === sub.toLowerCase() && /^\s*1\s/.test(l));
+        if (first < 0 || own0 < 0 || lines[own0].trim().split(/\s+/).slice(14).join(' ').toLowerCase() !== parts[first].name.toLowerCase()) return null;
+        const frame = parts[first].matrix.clone().multiply(lineMatrix(lines[own0].trim().split(/\s+/)).invert());
+        const placed = lineMatrix(lines[at[0]].trim().split(/\s+/));
+        found.push({ pivot: j.from.clone(), riders: own, line: at[0], placed, frame });
+      }
+    }
+    return found;
+  };
+  // A heading's turn, the shorter way, mod a half turn (a bogie runs either way).
+  const halfTurn = (a: number) => a - Math.PI * Math.round(a / Math.PI);
+  const bogieLines = new Map<number, string>();
   // A kept car's lift, one move for each lift (to a tenth of an LDU), so that a submodel holding
   // several cars lifted alike moves as one.
   const lifts = new Map<number, Matrix4>();
@@ -446,6 +505,37 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
       } else angle = heading(at(middle).t) - heading(c.u);
       const turned = c.mean.clone().applyMatrix4(levelMove(angle, new Vector3()));
       moves.set(c.car, kept ? lifted(ct.y - c.centers.reduce((sum, p) => sum + p.y, 0) / c.centers.length) : levelMove(angle, ct.clone().sub(turned)));
+      // A car with two bogies: its pivots on the centre line, the chord as long as they are apart.
+      const bogies = kept ? null : bogiesOf(c.car);
+      if (bogies === null) unplaced.push(`p${c.mine[0] ? mech.bodies[c.mine[0].body].parts[0] : '?'}`);
+      if (bogies?.length === 2) {
+        const [p1, p2] = [...bogies].sort((a, b) => a.pivot.clone().sub(c.mean).dot(c.u) - b.pivot.clone().sub(c.mean).dot(c.u));
+        const [s1, s2] = [p1, p2].map((b) => b.pivot.clone().sub(c.mean).dot(c.u));
+        const flat = (v: Vector3) => v.clone().setY(0);
+        const apart = flat(p2.pivot).distanceTo(flat(p1.pivot));
+        let [g1, g2] = [middle + s1, middle + s2];
+        for (let k = 0; k < 8; k++) {
+          const short = apart - flat(at(g2).point).distanceTo(flat(at(g1).point));
+          [g1, g2] = [g1 - short / 2, g2 + short / 2];
+        }
+        const [a, b] = [at(g1).point, at(g2).point];
+        const turn = heading(b.clone().sub(a)) - heading(p2.pivot.clone().sub(p1.pivot));
+        const mid = p1.pivot.clone().add(p2.pivot).multiplyScalar(0.5);
+        const goal = a.clone().add(b).multiplyScalar(0.5);
+        // (Its wheels to the rail heads, as a car set on its wheelsets is.)
+        const lift = c.mine.reduce((sum, r, i) => sum + (goal.y - radius(r)) - c.centers[i].y, 0) / c.mine.length;
+        const shift = flat(goal).sub(flat(mid.clone().applyMatrix4(levelMove(turn, new Vector3())))).setY(lift);
+        moves.set(c.car, levelMove(turn, shift));
+        for (const [bogie, g] of [[p1, g1], [p2, g2]] as const) {
+          // Its wheelsets' way after the car's turn, against the track's at its pivot.
+          const along = new Vector3().crossVectors(up, bogie.riders[0].axis).normalize();
+          const by = halfTurn(heading(at(g).t) - (heading(along) + turn));
+          const about = new Matrix4().makeTranslation(bogie.pivot.x, 0, bogie.pivot.z).multiply(levelMove(by, new Vector3())).multiply(new Matrix4().makeTranslation(-bogie.pivot.x, 0, -bogie.pivot.z));
+          const parent = bogie.frame.clone().multiply(bogie.placed.clone().invert());
+          const next = parent.clone().invert().multiply(about).multiply(parent).multiply(bogie.placed);
+          bogieLines.set(bogie.line, partLine(lines[bogie.line].trim().split(/\s+/), next));
+        }
+      }
     });
     free = Math.max(free, cursor + GAP);
   }
@@ -491,7 +581,9 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     lines[line] = partLine(tokens, placed);
     moved++;
   }
-  return { text: lines.join('\n'), trains: trains.length, moved };
+  for (const [line, text] of bogieLines) lines[line] = text;
+  if (unplaced.length) console.log(`  cars with bogies not set on them (the bogie isn't one submodel placed once): ${unplaced.join(', ')}`);
+  return { text: lines.join('\n'), trains: trains.length, moved: moved + bogieLines.size };
 }
 
 // On an oval laid for a set sold without track, nothing but a train stands on the track (decision
