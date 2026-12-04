@@ -1171,7 +1171,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
     // A valve's lever as the control, with the air held: worked by its places (see checkByLever).
     if (AIR_HELD && !causesOnly && typeof fn.control === 'string') {
-      const lever = valveLevers(parts).find((v) => v.lever === part(fn.control as string));
+      // The lever itself, or a part in its body that turns it (the 42080's knob, a gear on its rotor).
+      const lever = valveLevers(parts).find((v) => mech.bodyOf[v.lever] === mech.bodyOf[part(fn.control as string)]);
       if (lever) return checkByLever(fn, lever);
     }
     const why: string[] = [];

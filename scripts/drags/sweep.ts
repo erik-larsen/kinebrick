@@ -511,7 +511,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const r = (await v.page.evaluate(
           ({ control, asked, way, step, parts, dragEnd, withIt }) => {
             const k = (window as any).kinebrick;
-            const airLever = !!k.airPlay?.levers.some((v: any) => v.lever === control);
+            const airLever = !!k.airPlay?.levers.some((v: any) => k.mech.bodyOf[v.lever] === k.mech.bodyOf[control]);
             const snap = k.kin.snapshot();
             const mechBefore = k.mech;
             const frame = k.mech.bodyOf.indexOf(0);
@@ -729,7 +729,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     }
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     const isMotor = await v.page.evaluate((p) => (window as any).kinebrick.mech.roles[p] === 'motor', control);
-    const airLeverB = await v.page.evaluate((p) => !!(window as any).kinebrick.airPlay?.levers.some((x: any) => x.lever === p), control);
+    const airLeverB = await v.page.evaluate((p) => { const k = (window as any).kinebrick; return !!k.airPlay?.levers.some((x: any) => k.mech.bodyOf[x.lever] === k.mech.bodyOf[p]); }, control);
     let shift: string[] = [];
     let pinsAskedB: number[] = [];
     // How far the control and each listed part went in B: the most over B's drags, each measured

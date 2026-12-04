@@ -165,7 +165,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: lift cylinders step 24 (page 23), boom steps 21-23 (pages 21-23), valves steps 33-34 (pages 34-35), finished model page 48; inferred: which of the model's two valves is which",
-        "control": "p394 4694c04",
+        "control": "p579 4695",
         "moves": [
           "p234 3702",
           "p250 3702",
@@ -176,7 +176,21 @@
         "stays": [
           "p565 2995",
           "p569 2995"
-        ]
+        ],
+        "air": "function 6 (the hand pump)",
+        "ways": {
+          "p201 2793c03": {
+            "source": "no page: page 48 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=48) shows the pump's strokes only; the pairing of decision 525 at the gate"
+          },
+          "p202 2793c03": {
+            "source": "no page: page 48 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=48) shows the pump's strokes only; the pairing of decision 525 at the gate"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The other valve tips the bucket: it feeds the cylinder on top of the boom, which turns the bucket on the end of the boom through a lever and two links.",
@@ -185,7 +199,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: tilt cylinder step 18 (page 19), boom step 22 (page 22), valves steps 33-34 (pages 34-35), bucket step 43 (page 47), finished model page 48; inferred: which of the model's two valves is which",
-        "control": "p400 4694c04",
+        "control": "p580 4695",
         "moves": [
           "p558 32030 against p234 3702",
           "p203 2793c03"
@@ -193,7 +207,18 @@
         "stays": [
           "p234 3702",
           "p250 3702"
-        ]
+        ],
+        "air": "function 6 (the hand pump)",
+        "ways": {
+          "p203 2793c03": {
+            "source": "no page: page 48 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=48) shows the pump's strokes only; the pairing of decision 525 at the gate"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       }
     ],
     "questions": [

@@ -101,7 +101,7 @@
           "turntable"
         ],
         "source": "book: steps 9 (the cylinders and their T-pieces), 13-14 (turntable) and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1952 4694c04",
+        "control": "p3364 4695",
         "moves": [
           "p2045 2855",
           "p2420 2717",
@@ -111,7 +111,21 @@
         "stays": [
           "p1407 2793",
           "p1410 2793"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p1407 2793": {
+            "source": "no page: the step 32 sticker's slew is not tied to the cylinders' racks (decision 524)"
+          },
+          "p1410 2793": {
+            "source": "no page: as p1407"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The front valve on the cab's left side raises and lowers the big arm: a cylinder from the turntable pushes it up about its foot.",
@@ -119,14 +133,27 @@
           "pneumatic-cylinder: big arm"
         ],
         "source": "book: steps 22-26 and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1951 4694c04",
+        "control": "p3363 4695",
         "moves": [
           "p2459 4519 against p2420 2717",
           "p2185 2796c01 against p2183 2793"
         ],
         "stays": [
           "p2420 2717 against p2045 2855"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p2183 2793": {
+            "down": "extend",
+            "up": "retract",
+            "source": "the step 32 sticker (scan omr/instructions/8868-1/034.jpg, sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): the lever toward the truck's front, the big arm up (decision 524)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The rear valve on the cab's right side raises and lowers the front arm: a cylinder along the top of the big arm tips the front arm about the big arm's top.",
@@ -134,14 +161,27 @@
           "pneumatic-cylinder: front arm"
         ],
         "source": "book: steps 24-28 and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1950 4694c04",
+        "control": "p3362 4695",
         "moves": [
           "p2831 4519 against p2459 4519",
           "p2744 2796c01 against p2742 2793"
         ],
         "stays": [
           "p2459 4519 against p2420 2717"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p2742 2793": {
+            "down": "extend",
+            "up": "retract",
+            "source": "the step 32 sticker (scan omr/instructions/8868-1/034.jpg, sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): the lever toward the rear, the front arm up (decision 524)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The front valve on the cab's right side opens and closes the claw: a small cylinder in the claw head pushes or pulls the inner and outer yellow fingers together or apart.",
@@ -149,7 +189,7 @@
           "pneumatic-cylinder: claw"
         ],
         "source": "book: steps 28 and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1949 4694c04",
+        "control": "p3361 4695",
         "moves": [
           "p3240 2825 against p3207 3704",
           "p3264 2825 against p3207 3704",
@@ -157,7 +197,20 @@
         ],
         "stays": [
           "p3207 3704 against p2831 4519"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p3204 2947a": {
+            "down": "retract",
+            "up": "extend",
+            "source": "the step 32 sticker (scan omr/instructions/8868-1/034.jpg, sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): the lever toward the front opens the claw; the pairing of decision 525, at the gate"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The claw head hangs on an axle at the tip of the front arm, so it swings to hang straight down as the arms move.",

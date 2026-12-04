@@ -241,11 +241,28 @@
           "pneumatic-cylinder: main boom"
         ],
         "source": "book: book 5 page 44 (top right: a valve lever and the boom swinging); book 5 pages 6-12 (boom and cylinder); inferred: which valve is which",
-        "control": "p2320 2795",
+        "control": "p4045 4695",
         "moves": [
           "p2628 47224 against p2216 48168"
         ],
-        "note": "worked in the set with a valve (p2282, p2560 or p3196, 47223a-f1) after pumping; the cylinder's parts stand in as the control"
+        "note": "worked in the set with a valve (p2282, p2560 or p3196, 47223a-f1) after pumping; the cylinder's parts stand in as the control",
+        "first": [
+          {
+            "control": "p4044 4695",
+            "by": 0.5236
+          }
+        ],
+        "air": "function 9 (the compressor)",
+        "ways": {
+          "p2319 47224": {
+            "source": "no page: book 5 page 44 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=44) shows two-way arrows only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The second valve works the cylinder that swings the crane's outer arm with the grab up and down.",
@@ -253,11 +270,28 @@
           "pneumatic-cylinder: outer arm"
         ],
         "source": "book: book 5 page 44 (bottom left); book 5 pages 13-16",
-        "control": "p2629 2795",
+        "control": "p4046 4695",
         "moves": [
           "p3164 2947a against p2319 47224"
         ],
-        "note": "worked in the set with a valve after pumping; the cylinder's parts stand in as the control"
+        "note": "worked in the set with a valve after pumping; the cylinder's parts stand in as the control",
+        "first": [
+          {
+            "control": "p4044 4695",
+            "by": 0.5236
+          }
+        ],
+        "air": "function 9 (the compressor)",
+        "ways": {
+          "p2628 47224": {
+            "source": "no page: book 5 page 44 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=44) shows two-way arrows only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The third valve works the small cylinder that opens and closes the grab's jaws.",
@@ -265,8 +299,25 @@
           "pneumatic-cylinder: grab"
         ],
         "source": "book: book 5 page 44 (bottom right); book 5 pages 17-20 (the grab)",
-        "control": "p3166 2944",
-        "note": "worked in the set with a valve after pumping; the jaw parts aren't identified"
+        "control": "p4047 4695",
+        "note": "worked in the set with a valve after pumping; the jaw parts aren't identified",
+        "first": [
+          {
+            "control": "p4044 4695",
+            "by": 0.5236
+          }
+        ],
+        "air": "function 9 (the compressor)",
+        "ways": {
+          "p3164 2947a": {
+            "source": "no page: book 5 page 44 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=44) shows two-way arrows only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The black gears at the two sides of the crane's subframe swing the striped stabiliser legs down to the ground or up for driving.",
@@ -296,13 +347,19 @@
         "note": "inferred which parts are the cab"
       },
       {
-        "does": "A fourth valve on the truck, by the gearbox, is part of the air system.",
+        "does": "The red lever by the gearbox selects which crane mount gets the compressor's air: down the rear mount, where the crane is built (the valve's outlet 0, to the distribution block p802), up the front (outlet 1, to p1257). The crane's three valves are fed through it: its down place is the first step of functions 11 to 13.",
         "mechanisms": [
           "pneumatic-cylinder"
         ],
-        "source": "inferred: a fourth valve p826 47223a-f1 sits on the truck by the gearbox",
-        "control": "p826 47222ac01",
-        "note": "the valve’s lever ends in the red knob p832 59443, which page 43 shows pushed out (bottom left) and in (bottom right); which cylinder each way feeds isn’t traced"
+        "source": "book 5 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=43): the red lever's stickers, the truck with an arrow to its front and to its rear, the crane working at the rear or the front; pages 40-42 (#page=40) the crane moved to the front mount; which way of the lever is rear from the model's own hoses (decision 564)",
+        "control": "p4044 4695",
+        "note": "the valve’s lever ends in the red knob p832 59443, which page 43 shows pushed out (bottom left) and in (bottom right); which cylinder each way feeds isn’t traced",
+        "skip": "pneumatic: a valve that feeds the crane's three valves; it drives no cylinder itself (functions 11 to 13 take its down place as their first step)",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       }
     ],
     "questions": [
