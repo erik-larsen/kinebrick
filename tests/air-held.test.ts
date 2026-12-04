@@ -56,4 +56,24 @@ describe.skipIf(!ready)("the 8049's cylinders held by their air", async () => {
     expect(moves()).toBe(true);
     expect(kin.airWhy(moves)).toEqual([]);
   });
+  // A joint's motion is searched once for the same inputs and taken again (Options.reuseSearch):
+  // the air-held slides are among those inputs, or a search made with the air held answers after
+  // it is let go (the viewer's drag of the 8049's arm, its hinge stuck with the air let go too, so
+  // airWhy named nothing and friction pins were freed instead).
+  it("answers a joint's motion afresh once the air is let go", () => {
+    const kin = new Kinematics(mech);
+    const joint = mech.joints.findIndex((j, i) => {
+      if (j.kind !== 'revolute') return false;
+      const k = new Kinematics(mech);
+      if (k.jointMotion(i, false) === null) return false;
+      k.holdByAir(held);
+      return k.jointMotion(i, false) === null;
+    });
+    expect(joint).toBeGreaterThanOrEqual(0);
+    kin.holdByAir(held);
+    expect(kin.jointMotion(joint, false)).toBeNull();
+    kin.holdByAir([]);
+    expect(kin.jointMotion(joint, false)).not.toBeNull();
+    expect(kin.airWhy(() => kin.jointMotion(joint, false) !== null)).toEqual([]);
+  });
 });

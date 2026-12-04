@@ -651,7 +651,7 @@ async function start() {
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD });
     });
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the

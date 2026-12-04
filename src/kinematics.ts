@@ -5093,7 +5093,7 @@ export class Kinematics {
   searchStats = { reused: 0, worked: 0, differ: 0 };
 
   // What a search for joint's motion depends on besides the mechanism: the state (where every body
-  // is, and the tyres' travel and scrub; see snapshot), the drag's holds and what it has found, the slides held at their ends, the tyres on the ground, the
+  // is, and the tyres' travel and scrub; see snapshot), the drag's holds and what it has found, the slides held at their ends and by their air (see airHeld: without them, a search made with the air held was taken again with it let go, and airWhy found nothing), the tyres on the ground, the
   // scrub allowed, the working set in use, and the options. Compared exactly (see sameInputs).
   private searchInputs(joint: number, play: boolean): SearchInputs {
     const poses = new Float64Array(16 * this.poses.length);
@@ -5103,7 +5103,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
+      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
     };

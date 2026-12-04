@@ -27,6 +27,7 @@
 import { parseModel } from './ldr.ts';
 import { inferMechanism, Mechanism } from './mechanism.ts';
 import type { Touching } from './collisions.ts';
+import { airHeldAsBuilt } from './airHeld.ts';
 import { pinsForDrag, pinsForShift } from './pinSearch.ts';
 import { Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
@@ -87,7 +88,7 @@ function answer(message: any) {
     }
     // Grabbed where the page says (on the part as built), or else at the part's middle.
     const at = m && message.at ? new Vector3(...(message.at as [number, number, number])) : m ? new Vector3().setFromMatrixPosition(m.parts[message.part].matrix) : new Vector3();
-    const pins = allFree && m ? pinsForDrag((freed) => inferMechanism(m.parts, m.table, m.roles, m.paths, freed, false, null, new Set(), touching), allFree, message.part, at, new Set<number>(message.freed ?? []), message.search !== false, message.lifted === true, message.exact === true) : [];
+    const pins = allFree && m ? pinsForDrag((freed) => inferMechanism(m.parts, m.table, m.roles, m.paths, freed, false, null, new Set(), touching), allFree, message.part, at, new Set<number>(message.freed ?? []), message.search !== false, message.lifted === true, message.exact === true, message.air ? (mech) => airHeldAsBuilt(mech, m.parts) : undefined) : [];
     if (!missing.size) self.postMessage({ ask: message.ask, pins });
   }
 }
