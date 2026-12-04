@@ -211,7 +211,10 @@ export function wormRacks(gears: Gear[]): Screw[] {
 // within the rack's length (unless `within` is false), and their teeth overlap across their
 // widths.
 export function rackMesh(gear: Gear, rack: Gear, within = true): boolean {
-  if (!gear.spur || gear.worm || gear.face) return false;
+  // A bevel gear's teeth mesh a rack too, where its pitch circle reaches the rack's pitch line:
+  // the 8854 Power Crane's 14 tooth bevel gear (4143) on its boom's 2428 rack, the only such
+  // place in the sets (decision 545).
+  if (!(gear.spur || gear.bevel) || gear.worm || gear.face) return false;
   const face = rack.face!;
   // Tooth size: the distance between teeth along the pitch line.
   if (Math.abs((2 * Math.PI * gear.radius) / gear.teeth - rack.length / rack.teeth) > 0.25) return false;
