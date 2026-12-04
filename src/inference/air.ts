@@ -32,6 +32,7 @@
 import { Vector3 } from 'three';
 import type { ConnectionTable } from '../connections.ts';
 import type { PlacedPart, PlacedPath } from '../ldr.ts';
+import { AIR_CYLINDERS } from './airCylinders.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 export interface AirEnd {
@@ -43,6 +44,20 @@ export interface AirLine {
   valve: number; // the valve's casing
   outlet: number; // 0 or 1: the outlet, 0 the one lower in the casing's own coordinates (x, then y, then z)
   ends: AirEnd[];
+}
+
+// One cylinder port's hose followed back (decision 523, B2b's tracing, read only): from the port,
+// along its hose and through any junctions, to what feeds it: a valve's nozzle or a pump. Nothing
+// is driven by it yet.
+export interface AirTrace {
+  cylinder: number; // the cylinder's part
+  port: 'base' | 'rod' | 'only'; // the cylinder's port: at its base (air there extends it), at the rod's end (retracts it), or its one port (an old cylinder's, which does both)
+  stroke: 'extend' | 'retract' | 'both'; // what air at this port does
+  valve?: number; // the valve's casing the hose leads back to
+  nozzle?: 'outlet 0' | 'outlet 1' | 'inlet'; // which of the valve's nozzles (outlets as in AirLine)
+  pump?: number; // or the pump it leads back to
+  via: number[]; // the junctions on the way, nearest the cylinder first
+  why?: string; // where it leads to no valve or pump: why not
 }
 
 export interface AirMiss {
@@ -61,10 +76,10 @@ export function findAirLines(
   cyls: WorldCylinder[],
   paths: PlacedPath[],
   pistonOf: Map<number, number> = new Map(),
-): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number> } {
+): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number>; traces: AirTrace[]; junctionRides: Map<number, number> } {
   // A tube end's bore: its radius, and how deep its socket is.
   const tubeEnd = (table.parts['71533k01.dat'] ?? []).find((c) => c.gender === 'F');
-  if (!tubeEnd) return { lines: [], misses: [], rides: new Map() };
+  if (!tubeEnd) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map() };
   const bore = tubeEnd.secs[0].radius;
   const depth = tubeEnd.secs.reduce((s, x) => s + x.length, 0);
   const lengthOf = (c: WorldCylinder) => c.secs.reduce((s, x) => s + x.length, 0);
@@ -73,7 +88,7 @@ export function findAirLines(
   const ports = cyls
     .filter((c) => PORT_ROLES.has(roles[c.part]) && c.gender === 'M' && c.secs.every((s) => s.shape === 'R') && c.secs.some((s) => Math.abs(s.radius - bore) < 0.5))
     .map((c, id) => ({ id, part: c.part, a: c.start.clone(), b: c.start.clone().addScaledVector(c.dir, lengthOf(c)), dir: c.dir.clone() }));
-  if (!ports.length) return { lines: [], misses: [], rides: new Map() };
+  if (!ports.length) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map() };
 
   // Where a point lies against a nozzle: off its axis, and past it (0 within it).
   const against = (p: Vector3, q: (typeof ports)[number]) => {
@@ -196,8 +211,8 @@ export function findAirLines(
     return Math.sign(along(mid(q))) === Math.sign(along(tip)) ? 'retract' : 'extend';
   };
 
-  // Each valve's outlets and what their lines reach.
-  const lines: AirLine[] = [];
+  // Each valve's nozzles: its inlet and its two outlets.
+  const valves: { part: number; inlet: (typeof ports)[number]; outlets: (typeof ports)[number][] }[] = [];
   for (const [part, all] of byPart) {
     if (roles[part] !== 'air valve') continue;
     // Its three nozzles in a row, which point the same way (an old casing has a short stub besides).
@@ -214,6 +229,12 @@ export function findAirLines(
     const local = (k: number) => mid[k].clone().applyMatrix4(inv);
     const key = (k: number) => local(k).toArray().map((v) => Math.round(v * 10) / 10);
     const outlets = [i, j].sort((x, y) => { const [a, b] = [key(x), key(y)]; return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }).map((k) => own[k]);
+    valves.push({ part, inlet: own[[0, 1, 2].find((k) => k !== i && k !== j)!], outlets });
+  }
+
+  // Each valve's outlets and what their lines reach.
+  const lines: AirLine[] = [];
+  for (const { part, outlets } of valves) {
     outlets.forEach((start, outlet) => {
       const seen = new Set([start.id]);
       const ends: AirEnd[] = [];
@@ -231,5 +252,74 @@ export function findAirLines(
       lines.push({ valve: part, outlet, ends });
     });
   }
-  return { lines, misses, rides: lines.length ? rides : new Map() };
+  // Each cylinder port followed back: through hoses and junctions, to the first valve nozzle or
+  // pump it reaches (another cylinder's port on the way is a cylinder fed alongside, not passed
+  // through). Base or rod by where the port lies along the cylinder's own axis, from the table of
+  // cylinders (airCylinders.ts: the piston goes out along the cylinder's -y, so the port farther
+  // that way is at the rod's end); a cylinder not in the table by the stroke its lines give.
+  const nozzleOf = new Map<number, { valve: number; nozzle: AirTrace['nozzle'] }>();
+  for (const v of valves) {
+    nozzleOf.set(v.inlet.id, { valve: v.part, nozzle: 'inlet' });
+    v.outlets.forEach((q, k) => nozzleOf.set(q.id, { valve: v.part, nozzle: k === 0 ? 'outlet 0' : 'outlet 1' }));
+  }
+  const traces: AirTrace[] = [];
+  for (const [part, own] of byPart) {
+    if (roles[part] !== 'air cylinder' || !own.length || own.length > 2) continue;
+    const kind = AIR_CYLINDERS[parts[part].name];
+    const inv = parts[part].matrix.clone().invert();
+    const localY = (q: (typeof ports)[number]) => q.a.clone().add(q.b).multiplyScalar(0.5).applyMatrix4(inv).y;
+    const rodSide = (q: (typeof ports)[number]) => (kind ? localY(q) < localY(own.find((r) => r !== q)!) : stroke(q) === 'retract');
+    for (const q of own) {
+      const port = own.length === 1 ? 'only' : rodSide(q) ? 'rod' : 'base';
+      const trace: AirTrace = { cylinder: part, port, stroke: port === 'only' ? 'both' : port === 'rod' ? 'retract' : 'extend', via: [] };
+      // Breadth first, keeping how each port was reached, so that the junctions on the way are known.
+      const from = new Map<number, number>([[q.id, -1]]);
+      let found = -1;
+      for (let front = [q.id]; front.length && found < 0; ) {
+        const next: number[] = [];
+        for (const x of front) for (const y of links.get(x) ?? []) {
+          if (from.has(y) || found >= 0) continue;
+          from.set(y, x);
+          const r = ports[y];
+          if (nozzleOf.has(y) || roles[r.part] === 'air pump') found = y;
+          else if (roles[r.part] === 'air junction') next.push(y);
+        }
+        front = next;
+      }
+      if (found >= 0) {
+        const hit = nozzleOf.get(found);
+        if (hit) Object.assign(trace, hit);
+        else trace.pump = ports[found].part;
+        for (let x = from.get(found)!; x >= 0; x = from.get(x)!) if (roles[ports[x].part] === 'air junction' && !trace.via.includes(ports[x].part)) trace.via.unshift(ports[x].part);
+      } else if (!(links.get(q.id) ?? []).length) {
+        const miss = misses.filter((m) => m.part === part).sort((a, b) => a.distance - b.distance)[0];
+        trace.why = miss ? `no hose on this port: the nearest hose end is ${miss.distance} LDU off` : 'no hose on this port in the file';
+      } else {
+        // What its hoses do reach, for a reader: the parts of the other ports found.
+        const reached = [...new Set([...from.keys()].map((y) => ports[y].part).filter((x) => x !== part))];
+        trace.why = `its hoses and junctions reach no valve or pump${reached.length ? `, only ${reached.map((x) => `p${x} ${parts[x].name.replace(/\.dat$/i, '')}`).join(', ')}` : ''}`;
+      }
+      traces.push(trace);
+    }
+  }
+
+  // What each junction rides with (decision 513): the part at the other end of the hose that
+  // leads back toward a valve's outlet, found going out from each outlet, nearest first.
+  const junctionRides = new Map<number, number>();
+  for (const v of valves) for (const start of v.outlets) {
+    const seen = new Set([start.id]);
+    for (let front = [start.id]; front.length; ) {
+      const next: number[] = [];
+      for (const x of front) for (const y of links.get(x) ?? []) {
+        if (seen.has(y)) continue;
+        seen.add(y);
+        const r = ports[y];
+        if (roles[r.part] !== 'air junction') continue;
+        if (!junctionRides.has(r.part) && ports[x].part !== r.part) junctionRides.set(r.part, ports[x].part);
+        next.push(y);
+      }
+      front = next;
+    }
+  }
+  return { lines, misses, rides: lines.length ? rides : new Map(), traces, junctionRides };
 }

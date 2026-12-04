@@ -1,0 +1,55 @@
+{
+  "about": "Pneumatic valves (decisions 460 and 513; built by decision 523, B2b's data): for each valve casing, its lever's three places and which nozzle each place sends the air to. Coordinates are the casing's own, in LDU, as the library draws it. Nothing reads the places or the joins yet: B2b proper moves the lever and drives the cylinders.",
+  "valves": {
+    "4694c04.dat": {
+      "name": "Technic Pneumatic Valve casing (the complete valve 4694c01)",
+      "lever": {
+        "part": "4695.dat",
+        "at": [0, 26, -9],
+        "axis": [1, 0, 0],
+        "handle": [0, 0, -1],
+        "places": { "middle": 0, "down": 30, "up": -30 },
+        "source": "The library's three complete valves place the casing at the origin and 4695 at (0, 26, -9): 4694c01-f1.dat (Neutral Position) unturned; 4694c01-f2.dat (Down Position) turned about x by 30 degrees (matrix rows 1 0 0 / 0 0.866 -0.5 / 0 0.5 0.866); 4694c01-f3.dat (Up Position) by -30 degrees. The handle runs along the lever's -z (4695.dat: axleend2 at z -40.5), so in the down place it leans toward the casing's +y, in the up place toward its -y."
+      },
+      "nozzles": {
+        "inlet": [10, 26, 6],
+        "outlet 0": [10, 15, 0],
+        "outlet 1": [10, 37, 0],
+        "source": "The library's connection points of 4694c04.dat (data/library-connections.json): three round male points of radius 4, each pointing +x, in a row along y with the middle one raised to z 6; the middle one is the inlet, the two ends the outlets, outlet 0 the one lower in the casing's own coordinates (as findAirLines numbers them). A fourth point, at (0, 52, 0) pointing +y, is the casing's stub, not a nozzle of the row."
+      },
+      "joins": {
+        "middle": { "air": null, "note": "every nozzle closed" },
+        "down": { "air": "outlet 0", "vents": "outlet 1" },
+        "up": { "air": "outlet 1", "vents": "outlet 0" },
+        "rule": "the air goes to the outlet the handle leans away from; the outlet it leans toward vents",
+        "sure": false,
+        "source": "Not settled (decision 523's report): read from the 8049's booklet, book 2 page 36 (omr/instructions/8049-1-2.pdf), for its right valve p290 (47222ac01, the same lever and layout): lever down extends the boom-top cylinder p450 (middle column), lever up retracts it (right column), and its hoses take p450's base port to outlet 0. The same page's left column (left valve p291, lever up, the post cylinder p420 extending) gives the other rule with the file's hoses; a seller's description (ToyPro, 'Right position: center and right port are connected') also reads the other way. Middle closed: the seller's description and Wikipedia's Lego pneumatics table."
+      }
+    },
+    "47222ac01.dat": {
+      "name": "Technic Pneumatic Valve with Pegholes, casing (the complete valve 47223a)",
+      "lever": {
+        "part": "4695.dat",
+        "at": [0, 0, -39],
+        "axis": [1, 0, 0],
+        "handle": [0, 0, -1],
+        "places": { "middle": 0, "down": 30, "up": -30 },
+        "source": "The library's three complete valves place the casing 47222ac01 at the origin and 4695 at (0, 0, -39): 47223a-f1.dat (Neutral Position) unturned; 47223a-f2.dat (Down Position) turned about x by 30 degrees; 47223a-f3.dat (Up Position) by -30 degrees. The handle runs along the lever's -z, as for 4694c04."
+      },
+      "nozzles": {
+        "inlet": [10, 0, -24],
+        "outlet 0": [10, -11, -30],
+        "outlet 1": [10, 11, -30],
+        "source": "The library's connection points of 47222ac01.dat (data/library-connections.json): three round male points of radius 4, each pointing +x, in a row along y with the middle one at z -24; the middle one the inlet, outlet 0 the one lower in y."
+      },
+      "joins": {
+        "middle": { "air": null, "note": "every nozzle closed" },
+        "down": { "air": "outlet 0", "vents": "outlet 1" },
+        "up": { "air": "outlet 1", "vents": "outlet 0" },
+        "rule": "the air goes to the outlet the handle leans away from; the outlet it leans toward vents",
+        "sure": false,
+        "source": "As for 4694c04.dat: the 8049's booklet, book 2 page 36, its right valve p290 (this casing); not settled, the left valve on the same page reading the other way with the file's hoses."
+      }
+    }
+  }
+}

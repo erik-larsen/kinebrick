@@ -1,0 +1,62 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { libraryConnections } from '../src/connections.ts';
+
+// The valves' data (decision 523, data/valves.json) against the library it is read from, and the
+// hoses followed back from each cylinder port to its valve.
+const valves = JSON.parse(readFileSync('data/valves.json', 'utf-8')).valves as Record<string, { lever: { part: string; at: number[]; axis: number[]; places: Record<string, number> }; nozzles: Record<string, number[]> }>;
+const table = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
+
+describe("each valve's nozzles are the library's (data/valves.json)", () => {
+  for (const [casing, v] of Object.entries(valves)) {
+    it(`${casing}: the inlet and the two outlets are its three round radius-4 points in a row`, () => {
+      const points = (table.parts[casing] ?? []).filter((c) => c.gender === 'M' && c.secs.every((s) => s.shape === 'R') && c.secs.some((s) => Math.abs(s.radius - 4) < 0.5)).map((c) => new Vector3(...(c.start as unknown as number[])));
+      for (const nozzle of ['inlet', 'outlet 0', 'outlet 1']) expect(points.some((p) => p.distanceTo(new Vector3(...v.nozzles[nozzle])) < 1e-6)).toBe(true);
+      // Outlet 0 is the lower in the casing's own coordinates, as findAirLines numbers them.
+      expect(v.nozzles['outlet 0'][1]).toBeLessThan(v.nozzles['outlet 1'][1]);
+    });
+  }
+});
+
+// The lever's places from the library's complete valves (their -f1, -f2 and -f3 files), which
+// a checkout on GitHub does not have (ldraw/ is not in the repository): there these are skipped.
+const COMPLETE: Record<string, string> = { '4694c04.dat': '4694c01', '47222ac01.dat': '47223a' };
+if (existsSync('ldraw/parts/4694c01-f2.dat')) {
+  describe("each valve's lever places are the library's (data/valves.json)", () => {
+    for (const [casing, v] of Object.entries(valves)) {
+      it(`${casing}: the lever at its place, turned about its axis by each place's angle`, () => {
+        for (const [variant, place] of [['f1', 'middle'], ['f2', 'down'], ['f3', 'up']]) {
+          const line = readFileSync(`ldraw/parts/${COMPLETE[casing]}-${variant}.dat`, 'utf-8').split(/\r?\n/).find((l) => l.startsWith('1 ') && l.trim().endsWith(v.lever.part))!;
+          const n = line.trim().split(/\s+/).slice(2, 14).map(Number);
+          expect(n.slice(0, 3)).toEqual(v.lever.at);
+          const turned = new Matrix4().makeRotationAxis(new Vector3(...v.lever.axis), (v.lever.places[place] * Math.PI) / 180);
+          const e = turned.elements; // column-major
+          const rows = [e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]];
+          rows.forEach((x, k) => expect(n[3 + k]).toBeCloseTo(x, 2));
+        }
+      });
+    }
+  });
+} else describe.skip("each valve's lever places are the library's", () => it('needs the LDraw library', () => {}));
+
+// The 8854's boom: one valve feeding its two cylinders through two T-pieces.
+if (existsSync('ldraw/parts/4694c04.dat')) {
+  describe("a cylinder port's hose is followed back to its valve (the 8854)", async () => {
+    const { parts, mech } = await loadModel('models/8854-Power Crane.mpd', false);
+    const name = (i: number) => `p${i} ${parts[i].name.replace(/\.dat$/, '')}`;
+    const traced = (mech.airTraces ?? []).map((t) => `${name(t.cylinder)} ${t.port} ${t.stroke} ${t.valve !== undefined ? name(t.valve) : '-'} ${t.nozzle ?? '-'} via ${t.via.map(name).join(',')}`);
+    it("reads each port's place on the cylinder from the cylinder's own axis, and the junctions on the way", () => {
+      expect(traced.sort()).toEqual([
+        'p692 2793 base extend p535 4694c04 outlet 1 via p558 4697a',
+        'p692 2793 rod retract p535 4694c04 outlet 0 via p559 4697a',
+        'p695 2793 base extend p535 4694c04 outlet 1 via p558 4697a',
+        'p695 2793 rod retract p535 4694c04 outlet 0 via p559 4697a',
+      ]);
+    });
+    it("gives each junction the part on its valve's side (decision 513)", () => {
+      expect(new Map(mech.junctionRides)).toEqual(new Map([[558, 535], [559, 535]]));
+    });
+  });
+} else describe.skip("a cylinder port's hose is followed back to its valve (the 8854)", () => it('needs the LDraw library', () => {}));
