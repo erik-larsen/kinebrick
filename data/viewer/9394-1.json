@@ -1,8 +1,8 @@
 {
   "set": "9394-1",
-  "commit": "02425ccf",
-  "date": "2026-12-03T22:32:25.234Z",
-  "load": 21.2,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:01:48.355Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 466,
-  "seconds": 113,
+  "seconds": 76,
   "functions": [
     {
       "function": 1,
       "does": "Turning the round exhaust nozzle at the tail sweeps both wings back and forward together: the nozzle's 24-tooth gear turns a small gear on an axle with a worm, the worm turns a 24-tooth gear whose two gears drive a pair of racks along the fuselage, and the racks' cross axle pushes a link to each wing, which pivots near the wing root.",
       "verdict": "shown",
-      "msOneCall": 98,
-      "msNextCall": 37,
-      "msPerStep": 12,
+      "msOneCall": 71,
+      "msNextCall": 33,
+      "msPerStep": 11,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 16
+        "B": 11
       },
       "stop": {
         "control": "p284 56145",
@@ -46,9 +46,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.395,
-          "ms": 574,
-          "msOneCall": 98,
-          "msNextCall": 37,
+          "ms": 489,
+          "msOneCall": 71,
+          "msNextCall": 33,
           "stops": [
             "315/477"
           ],
@@ -92,9 +92,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 503,
-          "msOneCall": 32,
-          "msNextCall": 37,
+          "ms": 401,
+          "msOneCall": 24,
+          "msNextCall": 29,
           "stops": [],
           "moved": {
             "p79 3648b": [
@@ -150,16 +150,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 153.229
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 153.229
             }
           ],
           "controlWent": [
             0,
-            121.63
+            86.7
           ],
           "moved": [
             "p79 3648b",
@@ -173,31 +175,31 @@
           "went": {
             "p79 3648b": [
               0,
-              121.63
+              86.7
             ],
             "p85 4716": [
               0,
-              159.04
+              143.36
             ],
             "p281 3648b": [
               0,
-              15.2
+              10.84
             ],
             "p157 64781": [
-              3.98,
+              2.84,
               0
             ],
             "p383 32525": [
-              3.96,
-              0.03
+              2.83,
+              0.02
             ],
             "p315 41239 against p72 32278": [
-              5.91,
-              2.82
+              4.23,
+              2.02
             ],
             "p325 41239 against p72 32278": [
-              5.91,
-              2.82
+              4.23,
+              2.02
             ]
           },
           "staysWent": {
@@ -223,22 +225,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 21
+      "seconds": 15
     },
     {
       "function": 2,
       "does": "The smooth grey axle joiner low on the fuselage's left side raises and lowers the landing gear: it turns a worm, which turns a small gear on a long axle along the belly, and knob gears at its ends swing the nose leg and, through a cross axle, the two main legs.",
       "verdict": "shown",
-      "msOneCall": 125,
-      "msNextCall": 49,
-      "msPerStep": 21,
+      "msOneCall": 59,
+      "msNextCall": 27,
+      "msPerStep": 16,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 15
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -248,9 +250,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 881,
-          "msOneCall": 125,
-          "msNextCall": 49,
+          "ms": 527,
+          "msOneCall": 59,
+          "msNextCall": 24,
           "stops": [],
           "moved": {
             "p28 4716": [
@@ -296,9 +298,9 @@
           "way": -1,
           "asked": 0.17,
           "went": -0.17,
-          "ms": 97,
-          "msOneCall": 18,
-          "msNextCall": 41,
+          "ms": 75,
+          "msOneCall": 15,
+          "msNextCall": 27,
           "stops": [],
           "moved": {
             "p28 4716": [
@@ -358,11 +360,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 24.714
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 24.714
             }
           ],
           "controlWent": [
@@ -426,7 +430,7 @@
           ]
         }
       ],
-      "seconds": 21
+      "seconds": 14
     },
     {
       "function": 4,
@@ -436,12 +440,12 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 7
+        "B": 6
       },
       "stop": null,
       "stops": [],
@@ -537,11 +541,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 11.005
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 11.005
             }
           ],
           "controlWent": [
@@ -596,22 +602,22 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 11
+      "seconds": 8
     },
     {
       "function": 5,
       "does": "The three landing gear wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 107,
-      "msNextCall": 32,
-      "msPerStep": 13,
+      "msOneCall": 78,
+      "msNextCall": 27,
+      "msPerStep": 12,
       "time": {
-        "open": 10,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 3,
+        "reach": 2,
         "A": 2,
-        "B": 44
+        "B": 31
       },
       "stop": null,
       "stops": [],
@@ -621,9 +627,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 636,
-          "msOneCall": 107,
-          "msNextCall": 28,
+          "ms": 565,
+          "msOneCall": 78,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -632,42 +638,42 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 524,
-          "msOneCall": 18,
-          "msNextCall": 26,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p263 42610",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 195,
-          "msOneCall": 18,
-          "msNextCall": 29,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p263 42610",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 195,
-          "msOneCall": 22,
+          "ms": 453,
+          "msOneCall": 15,
           "msNextCall": 25,
           "stops": [],
           "moved": {}
         },
         {
+          "control": "p263 42610",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 138,
+          "msOneCall": 18,
+          "msNextCall": 23,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p263 42610",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 133,
+          "msOneCall": 15,
+          "msNextCall": 22,
+          "stops": [],
+          "moved": {}
+        },
+        {
           "control": "p268 42610",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 196,
-          "msOneCall": 17,
-          "msNextCall": 32,
+          "ms": 125,
+          "msOneCall": 14,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -676,9 +682,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 206,
+          "ms": 133,
           "msOneCall": 20,
-          "msNextCall": 29,
+          "msNextCall": 25,
           "stops": [],
           "moved": {}
         }
@@ -701,16 +707,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 30.625
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 30.625
             }
           ],
           "controlWent": [
             0,
-            101.17
+            171.77
           ],
           "moved": [],
           "went": {},
@@ -735,16 +743,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 122.461
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 122.461
             }
           ],
           "controlWent": [
             0,
-            176.23
+            116.23
           ],
           "moved": [],
           "went": {},
@@ -769,11 +779,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 170.062
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 170.062
             }
           ],
           "controlWent": [
@@ -787,7 +799,7 @@
           "stops": []
         }
       ],
-      "seconds": 59
+      "seconds": 40
     }
   ]
 }

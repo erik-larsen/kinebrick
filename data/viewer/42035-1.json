@@ -1,22 +1,24 @@
 {
   "set": "42035-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:40:13.482Z",
-  "load": 2.9,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:24:40.890Z",
+  "load": 2.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 353,
-  "seconds": 71,
+  "seconds": 72,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on top of the tall yellow column behind the cab steers the front wheels: the column's knob gear turns a knob gear on a lengthwise axle, whose 12-tooth gear at the front drives a steering rack between the front wheels.",
       "verdict": "shown",
-      "msOneCall": 18,
+      "msOneCall": 16,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -45,8 +47,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.186,
-          "ms": 57,
-          "msOneCall": 18,
+          "ms": 79,
+          "msOneCall": 16,
+          "msNextCall": 4,
           "stops": [
             "1/23"
           ],
@@ -82,8 +85,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.186,
-          "ms": 39,
-          "msOneCall": 3,
+          "ms": 44,
+          "msOneCall": 2,
+          "msNextCall": 4,
           "stops": [
             "1/22"
           ],
@@ -133,16 +137,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 1.338
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 1.338
             }
           ],
           "controlWent": [
             0,
-            68.67
+            68.44
           ],
           "moved": [
             "p37 32270 against p0 32525",
@@ -153,19 +159,19 @@
           "went": {
             "p37 32270 against p0 32525": [
               0,
-              68.67
+              68.44
             ],
             "p28 87761 against p0 32525": [
-              18.45,
+              18.38,
               0
             ],
             "p22 48989 against p0 32525": [
-              9.22,
-              26.66
+              9.19,
+              26.57
             ],
             "p23 48989 against p0 32525": [
-              9.22,
-              26.66
+              9.19,
+              26.57
             ]
           },
           "staysWent": {
@@ -202,8 +208,9 @@
       "function": 2,
       "does": "As the truck rolls, the right rear wheel drives the engine: its 20-tooth bevel gear turns a 12-tooth bevel on a long shaft running forward, which turns an 8-tooth sprocket whose chain drives a 16-tooth gear on the crankshaft, pumping the piston up and down in its cylinder under the bonnet.",
       "verdict": "shown",
-      "msOneCall": 22,
-      "msPerStep": 3,
+      "msOneCall": 20,
+      "msNextCall": 5,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -220,8 +227,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 143,
-          "msOneCall": 22,
+          "ms": 168,
+          "msOneCall": 20,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p49 6589 against p0 32525": [
@@ -251,8 +259,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 119,
-          "msOneCall": 5,
+          "ms": 126,
+          "msOneCall": 3,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p49 6589 against p0 32525": [
@@ -296,16 +305,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 13.431
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 13.431
             }
           ],
           "controlWent": [
             0,
-            58.83
+            85.03
           ],
           "moved": [
             "p49 6589 against p0 32525",
@@ -316,18 +327,18 @@
           "went": {
             "p49 6589 against p0 32525": [
               0,
-              98.05
+              141.71
             ],
             "p96 10928 against p0 32525": [
               0,
-              129.28
+              173.16
             ],
             "p122 94925 against p0 32525": [
               0,
-              100.48
+              145.22
             ],
             "p105 2851 against p103 42035 - 2850b": [
-              13.05,
+              18.62,
               0
             ]
           },
@@ -347,7 +358,8 @@
       "function": 3,
       "does": "The left rear wheel rolls freely on its own axle.",
       "verdict": "shown",
-      "msOneCall": 18,
+      "msOneCall": 15,
+      "msNextCall": 4,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -365,8 +377,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
-          "msOneCall": 18,
+          "ms": 44,
+          "msOneCall": 15,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p38 60485 against p0 32525": [
@@ -380,8 +393,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
+          "ms": 26,
           "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p38 60485 against p0 32525": [
@@ -409,16 +423,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 17.912
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 17.912
             }
           ],
           "controlWent": [
             0,
-            116.93
+            98.96
           ],
           "moved": [],
           "went": {},
@@ -438,8 +454,9 @@
       "function": 4,
       "does": "The two front wheels roll freely on their steering hubs.",
       "verdict": "shown",
-      "msOneCall": 22,
-      "msPerStep": 4,
+      "msOneCall": 24,
+      "msNextCall": 7,
+      "msPerStep": 6,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -456,8 +473,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 175,
-          "msOneCall": 22,
+          "ms": 261,
+          "msOneCall": 24,
+          "msNextCall": 7,
           "stops": [],
           "moved": {}
         },
@@ -466,8 +484,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 148,
+          "ms": 212,
           "msOneCall": 4,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -476,8 +495,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 124,
+          "ms": 139,
           "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -486,8 +506,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 116,
-          "msOneCall": 4,
+          "ms": 126,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         }
@@ -510,16 +531,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 18.909
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 18.909
             }
           ],
           "controlWent": [
             0,
-            167.39
+            114.16
           ],
           "moved": [],
           "went": {},
@@ -544,16 +567,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 53.162
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 53.162
             }
           ],
           "controlWent": [
             0,
-            133.02
+            65.29
           ],
           "moved": [],
           "went": {},
@@ -568,7 +593,8 @@
       "function": 5,
       "does": "The black gear on the axle sticking out of the left side behind the cab tips the dump body: it turns cranks under the body, which push a link up and tip the body back on its hinge at the rear.",
       "verdict": "shown",
-      "msOneCall": 22,
+      "msOneCall": 23,
+      "msNextCall": 6,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -597,8 +623,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.221,
-          "ms": 68,
-          "msOneCall": 22,
+          "ms": 106,
+          "msOneCall": 23,
+          "msNextCall": 6,
           "stops": [
             "249/264"
           ],
@@ -626,8 +653,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 4,
-          "msOneCall": 3,
+          "ms": 5,
+          "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [
             "121/277"
           ],
@@ -669,11 +697,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 168.348
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 168.348
             }
           ],
           "controlWent": [
@@ -695,8 +725,8 @@
               81.87
             ],
             "p227 64782 against p0 32525": [
-              32.51,
-              42.62
+              32.53,
+              42.66
             ]
           },
           "staysWent": {

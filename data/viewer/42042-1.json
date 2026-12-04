@@ -1,22 +1,24 @@
 {
   "set": "42042-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T16:40:58.737Z",
-  "load": 4.8,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T00:30:31.776Z",
+  "load": 4.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 1369,
-  "seconds": 249,
+  "seconds": 258,
   "functions": [
     {
       "function": 1,
       "does": "The Power Functions L motor at the back of the superstructure runs the gearbox: a 24 tooth clutch gear on its shaft drives a 24 tooth gear, and rows of 16 tooth clutch gears carry the turn across the gearbox, one pair (one turning each way) beside each of the four driving rings.",
       "verdict": "shown",
-      "msOneCall": 203,
+      "msOneCall": 204,
+      "msNextCall": 52,
       "msPerStep": 12,
       "time": {
         "open": 6,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 504,
-          "msOneCall": 203,
+          "ms": 707,
+          "msOneCall": 204,
+          "msNextCall": 52,
           "stops": [],
           "moved": {
             "p586 3648b": [
@@ -81,8 +84,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 520,
-          "msOneCall": 57,
+          "ms": 507,
+          "msOneCall": 31,
+          "msNextCall": 48,
           "stops": [],
           "moved": {
             "p586 3648b": [
@@ -142,11 +146,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 11.871
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 11.871
             }
           ],
           "controlWent": [
@@ -213,15 +219,16 @@
       "function": 2,
       "does": "Lever B: with its driving ring pushed one way or the other, the motor drives both tracks together, forward or back: the shaft runs forward through two universal joints to a 12 tooth bevel gear on a vertical shaft down through the turntable's centre, then back under the crawler to an 8 tooth gear on a cross axle that turns the 24 tooth gears on both rear sprockets.",
       "verdict": "shown",
-      "msOneCall": 301,
-      "msPerStep": 57,
+      "msOneCall": 252,
+      "msNextCall": 147,
+      "msPerStep": 53,
       "time": {
         "open": 6,
         "collisions": 0,
-        "first": 2,
+        "first": 1,
         "reach": 15,
         "A": 5,
-        "B": 23
+        "B": 25
       },
       "stop": null,
       "stops": [],
@@ -231,8 +238,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2317,
-          "msOneCall": 301,
+          "ms": 2477,
+          "msOneCall": 252,
+          "msNextCall": 144,
           "stops": [],
           "moved": {
             "p576 18947": [
@@ -286,8 +294,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 2439,
-          "msOneCall": 150,
+          "ms": 2169,
+          "msOneCall": 115,
+          "msNextCall": 147,
           "stops": [],
           "moved": {
             "p576 18947": [
@@ -355,16 +364,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 134.163
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 134.163
             }
           ],
           "controlWent": [
             0,
-            161.16
+            119.91
           ],
           "moved": [
             "p576 18947",
@@ -380,39 +391,39 @@
           "went": {
             "p576 18947": [
               0,
-              96.7
+              71.95
             ],
             "p710 62520": [
               0,
-              96.7
+              71.95
             ],
             "p45 6589": [
               0,
-              58.02
+              43.17
             ],
             "p97 6589": [
-              0.09,
-              34.79
+              0.07,
+              25.89
             ],
             "p154 10928": [
-              0.13,
-              20.88
+              0.1,
+              15.53
             ],
             "p147 3648b": [
-              0.14,
-              6.96
+              0.11,
+              5.18
             ],
             "p205 3648b": [
-              0.14,
-              6.96
+              0.11,
+              5.18
             ],
             "p141 57519": [
-              0.16,
-              6.96
+              0.12,
+              5.18
             ],
             "p199 57519": [
-              0.16,
-              6.96
+              0.12,
+              5.18
             ]
           },
           "staysWent": {
@@ -429,21 +440,22 @@
           "stops": []
         }
       ],
-      "seconds": 51
+      "seconds": 53
     },
     {
       "function": 3,
       "does": "Lever C: the motor slews the superstructure round on the crawler: the driving ring's shaft turns an 8 tooth gear, a 24 tooth clutch gear and a shaft forward to an 8 tooth gear, a 24 tooth gear and a 20 tooth bevel gear, and a 12 tooth gear at the front meshes the turntable's teeth.",
       "verdict": "shown",
-      "msOneCall": 307,
-      "msPerStep": 52,
+      "msOneCall": 244,
+      "msNextCall": 142,
+      "msPerStep": 48,
       "time": {
         "open": 6,
         "collisions": 0,
         "first": 2,
         "reach": 15,
         "A": 5,
-        "B": 23
+        "B": 24
       },
       "stop": null,
       "stops": [],
@@ -453,8 +465,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2234,
-          "msOneCall": 307,
+          "ms": 2240,
+          "msOneCall": 244,
+          "msNextCall": 127,
           "stops": [],
           "moved": {
             "p577 18947": [
@@ -500,8 +513,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 2099,
-          "msOneCall": 124,
+          "ms": 2104,
+          "msOneCall": 111,
+          "msNextCall": 142,
           "stops": [],
           "moved": {
             "p577 18947": [
@@ -561,16 +575,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 11.871
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 11.871
             }
           ],
           "controlWent": [
             0,
-            166.2
+            112.52
           ],
           "moved": [
             "p577 18947",
@@ -585,41 +601,41 @@
           "went": {
             "p577 18947": [
               0,
-              99.72
+              67.51
             ],
             "p581 10928": [
               0,
-              99.72
+              67.51
             ],
             "p588 76019": [
               0,
-              33.24
+              22.5
             ],
             "p639 10928": [
               0,
-              33.24
+              22.5
             ],
             "p499 3648b": [
               0,
-              11.08
+              7.5
             ],
             "p636 32269": [
               0,
-              8.86
+              6
             ],
             "p648 32270": [
               0,
-              8.86
+              6
             ],
             "p132 60484": [
-              8.42,
-              1.77
+              5.7,
+              1.2
             ]
           },
           "staysWent": {
             "p141 57519 against p132 60484": [
               0,
-              0.15
+              0.1
             ]
           },
           "staysMoved": [],
@@ -632,15 +648,16 @@
       "function": 5,
       "does": "Lever D: the motor raises and lowers the grab: the driving ring's shaft turns a 20 tooth bevel gear, a 12 tooth bevel gear and a worm, which winds the hoist winch's drum; the string runs up the boom over the pulley at its tip and down to the grab.",
       "verdict": "shown",
-      "msOneCall": 273,
-      "msPerStep": 27,
+      "msOneCall": 231,
+      "msNextCall": 101,
+      "msPerStep": 26,
       "time": {
         "open": 6,
         "collisions": 0,
         "first": 2,
-        "reach": 15,
+        "reach": 16,
         "A": 3,
-        "B": 15
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -650,8 +667,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1154,
-          "msOneCall": 273,
+          "ms": 1333,
+          "msOneCall": 231,
+          "msNextCall": 101,
           "stops": [],
           "moved": {
             "p578 18947": [
@@ -697,8 +715,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1119,
-          "msOneCall": 96,
+          "ms": 1087,
+          "msOneCall": 82,
+          "msNextCall": 98,
           "stops": [],
           "moved": {
             "p578 18947": [
@@ -758,11 +777,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 11.871
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 11.871
             }
           ],
           "controlWent": [
@@ -822,14 +843,15 @@
           "stops": []
         }
       ],
-      "seconds": 41
+      "seconds": 43
     },
     {
       "function": 7,
       "does": "The black knob gear on top of the grab opens and closes its four claws: it turns a 20 tooth bevel gear and a 12 tooth bevel gear on a small linear actuator, whose piston pushes the claws' arms.",
       "verdict": "shown",
-      "msOneCall": 242,
-      "msPerStep": 21,
+      "msOneCall": 230,
+      "msNextCall": 71,
+      "msPerStep": 19,
       "time": {
         "open": 6,
         "collisions": 0,
@@ -846,8 +868,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 887,
-          "msOneCall": 242,
+          "ms": 1044,
+          "msOneCall": 230,
+          "msNextCall": 71,
           "stops": [],
           "moved": {
             "p1344 6589": [
@@ -885,8 +908,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 828,
-          "msOneCall": 80,
+          "ms": 839,
+          "msOneCall": 50,
+          "msNextCall": 70,
           "stops": [],
           "moved": {
             "p1344 6589": [
@@ -991,15 +1015,16 @@
       "function": 9,
       "does": "The tracks run round their sprockets and rollers when driven.",
       "verdict": "shown",
-      "msOneCall": 278,
+      "msOneCall": 228,
+      "msNextCall": 111,
       "msPerStep": 40,
       "time": {
-        "open": 9,
+        "open": 8,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 7,
-        "B": 38
+        "B": 43
       },
       "stop": null,
       "stops": [],
@@ -1009,8 +1034,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1614,
-          "msOneCall": 278,
+          "ms": 1758,
+          "msOneCall": 228,
+          "msNextCall": 96,
           "stops": [],
           "moved": {}
         },
@@ -1019,8 +1045,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1556,
-          "msOneCall": 105,
+          "ms": 1756,
+          "msOneCall": 75,
+          "msNextCall": 111,
           "stops": [],
           "moved": {}
         },
@@ -1029,8 +1056,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1691,
-          "msOneCall": 110,
+          "ms": 1770,
+          "msOneCall": 82,
+          "msNextCall": 100,
           "stops": [],
           "moved": {}
         },
@@ -1039,8 +1067,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1722,
-          "msOneCall": 99,
+          "ms": 1683,
+          "msOneCall": 73,
+          "msNextCall": 90,
           "stops": [],
           "moved": {}
         }
@@ -1063,16 +1092,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 25.698
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 25.698
             }
           ],
           "controlWent": [
             0,
-            148.55
+            104.15
           ],
           "moved": [],
           "went": {},
@@ -1097,16 +1128,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 160.181
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 160.181
             }
           ],
           "controlWent": [
             0,
-            167.9
+            114.96
           ],
           "moved": [],
           "went": {},
@@ -1115,7 +1148,7 @@
           "stops": []
         }
       ],
-      "seconds": 56
+      "seconds": 61
     }
   ]
 }

@@ -1,30 +1,32 @@
 {
   "set": "42064-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T16:52:44.848Z",
-  "load": 6,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T00:41:53.679Z",
+  "load": 6.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 1314,
-  "seconds": 188,
+  "seconds": 185,
   "functions": [
     {
       "function": 4,
       "does": "The ship rolls on hidden wheels under its hull: a single wheel under the bow, a pair in the middle, and a pair on a bogie at the stern.",
       "verdict": "shown",
-      "msOneCall": 132,
-      "msPerStep": 9,
+      "msOneCall": 101,
+      "msNextCall": 16,
+      "msPerStep": 8,
       "time": {
         "open": 14,
         "collisions": 0,
         "first": 0,
         "reach": 69,
         "A": 4,
-        "B": 55
+        "B": 54
       },
       "stop": null,
       "stops": [],
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 404,
-          "msOneCall": 132,
+          "ms": 452,
+          "msOneCall": 101,
+          "msNextCall": 14,
           "stops": [],
           "moved": {}
         },
@@ -44,8 +47,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 371,
-          "msOneCall": 16,
+          "ms": 364,
+          "msOneCall": 9,
+          "msNextCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -54,8 +58,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 363,
-          "msOneCall": 16,
+          "ms": 337,
+          "msOneCall": 12,
+          "msNextCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -64,8 +69,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 357,
-          "msOneCall": 17,
+          "ms": 325,
+          "msOneCall": 8,
+          "msNextCall": 14,
           "stops": [],
           "moved": {}
         },
@@ -74,8 +80,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 352,
-          "msOneCall": 16,
+          "ms": 335,
+          "msOneCall": 8,
+          "msNextCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -84,8 +91,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 363,
-          "msOneCall": 14,
+          "ms": 309,
+          "msOneCall": 7,
+          "msNextCall": 12,
           "stops": [],
           "moved": {}
         },
@@ -94,8 +102,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 359,
-          "msOneCall": 18,
+          "ms": 312,
+          "msOneCall": 7,
+          "msNextCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -104,8 +113,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 370,
-          "msOneCall": 17,
+          "ms": 307,
+          "msOneCall": 8,
+          "msNextCall": 13,
           "stops": [],
           "moved": {}
         },
@@ -114,8 +124,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 370,
-          "msOneCall": 15,
+          "ms": 332,
+          "msOneCall": 7,
+          "msNextCall": 14,
           "stops": [],
           "moved": {}
         },
@@ -124,8 +135,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 343,
-          "msOneCall": 16,
+          "ms": 328,
+          "msOneCall": 8,
+          "msNextCall": 16,
           "stops": [],
           "moved": {}
         }
@@ -148,16 +160,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 84.236
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 84.236
             }
           ],
           "controlWent": [
             0,
-            172.49
+            112.2
           ],
           "moved": [],
           "went": {},
@@ -182,16 +196,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 21.657
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 21.657
             }
           ],
           "controlWent": [
             0,
-            173.5
+            114.51
           ],
           "moved": [],
           "went": {},
@@ -216,11 +232,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 25.514
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 25.514
             }
           ],
           "controlWent": [
@@ -250,16 +268,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 27.496
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 27.496
             }
           ],
           "controlWent": [
             0,
-            147.31
+            117.44
           ],
           "moved": [],
           "went": {},
@@ -284,16 +304,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 10.137
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 10.137
             }
           ],
           "controlWent": [
             0,
-            151.83
+            112.45
           ],
           "moved": [],
           "went": {},
@@ -302,16 +324,17 @@
           "stops": []
         }
       ],
-      "seconds": 143
+      "seconds": 140
     },
     {
       "function": 6,
       "does": "The submarine's rear knob on top turns its two propellers: a bevel gear pair takes the knob's turn down to a 20 tooth gear, which turns a 12 tooth gear on each propeller shaft.",
       "verdict": "shown",
-      "msOneCall": 120,
-      "msPerStep": 4,
+      "msOneCall": 94,
+      "msNextCall": 12,
+      "msPerStep": 3,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -326,8 +349,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 183,
-          "msOneCall": 120,
+          "ms": 239,
+          "msOneCall": 94,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p1148 32269": [
@@ -353,8 +377,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 160,
-          "msOneCall": 20,
+          "ms": 133,
+          "msOneCall": 8,
+          "msNextCall": 12,
           "stops": [],
           "moved": {
             "p1148 32269": [
@@ -394,16 +419,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 173.02
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 173.02
             }
           ],
           "controlWent": [
             0,
-            106.97
+            88.49
           ],
           "moved": [
             "p1148 32269",
@@ -413,15 +440,15 @@
           "went": {
             "p1148 32269": [
               0,
-              106.97
+              88.49
             ],
             "p1172 6041": [
               0,
-              178.28
+              147.49
             ],
             "p1173 6041": [
               0,
-              178.28
+              147.49
             ]
           },
           "staysWent": {
@@ -440,14 +467,15 @@
       "function": 7,
       "does": "The submarine's front knob on top swings its two arms with their grabbers out and in: the knob turns a worm, which turns a 24 tooth gear between two knob gears, each of which turns an arm's knob gear.",
       "verdict": "shown",
-      "msOneCall": 115,
+      "msOneCall": 99,
+      "msNextCall": 14,
       "msPerStep": 4,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
+        "A": 0,
         "B": 10
       },
       "stop": null,
@@ -458,8 +486,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 181,
-          "msOneCall": 115,
+          "ms": 270,
+          "msOneCall": 99,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p1182 4716": [
@@ -489,8 +518,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 178,
-          "msOneCall": 15,
+          "ms": 170,
+          "msOneCall": 9,
+          "msNextCall": 12,
           "stops": [],
           "moved": {
             "p1182 4716": [
@@ -534,16 +564,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 156.111
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 156.111
             }
           ],
           "controlWent": [
             0,
-            145.32
+            129.93
           ],
           "moved": [
             "p1182 4716",
@@ -554,19 +586,19 @@
           "went": {
             "p1182 4716": [
               0,
-              145.32
+              129.93
             ],
             "p1189 3648b": [
               0,
-              6.06
+              5.42
             ],
             "p1215 32072": [
               0,
-              6.06
+              5.42
             ],
             "p1216 32072": [
               0,
-              6.06
+              5.42
             ]
           },
           "staysWent": {
@@ -585,8 +617,9 @@
       "function": 8,
       "does": "The hook block hangs from the crane's boom tip, for lifting the submarine.",
       "verdict": "shown",
-      "msOneCall": 127,
-      "msPerStep": 5,
+      "msOneCall": 100,
+      "msNextCall": 23,
+      "msPerStep": 4,
       "time": {
         "open": 5,
         "collisions": 0,
@@ -613,8 +646,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 141,
-          "msOneCall": 127,
+          "ms": 229,
+          "msOneCall": 100,
+          "msNextCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -623,8 +657,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.453,
-          "ms": 66,
-          "msOneCall": 21,
+          "ms": 61,
+          "msOneCall": 12,
+          "msNextCall": 16,
           "stops": [
             "1114/1123"
           ],
@@ -649,16 +684,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 4.586
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 4.586
             }
           ],
           "controlWent": [
-            53.6,
-            84.14
+            55.3,
+            87.47
           ],
           "moved": [],
           "went": {},

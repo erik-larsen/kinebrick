@@ -1,13 +1,14 @@
 {
   "set": "8848-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:57:13.700Z",
-  "load": 3.9,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:45:45.281Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 367,
   "seconds": 19,
@@ -16,7 +17,8 @@
       "function": 1,
       "does": "The steering wheel on top of the cab turns the front wheels: its column's bevel gear turns a shaft with an 8 tooth gear that drives a rack on a tie plate between the two steering arms.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "msOneCall": 15,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -24,7 +26,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 72,
-          "msOneCall": 17,
+          "ms": 87,
+          "msOneCall": 15,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p386 4266": [
@@ -65,8 +68,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 58,
-          "msOneCall": 4,
+          "ms": 63,
+          "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p386 4266": [
@@ -110,16 +114,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 163.166
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 163.166
             }
           ],
           "controlWent": [
             0,
-            117.51
+            112.52
           ],
           "moved": [
             "p386 4266",
@@ -128,15 +134,15 @@
           ],
           "went": {
             "p386 4266": [
-              22.31,
-              34.7
+              21.29,
+              33.09
             ],
             "p393 4266": [
-              22.31,
-              34.88
+              21.29,
+              33.26
             ],
             "p77 3743": [
-              21.25,
+              20.28,
               0
             ]
           },
@@ -151,9 +157,7 @@
             ]
           },
           "staysMoved": [],
-          "stops": [
-            "73/75"
-          ]
+          "stops": []
         }
       ],
       "seconds": 12
@@ -162,7 +166,8 @@
       "function": 4,
       "does": "The yellow lever on the right of the steering wheel tips the body: a link from it turns a 24 tooth gear like a crank, whose axle's other 24 tooth gear turns the 8 tooth gears on the cross axle under the body, and they push two racks that lift the body on struts about its hinge at the back.",
       "verdict": "shown",
-      "msOneCall": 23,
+      "msOneCall": 20,
+      "msNextCall": 8,
       "msPerStep": 4,
       "time": {
         "open": 2,
@@ -190,8 +195,9 @@
           "way": 1,
           "asked": 0.4,
           "went": 0.4,
-          "ms": 50,
-          "msOneCall": 23,
+          "ms": 67,
+          "msOneCall": 20,
+          "msNextCall": 8,
           "stops": [],
           "moved": {
             "p328 3028": [
@@ -225,8 +231,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 5,
-          "msOneCall": 6,
+          "ms": 6,
+          "msOneCall": 4,
+          "msNextCall": 8,
           "stops": [
             "171/328"
           ],

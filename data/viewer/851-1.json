@@ -1,13 +1,14 @@
 {
   "set": "851-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:40:25.574Z",
-  "load": 3.3,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:30:34.855Z",
+  "load": 2.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 276,
   "seconds": 63,
@@ -17,7 +18,8 @@
       "does": "The 24-tooth gear on top of the steering column, used as the steering wheel, steers the front wheels: the column runs down through a universal joint to a lengthwise axle whose 8-tooth gears under the front slide the rack on the tie rod between the two wheel turntables.",
       "verdict": "shown",
       "msOneCall": 13,
-      "msPerStep": 1,
+      "msNextCall": 2,
+      "msPerStep": 2,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 59,
+          "ms": 81,
           "msOneCall": 13,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p55 3706": [
@@ -69,8 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 46,
-          "msOneCall": 2,
+          "ms": 50,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p55 3706": [
@@ -118,16 +122,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 5.53
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 5.53
             }
           ],
           "controlWent": [
             0,
-            150.15
+            151.21
           ],
           "moved": [
             "p55 3706",
@@ -138,19 +144,19 @@
           "went": {
             "p55 3706": [
               0,
-              150.15
+              151.21
             ],
             "p165 3743": [
-              38.64,
+              38.43,
               0
             ],
             "p152 3706": [
-              6.44,
-              52.3
+              6.4,
+              52
             ],
             "p151 3706": [
-              6.44,
-              52.3
+              6.4,
+              52
             ]
           },
           "staysWent": {
@@ -176,10 +182,11 @@
       "function": 2,
       "does": "The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 12,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -194,8 +201,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 75,
-          "msOneCall": 15,
+          "ms": 93,
+          "msOneCall": 12,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p22 3705 against p0 3710": [
@@ -233,8 +241,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 49,
+          "ms": 53,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p22 3705 against p0 3710": [
@@ -272,8 +281,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 48,
-          "msOneCall": 2,
+          "ms": 49,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p22 3705 against p0 3710": [
@@ -311,8 +321,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 45,
-          "msOneCall": 2,
+          "ms": 46,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p22 3705 against p0 3710": [
@@ -364,16 +375,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 144.745
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 144.745
             }
           ],
           "controlWent": [
             0,
-            165.35
+            109.28
           ],
           "moved": [
             "p22 3705 against p0 3710",
@@ -389,7 +402,7 @@
             ],
             "p287 3649 against p260 3709b": [
               0,
-              138.26
+              163.29
             ],
             "p309 3649 against p260 3709b": [
               0,
@@ -434,16 +447,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 22.052
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 22.052
             }
           ],
           "controlWent": [
             0,
-            84.65
+            68.5
           ],
           "moved": [
             "p22 3705 against p0 3710",
@@ -455,23 +470,23 @@
           "went": {
             "p22 3705 against p0 3710": [
               0,
-              154.5
+              164.27
             ],
             "p287 3649 against p260 3709b": [
               0,
-              152.37
+              123.3
             ],
             "p309 3649 against p260 3709b": [
               0,
-              138.33
+              132.82
             ],
             "p315 3649 against p260 3709b": [
               0,
-              138.33
+              132.83
             ],
             "p321 3649 against p260 3709b": [
               0,
-              138.33
+              132.82
             ]
           },
           "staysWent": {
@@ -488,13 +503,14 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 22
     },
     {
       "function": 3,
       "does": "The two small front wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 13,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -512,8 +528,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 77,
-          "msOneCall": 15,
+          "ms": 90,
+          "msOneCall": 13,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -522,8 +539,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 50,
-          "msOneCall": 3,
+          "ms": 51,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -534,6 +552,7 @@
           "went": 1.5,
           "ms": 50,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -542,8 +561,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 47,
-          "msOneCall": 2,
+          "ms": 46,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -566,16 +586,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 163.969
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 163.969
             }
           ],
           "controlWent": [
             0,
-            103.47
+            125.58
           ],
           "moved": [],
           "went": {},
@@ -600,16 +622,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 150.497
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 150.497
             }
           ],
           "controlWent": [
             0,
-            88.31
+            147.33
           ],
           "moved": [],
           "went": {},
@@ -624,8 +648,9 @@
       "function": 4,
       "does": "The tall lever beside the seat, linked by a short rod at its foot to the hitch, raises and lowers the three-point hitch and the harrow hung on it: the lower arms pivot on the rear axle line and the top link on an axle above it.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msPerStep": 2,
+      "msOneCall": 15,
+      "msNextCall": 2,
+      "msPerStep": 3,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -642,8 +667,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
-          "msOneCall": 17,
+          "ms": 82,
+          "msOneCall": 15,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p39 3702": [
@@ -673,8 +699,9 @@
           "way": -1,
           "asked": 0.03,
           "went": -0.03,
-          "ms": 2,
-          "msOneCall": 3,
+          "ms": 3,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p39 3702": [

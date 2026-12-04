@@ -1,22 +1,24 @@
 {
   "set": "9393-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:39:01.827Z",
-  "load": 3.2,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:28:25.033Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 350,
-  "seconds": 64,
+  "seconds": 65,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on the cab roof steers the front wheels: its upright axle comes down through the cab to a knob gear, which turns a long axle running forward under the bonnet to a gear that slides the steering rack across the front axle.",
       "verdict": "shown",
-      "msOneCall": 24,
+      "msOneCall": 20,
+      "msNextCall": 5,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -45,8 +47,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.186,
-          "ms": 63,
-          "msOneCall": 24,
+          "ms": 86,
+          "msOneCall": 20,
+          "msNextCall": 4,
           "stops": [
             "4/25"
           ],
@@ -90,8 +93,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.186,
-          "ms": 44,
-          "msOneCall": 5,
+          "ms": 47,
+          "msOneCall": 3,
+          "msNextCall": 5,
           "stops": [
             "4/26"
           ],
@@ -149,16 +153,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 164.263
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 164.263
             }
           ],
           "controlWent": [
             0,
-            68.65
+            68.64
           ],
           "moved": [
             "p8 3705",
@@ -171,7 +177,7 @@
           "went": {
             "p8 3705": [
               0,
-              68.65
+              68.64
             ],
             "p31 87761": [
               18.44,
@@ -187,11 +193,11 @@
             ],
             "p284 56145": [
               23.05,
-              32.5
+              32.49
             ],
             "p286 56145": [
               23.05,
-              32.5
+              32.49
             ]
           },
           "staysWent": {
@@ -228,7 +234,8 @@
       "function": 2,
       "does": "The grey smooth axle joiner standing up behind the cab lifts the three-point linkage: it turns a worm, which turns a small gear on the lift arms' cross axle, and the arms raise or lower the hay tedder on their two links.",
       "verdict": "shown",
-      "msOneCall": 33,
+      "msOneCall": 28,
+      "msNextCall": 9,
       "msPerStep": 5,
       "time": {
         "open": 2,
@@ -246,8 +253,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 204,
-          "msOneCall": 33,
+          "ms": 249,
+          "msOneCall": 28,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p130 4716": [
@@ -285,8 +293,9 @@
           "way": -1,
           "asked": 0.33,
           "went": -0.33,
-          "ms": 49,
-          "msOneCall": 9,
+          "ms": 51,
+          "msOneCall": 7,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p130 4716": [
@@ -392,7 +401,8 @@
       "function": 4,
       "does": "The left rear wheel turns on its own short axle, so only the right one drives the tedder.",
       "verdict": "shown",
-      "msOneCall": 21,
+      "msOneCall": 19,
+      "msNextCall": 6,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -400,7 +410,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -410,8 +420,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 85,
-          "msOneCall": 21,
+          "ms": 108,
+          "msOneCall": 19,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p301 6587 against p299 48989": [
@@ -425,8 +436,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 79,
-          "msOneCall": 6,
+          "ms": 84,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p301 6587 against p299 48989": [
@@ -454,11 +466,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 22.446
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 22.446
             }
           ],
           "controlWent": [
@@ -483,8 +497,9 @@
       "function": 5,
       "does": "The tedder's two arms fold up over it for transport, each swinging its rotor up on a pivot beside the gearbox.",
       "verdict": "shown",
-      "msOneCall": 24,
-      "msPerStep": 4,
+      "msOneCall": 20,
+      "msNextCall": 6,
+      "msPerStep": 5,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -501,8 +516,9 @@
           "way": 1,
           "asked": 0.1,
           "went": 0.1,
-          "ms": 11,
-          "msOneCall": 24,
+          "ms": 29,
+          "msOneCall": 20,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p301 6587": [
@@ -524,8 +540,9 @@
           "way": -1,
           "asked": 0.63,
           "went": -0.63,
-          "ms": 27,
-          "msOneCall": 5,
+          "ms": 28,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p301 6587": [
@@ -547,8 +564,9 @@
           "way": 1,
           "asked": 0.63,
           "went": 0.63,
-          "ms": 26,
-          "msOneCall": 5,
+          "ms": 27,
+          "msOneCall": 3,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p301 6587": [
@@ -571,7 +589,8 @@
           "asked": 0.1,
           "went": -0.1,
           "ms": 9,
-          "msOneCall": 5,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p301 6587": [
@@ -609,25 +628,27 @@
             {
               "kind": "along",
               "amount": 1,
-              "fromLast": true
+              "fromLast": true,
+              "wayOff": 2.341
             },
             {
               "kind": "along",
               "amount": -1,
-              "fromLast": true
+              "fromLast": true,
+              "wayOff": 1.481
             }
           ],
           "controlWent": [
-            47.63,
-            73.07
+            48.55,
+            74.72
           ],
           "moved": [
             "p301 6587"
           ],
           "went": {
             "p301 6587": [
-              75.31,
-              73.07
+              76.76,
+              74.72
             ],
             "p311 6587": [
               0,
@@ -665,17 +686,19 @@
             {
               "kind": "along",
               "amount": 1,
-              "fromLast": true
+              "fromLast": true,
+              "wayOff": 9.411
             },
             {
               "kind": "along",
               "amount": -1,
-              "fromLast": true
+              "fromLast": true,
+              "wayOff": 4.154
             }
           ],
           "controlWent": [
-            4.67,
-            6.7
+            4.7,
+            6.74
           ],
           "moved": [
             "p311 6587"
@@ -686,8 +709,8 @@
               0
             ],
             "p311 6587": [
-              7.39,
-              6.7
+              7.43,
+              6.74
             ]
           },
           "staysWent": {
@@ -709,7 +732,8 @@
       "function": 6,
       "does": "The small steering wheel in the cab turns freely on its pin; it doesn't steer.",
       "verdict": "shown",
-      "msOneCall": 25,
+      "msOneCall": 21,
+      "msNextCall": 6,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -727,8 +751,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 46,
-          "msOneCall": 25,
+          "ms": 66,
+          "msOneCall": 21,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p25 48989": [
@@ -746,8 +771,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 37,
-          "msOneCall": 6,
+          "ms": 38,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p25 48989": [
@@ -779,16 +805,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 162.362
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 162.362
             }
           ],
           "controlWent": [
             0.01,
-            129.17
+            86.92
           ],
           "moved": [],
           "went": {},
@@ -806,7 +834,7 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     }
   ]
 }

@@ -1,25 +1,27 @@
 {
   "set": "42033-1",
-  "commit": "0a6d9b33",
-  "date": "2026-12-03T19:30:34.722Z",
-  "load": 8.1,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:40:24.212Z",
+  "load": 2.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 122,
-  "seconds": 47,
+  "seconds": 45,
   "functions": [
     {
       "function": 1,
       "does": "The two big rear wheels turn together on their axle, which runs through the pull-back motor in the tail.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 24,
-          "msOneCall": 9,
+          "ms": 29,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 56145 against p12 12799": [
@@ -58,7 +61,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 17,
-          "msOneCall": 1,
+          "msOneCall": 0,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 56145 against p12 12799": [
@@ -80,8 +84,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 17,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 56145 against p12 12799": [
@@ -103,8 +108,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
+          "ms": 16,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 56145 against p12 12799": [
@@ -140,16 +146,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 47.903
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 47.903
             }
           ],
           "controlWent": [
             0,
-            75.57
+            149.04
           ],
           "moved": [
             "p118 56145 against p12 12799",
@@ -158,11 +166,11 @@
           "went": {
             "p118 56145 against p12 12799": [
               0,
-              75.57
+              149.04
             ],
             "p120 56145 against p12 12799": [
               0,
-              75.57
+              149.04
             ]
           },
           "staysWent": {
@@ -191,16 +199,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 173.482
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 173.482
             }
           ],
           "controlWent": [
             0,
-            98.08
+            92.9
           ],
           "moved": [
             "p118 56145 against p12 12799",
@@ -209,11 +219,11 @@
           "went": {
             "p118 56145 against p12 12799": [
               0,
-              98.08
+              92.9
             ],
             "p120 56145 against p12 12799": [
               0,
-              98.08
+              92.9
             ]
           },
           "staysWent": {
@@ -226,14 +236,15 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 22
     },
     {
       "function": 4,
       "does": "The clear canopy over the cockpit swings up to open.",
       "verdict": "shown",
       "msOneCall": 7,
-      "msPerStep": 2,
+      "msNextCall": 2,
+      "msPerStep": 3,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -267,8 +278,9 @@
           },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 30,
           "msOneCall": 7,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p110 92279 against p0 32278": [
@@ -293,8 +305,9 @@
           },
           "asked": 0.07,
           "went": -0.035,
-          "ms": 2,
-          "msOneCall": 2,
+          "ms": 3,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [
             "89/110"
           ],
@@ -328,11 +341,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 44.016
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 44.016
             }
           ],
           "controlWent": [
@@ -372,16 +387,17 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "The steering wheel in the cockpit turns, but steers nothing: the front wheels are on a fixed axle.",
       "verdict": "shown",
-      "msOneCall": 9,
-      "msPerStep": 1,
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 0,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -396,8 +412,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 25,
-          "msOneCall": 9,
+          "ms": 26,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p111 3706 against p0 32278": [
@@ -411,8 +428,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 18,
-          "msOneCall": 2,
+          "ms": 15,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p111 3706 against p0 32278": [
@@ -440,16 +458,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 61.557
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 61.557
             }
           ],
           "controlWent": [
             0,
-            105.43
+            103.84
           ],
           "moved": [],
           "went": {},
@@ -463,7 +483,7 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     }
   ]
 }

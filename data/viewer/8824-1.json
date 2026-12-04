@@ -1,13 +1,14 @@
 {
   "set": "8824-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:55:50.978Z",
-  "load": 3.6,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:43:19.300Z",
+  "load": 2.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 185,
   "seconds": 33,
@@ -16,8 +17,9 @@
       "function": 1,
       "does": "The black wheel on top of the cabin steers: an 8 tooth gear at the foot of its shaft turns a 24 tooth gear on the upright steering column at the stern, which swivels the rear wheels below and, through two toothed toggle joints, the propeller above.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msPerStep": 0,
+      "msOneCall": 6,
+      "msNextCall": 1,
+      "msPerStep": 1,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
-          "msOneCall": 8,
+          "ms": 28,
+          "msOneCall": 6,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p142 3648a": [
@@ -69,8 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 17,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p142 3648a": [
@@ -118,16 +122,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 153.879
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 153.879
             }
           ],
           "controlWent": [
             0,
-            112.77
+            81.22
           ],
           "moved": [
             "p142 3648a",
@@ -138,19 +144,19 @@
           "went": {
             "p142 3648a": [
               0,
-              37.59
+              27.07
             ],
             "p151 3482": [
-              25.78,
-              37.59
+              18.73,
+              27.07
             ],
             "p153 3482": [
-              25.78,
-              37.59
+              18.73,
+              27.07
             ],
             "p183 3705": [
-              32.22,
-              44.93
+              23.41,
+              32.44
             ]
           },
           "staysWent": {
@@ -164,9 +170,7 @@
             ]
           },
           "staysMoved": [],
-          "stops": [
-            "156/157"
-          ]
+          "stops": []
         }
       ],
       "seconds": 11
@@ -175,10 +179,11 @@
       "function": 3,
       "does": "The two rear wheels roll freely under the steering column.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -193,8 +198,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
-          "msOneCall": 8,
+          "ms": 31,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -205,6 +211,7 @@
           "went": -1.5,
           "ms": 19,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -215,6 +222,7 @@
           "went": 1.5,
           "ms": 17,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -225,6 +233,7 @@
           "went": -1.5,
           "ms": 17,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -247,15 +256,17 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 8.001
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 8.001
             }
           ],
           "controlWent": [
-            3.19,
+            15.1,
             81.13
           ],
           "moved": [],
@@ -281,11 +292,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 11.787
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 11.787
             }
           ],
           "controlWent": [

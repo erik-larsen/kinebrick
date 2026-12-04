@@ -1,13 +1,14 @@
 {
   "set": "42072-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:48:15.622Z",
-  "load": 3.1,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:36:45.340Z",
+  "load": 3.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 134,
   "seconds": 54,
@@ -16,7 +17,8 @@
       "function": 1,
       "does": "The rear wheels turn together on the axle through the pull-back motor: pulled back along the ground they wind it up, and let go the motor drives the car forward.",
       "verdict": "shown",
-      "msOneCall": 10,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 28,
-          "msOneCall": 10,
+          "ms": 33,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p70 3708": [
@@ -61,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
-          "msOneCall": 1,
+          "ms": 22,
+          "msOneCall": 0,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p70 3708": [
@@ -88,8 +92,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
-          "msOneCall": 1,
+          "ms": 21,
+          "msOneCall": 0,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p70 3708": [
@@ -115,8 +120,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 24,
-          "msOneCall": 1,
+          "ms": 21,
+          "msOneCall": 0,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p70 3708": [
@@ -156,16 +162,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 10.449
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 10.449
             }
           ],
           "controlWent": [
             0,
-            60.47
+            78.35
           ],
           "moved": [
             "p70 3708",
@@ -175,15 +183,15 @@
           "went": {
             "p70 3708": [
               0,
-              60.47
+              78.35
             ],
             "p113 54087": [
               0,
-              60.47
+              78.35
             ],
             "p114 54087": [
               0,
-              60.47
+              78.35
             ]
           },
           "staysWent": {
@@ -212,16 +220,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 123.069
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 123.069
             }
           ],
           "controlWent": [
             0,
-            94.84
+            54.63
           ],
           "moved": [
             "p70 3708",
@@ -231,15 +241,15 @@
           "went": {
             "p70 3708": [
               0,
-              94.84
+              54.63
             ],
             "p113 54087": [
               0,
-              94.84
+              54.63
             ],
             "p114 54087": [
               0,
-              94.84
+              54.63
             ]
           },
           "staysWent": {
@@ -252,13 +262,14 @@
           "stops": []
         }
       ],
-      "seconds": 22
+      "seconds": 21
     },
     {
       "function": 2,
       "does": "The front wheels roll freely on their axle.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -276,8 +287,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 26,
-          "msOneCall": 8,
+          "ms": 33,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p71 3708": [
@@ -291,8 +303,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 21,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p71 3708": [
@@ -306,8 +319,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
-          "msOneCall": 1,
+          "ms": 21,
+          "msOneCall": 0,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p71 3708": [
@@ -321,8 +335,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 21,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p71 3708": [
@@ -350,16 +365,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 149.766
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 149.766
             }
           ],
           "controlWent": [
             0,
-            147.66
+            79.55
           ],
           "moved": [
             "p71 3708"
@@ -367,7 +384,7 @@
           "went": {
             "p71 3708": [
               0,
-              147.66
+              79.55
             ]
           },
           "staysWent": {},
@@ -391,16 +408,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 139.985
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 139.985
             }
           ],
           "controlWent": [
             0,
-            150.6
+            83.73
           ],
           "moved": [
             "p71 3708"
@@ -408,7 +427,7 @@
           "went": {
             "p71 3708": [
               0,
-              150.6
+              83.73
             ]
           },
           "staysWent": {},
@@ -423,9 +442,10 @@
       "does": "When the car runs into a wall, the lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car.",
       "verdict": "shown",
       "msOneCall": 8,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -440,8 +460,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 4,
+          "ms": 12,
           "msOneCall": 8,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p52 18654": [
@@ -457,6 +478,7 @@
           "went": -0.07,
           "ms": 2,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p52 18654": [
@@ -484,16 +506,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 65.154
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 65.154
             }
           ],
           "controlWent": [
-            8.75,
-            12.56
+            8.74,
+            12.54
           ],
           "moved": [
             "p52 18654"
@@ -501,7 +525,7 @@
           "went": {
             "p52 18654": [
               4.37,
-              12.56
+              12.54
             ]
           },
           "staysWent": {},
