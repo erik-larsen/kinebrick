@@ -1073,7 +1073,17 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const checkByLever = (fn: Fn, lever: ValveLever): Checked => {
     const t0 = Date.now();
     const why: string[] = [];
-    const start = kin.snapshot();
+    // Worked in a solver of its own, made from the model as read, and left so: after a drive, a
+    // snapshot restored leaves a lever's hinge turning 0 (the solver owner's, reported with
+    // restore-after-drive-repro.ts), and the next function's lever would not turn.
+    const was = { parts, mech, kin };
+    const own = new Kinematics(mech, { lifted });
+    own.scrub = kin.scrub;
+    use({ parts, mech, kin: own });
+    const done = (r: Checked): Checked => {
+      use(was);
+      return r;
+    };
     const moves = (fn.moves ?? []).map(against);
     const stays = (fn.stays ?? []).map(against);
     for (const f of fn.first ?? []) {
@@ -1082,10 +1092,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       if (Math.abs(went) < 0.9 * Math.abs(f.by)) why.push(`${f.control}, worked first, went ${round(went)} of ${f.by}`);
     }
     const lb = mech.bodyOf[lever.lever];
-    if (!kin.parentLink(lb)) {
-      kin.restore(start);
-      return { result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' };
-    }
+    if (!kin.parentLink(lb)) return done({ result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' });
     const angle = () => leverAngleNow(lever, parts, mech, (b) => kin.poses[b]);
     const cylinderRef = name;
     const air: NonNullable<Checked['air']> = [];
@@ -1142,8 +1149,6 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     // A cylinder no page gives a way for: the two places drive it opposite ways.
     for (const [ref, by] of strokes) if (!fn.ways?.[ref]?.down && !fn.ways?.[ref]?.up && by.down && by.up && by.down === by.up) wrongWay.push(`${ref}: ${by.down} both ways`);
-    // The lever back in the middle: what the air drove held there.
-    kin.restore(start);
     const movedAny = new Set(air.flatMap((a) => a.movedParts));
     const still = moves.filter((m) => !movedAny.has(m.ref)).map((m) => m.ref);
     const wrong = [...new Set(air.flatMap((a) => (a as { wrong?: string[] }).wrong ?? []))];
@@ -1153,7 +1158,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const works = !firstShort && droveAny && !still.length && !wrong.length && !wrongWay.length;
     const result: Result = works ? 'works' : movedAny.size || droveAny ? 'partly' : 'no';
     const cause: Cause | undefined = works ? undefined : firstShort ? 'first-failed' : !droveAny ? (air.some((a) => Object.keys(a.drove).length) ? 'stopped-early' : 'not-driven') : wrong.length ? 'stay-forced' : wrongWay.length ? 'other-motion' : 'not-driven';
-    return {
+    return done({
       result,
       turned: [[round(lever.places.down - lever.places.middle), round(lever.places.up - lever.places.middle)]],
       ...(still.length ? { still } : {}),
@@ -1162,7 +1167,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       ...(why.length ? { why } : {}),
       ...(cause ? { cause, ...(still.length ? { detail: still[0] } : {}) } : {}),
       seconds: round((Date.now() - t0) / 1000),
-    };
+    });
   };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
