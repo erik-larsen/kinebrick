@@ -447,6 +447,22 @@
 0 // Technic Gear Rack 1 x 2.4 with Towballs: six teeth along its top, from x = -24 to 24, drawn as 3743's are; the pitch line 3 LDU above their bases
 0 !KINEBRICK RACK [teeth=6] [length=48] [width=20] [pos=-24 -4 0] [dir=1 0 0] [face=0 -1 0]
 
+0 FILE 2795.dat
+0 // Technic Pneumatic Cylinder 2 x 2 x 1 Cap with Port Slot: the shadow library has no data for it, so every one in the sets (8049, 8110, 8854, 8868) was loose. Its underside, a face of radius 16 to 17 at y = 2 (4-4edge -17 and 4-4ring16 at y 2), sits on the top end of the cylinder 2793 (a cylinder of radius 17 ending at y -118, its face the 4-4ring15 there), the sets placing it 120 LDU up the cylinder's axis, unturned, or of the 47224 (ending at y -104, the cap 106 LDU up). It is fixed there (it clicks onto the body), so a keyed seat (K, as a driving ring's in its gear: rigid, and nothing else has one of this radius), 4 LDU long, centred on that face.
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=K 17 4] [center=true] [pos=0 4 0]
+
+0 FILE 2793.dat
+0 // Technic Pneumatic Cylinder 2 x 2 x 5 with 2 Ports: its top end, where the cap 2795 sits (see there): a cylinder of radius 17 ending at y -118. The matching keyed seat, 4 LDU long, centred on that end face. Its other lines as the shadow library gives them.
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=K 17 4] [center=true] [pos=0 -116 0]
+
+0 FILE 47224.dat
+0 // Technic Pneumatic Cylinder 2 x 2 x 5 with Curved Base: its top end, where the cap 2795 sits (see 2795): a cylinder of radius 17 ending at y -104 (4-4cyli 17 and 4-4ring15 there); the sets place the cap 106 LDU up its axis. The matching keyed seat, 4 LDU long, centred on that end face. Its other lines as the shadow library gives them.
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=K 17 4] [center=true] [pos=0 -102 0]
+
+0 FILE 2428.dat
+0 // Rack 1 x 20 (the 8854 Power Crane's telescopic boom): its teeth are drawn as the slots between them (quads), each slot 6 LDU wide at the top face (y = 0) and 2 LDU wide at its root 5 LDU down, 8 LDU apart, with half slots at the ends: so 50 teeth from x = -200 to 200, their tips on the top face, 12 LDU wide (z = -6 to 6). Its pitch line is 2 LDU below the tips, as the other racks': y = 2. The 8854's 14 tooth bevel gear p907 (4143, pitch radius 17.5) turns 16 LDU above the top face, 0.5 LDU off it.
+0 !KINEBRICK RACK [teeth=50] [length=400] [width=12] [pos=-200 2 0] [dir=1 0 0] [face=0 -1 0]
+
 0 FILE 2790a.dat
 0 // Technic Steering Rack, the 1980s sets' (8832 Roadster, 8024 Universal Set): a round bar along x whose teeth are rings round it, 8 LDU apart, their tips 10 LDU from its axis and their roots 4, from x = -30 to 30. Its bracket (2791a) holds an 8 tooth gear 18 LDU from the bar's axis, so its pitch radius is 8. Its teeth face every way, so a slanted steering column's gear meshes with it from either side.
 0 !KINEBRICK RACK [teeth=8] [length=64] [width=20] [pos=-32 0 0] [dir=1 0 0] [face=0 -1 0] [radius=8]
