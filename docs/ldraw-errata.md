@@ -450,6 +450,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-down) | handwheel-down | moves `3736.dat` to -90 -198 -100 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
+| [7817-1](#7817-1-crane-on-its-turntable) | crane-on-its-turntable | moves `7817 - crane.ldr` (in `7817 - wagon.ldr`) to 0 -96 45.5188 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Signed off by orchestrator (decision 424), 2026-12-03 |
@@ -573,6 +574,20 @@ Added to the main model:
 1 0 0 -198 -100 -1 0 0 0 1 0 0 0 -1 3737.dat
 1 7 90 -198 -100 0 0 1 0 1 0 -1 0 0 3647.dat
 ```
+
+### 7817-1: crane-on-its-turntable
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The crane's turntable top 3679 (7817 - crane.ldr, at 0 -8 0) stands off the turntable base 3680 it turns on (7817 - wahon - base.ldr, at 0 -86 -0.435, the base placed at 0 -18 45.9538 in the wagon): by the LDraw shapes, in the wagon's coordinates, the base's box is x -20..20, y -104..-96, z 25.5..65.5 (middle 0, -100, 45.52) and the top's as placed x -20.3..27.5, y -109..-97, z 29.5..77.3 (middle 3.56, -103, 53.38): 3.6 LDU across, 7.9 along and 1 up from where the library's 3680c01 places a 3679 on its 3680, at one origin. So the crane is read with no joint to the wagon, stands still as the wagon runs, and the wagon's fence meets it at 90 LDU. The booklet (scans, https://lego.brickinstructions.com/instructions/07000/7817/002.jpg, page 2, step 2) puts the turntable in the middle of the deck, and page 5, step 4 (https://lego.brickinstructions.com/instructions/07000/7817/005.jpg) sets the crane on it. Moved to 0 -96 45.5188, with its turn as built (the turntable turns), the top's box is x -23.9..23.9, y -108..-96, z 21.6..69.4 (middle 0, -102, 45.52), on its base, and the crane turns on the wagon (a revolute joint between them).
+
+In `7817 - wagon.ldr`, the line
+
+```
+1 16 3.5617 -97 53.3842 0.5 0 -0.866025 0 1 0 0.866025 0 0.5 7817 - crane.ldr
+```
+
+is read with its part at 0 -96 45.5188.
 
 ### 8001-1: gear-axle-5-over
 

@@ -1,0 +1,22 @@
+{
+  "set": "7817-1",
+  "entries": [
+    {
+      "id": "crane-on-its-turntable",
+      "what": "move",
+      "file": "7817 - wagon.ldr",
+      "line": "1 16 3.5617 -97 53.3842 0.5 0 -0.866025 0 1 0 0.866025 0 0.5 7817 - crane.ldr",
+      "position": [
+        0,
+        -96,
+        45.5188
+      ],
+      "evidence": "The crane's turntable top 3679 (7817 - crane.ldr, at 0 -8 0) stands off the turntable base 3680 it turns on (7817 - wahon - base.ldr, at 0 -86 -0.435, the base placed at 0 -18 45.9538 in the wagon): by the LDraw shapes, in the wagon's coordinates, the base's box is x -20..20, y -104..-96, z 25.5..65.5 (middle 0, -100, 45.52) and the top's as placed x -20.3..27.5, y -109..-97, z 29.5..77.3 (middle 3.56, -103, 53.38): 3.6 LDU across, 7.9 along and 1 up from where the library's 3680c01 places a 3679 on its 3680, at one origin. So the crane is read with no joint to the wagon, stands still as the wagon runs, and the wagon's fence meets it at 90 LDU. The booklet (scans, https://lego.brickinstructions.com/instructions/07000/7817/002.jpg, page 2, step 2) puts the turntable in the middle of the deck, and page 5, step 4 (https://lego.brickinstructions.com/instructions/07000/7817/005.jpg) sets the crane on it. Moved to 0 -96 45.5188, with its turn as built (the turntable turns), the top's box is x -23.9..23.9, y -108..-96, z 21.6..69.4 (middle 0, -102, 45.52), on its base, and the crane turns on the wagon (a revolute joint between them).",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-04",
+        "words": "decision 561: the crane's turntable top on its base, as page 5 step 4 sets the crane on the wagon and the library's 3680c01 places the two halves"
+      }
+    }
+  ]
+}

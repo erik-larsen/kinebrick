@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Box3, Matrix4, Vector3 } from 'three';
 import { parseModel } from '../src/ldr.ts';
+import { applyErrata } from '../src/errata.ts';
 import { drawnDirectly } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -670,6 +671,14 @@ async function makeModel(set: string, name: string, source: string, add: string[
   for (const [why, wrong, right] of ERRATA[set] ?? []) {
     if (!text.includes(wrong)) throw new Error(`${set}: no line ${wrong} to correct (${why})`);
     text = text.replace(wrong, right);
+  }
+  // And the set's errata as signed off (data/errata/<set>.json, see src/errata.ts), as the check
+  // applies them to an OMR file of its own: the 7817's crane on its turntable (decision 561).
+  const errataFile = join('data', 'errata', `${set}.json`);
+  if (existsSync(errataFile)) {
+    const { text: corrected, refused } = applyErrata(text, JSON.parse(readFileSync(errataFile, 'utf-8')), false, null);
+    if (refused.length) throw new Error(`${set}: errata refused: ${refused.join('; ')}`);
+    text = corrected;
   }
   text = splitBogies(text);
   text = splitMotors(text);
