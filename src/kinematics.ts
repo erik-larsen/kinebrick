@@ -2938,19 +2938,23 @@ export class Kinematics {
   // Why a drag that can't move can't (see lockedBy): the slides the air holds that keep it still.
   // `moves` says whether the drag can move, as things are held. Empty if the air holds nothing, or
   // if the drag can't move with every air-held slide let go either (it is held by something else).
-  // Else the held slides that, let go on their own, let it move; or, where none does alone, all of
-  // them. Each held slide is held again as it was.
+  // Else a smallest set of them to let go: every one let go, then each held again, in turn, where
+  // the drag still moves without it (the 8862's stick, dragged, named the boom's, the stick's and
+  // the bucket's cylinders where it needs only its own). Each held slide is held again as it was.
   airWhy(moves: () => boolean): number[] {
     if (!this.airHeld.size) return [];
     const held = this.airHeld;
     try {
       this.airHeld = new Map();
       if (!moves()) return [];
-      const alone = [...held.keys()].filter((j) => {
-        this.airHeld = new Map([...held].filter(([k]) => k !== j));
-        return moves();
-      });
-      return alone.length ? alone : [...held.keys()];
+      const kept = new Map<number, number>();
+      const needed: number[] = [];
+      for (const [j, at] of held) {
+        this.airHeld = new Map([...kept, [j, at]]);
+        if (moves()) kept.set(j, at);
+        else needed.push(j);
+      }
+      return needed;
     } finally {
       this.airHeld = held;
     }

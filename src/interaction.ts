@@ -793,12 +793,13 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   // Why a drag can't move where the air in pneumatic cylinders holds it (see Kinematics.airWhy):
-  // `slides`, the held cylinders' slides, named by their cylinders' bodies.
+  // `slides`, the held cylinders' slides, each named by its cylinder's part number and place in the
+  // model's part list (as "2793c03 p232"), or its slide's first body where no cylinder is found.
   function airHeldWhy(slides: number[]): string {
     const names = slides.map((j) => {
       const { bodyA, bodyB } = s.mech.joints[j];
       const c = (s.mech.airCylinders ?? []).find((a) => [bodyA, bodyB].includes(s.mech.bodyOf[a.cylinder]));
-      return s.mech.bodies[c ? s.mech.bodyOf[c.cylinder] : bodyA].name;
+      return c ? `${s.partNames[c.cylinder].replace(/\.dat$/, '')} p${c.cylinder}` : s.mech.bodies[bodyA].name;
     });
     return `the air in ${names.length === 1 ? 'the cylinder' : 'the cylinders'} ${names.join(', ')} holds it: a valve's lever lets ${names.length === 1 ? 'it' : 'them'} move`;
   }
@@ -1299,8 +1300,11 @@ export function setUpInteraction(s: InteractionSetup) {
       // friction pins that hold it, asked for below.
       if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
       // Held by the air in a cylinder (see Kinematics.airWhy): only its valve frees it, so no
-      // friction pins are asked for (decision 513).
-      const airHeld = !canMove && !wormLocked ? s.kin.airWhy(() => moves() || wormIsWhy(moves)) : [];
+      // friction pins are asked for (decision 513). Asked as the drag's start asks it: a push of a
+      // part on a hinge that has no exact motion doesn't start (the 8862's boom, whose cylinder
+      // holds it, still moves with the whole arm on its turntable).
+      const starts = () => (d.joint >= 0 || !s.kin.hingeStuck(body, [grabStart])) && (moves() || wormIsWhy(moves));
+      const airHeld = !canMove && !wormLocked ? s.kin.airWhy(starts) : [];
 
       // The arc a turning drag shows, from the hub to where the part was grabbed.
       const showArc = () => {
