@@ -51,6 +51,11 @@ const LIMIT_TOLERANCE = 1e-6;
 // How many times one push step is solved again with more slides held at their ends (see
 // pushStepHoldingEnds; decision 517).
 const PUSH_END_HOLDS = 4;
+// How near an end of its travel a slide must rest, in LDU, before a push step, to be held there
+// when the step is refused (see pushStepHoldingEnds): the 8862's cylinders, built fully in, rest
+// at it, or 1.5e-3 LDU off it after a step; a push step (1 LDU at the grabbed point) moves a slide
+// far more.
+const PUSH_END_REST = 0.01;
 // How far a tyre must roll in a step, in LDU, for that step to set its scrub rate (see
 // Kinematics.treadScrubRate): the tiny steps that close a loop or settle the model on the ground
 // would make it meaningless.
@@ -4866,9 +4871,12 @@ export class Kinematics {
   // One step of a push of `body`, with each end of a slide's travel one-sided (decisions 517 and
   // 518). `take` takes the step, asking `allowed` (given) whether it may stand, as the push's own
   // test, and moves nothing unless the step stands (`stood` says whether it did). Where the step is
-  // refused and slides are past an end of their travel, they are held for the step (at the end, if
-  // they rested there; where they are, if not) and the step taken again, up to PUSH_END_HOLDS times;
-  // a later step may take them off their end the allowed way. A try with slides held stands only if
+  // refused and slides that rested at an end of their travel (within PUSH_END_REST) are past it,
+  // they are held at it for the step and the step taken again, up to PUSH_END_HOLDS times; a later
+  // step may take them off their end the allowed way. A slide the step carried past its end from
+  // further along its travel is not held: that is the push's own stop, as before. Held where it
+  // was, it froze the 8832's shock absorber 1 LDU short of its end, and the swing arm's push went
+  // on by moving the frame round the frozen shock; the way back stuck, 23 LDU off. A try with slides held stands only if
   // it turns the joint the part hangs on the way the refused try did, at least half as far: holding
   // takes a stray share of the mix out, and doesn't send the push elsewhere (the 8862's stick,
   // pushed into its own cylinder's end, swung the whole boom, and the way back left it 203 LDU off).
@@ -4893,6 +4901,7 @@ export class Kinematics {
     try {
       for (let tries = 0; ; tries++) {
         let past: number[] = [];
+        const resting = this.slidesNearEnds(PUSH_END_REST);
         const result = take(() => {
           const now = this.jointAngles[own] - from;
           if (tries > 0 && !(now * turned > 0 && Math.abs(now) >= Math.abs(turned) / 2)) {
@@ -4901,7 +4910,7 @@ export class Kinematics {
           }
           const ok = allowed();
           if (tries === 0) turned = now;
-          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j));
+          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j) && resting.includes(j));
           return ok;
         });
         if (stood(result)) return result;
@@ -4913,6 +4922,17 @@ export class Kinematics {
     } finally {
       this.pushHeld = new Set();
     }
+  }
+
+  // The slides within `near` LDU of an end of their travel, or past it.
+  private slidesNearEnds(near: number): number[] {
+    const out: number[] = [];
+    this.mech.joints.forEach((j, i) => {
+      if (j.kind !== 'slide' || !j.range || !j.sliding) return;
+      const offset = this.slideOffset(i);
+      if (offset < j.range[0] + near || offset > j.range[1] - near) out.push(i);
+    });
+    return out;
   }
 
   // The slides past an end of their travel (see atLimit).
