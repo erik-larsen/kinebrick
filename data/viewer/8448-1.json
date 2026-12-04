@@ -1,8 +1,8 @@
 {
   "set": "8448-1",
-  "commit": "ac6eee85",
-  "date": "2026-12-04T03:07:17.158Z",
-  "load": 5,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T09:49:35.361Z",
+  "load": 8.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,21 +11,21 @@
     "settle": true
   },
   "parts": 1268,
-  "seconds": 93,
+  "seconds": 89,
   "functions": [
     {
       "function": 2,
       "does": "Pushing the car along runs the V8: the rear wheels drive the differential, whose output, by a bevel pair and a propeller shaft forward, drives the gearbox, and the gearbox turns the crankshaft, so the eight pistons go up and down and the three-bladed fan at the front of the engine spins.",
       "verdict": "shown",
-      "msOneCall": 164,
-      "msNextCall": 50,
-      "msPerStep": 25,
+      "msOneCall": 145,
+      "msNextCall": 41,
+      "msPerStep": 22,
       "time": {
-        "open": 5,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 3,
+        "A": 2,
         "B": 0
       },
       "stop": null,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1223,
-          "msOneCall": 164,
-          "msNextCall": 50,
+          "ms": 1025,
+          "msOneCall": 145,
+          "msNextCall": 35,
           "stops": [],
           "moved": {
             "p236 6573": [
@@ -76,9 +76,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1099,
-          "msOneCall": 38,
-          "msNextCall": 38,
+          "ms": 953,
+          "msOneCall": 32,
+          "msNextCall": 41,
           "stops": [],
           "moved": {
             "p236 6573": [
@@ -122,20 +122,20 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 8
+      "seconds": 7
     },
     {
       "function": 3,
       "does": "The gear lever between the seats changes gear: moving it across picks one of the gearbox's three shafts by sliding the selector rail, and moving it fore or aft slides that shaft's driving ring onto one of its 16-tooth clutch gears, so the engine turns at a different speed for the same wheel speed.",
       "verdict": "shown",
-      "msOneCall": 146,
+      "msOneCall": 164,
       "msPerStep": 6,
       "time": {
-        "open": 13,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 6,
+        "A": 5,
         "B": 11
       },
       "stop": {
@@ -158,8 +158,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 0.453,
-          "ms": 210,
-          "msOneCall": 144,
+          "ms": 193,
+          "msOneCall": 131,
           "stops": [
             "564/576"
           ],
@@ -188,8 +188,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -0.453,
-          "ms": 220,
-          "msOneCall": 146,
+          "ms": 238,
+          "msOneCall": 164,
           "stops": [
             "565/576"
           ],
@@ -291,17 +291,17 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 26
+      "seconds": 25
     },
     {
       "function": 4,
       "does": "The differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 143,
-      "msNextCall": 21,
+      "msOneCall": 142,
+      "msNextCall": 16,
       "msPerStep": 8,
       "time": {
-        "open": 9,
+        "open": 8,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -316,9 +316,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 475,
-          "msOneCall": 143,
-          "msNextCall": 17,
+          "ms": 461,
+          "msOneCall": 142,
+          "msNextCall": 16,
           "stops": [],
           "moved": {
             "p481 32196": [
@@ -344,9 +344,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 321,
-          "msOneCall": 14,
-          "msNextCall": 21,
+          "ms": 311,
+          "msOneCall": 12,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p481 32196": [
@@ -432,17 +432,21 @@
     {
       "function": 5,
       "does": "The front wheels have independent suspension: each hub rides between two suspension arms with a shock absorber, and moves up and down, steering as it goes.",
-      "verdict": "not decided",
-      "msOneCall": 129,
-      "msNextCall": 35,
-      "msPerStep": 69,
+      "held": {
+        "result": "partly",
+        "reason": "An early stop, by the hand judgement of decision 529: pressed up, the shock absorber lets the arm turn 0.23 rad, but the viewer stops it at 0.02 to 0.03 rad where the steering rack 32185 p345, read with no slide in its channel and no pinion, swings into the frame's axle p396. The check passes it on its 0.03 rad."
+      },
+      "verdict": "not shown",
+      "msOneCall": 116,
+      "msNextCall": 31,
+      "msPerStep": 74,
       "time": {
-        "open": 13,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 25
+        "B": 24
       },
       "stop": {
         "control": "p364 32195a",
@@ -462,9 +466,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 136,
-          "msOneCall": 129,
-          "msNextCall": 29,
+          "ms": 123,
+          "msOneCall": 116,
+          "msNextCall": 31,
           "stops": [
             "345/396"
           ],
@@ -492,9 +496,9 @@
           "way": -1,
           "asked": 0.03,
           "went": -0.03,
-          "ms": 69,
-          "msOneCall": 62,
-          "msNextCall": 35,
+          "ms": 74,
+          "msOneCall": 65,
+          "msNextCall": 28,
           "stops": [],
           "moved": {
             "p370 32184": [
@@ -520,9 +524,9 @@
           "way": 1,
           "asked": 0.03,
           "went": 0.03,
-          "ms": 28,
-          "msOneCall": 21,
-          "msNextCall": 30,
+          "ms": 31,
+          "msOneCall": 23,
+          "msNextCall": 28,
           "stops": [],
           "moved": {
             "p370 32184": [
@@ -548,9 +552,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 32,
-          "msOneCall": 24,
-          "msNextCall": 21,
+          "ms": 23,
+          "msOneCall": 17,
+          "msNextCall": 24,
           "stops": [
             "345/396"
           ],
@@ -709,16 +713,16 @@
           "why": "a travel of 0.2 rad or less each way, stopped at -0 rad (345/396)"
         }
       ],
-      "stopVerdict": "not decided",
+      "stopVerdict": "not shown",
       "byHand": {
-        "stop": "not decided",
-        "why": "independent suspension: 0.03 rad one way and none the other; the booklet shows no travel"
+        "stop": "not shown",
+        "why": "an early stop (decision 529): hanging, the hub drops hardly at all, the shock absorber built almost fully out (a true end); pressed up, the shock absorber (4254 in 4255) lets the arm turn 0.23 rad, but the sweep stops it at 0.02 to 0.03 rad where the steering rack 32185 p345, read with no slide in its channel between p66 and p411 and no pinion, swings into the frame's axle p396"
       },
       "moved": {
         "verdict": "shown"
       },
-      "why": "not decided: p364 32195a: a travel of 0.2 rad or less each way, stopped at +0 rad (345/396); p380 32195a: a travel of 0.2 rad or less each way, stopped at -0 rad (345/396)",
-      "seconds": 39
+      "why": "a collision stops a control: p364 32195a: a travel of 0.2 rad or less each way, stopped at +0 rad (345/396); p380 32195a: a travel of 0.2 rad or less each way, stopped at -0 rad (345/396) (an early stop (decision 529): hanging, the hub drops hardly at all, the shock absorber built almost fully out (a true end); pressed up, the shock absorber (4254 in 4255) lets the arm turn 0.23 rad, but the sweep stops it at 0.02 to 0.03 rad where the steering rack 32185 p345, read with no slide in its channel between p66 and p411 and no pinion, swings into the frame's axle p396)",
+      "seconds": 37
     }
   ]
 }

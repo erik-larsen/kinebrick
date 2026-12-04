@@ -1,8 +1,8 @@
 {
   "set": "42113-1",
-  "commit": "2857d75f",
-  "date": "2026-12-04T05:43:03.898Z",
-  "load": 8,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T09:21:50.443Z",
+  "load": 18.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,19 +11,19 @@
     "settle": true
   },
   "parts": 1628,
-  "seconds": 156,
+  "seconds": 206,
   "functions": [
     {
       "function": 1,
       "does": "The motor in the fuselage, run from the hub, drives whichever function is selected by four red push buttons on the fuselage sides (two each side, behind the wing): each button slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 25,
+      "msPerStep": 27,
       "time": {
-        "open": 9,
+        "open": 11,
         "collisions": 0,
         "first": 0,
-        "reach": 0,
+        "reach": 1,
         "A": 2,
         "B": 1
       },
@@ -35,7 +35,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.503,
-          "ms": 1075,
+          "ms": 1166,
           "msOneCall": null,
           "stops": [],
           "moved": {}
@@ -44,8 +44,8 @@
           "control": "p769 22169",
           "way": -1,
           "asked": 1.5,
-          "went": 1.515,
-          "ms": 1052,
+          "went": 1.505,
+          "ms": 1163,
           "msOneCall": null,
           "stops": [],
           "moved": {}
@@ -61,7 +61,7 @@
           "drags": [],
           "controlWent": [
             0,
-            93.699
+            103.113
           ],
           "moved": [],
           "went": {},
@@ -70,22 +70,22 @@
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 16
     },
     {
       "function": 6,
       "does": "The wheels on the three landing gear legs roll freely.",
       "verdict": "shown",
-      "msOneCall": 216,
-      "msNextCall": 42,
-      "msPerStep": 9,
+      "msOneCall": 257,
+      "msNextCall": 52,
+      "msPerStep": 11,
       "time": {
-        "open": 31,
+        "open": 39,
         "collisions": 0,
         "first": 0,
-        "reach": 36,
-        "A": 5,
-        "B": 71
+        "reach": 49,
+        "A": 7,
+        "B": 93
       },
       "stop": null,
       "stops": [],
@@ -95,9 +95,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 597,
-          "msOneCall": 216,
-          "msNextCall": 42,
+          "ms": 695,
+          "msOneCall": 257,
+          "msNextCall": 51,
           "stops": [],
           "moved": {}
         },
@@ -106,108 +106,108 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 366,
+          "ms": 467,
+          "msOneCall": 46,
+          "msNextCall": 44,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p106 42610",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 482,
+          "msOneCall": 40,
+          "msNextCall": 50,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p106 42610",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 471,
+          "msOneCall": 46,
+          "msNextCall": 52,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p130 42610",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 463,
+          "msOneCall": 45,
+          "msNextCall": 52,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p130 42610",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 473,
+          "msOneCall": 47,
+          "msNextCall": 48,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p131 42610",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 478,
+          "msOneCall": 42,
+          "msNextCall": 51,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p131 42610",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 485,
           "msOneCall": 37,
-          "msNextCall": 39,
+          "msNextCall": 51,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p106 42610",
+          "control": "p353 42610",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 363,
-          "msOneCall": 36,
-          "msNextCall": 38,
+          "ms": 509,
+          "msOneCall": 54,
+          "msNextCall": 43,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p106 42610",
+          "control": "p353 42610",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 335,
-          "msOneCall": 33,
-          "msNextCall": 36,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p130 42610",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 332,
-          "msOneCall": 32,
-          "msNextCall": 35,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p130 42610",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 353,
-          "msOneCall": 31,
+          "ms": 463,
+          "msOneCall": 44,
           "msNextCall": 40,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p131 42610",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 344,
-          "msOneCall": 32,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p131 42610",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 321,
-          "msOneCall": 31,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p353 42610",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 334,
-          "msOneCall": 31,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p353 42610",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 330,
-          "msOneCall": 30,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p354 42610",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 317,
-          "msOneCall": 31,
-          "msNextCall": 34,
+          "ms": 442,
+          "msOneCall": 38,
+          "msNextCall": 45,
           "stops": [],
           "moved": {}
         },
@@ -216,9 +216,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 319,
-          "msOneCall": 31,
-          "msNextCall": 34,
+          "ms": 440,
+          "msOneCall": 40,
+          "msNextCall": 45,
           "stops": [],
           "moved": {}
         }
@@ -441,7 +441,7 @@
           "stops": []
         }
       ],
-      "seconds": 144
+      "seconds": 190
     }
   ]
 }
