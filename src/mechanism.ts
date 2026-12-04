@@ -11,6 +11,7 @@ import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
 import { type AirCylinder, airCylinders } from './inference/airCylinders.ts';
+import { holdLevers } from './valves.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
 import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
@@ -662,6 +663,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
       connections.push({ male: i, female: frame, kind: 'rigid', from: at, to: at.clone() });
     }
   }
+  // A valve's lever keeps the place it is left in (decision 558, see holdLevers).
+  holdLevers(parts, connections);
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
   // slidingOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
