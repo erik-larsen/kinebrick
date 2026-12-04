@@ -54,4 +54,18 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))("th
     expect(Math.abs(kin.slideOffset(p450) - at)).toBeLessThan(1e-6);
     expect(kin.airHeldSlides()).toContain(p450);
   });
+  it("runs the drive to its end at once, as the sweep's part A asks after it turns a lever", () => {
+    const kin = new Kinematics(mech);
+    const play = new AirPlay(mech, parts, d.curated.airPairings);
+    play.set(kin);
+    const right = play.levers.find((v) => v.casing === 290)!;
+    const joint = leverJoint(right.lever, right.casing);
+    kin.turnJoint(joint, Math.sign(kin.mech.joints[joint].bodyB === mech.bodyOf[right.lever] ? 1 : -1) * turnTo(right, 'down'));
+    const went = play.runToStop(kin);
+    expect(play.driving()).toBe(false);
+    // From where it is built (mid-stroke) out to its end: 26.71 LDU (the solver owner's probe).
+    expect(went).toBeGreaterThan(26);
+    expect(went).toBeLessThan(27.5);
+  });
 });
+

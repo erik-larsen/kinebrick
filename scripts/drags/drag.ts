@@ -67,6 +67,15 @@ export const VIEWER_SETTINGS = process.env.KB_VIEWER_SETTINGS ? '&' + process.en
 // How often settle() asks whether a part still moves, in ms (decision 389's step 9).
 export const SETTLE_POLL = 250;
 
+// Waits while the page's air drive runs (a valve's lever down or up, a cylinder not yet stopped;
+// see AirPlay in src/airPlay.ts), asked every SETTLE_POLL ms, `most` ms at most. Returns how long
+// it waited, in ms.
+export async function waitAirDrive(page: { evaluate: (f: () => boolean) => Promise<boolean>; waitForTimeout: (ms: number) => Promise<void> }, most: number): Promise<number> {
+  const t = Date.now();
+  while (Date.now() - t < most && (await page.evaluate(() => !!(window as any).kinebrick?.airPlay?.driving()))) await page.waitForTimeout(SETTLE_POLL);
+  return Date.now() - t;
+}
+
 // How long the settle (see Viewer.moveSettle) waits for a search for pins to answer, in ms: as long as
 // press() waits for one (600 polls of 100 ms). Searches beside other runs took over the 10 s a move
 // is given (the 42083's steering, once in each of three runs side by side).

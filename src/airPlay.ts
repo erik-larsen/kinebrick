@@ -60,6 +60,19 @@ export class AirPlay {
     return r.went.reduce((sum, w) => sum + Math.abs(w), 0);
   }
 
+  // The drive run to its end at once, frame after frame of `seconds` (as the page's frames would
+  // run it, without waiting for them), till every driven cylinder stops or `most` frames have gone:
+  // what the sweep's part A asks after it turns a lever. Returns how far they went in all, in LDU.
+  runToStop(kin: Kinematics, allowed: () => boolean = () => true, seconds = 0.5, most = 400): number {
+    let went = 0;
+    for (let n = 0; n < most; n++) {
+      const step = this.frame(kin, seconds, allowed);
+      went += step;
+      if (!this.driving() || step === 0) break;
+    }
+    return went;
+  }
+
   // Whether a drive is still going (a lever down or up, and a cylinder not yet stopped).
   driving(): boolean {
     return this.going.size > 0;
