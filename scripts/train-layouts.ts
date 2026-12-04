@@ -43,6 +43,31 @@ const SLEEPERS = /^(4166a?b?|767|3034)\.dat$/i;
 // Metroliner (4558, and its re-release 10001) places its couplings 1 to 3 LDU off their hinges,
 // as no rule could set right, and models/ has it corrected (see docs/ldraw-errata.md).
 const CORRECTED: Record<string, string> = { '4558-1': 'models/10001-Metroliner.mpd', '10001-1': 'models/10001-Metroliner.mpd' };
+// States a layout is set in, other than the file's, so that its train can run: not errata (the
+// file's state is a real one), each by set: why, the words added to its run's function, what the
+// run read in the file's own state, and the lines [as the OMR file has them, as set, or null to
+// leave out]. Only the sets in IN_STATE are set so: taking one back is that one line.
+const STATES: Record<string, { why: string; does: string; asFiled: string; lines: [string, string | null][] }> = {
+  // Decision 563: the 7817's outriggers, folded in, their feet off, as page 5 step 4 of its booklet
+  // draws the wagon before step 5 swings the beams out and adds the feet. Medium confidence: the
+  // booklet shows the state as a building step, not as play (before Erik for his look).
+  '7817-1': {
+    why: "The file has the crane at work: its four outrigger plates (4263) swung out on their friction pins (4459) and the four cone feet (3942a) down on the ground, reaching 20 LDU below the track's top. Page 5 step 4 (https://lego.brickinstructions.com/instructions/07000/7817/005.jpg) draws the wagon with the plates folded in under the deck and no feet; step 5 swings them out and adds the feet. Set as step 4: each plate turned 90 degrees about its pin towards the wagon's middle, the feet left out.",
+    does: 'run with the outriggers folded in and their feet off, as page 5 step 4 draws the wagon (https://lego.brickinstructions.com/instructions/07000/7817/005.jpg); with the feet down the wagon stands at work',
+    asFiled: "With the file's state (the outriggers out, their feet down) the run went 921 of a 6947 LDU lap and stopped where a foot (p77 3942a) met a curve's track piece (p1195 3229bc04), decision 561's check at 37e46440.",
+    lines: [
+      ['1 7 90 -48 155.5088 0 0 1 0 1 0 -1 0 0 3942a.dat', null],
+      ['1 7 -90 -48 155.5088 0 0 1 0 1 0 -1 0 0 3942a.dat', null],
+      ['1 7 90 -48 -64.4912 0 0 1 0 1 0 -1 0 0 3942a.dat', null],
+      ['1 7 -90 -48 -64.4912 0 0 1 0 1 0 -1 0 0 3942a.dat', null],
+      ['1 7 90 -56 125.5088 0 0 1 0 1 0 -1 0 0 4263.dat', '1 7 60 -56 95.5088 1 0 0 0 1 0 0 0 1 4263.dat'],
+      ['1 7 -90 -56 125.5088 0 0 1 0 1 0 -1 0 0 4263.dat', '1 7 -60 -56 95.5088 1 0 0 0 1 0 0 0 1 4263.dat'],
+      ['1 7 90 -56 -34.4912 0 0 1 0 1 0 -1 0 0 4263.dat', '1 7 60 -56 -4.4912 1 0 0 0 1 0 0 0 1 4263.dat'],
+      ['1 7 -90 -56 -34.4912 0 0 1 0 1 0 -1 0 0 4263.dat', '1 7 -60 -56 -4.4912 1 0 0 0 1 0 0 0 1 4263.dat'],
+    ],
+  },
+};
+const IN_STATE = new Set(['7817-1']);
 // Lines of an OMR file that are wrong, or that Kinebrick changes for its layouts, and what they should be, by set: [why, the line
 // as the file has it, the line as it should be].
 const ERRATA: Record<string, [string, string, string][]> = {
@@ -680,6 +705,12 @@ async function makeModel(set: string, name: string, source: string, add: string[
     if (refused.length) throw new Error(`${set}: errata refused: ${refused.join('; ')}`);
     text = corrected;
   }
+  const state = IN_STATE.has(set) ? STATES[set] : undefined;
+  for (const [asFiled, asSet] of state?.lines ?? []) {
+    const at = text.split('\n').filter((l) => l.trim().split(/\s+/).join(' ') === asFiled);
+    if (at.length !== 1) throw new Error(`${set}: the state's line ${asFiled} is found ${at.length} times`);
+    text = text.replace(at[0] + '\n', asSet === null ? '' : asSet + '\n');
+  }
   text = splitBogies(text);
   text = splitMotors(text);
   text = wheelShortcutsAsPieces(text);
@@ -735,7 +766,8 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const json = join(SETS_DIR, `${set}.json`);
   const was = existsSync(json) ? JSON.parse(readFileSync(json, 'utf-8')) : {};
   const functions = await trainFunctions(out);
-  writeFileSync(json, JSON.stringify({ set, curated: { model: out, functions }, generated: was.generated ?? {} }, null, 2) + '\n');
+  if (state) for (const f of functions) if (f.kind === 'run') f.does += `: ${state.does}`;
+  writeFileSync(json, JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n');
   console.log(`${out}: ${laid ? 'laid out' : 'layout made'}, ${known.length + add.length} track pieces, ${made.trains} trains, ${made.moved} lines moved, ${functions.length} functions`);
 }
 
