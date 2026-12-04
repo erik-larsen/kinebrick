@@ -58,6 +58,7 @@ export interface AirTrace {
   pump?: number; // or the pump it leads back to
   via: number[]; // the junctions on the way, nearest the cylinder first
   why?: string; // where it leads to no valve or pump: why not
+  offBy?: number; // LDU a hose end on the way lies outside its nozzle's zone, joined within HOSE_REACH (the most, if several)
   paired?: string; // read from the set's pairing, not a hose (see pairTraces): its source
   nozzleNotRead?: true; // paired at the valve's level only: which outlet feeds this port is not read from a page
 }
@@ -100,6 +101,17 @@ export interface AirMiss {
 }
 
 const PORT_ROLES = new Set(['air valve', 'air cylinder', 'air pump', 'air junction']);
+
+// How far outside the zone a hose end may lie and still join its nozzle (decision 525 (a)), in LDU.
+// The zone: within ALIGN_TOLERANCE of the nozzle's axis and no further past its tip than a tube
+// end's socket is deep; outside it, an end lies hypot(off the axis - ALIGN_TOLERANCE, past - depth)
+// away. Hoses placed by hand in OMR files end a little off their nozzles: in the ten pneumatic sets
+// (170 hose ends, 138 joined within the zone) three ends lie 0.78 (the 8110's p2628, rod port),
+// 1.56 and 1.72 LDU outside it (the 8285's p51, base and rod), each off the axis by 1.8 to 2.7 LDU,
+// and the nearest other end lies 19.2 LDU outside (the 8851's, at a T-piece). An end joins within
+// the reach only where no second nozzle lies within it and no other end claims the nozzle from
+// nearer; how far outside it lies is kept, so that the file's fault stays seen.
+export const HOSE_REACH = 4;
 
 export function findAirLines(
   parts: PlacedPart[],
@@ -161,14 +173,44 @@ export function findAirLines(
   const capEnds = (i: number) => cyls.filter((c) => c.part === i && c.gender === 'F').flatMap((c) => [c.start.clone(), c.start.clone().addScaledVector(c.dir, lengthOf(c))]);
   // Each end on no port listed once: a submodel placed twice over at one place draws its hose twice.
   const missed = new Set<string>();
-  const hoseEnd = (points: Vector3[], hose: string) => {
-    const q = points.map(onPort).find((x) => x);
-    if (q) return q;
+  const miss = (points: Vector3[], hose: string) => {
     const n = points.map(nearest).reduce((m, x) => (x.distance < m.distance ? x : m));
     const key = points.map((v) => v.toArray().map((x) => Math.round(x * 10) / 10).join(',')).join(';');
     if (!missed.has(key)) misses.push({ hose, part: n.port.part, distance: Math.round(n.distance * 10) / 10 });
     missed.add(key);
+  };
+  // How far outside a nozzle's zone a point lies (see HOSE_REACH).
+  const outside = (p: Vector3, q: (typeof ports)[number]) => {
+    const { off, past } = against(p, q);
+    return Math.hypot(Math.max(0, off - ALIGN_TOLERANCE), Math.max(0, past - depth));
+  };
+  // The nozzles ends lie on, and those joined within the reach, with how far outside they lie; the
+  // latter are weighed against each other once every hose is read (see below).
+  const onExactly = new Set<number>();
+  const reached: { port: number; out: number; hose: number; points: Vector3[]; name: string }[] = [];
+  let reachNow: { port: number; out: number; points: Vector3[]; name: string }[] = [];
+  const hoseEnd = (points: Vector3[], hose: string) => {
+    const q = points.map(onPort).find((x) => x);
+    if (q) {
+      onExactly.add(q.id);
+      return q;
+    }
+    // Within the reach: the nearest nozzle, where it is the only one within the reach.
+    const within = ports.map((r) => ({ r, out: Math.min(...points.map((p) => outside(p, r))) })).filter((x) => x.out <= HOSE_REACH).sort((a, b) => a.out - b.out);
+    if (within.length === 1) {
+      reachNow.push({ port: within[0].r.id, out: within[0].out, points, name: hose });
+      return within[0].r;
+    }
+    miss(points, hose);
     return undefined;
+  };
+  // A hose joining both its ends, its ends joined within the reach kept for weighing.
+  const addHose = (at: ((typeof ports)[number] | undefined)[]) => {
+    if (at[0] && at[1]) {
+      hoses.push([at[0].id, at[1].id]);
+      for (const r of reachNow) reached.push({ ...r, hose: hoses.length - 1 });
+    }
+    reachNow = [];
   };
   // Each hose's parts, and the port part its first end on a port is on (-1: none).
   const rides = new Map<number, number>();
@@ -188,7 +230,7 @@ export function findAirLines(
     const ends: Vector3[][] = caps.length === 2 && caps[0] !== caps[1] ? caps.map(capEnds) : pathEnds.map((e) => [e]);
     caps.forEach((c) => used.add(c));
     const at = ends.map((e) => hoseEnd(e, path.skin));
-    if (at[0] && at[1]) hoses.push([at[0].id, at[1].id]);
+    addHose(at);
     // A tube end (cap) sits on its own port, and fits it: it rides with that port's part, so that
     // the hose's far end does not tie its port's body to the first's.
     if (caps.length === 2 && caps[0] !== caps[1]) caps.forEach((c, k) => at[k] && ride([c], [at[k]]));
@@ -200,13 +242,25 @@ export function findAirLines(
     const bores = cyls.filter((c) => c.part === i && c.gender === 'F');
     if (bores.length !== 2) return;
     const at = bores.map((c) => hoseEnd([c.start.clone(), c.start.clone().addScaledVector(c.dir, lengthOf(c))], p.name));
-    if (at[0] && at[1]) hoses.push([at[0].id, at[1].id]);
+    addHose(at);
     ride([i], at);
   });
   // Any other hose part (a path's link, a tube end of no hose read): no end on a port.
   parts.forEach((p, i) => {
     if (roles[i] === 'air hose' || (p.path && roleList[p.path.skin.replace(/^.* - /, '')] === 'air hose')) ride([i], []);
   });
+
+  // An end joined within the reach keeps its nozzle only where no end lies on it exactly and no
+  // other end within the reach is nearer; else its hose joins nothing and the end is a miss.
+  const offBy = new Map<number, number>();
+  const dropped = new Set<number>();
+  for (const r of reached) {
+    if (onExactly.has(r.port) || reached.some((o) => o !== r && o.port === r.port && o.out < r.out)) {
+      dropped.add(r.hose);
+      miss(r.points, r.name);
+    } else offBy.set(r.port, Math.round(r.out * 100) / 100);
+  }
+  for (const h of [...dropped].sort((a, b) => b - a)) hoses.splice(h, 1);
 
   // The network: a hose joins its two ports; a junction joins all its own.
   const links = new Map<number, number[]>();
@@ -324,6 +378,9 @@ export function findAirLines(
         if (hit) Object.assign(trace, hit);
         else trace.pump = ports[found].part;
         for (let x = from.get(found)!; x >= 0; x = from.get(x)!) if (roles[ports[x].part] === 'air junction' && !trace.via.includes(ports[x].part)) trace.via.unshift(ports[x].part);
+        // How far outside its nozzle's zone a hose end on the way lies, joined within the reach.
+        const off = [found, ...(() => { const way: number[] = []; for (let x = from.get(found)!; x >= 0; x = from.get(x)!) way.push(x); return way; })()].map((x) => offBy.get(x) ?? 0);
+        if (Math.max(...off) > 0) trace.offBy = Math.max(...off);
       } else if (!(links.get(q.id) ?? []).length) {
         const miss = misses.filter((m) => m.part === part).sort((a, b) => a.distance - b.distance)[0];
         trace.why = miss ? `no hose on this port: the nearest hose end is ${miss.distance} LDU off` : 'no hose on this port in the file';

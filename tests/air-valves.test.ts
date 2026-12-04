@@ -84,3 +84,18 @@ describe("a port no hose reaches takes its valve from the set's pairing (decisio
     expect(pairTraces(traces, [{ cylinder: 'p0 2947a', port: 'any', valve: 'p1 4694c04', nozzle: null, source: '' }], parts)).toEqual(traces);
   });
 });
+
+// A hose end drawn a little off its nozzle joins it within the reach (decision 525 (a)): the 8285's
+// wheel-lift cylinder, both of whose hoses end 1.8 to 2.7 LDU off their nozzles' axes. The model is
+// read from the OMR files, which a checkout on GitHub does not have: there the test is skipped.
+const TOW = 'omr/8285-1 Tow Truck.mpd';
+if (existsSync(TOW)) {
+  describe('a hose end a little off its nozzle joins it within the reach (the 8285)', async () => {
+    const { mech } = await loadModel(TOW, true);
+    it('traces both of p51\'s ports to the valve p1884, each saying how far outside its nozzle the end lies', () => {
+      const p51 = (mech.airTraces ?? []).filter((t) => t.cylinder === 51).map((t) => [t.port, t.valve, t.nozzle, t.offBy]);
+      expect(p51.sort()).toEqual([['base', 1884, 'outlet 0', 1.56], ['rod', 1884, 'outlet 1', 1.72]]);
+      expect((mech.airMisses ?? []).filter((m) => m.part === 51)).toEqual([]);
+    });
+  });
+} else describe.skip('a hose end a little off its nozzle joins it within the reach (the 8285)', () => it('needs the OMR files', () => {}));
