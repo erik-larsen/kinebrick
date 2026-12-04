@@ -116,7 +116,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: steps 11, 16-17 and 19",
-        "control": "p811 3709b",
+        "control": "p973 4695",
         "moves": [
           "p694 2796c01 against p692 2793",
           "p697 2796c01 against p695 2793",
@@ -125,7 +125,21 @@
         "stays": [
           "p903 2428 against p811 3709b"
         ],
-        "note": "In the set the pump and valve work the cylinders; dragging the boom stands in for them until air is modelled."
+        "note": "In the set the pump and valve work the cylinders; dragging the boom stands in for them until air is modelled.",
+        "air": "function 9 (the pump)",
+        "ways": {
+          "p692 2793": {
+            "source": "no page: the page 2 diagram (scan 002.jpg) does not pair the lever's ways with the rods' (decision 524)"
+          },
+          "p695 2793": {
+            "source": "no page: the page 2 diagram (scan 002.jpg) does not pair the lever's ways with the rods' (decision 524)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "Pumping the spring-loaded pump on the chassis, with the valve lever on the superstructure pushed one way or the other, raises or lowers the boom.",
@@ -169,14 +183,15 @@
     ]
   },
   "generated": {
-    "commit": "b1d77773",
+    "commit": "0e4062af",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 12,
+    "seconds": 10,
     "counts": {
-      "works": 6,
-      "partly": 2,
+      "works": 5,
+      "partly": 3,
       "skipped": 2,
+      "wrong amount": 1,
       "not checked": 1
     },
     "loose": [
@@ -317,7 +332,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -367,7 +382,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -461,7 +476,7 @@
             1.1
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -562,7 +577,7 @@
         ],
         "cause": "loose-part",
         "detail": "p951 70644",
-        "seconds": 1
+        "seconds": 1.1
       },
       {
         "result": "skipped",
@@ -588,7 +603,7 @@
             ],
             "p811 3709b against p533 3709b": [
               0,
-              1.9e-50
+              3.39e-55
             ]
           }
         ],
@@ -624,77 +639,57 @@
         "seconds": 0.7
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            0.8,
-            -0.01
+            0.52,
+            -0.52
           ]
         ],
-        "rates": [
+        "wrong": [
+          "p903 2428 against p811 3709b"
+        ],
+        "air": [
           {
-            "p694 2796c01 against p692 2793": [
-              0.00000238,
-              71.8
+            "place": "down",
+            "drove": {
+              "p692 2793": -1.19,
+              "p695 2793": -1.19
+            },
+            "stopped": {
+              "p692 2793": "blocked",
+              "p695 2793": "blocked"
+            },
+            "movedParts": [
+              "p694 2796c01 against p692 2793",
+              "p697 2796c01 against p695 2793"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p692 2793": 61.19,
+              "p695 2793": 61.19
+            },
+            "stopped": {
+              "p692 2793": "end",
+              "p695 2793": "end"
+            },
+            "movedParts": [
+              "p694 2796c01 against p692 2793",
+              "p697 2796c01 against p695 2793",
+              "p692 2793 against p533 3709b"
             ],
-            "p697 2796c01 against p695 2793": [
-              0.00000238,
-              71.8
-            ],
-            "p692 2793 against p533 3709b": [
-              0.203,
-              2.84
-            ],
-            "p903 2428 against p811 3709b": [
-              0.00000259,
-              2.19e-11
+            "wrong": [
+              "p903 2428 against p811 3709b"
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
+        "why": [
+          "up: p903 2428 against p811 3709b moved"
         ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "stuck",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            -1,
-            686,
-            812,
-            0.01,
-            0.01
-          ]
-        ],
-        "seconds": 2.5
+        "cause": "stay-forced",
+        "seconds": 0.6
       },
       {
         "result": "skipped",
@@ -816,20 +811,20 @@
           [],
           []
         ],
-        "seconds": 2.3
+        "seconds": 2.5
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 487,
+    "peak": 559,
     "replay": {
-      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
+      "code": "91596b70888923e0da2ca1aca8b1df6e004664febeed7f741c379c9a37e8567f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0903f51388c625c44598ec01ec9a659f496db05a18ea0787866c4bde3b903839"
+      "readings": "7b3c6b030195e73c1c2f59fcc93c15eff7353ef63a2d2e35a0967c2c9a1081c7"
     }
   }
 }

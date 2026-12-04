@@ -117,6 +117,14 @@ const PLAY_STRAY = Math.PI / 2;
 const MAX_TURN_STEP = 0.035;
 // The smallest step a turn is cut down to, a step at a time, to leave a jam ahead (see turnJoint).
 const LEAST_TURN_STEP = MAX_TURN_STEP / 16;
+// The air's drive (see Kinematics.driveSlides): how far a driven slide goes in one step at most,
+// in LDU, as a push step goes at its grabbed point; and the least step a refused step is halved
+// down to before a slide is dropped from the drive.
+const MAX_SLIDE_STEP = 1;
+const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
+// How near an end of its travel a driven slide stops, in LDU: closing the loops after a step that
+// takes it to its end leaves it a hair short.
+const SLIDE_END_NEAR = 1e-3;
 // How many times as fast as the joint being turned another joint may turn, if gears don't tie it
 // to that joint, before the motion counts as a dead point (see turnJoint). Linkages turn their
 // joints a few times as fast at most; past this, the mechanism is near singular as read (the
@@ -536,6 +544,13 @@ export class Kinematics {
   // would otherwise push past it (see jointMotion; decision 192 of 2026-11-18). Each holds as a
   // row: it slides no further (see buildEquations).
   private endHeld = new Set<number>();
+  // The pneumatic cylinders' slides that their air holds where they stand (decision 513, B2b's
+  // first piece): each slide joint, an index into mech.joints, with the offset it is held at. Set
+  // by holdByAir from airDrive's `held` (the valves closed, no lever, or pressed both ways). Each
+  // holds as a row, as a slide held at its end does (see buildEquations), in every motion, and no
+  // drag lets go of it: a cylinder with its air shut in is as stiff as a strut, and only its valve
+  // frees it. Empty unless the air is read.
+  private airHeld = new Map<number, number>();
   // The way the turn under way turns its joint (1 or -1), or 0 outside a turn (see jointMotion).
   private turnWay = 0;
   // The slides a step of the turn under way left past an end, though the motion didn't push them
@@ -1741,7 +1756,12 @@ export class Kinematics {
   // a rack's teeth.
   atLimit(): [number, number] | null {
     for (let j = 0; j < this.mech.joints.length; j++) {
-      const { range, sliding } = this.mech.joints[j];
+      const { range, sliding, turnStops, stopParts } = this.mech.joints[j];
+      // A turning joint past one of its stops (a valve's lever, see leverStops).
+      if (turnStops && stopParts) {
+        const turn = this.revoluteTurn(j);
+        if (turn < turnStops[0] - LIMIT_TOLERANCE || turn > turnStops[1] + LIMIT_TOLERANCE) return stopParts;
+      }
       if (!range || !sliding) continue;
       const offset = this.slideOffset(j);
       if (offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) return sliding;
@@ -2921,7 +2941,218 @@ export class Kinematics {
       if (gaps && joint.range && offset < joint.range[0] - LIMIT_TOLERANCE) gap = joint.range[0] - offset;
       eq.add(this.slideRow(joint), gap);
     }
+    // A cylinder's slide that its air holds (see airHeld): it slides no further, and closing the
+    // loops brings it back to where it is held.
+    if (this.traceNames) this.traceName = 'air held';
+    for (const [j, at] of this.airHeld) eq.add(this.slideRow(this.mech.joints[j]), gaps ? at - this.slideOffset(j) : 0);
     return rows;
+  }
+
+  // The cylinders' slides that their air holds from now on, each where it stands (see airHeld):
+  // airDrive's `held`, for the valves' places. Replaces the set held before; an empty list lets
+  // them all go. Only slides.
+  holdByAir(joints: number[]) {
+    this.airHeld = new Map(joints.filter((j) => this.mech.joints[j]?.kind === 'slide').map((j) => [j, this.slideOffset(j)]));
+  }
+
+  // How far a turning joint has turned since the model was built: bodyB against bodyA, about the
+  // joint's axis from -> to (radians, -π to π), read from where the bodies are, so for a joint in a
+  // loop as for one in the tree (see Joint.turnStops).
+  revoluteTurn(joint: number): number {
+    const j = this.mech.joints[joint];
+    const relative = (poses: Matrix4[]) => poses[j.bodyA].clone().invert().multiply(poses[j.bodyB]);
+    const start = this.startPoses.length ? this.startPoses : this.poses.map(() => new Matrix4());
+    const turn = relative(this.poses).multiply(relative(start).invert());
+    const q = new Quaternion().setFromRotationMatrix(turn);
+    const axis = axisOf(j.from, j.to);
+    return 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w);
+  }
+
+  // A turning joint with places (see Joint.turnPlaces: a valve's lever) turned to the nearest of
+  // them, as a lever let go clicks into its place. `allowed` as for turnJoint. Returns how far it
+  // turned.
+  snapToPlace(joint: number, allowed?: () => boolean): number {
+    const places = this.mech.joints[joint].turnPlaces;
+    if (!places?.length) return 0;
+    const turn = this.revoluteTurn(joint);
+    const nearest = places.reduce((a, b) => (Math.abs(b - turn) < Math.abs(a - turn) ? b : a));
+    if (Math.abs(nearest - turn) < 1e-9) return 0;
+    return this.turnJoint(joint, nearest - turn, allowed);
+  }
+
+  // The slides the air holds now (see holdByAir).
+  airHeldSlides(): number[] {
+    return [...this.airHeld.keys()];
+  }
+
+  // A slide the air holds from now on where it stands, beside those held already (see airHeld): a
+  // driven slide dropped from the drive (see driveSlides), its air still pressing it to where it
+  // stopped.
+  private holdOneByAir(joint: number) {
+    this.airHeld.set(joint, this.slideOffset(joint));
+  }
+
+  // The motion that slides each of `drives` its way at once, each at the same rate (1 LDU for each
+  // unit of motion), the rest of the mechanism moving as little as it can: of the free motions (with
+  // everything held as it is now: a drag's holds, the air-held slides, the tyres on the ground), the
+  // mix of least size whose driven slides go so. Null where the free motions can't slide them all
+  // so (one of them can't move, or two are tied so that one can't go as fast as the other), or where
+  // there are none. What driveSlides takes each step, and what a caller asks when it chooses holds
+  // as for a drag (see holdWhatTheDragDoesntNeed).
+  // As a motor's turn does (the least-motion tiers' first), the frames stand still where some such
+  // mix drives the slides: else the 8049's boom-top cylinder, driven out, carried the whole tractor
+  // (503 of its 508 parts moved). Only where none does may a frame move.
+  slideDriveMotion(drives: { joint: number; way: 1 | -1 }[]): number[] | null {
+    if (!drives.length) return null;
+    const all = this.freeStill(this.freeMotions());
+    if (!all.length) return null;
+    const frameRows = this.frames.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => all.map((m) => m[6 * f + k])));
+    const still = frameRows.length ? mixes(all, nullSpace(frameRows, all.length)) : all;
+    return (still.length ? this.slideDriveIn(orthonormalize(still), drives) : null) ?? this.slideDriveIn(all, drives);
+  }
+
+  // slideDriveMotion among `free` (orthonormal motions).
+  private slideDriveIn(free: number[][], drives: { joint: number; way: 1 | -1 }[]): number[] | null {
+    if (!free.length) return null;
+    // Each driven slide's rate in each free motion, its way up.
+    const a = drives.map((d) => free.map((m) => d.way * this.anyJointRate(m, d.joint)));
+    // The least-size mix c with a·c = 1 for every slide: c = aᵀ y, (a aᵀ) y = 1.
+    const gram = a.map((r) => a.map((q) => dot(r, q)));
+    const largest = Math.max(...gram.map((r, i) => r[i]));
+    if (!(largest > 1e-12)) return null;
+    const y = solveSymmetric(gram, drives.map(() => 1), 1e-9 * largest);
+    const c = free.map((_, i) => drives.reduce((sum, _d, k) => sum + a[k][i] * y[k], 0));
+    const motion = combine(free, c);
+    // Each driven slide must go its way at the rate asked, to a part in a thousand.
+    const rates = drives.map((d) => d.way * this.anyJointRate(motion, d.joint));
+    return rates.every((r) => Math.abs(r - 1) < 1e-3) ? motion : null;
+  }
+
+  // The air's drive (decision 513, B2b's second piece): slides each of `drives` (airDrive's, a
+  // slide joint and its way) up to `step` LDU its way, together and at the same rate, the rest of
+  // the mechanism following as little as it can (see slideDriveMotion), in steps of MAX_SLIDE_STEP
+  // at most. `allowed` (given) says whether a step may stand: two parts passing through each other,
+  // say; the slides' own ends and every other slide's are the drive's, not `allowed`'s. A slide that
+  // reaches an end of its travel stops there; one whose step `allowed` refuses at the least step,
+  // where holding it lets the others go on, stops where it is; either way it is dropped from the
+  // drive and held by its air (see airHeld), and the others go on. A step refused otherwise is
+  // halved, down to LEAST_SLIDE_STEP; the drive stops where none is left that can go. Returns how
+  // far each of `drives` went (LDU, its way), and why each that stopped did: 'end' (its travel's),
+  // 'blocked' (`allowed` refused it), 'stuck' (no motion slides it, or the others with it).
+  driveSlides(drives: { joint: number; way: 1 | -1 }[], step: number, allowed: () => boolean = () => true): { went: number[]; stopped: { joint: number; why: 'end' | 'blocked' | 'stuck' }[] } {
+    const went = drives.map(() => 0);
+    const stopped: { joint: number; why: 'end' | 'blocked' | 'stuck' }[] = [];
+    let active = drives.map((_, i) => i);
+    const drop = (i: number, why: 'end' | 'blocked' | 'stuck') => {
+      active = active.filter((k) => k !== i);
+      stopped.push({ joint: drives[i].joint, why });
+      this.holdOneByAir(drives[i].joint);
+    };
+    // How far a driven slide may still go its way before its travel's end (Infinity with no range).
+    const room = (i: number) => {
+      const { joint, way } = drives[i];
+      const range = this.mech.joints[joint].range;
+      if (!range) return Infinity;
+      return Math.max(0, way > 0 ? range[1] - this.slideOffset(joint) : this.slideOffset(joint) - range[0]);
+    };
+    // Every other slide within its travel (see atLimit), the driven ones too.
+    const withinEnds = () => this.atLimit() === null;
+    // The valve feeds the driven slides: their air no longer holds them.
+    for (const d of drives) this.airHeld.delete(d.joint);
+    let most = MAX_SLIDE_STEP;
+    let left = step;
+    let before: KinematicsState | null = null;
+    try {
+      while (left > 1e-9 && active.length) {
+        // A slide at its end already stops there.
+        for (const i of [...active]) if (room(i) <= SLIDE_END_NEAR) drop(i, 'end');
+        if (!active.length) break;
+        let motion = this.slideDriveMotion(active.map((i) => drives[i]));
+        if (!motion) {
+          // Stuck together: the slide that, dropped, lets the others go is dropped; else all stop.
+          const alone = active.find((i) => this.slideDriveMotion(active.filter((k) => k !== i).map((k) => drives[k])) !== null);
+          if (alone === undefined || active.length === 1) {
+            for (const i of [...active]) drop(i, 'stuck');
+            break;
+          }
+          drop(alone, 'stuck');
+          continue;
+        }
+        // To the nearest end of a driven slide's travel at most: that slide stops there.
+        const ends = Math.min(...active.map(room));
+        const amount = Math.min(left, most, ends);
+        before = this.snapshot();
+        const from = active.map((i) => this.slideOffset(drives[i].joint));
+        this.advance(motion, amount);
+        // Each driven slide where the step's first order put it, to a tenth of the step.
+        const onWay = active.every((i, k) => Math.abs(drives[i].way * (this.slideOffset(drives[i].joint) - from[k]) - amount) <= 0.1 * amount + LIMIT_TOLERANCE);
+        if (onWay && withinEnds() && allowed()) {
+          active.forEach((i, k) => (went[i] += drives[i].way * (this.slideOffset(drives[i].joint) - from[k])));
+          left -= amount;
+          most = Math.min(MAX_SLIDE_STEP, most * 2);
+          before = null;
+          continue;
+        }
+        this.restore(before);
+        before = null;
+        if (most > LEAST_SLIDE_STEP && amount > LEAST_SLIDE_STEP) {
+          most = Math.max(LEAST_SLIDE_STEP, Math.min(most, amount) / 2);
+          continue;
+        }
+        // Refused at the least step: the slide whose hold lets the others take it stops; else all.
+        const blocked = active.length > 1 ? active.find((i) => {
+          const rest = active.filter((k) => k !== i);
+          const m = this.slideDriveMotion(rest.map((k) => drives[k]));
+          if (!m) return false;
+          const b = this.snapshot();
+          const at = this.airHeld.get(drives[i].joint);
+          this.holdOneByAir(drives[i].joint);
+          this.advance(m, LEAST_SLIDE_STEP);
+          const ok = withinEnds() && allowed();
+          this.restore(b);
+          if (at === undefined) this.airHeld.delete(drives[i].joint);
+          else this.airHeld.set(drives[i].joint, at);
+          return ok;
+        }) : undefined;
+        if (blocked === undefined) {
+          for (const i of [...active]) drop(i, onWay ? 'blocked' : 'stuck');
+          break;
+        }
+        drop(blocked, 'blocked');
+        most = MAX_SLIDE_STEP;
+      }
+    } catch (err) {
+      if (!(err instanceof NotFinite)) throw err;
+      if (before) this.restore(before);
+      this.refuseNotFinite(err);
+      for (const i of [...active]) drop(i, 'stuck');
+    }
+    return { went, stopped };
+  }
+
+  // Why a drag that can't move can't (see lockedBy): the slides the air holds that keep it still.
+  // `moves` says whether the drag can move, as things are held. Empty if the air holds nothing, or
+  // if the drag can't move with every air-held slide let go either (it is held by something else).
+  // Else a smallest set of them to let go: every one let go, then each held again, in turn, where
+  // the drag still moves without it (the 8862's stick, dragged, named the boom's, the stick's and
+  // the bucket's cylinders where it needs only its own). Each held slide is held again as it was.
+  airWhy(moves: () => boolean): number[] {
+    if (!this.airHeld.size) return [];
+    const held = this.airHeld;
+    try {
+      this.airHeld = new Map();
+      if (!moves()) return [];
+      const kept = new Map<number, number>();
+      const needed: number[] = [];
+      for (const [j, at] of held) {
+        this.airHeld = new Map([...kept, [j, at]]);
+        if (moves()) kept.set(j, at);
+        else needed.push(j);
+      }
+      return needed;
+    } finally {
+      this.airHeld = held;
+    }
   }
 
   // A string's layout where it is now, for drawing it (see stringLayout).
@@ -5045,7 +5276,7 @@ export class Kinematics {
   searchStats = { reused: 0, worked: 0, differ: 0 };
 
   // What a search for joint's motion depends on besides the mechanism: the state (where every body
-  // is, and the tyres' travel and scrub; see snapshot), the drag's holds and what it has found, the slides held at their ends, the tyres on the ground, the
+  // is, and the tyres' travel and scrub; see snapshot), the drag's holds and what it has found, the slides held at their ends and by their air (see airHeld: without them, a search made with the air held was taken again with it let go, and airWhy found nothing), the tyres on the ground, the
   // scrub allowed, the working set in use, and the options. Compared exactly (see sameInputs).
   private searchInputs(joint: number, play: boolean): SearchInputs {
     const poses = new Float64Array(16 * this.poses.length);
@@ -5055,7 +5286,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
+      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
     };

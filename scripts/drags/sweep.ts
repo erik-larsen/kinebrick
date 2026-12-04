@@ -67,7 +67,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { frames, LAUNCH, LIBRARY, open, VIEWER_SETTINGS, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
+import { frames, LAUNCH, LIBRARY, open, VIEWER_SETTINGS, SETTLE_POLL, type Viewer, waitAirDrive, watchMotor } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -124,6 +124,9 @@ const strokeBack = args.includes('--back');
 // MOVE_SETTLE_MS), so that how far a stroke takes the model doesn't turn on the machine's load (the
 // 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
 // one after another, as before; it is part of the mode.
+// How long part B waits at most for a valve lever's drive to stop after a drag (see AirPlay: 20 LDU a
+// second, a whole stroke in under four seconds).
+const AIR_WAIT_MS = 15_000;
 const settleMoves = !args.includes('--no-settle');
 const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
@@ -508,6 +511,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const r = (await v.page.evaluate(
           ({ control, asked, way, step, parts, dragEnd, withIt }) => {
             const k = (window as any).kinebrick;
+            const airLever = !!k.airPlay?.levers.some((v: any) => k.mech.bodyOf[v.lever] === k.mech.bodyOf[control]);
             const snap = k.kin.snapshot();
             const mechBefore = k.mech;
             const frame = k.mech.bodyOf.indexOf(0);
@@ -596,6 +600,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             else {
               try {
                 went = turn(way * asked);
+                // A valve's lever (decision 574): the air's drive its place sets, run as the page's
+                // frames run it (AirPlay), half a second a frame, till every driven cylinder stops.
+                if (airLever) k.airPlay.runToStop(k.kin, () => k.setup.blockedBy() === null);
               } finally {
                 k.setup.blockedBy = blockedBy;
                 k.kin.onRestore = null;
@@ -627,8 +634,16 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const shiftMoves = parts.map(moveOf);
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
             const rebuilt = k.mech !== mechBefore;
-            if (!rebuilt) k.kin.restore(snap);
-            if (!rebuilt && k.mech.roles[control] !== 'motor') {
+            // A valve's lever goes back to the middle, as a hand puts it, which holds what its place
+            // drove; not restored: after a drive a restored snapshot leaves the lever's hinge turning
+            // 0 (the solver owner's, reported with restore-after-drive-repro.ts). The next way begins
+            // from there, as the check works the lever.
+            if (airLever) {
+              turn(-went);
+              k.airPlay.set(k.kin);
+            }
+            if (!rebuilt && !airLever) k.kin.restore(snap);
+            if (!rebuilt && !airLever && k.mech.roles[control] !== 'motor') {
               const t1 = performance.now();
               turn(way * step);
               nextCall = performance.now() - t1;
@@ -714,6 +729,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     }
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     const isMotor = await v.page.evaluate((p) => (window as any).kinebrick.mech.roles[p] === 'motor', control);
+    const airLeverB = await v.page.evaluate((p) => { const k = (window as any).kinebrick; return !!k.airPlay?.levers.some((x: any) => k.mech.bodyOf[x.lever] === k.mech.bodyOf[p]); }, control);
     let shift: string[] = [];
     let pinsAskedB: number[] = [];
     // How far the control and each listed part went in B: the most over B's drags, each measured
@@ -810,14 +826,15 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // fits it no more (the 42037's function 4: 181 joint angles put on 214, its poses not numbers,
         // and the aim's pointer not a number): the way begins where the last ended, as before
         // decision 493, and its drag says so (fromLast).
-        const fromLast = !firstWay && !(await v.page.evaluate(() => {
+        // A valve's lever begins each way where the last left it (see part A: not restored after a drive).
+        const fromLast = !firstWay && (airLeverB || !(await v.page.evaluate(() => {
           const k = (window as any).kinebrick;
           const b = (window as any).sweepB;
           if (k.mech !== b.mech) return false;
           k.kin.restore(b.snap);
           k.setup.onMoved();
           return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
-        }));
+        })));
         firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
@@ -839,6 +856,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (w.kind === 'round') await v.turn(control, w.amount);
           else await v.push(dx, dy);
           strokes++;
+          // A valve's lever: its place's drive runs on in the page's frames after the drag; waited
+          // for until every driven cylinder stops, as the settle waits for a drag (AIR_WAIT_MS at most).
+          if (airLeverB) await waitAirDrive(v.page, AIR_WAIT_MS);
           await measure(before);
           const [stroke] = await v.moved([control], strokeFrom);
           const now = await jointNow();

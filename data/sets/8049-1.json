@@ -73,7 +73,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: book 2 page 36 (left column: the valve lever up, the pump pushed, the boom rising), book 2 steps 26-29 (post, cylinder and boom); inferred: which valve is which, read from the drawing",
-        "control": "p422 2796",
+        "control": "p507 4695",
         "moves": [
           "p424 32278 against p417 32009",
           "p455 32278 against p417 32009"
@@ -81,7 +81,20 @@
         "stays": [
           "p417 32009 against p230 32278"
         ],
-        "note": "worked in the set by pumping p220 2797c02 with the valve p290 47223a or p291 47223a set; the cylinder's rod stands in as the control"
+        "note": "worked in the set by pumping p220 2797c02 with the valve p290 47223a or p291 47223a set; the cylinder's rod stands in as the control",
+        "air": "the hand pump on the trailer, which has no function of its own: p220 2797c02",
+        "ways": {
+          "p420 47224": {
+            "down": "extend",
+            "up": "retract",
+            "source": "book 2 page 36 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36), left column: the lever up (its casing's down place: the casing is built turned over), the boom rising"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up.",
@@ -90,7 +103,7 @@
           "pneumatic-cylinder: outer arm"
         ],
         "source": "book: book 2 page 36 (middle and right columns: the other valve lever down or up, the pump pushed, the outer arm swinging down or up), book 2 steps 28-30",
-        "control": "p452 2796",
+        "control": "p506 4695",
         "moves": [
           "p455 32278 against p424 32278",
           "p461 6536 against p424 32278"
@@ -98,7 +111,20 @@
         "stays": [
           "p424 32278 against p417 32009"
         ],
-        "note": "worked in the set by pumping p220 2797c02 with the other valve set; the cylinder's rod stands in as the control"
+        "note": "worked in the set by pumping p220 2797c02 with the other valve set; the cylinder's rod stands in as the control",
+        "air": "the hand pump on the trailer, which has no function of its own: p220 2797c02",
+        "ways": {
+          "p450 47224": {
+            "down": "extend",
+            "up": "retract",
+            "source": "book 2 page 36 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36), middle and right columns: the lever down, the outer arm swinging down; up, up"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The black gear on the grab opens and closes its two jaws: it turns a worm, which turns an 8-tooth gear on one jaw's axle, and two 16-tooth gears mesh between the jaws so they swing together.",
@@ -153,15 +179,15 @@
     ]
   },
   "generated": {
-    "commit": "b1d77773",
+    "commit": "0e4062af",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 21,
+    "seconds": 20,
     "counts": {
-      "works": 4,
+      "works": 5,
       "pivoted": 1,
       "no": 1,
-      "partly": 2,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -531,143 +557,83 @@
         ],
         "cause": "part-fixed",
         "detail": "p404 48452",
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
         "turned": [
           [
-            0.2,
-            -0.38
+            0.52,
+            -0.52
           ]
         ],
-        "rates": [
+        "air": [
           {
-            "p424 32278 against p417 32009": [
-              1.23,
-              173
-            ],
-            "p455 32278 against p417 32009": [
-              0.43,
-              512
-            ],
-            "p417 32009 against p230 32278": [
-              0,
-              1.26e-12
+            "place": "down",
+            "drove": {
+              "p420 47224": 19.06
+            },
+            "stopped": {
+              "p420 47224": "end"
+            },
+            "movedParts": [
+              "p424 32278 against p417 32009",
+              "p455 32278 against p417 32009"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p420 47224": -31.6
+            },
+            "stopped": {
+              "p420 47224": "blocked"
+            },
+            "movedParts": [
+              "p424 32278 against p417 32009",
+              "p455 32278 against p417 32009"
             ]
           }
-        ],
-        "back": [
-          [
-            [
-              0.2,
-              0
-            ],
-            [
-              0.47,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.2,
-              0
-            ],
-            [
-              0.47,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            -1,
-            220,
-            485,
-            0.38,
-            0.38
-          ]
         ],
         "seconds": 0.9
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            -0.26,
-            0.53
+            0.52,
+            -0.52
           ]
         ],
-        "moved": [
-          "p424 32278 against p417 32009"
-        ],
-        "rates": [
+        "air": [
           {
-            "p455 32278 against p424 32278": [
-              0.946,
-              170
-            ],
-            "p461 6536 against p424 32278": [
-              0.946,
-              334
-            ],
-            "p424 32278 against p417 32009": [
-              0.946,
-              133
+            "place": "down",
+            "drove": {
+              "p450 47224": 21.65
+            },
+            "stopped": {
+              "p450 47224": "blocked"
+            },
+            "movedParts": [
+              "p455 32278 against p424 32278",
+              "p461 6536 against p424 32278"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p450 47224": -8.65
+            },
+            "stopped": {
+              "p450 47224": "blocked"
+            },
+            "movedParts": [
+              "p455 32278 against p424 32278",
+              "p461 6536 against p424 32278"
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "stuck"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "stay-chosen",
-        "detail": "p424 32278 against p417 32009",
-        "seconds": 3.3
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -681,31 +647,31 @@
           {
             "p466 4716": [
               1,
-              7.09e-13
+              5.97e-13
             ],
             "p473 10928": [
               0.125,
-              6.84e-13
+              6.07e-13
             ],
             "p482 94925": [
               0.125,
-              6.84e-13
+              6.07e-13
             ],
             "p483 94925": [
               0.125,
-              7.29e-13
+              6.43e-13
             ],
             "p477 32348": [
               0.125,
-              6.84e-13
+              6.05e-13
             ],
             "p479 32348": [
               0.125,
-              7.29e-13
+              6.43e-13
             ],
             "p471 2905": [
               0,
-              6.79e-13
+              5.77e-13
             ]
           }
         ],
@@ -975,16 +941,16 @@
           [],
           []
         ],
-        "seconds": 11.7
+        "seconds": 12.2
       }
     ],
-    "peak": 797,
+    "peak": 790,
     "replay": {
-      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
+      "code": "91596b70888923e0da2ca1aca8b1df6e004664febeed7f741c379c9a37e8567f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8401d3d9265a33ff256639ca9fa2335505184a14ce7e68ca36a52f51ca4483e8"
+      "readings": "6340ba1e38505e881f076df6b782b03872d82e3e6fe7662ee797f6f755c4fd05"
     }
   }
 }
