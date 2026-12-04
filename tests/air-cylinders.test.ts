@@ -57,23 +57,6 @@ describe('a pneumatic piston slides in its cylinder (decision 512)', () => {
     expect(pairs.map((p) => [p.cylinder, p.piston]).sort()).toEqual([[0, 1], [2, 3]]);
   });
 
-  it("fixes a cylinder's cap (2795) built at its place to the cylinder, in place of its fits with the cylinder and the piston", () => {
-    // 47224c01-f1 read as its pieces (the 8285's p51): 47224, its cap at y -106, the piston at -120.
-    const parts = [part('47224.dat', 0, 0), part('2795.dat', 0, -106), part('2796c01.dat', 0, -120)];
-    const connections: Connection[] = [
-      { male: 2, female: 1, kind: 'revolute', from: new Vector3(0, -106, 0), to: new Vector3(0, -107, 0) },
-      { male: 1, female: 0, kind: 'stud', from: new Vector3(0, -106, 0), to: new Vector3(0, -106, 0) },
-    ];
-    expect(airCylinders(parts, connections).map((p) => [p.cylinder, p.piston, p.past ?? 0])).toEqual([[0, 2, 0]]);
-    expect(connections.map((c) => [c.male, c.female, c.kind]).sort()).toEqual([[1, 0, 'rigid'], [2, 0, 'slide']]);
-  });
-
-  it('leaves a cap that is not at its place on a cylinder as it is', () => {
-    const parts = [part('47224.dat', 0, 0), part('2795.dat', 0, -130)];
-    const connections: Connection[] = [];
-    airCylinders(parts, connections);
-    expect(connections).toEqual([]);
-  });
 
   it("reads a one-port cylinder's pieces with a spring on the rod as a pump (the 8851's p583), and without one as a cylinder", () => {
     // The 8851's stacks: 4701 at 0, 127 at -82, 128 at -91, 337 at -188; the pump's 108 spring at -173.

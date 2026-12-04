@@ -16,16 +16,13 @@ import { ACTUATOR_REACH } from './actuators.ts';
 // is given. A piston part and the same piston with its gasket (c01) share their coordinates.
 const ROD_2X2 = ['2796.dat', '2796c01.dat'];
 const ROD_1X1 = ['2944.dat', '2944c01.dat'];
-// A cylinder that the library builds with a separate cap (2795, the 2 x 2 x 1 cap with port slot) has
-// the cap's place too, as its y in the cylinder's coordinates (`cap`).
-export const AIR_CYLINDERS: Record<string, { pistons: string[]; stroke: [number, number]; source: string; cap?: number }> = {
+export const AIR_CYLINDERS: Record<string, { pistons: string[]; stroke: [number, number]; source: string }> = {
   // 2793c01-f1/-f2: 2793c03 at 0, 2796c01 at y -120 and -188.
   '2793c03.dat': { pistons: ROD_2X2, stroke: [-120, -188], source: '2793c01-f1.dat, 2793c01-f2.dat' },
   // The same, through 2793c03, which places 2793 at y 14: the piston at -134 and -202 from 2793.
-  // Its cap: 2793c03 places 2793 at y 14 and 2795 at -106, -120 from 2793.
-  '2793.dat': { pistons: ROD_2X2, stroke: [-134, -202], source: '2793c01-f1.dat, 2793c01-f2.dat, 2793c03.dat', cap: -120 },
-  // 47224c01-f1/-f2: 47224 at 0, 2795 (its cap) at y -106, 2796c01 at y -120 and -188.
-  '47224.dat': { pistons: ROD_2X2, stroke: [-120, -188], source: '47224c01-f1.dat, 47224c01-f2.dat', cap: -106 },
+  '2793.dat': { pistons: ROD_2X2, stroke: [-134, -202], source: '2793c01-f1.dat, 2793c01-f2.dat, 2793c03.dat' },
+  // 47224c01-f1/-f2: 47224 at 0, 2796c01 at y -120 and -188.
+  '47224.dat': { pistons: ROD_2X2, stroke: [-120, -188], source: '47224c01-f1.dat, 47224c01-f2.dat' },
   // 74981-f1/-f2: 2947a at 0, 2944c01 at y -78 and -116.
   '2947a.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '74981-f1.dat, 74981-f2.dat' },
   // 19475-f1/-f2: 2947bc01 at 0 (which places 2947b at 0), 2944c01 at y -78 and -116.
@@ -94,34 +91,8 @@ export function airCylinders(parts: PlacedPart[], connections: Connection[]): Ai
     connections.push({ male: c.piston, female: c.cylinder, kind: 'slide', from: at, to: at.clone().addScaledVector(axis, 20), extents: { male: [0, 0], female: stroke, overlap: 0 } });
     pairs.push({ cylinder: c.cylinder, piston: c.piston, axis, stroke, ...(past > 0 ? { past } : {}) });
   }
-  capsOnCylinders(parts, connections);
   return pairs;
 }
-
-// A cylinder's cap (2795), built as a part of its own at its place on the cylinder (the 8285's
-// 47224c01-f1 read as its pieces; the 8110's 47224s), is part of the cylinder: fixed to it, the
-// piston's rod sliding through it. Read so, in place of whatever their shapes connect the cap by to
-// the cylinder and to the piston; before, it hung on the piston's rod, loose.
-const CAP = '2795.dat';
-function capsOnCylinders(parts: PlacedPart[], connections: Connection[]): void {
-  const taken = new Set<number>();
-  parts.forEach((p, cylinder) => {
-    const capAt = AIR_CYLINDERS[p.name]?.cap;
-    if (capAt === undefined) return;
-    const want = new Vector3(0, capAt, 0).applyMatrix4(p.matrix);
-    const cap = parts.findIndex((q, i) => q.name === CAP && !taken.has(i) && new Vector3().setFromMatrixPosition(q.matrix).distanceTo(want) < ACTUATOR_REACH);
-    if (cap < 0) return;
-    taken.add(cap);
-    // The cap's fits with the cylinder and with any piston go; the cylinder holds it.
-    for (let k = connections.length - 1; k >= 0; k--) {
-      const x = connections[k];
-      const other = x.male === cap ? x.female : x.female === cap ? x.male : -1;
-      if (other === cylinder || (other >= 0 && AIR_PISTONS.has(parts[other].name))) connections.splice(k, 1);
-    }
-    connections.push({ male: cap, female: cylinder, kind: 'rigid', from: want, to: want.clone() });
-  });
-}
-const AIR_PISTONS = new Set(Object.values(AIR_CYLINDERS).flatMap((k) => k.pistons));
 
 // A pump built of a one-port cylinder's pieces (the 1984 sets'): 4701, 127, 128 and 337, as a
 // cylinder is, with a spring on the rod, which a cylinder has not (the library's 127c02 and 127c03
