@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 4 works, 10 partly, 9 no, 6 skipped.
+Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 5 works, 9 partly, 9 no, 6 skipped.
 
 ## By decade
 
@@ -44,7 +44,7 @@ Each detail by the set it first appears in.
 
 **1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane)**
 
-- *boom:* The two pneumatic cylinders behind the cab raise and lower the boom: their piston rods slide out as the boom rises, and the cylinders tilt on their pivot axle. (partly)
+- *boom:* The two pneumatic cylinders behind the cab raise and lower the boom: their piston rods slide out as the boom rises, and the cylinders tilt on their pivot axle. (works)
 - *boom:* Pumping the spring-loaded pump on the chassis, with the valve lever on the superstructure pushed one way or the other, raises or lowers the boom. (skipped)
 
 **1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe)**
