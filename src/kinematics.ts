@@ -122,6 +122,18 @@ const SUSPENSION_GAIN = 2;
 // A joint whose axis lies this near level (the sine of its angle to the level) rocks or tips
 // what it carries rather than turning it round (see leastTiers' keepSteering).
 const LEVEL_AXIS = 0.1;
+// Whether an axis (a direction) is upright for the upright pivot (see leafBodies) and for the count of
+// off-balance holds (decision 492): nearer the upright than the level, |axis . DOWN| > √½ (decision 501).
+// No angle between is more than a choice: what decides in the real model is the pivot's friction
+// against the part's weight, and the viewer has neither. A bound tuned to which cases it keeps is a
+// number fitted to the proof, and LEVEL_AXIS, read as a cosine for this (25.8 degrees), was a number
+// borrowed for a meaning it never had. The two ways of being wrong aren't alike: a part carried round
+// that would in truth swing a little on a tilted pivot looks as if friction held it, a small error;
+// a part left standing in the world while what it turns on turns away under it (a blade that doesn't
+// go round with its rotor) is a plainly wrong picture. So where it is a choice, the rule carries.
+function upright(axis: Vector3): boolean {
+  return Math.abs(axis.dot(DOWN)) > Math.SQRT1_2;
+}
 // Play. Real parts have a little of it, and a loop of rigid parts built to fit only as the model
 // was built (an upright on two towballs a hair further apart than the arms it hangs from) turns
 // on it. When nothing turns a joint exactly, a motion that opens the loops at most PLAY_RATE (LDU
@@ -483,6 +495,7 @@ export class Kinematics {
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
+  private pivotLeaves: Set<number> | null = null; // the bodies joined to their parent in the tree alone, on an upright pivot as built (see leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -1949,6 +1962,56 @@ export class Kinematics {
     return wormLocked;
   }
 
+  // The bodies joined to their parent in the tree and nothing else: no joint to another body, no
+  // gear, coupling or rest of their own, nothing hung from them (a door, a basket, a rotor blade on
+  // its pin), whose joint to the parent is a pivot upright as built (see leastTiers). Found once,
+  // with every joint at 0 and every root where it was built, as the steering bodies are (see
+  // steeringBodies): upright where the model stands now, the 8002's blasters, on pivots 23 degrees
+  // off the upright, counted against their arms while the arms swung out, and against the frame
+  // once the pivots had tipped past the bound then taken (25.8 degrees), and the arms' way back
+  // turned them into the arms. Upright: see upright.
+  private leafBodies(): Set<number> {
+    const now = this.snapshot();
+    this.jointAngles = this.mech.joints.map(() => 0);
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    this.updatePoses();
+    try {
+      return this.findLeafBodies();
+    } finally {
+      this.restore(now);
+    }
+  }
+
+  private findLeafBodies(): Set<number> {
+    const out = new Set<number>();
+    // A body with a pneumatic part with a port (a valve, cylinder, pump or junction) is tied by its hoses
+    // to the rest of the air system, whatever its joints say. Counted as free, the 42053 Volvo EW160E's
+    // T-piece and its hoses on the cab knob's upright shaft turned round with the shaft into the upper
+    // body, and stopped the knob at 0.47 rad one way. What this stands for is a hose from the body to
+    // another body; an air line (Mechanism.airLines) that reaches a port on another body would be the
+    // better test, but lines are read only in a model with a valve, and the 42053 has none: its hoses'
+    // ends lie 55 to 57 LDU off the T-piece's ports, near misses that make no line. So the part's kind
+    // stands in for the tie. Not a body with a flexible section drawn along a path alone: a string,
+    // cable or flexible axle is often on the body alone, and ties nothing (16 sets have such leaves,
+    // the 8012's and 42125's among the carried ones).
+    const tied = new Set<number>();
+    this.mech.roles.forEach((r, i) => {
+      if (r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(this.mech.bodyOf[i]);
+    });
+    for (let b = 1; b < this.bodyCount; b++) {
+      const link = this.parentLink(b);
+      if (!link) continue;
+      const j = this.mech.joints[link.joint];
+      if (j.kind !== 'revolute' || tied.has(b) || !upright(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]))) continue;
+      const others = this.mech.joints.some((j) => (j.bodyA === b || j.bodyB === b) && j.bodyA !== link.parent && j.bodyB !== link.parent);
+      const gears = this.mech.gears.some((g) => g.body === b);
+      const couplings = this.mech.couplings.some((c) => c.bodyA === b || c.bodyB === b);
+      const rests = (this.mech.rests ?? []).some((r) => r.body === b);
+      if (!others && !gears && !couplings && !rests) out.add(b);
+    }
+    return out;
+  }
+
   // The steering bodies (see findSteeringBodies), found once, on the model as built, and kept for
   // every drag (decision 428): which bodies steer is the mechanism's, not the pose's. Found afresh
   // for each drag, where the model now stands, they came back empty once the steering had gone on
@@ -2763,7 +2826,7 @@ export class Kinematics {
       const carrier = child === joint.bodyB ? joint.bodyA : joint.bodyB;
       const from = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
       const axis = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
-      if (Math.abs(axis.dot(DOWN)) > 1 - LEVEL_AXIS) return [];
+      if (upright(axis)) return [];
       const off = this.mech.centers![child].clone().applyMatrix4(this.poses[child]).sub(from);
       const offAxis = off.sub(axis.clone().multiplyScalar(off.dot(axis))).length();
       if (offAxis < BALANCE) return [];
@@ -5298,8 +5361,21 @@ export class Kinematics {
     // shafts, kept as still as they could be as the cab slewed, moved its boom extension out.
     // So does a train coupling's holder, which swivels about the upright: nothing keeps its
     // heading as its car rounds a curve, and its pin's friction carries it round.
+    // So does any body that turns on an upright joint (nearer the model's up than the level as built;
+    // see upright and leafBodies), balanced or not, on a layout or not, with the free-parts rule or
+    // without (decision 475): gravity gives no torque about an upright axis, and less than about a
+    // level one near it, so the pivot's friction carries the part round with what it turns on (where
+    // it is a choice, see upright). Kept at its heading
+    // against the frame, the 42031 and 42088 Cherry Pickers' baskets stood still in the world as
+    // their booms' mounts slewed, the 8844 Helicopter's blades as its rotor turned, and a train
+    // door, as its car rounded a curve, swung into the window beside it (the 7735, decision 446).
+    // Only a free part, though, joined to what it turns on and nothing else (see leafBodies): what
+    // else a body is joined to (a knuckle's tie rod, a link's other pin) sets its heading. Counted
+    // against their parents, the 9395's steering links and knuckles chose otherwise, and its winch
+    // stopped early.
     const centers = this.mech.centers;
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
+    const leaves = this.pivotLeaves ??= this.leafBodies();
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -5307,6 +5383,7 @@ export class Kinematics {
       if (j.kind !== 'revolute') return 0;
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+      if (leaves.has(b)) return link.parent;
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
@@ -5666,7 +5743,14 @@ function leastScrub(motions: number[][], slip: Slip, limit: number, usual = limi
   const travel = slip.travel.map((row) => motions.map((m) => dot(row, m)));
   const gram = (a: number[][]) => Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => a.reduce((sum, row) => sum + row[i] * row[j], 0)));
   const travelGram = gram(travel);
-  const scale = Math.max(1, ...travelGram.map((row, i) => row[i]), ...gram(scrub).map((row, i) => row[i]));
+  // What counts as none, of travel or of scrub: a hair of the most travel any motion gives
+  // (decision 520). Not of the most scrub as well: a car that can tip on its tyres has a direction
+  // whose lift, counted as scrub (see freeMotionsOf), is huge for its size (2.6e5 on the 8020 Building
+  // Set's car), and a tolerance taken from it was 2.6e-4, as much as rolling's travel (6.6e-4): part of
+  // the roll was taken for a direction with no travel, and milder tips for directions that don't scrub.
+  // Its road wheel, turned, tipped or pitched the car, which slid 690 LDU sideways for 0.166 rad where
+  // rolling goes 5 LDU, and came back 3,692 LDU off, a working function on a false roll.
+  const scale = Math.max(1, ...travelGram.map((row, i) => row[i]));
   const tiny = 1e-9 * scale;
 
   // Directions (in the motions' coordinates) with no travel, Z, and with unit travel, C.

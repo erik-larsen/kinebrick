@@ -169,10 +169,10 @@
     ]
   },
   "generated": {
-    "commit": "0886f875",
+    "commit": "d3d8692f",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 14,
+    "seconds": 12,
     "counts": {
       "works": 5,
       "partly": 3,
@@ -184,6 +184,8 @@
       "p559 4697a",
       "p561 165",
       "p627 165",
+      "p693 2795",
+      "p696 2795",
       "p701 165",
       "p724 165",
       "p748 165",
@@ -214,6 +216,7 @@
       "p900 4265a",
       "p901 4265a",
       "p902 2444",
+      "p903 2428",
       "p951 70644",
       "p952 4185",
       "p953 3704",
@@ -268,7 +271,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -319,7 +322,7 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -341,7 +344,7 @@
             ],
             "p533 3709b": [
               0,
-              3.61e-53
+              1.18e-48
             ]
           }
         ],
@@ -369,7 +372,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -463,7 +466,7 @@
             1.1
           ]
         ],
-        "seconds": 1
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -488,7 +491,7 @@
             ],
             "p811 3709b against p533 3709b": [
               0,
-              2.86e-130
+              1.15e-129
             ],
             "p903 2428 against p811 3709b": [
               0,
@@ -502,7 +505,7 @@
             ],
             "p811 3709b against p533 3709b": [
               0,
-              2.86e-130
+              1.15e-129
             ],
             "p903 2428 against p811 3709b": [
               0,
@@ -564,7 +567,7 @@
         ],
         "cause": "loose-part",
         "detail": "p951 70644",
-        "seconds": 1.4
+        "seconds": 1.5
       },
       {
         "result": "skipped",
@@ -578,19 +581,23 @@
             -1.5
           ]
         ],
+        "still": [
+          "p903 2428 against p811 3709b",
+          "p897 3482 against p811 3709b"
+        ],
         "rates": [
           {
             "p903 2428 against p811 3709b": [
               0,
-              2.19
+              0
             ],
             "p897 3482 against p811 3709b": [
               0,
-              2.19
+              6.53e-49
             ],
             "p811 3709b against p533 3709b": [
               0,
-              2.12e-50
+              1.42e-48
             ]
           }
         ],
@@ -618,12 +625,15 @@
             ]
           ]
         ],
+        "why": [
+          "p903 2428 against p811 3709b is held by friction pins the control doesn't reach"
+        ],
         "judged": [
           0
         ],
         "cause": "loose-part",
-        "detail": "p897 3482",
-        "seconds": 0.9
+        "detail": "p903 2428",
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -651,8 +661,8 @@
               0
             ],
             "p903 2428 against p811 3709b": [
-              0.00000295,
-              1.45e-11
+              0.00000121,
+              4.99e-12
             ]
           }
         ],
@@ -692,8 +702,8 @@
         "judged": [
           0
         ],
-        "cause": "not-driven",
-        "detail": "p692 2793 against p533 3709b",
+        "cause": "loose-part",
+        "detail": "p903 2428",
         "collisionStops": [
           [
             0,
@@ -712,7 +722,7 @@
             0.01
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.9
       },
       {
         "result": "skipped",
@@ -834,20 +844,20 @@
           [],
           []
         ],
-        "seconds": 3.1
+        "seconds": 2.7
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 454,
+    "peak": 498,
     "replay": {
-      "code": "48927864027a24293cdf7caf995b96550855fbaf5c5e0c9c2b204dbfc80a98e3",
+      "code": "d56d74afbca6bd541da9d4f30ddd065a0f0cb11ec2ffc48432fd34fcd94f6f05",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "36f97bc297a8d89d38a58ff89a21b76bfb94429117d8f072239cb93a67f522c3"
+      "readings": "f6a327de3eefa61434defa93e8e2d85562f3477b3af729abc3738ad68c3e2b5e"
     }
   }
 }
