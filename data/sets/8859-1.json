@@ -133,13 +133,13 @@
     ]
   },
   "generated": {
-    "commit": "7e9b45fa",
+    "commit": "eb429791",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 18,
+    "seconds": 15,
     "counts": {
-      "partly": 1,
-      "works": 4,
+      "partly": 2,
+      "works": 3,
       "skipped": 1,
       "not checked": 1
     },
@@ -242,7 +242,7 @@
         ],
         "cause": "loose-part",
         "detail": "p467 3736",
-        "seconds": 1.3
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -310,7 +310,7 @@
             ]
           ]
         ],
-        "seconds": 2.4
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -376,111 +376,118 @@
           [],
           []
         ],
-        "seconds": 4.9
+        "seconds": 3.8
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.1,
-            0
-          ]
-        ],
-        "rates": [
-          {
-            "p488 3648a": [
+        "result": "partly",
+        "hold": {
+          "reason": "An early stop, by the hand judgement of decision 529: raising, the lever turns 0.93 rad and the hitch rises 19 LDU, but the viewer stops it at 0.105 rad where the cultivator's p149 meets the beam p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189. The check passes it on its 0.1 rad.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.1,
+              0
+            ]
+          ],
+          "rates": [
+            {
+              "p488 3648a": [
+                1,
+                0
+              ],
+              "p109 3647": [
+                3,
+                0
+              ],
+              "p283 3743": [
+                0.0168,
+                30
+              ],
+              "p284 3743": [
+                0.0168,
+                30
+              ],
+              "p340 3706": [
+                0.499,
+                34.9
+              ],
+              "p337 3706": [
+                0.499,
+                34.9
+              ],
+              "p117 3700": [
+                0.499,
+                110
+              ],
+              "p398 3031": [
+                0.0000028,
+                0.000304
+              ],
+              "p595 3740": [
+                0,
+                0
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "p109 3647": 3
+            }
+          ],
+          "back": [
+            [
+              [
+                0.03,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.03,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
               1,
-              0
-            ],
-            "p109 3647": [
-              3,
-              0
-            ],
-            "p283 3743": [
-              0.0168,
-              30
-            ],
-            "p284 3743": [
-              0.0168,
-              30
-            ],
-            "p340 3706": [
-              0.499,
-              34.9
-            ],
-            "p337 3706": [
-              0.499,
-              34.9
-            ],
-            "p117 3700": [
-              0.499,
-              110
-            ],
-            "p398 3031": [
-              0.0000028,
-              0.000304
-            ],
-            "p595 3740": [
-              0,
-              0
-            ]
-          }
-        ],
-        "expected": [
-          {
-            "p109 3647": 3
-          }
-        ],
-        "back": [
-          [
-            [
-              0.03,
-              0
+              116,
+              149,
+              0.1,
+              0.1
             ],
             [
               0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
+              -1,
+              200,
+              200,
               0,
               0
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            116,
-            149,
-            0.1,
-            0.1
           ],
-          [
-            0,
-            -1,
-            200,
-            200,
-            0,
-            0
-          ]
-        ],
-        "onPlay": 0.2,
-        "seconds": 0.5
+          "onPlay": 0.2,
+          "seconds": 0.3
+        }
       },
       {
         "result": "works",
@@ -546,7 +553,7 @@
           [],
           []
         ],
-        "seconds": 5.6
+        "seconds": 4.2
       },
       {
         "result": "skipped",
@@ -557,11 +564,11 @@
         "seconds": 0
       }
     ],
-    "peak": 498,
+    "peak": 501,
     "replay": {
       "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "4ee7f67bf51a3e9c42f817591c456d4d5606393bf5fce8cabac8163944efbefe",
       "plan": "one",
       "readings": "174b39ef66087927a6ab1339a3ad6fb77b366686ddbab2d5ee7f901c5e283c20"
     }

@@ -229,14 +229,15 @@
     ]
   },
   "generated": {
-    "commit": "7e9b45fa",
+    "commit": "eb429791",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 192,
+    "seconds": 137,
     "counts": {
-      "works": 7,
+      "works": 6,
       "no": 4,
-      "skipped": 2
+      "skipped": 2,
+      "partly": 1
     },
     "loose": [],
     "functions": [
@@ -456,7 +457,7 @@
             "p320 6573"
           ]
         ],
-        "seconds": 43.6
+        "seconds": 35.6
       },
       {
         "result": "works",
@@ -680,7 +681,7 @@
             "p771 2851"
           ]
         ],
-        "seconds": 62.9
+        "seconds": 41.7
       },
       {
         "result": "no",
@@ -736,7 +737,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 6539",
-        "seconds": 5
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -802,7 +803,7 @@
             ]
           ]
         ],
-        "seconds": 13.9
+        "seconds": 10
       },
       {
         "result": "works",
@@ -861,7 +862,7 @@
             ]
           ]
         ],
-        "seconds": 14.5
+        "seconds": 8.9
       },
       {
         "result": "works",
@@ -940,7 +941,7 @@
             1.2
           ]
         ],
-        "seconds": 2.9
+        "seconds": 1.9
       },
       {
         "result": "no",
@@ -1055,7 +1056,7 @@
             0
           ]
         ],
-        "seconds": 1.9
+        "seconds": 1.3
       },
       {
         "result": "no",
@@ -1170,7 +1171,7 @@
             0
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.6
       },
       {
         "result": "skipped",
@@ -1249,156 +1250,163 @@
             "for": "p1238 3702"
           }
         ],
-        "seconds": 26.3
+        "seconds": 18.4
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0,
-            -0.1
-          ],
-          [
-            0,
-            -0.1
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "An early stop, by the hand judgement of decision 529: page 40 draws each seat back flat (step 6) and raised (step 7) on its finger hinge plates, but the viewer stops it at 0 and 0.1 rad (p982 against p1092, p1093 against p1097). The check passes it on its 0.1 rad.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
+              0,
+              -0.1
+            ],
+            [
+              0,
+              -0.1
+            ]
+          ],
+          "rates": [
+            {},
+            {}
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "freed": 4,
+          "movedBy": [
+            [],
+            []
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              982,
+              1092,
               0,
               0
             ],
             [
               0,
-              0
-            ]
-          ],
-          [
+              -1,
+              1093,
+              1097,
+              0.1,
+              0.1
+            ],
             [
+              1,
+              1,
+              981,
+              1126,
               0,
               0
             ],
             [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              1,
+              -1,
+              1127,
+              1131,
+              0.1,
+              0.1
             ]
           ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
+          "freedFor": [
+            {
+              "pin": "p1086 4276b",
+              "for": "p1092 3031"
+            },
+            {
+              "pin": "p1087 4276b",
+              "for": "p1092 3031"
+            },
+            {
+              "pin": "p1088 4275b",
+              "for": "p1092 3031"
+            },
+            {
+              "pin": "p1089 4275b",
+              "for": "p1092 3031"
+            },
+            {
+              "pin": "p1120 4276b",
+              "for": "p1126 3031"
+            },
+            {
+              "pin": "p1121 4276b",
+              "for": "p1126 3031"
+            },
+            {
+              "pin": "p1122 4275b",
+              "for": "p1126 3031"
+            },
+            {
+              "pin": "p1123 4275b",
+              "for": "p1126 3031"
+            }
           ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "freed": 4,
-        "movedBy": [
-          [],
-          []
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            982,
-            1092,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            1093,
-            1097,
-            0.1,
-            0.1
-          ],
-          [
-            1,
-            1,
-            981,
-            1126,
-            0,
-            0
-          ],
-          [
-            1,
-            -1,
-            1127,
-            1131,
-            0.1,
-            0.1
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p1086 4276b",
-            "for": "p1092 3031"
-          },
-          {
-            "pin": "p1087 4276b",
-            "for": "p1092 3031"
-          },
-          {
-            "pin": "p1088 4275b",
-            "for": "p1092 3031"
-          },
-          {
-            "pin": "p1089 4275b",
-            "for": "p1092 3031"
-          },
-          {
-            "pin": "p1120 4276b",
-            "for": "p1126 3031"
-          },
-          {
-            "pin": "p1121 4276b",
-            "for": "p1126 3031"
-          },
-          {
-            "pin": "p1122 4275b",
-            "for": "p1126 3031"
-          },
-          {
-            "pin": "p1123 4275b",
-            "for": "p1126 3031"
-          }
-        ],
-        "seconds": 7.8
+          "seconds": 5.8
+        }
       },
       {
         "result": "works",
@@ -1458,16 +1466,16 @@
             ]
           ]
         ],
-        "seconds": 5.9
+        "seconds": 4.5
       }
     ],
-    "peak": 764,
+    "peak": 753,
     "replay": {
       "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "593e88161686636481d0d96d66674e79853a40521cb49a318cd593179dc3d962",
       "plan": "one",
-      "readings": "b91800f768ef64007f6603a48d53e4f1d65a182e8cc56dd1b5d652a1168cd752"
+      "readings": "c94eb14e518cbd79c9e1b4b63bfef9574bf81a0ebbb685fdf1dfa0f6d813a4c2"
     }
   }
 }
