@@ -1047,6 +1047,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
     const why: string[] = [];
+    // What holds each part friction pins seem to hold (see heldWhy), worked out once a function for
+    // each set of pins freed: its ways ask the same.
+    const heldSaid = new Map<string, string>();
     let freedPins = 0;
     // For each friction pin freed, the part it was freed for (decision 304): the control, a part the
     // function lists to move, or the control after its first steps; the first reason kept.
@@ -1126,10 +1129,67 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             kin.restore(before);
             return Math.abs(went) > 1e-6;
           };
+          // What holds such a part, where the control goes and the part stays fast (decision 556):
+          // - With every friction pin free (allFree) it is still in its reference's body: no pin holds
+          //   it. It "is fixed to" the part it joins in that body, by that connection's kind (the 8074's
+          //   plate on its studs, the 8283's links in a loop of revolutes that locks); a part read as
+          //   loose "rides on" it instead. Its cause is part-fixed (a loose part keeps loose-part).
+          // - Else the pins that free it (pinsToFree's, or the trial search's) are named, and the
+          //   control turned a hair with them freed, holding what its drag holds: where the part
+          //   stays still, the control doesn't drive it, and its cause is not-driven (the 42113's
+          //   actuator p882: freed by p881, the motor's output turns and p882 stays).
+          // - Where no pins free it, or the control drives it once they are, the words stay as
+          //   before: held by friction pins the control doesn't reach. So too where the part is one
+          //   of the function's controls (the 42082's fn9, the 42078's fn12): its own joint turns, and
+          //   the drive test would turn the part it measures.
+          // See heldCause, which reads the cause back from these words.
+          const heldWhy = (m: { ref: string; part: number; body: number }): string => {
+            const key = `${m.ref}|${[...freed].sort((x, y) => x - y).join(',')}`;
+            if (!heldSaid.has(key)) heldSaid.set(key, heldWords(m));
+            return heldSaid.get(key)!;
+          };
+          const heldWords = (m: { ref: string; part: number; body: number }): string => {
+            if (controls.some((x) => part(x) === m.part)) return `${m.ref} is held by friction pins the control doesn't reach`;
+            allFree ??= loaded.allFree(asLoaded.parts);
+            const free = allFree;
+            const reference = m.ref.split(' against ')[1];
+            const apart = reference ? free.bodyOf[part(reference)] !== free.bodyOf[m.part] : freeWithEveryPin(free, m.part);
+            if (!apart) {
+              const joins = free.connections.filter((x) => (x.male === m.part || x.female === m.part) && free.bodyOf[x.male] === free.bodyOf[x.female]);
+              const by = joins.find((x) => x.kind !== 'revolute') ?? joins[0];
+              const other = by ? (by.male === m.part ? by.female : by.male) : null;
+              if (mech.loose.includes(m.part)) return other === null ? `${m.ref} is loose` : `${m.ref} is loose and rides on ${name(other)}`;
+              if (other === null) return `${m.ref} is fixed to what it's measured against`;
+              const kind = by.kind === 'stud' ? 'studs' : by.kind === 'revolute' ? 'revolutes that lock in a loop' : `a ${by.kind} connection`;
+              return `${m.ref} is fixed to ${name(other)} by ${kind}`;
+            }
+            const loose = () => {
+              const a = against(m.ref);
+              return mech.bodyOf[a.part] !== a.body;
+            };
+            let pins = pinsToFree(free, m.part).filter((p) => !freed.has(p));
+            if (!(pins.length && withFreed(new Set(pins), loose))) pins = pinTrial ? byTrial(m.part, loose) : [];
+            const words = `${m.ref} is held by friction pins the control doesn't reach`;
+            if (!pins.length) return words;
+            const driven = withFreed(new Set(pins), () => {
+              const link = kin.parentLink(worked(c));
+              if (!link) return false;
+              const a = against(m.ref);
+              const start = kin.poses.map((x) => x.clone());
+              const before = kin.snapshot();
+              kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(link.joint) !== null, link.joint);
+              kin.turnJoint(link.joint, 0.01, () => true);
+              kin.letGoAfterDrag();
+              const went = moved(a, start, new Map(), 1e-3);
+              kin.restore(before);
+              return went;
+            });
+            return driven ? words : `${words}: with ${pins.map(name).join(', ')} freed it is loose, and the control leaves it still`;
+          };
           // Where the control goes only on play (no exact motion as its drag holds it), a part held
           // fast gets its pins all the same (decision 139: the 41999 Crawler's and the 42040 Fire
           // Plane's, whose controls go on play while the parts they should move stay fast).
-          if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(`${m.ref} is held by friction pins the control doesn't reach`);
+          if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(heldWhy(m));
           else {
             allFree ??= loaded.allFree(asLoaded.parts);
             for (const m of held) for (const pin of pinsToFree(allFree, m.part)) {
@@ -1170,6 +1230,29 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (to !== nearestPosition(slider, from)) shiftTo(new Map([[p, to]]));
           else why.push(`${first.control}, worked first, didn't shift`);
           continue;
+        }
+        // A control worked first that friction pins hold (the 42000's catch p246, held by its lever's
+        // pins): a user's drag of it frees them, as the viewer's pin search for a drag does, so its
+        // pins are found by trying them as the control's own are (decision 565).
+        const turns = () => {
+          const link = kin.parentLink(worked(p));
+          return !!link && !kin.frames.includes(worked(p)) && kin.jointMotion(link.joint, false) !== null;
+        };
+        if (FREE_PINS && pinTrial && !turns()) {
+          const now = readNow();
+          const current = { parts, mech, kin };
+          const pins = pinsByTrial(heldPins(mech, p, freed), (more) => {
+            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            const ok = turns();
+            use(current);
+            return ok;
+          });
+          if (pins.length) {
+            for (const pin of pins) freed.add(pin);
+            noteFreed(pins, `${first.control}, worked first`);
+            use(loaded.read(now, freed, slid));
+            freedPins = Math.max(freedPins, freed.size);
+          }
         }
         const b = worked(p);
         const went = kin.parentLink(b) ? turn(b, first.by) : 0;
@@ -1791,7 +1874,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
   const found = ways.find((w) => w.explained)?.explained;
   if (!found && shared && still.length && !explainStill) return null;
   const first = found ?? (shared && still.length ? explainStill!(still) : undefined);
-  const explained = first ? { cause: first.cause, ...(first.detail ? { detail: first.detail } : {}) } : {};
+  const explained = first ? { cause: heldCause(why, first), ...(first.detail ? { detail: first.detail } : {}) } : {};
   if (prior) {
     const kept: Checked = { ...prior };
     delete kept.cause;
@@ -1826,6 +1909,18 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(result === 'works' ? {} : { judged: ways.map((w) => w.judged) }),
     ...(result === 'works' ? {} : explained),
   };
+}
+
+// A function's cause where it names a part that friction pins seemed to hold (see heldWhy in
+// checkFunction, decision 556): part-fixed where the part is fixed to its reference with every pin
+// free, not-driven where pins free it and the control leaves it still. Only a cause found for that
+// part (part-fixed or not-driven, its detail that part) is replaced; any other stands.
+function heldCause(why: string[], found: Explained): Cause {
+  if (!found.detail || !(found.cause === 'part-fixed' || found.cause === 'not-driven')) return found.cause;
+  const line = why.find((w) => w.startsWith(`${found.detail} is `));
+  if (line?.startsWith(`${found.detail} is fixed to `)) return 'part-fixed';
+  if (line?.endsWith(' the control leaves it still')) return 'not-driven';
+  return found.cause;
 }
 
 // How each result ranks, best first, for telling better from worse.

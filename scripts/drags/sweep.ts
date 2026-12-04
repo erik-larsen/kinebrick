@@ -994,6 +994,14 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
       await collisionsReady(v);
       continue;
     }
+    // A control friction pins hold, with no joint of its own as read (the 42000's catch p246, held
+    // by its lever's pins): a user presses Shift on it, which frees them (decision 565), as
+    // shiftOthers does for a part the check freed pins for.
+    const held = await v.page.evaluate((part) => {
+      const k = (window as any).kinebrick;
+      return !k.setup.slideOf?.(part) && !k.kin.parentLink(k.mech.bodyOf[part]);
+    }, part);
+    if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
     const done = await v.page.evaluate(
       ({ part, by }) => {
         const k = (window as any).kinebrick;
