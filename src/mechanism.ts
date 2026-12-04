@@ -578,10 +578,29 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   connections.push(...decorations(parts, roles, cyls, air.rides));
   // Each air junction rides with the part at the other end of the hose that leads back toward
   // its valve's outlet (decision 513, applied by decision 558): a T-piece hangs on its hoses, and
-  // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that no fit
-  // of its own holds to anything but hoses (their tubes, caps and paths): one pinned to a brick stays.
+  // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that nothing
+  // but hoses (their tubes, caps and paths) holds: one pinned to a brick stays, and so does one
+  // held to a brick through its hoses' caps and paths (the 8110's p2318, held so in its crane
+  // subframe, which a ride to the truck's distribution block would make one with the truck).
+  const hoseRoles = ['air hose', 'decoration', 'path'];
+  const heldByStructure = (junction: number) => {
+    const seen = new Set([junction]);
+    const todo = [junction];
+    while (todo.length) {
+      const at = todo.pop()!;
+      for (const c of connections) {
+        if ((c.kind !== 'rigid' && c.kind !== 'stud') || (c.male !== at && c.female !== at)) continue;
+        const other = c.male === at ? c.female : c.male;
+        if (seen.has(other) || roles[other] === 'air junction') continue;
+        if (!hoseRoles.includes(roles[other])) return true;
+        seen.add(other);
+        todo.push(other);
+      }
+    }
+    return false;
+  };
   for (const [junction, on] of air.junctionRides) {
-    const held = connections.some((c) => (c.male === junction || c.female === junction) && !['air hose', 'decoration', 'path'].includes(roles[c.male === junction ? c.female : c.male]));
+    const held = connections.some((c) => (c.male === junction || c.female === junction) && !hoseRoles.includes(roles[c.male === junction ? c.female : c.male])) || heldByStructure(junction);
     if (held || on === junction) continue;
     const at = new Vector3().setFromMatrixPosition(parts[junction].matrix);
     connections.push({ male: junction, female: on, kind: 'rigid', from: at, to: at.clone() });
