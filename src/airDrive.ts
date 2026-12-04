@@ -28,6 +28,7 @@ export interface AirDrive {
   stroke: 'extend' | 'retract';
   valve: number; // the valve's casing that feeds the pressed port
   place: Place; // that valve's lever place
+  suction?: true; // retracted by suction (decision 566): a one-port cylinder joined to a distribution block's suction side, pushed in by the atmosphere as the pump draws
 }
 
 // A cylinder's slide that the air holds where it stands: the air-held set of decision 513.
@@ -92,11 +93,26 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
     const slide = cylinderSlide(mech, parts, cylinder, piston);
     if (!slide) continue;
     const ports = traces.filter((t) => t.cylinder === cylinder);
-    const pressed: { stroke: 'extend' | 'retract'; valve: number; place: Place }[] = [];
+    const pressed: { stroke: 'extend' | 'retract'; valve: number; place: Place; suction?: true }[] = [];
     let fedByLever = false;
     let vented = false;
     let upstream = false;
     for (const t of ports) {
+      // A one-port cylinder on a valve's middle nozzle (the 8851's, decision 566): each place joins
+      // it to the outlet the place gives the air to, and that outlet's line from the distribution
+      // block (mech.airSources) drives it: pressure out, suction in.
+      if (t.valve !== undefined && t.nozzle === 'inlet' && t.port === 'only') {
+        const v = data[base(parts[t.valve].name)];
+        if (!v) continue;
+        fedByLever = true;
+        const place = places.get(t.valve) ?? 'middle';
+        const outlet = v.joins[place].air;
+        const source = outlet ? (mech.airSources ?? []).find((x) => x.valve === t.valve && x.nozzle === outlet) : undefined;
+        if (!source) continue;
+        if (!fed(t.valve)) upstream = true;
+        else pressed.push({ stroke: source.kind === 'pressure' ? 'extend' : 'retract', valve: t.valve, place, ...(source.kind === 'suction' ? { suction: true as const } : {}) });
+        continue;
+      }
       if (t.valve === undefined || !t.nozzle || t.nozzle === 'inlet') continue;
       const v = data[base(parts[t.valve].name)];
       if (!v) continue;
@@ -110,7 +126,7 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
     const ways = new Set(pressed.map((p) => p.stroke));
     if (ways.size === 1) {
       const p = pressed[0];
-      drives.push({ joint: slide.joint, way: (p.stroke === 'extend' ? slide.extend : -slide.extend) as 1 | -1, cylinder, piston, stroke: p.stroke, valve: p.valve, place: p.place });
+      drives.push({ joint: slide.joint, way: (p.stroke === 'extend' ? slide.extend : -slide.extend) as 1 | -1, cylinder, piston, stroke: p.stroke, valve: p.valve, place: p.place, ...(p.suction ? { suction: true as const } : {}) });
     } else if (vented && !ways.size) free.push({ joint: slide.joint, cylinder, piston, why: 'vented' });
     else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : upstream ? 'closed upstream' : fedByLever ? 'closed' : 'no lever' });
   }

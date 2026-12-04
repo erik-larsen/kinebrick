@@ -34,6 +34,11 @@ import type { ConnectionTable } from '../connections.ts';
 import type { PlacedPart, PlacedPath } from '../ldr.ts';
 import { AIR_CYLINDERS } from './airCylinders.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+import blocksJson from '../../data/air-blocks.json' with { type: 'json' };
+
+// The 1984 distribution blocks (data/air-blocks.json, decision 566): what each of their nozzles
+// carries, by the nozzle's place in the part.
+const BLOCKS = (blocksJson as unknown as { blocks: Record<string, { nozzles: Record<'pump' | 'pressure' | 'suction', number[]> }> }).blocks;
 
 export interface AirEnd {
   part: number; // the cylinder or pump
@@ -121,10 +126,10 @@ export function findAirLines(
   cyls: WorldCylinder[],
   paths: PlacedPath[],
   pistonOf: Map<number, number> = new Map(),
-): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number>; traces: AirTrace[]; junctionRides: Map<number, number>; gates: AirGate[] } {
+): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number>; traces: AirTrace[]; junctionRides: Map<number, number>; gates: AirGate[]; sources: AirSource[] } {
   // A tube end's bore: its radius, and how deep its socket is.
   const tubeEnd = (table.parts['71533k01.dat'] ?? []).find((c) => c.gender === 'F');
-  if (!tubeEnd) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map(), gates: [] };
+  if (!tubeEnd) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map(), gates: [], sources: [] };
   const bore = tubeEnd.secs[0].radius;
   const depth = tubeEnd.secs.reduce((s, x) => s + x.length, 0);
   const lengthOf = (c: WorldCylinder) => c.secs.reduce((s, x) => s + x.length, 0);
@@ -133,7 +138,7 @@ export function findAirLines(
   const ports = cyls
     .filter((c) => PORT_ROLES.has(roles[c.part]) && c.gender === 'M' && c.secs.every((s) => s.shape === 'R') && c.secs.some((s) => Math.abs(s.radius - bore) < 0.5))
     .map((c, id) => ({ id, part: c.part, a: c.start.clone(), b: c.start.clone().addScaledVector(c.dir, lengthOf(c)), dir: c.dir.clone() }));
-  if (!ports.length) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map(), gates: [] };
+  if (!ports.length) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map(), gates: [], sources: [] };
 
   // Where a point lies against a nozzle: off its axis, and past it (0 within it).
   const against = (p: Vector3, q: (typeof ports)[number]) => {
@@ -271,7 +276,21 @@ export function findAirLines(
   for (const [x, y] of hoses) link(x, y);
   const byPart = new Map<number, (typeof ports)[number][]>();
   for (const q of ports) byPart.set(q.part, [...(byPart.get(q.part) ?? []), q]);
-  for (const [part, own] of byPart) if (roles[part] === 'air junction') for (const q of own.slice(1)) link(own[0].id, q.id);
+  // A distribution block's nozzles (data/air-blocks.json) are not one chamber: its non-return valves
+  // send the pump's air out of one and draw it in at the other, so its nozzles are not joined, and a
+  // line that reaches one takes what that nozzle carries (blockKind).
+  const blockKind = new Map<number, 'pump' | 'pressure' | 'suction'>();
+  for (const [part, own] of byPart) {
+    const block = BLOCKS[parts[part].name.replace(/^.* - /, '')];
+    if (!block) continue;
+    const inv = parts[part].matrix.clone().invert();
+    for (const q of own) {
+      const at = q.a.clone().applyMatrix4(inv);
+      const kind = (Object.keys(block.nozzles) as ('pump' | 'pressure' | 'suction')[]).find((k) => new Vector3(...block.nozzles[k]).distanceTo(at) < 2);
+      if (kind) blockKind.set(q.id, kind);
+    }
+  }
+  for (const [part, own] of byPart) if (roles[part] === 'air junction' && !own.some((q) => blockKind.has(q.id))) for (const q of own.slice(1)) link(own[0].id, q.id);
 
   // A cylinder port's stroke: the port on the rod's side retracts it, the other extends it. The
   // rod's side: of the female points of the cylinder and of its piston (the nearest part with the
@@ -437,7 +456,39 @@ export function findAirLines(
     const hit = found >= 0 ? nozzleOf.get(found) : undefined;
     if (hit && hit.valve !== v.part && hit.nozzle && hit.nozzle !== 'inlet') gates.push({ valve: v.part, by: hit.valve, nozzle: hit.nozzle });
   }
-  return { lines, misses, rides: lines.length ? rides : new Map(), traces, junctionRides, gates };
+
+  // What each valve outlet's line carries from a distribution block (decision 566): followed back
+  // through hoses and junctions, past other valves' nozzles, to the first block nozzle or pump; a block's pressure
+  // or suction nozzle there is the outlet's source. A valve whose middle nozzle feeds a one-port
+  // cylinder (the 8851's) joins it in each place to the outlet that place gives the air to.
+  const sources: AirSource[] = [];
+  for (const v of valves) v.outlets.forEach((start, k) => {
+    const seen = new Set([start.id]);
+    let found = -1;
+    for (let front = [start.id]; front.length && found < 0; ) {
+      const next: number[] = [];
+      for (const x of front) for (const y of links.get(x) ?? []) {
+        if (seen.has(y) || found >= 0) continue;
+        seen.add(y);
+        // Other valves' outlets on the way share the line (the 8851's three valves, outlet to
+        // outlet through T-pieces): passed by.
+        if (blockKind.has(y) || roles[ports[y].part] === 'air pump') found = y;
+        else if (roles[ports[y].part] === 'air junction') next.push(y);
+      }
+      front = next;
+    }
+    const kind = found >= 0 ? blockKind.get(found) : undefined;
+    if (kind === 'pressure' || kind === 'suction') sources.push({ valve: v.part, nozzle: k === 0 ? 'outlet 0' : 'outlet 1', kind, block: ports[found].part });
+  });
+  return { lines, misses, rides: lines.length ? rides : new Map(), traces, junctionRides, gates, sources };
+}
+
+// A valve outlet whose line comes from a distribution block's pressure or suction nozzle (decision 566).
+export interface AirSource {
+  valve: number;
+  nozzle: 'outlet 0' | 'outlet 1';
+  kind: 'pressure' | 'suction';
+  block: number;
 }
 
 // A valve fed through another valve's outlet: `valve` gets air only where `by`'s place gives the

@@ -102,3 +102,31 @@ if (ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd')) {
     });
   }, 240_000);
 } else describe.skip("the 8110's crane valves behind its fourth valve", () => it('needs the OMR files', () => {}));
+
+// The 8851's 1984 system (decision 566): one pump through a distribution block with non-return
+// valves (data/air-blocks.json: pressure at its x +20, suction at its x -20), three valves whose
+// outer nozzles share the block's two lines and whose middle nozzle feeds a one-port cylinder each.
+// Its booklet's page 2, panel 4: lever right (the casing's up place), the rod goes up; lever left
+// (down), the rod goes down; middle, held. Up joins the middle nozzle to outlet 1, the block's
+// pressure side; down to outlet 0, its suction side, which pulls the rod in as the pump draws.
+if (ready('models/8851-Excavator.mpd')) {
+  describe("the 8851's valves on its distribution block", async () => {
+    const d = JSON.parse(readFileSync('data/sets/8851-1.json', 'utf-8'));
+    const { parts, mech } = await loadModel(d.curated.model, false);
+    const traces = pairTraces(mech.airTraces ?? [], d.curated.airPairings, parts);
+    it("reads each valve's outlet 1 as fed from the block's pressure side and outlet 0 from its suction side", () => {
+      expect((mech.airSources ?? []).map((x) => [x.valve, x.nozzle, x.kind]).sort()).toEqual([
+        [17, 'outlet 0', 'suction'], [17, 'outlet 1', 'pressure'], [256, 'outlet 0', 'suction'], [256, 'outlet 1', 'pressure'], [542, 'outlet 0', 'suction'], [542, 'outlet 1', 'pressure'],
+      ]);
+    });
+    it('extends each cylinder with its valve up, retracts it by suction down, and holds it in the middle', () => {
+      for (const [valve, cylinder] of [[17, 264], [256, 1050], [542, 1055]]) {
+        const at = (place: 'down' | 'middle' | 'up') => airDrive(mech, parts, traces, new Map([[valve, place]]));
+        expect(at('up').drives.map((x) => [x.cylinder, x.stroke, x.suction ?? false])).toEqual([[cylinder, 'extend', false]]);
+        expect(at('down').drives.map((x) => [x.cylinder, x.stroke, x.suction ?? false])).toEqual([[cylinder, 'retract', true]]);
+        expect(at('middle').drives).toEqual([]);
+        expect(at('middle').held.find((h) => h.cylinder === cylinder)?.why).toBe('closed');
+      }
+    });
+  });
+} else describe.skip("the 8851's valves on its distribution block", () => it('needs the LDraw library', () => {}));
