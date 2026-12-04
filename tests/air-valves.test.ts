@@ -22,7 +22,7 @@ describe("each valve's nozzles are the library's (data/valves.json)", () => {
 
 // The lever's places from the library's complete valves (their -f1, -f2 and -f3 files), which
 // a checkout on GitHub does not have (ldraw/ is not in the repository): there these are skipped.
-const COMPLETE: Record<string, string> = { '4694c04.dat': '4694c01', '47222ac01.dat': '47223a' };
+const COMPLETE: Record<string, string> = { '4694c04.dat': '4694c01', '47222ac01.dat': '47223a', 'u9417c01.dat': '19474' };
 if (existsSync('ldraw/parts/4694c01-f2.dat')) {
   describe("each valve's lever places are the library's (data/valves.json)", () => {
     for (const [casing, v] of Object.entries(valves)) {
@@ -31,7 +31,10 @@ if (existsSync('ldraw/parts/4694c01-f2.dat')) {
           const line = readFileSync(`ldraw/parts/${COMPLETE[casing]}-${variant}.dat`, 'utf-8').split(/\r?\n/).find((l) => l.startsWith('1 ') && l.trim().endsWith(v.lever.part))!;
           const n = line.trim().split(/\s+/).slice(2, 14).map(Number);
           expect(n.slice(0, 3)).toEqual(v.lever.at);
-          const turned = new Matrix4().makeRotationAxis(new Vector3(...v.lever.axis), (v.lever.places[place] * Math.PI) / 180);
+          // A lever whose neutral turn is not the casing's (the V2 valve's rotor): that turn, turned.
+          const k = v.lever.neutral;
+          const neutral = k ? new Matrix4().set(k[0], k[1], k[2], 0, k[3], k[4], k[5], 0, k[6], k[7], k[8], 0, 0, 0, 0, 1) : new Matrix4();
+          const turned = new Matrix4().makeRotationAxis(new Vector3(...v.lever.axis), (v.lever.places[place] * Math.PI) / 180).multiply(neutral);
           const e = turned.elements; // column-major
           const rows = [e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]];
           rows.forEach((x, k) => expect(n[3 + k]).toBeCloseTo(x, 2));
