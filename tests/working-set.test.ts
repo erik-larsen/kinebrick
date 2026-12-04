@@ -81,14 +81,17 @@ describe('a push on the working set', () => {
 });
 
 // A step's motion searched on the wide set (decision 403). The 42004 Mini Backhoe Loader's front
-// wheel, turned 1.5 radians: the rear wheels roll at -1.106 of it in full. Searched on the set
-// alone (W and a ring of one joint), they turned at -1.007 and the model ended 18.5 LDU from where
+// wheel, turned 1.5 radians: the rear wheels roll at -1.000 of it in full, with the free-parts rule
+// in "wheels" (the default since decision 479): all four tyres on the ground are 54 LDU, so rolling
+// straight is -1.000. With the rule off they roll at -1.106, the model swinging a little as it rolls;
+// kept pinned below, so the switch stays tested (decision 480). Searched on the set alone (W and a
+// ring of one joint), they turned at -1.007 with the rule off and the model ended 18.5 LDU from where
 // full has it; searched on W and the whole-chain ring, it ends where full does.
 describe("the working set's wide search", () => {
   const backhoe = 'omr/42004-1 Mini Backhoe.mpd';
-  const rolled = async (workingSet: boolean) => {
+  const rolled = async (workingSet: boolean, freeParts: Options['freeParts'] = 'wheels') => {
     const loaded = await loadModel(backhoe, true);
-    const kin = new Kinematics(loaded.mech, { workingSet });
+    const kin = new Kinematics(loaded.mech, { workingSet, freeParts });
     kin.scrub = loaded.kin.scrub;
     const wheel = (part: number) => kin.parentLink(loaded.mech.bodyOf[part])!.joint;
     const joint = wheel(234);
@@ -101,7 +104,9 @@ describe("the working set's wide search", () => {
     const set = await rolled(true);
     const full = await rolled(false);
     expect(set.small).toBeGreaterThan(5);
-    expect(full.rear / full.went).toBeCloseTo(-1.106, 3);
+    expect(full.rear / full.went).toBeCloseTo(-1.0, 3);
+    const off = await rolled(false, 'off');
+    expect(off.rear / off.went).toBeCloseTo(-1.106, 3);
     expect(set.rear).toBeCloseTo(full.rear, 9);
     const apart = Math.max(...set.poses.map((x, i) => Math.abs(x - full.poses[i])));
     expect(apart).toBeLessThan(1e-9);
