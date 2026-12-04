@@ -1,13 +1,14 @@
 {
   "set": "8825-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:56:51.319Z",
-  "load": 4.1,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:45:20.823Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 105,
   "seconds": 22,
@@ -16,7 +17,8 @@
       "function": 1,
       "does": "The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 1,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
-          "msOneCall": 8,
+          "ms": 28,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p57 3706 against p0 2825": [
@@ -63,6 +66,7 @@
           "went": -1.5,
           "ms": 15,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p57 3706 against p0 2825": [
@@ -102,16 +106,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 20.458
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 20.458
             }
           ],
           "controlWent": [
             0,
-            122.61
+            86.3
           ],
           "moved": [
             "p57 3706 against p0 2825",
@@ -121,15 +127,15 @@
           "went": {
             "p57 3706 against p0 2825": [
               0,
-              156.29
+              113.53
             ],
             "p82 4477 against p0 2825": [
-              215.31,
-              156.29
+              184.02,
+              113.53
             ],
             "p83 4477 against p0 2825": [
-              215.31,
-              156.29
+              184.02,
+              113.53
             ]
           },
           "staysWent": {
@@ -148,7 +154,8 @@
       "function": 3,
       "does": "The round white light on the nose turns freely on its pin.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -166,8 +173,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 12,
-          "msOneCall": 8,
+          "ms": 19,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -178,6 +186,7 @@
           "went": -1.5,
           "ms": 8,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -200,16 +209,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 151.159
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 151.159
             }
           ],
           "controlWent": [
             0,
-            131.18
+            98.84
           ],
           "moved": [],
           "went": {},

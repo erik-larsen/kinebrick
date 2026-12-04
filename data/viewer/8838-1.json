@@ -1,13 +1,14 @@
 {
   "set": "8838-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:55:53.192Z",
-  "load": 3.9,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:44:12.965Z",
+  "load": 3.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 233,
   "seconds": 30,
@@ -17,6 +18,7 @@
       "does": "The front wheel has telescopic suspension: it hangs from the piston rods of two long shock absorbers whose cylinders are held in the fork, so the front wheel can rise and fall.",
       "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
         "open": 2,
@@ -36,6 +38,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p227 2910": [
@@ -71,6 +74,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p227 2910": [
@@ -110,11 +114,13 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": null
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": null
             }
           ],
           "controlWent": [
@@ -167,14 +173,15 @@
       "function": 5,
       "does": "Turning the rear wheel works the two-cylinder engine: a 24-tooth gear on the rear wheel drives the chain to a 16-tooth gear on the swinging arm's pivot axle; a 24-tooth gear on that axle turns an 8-tooth gear on a 6-long axle, whose 14-tooth bevel gear turns the bevel gear on the crankshaft, so the two pistons go in and out of their cylinders on either side.",
       "verdict": "shown",
-      "msOneCall": 26,
+      "msOneCall": 21,
+      "msNextCall": 5,
       "msPerStep": 5,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
+        "A": 0,
         "B": 10
       },
       "stop": null,
@@ -185,8 +192,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 219,
-          "msOneCall": 26,
+          "ms": 224,
+          "msOneCall": 21,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p176 3648a": [
@@ -232,8 +240,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 182,
-          "msOneCall": 6,
+          "ms": 179,
+          "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p176 3648a": [
@@ -293,16 +302,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 28.539
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 28.539
             }
           ],
           "controlWent": [
             0,
-            103.77
+            168.82
           ],
           "moved": [
             "p176 3648a",
@@ -316,15 +327,15 @@
           "went": {
             "p176 3648a": [
               0,
-              103.77
+              168.82
             ],
             "p62 4019": [
               0,
-              155.66
+              84.27
             ],
             "p63 3648a": [
               0,
-              155.66
+              84.27
             ],
             "p25 4143": [
               0,
@@ -363,8 +374,9 @@
       "function": 6,
       "does": "The front wheel rolls freely on its 6-long axle.",
       "verdict": "shown",
-      "msOneCall": 24,
-      "msPerStep": 5,
+      "msOneCall": 21,
+      "msNextCall": 6,
+      "msPerStep": 6,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -381,8 +393,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 231,
-          "msOneCall": 24,
+          "ms": 252,
+          "msOneCall": 21,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -391,8 +404,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 192,
-          "msOneCall": 6,
+          "ms": 199,
+          "msOneCall": 5,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         }
@@ -415,16 +429,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 0.848
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 0.848
             }
           ],
           "controlWent": [
             0,
-            85.01
+            83.83
           ],
           "moved": [],
           "went": {},

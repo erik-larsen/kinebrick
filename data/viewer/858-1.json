@@ -1,25 +1,27 @@
 {
   "set": "858-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:19:14.920Z",
-  "load": 3.5,
+  "commit": "2bf607d6",
+  "date": "2026-12-04T01:49:29.635Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 242,
-  "seconds": 100,
+  "seconds": 104,
   "functions": [
     {
       "function": 1,
       "does": "2-cycle engine: turning the hand wheel, the 24 tooth gear beside the engine with a pin for a handle, turns the crankshaft through a rubber band, about 2.9 times as fast, so its one piston runs up and down.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 5,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
-          "msOneCall": 7,
+          "ms": 24,
+          "msOneCall": 5,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p7 3705": [
@@ -55,6 +58,7 @@
           "went": -1.5,
           "ms": 11,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p7 3705": [
@@ -86,16 +90,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 17.821
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 17.821
             }
           ],
           "controlWent": [
             0,
-            107.13
+            102.09
           ],
           "moved": [
             "p7 3705",
@@ -122,7 +128,8 @@
       "function": 2,
       "does": "Boxer engine: turning the crank, the 40 tooth gear on the end of the crankshaft, with a pin for a handle, turns the crankshaft, so its six pistons run in and out, three each side.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 9,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -140,8 +147,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 39,
-          "msOneCall": 11,
+          "ms": 52,
+          "msOneCall": 9,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p67 3652": [
@@ -175,8 +183,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 31,
-          "msOneCall": 2,
+          "ms": 36,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p67 3652": [
@@ -224,11 +233,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 7.389
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 7.389
             }
           ],
           "controlWent": [
@@ -274,13 +285,14 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "Inline engine: pins on the camshaft's gears lift the three push rods in turn, and each rod tips its valve's rocker on the axle across the top of the cylinders; between pins, each rod drops back onto the plate it stands through, and its rocker onto the rod, or the studs below.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 8,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -288,7 +300,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -298,8 +310,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 44,
-          "msOneCall": 11,
+          "ms": 56,
+          "msOneCall": 8,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p138 3706": [
@@ -317,8 +330,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 30,
-          "msOneCall": 2,
+          "ms": 29,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p138 3706": [
@@ -350,11 +364,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 7.389
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 7.389
             }
           ],
           "controlWent": [
@@ -380,13 +396,14 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 4,
       "does": "Inline engine: turning the crank, the 40 tooth gear on the end of the crankshaft, with a pin for a handle, turns the crankshaft, so its three pistons run up and down.",
       "verdict": "shown",
-      "msOneCall": 20,
+      "msOneCall": 14,
+      "msNextCall": 3,
       "msPerStep": 3,
       "time": {
         "open": 2,
@@ -394,7 +411,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -404,8 +421,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 114,
-          "msOneCall": 20,
+          "ms": 123,
+          "msOneCall": 14,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p23 3652": [
@@ -427,8 +445,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 98,
-          "msOneCall": 5,
+          "ms": 95,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p23 3652": [
@@ -464,16 +483,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 151.358
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 151.358
             }
           ],
           "controlWent": [
             0,
-            141.26
+            84.28
           ],
           "moved": [
             "p23 3652",
@@ -482,15 +503,15 @@
           ],
           "went": {
             "p23 3652": [
-              27.64,
+              12.26,
               0
             ],
             "p27 3652": [
-              29.32,
+              16.56,
               0
             ],
             "p31 3652": [
-              27.64,
+              12.26,
               0
             ]
           },
@@ -499,21 +520,22 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "Inline engine: as the crankshaft turns, rubber bands from its belt wheels turn the fan and the distributor's axle.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msPerStep": 2,
+      "msOneCall": 13,
+      "msNextCall": 4,
+      "msPerStep": 3,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -523,8 +545,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 97,
-          "msOneCall": 15,
+          "ms": 119,
+          "msOneCall": 13,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p110 3749": [
@@ -542,8 +565,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 91,
-          "msOneCall": 4,
+          "ms": 100,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p110 3749": [
@@ -575,16 +599,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 151.358
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 151.358
             }
           ],
           "controlWent": [
             0,
-            141.26
+            84.28
           ],
           "moved": [
             "p110 3749",
@@ -605,21 +631,22 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 6,
       "does": "Inline engine: the crankshaft's four 24 tooth gears turn the camshaft's four beside them, at the same speed.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msPerStep": 2,
+      "msOneCall": 14,
+      "msNextCall": 4,
+      "msPerStep": 3,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -629,8 +656,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 96,
-          "msOneCall": 15,
+          "ms": 120,
+          "msOneCall": 14,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p32 3708": [
@@ -644,8 +672,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 88,
+          "ms": 92,
           "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p32 3708": [
@@ -673,16 +702,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 151.358
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 151.358
             }
           ],
           "controlWent": [
             0,
-            141.26
+            84.28
           ],
           "moved": [
             "p32 3708"
@@ -690,7 +721,7 @@
           "went": {
             "p32 3708": [
               0,
-              141.26
+              84.28
             ]
           },
           "staysWent": {},
@@ -698,16 +729,17 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 7,
       "does": "Inline engine: pins on the camshaft's gears lift the three push rods in turn, and each rod tips its valve's rocker on the axle across the top of the cylinders; between pins, each rod drops back onto the plate it stands through, and its rocker onto the rod, or the studs below.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "msOneCall": 13,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -722,8 +754,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 100,
-          "msOneCall": 17,
+          "ms": 116,
+          "msOneCall": 13,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p157 3706": [
@@ -757,8 +790,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 91,
-          "msOneCall": 4,
+          "ms": 93,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p157 3706": [
@@ -806,16 +840,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 151.358
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 151.358
             }
           ],
           "controlWent": [
             0,
-            141.26
+            84.28
           ],
           "moved": [
             "p157 3706",
@@ -862,10 +898,11 @@
       "function": 8,
       "does": "V-6 engine: turning the crank, the 40 tooth gear on the end of the crankshaft, with a pin for a handle, turns the crankshaft, so its six pistons run in and out of the two cylinder banks, which stay where they are: an axle across their tops and the engine block hold them in a V.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 10,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -880,8 +917,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 41,
-          "msOneCall": 11,
+          "ms": 57,
+          "msOneCall": 10,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p16 3652": [
@@ -923,8 +961,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 39,
-          "msOneCall": 2,
+          "ms": 48,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p16 3652": [
@@ -980,16 +1019,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 16.586
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 16.586
             }
           ],
           "controlWent": [
             0,
-            122
+            84.95
           ],
           "moved": [
             "p16 3652",
@@ -1001,27 +1042,27 @@
           ],
           "went": {
             "p16 3652": [
-              25.26,
+              21.67,
               0
             ],
             "p20 3652": [
-              20.62,
+              21.56,
               0
             ],
             "p24 3652": [
-              27.38,
+              21.55,
               0
             ],
             "p28 3652": [
-              21.03,
+              21.68,
               0
             ],
             "p32 3652": [
-              25.26,
+              21.67,
               0
             ],
             "p36 3652": [
-              20.62,
+              21.56,
               0
             ]
           },
@@ -1045,15 +1086,16 @@
       "function": 9,
       "does": "V-6 engine: as the crankshaft turns, rubber bands from its belt wheels turn the fan and the long axle along the engine's side.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 9,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -1063,8 +1105,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 43,
-          "msOneCall": 11,
+          "ms": 56,
+          "msOneCall": 9,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p158 3749": [
@@ -1082,8 +1125,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 46,
-          "msOneCall": 2,
+          "ms": 48,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p158 3749": [
@@ -1115,16 +1159,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 16.586
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 16.586
             }
           ],
           "controlWent": [
             0,
-            122
+            84.95
           ],
           "moved": [
             "p158 3749",
@@ -1133,11 +1179,11 @@
           "went": {
             "p158 3749": [
               0,
-              148.07
+              129.02
             ],
             "p114 3708": [
               0,
-              148.07
+              129.02
             ]
           },
           "staysWent": {},

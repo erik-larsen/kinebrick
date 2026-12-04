@@ -1,13 +1,14 @@
 {
   "set": "42092-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:42:31.416Z",
-  "load": 4.2,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:33:55.313Z",
+  "load": 3.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 322,
   "seconds": 57,
@@ -16,7 +17,8 @@
       "function": 1,
       "does": "The 12 tooth gear under the belly spins the main rotor on its upright shaft, and a 20 tooth bevel gear on that shaft drives a long shaft down the tail to bevel gears at its end, which spin the tail rotor.",
       "verdict": "shown",
-      "msOneCall": 16,
+      "msOneCall": 14,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 47,
-          "msOneCall": 16,
+          "ms": 61,
+          "msOneCall": 14,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p314 62743": [
@@ -69,8 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 38,
-          "msOneCall": 2,
+          "ms": 41,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p314 62743": [
@@ -118,11 +122,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 179.361
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 179.361
             }
           ],
           "controlWent": [
@@ -173,7 +179,8 @@
       "function": 2,
       "does": "The tan gear beside the winch drum, high on the left side behind the cockpit, winds the winch, raising and lowering the stretcher on its string over the pulley at the end of the winch's arm.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 15,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -201,8 +208,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.628,
-          "ms": 38,
-          "msOneCall": 19,
+          "ms": 54,
+          "msOneCall": 15,
+          "msNextCall": 4,
           "stops": [
             "307/310"
           ],
@@ -222,8 +230,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 56,
-          "msOneCall": 4,
+          "ms": 54,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p309 61510": [
@@ -255,16 +264,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 139.925
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 139.925
             }
           ],
           "controlWent": [
             0,
-            84.08
+            87.91
           ],
           "moved": [
             "p309 61510"
@@ -272,7 +283,7 @@
           "went": {
             "p309 61510": [
               0,
-              84.08
+              87.91
             ]
           },
           "staysWent": {
@@ -304,7 +315,8 @@
       "function": 3,
       "does": "The 12 tooth gear high on the right side turns the winch too: it is on a cross axle whose other end's 12 tooth gear meshes with the tan gear on the drum.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 15,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -332,8 +344,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 65,
-          "msOneCall": 19,
+          "ms": 79,
+          "msOneCall": 15,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p309 61510": [
@@ -355,8 +368,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.628,
-          "ms": 27,
-          "msOneCall": 5,
+          "ms": 26,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [
             "307/310"
           ],
@@ -394,16 +408,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 23.862
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 23.862
             }
           ],
           "controlWent": [
             0,
-            122.05
+            86.93
           ],
           "moved": [
             "p309 61510",
@@ -412,11 +428,11 @@
           "went": {
             "p309 61510": [
               0,
-              122.05
+              86.93
             ],
             "p312 6589": [
               0,
-              122.05
+              86.93
             ]
           },
           "staysWent": {
@@ -448,7 +464,8 @@
       "function": 5,
       "does": "The two rear doors swing open sideways.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 13,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -477,8 +494,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 36,
-          "msOneCall": 15,
+          "ms": 49,
+          "msOneCall": 13,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -488,7 +506,8 @@
           "asked": 1.5,
           "went": 0,
           "ms": 3,
-          "msOneCall": 3,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [
             "95/118"
           ],
@@ -499,8 +518,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 1,
-          "msOneCall": 2,
+          "ms": 2,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [
             "108/117"
           ],
@@ -511,8 +531,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 27,
-          "msOneCall": 2,
+          "ms": 29,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -535,11 +556,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 75.791
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 75.791
             }
           ],
           "controlWent": [
@@ -572,16 +595,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 179.198
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 179.198
             }
           ],
           "controlWent": [
             0,
-            86.87
+            87.95
           ],
           "moved": [],
           "went": {},
@@ -608,7 +633,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 22
+      "seconds": 23
     }
   ]
 }

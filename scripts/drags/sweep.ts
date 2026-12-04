@@ -59,13 +59,15 @@
 //      wait is on by default, and part of the mode).
 //   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
+//   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record's mode as `viewer` (in the mode guard). Never with records in data/viewer: give KB_SWEEP_OUT too.
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
+import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { frames, LAUNCH, LIBRARY, open, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
+import { frames, LAUNCH, LIBRARY, open, VIEWER_SETTINGS, SETTLE_POLL, type Viewer, watchMotor } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -127,21 +129,30 @@ const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check 
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
 // a set's stored record says so as it starts and as it ends, and writes no record over it unless
 // given --force and --new-mode both (a sweep without --shift --listed gives other verdicts).
-type Mode = { a: boolean; shift: boolean; listed: boolean; settle: boolean };
-const mode: Mode = { a: aOnly, shift: shiftFirst, listed, settle: settleMoves };
+// `viewer`: the settings KB_VIEWER_SETTINGS put on every viewer address (e.g. freeparts=off), absent
+// where there are none (the orchestrator's ruling of 2026-12-03): a record made with a setting never
+// writes over one made without, or the other way, unless --force --new-mode.
+type Mode = { a: boolean; shift: boolean; listed: boolean; settle: boolean; viewer?: string };
+const mode: Mode = { a: aOnly, shift: shiftFirst, listed, settle: settleMoves, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}) };
 const newMode = args.includes('--new-mode');
 // A record's mode: its own, or, for a record from before decision 474, read from its `part`.
 // A record from before decision 506 was swept without the settle.
-const modeOf = (rec: { mode?: Partial<Mode>; part?: string }): Mode => (rec.mode ? { a: !!rec.mode.a, shift: !!rec.mode.shift, listed: !!rec.mode.listed, settle: rec.mode.settle === true } : { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held'), settle: false });
-const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.settle ? '' : '--no-settle'].filter(Boolean).join(' ') || 'no options';
+const modeOf = (rec: { mode?: Partial<Mode>; part?: string }): Mode => (rec.mode ? { a: !!rec.mode.a, shift: !!rec.mode.shift, listed: !!rec.mode.listed, settle: rec.mode.settle === true, ...(rec.mode.viewer ? { viewer: rec.mode.viewer } : {}) } : { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held'), settle: false });
+const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.settle ? '' : '--no-settle', m.viewer ? `KB_VIEWER_SETTINGS=${m.viewer}` : ''].filter(Boolean).join(' ') || 'no options';
 // How the set's stored record's mode differs from this run's, or null where it doesn't (or there is none).
 const modeDiffers = (set: string): string | null => {
   if (!existsSync(outFile(set))) return null;
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
-  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
+  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
 const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
+// A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
+// 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
+if (mode.viewer && resolve(outDir) === resolve('data/viewer')) {
+  console.error(`KB_VIEWER_SETTINGS=${mode.viewer} writes no records into data/viewer: give KB_SWEEP_OUT=<dir>`);
+  process.exit(1);
+}
 const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85 * parts) : 3000);
 // The commit a run records, set once by the run that starts the sets (so the records can be
 // committed while it goes on).
@@ -533,18 +544,45 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             // part that turns nearly a whole turn read as hardly moved (the 42075's crankshaft at
             // rate 3.89 turns 5.83 rad for 1.5 in, and read 25.8 degrees).
             const relOf = (now: any[], [a, b]: number[]) => now[b >= 0 ? b : frame].clone().invert().multiply(now[a]);
+            // Only the steps that stand count (decision 498). The solver asks blockedBy before a step
+            // stands: a step it then undoes (halved, wild ahead), a probe step it puts back, and a drag
+            // the free-parts rule takes again from where it began are put back where the model was
+            // (Kinematics.onRestore). So each sample is kept with the pose it was taken at, and a step
+            // taken from a pose put back is added from that pose's sample, the samples after it
+            // dropped. Summed over every step asked about, the 956 Auto Chassis's first turn of a rear
+            // wheel counted the run the rule took again and the one before it (its pistons twice as
+            // far), and a part held, carried a step and let go (p559, 12 degrees), though the turn
+            // left every part where it is with the rule off.
             const summed = parts.map(() => [0, 0]);
-            let was = parts.map((p: number[]) => relOf(before, p));
+            const poseKey = () => k.kin.jointAngles.join(',') + '|' + [...k.kin.rootPoses.values()].map((m: any) => m.elements.join(',')).join('|');
+            const kept: { key: string; was: any[]; summed: number[][] }[] = [{ key: poseKey(), was: parts.map((p: number[]) => relOf(before, p)), summed: parts.map(() => [0, 0]) }];
+            let putBack: string | null = null;
+            let dropped = 0;
             const sample = () => {
+              if (putBack !== null) {
+                const at = kept.map((x) => x.key).lastIndexOf(putBack);
+                if (at >= 0) {
+                  dropped += kept.length - 1 - at;
+                  kept.length = at + 1;
+                }
+                putBack = null;
+              }
+              const last = kept[kept.length - 1];
               const now = k.matrices();
-              parts.forEach((p: number[], i: number) => {
-                const is = relOf(now, p);
-                const e = was[i].clone().invert().multiply(is).elements;
-                summed[i][0] += Math.hypot(is.elements[12] - was[i].elements[12], is.elements[13] - was[i].elements[13], is.elements[14] - was[i].elements[14]);
-                summed[i][1] += (Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))) * 180) / Math.PI;
-                was[i] = is;
+              const is = parts.map((p: number[]) => relOf(now, p));
+              const sums = last.summed.map((x: number[]) => [...x]);
+              parts.forEach((_: number[], i: number) => {
+                const e = last.was[i].clone().invert().multiply(is[i]).elements;
+                sums[i][0] += Math.hypot(is[i].elements[12] - last.was[i].elements[12], is[i].elements[13] - last.was[i].elements[13], is[i].elements[14] - last.was[i].elements[14]);
+                sums[i][1] += (Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))) * 180) / Math.PI;
               });
+              kept.push({ key: poseKey(), was: is, summed: sums });
+              sums.forEach((x: number[], i: number) => (summed[i] = x));
             };
+            k.kin.onRestore = () => {
+              putBack = poseKey();
+            };
+            const [gaveWay, retakes] = [k.kin.stopsGivenWay ?? 0, k.kin.retakes ?? 0];
             const blockedBy = k.setup.blockedBy;
             let t0 = 0;
             k.setup.blockedBy = () => {
@@ -560,6 +598,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
                 went = turn(way * asked);
               } finally {
                 k.setup.blockedBy = blockedBy;
+                k.kin.onRestore = null;
               }
             }
             k.setup.blockedBy = blockedBy;
@@ -595,10 +634,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               nextCall = performance.now() - t1;
               k.kin.restore(snap);
             }
-            return { went, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt };
+            return { went, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt, gaveWay: (k.kin.stopsGivenWay ?? 0) - gaveWay, retakes: (k.kin.retakes ?? 0) - retakes, dropped };
           },
           { control, asked, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
-        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean };
+        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
+        // The ways where the free-parts rule's holds gave way or it took the drag again (counts the
+        // rule keeps; 0 without it), and how many samples of steps put back were dropped (decision
+        // 498), on the error output.
+        if (r.gaveWay || r.retakes || r.dropped) console.error(`put back: ${fnKey} ${ref} way ${way > 0 ? '+' : '-'}: ${r.gaveWay} gave way, ${r.retakes} taken again, ${r.dropped} samples dropped, ${Math.round(r.ms)} ms`);
         if (r.oneCall !== null) oneCalls.push(r.oneCall);
         if (r.nextCall !== null) nextCalls.push(r.nextCall);
         let { went, ms } = r;
@@ -1184,7 +1227,7 @@ async function opens(file: string): Promise<string | null> {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     let error: string | null = null;
     page.on('pageerror', (e) => { error ??= e.message; });
-    await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}`);
+    await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}${VIEWER_SETTINGS}`);
     for (let t = 0; t < 300; t++) {
       if (error) return `does not open in the viewer: ${String(error).slice(0, 200)}`;
       if (await page.evaluate(() => { const k = (window as any).kinebrick; return !!(k && k.kin && k.kin.poses.length > 0); })) return null;

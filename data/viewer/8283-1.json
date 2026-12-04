@@ -1,13 +1,14 @@
 {
   "set": "8283-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:35:30.856Z",
-  "load": 3.4,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:23:44.264Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 318,
   "seconds": 74,
@@ -16,7 +17,8 @@
       "function": 4,
       "does": "Turning the axle end at the boom's head tilts the bucket: a worm on that axle turns an 8-tooth gear on the bucket's pivot axle.",
       "verdict": "shown",
-      "msOneCall": 18,
+      "msOneCall": 13,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -24,7 +26,7 @@
         "first": 0,
         "reach": 8,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 58,
-          "msOneCall": 18,
+          "ms": 66,
+          "msOneCall": 13,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p205 4716 against p223 41239": [
@@ -61,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 53,
-          "msOneCall": 3,
+          "ms": 49,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p205 4716 against p223 41239": [
@@ -102,16 +106,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 48.19
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 48.19
             }
           ],
           "controlWent": [
             0,
-            130.97
+            108.33
           ],
           "moved": [
             "p205 4716 against p223 41239",
@@ -121,15 +127,15 @@
           "went": {
             "p205 4716 against p223 41239": [
               0,
-              130.97
+              108.33
             ],
             "p202 3647 against p223 41239": [
               0,
-              16.37
+              13.54
             ],
             "p310 2951 against p223 41239": [
-              11.39,
-              16.37
+              9.43,
+              13.54
             ]
           },
           "staysWent": {
@@ -148,15 +154,16 @@
       "function": 5,
       "does": "The four wheels roll freely; nothing drives them.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 14,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 38
+        "B": 37
       },
       "stop": null,
       "stops": [],
@@ -166,8 +173,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 81,
-          "msOneCall": 15,
+          "ms": 96,
+          "msOneCall": 14,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -176,8 +184,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 71,
-          "msOneCall": 3,
+          "ms": 72,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -186,8 +195,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 66,
+          "ms": 69,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -196,8 +206,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 66,
+          "ms": 69,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -206,8 +217,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 66,
+          "ms": 68,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -216,8 +228,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
+          "ms": 67,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -226,8 +239,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 65,
-          "msOneCall": 2,
+          "ms": 66,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -236,8 +250,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
+          "ms": 73,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -260,16 +275,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 7.642
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 7.642
             }
           ],
           "controlWent": [
             0,
-            96.08
+            78.66
           ],
           "moved": [],
           "went": {},
@@ -294,11 +311,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 143.207
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 143.207
             }
           ],
           "controlWent": [
@@ -328,16 +347,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 71.744
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 71.744
             }
           ],
           "controlWent": [
             0,
-            165.51
+            114.94
           ],
           "moved": [],
           "went": {},
@@ -362,11 +383,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 31.124
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 31.124
             }
           ],
           "controlWent": [
@@ -386,7 +409,8 @@
       "function": 6,
       "does": "The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 14,
+      "msNextCall": 2,
       "msPerStep": 0,
       "time": {
         "open": 2,
@@ -404,8 +428,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 17,
-          "msOneCall": 15,
+          "ms": 31,
+          "msOneCall": 14,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -414,8 +439,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 13,
-          "msOneCall": 3,
+          "ms": 15,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -438,16 +464,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 167.758
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 167.758
             }
           ],
           "controlWent": [
             0,
-            125.97
+            87.64
           ],
           "moved": [],
           "went": {},
