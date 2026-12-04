@@ -146,8 +146,9 @@ export function loads(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[
   for (const i of riding) if (!wheels.has(i) && (!lowest.has(find(i)) || parts[i].matrix.elements[13] > parts[lowest.get(find(i))!].matrix.elements[13])) lowest.set(find(i), i);
   // (A part of the track's own submodel rides with its rails: see trackSubmodels.)
   const ofTrack = new Set(parts.flatMap((p, i) => (roles[i] === 'rail' ? [p.submodel ?? ''] : [])));
-  const result: Connection[] = [];
-  for (const [group, low] of lowest) {
+  // The train point a part stands on: the connection point nearest it, of those no higher than
+  // it, if a train's and within LOAD_REACH (a rail's only where no train's is in reach).
+  const standsOn = (low: number): WorldCylinder | null => {
     const at = new Vector3().setFromMatrixPosition(parts[low].matrix);
     let nearest: WorldCylinder | null = null;
     // (And the nearest of a train's, for a rail's: see RIDE_REACH in rideAlong.ts.)
@@ -158,9 +159,39 @@ export function loads(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[
       if (trains.has(top(c.part)) && roles[c.part] !== 'rail' && (!ofTrain || c.start.distanceTo(at) < ofTrain.start.distanceTo(at))) ofTrain = c;
     }
     if (!ofTrack.has(parts[low].submodel ?? '') && nearest && roles[nearest.part] === 'rail' && ofTrain && ofTrain.start.distanceTo(at) <= LOAD_REACH) nearest = ofTrain;
-    if (!nearest || !trains.has(top(nearest.part)) || nearest.start.distanceTo(at) > LOAD_REACH) continue;
-    result.push({ male: low, female: nearest.part, kind: 'rigid', from: at, to: at.clone() });
-    for (const i of [...riding]) if (find(i) === group) riding.delete(i);
+    return nearest && trains.has(top(nearest.part)) && nearest.start.distanceTo(at) <= LOAD_REACH ? nearest : null;
+  };
+  const weld = (low: number, on: WorldCylinder): Connection => {
+    const at = new Vector3().setFromMatrixPosition(parts[low].matrix);
+    return { male: low, female: on.part, kind: 'rigid', from: at, to: at.clone() };
+  };
+  // A load's parts that are one piece with each other (no joint between them), and its wheels.
+  const piece = new Map([...riding].map((i) => [i, i]));
+  const pieceOf = (i: number): number => {
+    while (piece.get(i) !== i) i = piece.get(i)!;
+    return i;
+  };
+  for (const c of connections) if (riding.has(c.male) && riding.has(c.female) && !['revolute', 'ball', 'slide'].includes(c.kind)) piece.set(pieceOf(c.male), pieceOf(c.female));
+  const result: Connection[] = [];
+  for (const [group, low] of lowest) {
+    const on = standsOn(low);
+    if (!on) continue;
+    result.push(weld(low, on));
+    // A body hitched to it by a joint, with wheels of its own, standing on the same train (decision
+    // 561): carried with it, by the same test of its lowest part that isn't a wheel. The 4543's
+    // trailer, on a ball joint behind its tractor, swung on its hitch as the flatbed ran, into the
+    // flatbed's side. Not a body with no wheels (an arm on a hinge, a lifted bucket): it stands on
+    // nothing, and moves as its joint lets it.
+    const members = [...riding].filter((i) => find(i) === group);
+    const pieceLowest = new Map<number, number>();
+    for (const i of members) if (!wheels.has(i) && (!pieceLowest.has(pieceOf(i)) || parts[i].matrix.elements[13] > parts[pieceLowest.get(pieceOf(i))!].matrix.elements[13])) pieceLowest.set(pieceOf(i), i);
+    const wheeled = new Set(connections.flatMap((c) => (riding.has(c.male) && riding.has(c.female) && c.kind === 'revolute' && wheels.has(c.male) !== wheels.has(c.female) ? [pieceOf(wheels.has(c.male) ? c.female : c.male)] : [])));
+    for (const [p, l] of pieceLowest) {
+      if (p === pieceOf(low) || !wheeled.has(p)) continue;
+      const under = standsOn(l);
+      if (under && trains.has(top(on.part)) && top(under.part) === top(on.part)) result.push(weld(l, under));
+    }
+    for (const i of members) riding.delete(i);
   }
   return result;
 }

@@ -27,12 +27,15 @@ describe('on a train layout, only the track and the trains stand on their own', 
   });
 
   const layout = 'models/trains/4543-Railroad Tractor Flatbed.mpd';
-  it.skipIf(!existsSync('ldraw'))("the 4543's tractor rides with its flatbed", async () => {
+  it.skipIf(!existsSync('ldraw'))("the 4543's tractor rides with its flatbed, and the trailer hitched to it", async () => {
     const { parts, mech } = await loadModel(layout, true);
     const flatbed = parts.findIndex((p) => p.submodel === '4543 - train car.ldr' && p.name === '2873.dat');
     // Most of the tractor's parts (all but its wheels and what turns) share the flatbed's body.
     const tractorParts = parts.flatMap((p, i) => (p.submodel === '4543 - tractor.ldr' ? [i] : []));
     const onFlatbed = tractorParts.filter((i) => mech.bodyOf[i] === mech.bodyOf[flatbed]).length;
     expect(onFlatbed).toBeGreaterThan(tractorParts.length / 2);
+    // And its trailer, hitched on a ball joint and standing on the same flatbed on wheels of its own (decision 561).
+    const trailerParts = parts.flatMap((p, i) => (p.submodel === '4543 - trailer.ldr' ? [i] : []));
+    expect(trailerParts.filter((i) => mech.bodyOf[i] === mech.bodyOf[flatbed]).length).toBeGreaterThan(trailerParts.length / 2);
   });
 });
