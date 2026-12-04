@@ -1,0 +1,57 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { AIR_RATE, AirPlay } from '../src/airPlay.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import { turnTo } from '../src/valves.ts';
+
+// The air at work in the viewer (decision 574, its first piece): each valve's lever place sets the
+// drive, a step each frame. The 8049's right valve p290 feeds the boom-top cylinder p450: its lever
+// p506 down drives it out to its end at AIR_RATE, the post cylinder p420 held; back in the middle,
+// p450 holds where it stopped. Read from the OMR file, which a checkout on GitHub does not have.
+const FILE = 'omr/8049-1 Tractor with Log Loader.mpd';
+describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))("the 8049's lever setting the air's drive", async () => {
+  const ok = existsSync(FILE) && existsSync('ldraw/parts/4694c04.dat');
+  const { parts, mech } = ok ? await loadModel(FILE, true) : ({} as Awaited<ReturnType<typeof loadModel>>);
+  const d = ok ? JSON.parse(readFileSync('data/sets/8049-1.json', 'utf-8')) : null;
+  const slideOf = (cylinder: number) => mech.joints.findIndex((j) => j.kind === 'slide' && [j.bodyA, j.bodyB].includes(mech.bodyOf[cylinder]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[cylinder === 450 ? 452 : 422]));
+  const leverJoint = (lever: number, casing: number) => mech.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(mech.bodyOf[lever]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[casing]));
+  it('holds both cylinders with both levers in the middle, and drives none', () => {
+    const kin = new Kinematics(mech);
+    const play = new AirPlay(mech, parts, d.curated.airPairings);
+    expect(play.set(kin)).toEqual([]);
+    expect(kin.airHeldSlides().sort()).toEqual([slideOf(420), slideOf(450)].sort());
+  });
+  it('drives the boom-top cylinder out to its end with the right lever down, a step each frame, then holds it there with the lever back in the middle', () => {
+    const kin = new Kinematics(mech);
+    const play = new AirPlay(mech, parts, d.curated.airPairings);
+    play.set(kin);
+    const right = play.levers.find((v) => v.casing === 290)!;
+    const joint = leverJoint(right.lever, right.casing);
+    // The lever turned to its down place, as a hand does (turnTo: from where it is built).
+    kin.turnJoint(joint, Math.sign(kin.mech.joints[joint].bodyB === mech.bodyOf[right.lever] ? 1 : -1) * turnTo(right, 'down'));
+    expect(play.places(kin).get(290)).toBe('down');
+    const p450 = slideOf(450);
+    const p420 = slideOf(420);
+    const post = kin.slideOffset(p420);
+    // One frame of a tenth of a second goes AIR_RATE / 10 LDU.
+    const first = play.frame(kin, 0.1);
+    expect(first).toBeCloseTo(AIR_RATE / 10, 2); // a hair short: the loops closed after each step
+    let frames = 1;
+    while (play.driving() && frames < 100) {
+      play.frame(kin, 0.1);
+      frames++;
+    }
+    expect(play.driving()).toBe(false);
+    const range = mech.joints[p450].range!;
+    const at = kin.slideOffset(p450);
+    expect(Math.min(Math.abs(at - range[0]), Math.abs(at - range[1]))).toBeLessThan(1e-2);
+    expect(Math.abs(kin.slideOffset(p420) - post)).toBeLessThan(1e-6);
+    // Back in the middle: held where it stopped, frame after frame.
+    kin.turnJoint(joint, -Math.sign(kin.mech.joints[joint].bodyB === mech.bodyOf[right.lever] ? 1 : -1) * turnTo(right, 'down'));
+    expect(play.places(kin).get(290)).toBe('middle');
+    for (let k = 0; k < 5; k++) expect(play.frame(kin, 0.1)).toBe(0);
+    expect(Math.abs(kin.slideOffset(p450) - at)).toBeLessThan(1e-6);
+    expect(kin.airHeldSlides()).toContain(p450);
+  });
+});

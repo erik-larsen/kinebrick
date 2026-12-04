@@ -1,0 +1,67 @@
+// The air at work (decision 574, the viewer's piece): with the air held, each valve's lever place
+// sets the drive. While a lever stands down or up, the cylinders its place feeds (airDrive's
+// drives, the gates and the 1984 block as it gives them) are slid by Kinematics.driveSlides, a step
+// each frame at AIR_RATE, until each stops at its end or where it is blocked; the others are held
+// by their air (Kinematics.holdByAir). A lever back in the middle holds them where they are. The
+// pump is not asked for: pressure is not modelled, the valve's place alone sets the drive.
+
+import { airDrive, type AirDrive } from './airDrive.ts';
+import { type AirPairing, pairTraces } from './inference/air.ts';
+import type { Kinematics } from './kinematics.ts';
+import type { PlacedPart } from './ldr.ts';
+import type { Mechanism } from './mechanism.ts';
+import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from './valves.ts';
+
+// How fast the air drives a cylinder, in LDU a second: its whole stroke (68 LDU for the 2 x 2 x 5
+// cylinders) in a little over three seconds, as a model's cylinder goes under a few strokes of its
+// pump.
+export const AIR_RATE = 20;
+
+export class AirPlay {
+  readonly levers: ValveLever[];
+  private readonly traces;
+  private key = '';
+  private drives: AirDrive[] = [];
+  private going = new Set<number>(); // the driven slides not yet stopped
+
+  constructor(private readonly mech: Mechanism, private readonly parts: PlacedPart[], pairings: AirPairing[] = []) {
+    this.levers = valveLevers(parts);
+    this.traces = pairTraces(mech.airTraces ?? [], pairings, parts);
+  }
+
+  // Each valve's lever place, read from where its lever and casing stand now.
+  places(kin: Kinematics): Map<number, Place> {
+    return new Map(this.levers.map((v) => [v.casing, placeAt(v, leverAngleNow(v, this.parts, this.mech, (b) => kin.poses[b]))]));
+  }
+
+  // The drive for the levers' places now: where they changed, the air held and driven afresh.
+  // Returns the drives still going.
+  set(kin: Kinematics): AirDrive[] {
+    const places = this.places(kin);
+    const key = [...places].map(([c, p]) => `${c}:${p}`).join(' ');
+    if (key !== this.key) {
+      this.key = key;
+      const r = airDrive(this.mech, this.parts, this.traces, places);
+      kin.holdByAir(r.held.map((h) => h.joint));
+      this.drives = r.drives;
+      this.going = new Set(r.drives.map((d) => d.joint));
+    }
+    return this.drives.filter((d) => this.going.has(d.joint));
+  }
+
+  // One frame's drive, `seconds` long: the driven slides still going slid AIR_RATE × seconds LDU
+  // (see Kinematics.driveSlides), those that stop held there by their air. `allowed` as for
+  // driveSlides (two parts passing through each other). Returns how far they went in all, in LDU.
+  frame(kin: Kinematics, seconds: number, allowed: () => boolean = () => true): number {
+    const active = this.set(kin);
+    if (!active.length || seconds <= 0) return 0;
+    const r = kin.driveSlides(active.map((d) => ({ joint: d.joint, way: d.way })), AIR_RATE * seconds, allowed);
+    for (const s of r.stopped) this.going.delete(s.joint);
+    return r.went.reduce((sum, w) => sum + Math.abs(w), 0);
+  }
+
+  // Whether a drive is still going (a lever down or up, and a cylinder not yet stopped).
+  driving(): boolean {
+    return this.going.size > 0;
+  }
+}

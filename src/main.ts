@@ -28,7 +28,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { airHeldAsBuilt } from './airHeld.ts';
+import { AirPlay } from './airPlay.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, shapesFrom, touchingFrom } from './collisions.ts';
@@ -767,7 +767,9 @@ async function start() {
   let lifted = LIFTED;
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   kin.scrub = scrub / 100;
-  if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts));
+  // The air at work (see AirPlay): the levers' places set the drive, held and driven each frame.
+  let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts) : null;
+  airPlay?.set(kin);
   let sliders: Slider[] = [];
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
@@ -876,7 +878,8 @@ async function start() {
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
-    if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts));
+    airPlay = AIR_HELD ? new AirPlay(mech, parts) : null;
+    airPlay?.set(kin);
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);
     catches = findCatches(parts, sliders, mech.roles, catches);
@@ -1405,7 +1408,7 @@ async function start() {
   // Where the camera starts, for Reset (the camera follows the model while a part turns).
   const startCamera = { position: camera.position.clone(), target: controls.target.clone() };
   const interaction = setUpInteraction(setup);
-  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections };
+  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; } };
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
@@ -1461,6 +1464,11 @@ async function start() {
   const frameMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
   const frameMiddleNow = () => ldrawSpace.localToWorld(frameMiddle.clone().applyMatrix4(kin.poses[0]));
   onFrame = (seconds) => {
+    // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
+    if (airPlay && !interaction.dragBusy() && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+      interaction.motionsChanged();
+      showPoses();
+    }
     if (!interaction.motorRunning()) return;
     const before = frameMiddleNow();
     interaction.runMotor(seconds);
