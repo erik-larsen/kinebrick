@@ -1,22 +1,24 @@
 {
   "set": "8419-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:56:25.240Z",
-  "load": 4.4,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:44:57.734Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 280,
-  "seconds": 24,
+  "seconds": 25,
   "functions": [
     {
       "function": 2,
       "does": "The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams.",
       "verdict": "shown",
-      "msOneCall": 24,
+      "msOneCall": 21,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 82,
-          "msOneCall": 24,
+          "ms": 104,
+          "msOneCall": 21,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p180 4716 against p212 32009": [
@@ -77,8 +80,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 74,
+          "ms": 75,
           "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p180 4716 against p212 32009": [
@@ -134,16 +138,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 134.993
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 134.993
             }
           ],
           "controlWent": [
             0,
-            136.43
+            97.53
           ],
           "moved": [
             "p180 4716 against p212 32009",
@@ -156,27 +162,27 @@
           "went": {
             "p180 4716 against p212 32009": [
               0,
-              136.43
+              97.53
             ],
             "p172 3648b against p212 32009": [
               0,
-              5.68
+              4.06
             ],
             "p144 32449 against p212 32009": [
-              2.33,
-              4.45
+              1.77,
+              3.39
             ],
             "p148 32063 against p212 32009": [
-              4.95,
-              1.6
+              3.8,
+              1.17
             ],
             "p115 32140 against p212 32009": [
-              2.8,
-              2.53
+              2.14,
+              1.94
             ],
             "p284 2950 against p212 32009": [
-              16.02,
-              2.53
+              12.28,
+              1.94
             ]
           },
           "staysWent": {
@@ -199,7 +205,8 @@
       "function": 3,
       "does": "The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 14,
+      "msNextCall": 5,
       "msPerStep": 4,
       "time": {
         "open": 2,
@@ -220,8 +227,9 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 168,
-          "msOneCall": 15,
+          "ms": 181,
+          "msOneCall": 14,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p188 32269 against p212 32009": [
@@ -274,8 +282,9 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 154,
-          "msOneCall": 5,
+          "ms": 153,
+          "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p188 32269 against p212 32009": [
@@ -342,11 +351,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 93.392
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 93.392
             }
           ],
           "controlWent": [
@@ -394,7 +405,7 @@
             ],
             "p284 2950 against p115 32140": [
               75.87,
-              57.42
+              59.69
             ]
           },
           "staysWent": {

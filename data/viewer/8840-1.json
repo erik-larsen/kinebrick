@@ -1,8 +1,8 @@
 {
   "set": "8840-1",
-  "commit": "02425ccf",
-  "date": "2026-12-03T22:32:02.075Z",
-  "load": 13.9,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:45:57.572Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 206,
-  "seconds": 14,
+  "seconds": 7,
   "functions": [
     {
       "function": 3,
@@ -21,12 +21,12 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 7,
+        "open": 2,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
+        "reach": 0,
         "A": 0,
-        "B": 6
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -114,16 +114,18 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 1.025
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 1.025
             }
           ],
           "controlWent": [
-            38.74,
-            20.2
+            38.57,
+            20.11
           ],
           "moved": [
             "p210 4266 against p0 3703",
@@ -133,20 +135,20 @@
           ],
           "went": {
             "p210 4266 against p0 3703": [
-              27.99,
-              20.2
+              27.87,
+              20.11
             ],
             "p213 4266 against p0 3703": [
-              28.03,
-              7.33
+              27.9,
+              7.29
             ],
             "p200 4255 against p0 3703": [
-              28.06,
-              14.5
+              27.93,
+              14.43
             ],
             "p202 4255 against p0 3703": [
-              28.06,
-              14.5
+              27.93,
+              14.43
             ]
           },
           "staysWent": {
@@ -166,7 +168,7 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 14
+      "seconds": 7
     }
   ]
 }

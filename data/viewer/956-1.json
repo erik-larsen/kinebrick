@@ -1,22 +1,24 @@
 {
   "set": "956-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:20:01.654Z",
-  "load": 4,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:09:00.690Z",
+  "load": 3.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 543,
-  "seconds": 98,
+  "seconds": 99,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel turns the front wheels: its column bends through a double universal joint to an 8 tooth gear, which drives a guided rack through a second pair of 8 tooth gears, and tie rods from the rack swing both front wheels the same way on their turntables.",
       "verdict": "shown",
-      "msOneCall": 28,
+      "msOneCall": 23,
+      "msNextCall": 4,
       "msPerStep": 3,
       "time": {
         "open": 3,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 129,
-          "msOneCall": 28,
+          "ms": 148,
+          "msOneCall": 23,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p342 3739": [
@@ -65,8 +68,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 110,
-          "msOneCall": 5,
+          "ms": 111,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p342 3739": [
@@ -110,16 +114,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 173.917
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 173.917
             }
           ],
           "controlWent": [
             0.02,
-            103.75
+            88.08
           ],
           "moved": [
             "p342 3739",
@@ -128,15 +134,15 @@
           ],
           "went": {
             "p342 3739": [
-              51.69,
-              34.32
+              43.34,
+              28.73
             ],
             "p340 3739": [
-              50.75,
-              33.69
+              43.34,
+              28.73
             ],
             "p295 3743": [
-              18.11,
+              15.37,
               0
             ]
           },
@@ -154,13 +160,14 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 2,
       "does": "As it rolls, the rear axle runs the four-cylinder engine: the rear axle's 24 tooth gear turns a crown gear on the drive shaft, which through universal joints and gears turns the crankshaft, so the four pistons run up and down, and the crankshaft's 40 tooth gear at the engine's front spins the 24 tooth gear above it.",
       "verdict": "shown",
-      "msOneCall": 30,
+      "msOneCall": 25,
+      "msNextCall": 6,
       "msPerStep": 4,
       "time": {
         "open": 4,
@@ -168,7 +175,7 @@
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 19
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -178,8 +185,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 187,
-          "msOneCall": 30,
+          "ms": 205,
+          "msOneCall": 25,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p571 3652": [
@@ -225,8 +233,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 159,
-          "msOneCall": 6,
+          "ms": 168,
+          "msOneCall": 5,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p571 3652": [
@@ -272,8 +281,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 154,
-          "msOneCall": 6,
+          "ms": 166,
+          "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p571 3652": [
@@ -319,8 +329,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 146,
-          "msOneCall": 5,
+          "ms": 168,
+          "msOneCall": 6,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p571 3652": [
@@ -380,16 +391,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 132.831
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 132.831
             }
           ],
           "controlWent": [
             0,
-            140.11
+            158.93
           ],
           "moved": [
             "p571 3652",
@@ -400,24 +413,24 @@
           ],
           "went": {
             "p571 3652": [
-              27.4,
+              28.57,
               0
             ],
             "p577 3652": [
-              27.45,
+              29.39,
               0
             ],
             "p583 3652": [
-              27.4,
+              28.57,
               0
             ],
             "p589 3652": [
-              27.45,
+              29.39,
               0
             ],
             "p600 3648a": [
               0,
-              141.55
+              136.07
             ]
           },
           "staysWent": {
@@ -458,16 +471,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 5.696
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 5.696
             }
           ],
           "controlWent": [
             0,
-            80.04
+            84.85
           ],
           "moved": [
             "p571 3652",
@@ -478,24 +493,24 @@
           ],
           "went": {
             "p571 3652": [
-              28.95,
+              28.82,
               0
             ],
             "p577 3652": [
-              30.04,
+              29.81,
               0
             ],
             "p583 3652": [
-              28.95,
+              28.82,
               0
             ],
             "p589 3652": [
-              30.04,
+              29.81,
               0
             ],
             "p600 3648a": [
               0,
-              120.61
+              167.28
             ]
           },
           "staysWent": {
@@ -520,14 +535,15 @@
           "stops": []
         }
       ],
-      "seconds": 24
+      "seconds": 25
     },
     {
       "function": 3,
       "does": "Pushed along, the front wheels roll freely on their own axles.",
       "verdict": "shown",
-      "msOneCall": 31,
-      "msPerStep": 5,
+      "msOneCall": 27,
+      "msNextCall": 5,
+      "msPerStep": 6,
       "time": {
         "open": 4,
         "collisions": 0,
@@ -544,8 +560,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 226,
-          "msOneCall": 31,
+          "ms": 259,
+          "msOneCall": 27,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -556,6 +573,7 @@
           "went": -1.5,
           "ms": 204,
           "msOneCall": 5,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -564,8 +582,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 200,
-          "msOneCall": 5,
+          "ms": 199,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -575,7 +594,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 199,
-          "msOneCall": 5,
+          "msOneCall": 3,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         }
@@ -598,16 +618,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 9.148
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 9.148
             }
           ],
           "controlWent": [
             0,
-            60.01
+            63.49
           ],
           "moved": [],
           "went": {},
@@ -632,11 +654,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 178.539
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 178.539
             }
           ],
           "controlWent": [
@@ -656,7 +680,8 @@
       "function": 5,
       "does": "The 24 tooth gear on the right side of the chassis slides the right front seat forward and back: its 8 tooth gear runs in a rack under the seat.",
       "verdict": "shown",
-      "msOneCall": 23,
+      "msOneCall": 21,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -674,8 +699,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 43,
-          "msOneCall": 23,
+          "ms": 62,
+          "msOneCall": 21,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p143 3031": [
@@ -693,8 +719,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 36,
+          "ms": 35,
           "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p143 3031": [
@@ -726,23 +753,25 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 164.136
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 164.136
             }
           ],
           "controlWent": [
             0,
-            110.65
+            97.33
           ],
           "moved": [
             "p143 3031"
           ],
           "went": {
             "p143 3031": [
-              19.31,
+              16.99,
               0
             ]
           },
@@ -762,7 +791,8 @@
       "function": 6,
       "does": "The 24 tooth gear on the left side of the chassis slides the left (driver's) front seat forward and back the same way.",
       "verdict": "shown",
-      "msOneCall": 28,
+      "msOneCall": 23,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -780,8 +810,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 44,
-          "msOneCall": 28,
+          "ms": 70,
+          "msOneCall": 23,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p148 3031": [
@@ -800,7 +831,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 38,
-          "msOneCall": 3,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p148 3031": [
@@ -832,23 +864,25 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 161.84
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 161.84
             }
           ],
           "controlWent": [
             0,
-            121.15
+            88.33
           ],
           "moved": [
             "p148 3031"
           ],
           "went": {
             "p148 3031": [
-              21.14,
+              15.42,
               0
             ]
           },
@@ -862,13 +896,14 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 7,
       "does": "The rear seat's centre armrest, two Technic bricks pinned between its backs, folds up into the slot in the seat back.",
       "verdict": "shown",
-      "msOneCall": 26,
+      "msOneCall": 20,
+      "msNextCall": 6,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -886,8 +921,9 @@
           "way": 1,
           "asked": 0.33,
           "went": 0.33,
-          "ms": 14,
-          "msOneCall": 26,
+          "ms": 32,
+          "msOneCall": 20,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -897,7 +933,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 29,
-          "msOneCall": 5,
+          "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -920,11 +957,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 4.846
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 4.846
             }
           ],
           "controlWent": [

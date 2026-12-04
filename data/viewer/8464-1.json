@@ -1,13 +1,14 @@
 {
   "set": "8464-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:56:17.261Z",
-  "load": 3.8,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:44:55.372Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 544,
   "seconds": 25,
@@ -16,7 +17,8 @@
       "function": 4,
       "does": "The rear differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 34,
+      "msOneCall": 32,
+      "msNextCall": 5,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 74,
-          "msOneCall": 34,
+          "ms": 105,
+          "msOneCall": 32,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -61,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
-          "msOneCall": 6,
+          "ms": 66,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -102,11 +106,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 110.119
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 110.119
             }
           ],
           "controlWent": [
@@ -147,7 +153,8 @@
       "function": 5,
       "does": "The front differential does the same for the front wheels.",
       "verdict": "shown",
-      "msOneCall": 34,
+      "msOneCall": 31,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -165,8 +172,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 82,
-          "msOneCall": 34,
+          "ms": 111,
+          "msOneCall": 31,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -192,8 +200,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 64,
-          "msOneCall": 4,
+          "ms": 65,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -233,16 +242,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 155.963
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 155.963
             }
           ],
           "controlWent": [
             0,
-            116.96
+            83.08
           ],
           "moved": [
             "p571 2995",
@@ -251,11 +262,11 @@
           "went": {
             "p571 2995": [
               0,
-              116.96
+              83.08
             ],
             "p99 6589": [
               0,
-              116.96
+              83.08
             ]
           },
           "staysWent": {

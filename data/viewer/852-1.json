@@ -1,13 +1,14 @@
 {
   "set": "852-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:57:33.887Z",
-  "load": 4.5,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:46:05.665Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 339,
   "seconds": 12,
@@ -16,7 +17,8 @@
       "function": 1,
       "does": "The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.",
       "verdict": "shown",
-      "msOneCall": 20,
+      "msOneCall": 17,
+      "msNextCall": 5,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 71,
-          "msOneCall": 20,
+          "ms": 91,
+          "msOneCall": 17,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p253 3708": [
@@ -73,8 +76,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 51,
-          "msOneCall": 4,
+          "ms": 44,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p253 3708": [
@@ -126,16 +130,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 144.243
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 144.243
             }
           ],
           "controlWent": [
             0,
-            141.26
+            88.42
           ],
           "moved": [
             "p253 3708",
@@ -146,19 +152,19 @@
           "went": {
             "p253 3708": [
               0,
-              47.09
+              29.47
             ],
             "p282 3034": [
-              223.7,
-              47.09
+              142.46,
+              29.47
             ],
             "p229 3650a": [
               0,
-              141.26
+              88.42
             ],
             "p230 3706": [
               0,
-              141.26
+              88.42
             ]
           },
           "staysWent": {

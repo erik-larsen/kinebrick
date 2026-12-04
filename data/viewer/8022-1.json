@@ -1,13 +1,14 @@
 {
   "set": "8022-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:57:05.656Z",
-  "load": 4,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:45:23.203Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 78,
   "seconds": 21,
@@ -16,7 +17,8 @@
       "function": 1,
       "does": "Rolling the plane on its wheels spins the propeller: an 8 tooth gear on the wheels' axle turns a 24 tooth crown gear, which turns an 8 tooth gear on a lengthwise shaft; a second crown gear on that shaft turns the 8 tooth gear on the propeller's shaft, so the propeller turns three times as fast as the wheels.",
       "verdict": "shown",
-      "msOneCall": 5,
+      "msOneCall": 4,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
         "open": 2,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 16,
-          "msOneCall": 5,
+          "ms": 21,
+          "msOneCall": 4,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p8 3650a": [
@@ -61,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 11,
-          "msOneCall": 1,
+          "ms": 12,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p8 3650a": [
@@ -88,8 +92,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 10,
-          "msOneCall": 1,
+          "ms": 11,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p8 3650a": [
@@ -115,8 +120,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 9,
+          "ms": 10,
           "msOneCall": 1,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p8 3650a": [
@@ -156,16 +162,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 133.831
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 133.831
             }
           ],
           "controlWent": [
             0,
-            74.61
+            123.59
           ],
           "moved": [
             "p8 3650a",
@@ -175,15 +183,15 @@
           "went": {
             "p8 3650a": [
               0,
-              95.49
+              41.2
             ],
             "p14 3650a": [
               0,
-              74.61
+              123.59
             ],
             "p46 2825": [
               0,
-              139.42
+              136.18
             ]
           },
           "staysWent": {
@@ -212,16 +220,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 154.517
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 154.517
             }
           ],
           "controlWent": [
             0,
-            135.26
+            179.51
           ],
           "moved": [
             "p8 3650a",
@@ -231,15 +241,15 @@
           "went": {
             "p8 3650a": [
               0,
-              76.39
+              59.84
             ],
             "p14 3650a": [
               0,
-              135.26
+              179.51
             ],
             "p46 2825": [
               0,
-              166.42
+              178.53
             ]
           },
           "staysWent": {

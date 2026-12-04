@@ -1,13 +1,14 @@
 {
   "set": "8851-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:57:47.906Z",
-  "load": 3.9,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:46:18.230Z",
+  "load": 3.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 325,
   "seconds": 12,
@@ -16,7 +17,8 @@
       "function": 5,
       "does": "The cab and arm slew round on the turntable above the tracks.",
       "verdict": "shown",
-      "msOneCall": 25,
+      "msOneCall": 26,
+      "msNextCall": 4,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -24,7 +26,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 36,
-          "msOneCall": 25,
+          "ms": 68,
+          "msOneCall": 26,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p906 3403": [
@@ -61,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 27,
-          "msOneCall": 3,
+          "ms": 33,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p906 3403": [
@@ -102,16 +106,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 41.383
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 41.383
             }
           ],
           "controlWent": [
             0,
-            126.37
+            119.09
           ],
           "moved": [
             "p906 3403"
@@ -119,7 +125,7 @@
           "went": {
             "p906 3403": [
               0,
-              126.37
+              119.09
             ]
           },
           "staysWent": {
