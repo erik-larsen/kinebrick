@@ -1,8 +1,8 @@
 {
   "set": "8859-1",
-  "commit": "2857d75f",
-  "date": "2026-12-04T05:53:38.805Z",
-  "load": 10.2,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:05:30.263Z",
+  "load": 14.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,15 @@
     "settle": true
   },
   "parts": 553,
-  "seconds": 75,
+  "seconds": 80,
   "functions": [
     {
       "function": 2,
       "does": "Rolling the tractor runs the engine: the rear wheels turn the differential, a 14-tooth bevel on the drive shaft takes the drive forward, and under the bonnet a 24-tooth gear, two 8-tooth idlers and a second 24-tooth gear turn a crankshaft built from gears, which pumps two pistons up and down.",
       "verdict": "shown",
-      "msOneCall": 38,
-      "msNextCall": 8,
-      "msPerStep": 10,
+      "msOneCall": 40,
+      "msNextCall": 9,
+      "msPerStep": 11,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 467,
-          "msOneCall": 38,
-          "msNextCall": 8,
+          "ms": 511,
+          "msOneCall": 40,
+          "msNextCall": 9,
           "stops": [],
           "passed": [
             "28/51"
@@ -75,9 +75,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 202,
+          "ms": 221,
           "msOneCall": 7,
-          "msNextCall": 8,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p0 73071": [
@@ -181,22 +181,22 @@
           ]
         }
       ],
-      "seconds": 14
+      "seconds": 15
     },
     {
       "function": 3,
       "does": "The differential lets the two rear wheels turn at different speeds in a corner.",
       "verdict": "shown",
-      "msOneCall": 37,
-      "msNextCall": 9,
-      "msPerStep": 10,
+      "msOneCall": 44,
+      "msNextCall": 10,
+      "msPerStep": 12,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 21
+        "A": 2,
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -206,8 +206,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 454,
-          "msOneCall": 37,
+          "ms": 549,
+          "msOneCall": 44,
           "msNextCall": 8,
           "stops": [],
           "passed": [
@@ -220,9 +220,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 199,
-          "msOneCall": 6,
-          "msNextCall": 8,
+          "ms": 223,
+          "msOneCall": 9,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         },
@@ -231,9 +231,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 393,
-          "msOneCall": 7,
-          "msNextCall": 7,
+          "ms": 442,
+          "msOneCall": 9,
+          "msNextCall": 8,
           "stops": [],
           "passed": [
             "28/51"
@@ -245,9 +245,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 201,
-          "msOneCall": 8,
-          "msNextCall": 9,
+          "ms": 223,
+          "msOneCall": 6,
+          "msNextCall": 10,
           "stops": [],
           "moved": {}
         }
@@ -335,22 +335,26 @@
           ]
         }
       ],
-      "seconds": 27
+      "seconds": 29
     },
     {
       "function": 4,
       "does": "The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links.",
-      "verdict": "not decided",
-      "msOneCall": 42,
-      "msNextCall": 22,
-      "msPerStep": 23,
+      "held": {
+        "result": "partly",
+        "reason": "An early stop, by the hand judgement of decision 529: raising, the lever turns 0.93 rad and the hitch rises 19 LDU, but the viewer stops it at 0.105 rad where the cultivator's p149 meets the beam p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189. The check passes it on its 0.1 rad."
+      },
+      "verdict": "not shown",
+      "msOneCall": 40,
+      "msNextCall": 17,
+      "msPerStep": 20,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 5
+        "B": 6
       },
       "stop": {
         "control": "p503 3706",
@@ -371,9 +375,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.105,
-          "ms": 86,
-          "msOneCall": 42,
-          "msNextCall": 22,
+          "ms": 80,
+          "msOneCall": 40,
+          "msNextCall": 17,
           "stops": [
             "116/149"
           ],
@@ -421,8 +425,8 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 15,
-          "msOneCall": 13,
+          "ms": 12,
+          "msOneCall": 11,
           "msNextCall": 13,
           "stops": [
             "ground: p200"
@@ -551,27 +555,32 @@
           "why": "a travel of 0.2 rad or less each way, stopped at +0.105 rad (116/149); -0 rad (ground: p200)"
         }
       ],
-      "stopVerdict": "not decided",
+      "stopVerdict": "not shown",
+      "byHand": {
+        "stop": "not shown",
+        "why": "an early stop (decision 529): lowering, the cultivator rests on the ground as built (a true end, p200); raising, the lever turns 0.93 rad to the toothed beams' end with no collision test and the hitch rises 19 LDU, but the sweep stops it at 0.105 rad where the cultivator's 3710 p149 meets the beam 3702 p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189 (scans omr/instructions/8859-1/, the book's steps 11, 14, 18 and 21-25)",
+        "page": "https://lego.brickinstructions.com/en/lego_instructions/set/8859"
+      },
       "moved": {
         "verdict": "shown"
       },
-      "why": "not decided: p503 3706: a travel of 0.2 rad or less each way, stopped at +0.105 rad (116/149); -0 rad (ground: p200)",
-      "seconds": 8
+      "why": "a collision stops a control: p503 3706: a travel of 0.2 rad or less each way, stopped at +0.105 rad (116/149); -0 rad (ground: p200) (an early stop (decision 529): lowering, the cultivator rests on the ground as built (a true end, p200); raising, the lever turns 0.93 rad to the toothed beams' end with no collision test and the hitch rises 19 LDU, but the sweep stops it at 0.105 rad where the cultivator's 3710 p149 meets the beam 3702 p116, which hangs from the axle p231 alone, its other end hole 2 LDU off the axle p189 (scans omr/instructions/8859-1/, the book's steps 11, 14, 18 and 21-25), https://lego.brickinstructions.com/en/lego_instructions/set/8859)",
+      "seconds": 9
     },
     {
       "function": 5,
       "does": "The front wheels turn freely on short axles in the steering arms.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msNextCall": 8,
-      "msPerStep": 10,
+      "msOneCall": 41,
+      "msNextCall": 9,
+      "msPerStep": 12,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 21
+        "A": 2,
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -581,9 +590,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 474,
-          "msOneCall": 39,
-          "msNextCall": 8,
+          "ms": 551,
+          "msOneCall": 41,
+          "msNextCall": 9,
           "stops": [],
           "passed": [
             "28/51"
@@ -595,7 +604,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 214,
+          "ms": 223,
           "msOneCall": 7,
           "msNextCall": 8,
           "stops": [],
@@ -606,8 +615,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 410,
-          "msOneCall": 8,
+          "ms": 464,
+          "msOneCall": 7,
           "msNextCall": 8,
           "stops": [],
           "passed": [
@@ -620,9 +629,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 214,
-          "msOneCall": 11,
-          "msNextCall": 8,
+          "ms": 225,
+          "msOneCall": 6,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         }
@@ -710,7 +719,7 @@
           ]
         }
       ],
-      "seconds": 26
+      "seconds": 28
     }
   ]
 }

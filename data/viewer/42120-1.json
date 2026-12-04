@@ -1,8 +1,8 @@
 {
   "set": "42120-1",
-  "commit": "ac6eee85",
-  "date": "2026-12-04T03:54:18.126Z",
-  "load": 5.2,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:22:09.739Z",
+  "load": 11.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,14 @@
     "settle": true
   },
   "parts": 441,
-  "seconds": 52,
+  "seconds": 54,
   "functions": [
     {
       "function": 1,
       "does": "Pushing the hovercraft along spins the two big fans at the back: two hidden rubber-tyred wheels under the hull turn a bevel gear, a shaft running back, two cross shafts and two upright shafts that come up inside the fans' mounts and drive each fan through bevel gears.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msNextCall": 7,
+      "msOneCall": 42,
+      "msNextCall": 9,
       "msPerStep": 4,
       "time": {
         "open": 2,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 191,
-          "msOneCall": 39,
-          "msNextCall": 7,
+          "ms": 213,
+          "msOneCall": 42,
+          "msNextCall": 8,
           "stops": [],
           "moved": {
             "p580 42120 - 92842": [
@@ -60,6 +60,93 @@
             "p461 32270": [
               0,
               0
+            ]
+          }
+        },
+        {
+          "control": "p51 4185a",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 179,
+          "msOneCall": 4,
+          "msNextCall": 9,
+          "stops": [],
+          "moved": {
+            "p580 42120 - 92842": [
+              0,
+              143.24
+            ],
+            "p581 42120 - 92842": [
+              0,
+              143.24
+            ],
+            "p554 87408": [
+              0,
+              0
+            ],
+            "p559 87408": [
+              0,
+              0
+            ],
+            "p461 32270": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": [
+            "p51 4185a",
+            "p52 4185a"
+          ],
+          "together": true,
+          "left": "worked together: no one drag turns them all; A turns them as the check does"
+        }
+      ],
+      "seconds": 3
+    },
+    {
+      "function": 2,
+      "does": "Pushing it along also spins the beacon on the tall post in the middle of the deck, the two blue lights going round: a bevel gear on the post's shaft is driven by the hidden wheels' 20 tooth bevel gear.",
+      "verdict": "shown",
+      "msOneCall": 41,
+      "msNextCall": 7,
+      "msPerStep": 4,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 0
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p51 4185a",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 201,
+          "msOneCall": 41,
+          "msNextCall": 7,
+          "stops": [],
+          "moved": {
+            "p549 27940": [
+              0,
+              143.24
+            ],
+            "p550 59900": [
+              94.99,
+              143.24
+            ],
+            "p551 59900": [
+              94.99,
+              143.24
             ]
           }
         },
@@ -70,69 +157,6 @@
           "went": -1.5,
           "ms": 146,
           "msOneCall": 5,
-          "msNextCall": 6,
-          "stops": [],
-          "moved": {
-            "p580 42120 - 92842": [
-              0,
-              143.24
-            ],
-            "p581 42120 - 92842": [
-              0,
-              143.24
-            ],
-            "p554 87408": [
-              0,
-              0
-            ],
-            "p559 87408": [
-              0,
-              0
-            ],
-            "p461 32270": [
-              0,
-              0
-            ]
-          }
-        }
-      ],
-      "B": [
-        {
-          "control": [
-            "p51 4185a",
-            "p52 4185a"
-          ],
-          "together": true,
-          "left": "worked together: no one drag turns them all; A turns them as the check does"
-        }
-      ],
-      "seconds": 2
-    },
-    {
-      "function": 2,
-      "does": "Pushing it along also spins the beacon on the tall post in the middle of the deck, the two blue lights going round: a bevel gear on the post's shaft is driven by the hidden wheels' 20 tooth bevel gear.",
-      "verdict": "shown",
-      "msOneCall": 42,
-      "msNextCall": 7,
-      "msPerStep": 4,
-      "time": {
-        "open": 2,
-        "collisions": 0,
-        "first": 0,
-        "reach": 0,
-        "A": 0,
-        "B": 0
-      },
-      "stop": null,
-      "stops": [],
-      "A": [
-        {
-          "control": "p51 4185a",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 204,
-          "msOneCall": 42,
           "msNextCall": 7,
           "stops": [],
           "moved": {
@@ -149,30 +173,6 @@
               143.24
             ]
           }
-        },
-        {
-          "control": "p51 4185a",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 153,
-          "msOneCall": 5,
-          "msNextCall": 6,
-          "stops": [],
-          "moved": {
-            "p549 27940": [
-              0,
-              143.24
-            ],
-            "p550 59900": [
-              94.99,
-              143.24
-            ],
-            "p551 59900": [
-              94.99,
-              143.24
-            ]
-          }
         }
       ],
       "B": [
@@ -185,21 +185,21 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 2
+      "seconds": 3
     },
     {
       "function": 4,
       "does": "The two small front wheels under the bow roll freely.",
       "verdict": "shown",
-      "msOneCall": 44,
+      "msOneCall": 52,
       "msNextCall": 6,
       "msPerStep": 2,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
-        "reach": 8,
-        "A": 0,
+        "reach": 9,
+        "A": 1,
         "B": 20
       },
       "stop": null,
@@ -210,8 +210,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 132,
-          "msOneCall": 44,
+          "ms": 153,
+          "msOneCall": 52,
           "msNextCall": 6,
           "stops": [],
           "moved": {}
@@ -221,8 +221,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 80,
-          "msOneCall": 5,
+          "ms": 83,
+          "msOneCall": 4,
           "msNextCall": 6,
           "stops": [],
           "moved": {}
@@ -232,9 +232,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 80,
+          "ms": 83,
           "msOneCall": 5,
-          "msNextCall": 5,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -243,8 +243,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 74,
-          "msOneCall": 4,
+          "ms": 82,
+          "msOneCall": 5,
           "msNextCall": 5,
           "stops": [],
           "moved": {}
@@ -324,17 +324,17 @@
           "stops": []
         }
       ],
-      "seconds": 34
+      "seconds": 35
     },
     {
       "function": 5,
       "does": "The small fan on the front deck spins freely on its pin.",
       "verdict": "shown",
-      "msOneCall": 40,
+      "msOneCall": 42,
       "msNextCall": 7,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -349,8 +349,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 94,
-          "msOneCall": 40,
+          "ms": 95,
+          "msOneCall": 42,
           "msNextCall": 7,
           "stops": [],
           "moved": {}

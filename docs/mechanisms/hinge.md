@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 129 functions. Kinebrick: 71 works, 20 partly, 32 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 129 functions. Kinebrick: 70 works, 21 partly, 32 no, 2 skipped, 4 not checked.
 
 ## By decade
 
@@ -140,7 +140,7 @@ Each detail by the set it first appears in.
 
 - *rear body:* The whole rear body, from the roof back to the tail, lifts as one hatch on two axles behind the cockpit, showing the V8. (no)
 - *prop rod:* A prop rod with a toggle joint, pinned to the chassis on the right of the engine, folds up to hold the hatch open. (skipped)
-- *seat backs:* The two seat backs tilt on their finger hinges. (works)
+- *seat backs:* The two seat backs tilt on their finger hinges. (partly)
 
 **1998, [8203 Rover Discovery](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8203-1)**
 
