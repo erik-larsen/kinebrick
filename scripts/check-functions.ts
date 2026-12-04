@@ -81,6 +81,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.ts';
+import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
@@ -232,6 +233,10 @@ const causesOnly = process.env.KINEBRICK_CAUSES === '1';
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
 // 104, 106 and 115). On; off with KINEBRICK_DEAD_POINT_TRAVEL=0, for measuring.
 const DEAD_POINT_TRAVEL = process.env.KINEBRICK_DEAD_POINT_TRAVEL !== '0';
+// The air read (decision 513, B2b's first piece): with KINEBRICK_AIR_HELD=1, each pneumatic
+// cylinder that its air holds with the valves' levers as built is held so (see airHeldAsBuilt,
+// Kinematics.holdByAir), in every reading of the model. Off by default until the drive is built.
+const AIR_HELD = process.env.KINEBRICK_AIR_HELD === '1';
 // Whether a part the function lists to move counts as moved if it got MOVED or more from where
 // it started at any step on the way, not only by where it ends (decision 116): a piston, a crank
 // pin or a rocker that goes round ends near its start when the turn happens to end near a whole
@@ -433,6 +438,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin = new Kinematics(mech, { lifted });
       kin.scrub = scrub;
     }
+    if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts, pairings));
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
     at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
@@ -577,6 +583,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return n;
   };
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
+  // An air-held slide (see Kinematics.airWhy) by its cylinder's part.
+  const airCylinderName = (j: number) => {
+    const { bodyA, bodyB } = mech.joints[j];
+    const c = (mech.airCylinders ?? []).find((a) => [bodyA, bodyB].includes(mech.bodyOf[a.cylinder]));
+    return c ? name(c.cylinder) : `slide ${j}`;
+  };
   // "p402 3703 against p315 3029": the part, and the body it's measured against (if none, the
   // frame of the model it is in: a set's second vehicle's own, see Kinematics.frames).
   const against = (ref: string) => {
@@ -1095,7 +1107,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         };
         // The pins to free besides those freed already, found by trying them (see pinTrial).
         const byTrial = (forPart: number, ok: () => boolean) => pinsByTrial(heldPins(asLoaded.mech, forPart, freed), (pins) => withFreed(pins, ok));
-        if (!controlGoes()) {
+        // A control the air in a cylinder holds (see Kinematics.airWhy): only a valve frees it, so
+        // no friction pins are tried for it (decision 513).
+        const airStill = controlGoes() ? [] : kin.airWhy(controlGoes);
+        if (airStill.length) why.push(`${ref} is held by the air in ${airStill.map((j) => airCylinderName(j)).join(', ')}`);
+        if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
           const forControl = pinsToFree(allFree, c);
           noteFreed(forControl, ref);
@@ -1213,7 +1229,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const link = kin.parentLink(worked(c));
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null);
         };
-        if (!goes() && !dragGoes(c, true)) {
+        if (!goes() && !dragGoes(c, true) && !kin.airWhy(goes).length) {
           const now = readNow();
           const current = { parts, mech, kin };
           const pins = pinsByTrial(heldPins(mech, c, freed), (more) => {

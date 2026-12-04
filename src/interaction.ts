@@ -792,6 +792,17 @@ export function setUpInteraction(s: InteractionSetup) {
     return s.kin.lockedBy(body) === 'actuator' ? 'a linear actuator can only be worked from its input' : 'a worm gear can only be turned from the worm';
   }
 
+  // Why a drag can't move where the air in pneumatic cylinders holds it (see Kinematics.airWhy):
+  // `slides`, the held cylinders' slides, named by their cylinders' bodies.
+  function airHeldWhy(slides: number[]): string {
+    const names = slides.map((j) => {
+      const { bodyA, bodyB } = s.mech.joints[j];
+      const c = (s.mech.airCylinders ?? []).find((a) => [bodyA, bodyB].includes(s.mech.bodyOf[a.cylinder]));
+      return s.mech.bodies[c ? s.mech.bodyOf[c.cylinder] : bodyA].name;
+    });
+    return `the air in ${names.length === 1 ? 'the cylinder' : 'the cylinders'} ${names.join(', ')} holds it: a valve's lever lets ${names.length === 1 ? 'it' : 'them'} move`;
+  }
+
   // The part a spin of `part` keeps turning: an electric motor's output (see motorRunPart).
   const runBy = (part: number) => motorRunPart(s.mech, part);
 
@@ -818,6 +829,9 @@ export function setUpInteraction(s: InteractionSetup) {
     );
     if (!canTurn) {
       wormLocked &&= s.kin.jointMotion(link.joint) !== null;
+      // Held by the air in a cylinder: the valve frees it, never a friction pin.
+      const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.jointMotion(link.joint) !== null);
+      if (air.length) return `This part can't turn: ${airHeldWhy(air)}`;
       const why = `This part can't turn: ${wormLocked ? lockedWhy(body) : whyStuck()}`;
       // An electric motor's output held still, perhaps by friction pins: the motor's drive forces
       // them as a hand would, so they're freed (see freeIfHeld), once, as the motor starts, and
@@ -865,7 +879,8 @@ export function setUpInteraction(s: InteractionSetup) {
       at.y,
     ) && directions > 0 && speeds.some((v) => v.length() >= 1e-9);
     if (!canMove) {
-      const why = wormLocked ? lockedWhy(body) : s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck();
+      const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.freeMotions().some((m) => s.kin.pointVelocity(m, body, g).length() >= 1e-9));
+      const why = wormLocked ? lockedWhy(body) : air.length ? airHeldWhy(air) : s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck();
       return `This part can't move: ${why}`;
     }
     const away = g.clone().sub(s.ldrawSpace.worldToLocal(seenFrom.clone())).normalize();
@@ -1283,6 +1298,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // Held still by a worm only where, without the drag's holds, it would move: else it may be
       // friction pins that hold it, asked for below.
       if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
+      // Held by the air in a cylinder (see Kinematics.airWhy): only its valve frees it, so no
+      // friction pins are asked for (decision 513).
+      const airHeld = !canMove && !wormLocked ? s.kin.airWhy(() => moves() || wormIsWhy(moves)) : [];
 
       // The arc a turning drag shows, from the hub to where the part was grabbed.
       const showArc = () => {
@@ -1294,6 +1312,8 @@ export function setUpInteraction(s: InteractionSetup) {
       };
       if (!canMove && wormLocked) {
         showMessage(`This part can't move: ${lockedWhy(body)}`, e.clientX, e.clientY);
+      } else if (!canMove && airHeld.length) {
+        showMessage(`This part can't move: ${airHeldWhy(airHeld)}`, e.clientX, e.clientY);
       } else if (!canMove) {
         // Held still, perhaps by friction pins (a door on its hinges): ask which pins to free so
         // it can move. If none would, a turning drag may still go on play (see Kinematics.loopPlay),

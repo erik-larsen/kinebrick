@@ -28,6 +28,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { airHeldAsBuilt } from './airHeld.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, shapesFrom, touchingFrom } from './collisions.ts';
@@ -164,6 +165,11 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
+// The air read (decision 513, B2b's first piece): with airheld=on, each pneumatic cylinder that its
+// air holds with the valves' levers as built is held so (see airHeldAsBuilt). Off until the drive
+// is built. The set's pairings of hoseless ports are not read here: a port they pair reads as fed
+// by no lever, which holds its cylinder too.
+const AIR_HELD = params.get('airheld') === 'on';
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
@@ -761,6 +767,7 @@ async function start() {
   let lifted = LIFTED;
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   kin.scrub = scrub / 100;
+  if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts));
   let sliders: Slider[] = [];
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
@@ -869,6 +876,7 @@ async function start() {
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
+    if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts));
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);
     catches = findCatches(parts, sliders, mech.roles, catches);
@@ -1438,6 +1446,7 @@ async function start() {
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     kin.scrub = scrub / 100;
     kin.poseAs(was.poses, was.jointAngles);
+    kin.holdByAir(was.airHeldSlides());
     for (const body of was.frozenBodies()) kin.toggleFreeze(body);
     setup.kin = kin;
     interaction.motionsChanged();

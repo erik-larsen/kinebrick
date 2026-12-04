@@ -528,6 +528,13 @@ export class Kinematics {
   // would otherwise push past it (see jointMotion; decision 192 of 2026-11-18). Each holds as a
   // row: it slides no further (see buildEquations).
   private endHeld = new Set<number>();
+  // The pneumatic cylinders' slides that their air holds where they stand (decision 513, B2b's
+  // first piece): each slide joint, an index into mech.joints, with the offset it is held at. Set
+  // by holdByAir from airDrive's `held` (the valves closed, no lever, or pressed both ways). Each
+  // holds as a row, as a slide held at its end does (see buildEquations), in every motion, and no
+  // drag lets go of it: a cylinder with its air shut in is as stiff as a strut, and only its valve
+  // frees it. Empty unless the air is read.
+  private airHeld = new Map<number, number>();
   // The way the turn under way turns its joint (1 or -1), or 0 outside a turn (see jointMotion).
   private turnWay = 0;
   // The slides a step of the turn under way left past an end, though the motion didn't push them
@@ -2909,7 +2916,44 @@ export class Kinematics {
       if (gaps && joint.range && offset < joint.range[0] - LIMIT_TOLERANCE) gap = joint.range[0] - offset;
       eq.add(this.slideRow(joint), gap);
     }
+    // A cylinder's slide that its air holds (see airHeld): it slides no further, and closing the
+    // loops brings it back to where it is held.
+    if (this.traceNames) this.traceName = 'air held';
+    for (const [j, at] of this.airHeld) eq.add(this.slideRow(this.mech.joints[j]), gaps ? at - this.slideOffset(j) : 0);
     return rows;
+  }
+
+  // The cylinders' slides that their air holds from now on, each where it stands (see airHeld):
+  // airDrive's `held`, for the valves' places. Replaces the set held before; an empty list lets
+  // them all go. Only slides.
+  holdByAir(joints: number[]) {
+    this.airHeld = new Map(joints.filter((j) => this.mech.joints[j]?.kind === 'slide').map((j) => [j, this.slideOffset(j)]));
+  }
+
+  // The slides the air holds now (see holdByAir).
+  airHeldSlides(): number[] {
+    return [...this.airHeld.keys()];
+  }
+
+  // Why a drag that can't move can't (see lockedBy): the slides the air holds that keep it still.
+  // `moves` says whether the drag can move, as things are held. Empty if the air holds nothing, or
+  // if the drag can't move with every air-held slide let go either (it is held by something else).
+  // Else the held slides that, let go on their own, let it move; or, where none does alone, all of
+  // them. Each held slide is held again as it was.
+  airWhy(moves: () => boolean): number[] {
+    if (!this.airHeld.size) return [];
+    const held = this.airHeld;
+    try {
+      this.airHeld = new Map();
+      if (!moves()) return [];
+      const alone = [...held.keys()].filter((j) => {
+        this.airHeld = new Map([...held].filter(([k]) => k !== j));
+        return moves();
+      });
+      return alone.length ? alone : [...held.keys()];
+    } finally {
+      this.airHeld = held;
+    }
   }
 
   // A string's layout where it is now, for drawing it (see stringLayout).
