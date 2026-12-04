@@ -554,6 +554,7 @@ export function setUpInteraction(s: InteractionSetup) {
       const pairs: ([number, number] | null)[] = [];
       const stills: boolean[] = [];
       const how = s.kin.pushStepHoldingEnds(
+        d.body,
         (allowed) => {
           let motions = all;
           if (stills.length > 0) {
