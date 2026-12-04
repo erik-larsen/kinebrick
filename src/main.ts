@@ -165,11 +165,11 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
-// The air read (decision 513, B2b's first piece): with airheld=on, each pneumatic cylinder that its
-// air holds with the valves' levers as built is held so (see airHeldAsBuilt). Off until the drive
-// is built. The set's pairings of hoseless ports are not read here: a port they pair reads as fed
-// by no lever, which holds its cylinder too.
-const AIR_HELD = params.get('airheld') === 'on';
+// The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
+// holds with the valves' levers where they stand is held so, and a valve's lever down or up drives
+// the cylinders its place feeds (see AirPlay). The set's pairings of hoseless ports are not read
+// here: a port they pair reads as fed by no lever, which holds its cylinder. airheld=off turns it off.
+const AIR_HELD = params.get('airheld') !== 'off';
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click

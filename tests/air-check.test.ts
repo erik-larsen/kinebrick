@@ -12,12 +12,12 @@ import { describe, expect, it } from 'vitest';
 // right lever p506 the boom-top cylinder p450 (down extends, the middle and right columns).
 const FILE = 'omr/8049-1 Tractor with Log Loader.mpd';
 describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))('a function worked by its valve lever, in the check', () => {
-  const check = (fn: number, ways: Record<string, { down?: 'extend' | 'retract'; up?: 'extend' | 'retract'; source: string }>, control: string) => {
+  const check = (fn: number, ways: Record<string, { down?: 'extend' | 'retract'; up?: 'extend' | 'retract'; source: string }>, control: string, air: string | undefined = '1') => {
     const d = JSON.parse(readFileSync('data/sets/8049-1.json', 'utf-8'));
     d.curated.functions[fn] = { ...d.curated.functions[fn], control, air: 'function 6 (the hand pump)', ways };
     const file = join(mkdtempSync(join(tmpdir(), 'air-check-')), '8049-1.json');
     writeFileSync(file, JSON.stringify(d));
-    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', String(fn)], { env: { ...process.env, KINEBRICK_AIR_HELD: '1' }, encoding: 'utf-8', maxBuffer: 1e8 });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', String(fn)], { env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'KINEBRICK_AIR_HELD')), ...(air === undefined ? {} : { KINEBRICK_AIR_HELD: air }) }, encoding: 'utf-8', maxBuffer: 1e8 });
     return JSON.parse(r.stdout).functions.filter(Boolean)[0];
   };
   it('works the boom by the left lever: the post cylinder out at down, in at up, the boom moving', () => {
@@ -31,4 +31,12 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))('a 
     expect(f.result).toBe('partly');
     expect(f.cause).toBe('other-motion');
   }, 120_000);
+  // The switch (decision 574, piece 5): the air held by default; KINEBRICK_AIR_HELD=off turns it off.
+  it('works the lever with the air held by default, and not with KINEBRICK_AIR_HELD=off', () => {
+    const ways = { 'p420 47224': { down: 'extend' as const, up: 'retract' as const, source: 'book 2 page 36' } };
+    expect(check(3, ways, 'p507 4695', undefined).air).toBeTruthy();
+    const off = check(3, ways, 'p507 4695', 'off');
+    expect(off.air).toBeUndefined();
+  }, 240_000);
 });
+

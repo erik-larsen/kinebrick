@@ -235,10 +235,11 @@ const causesOnly = process.env.KINEBRICK_CAUSES === '1';
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
 // 104, 106 and 115). On; off with KINEBRICK_DEAD_POINT_TRAVEL=0, for measuring.
 const DEAD_POINT_TRAVEL = process.env.KINEBRICK_DEAD_POINT_TRAVEL !== '0';
-// The air read (decision 513, B2b's first piece): with KINEBRICK_AIR_HELD=1, each pneumatic
-// cylinder that its air holds with the valves' levers as built is held so (see airHeldAsBuilt,
-// Kinematics.holdByAir), in every reading of the model. Off by default until the drive is built.
-const AIR_HELD = process.env.KINEBRICK_AIR_HELD === '1';
+// The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
+// holds with the valves' levers as built is held so (see airHeldAsBuilt, Kinematics.holdByAir), in
+// every reading of the model, and a function whose control is a valve's lever is worked by its
+// places, the air's drive run at each (see checkByLever). KINEBRICK_AIR_HELD=off turns it off.
+const AIR_HELD = process.env.KINEBRICK_AIR_HELD !== 'off' && process.env.KINEBRICK_AIR_HELD !== '0';
 // Whether a part the function lists to move counts as moved if it got MOVED or more from where
 // it started at any step on the way, not only by where it ends (decision 116): a piston, a crank
 // pin or a rocker that goes round ends near its start when the turn happens to end near a whole
