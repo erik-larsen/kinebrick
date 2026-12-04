@@ -228,8 +228,9 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new Scene();
 scene.background = new Color(0xe4e8ee);
-// The dark theme: the background black where it is light. The moon button on the title card
-// switches it, and the browser remembers it (where it may), so it holds from model to model.
+// The dark theme, which the viewer opens in: the background black. The moon button on the title
+// card switches to the light theme and back, and the browser remembers the choice (where it
+// may), so it holds from model to model.
 const LIGHT_BACKGROUND = 0xe4e8ee;
 const DARK_BACKGROUND = 0x000000;
 // The ground grid's lines are multiplied by this: as they are on the light background, and
@@ -239,7 +240,8 @@ const themeButton = document.getElementById('theme')!;
 function setDarkTheme(dark: boolean) {
   scene.background = new Color(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
   gridTint.set(dark ? 0x383838 : 0xffffff);
-  document.documentElement.classList.toggle('dark', dark);
+  document.documentElement.classList.toggle('light', !dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#e4e8ee');
   themeButton.setAttribute('aria-pressed', String(dark));
 }
 function storedTheme(): string | null {
@@ -249,8 +251,8 @@ function storedTheme(): string | null {
     return null;
   }
 }
-// A thumbnail is always drawn light.
-if (storedTheme() === 'dark' && !params.has('thumb')) setDarkTheme(true);
+// Dark unless the light theme was chosen. A thumbnail is always drawn light.
+setDarkTheme(storedTheme() !== 'light' && !params.has('thumb'));
 themeButton.addEventListener('click', () => {
   const dark = themeButton.getAttribute('aria-pressed') !== 'true';
   setDarkTheme(dark);
