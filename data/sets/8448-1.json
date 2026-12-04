@@ -211,15 +211,13 @@
     ]
   },
   "generated": {
-    "commit": "175e566b",
+    "commit": "eb429791",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 25,
+    "seconds": 31,
     "counts": {
-      "partly": 3,
-      "works": 4,
-      "not back": 1,
-      "torn": 1,
+      "partly": 4,
+      "works": 3,
       "no": 2,
       "skipped": 2
     },
@@ -315,7 +313,7 @@
         ],
         "cause": "not-driven",
         "detail": "p415 3647",
-        "seconds": 1.9
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -392,7 +390,7 @@
             ]
           ]
         ],
-        "seconds": 6.4
+        "seconds": 8.3
       },
       {
         "result": "works",
@@ -470,7 +468,7 @@
             0.47
           ]
         ],
-        "seconds": 1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -524,145 +522,152 @@
             ]
           ]
         ],
-        "seconds": 2.2
+        "seconds": 2.5
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.03,
-            0
-          ],
-          [
-            0,
-            -0.03
-          ]
-        ],
-        "rates": [
-          {
-            "p370 32184": [
-              0,
-              40
-            ],
-            "p384 32184": [
-              0,
-              0
-            ],
-            "p475 32196": [
-              0.0347,
-              110
-            ],
-            "p484 32196": [
-              0,
-              1.07e-13
-            ]
-          },
-          {
-            "p370 32184": [
-              0,
-              0
-            ],
-            "p384 32184": [
-              0,
-              40
-            ],
-            "p475 32196": [
-              0,
-              8.59e-13
-            ],
-            "p484 32196": [
-              0.0347,
-              110
-            ]
-          }
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "An early stop, by the hand judgement of decision 529: pressed up, the shock absorber lets the arm turn 0.23 rad, but the viewer stops it at 0.02 to 0.03 rad where the steering rack 32185 p345, read with no slide in its channel and no pinion, swings into the frame's axle p396. The check passes it on its 0.03 rad.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              3.67,
-              1.91
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
+              0.03,
               0
             ],
             [
-              3.67,
-              1.91
+              0,
+              -0.03
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "rates": [
+            {
+              "p370 32184": [
+                0,
+                40
+              ],
+              "p384 32184": [
+                0,
+                0
+              ],
+              "p475 32196": [
+                0.0347,
+                110
+              ],
+              "p484 32196": [
+                0,
+                1.07e-13
+              ]
+            },
+            {
+              "p370 32184": [
+                0,
+                0
+              ],
+              "p384 32184": [
+                0,
+                40
+              ],
+              "p475 32196": [
+                0,
+                8.59e-13
+              ],
+              "p484 32196": [
+                0.0347,
+                110
+              ]
+            }
+          ],
+          "back": [
             [
-              3.67,
-              1.91
+              [
+                3.67,
+                1.91
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
+              [
+                0,
+                0
+              ],
+              [
+                3.67,
+                1.91
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                3.67,
+                1.91
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                3.67,
+                1.91
+              ]
+            ]
+          ],
+          "strayed": [
+            "p476 32123a",
+            "p485 32123a"
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "movedBy": [
+            [
+              "p370 32184",
+              "p475 32196"
+            ],
+            [
+              "p384 32184",
+              "p484 32196"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              -1,
+              345,
+              396,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              345,
+              396,
               0,
               0
             ]
           ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              3.67,
-              1.91
-            ]
-          ]
-        ],
-        "strayed": [
-          "p476 32123a",
-          "p485 32123a"
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "movedBy": [
-          [
-            "p370 32184",
-            "p475 32196"
-          ],
-          [
-            "p384 32184",
-            "p484 32196"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            -1,
-            345,
-            396,
-            0,
-            0
-          ],
-          [
-            1,
-            1,
-            345,
-            396,
-            0,
-            0
-          ]
-        ],
-        "seconds": 1.3
+          "seconds": 1.7
+        }
       },
       {
         "result": "no",
@@ -726,7 +731,7 @@
             "for": "p270 32184"
           }
         ],
-        "seconds": 2.4
+        "seconds": 3
       },
       {
         "result": "skipped",
@@ -864,7 +869,7 @@
             0.43
           ]
         ],
-        "seconds": 3.8
+        "seconds": 4.5
       },
       {
         "result": "partly",
@@ -950,7 +955,7 @@
             1.17
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.6
       },
       {
         "result": "skipped",
@@ -996,11 +1001,11 @@
         "seconds": 0
       }
     ],
-    "peak": 789,
+    "peak": 777,
     "replay": {
-      "code": "065a71754471ef0c234c68da05895eb8bed6f59d7b984ab923cdb318f84f07d2",
+      "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "f1ecc5f5ab45b2252bd2a324e5e82c6af9770ea0a4ab876c4e18e09aebf74a39",
       "plan": "one",
       "readings": "c35beecef1844c4b9e5acd697c93d5f7022b619c18e4cfd08fbbae4c0a0704c2"
     }
