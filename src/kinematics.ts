@@ -5830,7 +5830,14 @@ function leastScrub(motions: number[][], slip: Slip, limit: number, usual = limi
   const travel = slip.travel.map((row) => motions.map((m) => dot(row, m)));
   const gram = (a: number[][]) => Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => a.reduce((sum, row) => sum + row[i] * row[j], 0)));
   const travelGram = gram(travel);
-  const scale = Math.max(1, ...travelGram.map((row, i) => row[i]), ...gram(scrub).map((row, i) => row[i]));
+  // What counts as none, of travel or of scrub: a hair of the most travel any motion gives
+  // (decision 520). Not of the most scrub as well: a car that can tip on its tyres has a direction
+  // whose lift, counted as scrub (see freeMotionsOf), is huge for its size (2.6e5 on the 8020 Building
+  // Set's car), and a tolerance taken from it was 2.6e-4, as much as rolling's travel (6.6e-4): part of
+  // the roll was taken for a direction with no travel, and milder tips for directions that don't scrub.
+  // Its road wheel, turned, tipped or pitched the car, which slid 690 LDU sideways for 0.166 rad where
+  // rolling goes 5 LDU, and came back 3,692 LDU off, a working function on a false roll.
+  const scale = Math.max(1, ...travelGram.map((row, i) => row[i]));
   const tiny = 1e-9 * scale;
 
   // Directions (in the motions' coordinates) with no travel, Z, and with unit travel, C.
