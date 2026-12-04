@@ -11,29 +11,6 @@
   },
   "curated": {
     "model": "models/8851-Excavator.mpd",
-    "airPairings": [
-      {
-        "cylinder": "p264 4701",
-        "port": "only",
-        "valve": "p17 8851-4694c01-f1",
-        "nozzle": null,
-        "source": "function 1's source: the book's cover diagram (magenta arrow) and the step 19 inset, first row (scans omr/instructions/8851-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the left valve works the boom cylinder (its base p264); which outlet is not read (decision 525)."
-      },
-      {
-        "cylinder": "p1050 4701",
-        "port": "only",
-        "valve": "p256 8851-4694c01-f1",
-        "nozzle": null,
-        "source": "function 2's source: the cover diagram (green arrow) and the step 19 inset, second row: the middle valve works the stick cylinder (its base p1050); which outlet is not read (decision 525)."
-      },
-      {
-        "cylinder": "p1055 4701",
-        "port": "only",
-        "valve": "p542 8851-4694c01-f1",
-        "nozzle": null,
-        "source": "function 3's source: the cover diagram (cyan arrow) and the step 19 inset, third row: the right valve works the bucket cylinder (its base p1055, its rod p1058); which outlet is not read (decision 525)."
-      }
-    ],
     "instructions": "omr/instructions/8851-1/ (scans; the excavator is pages 1-15, steps 1-19, the bulldozer after)",
     "functions": [
       {
@@ -142,7 +119,7 @@
     ]
   },
   "generated": {
-    "commit": "a35bdb56",
+    "commit": "d3d8692f",
     "freeParts": "wheels",
     "date": "2026-12-04",
     "seconds": 4,
@@ -168,12 +145,6 @@
       "p1049 127",
       "p1057 127",
       "p1061 128"
-    ],
-    "airTraced": [
-      "p264 4701 only port (both): p17 8851-4694c01-f1 outlet not read (paired in the set's data, no hose: function 1's source: the book's cover diagram (magenta arrow) and the step 19 inset, first row (scans omr/instructions/8851-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the left valve works the boom cylinder (its base p264); which outlet is not read (decision 525).)",
-      "p583 4701 only port (both): not traced, its hoses and junctions reach no valve or pump, only p459 73479, p537 4697a, p518 4697a, p149 4697a, p148 4697a",
-      "p1050 4701 only port (both): p256 8851-4694c01-f1 outlet not read (paired in the set's data, no hose: function 2's source: the cover diagram (green arrow) and the step 19 inset, second row: the middle valve works the stick cylinder (its base p1050); which outlet is not read (decision 525).)",
-      "p1055 4701 only port (both): p542 8851-4694c01-f1 outlet not read (paired in the set's data, no hose: function 3's source: the cover diagram (cyan arrow) and the step 19 inset, third row: the right valve works the bucket cylinder (its base p1055, its rod p1058); which outlet is not read (decision 525).)"
     ],
     "functions": [
       {
@@ -326,7 +297,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
         "result": "partly",
@@ -530,16 +501,16 @@
             0.1
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1
       }
     ],
     "peak": 477,
     "replay": {
-      "code": "bdfb4267dd4332cc62b2e7fe2a4b1e49d6a8b127ad601711e403c5bf22b10ea6",
+      "code": "d56d74afbca6bd541da9d4f30ddd065a0f0cb11ec2ffc48432fd34fcd94f6f05",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "bd3a20052da0353dfef587124dd2b33b1bba3094550ffe81b10a027bfc5e6f19"
+      "readings": "59fb400afb56b277d217ad39021b11e752efb246eaf13b3dd833980531bb43bd"
     }
   }
 }
