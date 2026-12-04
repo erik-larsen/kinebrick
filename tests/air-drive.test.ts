@@ -79,3 +79,26 @@ if (ready('omr/8868-1 Air Tech Claw Rig.mpd')) {
     });
   });
 } else describe.skip("the 8868's slew pair", () => it('needs the OMR files', () => {}));
+
+// A valve that feeds valves (decision 564): the 8110's fourth valve p826 sends the compressor's air to
+// the crane's rear mount (its outlet 0, to the distribution block p802) or its front mount (outlet 1,
+// to p1257), as book 5 page 43 shows; the crane, built at the rear, has its three valves behind p802.
+if (ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd')) {
+  describe("the 8110's crane valves behind its fourth valve", async () => {
+    const { mech, parts, traces } = await load('8110-1');
+    it('reads the three crane valves as fed through p826 outlet 0', () => {
+      expect((mech.airGates ?? []).map((g) => [g.valve, g.by, g.nozzle]).sort()).toEqual([[2282, 826, 'outlet 0'], [2560, 826, 'outlet 0'], [3196, 826, 'outlet 0']]);
+    });
+    it('drives each crane cylinder only with p826 down, else holds it closed upstream', () => {
+      const read = (p826: 'down' | 'middle' | 'up', valve: number) => airDrive(mech, parts, traces, new Map([[826, p826], [valve, 'up' as const]]));
+      for (const [valve, cylinder] of [[2282, 2319], [2560, 2628], [3196, 3164]]) {
+        expect(read('down', valve).drives.map((d) => [d.cylinder, d.stroke])).toEqual([[cylinder, 'extend']]);
+        for (const p826 of ['middle', 'up'] as const) {
+          const r = read(p826, valve);
+          expect(r.drives).toEqual([]);
+          expect(r.held.find((h) => h.cylinder === cylinder)?.why).toBe('closed upstream');
+        }
+      }
+    });
+  }, 240_000);
+} else describe.skip("the 8110's crane valves behind its fourth valve", () => it('needs the OMR files', () => {}));

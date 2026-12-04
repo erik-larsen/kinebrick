@@ -35,7 +35,7 @@ export interface AirHeld {
   joint: number;
   cylinder: number;
   piston: number;
-  why: 'closed' | 'no lever' | 'both ways'; // its valves in the middle; fed by no valve (a pump, or nothing traced); pressed both ways
+  why: 'closed' | 'no lever' | 'both ways' | 'closed upstream'; // its valves in the middle; fed by no valve (a pump, or nothing traced); pressed both ways; its valve gives the air, but a valve feeding that valve does not (decision 564)
 }
 
 // A one-port cylinder's slide whose port the valve's place vents (decision 562): the air neither
@@ -74,6 +74,15 @@ function cylinderSlide(mech: Mechanism, parts: PlacedPart[], cylinder: number, p
 // applied (see pairTraces).
 export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[], places: Map<number, Place>): AirDriveResult {
   const data = valveData();
+  // Whether a valve has air at its inlet: every valve feeding it (mech.airGates) gives the air to
+  // the outlet it is fed from, and has air itself.
+  const placeOf = (valve: number) => places.get(valve) ?? 'middle';
+  const fed = (valve: number, seen = new Set<number>()): boolean =>
+    (mech.airGates ?? []).filter((g) => g.valve === valve).every((g) => {
+      if (seen.has(g.by)) return false;
+      const v = data[base(parts[g.by].name)];
+      return !!v && v.joins[placeOf(g.by)].air === g.nozzle && fed(g.by, new Set([...seen, valve]));
+    });
   const drives: AirDrive[] = [];
   const held: AirHeld[] = [];
   const free: AirFree[] = [];
@@ -86,6 +95,7 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
     const pressed: { stroke: 'extend' | 'retract'; valve: number; place: Place }[] = [];
     let fedByLever = false;
     let vented = false;
+    let upstream = false;
     for (const t of ports) {
       if (t.valve === undefined || !t.nozzle || t.nozzle === 'inlet') continue;
       const v = data[base(parts[t.valve].name)];
@@ -93,7 +103,8 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
       fedByLever = true;
       const place = places.get(t.valve) ?? 'middle';
       // A one-port cylinder's port ("only"): air extends it; vented, its load returns it.
-      if (v.joins[place].air === t.nozzle) pressed.push({ stroke: t.port === 'only' || t.stroke !== 'retract' ? 'extend' : 'retract', valve: t.valve, place });
+      if (v.joins[place].air === t.nozzle && !fed(t.valve)) upstream = true;
+      else if (v.joins[place].air === t.nozzle) pressed.push({ stroke: t.port === 'only' || t.stroke !== 'retract' ? 'extend' : 'retract', valve: t.valve, place });
       else if (t.port === 'only' && v.joins[place].vents === t.nozzle) vented = true;
     }
     const ways = new Set(pressed.map((p) => p.stroke));
@@ -101,17 +112,18 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
       const p = pressed[0];
       drives.push({ joint: slide.joint, way: (p.stroke === 'extend' ? slide.extend : -slide.extend) as 1 | -1, cylinder, piston, stroke: p.stroke, valve: p.valve, place: p.place });
     } else if (vented && !ways.size) free.push({ joint: slide.joint, cylinder, piston, why: 'vented' });
-    else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : fedByLever ? 'closed' : 'no lever' });
+    else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : upstream ? 'closed upstream' : fedByLever ? 'closed' : 'no lever' });
   }
   return { drives, held, free };
 }
 
-// For each valve and each place of its lever, the others in the middle: the drive.
-export function airDriveByLever(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[], valves: number[]): Map<number, Record<Place, AirDriveResult>> {
+// For each valve and each place of its lever, the others in the middle, or as `others` sets them
+// (a valve feeding valves, set so that air reaches them: the 8110's p826): the drive.
+export function airDriveByLever(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[], valves: number[], others: Map<number, Place> = new Map()): Map<number, Record<Place, AirDriveResult>> {
   const result = new Map<number, Record<Place, AirDriveResult>>();
   for (const valve of valves) {
     const byPlace = {} as Record<Place, AirDriveResult>;
-    for (const place of PLACES) byPlace[place] = airDrive(mech, parts, traces, new Map([[valve, place]]));
+    for (const place of PLACES) byPlace[place] = airDrive(mech, parts, traces, new Map([...others, [valve, place]]));
     result.set(valve, byPlace);
   }
   return result;

@@ -121,10 +121,10 @@ export function findAirLines(
   cyls: WorldCylinder[],
   paths: PlacedPath[],
   pistonOf: Map<number, number> = new Map(),
-): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number>; traces: AirTrace[]; junctionRides: Map<number, number> } {
+): { lines: AirLine[]; misses: AirMiss[]; rides: Map<number, number>; traces: AirTrace[]; junctionRides: Map<number, number>; gates: AirGate[] } {
   // A tube end's bore: its radius, and how deep its socket is.
   const tubeEnd = (table.parts['71533k01.dat'] ?? []).find((c) => c.gender === 'F');
-  if (!tubeEnd) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map() };
+  if (!tubeEnd) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map(), gates: [] };
   const bore = tubeEnd.secs[0].radius;
   const depth = tubeEnd.secs.reduce((s, x) => s + x.length, 0);
   const lengthOf = (c: WorldCylinder) => c.secs.reduce((s, x) => s + x.length, 0);
@@ -133,7 +133,7 @@ export function findAirLines(
   const ports = cyls
     .filter((c) => PORT_ROLES.has(roles[c.part]) && c.gender === 'M' && c.secs.every((s) => s.shape === 'R') && c.secs.some((s) => Math.abs(s.radius - bore) < 0.5))
     .map((c, id) => ({ id, part: c.part, a: c.start.clone(), b: c.start.clone().addScaledVector(c.dir, lengthOf(c)), dir: c.dir.clone() }));
-  if (!ports.length) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map() };
+  if (!ports.length) return { lines: [], misses: [], rides: new Map(), traces: [], junctionRides: new Map(), gates: [] };
 
   // Where a point lies against a nozzle: off its axis, and past it (0 within it).
   const against = (p: Vector3, q: (typeof ports)[number]) => {
@@ -411,5 +411,39 @@ export function findAirLines(
       front = next;
     }
   }
-  return { lines, misses, rides: lines.length ? rides : new Map(), traces, junctionRides };
+
+  // What feeds each valve's inlet (decision 564): followed back through hoses and junctions to the
+  // first valve nozzle or pump, as a cylinder port is. Where that is another valve's outlet, the
+  // valve is gated by it: air reaches it only in that valve's places that give the air to that
+  // outlet (the 8110's crane valves behind its fourth valve p826, which sends the compressor's air to
+  // the rear mount or the front one).
+  const gates: AirGate[] = [];
+  for (const v of valves) {
+    const seen = new Set([v.inlet.id]);
+    let found = -1;
+    for (let front = [v.inlet.id]; front.length && found < 0; ) {
+      const next: number[] = [];
+      for (const x of front) for (const y of links.get(x) ?? []) {
+        if (seen.has(y) || found >= 0) continue;
+        seen.add(y);
+        // Another valve's inlet on the way is fed from the same line (the 8110's crane valves, inlet
+        // to inlet through T-pieces): passed by, as the line goes on through the junction.
+        const hit = nozzleOf.get(y);
+        if ((hit && hit.nozzle !== 'inlet') || roles[ports[y].part] === 'air pump') found = y;
+        else if (roles[ports[y].part] === 'air junction') next.push(y);
+      }
+      front = next;
+    }
+    const hit = found >= 0 ? nozzleOf.get(found) : undefined;
+    if (hit && hit.valve !== v.part && hit.nozzle && hit.nozzle !== 'inlet') gates.push({ valve: v.part, by: hit.valve, nozzle: hit.nozzle });
+  }
+  return { lines, misses, rides: lines.length ? rides : new Map(), traces, junctionRides, gates };
+}
+
+// A valve fed through another valve's outlet: `valve` gets air only where `by`'s place gives the
+// air to `nozzle` (decision 564).
+export interface AirGate {
+  valve: number;
+  by: number;
+  nozzle: 'outlet 0' | 'outlet 1';
 }

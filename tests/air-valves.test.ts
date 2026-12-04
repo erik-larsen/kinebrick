@@ -32,7 +32,7 @@ if (existsSync('ldraw/parts/4694c01-f2.dat')) {
           const n = line.trim().split(/\s+/).slice(2, 14).map(Number);
           expect(n.slice(0, 3)).toEqual(v.lever.at);
           // A lever whose neutral turn is not the casing's (the V2 valve's rotor): that turn, turned.
-          const k = v.lever.neutral;
+          const k = (v.lever as { neutral?: number[] }).neutral;
           const neutral = k ? new Matrix4().set(k[0], k[1], k[2], 0, k[3], k[4], k[5], 0, k[6], k[7], k[8], 0, 0, 0, 0, 1) : new Matrix4();
           const turned = new Matrix4().makeRotationAxis(new Vector3(...v.lever.axis), (v.lever.places[place] * Math.PI) / 180).multiply(neutral);
           const e = turned.elements; // column-major
