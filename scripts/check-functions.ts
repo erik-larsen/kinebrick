@@ -81,6 +81,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.ts';
+import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
@@ -301,13 +302,15 @@ interface Fn {
 // Given `only`, just that function (by its place in the list) is checked, and only its model is
 // loaded: the others' entries are left out (null), for a set checked a function to a process
 // (see SPLIT_OVER).
-async function check(set: { curated: { model: string; functions: Fn[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
+async function check(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
   const { model, functions } = set.curated;
   // What each function came to the last time, for --causes: for a held one, what was found (see holds.ts).
   const priors = (set.generated?.functions ?? []).map(foundOf);
   const modelOf = (fn: Fn) => fn.model ?? model;
   const checked: Checked[] = [];
   const loose: string[] = [];
+  const airPast: string[] = [];
+  const airTraced: string[] = [];
   // The errata applied to its models, and those refused (see src/errata.ts).
   const errata = { applied: [] as string[], refused: [] as string[] };
   // Each model's readings, for a later check to tell whether this one can have changed (see Kept).
@@ -316,14 +319,16 @@ async function check(set: { curated: { model: string; functions: Fn[] }; generat
   for (const m of new Set(functions.map(modelOf))) {
     const mine = functions.flatMap((fn, i) => (modelOf(fn) === m && wanted(i) ? [i] : []));
     if (mine.length === 0) continue;
-    const found = await checkModel(m, mine.map((i) => functions[i]), mine.map((i) => priors[i]));
+    const found = await checkModel(m, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? set.curated.airPairings : []);
     mine.forEach((i, at) => (checked[i] = found.checked[at]));
     loose.push(...found.loose.map((p) => (m === model ? p : `${p} in ${m}`)));
+    airPast.push(...found.airPast.map((p) => (m === model ? p : `${p} in ${m}`)));
+    airTraced.push(...found.airTraced.map((p) => (m === model ? p : `${p} in ${m}`)));
     errata.applied.push(...found.errata.applied);
     errata.refused.push(...found.errata.refused);
     readings.push(found.readings);
   }
-  return { counts: countsOf(checked), loose, ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
+  return { counts: countsOf(checked), loose, ...(airPast.length ? { airPast } : {}), ...(airTraced.length ? { airTraced } : {}), ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
 }
 
 // Whether a function that left a part not back came back torn (a part left more than BACK LDU
@@ -399,7 +404,7 @@ function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, 
 }
 
 // Checks functions on one model: each one's result, and the model's loose parts.
-async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[]) {
+async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[], pairings: AirPairing[] = []) {
   // A model from the OMR, or a changed copy of one (see invariance.ts), is read with the library's
   // connections.
   const loaded = await loadModel(model, model.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(model));
@@ -1820,7 +1825,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     return { ...found, seconds };
   });
-  return { checked, loose: mech.loose.map(name), errata: loaded.errata, readings: { model, inputs, log } };
+  // A pneumatic piston built past its stroke (decision 514, see airCylinders): listed, an erratum candidate.
+  const airPast = (mech.airCylinders ?? []).flatMap((a: { cylinder: number; piston: number; past?: number }) => (a.past ? [`${name(a.piston)} in ${name(a.cylinder)}: ${Math.round(a.past * 100) / 100} LDU past its stroke`] : []));
+  // Each cylinder port's hose followed back to its valve or pump, or why not (decision 523, see
+  // findAirLines): one line a port, read only.
+  // A port no hose reaches takes its valve from the set's pairing, if it has one (decision 525).
+  const airTraced = pairTraces(mech.airTraces ?? [], pairings, parts).map((t: AirTrace) => `${name(t.cylinder)} ${t.port} port (${t.stroke}): ${t.valve !== undefined ? `${name(t.valve)} ${t.nozzle ?? 'outlet not read'}` : t.pump !== undefined ? `pump ${name(t.pump)}` : `not traced, ${t.why}`}${t.via.length ? ` via ${t.via.map(name).join(', ')}` : ''}${t.offBy ? ` (a hose end ${t.offBy} LDU outside its nozzle, joined within the reach)` : ''}${t.paired ? ` (paired in the set's data, no hose: ${t.paired})` : ''}`);
+  return { checked, loose: mech.loose.map(name), airPast, airTraced, errata: loaded.errata, readings: { model, inputs, log } };
 }
 
 // One control's share of a function's check (see checkModel's workWay), as data: what a process
@@ -2230,6 +2241,7 @@ async function main() {
       if ('functions' in found && data.generated) data.generated = { ...data.generated, causes: commit, functions: found.functions };
     } else {
       if ('functions' in found) for (const line of changes(data.curated.functions, data.generated?.functions ?? [], found.functions)) console.log(`${data.set}: ${proposed ? 'with proposed errata: ' : ''}${line}`);
+      if ('airPast' in found && found.airPast?.length) console.log(`${data.set}: pneumatic pistons built past their stroke (erratum candidates): ${found.airPast.join('; ')}`);
       if ('errata' in found && found.errata) console.log(`${data.set}: errata applied: ${found.errata.applied.join(', ') || 'none'}${found.errata.refused.length ? `; refused: ${found.errata.refused.join('; ')}` : ''}`);
       // A track drawn link by link isn't read as a track: the set's results say so (see unread-tracks.ts).
       const unread = unreadTracks(modelsOf(data.curated));
@@ -2342,12 +2354,16 @@ async function main() {
     let failed: Found | null = null;
     const processes: (Process | null)[] = [];
     const loose = new Map<string, string[]>(); // each model's loose parts
+    const airPast = new Map<string, string[]>(); // each model's pneumatic pistons built past their stroke
+    const airTraced = new Map<string, string[]>(); // each model's cylinder ports followed back to their valves
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
     const functionDone = () => {
       const applied = [...errata.values()].flatMap((e) => e.applied);
       const refused = [...errata.values()].flatMap((e) => e.refused);
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...ofErrata, functions: checked }, total, processes);
+      const past = models.flatMap((m) => airPast.get(m) ?? []);
+      const traced = models.flatMap((m) => airTraced.get(m) ?? []);
+      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
     };
     // Checks function i in a process (its control `way` only, if given): its entry, or null if the
     // process failed.
@@ -2362,6 +2378,8 @@ async function main() {
       }
       processes.push(found.readings ? { only: i, way, readings: found.readings } : null);
       loose.set(modelOf(functions[i]), found.loose);
+      if (found.airPast?.length) airPast.set(modelOf(functions[i]), found.airPast);
+      if (found.airTraced?.length) airTraced.set(modelOf(functions[i]), found.airTraced);
       if (found.errata) errata.set(modelOf(functions[i]), found.errata);
       const peak = (found as { peak?: number }).peak;
       return { ...found.functions[i], ...(peak ? { peak } : {}) };

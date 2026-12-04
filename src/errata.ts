@@ -3,7 +3,8 @@
 // check, the viewer and every script that reads a set's model, so they all read the same model.
 // A file you open yourself is never corrected.
 //
-// Each entry changes one type-1 line of the file (a part, or a submodel's placement), named by the
+// Each entry changes one type-1 line of the file (a part, or a submodel's placement), or a point or
+// cap of an LDCad path (a "0 !LDCAD PATH_POINT" or "PATH_CAP" line, moved by its posOri), named by the
 // file it's in (the submodel's name, or "" for the main model) and its full text as the OMR has
 // it, compared with its spaces evened out; and by the part number it gives today ("p1059 15458"),
 // as people read it and as a second check. An entry whose line isn't found exactly once, or whose
@@ -131,6 +132,17 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
     }
     if (e.what === 'remove') {
       target[found[0]] = `${REMOVED} ${target[found[0]].trim()}`;
+      applied.push(e.id);
+      continue;
+    }
+    // A point or cap of an LDCad path (a hose, a string): its place and orientation are the twelve
+    // numbers of its posOri, moved as a part's are (decision 524: a hose's end moved to its nozzle).
+    const meta = /^(\s*0\s+!LDCAD\s+PATH_(?:POINT|CAP)\b.*\[posOri=)([^\]]*)(\].*)$/.exec(target[found[0]]);
+    if (meta) {
+      const nums = meta[2].trim().split(/\s+/);
+      if (e.position) nums.splice(0, 3, ...e.position.map(String));
+      if (e.orientation) nums.splice(3, 9, ...e.orientation.map(String));
+      target[found[0]] = `${meta[1]}${nums.join(' ')}${meta[3]}`;
       applied.push(e.id);
       continue;
     }

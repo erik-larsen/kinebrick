@@ -6,6 +6,7 @@
 // the LDraw library on disk (scripts/pack-models.ts); the viewer packs a model you open from your
 // own computer the same way, fetching the files from an LDraw library online (src/library.ts).
 
+import { Matrix4 } from 'three';
 import { normalizePartName } from './connections.ts';
 import { embeddedParts, modelFiles, parseModel, partLine, PIECES_AFTER, PIECES_LAST, PlacedPart, PlacedPath, PlacedShape } from './ldr.ts';
 
@@ -105,12 +106,33 @@ export async function packModel(
   // their pieces read as theirs in turn (a linear actuator's old name, moved to its shortcut).
   const placed = [...new Set([...modelFiles(source).values()].flat().flatMap((line) => references(line)))].sort();
   const pieces: Record<string, string[]> = {};
+  // An embedded copy of a shortcut the library reads as its pieces, which comes to the same parts
+  // at the same places, is read as the library's (see libraryCopy): the files it takes to tell,
+  // read first.
+  const cache = new Map<string, string | null>();
+  const fetch = async (names: string[]) => {
+    for (let round = names; round.length; ) {
+      const todo = [...new Set(round)].filter((n) => !cache.has(n) && !embedded.has(n));
+      const texts = await Promise.all(todo.map(readFile));
+      todo.forEach((n, i) => cache.set(n, texts[i]));
+      round = todo.flatMap((n, i) => (texts[i] && SHORTCUT.test(texts[i]!) ? references(texts[i]!) : []));
+    }
+  };
+  const copies = placed.filter((file) => embedded.has(file));
+  await fetch(copies.flatMap((file) => [...libraryCandidates(file), ...references(embedded.get(file)!)]));
+  await fetch([...cache.values()].flatMap((t) => (t && SHORTCUT.test(t) ? references(t) : [])));
+  const asLibrary = new Map<string, string>();
+  for (const file of copies) {
+    const lib = libraryCopy(file, embedded, roles, (n) => cache.get(n) ?? null);
+    if (lib) asLibrary.set(file, lib);
+  }
   // Read with the model file's own text where it embeds the file (see piecesRole, piecesLines).
-  const isSplit = (file: string) => piecesRole(file, roles, embedded) !== undefined;
+  const isSplit = (file: string) => asLibrary.has(file) || piecesRole(file, roles, embedded) !== undefined;
   const split = placed.filter(isSplit);
   for (const file of split) {
     if (pieces[file]) continue;
-    pieces[file] = piecesLines(piecesRole(file, roles, embedded)!, await read(file));
+    const lib = asLibrary.get(file);
+    pieces[file] = lib ? piecesLines(piecesRole(lib, roles, new Map())!, (await readFile(lib)) ?? '') : piecesLines(piecesRole(file, roles, embedded)!, await read(file));
     split.push(...pieces[file].flatMap((line) => references(line)).filter(isSplit));
   }
   const { parts, shapes, paths } = parseModel(source, isPrimitive, (file) => pieces[file] ?? null);
@@ -125,6 +147,9 @@ export async function packModel(
   // references at a time (each round's files read all at once).
   const included = new Map<string, string>();
   if (parts.some((p) => p.removed)) included.set(REMOVED_FILE, '0 A part removed by an erratum: nothing to draw');
+  // The library's shortcut each copy read as its pieces is a copy of, so that the packed file holds
+  // all it takes to read it again so.
+  for (const lib of new Set(asLibrary.values())) included.set(lib, cache.get(lib) ?? '');
   for (const s of shapes) included.set(shapeName(s.submodel), s.lines.join('\n'));
   let round = [...references(model), ...shapes.flatMap((s) => references(s.lines.join('\n')))];
   while (round.length) {
@@ -140,4 +165,74 @@ export async function packModel(
   let text = `0 FILE ${name}.ldr\n${colours}\n${model}\n`;
   for (const [file, lines] of included) text += `\n0 NOFILE\n0 FILE ${packedName(file)}\n${smallS(lines).trimEnd()}\n`;
   return { text, parts, shapes, paths, primitives: placed.filter(isPrimitive), pieces, titles, files: included.size, missing };
+}
+
+// An embedded copy of a library shortcut read as the library's pieces (decision 562): a model file
+// may embed its own copy of a shortcut ("8851 - 4694c01-f1.dat", an older text of the library's
+// 4694c01-f1), whose own pieces are older parts with no connection points (4694 and 4713, where the
+// library's is 4694c04 and 4695). Where the copy's lines come to the same parts at the same places
+// as the library's file, flattened through any shortcuts on either side, it is the same part, and
+// it is read as the library's pieces. The same places: within AXIS_TOLERANCE (0.5 LDU) and the turn's
+// every entry within ANGLE_TOLERANCE (0.035), the tolerances a fit uses for its points and directions
+// (src/inference/shared.ts).
+const SAME_AT = 0.5;
+const SAME_TURN = 0.035;
+const SHORTCUT = /^\s*0\s+!LDRAW_ORG\s+(?:Unofficial_)?Shortcut\b/m;
+export interface FlatPiece {
+  name: string; // the part file, without a model's "8851 - " prefix
+  matrix: Matrix4;
+}
+const plainName = (name: string) => normalizePartName(name).replace(/^.* - /, '');
+// The parts a file's lines come to, flattened through every shortcut among them: `read` gives a
+// file's text by the name a line places it by (the model file's own copy first, then the library's).
+export function flatPieces(text: string, read: (name: string) => string | null, at = new Matrix4(), depth = 0): FlatPiece[] {
+  const out: FlatPiece[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim().split(/\s+/);
+    if (t[0] !== '1' || t.length < 15) continue;
+    const [x, y, z, a, b, c, d, e, f, g, h, i] = t.slice(2, 14).map(Number);
+    const m = at.clone().multiply(new Matrix4().set(a, b, c, x, d, e, f, y, g, h, i, z, 0, 0, 0, 1));
+    const name = normalizePartName(t.slice(14).join(' '));
+    const sub = depth < 8 ? read(name) : null;
+    if (sub !== null && SHORTCUT.test(sub)) out.push(...flatPieces(sub, read, m, depth + 1));
+    else out.push({ name: plainName(name), matrix: m });
+  }
+  return out;
+}
+// Whether two lists of parts are the same parts at the same places, in any order.
+export function samePieces(a: FlatPiece[], b: FlatPiece[]): boolean {
+  if (a.length !== b.length) return false;
+  const left = [...b];
+  for (const p of a) {
+    const k = left.findIndex((q) => q.name === p.name && p.matrix.elements.every((v, j) => Math.abs(v - q.matrix.elements[j]) <= (j >= 12 && j < 15 ? SAME_AT : SAME_TURN)));
+    if (k < 0) return false;
+    left.splice(k, 1);
+  }
+  return true;
+}
+
+// The library names an embedded copy may be a copy of: its name without the model's prefix, the
+// OMR's ("8851 - 4694c01-f1.dat") or the one models/ files use ("8851-4694c01-f1.dat"; a library
+// name may itself start with digits and a dash, as 74981-f1.dat does, so both are tried).
+export function libraryCandidates(file: string): string[] {
+  const sub = file.startsWith('s/') ? 's/' : '';
+  const name = file.slice(sub.length);
+  return [...new Set([name.replace(/^.* - /, ''), name.replace(/^\d+-/, '')].filter((n) => n !== name).map((n) => sub + n))];
+}
+
+// The library's name for an embedded copy that is read as the library's pieces (decision 562): a
+// copy of a shortcut the library reads as its pieces (a role of piecesRole), whose lines come to
+// the same parts at the same places as the library's file (samePieces), or undefined. `read` gives
+// the library's files by name.
+export function libraryCopy(file: string, embedded: Map<string, string>, roles: Record<string, string>, read: (name: string) => string | null): string | undefined {
+  const own = embedded.get(file);
+  if (own === undefined) return undefined;
+  for (const lib of libraryCandidates(file)) {
+    if (!piecesRole(lib, roles, new Map())) continue;
+    const text = read(lib);
+    if (text === null) continue;
+    const readOwn = (n: string) => embedded.get(n) ?? read(n);
+    if (samePieces(flatPieces(own, readOwn), flatPieces(text, read))) return lib;
+  }
+  return undefined;
 }

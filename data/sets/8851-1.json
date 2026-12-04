@@ -11,6 +11,29 @@
   },
   "curated": {
     "model": "models/8851-Excavator.mpd",
+    "airPairings": [
+      {
+        "cylinder": "p264 4701",
+        "port": "only",
+        "valve": "p17 4694c04",
+        "nozzle": null,
+        "source": "function 1's source: the book's cover diagram (magenta arrow) and the step 19 inset, first row (scans omr/instructions/8851-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the left valve works the boom cylinder (its base p264); which outlet is not read (decision 525)."
+      },
+      {
+        "cylinder": "p1050 4701",
+        "port": "only",
+        "valve": "p256 4694c04",
+        "nozzle": null,
+        "source": "function 2's source: the cover diagram (green arrow) and the step 19 inset, second row: the middle valve works the stick cylinder (its base p1050); which outlet is not read (decision 525)."
+      },
+      {
+        "cylinder": "p1055 4701",
+        "port": "only",
+        "valve": "p542 4694c04",
+        "nozzle": null,
+        "source": "function 3's source: the cover diagram (cyan arrow) and the step 19 inset, third row: the right valve works the bucket cylinder (its base p1055, its rod p1058); which outlet is not read (decision 525)."
+      }
+    ],
     "instructions": "omr/instructions/8851-1/ (scans; the excavator is pages 1-15, steps 1-19, the bulldozer after)",
     "functions": [
       {
@@ -19,7 +42,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: cover diagram (magenta arrow), steps 4-7, 14 and the step 19 inset (first row); the hose from this valve runs to the boom cylinder's base in the model",
-        "control": "p17 8851-4694c01-f1",
+        "control": "p17 4694c04",
         "moves": [
           "p1038 3703",
           "p261 337",
@@ -39,7 +62,7 @@
           "pneumatic-cylinder: stick"
         ],
         "source": "book: cover diagram (green arrow), arm steps 3-4 and 14, the step 19 inset (second row); the hose from this valve runs up the boom to the stick cylinder's base in the model",
-        "control": "p256 8851-4694c01-f1",
+        "control": "p256 4694c04",
         "moves": [
           "p1034 3703 against p1038 3703",
           "p1047 337 against p1038 3703",
@@ -58,7 +81,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: cover diagram (cyan arrow), arm steps 4-6, the step 19 inset (third row); the hose from this valve runs to the bucket cylinder's base in the model",
-        "control": "p542 8851-4694c01-f1",
+        "control": "p542 4694c04",
         "moves": [
           "p1070 4700 against p1034 3703",
           "p1058 337 against p1034 3703",
@@ -119,10 +142,10 @@
     ]
   },
   "generated": {
-    "commit": "39c7588b",
+    "commit": "da06f4fe",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 4,
+    "seconds": 3,
     "counts": {
       "no": 3,
       "skipped": 1,
@@ -145,6 +168,11 @@
       "p1049 127",
       "p1057 127",
       "p1061 128"
+    ],
+    "airTraced": [
+      "p264 4701 only port (both): p17 4694c04 inlet",
+      "p1050 4701 only port (both): p256 4694c04 inlet",
+      "p1055 4701 only port (both): p542 4694c04 inlet"
     ],
     "functions": [
       {
@@ -171,7 +199,7 @@
           []
         ],
         "why": [
-          "p17 8851-4694c01-f1 is part of the frame"
+          "p17 4694c04 is part of the frame"
         ],
         "judged": [
           0
@@ -202,7 +230,7 @@
           []
         ],
         "why": [
-          "p256 8851-4694c01-f1 is part of the frame"
+          "p256 4694c04 is part of the frame"
         ],
         "judged": [
           0
@@ -233,7 +261,7 @@
           []
         ],
         "why": [
-          "p542 8851-4694c01-f1 is part of the frame"
+          "p542 4694c04 is part of the frame"
         ],
         "judged": [
           0
@@ -297,7 +325,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -501,16 +529,16 @@
             0.1
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.9
       }
     ],
-    "peak": 480,
+    "peak": 472,
     "replay": {
-      "code": "eda579bd997e83b899f129f62120d98a8d83bae7533d16df46d01e41a4d53c91",
+      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "59fb400afb56b277d217ad39021b11e752efb246eaf13b3dd833980531bb43bd"
+      "readings": "50674861d0587c88e2264dc62d8c071bbdd0465900ecd99fcd21448b906e9935"
     }
   }
 }
