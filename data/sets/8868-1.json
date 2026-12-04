@@ -171,9 +171,9 @@
     ]
   },
   "generated": {
-    "commit": "0a6d9b33",
-    "date": "2026-12-03",
-    "seconds": 55,
+    "commit": "3de2fb71",
+    "date": "2026-12-04",
+    "seconds": 66,
     "counts": {
       "works": 4,
       "no": 4,
@@ -452,6 +452,21 @@
       "p3352 8868-1 - 166285d",
       "p3353 8868-1 - 166285b"
     ],
+    "airPast": [
+      "p3206 2944c01 in p3204 2947a: 1.46 LDU past its stroke"
+    ],
+    "airTraced": [
+      "p1407 2793 base port (extend): p1952 4694c04 outlet 0 via p1524 4697a",
+      "p1407 2793 rod port (retract): p1952 4694c04 outlet 1 via p1523 4697a",
+      "p1410 2793 base port (extend): p1952 4694c04 outlet 1 via p1523 4697a",
+      "p1410 2793 rod port (retract): p1952 4694c04 outlet 0 via p1524 4697a",
+      "p2183 2793 base port (extend): p1951 4694c04 outlet 0",
+      "p2183 2793 rod port (retract): p1951 4694c04 outlet 1",
+      "p2742 2793 base port (extend): p1950 4694c04 outlet 0",
+      "p2742 2793 rod port (retract): p1950 4694c04 outlet 1",
+      "p3204 2947a base port (extend): not traced, no hose on this port: the nearest hose end is 84.8 LDU off",
+      "p3204 2947a rod port (retract): not traced, no hose on this port: the nearest hose end is 84.8 LDU off"
+    ],
     "errata": {
       "applied": [
         "rod-line-1368-on-its-piston",
@@ -482,7 +497,7 @@
             ],
             "p2721 2943ac01": [
               0.0667,
-              3.79e-14
+              0
             ]
           }
         ],
@@ -510,7 +525,7 @@
             ]
           ]
         ],
-        "seconds": 4.9
+        "seconds": 5.6
       },
       {
         "result": "works",
@@ -568,7 +583,7 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -634,7 +649,7 @@
           [],
           []
         ],
-        "seconds": 13.3
+        "seconds": 17.1
       },
       {
         "result": "works",
@@ -660,7 +675,7 @@
           {
             "p27 3707": [
               2,
-              2.73e-13
+              4.63e-13
             ],
             "p1975 4185a": [
               2,
@@ -668,7 +683,7 @@
             ],
             "p2898 2853": [
               7.18,
-              3.83e-13
+              3.18e-13
             ],
             "p2910 2851": [
               2.81e-8,
@@ -678,7 +693,7 @@
           {
             "p27 3707": [
               2,
-              3.93e-13
+              3.88e-13
             ],
             "p1975 4185a": [
               2,
@@ -686,7 +701,7 @@
             ],
             "p2898 2853": [
               7.18,
-              2.75e-13
+              3e-13
             ],
             "p2910 2851": [
               0,
@@ -696,7 +711,7 @@
           {
             "p27 3707": [
               2,
-              5.34e-13
+              3.11e-13
             ],
             "p1975 4185a": [
               2,
@@ -704,7 +719,7 @@
             ],
             "p2898 2853": [
               7.18,
-              3.72e-13
+              2.96e-13
             ],
             "p2910 2851": [
               0,
@@ -722,7 +737,7 @@
             ],
             "p2898 2853": [
               7.18,
-              3e-13
+              2.88e-13
             ],
             "p2910 2851": [
               8.43e-8,
@@ -854,7 +869,7 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 27.7
+        "seconds": 33.9
       },
       {
         "result": "no",
@@ -886,7 +901,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "no",
@@ -988,13 +1003,13 @@
         "seconds": 0
       }
     ],
-    "peak": 661,
+    "peak": 635,
     "replay": {
-      "code": "b903ed7cc648eecfd14acaf8db73f8b4eaba15119d7e66f01691874b936baf47",
+      "code": "9336f0ccb757afd660a586506e82030668e3dcd1c90c8f52345567d4c3e87645",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1b75d60ec6a41c7af7614c66d4146229b78cf2efbf793644f0c092c4b8a7fde3"
+      "readings": "10fc7df86e7e159da806f375b61ef8c064d9ac5f250c6e6dde10edbaf895b4a8"
     }
   }
 }

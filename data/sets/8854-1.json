@@ -169,9 +169,9 @@
     ]
   },
   "generated": {
-    "commit": "0a6d9b33",
-    "date": "2026-12-03",
-    "seconds": 13,
+    "commit": "3de2fb71",
+    "date": "2026-12-04",
+    "seconds": 21,
     "counts": {
       "works": 5,
       "partly": 3,
@@ -220,6 +220,12 @@
       "p952 4185",
       "p953 3704",
       "p956 3022"
+    ],
+    "airTraced": [
+      "p692 2793 base port (extend): p535 4694c04 outlet 1 via p558 4697a",
+      "p692 2793 rod port (retract): p535 4694c04 outlet 0 via p559 4697a",
+      "p695 2793 base port (extend): p535 4694c04 outlet 1 via p558 4697a",
+      "p695 2793 rod port (retract): p535 4694c04 outlet 0 via p559 4697a"
     ],
     "functions": [
       {
@@ -270,7 +276,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -321,7 +327,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -371,7 +377,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -465,7 +471,7 @@
             1.1
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -490,7 +496,7 @@
             ],
             "p811 3709b against p533 3709b": [
               0,
-              1.15e-129
+              2.86e-130
             ],
             "p903 2428 against p811 3709b": [
               0,
@@ -504,7 +510,7 @@
             ],
             "p811 3709b against p533 3709b": [
               0,
-              1.15e-129
+              2.86e-130
             ],
             "p903 2428 against p811 3709b": [
               0,
@@ -592,11 +598,11 @@
             ],
             "p897 3482 against p811 3709b": [
               0,
-              6.53e-49
+              3.37e-47
             ],
             "p811 3709b against p533 3709b": [
               0,
-              1.42e-48
+              2.65e-47
             ]
           }
         ],
@@ -632,36 +638,33 @@
         ],
         "cause": "loose-part",
         "detail": "p903 2428",
-        "seconds": 0.9
+        "seconds": 1
       },
       {
         "result": "partly",
         "turned": [
           [
-            0.31,
+            0.8,
             -0.01
           ]
-        ],
-        "still": [
-          "p692 2793 against p533 3709b"
         ],
         "rates": [
           {
             "p694 2796c01 against p692 2793": [
-              1,
-              80.4
+              0.00000206,
+              71.8
             ],
             "p697 2796c01 against p695 2793": [
-              1,
-              80.4
+              0.00000206,
+              71.8
             ],
             "p692 2793 against p533 3709b": [
-              0,
-              0
+              0.203,
+              2.84
             ],
             "p903 2428 against p811 3709b": [
-              0.00000121,
-              4.99e-12
+              9.52e-7,
+              3.72e-12
             ]
           }
         ],
@@ -691,7 +694,7 @@
         ],
         "stop": [
           [
-            "limit",
+            "stuck",
             "limit"
           ]
         ],
@@ -706,14 +709,6 @@
         "collisionStops": [
           [
             0,
-            1,
-            694,
-            747,
-            0.31,
-            0.31
-          ],
-          [
-            0,
             -1,
             686,
             812,
@@ -721,7 +716,7 @@
             0.01
           ]
         ],
-        "seconds": 0.9
+        "seconds": 4.3
       },
       {
         "result": "skipped",
@@ -843,20 +838,20 @@
           [],
           []
         ],
-        "seconds": 2.9
+        "seconds": 4.2
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 474,
+    "peak": 442,
     "replay": {
-      "code": "b903ed7cc648eecfd14acaf8db73f8b4eaba15119d7e66f01691874b936baf47",
+      "code": "9336f0ccb757afd660a586506e82030668e3dcd1c90c8f52345567d4c3e87645",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f6a327de3eefa61434defa93e8e2d85562f3477b3af729abc3738ad68c3e2b5e"
+      "readings": "27666f2ec1746ea9864be575835782cc034b1699effda757495b90a6d215b840"
     }
   }
 }

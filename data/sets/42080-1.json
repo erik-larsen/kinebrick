@@ -129,9 +129,9 @@
     ]
   },
   "generated": {
-    "commit": "0a6d9b33",
-    "date": "2026-12-03",
-    "seconds": 114,
+    "commit": "3de2fb71",
+    "date": "2026-12-04",
+    "seconds": 135,
     "counts": {
       "partly": 1,
       "no": 3,
@@ -364,6 +364,14 @@
       "p2055 18654",
       "p2056 6117"
     ],
+    "airTraced": [
+      "p1421 2947b base port (extend): not traced, its hoses and junctions reach no valve or pump, only p1555 99021, p1382 99021",
+      "p1421 2947b rod port (retract): not traced, its hoses and junctions reach no valve or pump, only p1383 99021",
+      "p1946 19466c01 base port (extend): not traced, its hoses and junctions reach no valve or pump, only p1097 4697b, p1949 19466c01",
+      "p1946 19466c01 rod port (retract): not traced, its hoses and junctions reach no valve or pump, only p1148 4697b, p1949 19466c01",
+      "p1949 19466c01 base port (extend): not traced, its hoses and junctions reach no valve or pump, only p1097 4697b, p1946 19466c01",
+      "p1949 19466c01 rod port (retract): not traced, its hoses and junctions reach no valve or pump, only p1148 4697b, p1946 19466c01"
+    ],
     "functions": [
       {
         "result": "partly",
@@ -395,11 +403,11 @@
             [
               [
                 223.71,
-                79.5
+                146.72
               ],
               [
-                284.73,
-                149.59
+                286.89,
+                124.26
               ]
             ]
           ],
@@ -407,11 +415,11 @@
             [
               [
                 223.71,
-                79.5
+                146.72
               ],
               [
-                284.73,
-                149.59
+                286.89,
+                124.26
               ]
             ]
           ],
@@ -438,7 +446,7 @@
               0.1
             ]
           ],
-          "seconds": 54
+          "seconds": 57.4
         }
       },
       {
@@ -470,7 +478,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "no",
@@ -543,7 +551,7 @@
             ]
           ]
         ],
-        "seconds": 4.3
+        "seconds": 6.9
       },
       {
         "result": "works",
@@ -597,7 +605,7 @@
         "strayed": [
           "p2056 6117"
         ],
-        "seconds": 6.3
+        "seconds": 9.7
       },
       {
         "result": "no",
@@ -660,7 +668,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 0.6
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -697,7 +705,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -919,16 +927,16 @@
           [],
           []
         ],
-        "seconds": 43.5
+        "seconds": 55.1
       }
     ],
-    "peak": 800,
+    "peak": 811,
     "replay": {
-      "code": "b903ed7cc648eecfd14acaf8db73f8b4eaba15119d7e66f01691874b936baf47",
+      "code": "9336f0ccb757afd660a586506e82030668e3dcd1c90c8f52345567d4c3e87645",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "cc3cd532d79521b17d4d1a5ec89eb5a3bf876f4d1b5529e1496658821ea7693d",
       "plan": "one",
-      "readings": "78120a98bb3b2166b01503f441760ab7d368d73f8b35aeec9d6e7e4d378d98b5"
+      "readings": "b7a7e59aa1752dc99cf8d8787f2eaa9cde7c24bc81a8ed6633ec11b2852cc1e6"
     }
   }
 }
