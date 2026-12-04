@@ -27,7 +27,50 @@
       "id": "lan-test-runners",
       "kind": "Your choice",
       "title": "Test runners: start the build",
-      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. On each iMac: Remote Login for that account only, Node.js 26.13.0 and git; a short setup note comes with the build.",
+      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. The setup steps for each iMac are below; steps 8 and 9 come out of the build.",
+      "steps": [
+        {
+          "title": "On each iMac now",
+          "numbered": true,
+          "items": [
+            "macOS Sequoia, up to date.",
+            "Xcode command line tools (this gives git). Check with `git --version`",
+            "Node.js, exactly version 26.13.0, the same as this Mac. Use the installer for that version from nodejs.org, not `brew install node`, which gives the newest. Check with `node -v`",
+            "A standard (non-admin) account only for the runner. Its home folder is the one folder the runner uses. No iCloud sign-in on it.",
+            "Remote Login for that account only: System Settings → General → Sharing → Remote Login → allow access for \"Only these users\" → that account.",
+            "Energy settings, so a run is not cut off: prevent sleeping when the display is off, and start up automatically after a power failure.",
+            "Wired network if you can. Note each iMac's local hostname (System Settings → General → Sharing)."
+          ]
+        },
+        {
+          "title": "What comes with the build",
+          "numbered": true,
+          "items": [
+            "One line to paste into the runner account's `~/.ssh/authorized_keys`. It lets this Mac start the runner's script and nothing else.",
+            "Files the checks need, copied once from this Mac: the LDraw parts library (619 MB) and the model files (about 350 MB with the train models). Then `npm ci` in the clone, and the test browser for viewer sweeps. The setup note from the build gives the exact commands."
+          ]
+        },
+        {
+          "title": "About the repository copy",
+          "items": [
+            "The runner makes its own clone inside the runner account and fetches each commit from GitHub. The repository is public, so it needs no GitHub sign-in or key.",
+            "A copy you synced into your own account is not used by the runner. It does no harm."
+          ]
+        },
+        {
+          "title": "Later, only for viewer sweeps and frame rates",
+          "items": [
+            "The runner account must be logged in at the iMac's screen, because the browser needs the graphics card. Function checks and tests do not need this."
+          ]
+        },
+        {
+          "title": "What Claude needs from you",
+          "items": [
+            "The model year or chip, and the memory, of each iMac. This sets how many sets each one runs at once. If they are Intel, the first job is the proof that they give the same records as this Mac.",
+            "The account name and the hostname of each, when they are up."
+          ]
+        }
+      ],
       "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
       "reply": "Build the test runners",
       "since": "2026-12-02"
