@@ -228,14 +228,15 @@
     ]
   },
   "generated": {
-    "commit": "b1d77773",
+    "commit": "0e4062af",
     "freeParts": "wheels",
     "date": "2026-12-04",
     "seconds": 7,
     "counts": {
-      "partly": 5,
+      "partly": 4,
       "works": 2,
-      "skipped": 1
+      "skipped": 1,
+      "no": 1
     },
     "loose": [
       "p171 6141",
@@ -535,7 +536,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -589,18 +590,18 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            1.33,
-            0
+            0.52,
+            -0.52
           ]
         ],
         "still": [
@@ -610,210 +611,85 @@
           "p202 2793c03",
           "p558 32030"
         ],
-        "rates": [
+        "air": [
           {
-            "p234 3702": [
-              0,
-              0
-            ],
-            "p250 3702": [
-              0,
-              0
-            ],
-            "p201 2793c03": [
-              0,
-              0
-            ],
-            "p202 2793c03": [
-              0,
-              0
-            ],
-            "p558 32030": [
-              0,
-              0
-            ],
-            "p565 2995": [
-              0,
-              0
-            ],
-            "p569 2995": [
-              0,
-              0
-            ]
+            "place": "down",
+            "drove": {
+              "p201 2793c03": 0,
+              "p202 2793c03": 0
+            },
+            "stopped": {
+              "p201 2793c03": "stuck",
+              "p202 2793c03": "stuck"
+            },
+            "movedParts": []
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p201 2793c03": 0,
+              "p202 2793c03": 0
+            },
+            "stopped": {
+              "p201 2793c03": "end",
+              "p202 2793c03": "end"
+            },
+            "movedParts": []
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "freed": 3,
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
+        "cause": "stopped-early",
         "detail": "p234 3702",
-        "collisionStops": [
-          [
-            0,
-            1,
-            256,
-            470,
-            1.33,
-            1.33
-          ],
-          [
-            0,
-            -1,
-            431,
-            470,
-            0,
-            0
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p131 6558",
-            "for": "p201 2793c03"
-          },
-          {
-            "pin": "p143 6558",
-            "for": "p201 2793c03"
-          },
-          {
-            "pin": "p393 6558",
-            "for": "p394 4694c04"
-          }
-        ],
-        "seconds": 0.7
+        "seconds": 0.1
       },
       {
         "result": "partly",
         "turned": [
           [
-            0.17,
-            -1.43
+            0.52,
+            -0.52
           ]
         ],
         "still": [
-          "p558 32030 against p234 3702",
-          "p203 2793c03"
+          "p558 32030 against p234 3702"
         ],
-        "rates": [
+        "air": [
           {
-            "p558 32030 against p234 3702": [
-              0,
-              0
-            ],
-            "p203 2793c03": [
-              0,
-              0
-            ],
-            "p234 3702": [
-              0,
-              0
-            ],
-            "p250 3702": [
-              0,
-              0
+            "place": "down",
+            "drove": {
+              "p203 2793c03": 2.14
+            },
+            "stopped": {
+              "p203 2793c03": "blocked"
+            },
+            "movedParts": [
+              "p203 2793c03"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p203 2793c03": -2.14
+            },
+            "stopped": {
+              "p203 2793c03": "end"
+            },
+            "movedParts": [
+              "p203 2793c03"
             ]
           }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "freed": 1,
-        "judged": [
-          1
         ],
         "cause": "not-driven",
         "detail": "p558 32030 against p234 3702",
-        "collisionStops": [
-          [
-            0,
-            1,
-            374,
-            400,
-            0.17,
-            0.17
-          ],
-          [
-            0,
-            -1,
-            277,
-            515,
-            1.43,
-            1.43
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p399 6558",
-            "for": "p400 4694c04"
-          }
-        ],
-        "seconds": 0.5
+        "seconds": 0.2
       }
     ],
-    "peak": 482,
+    "peak": 435,
     "replay": {
-      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
+      "code": "91596b70888923e0da2ca1aca8b1df6e004664febeed7f741c379c9a37e8567f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c1d496a5e00b8e5c20ba48908e1421de5057c6a5003ca312b949e92819500392"
+      "readings": "add65770b8287bcd369fe58c48877851e6cf01fe83ae8dc3c39435a216cd58db"
     }
   }
 }

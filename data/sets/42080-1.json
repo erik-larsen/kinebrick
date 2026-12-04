@@ -154,16 +154,17 @@
     ]
   },
   "generated": {
-    "commit": "b1d77773",
+    "commit": "0e4062af",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 85,
+    "seconds": 86,
     "counts": {
-      "partly": 3,
+      "partly": 2,
+      "no": 2,
       "works": 4,
-      "not back": 1,
+      "not back": 2,
       "free-turned": 1,
-      "no": 1
+      "torn": 1
     },
     "loose": [
       "p403 165",
@@ -321,11 +322,11 @@
             [
               [
                 223.7,
-                179.02
+                91.79
               ],
               [
-                296.23,
-                110.58
+                290.86,
+                107.93
               ]
             ]
           ],
@@ -333,11 +334,11 @@
             [
               [
                 223.7,
-                179.02
+                91.79
               ],
               [
-                296.23,
-                110.58
+                290.86,
+                107.93
               ]
             ]
           ],
@@ -364,15 +365,15 @@
               0.1
             ]
           ],
-          "seconds": 49.3
+          "seconds": 53.5
         }
       },
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            1.27,
-            -0.6
+            0.52,
+            -0.52
           ]
         ],
         "still": [
@@ -380,83 +381,42 @@
           "p1949 19466c01",
           "p1317 3703"
         ],
-        "rates": [
+        "air": [
           {
-            "p1946 19466c01": [
-              0,
-              0
-            ],
-            "p1949 19466c01": [
-              0,
-              0
-            ],
-            "p1317 3703": [
-              0,
-              0
-            ]
+            "place": "down",
+            "drove": {
+              "p1946 19466c01": 0,
+              "p1949 19466c01": 0
+            },
+            "stopped": {
+              "p1946 19466c01": "blocked",
+              "p1949 19466c01": "stuck"
+            },
+            "movedParts": []
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p1946 19466c01": 0,
+              "p1949 19466c01": 0
+            },
+            "stopped": {
+              "p1946 19466c01": "blocked",
+              "p1949 19466c01": "stuck"
+            },
+            "movedParts": []
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
+        "cause": "stopped-early",
         "detail": "p1946 19466c01",
-        "collisionStops": [
-          [
-            0,
-            1,
-            275,
-            2060,
-            1.27,
-            1.27
-          ],
-          [
-            0,
-            -1,
-            281,
-            2060,
-            0.6,
-            0.6
-          ]
-        ],
-        "seconds": 1.6
+        "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            0.6,
-            -1.27
+            0.52,
+            -0.52
           ]
         ],
         "still": [
@@ -464,76 +424,31 @@
           "p1522 42080 - 27266",
           "p1529 42080 - 27266"
         ],
-        "rates": [
+        "air": [
           {
-            "p1421 2947b": [
-              0,
-              1.22e-54
-            ],
-            "p1522 42080 - 27266": [
-              0,
-              0
-            ],
-            "p1529 42080 - 27266": [
-              0,
-              0
-            ]
+            "place": "down",
+            "drove": {
+              "p1421 2947b": 0
+            },
+            "stopped": {
+              "p1421 2947b": "blocked"
+            },
+            "movedParts": []
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p1421 2947b": 0
+            },
+            "stopped": {
+              "p1421 2947b": "blocked"
+            },
+            "movedParts": []
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
+        "cause": "stopped-early",
         "detail": "p1421 2947b",
-        "collisionStops": [
-          [
-            0,
-            1,
-            281,
-            2061,
-            0.6,
-            0.6
-          ],
-          [
-            0,
-            -1,
-            275,
-            2061,
-            1.27,
-            1.27
-          ]
-        ],
-        "seconds": 1.4
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -575,7 +490,7 @@
             ]
           ]
         ],
-        "seconds": 4.1
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -629,70 +544,67 @@
         "strayed": [
           "p2056 6117"
         ],
-        "seconds": 5.9
+        "seconds": 5.3
       },
       {
-        "result": "no",
+        "result": "partly",
         "turned": [
           [
-            0,
-            0
+            0.29,
+            -0.3
           ]
-        ],
-        "still": [
-          "p1485 99010",
-          "p1509 61403"
         ],
         "rates": [
           {
             "p1485 99010": [
-              0,
-              0
+              0.512,
+              22.9
             ],
             "p1509 61403": [
-              0,
-              0
+              0.513,
+              48.6
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              7.64,
+              1.97
             ],
             [
-              0,
-              0
+              0.4,
+              0.12
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              7.64,
+              1.97
             ],
             [
-              0,
-              0
+              0.4,
+              0.12
             ]
           ]
         ],
+        "strayed": [
+          "p2029 60474"
+        ],
         "stop": [
           [
-            "stuck",
-            "stuck"
+            "dead point",
+            "dead point"
           ]
         ],
-        "pushed": [
-          true
-        ],
         "judged": [
-          0
+          1
         ],
-        "cause": "stopped-early",
-        "seconds": 0.5
+        "cause": "one-link-too-many",
+        "onPlay": 1.13,
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -729,7 +641,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -951,16 +863,16 @@
           [],
           []
         ],
-        "seconds": 18.4
+        "seconds": 15.2
       }
     ],
-    "peak": 871,
+    "peak": 823,
     "replay": {
-      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
+      "code": "91596b70888923e0da2ca1aca8b1df6e004664febeed7f741c379c9a37e8567f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "cc3cd532d79521b17d4d1a5ec89eb5a3bf876f4d1b5529e1496658821ea7693d",
       "plan": "one",
-      "readings": "9e6c63e4e3d1cfa00c50a5730097c39b8bda99296aa3a015727bc95d95cd3c88"
+      "readings": "e8a1ee603433e5744a82fd8f3d6210b12341451b0d112622768b3aadf36655dc"
     }
   }
 }
