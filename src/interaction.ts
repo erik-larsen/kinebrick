@@ -184,8 +184,8 @@ interface Drag {
 // loader's turntable 2.67 degrees, and its steering and front wheels with it. On by default;
 // ?pushstill=off in the viewer turns it off.
 const PUSH_STILL = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushstill') !== 'off';
-// The push-ends rule (decision 517; see Kinematics.pushStepHoldingEnds): a slide resting at an end of
-// its travel is one-sided for a push step. On unless the address says pushends=off, for comparing.
+// The push-ends rule (decisions 517 and 518; see Kinematics.pushStepHoldingEnds): each end of a
+// slide's travel is one-sided for a push step. On unless the address says pushends=off, for comparing.
 const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushends') !== 'off';
 
 // The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): the pivots on its
@@ -549,8 +549,8 @@ export function setUpInteraction(s: InteractionSetup) {
         const h = 1 / Math.max(v.length(), 1e-9);
         return toScreen(g.clone().addScaledVector(v, h)).sub(gScreen).divideScalar(h);
       };
-      // The step, with the slides resting at an end of their travel one-sided (decision 517): a step
-      // refused for taking one past its end is taken again with it held there. The motions are
+      // The step, with each end of a slide's travel one-sided (decisions 517 and 518): a step refused
+      // for taking a slide past an end is taken again with it held. The motions are
       // found afresh for each try after the first, as holding a slide changes them.
       // If no try stands, the first is the answer: its pair is the one shown, and its mode kept.
       const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';

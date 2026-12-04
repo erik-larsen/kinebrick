@@ -486,8 +486,9 @@ export class Kinematics {
   // The slides a step of the turn under way left past an end, though the motion didn't push them
   // there (closing the loops did, to second order): held for the rest of the turn (see turnJoint).
   private turnHeld = new Set<number>();
-  // The slides held at the end of their travel they rest at, for the push step under way (see
-  // pushStepHoldingEnds; decision 517). Apart from endHeld, which a turn's search sets afresh.
+  // The slides held for the push step under way, which a refused try took past an end of their
+  // travel (see pushStepHoldingEnds; decisions 517 and 518). Apart from endHeld, which a turn's
+  // search sets afresh.
   private pushHeld = new Set<number>();
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
@@ -4094,26 +4095,29 @@ export class Kinematics {
     });
   }
 
-  // One step of a push of `body`, with the slides that rest at an end of their travel when it starts
-  // taken as one-sided (decision 517). `take` takes the step, asking `allowed` (given) whether it may
-  // stand, as the push's own test, and moves nothing unless the step stands (`stood` says whether it
-  // did). Where the step is refused and slides that rested at an end are past it, they are held
-  // there and the step taken again, up to PUSH_END_HOLDS times; a later step may take them off their
-  // end the allowed way. A try with slides held stands only if it turns the joint the part hangs on
-  // the way the refused try did, at least half as far: holding takes a stray share of the mix out,
-  // and doesn't send the push elsewhere (the 8862's stick, pushed into its own cylinder's end, swung
-  // the whole boom, and the way back left it 203 LDU off). If no try stands, the first refusal is the
-  // answer, as before. A slide not at its end when the step starts is left as before: the step
-  // refused. Not for a part that hangs on no joint (a whole model pushed).
+  // One step of a push of `body`, with each end of a slide's travel one-sided (decisions 517 and
+  // 518). `take` takes the step, asking `allowed` (given) whether it may stand, as the push's own
+  // test, and moves nothing unless the step stands (`stood` says whether it did). Where the step is
+  // refused and slides are past an end of their travel, they are held for the step (at the end, if
+  // they rested there; where they are, if not) and the step taken again, up to PUSH_END_HOLDS times;
+  // a later step may take them off their end the allowed way. A try with slides held stands only if
+  // it turns the joint the part hangs on the way the refused try did, at least half as far: holding
+  // takes a stray share of the mix out, and doesn't send the push elsewhere (the 8862's stick,
+  // pushed into its own cylinder's end, swung the whole boom, and the way back left it 203 LDU off).
+  // So a slide the push itself drives to its end still stops it, as before: held, the part's own
+  // joint can't go on, and the first refusal is the answer. It stops a step short of the end, or
+  // less, as before; nothing brings it to the exact end. Not for a part that hangs on no joint (a
+  // whole model pushed).
   // A real share of a loop in the push's least-squares mix, not rounding: the 8862 Backhoe's boom,
-  // pushed up, turned the stick's cylinder in by 1.6e-3 LDU, built fully in (B2a), and every step
-  // was refused, so the boom never moved. The same as a turn does for a slide its motion pushes out
-  // (see jointMotionWhole; decision 192), but only after a refusal, so a push that stands is as it was.
+  // pushed up, turned the stick's cylinder, built fully in, in by 1.6e-3 LDU (B2a), and every step
+  // was refused, so the boom never moved; pushed back down in the check, it brought the stick's
+  // cylinder in to 1.5e-3 LDU off its end, the next step was refused, and the boom came back 3.6
+  // LDU short. The same as a turn does for a slide its motion pushes out (see jointMotionWhole;
+  // decision 192), but only after a refusal, so a push that stands is as it was.
   pushStepHoldingEnds<R>(body: number, take: (allowed: () => boolean) => R, allowed: () => boolean, stood: (result: R) => boolean): R {
     const link = this.parentLink(body);
-    const ends = link ? this.slidesAtEnds() : [];
-    if (ends.length === 0) return take(allowed);
-    const own = link!.joint;
+    if (!link) return take(allowed);
+    const own = link.joint;
     const from = this.jointAngles[own];
     let turned = 0;
     const held: number[] = [];
@@ -4129,7 +4133,7 @@ export class Kinematics {
           }
           const ok = allowed();
           if (tries === 0) turned = now;
-          past = ok ? [] : this.slidesPastEnds().filter((j) => ends.includes(j) && !held.includes(j));
+          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j));
           return ok;
         });
         if (stood(result)) return result;
@@ -4141,17 +4145,6 @@ export class Kinematics {
     } finally {
       this.pushHeld = new Set();
     }
-  }
-
-  // The slides that rest at an end of their travel, within LIMIT_TOLERANCE (see atLimit).
-  private slidesAtEnds(): number[] {
-    const out: number[] = [];
-    this.mech.joints.forEach((j, i) => {
-      if (j.kind !== 'slide' || !j.range || !j.sliding) return;
-      const offset = this.slideOffset(i);
-      if (offset <= j.range[0] + LIMIT_TOLERANCE || offset >= j.range[1] - LIMIT_TOLERANCE) out.push(i);
-    });
-    return out;
   }
 
   // The slides past an end of their travel (see atLimit).

@@ -5,7 +5,7 @@ import { freePushStep, stillCandidates } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { pointDirections } from '../src/push.ts';
 
-// The push-ends rule (decision 517; see Kinematics.pushStepHoldingEnds). The 8862 Backhoe's boom
+// The push-ends rule (decisions 517 and 518; see Kinematics.pushStepHoldingEnds). The 8862 Backhoe's boom
 // (p264) is raised by a pneumatic cylinder (p233 in p232), and the stick it carries by another (p319
 // in p318); both are built fully in. Read as slides (B2a), a push up on the boom, as the viewer's free
 // push takes it (a least-squares mix of the boom's own motions), turned the stick's cylinder in by
@@ -77,9 +77,12 @@ describe('the push-ends rule', () => {
     }
     return { turned: kin.jointAngles[joint] - start, boom: kin.slideOffset(boomCylinder), stick: kin.slideOffset(stickCylinder), range: mech.joints[boomCylinder].range! };
   };
-  // The stick's cylinder never goes past its end. It is not kept at it: the hold lasts a step, and
-  // from about the 40th step the mix takes a share of the stick's loop outward, the way it may go
-  // (2.2 LDU by the boom's end, on the B2a reading of 2026-12-03).
+  // The stick's cylinder never goes past its end. It is not kept at it: the hold lasts a step
+  // (decision 518), and from about the 40th step the free push's mix takes a share of the stick's
+  // loop outward, the way it may go: the stick's cylinder (p319 in p318) ends 2.2 LDU out when the
+  // boom reaches its end (on the B2a reading of 2026-12-03, claude/air-cylinders 7b30c87f). That is
+  // not an end's matter: B2b's air-held slides hold a cylinder that nothing drives, and its proof
+  // should show these 2.2 LDU gone.
   it.skipIf(!read)('the 8862 Backhoe\'s boom, pushed up: it goes up to its cylinder\'s end, and the stick\'s cylinder never goes past its own', () => {
     const up = push(1, true);
     expect(Math.abs(up.turned)).toBeGreaterThan(0.5);
