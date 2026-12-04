@@ -296,6 +296,7 @@ function layOut(pieces: { name: string; color: string }[]): string[] {
 // that car short of half its line's parts, and there's no scenery on the line to hold it back.
 async function setTrainsOnTrack(text: string, generated = false): Promise<{ text: string; trains: number; moved: number }> {
   const lines = text.split(/\r?\n/);
+  const original = [...lines];
   const { parts, mech } = await mechanismOf(text);
   const track = mech.track;
   const riders = mech.riders ?? [];
@@ -414,61 +415,58 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     }
     return best.g;
   };
-  // A car's bogies (decision 563): a body joined to the car by a revolute joint about the upright
-  // (a bogie plate's pin in a train base's hole), that carries wheelsets (its own, or on axles
-  // turning in it). Each turns on its pivot as the car rounds a curve, so a car with two of them
-  // is set with both pivots on the track's centre line, its body along the chord between them,
-  // and each bogie turned to the track's heading at its pivot. That turn is written into the line
-  // that places the bogie's submodel, so the bogie must be one submodel, placed once, holding
-  // nothing else of the car; a car whose bogies aren't (and a car with no bogies, or more) is set
-  // as a whole on its wheelsets' places, as before.
+  // Chains of pivots (decisions 563, 576): a car's bodies joined to each other by revolute joints
+  // about the upright that bear on wheelsets (a bogie plate's pin in a train base's hole, one side
+  // carrying wheelsets of its own or on axles turning in it), the bodies at its ends that carry none
+  // left out (a coupling's holder swivelling on a bogie). Where they make one chain whose ends carry
+  // wheelsets, with a body between them (a car on two bogies; an articulated train, whose cars
+  // share a pivot or a wheeled section between them), the car is set by them: every pivot on the
+  // track's centre line, each the chord's length from the one before as they are apart; each body
+  // between two pivots set by them; each end turned about its pivot to the track's heading there.
+  // Each body's move is written into the lines that place its parts (see the end). A car whose
+  // pivots make no such chain, or whose lines can't be written so, is set as a whole on its
+  // wheelsets' places, as before, and listed.
   const up = new Vector3(0, -1, 0);
   const upright = (j: (typeof mech.joints)[number]) => j.kind === 'revolute' && new Vector3().crossVectors(j.to.clone().sub(j.from).normalize(), up).length() < ANGLE_TOLERANCE;
   const level = (j: (typeof mech.joints)[number]) => j.kind === 'revolute' && !upright(j);
-  type Bogie = { pivot: Vector3; riders: typeof riders; line: number; placed: Matrix4; frame: Matrix4 };
-  const fileOfLine: string[] = [];
-  {
-    let file = '';
-    let files = 0;
-    for (const line of lines) {
-      const m = /^\s*0\s+FILE\s+(.*\S)\s*$/i.exec(line);
-      if (m) file = files++ === 0 ? '' : m[1].toLowerCase();
-      fileOfLine.push(file);
+  const axlesOf = (b: number) => new Set([b, ...mech.joints.flatMap((k) => (level(k) && (k.bodyA === b || k.bodyB === b) ? [k.bodyA === b ? k.bodyB : k.bodyA] : []))]);
+  const wheelsetsOn = (b: number) => riders.filter((r) => axlesOf(b).has(r.body));
+  type Chain = { nodes: number[]; pivots: Vector3[] }; // pivots[k] joins nodes[k] and nodes[k + 1]
+  const chainOf = (car: number): Chain | 'none' | 'not a chain' => {
+    let edges = mech.joints.filter((j) => upright(j) && carOf(j.bodyA) === car && carOf(j.bodyB) === car && (wheelsetsOn(j.bodyA).length > 0 || wheelsetsOn(j.bodyB).length > 0) && !axlesOf(j.bodyA).has(j.bodyB));
+    const degrees = () => {
+      const n = new Map<number, number>();
+      for (const j of edges) for (const b of [j.bodyA, j.bodyB]) n.set(b, (n.get(b) ?? 0) + 1);
+      return n;
+    };
+    for (;;) {
+      const ends = [...degrees()].filter(([b, n]) => n === 1 && wheelsetsOn(b).length === 0).map(([b]) => b);
+      if (!ends.length) break;
+      edges = edges.filter((j) => !ends.includes(j.bodyA) && !ends.includes(j.bodyB));
     }
-  }
-  const unplaced: string[] = [];
-  const bogiesOf = (car: number): Bogie[] | null => {
-    const found: Bogie[] = [];
-    for (const j of mech.joints) {
-      if (!upright(j) || carOf(j.bodyA) !== car || carOf(j.bodyB) !== car) continue;
-      for (const b of [j.bodyA, j.bodyB]) {
-        const axles = new Set([b, ...mech.joints.flatMap((k) => (level(k) && (k.bodyA === b || k.bodyB === b) ? [k.bodyA === b ? k.bodyB : k.bodyA] : []))]);
-        const own = riders.filter((r) => axles.has(r.body));
-        if (!own.length || riders.filter((r) => carOf(r.body) === car).length === own.length) continue;
-        // The bogie's submodel: the innermost one holding its first part, which must hold all of
-        // the bogie's parts and nothing else.
-        const mine = new Set([...axles].flatMap((x) => mech.bodies[x].parts));
-        const sub = parts[mech.bodies[b].parts[0]].submodel;
-        const within = parts[mech.bodies[b].parts[0]].within ?? [];
-        const inSub = parts.flatMap((p, i) => ((p.within ?? []).includes(sub ?? '') ? [i] : []));
-        if (!sub || inSub.length !== mine.size || inSub.some((i) => !mine.has(i))) return null;
-        const parent = (within[within.indexOf(sub) - 1] ?? '').toLowerCase();
-        const at = lines.flatMap((l, i) => (fileOfLine[i] === parent && /^\s*1\s/.test(l) && l.trim().split(/\s+/).slice(14).join(' ').toLowerCase() === sub.toLowerCase() ? [i] : []));
-        if (at.length !== 1) return null;
-        // The submodel's frame in the world: from its first part and that part's own line in it.
-        const first = parts.findIndex((p) => p.submodel === sub);
-        const own0 = lines.findIndex((l, i) => fileOfLine[i] === sub.toLowerCase() && /^\s*1\s/.test(l));
-        if (first < 0 || own0 < 0 || lines[own0].trim().split(/\s+/).slice(14).join(' ').toLowerCase() !== parts[first].name.toLowerCase()) return null;
-        const frame = parts[first].matrix.clone().multiply(lineMatrix(lines[own0].trim().split(/\s+/)).invert());
-        const placed = lineMatrix(lines[at[0]].trim().split(/\s+/));
-        found.push({ pivot: j.from.clone(), riders: own, line: at[0], placed, frame });
-      }
+    if (!edges.length) return 'none';
+    const n = degrees();
+    const ends = [...n].filter(([, k]) => k === 1).map(([b]) => b);
+    if ([...n.values()].some((k) => k > 2) || ends.length !== 2 || n.size < 3) return 'not a chain';
+    const nodes = [ends[0]];
+    const pivots: Vector3[] = [];
+    let left = [...edges];
+    while (left.length) {
+      const last = nodes[nodes.length - 1];
+      const j = left.find((k) => k.bodyA === last || k.bodyB === last);
+      if (!j) return 'not a chain';
+      left = left.filter((k) => k !== j);
+      nodes.push(j.bodyA === last ? j.bodyB : j.bodyA);
+      pivots.push(j.from.clone());
     }
-    return found;
+    return { nodes, pivots };
   };
   // A heading's turn, the shorter way, mod a half turn (a bogie runs either way).
   const halfTurn = (a: number) => a - Math.PI * Math.round(a / Math.PI);
-  const bogieLines = new Map<number, string>();
+  const flat = (v: Vector3) => v.clone().setY(0);
+  // Each part's move, for the cars set by their chains; and the cars not set so.
+  const partMove = new Map<number, Matrix4>();
+  const unplaced: string[] = [];
   // A kept car's lift, one move for each lift (to a tenth of an LDU), so that a submodel holding
   // several cars lifted alike moves as one.
   const lifts = new Map<number, Matrix4>();
@@ -505,36 +503,61 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
       } else angle = heading(at(middle).t) - heading(c.u);
       const turned = c.mean.clone().applyMatrix4(levelMove(angle, new Vector3()));
       moves.set(c.car, kept ? lifted(ct.y - c.centers.reduce((sum, p) => sum + p.y, 0) / c.centers.length) : levelMove(angle, ct.clone().sub(turned)));
-      // A car with two bogies: its pivots on the centre line, the chord as long as they are apart.
-      const bogies = kept ? null : bogiesOf(c.car);
-      if (bogies === null) unplaced.push(`p${c.mine[0] ? mech.bodies[c.mine[0].body].parts[0] : '?'}`);
-      if (bogies?.length === 2) {
-        const [p1, p2] = [...bogies].sort((a, b) => a.pivot.clone().sub(c.mean).dot(c.u) - b.pivot.clone().sub(c.mean).dot(c.u));
-        const [s1, s2] = [p1, p2].map((b) => b.pivot.clone().sub(c.mean).dot(c.u));
-        const flat = (v: Vector3) => v.clone().setY(0);
-        const apart = flat(p2.pivot).distanceTo(flat(p1.pivot));
-        let [g1, g2] = [middle + s1, middle + s2];
-        for (let k = 0; k < 8; k++) {
-          const short = apart - flat(at(g2).point).distanceTo(flat(at(g1).point));
-          [g1, g2] = [g1 - short / 2, g2 + short / 2];
+      // A car on a chain of pivots: set by them (see chainOf).
+      const chain = kept ? 'none' : chainOf(c.car);
+      if (chain === 'not a chain') unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (its pivots make no chain)`);
+      if (typeof chain === 'object') {
+        let { nodes, pivots } = chain;
+        const along = (p: Vector3) => p.clone().sub(c.mean).dot(c.u);
+        if (along(pivots[0]) > along(pivots[pivots.length - 1])) [nodes, pivots] = [[...nodes].reverse(), [...pivots].reverse()];
+        // Each pivot's place along the run: the first where the car would put it, each next one the
+        // chord's length on; then all shifted alike so that the chain's middle is the car's.
+        const g = [middle + along(pivots[0])];
+        for (let k = 1; k < pivots.length; k++) {
+          const apart = flat(pivots[k]).distanceTo(flat(pivots[k - 1]));
+          let gk = g[k - 1] + apart;
+          for (let n = 0; n < 8; n++) gk += apart - flat(at(gk).point).distanceTo(flat(at(g[k - 1]).point));
+          g.push(gk);
         }
-        const [a, b] = [at(g1).point, at(g2).point];
-        const turn = heading(b.clone().sub(a)) - heading(p2.pivot.clone().sub(p1.pivot));
-        const mid = p1.pivot.clone().add(p2.pivot).multiplyScalar(0.5);
-        const goal = a.clone().add(b).multiplyScalar(0.5);
+        const drift = (g[g.length - 1] - (middle + along(pivots[pivots.length - 1]))) / 2;
+        const places = g.map((x) => x - drift);
+        const targets = places.map((x) => at(x).point);
         // (Its wheels to the rail heads, as a car set on its wheelsets is.)
-        const lift = c.mine.reduce((sum, r, i) => sum + (goal.y - radius(r)) - c.centers[i].y, 0) / c.mine.length;
-        const shift = flat(goal).sub(flat(mid.clone().applyMatrix4(levelMove(turn, new Vector3())))).setY(lift);
-        moves.set(c.car, levelMove(turn, shift));
-        for (const [bogie, g] of [[p1, g1], [p2, g2]] as const) {
-          // Its wheelsets' way after the car's turn, against the track's at its pivot.
-          const along = new Vector3().crossVectors(up, bogie.riders[0].axis).normalize();
-          const by = halfTurn(heading(at(g).t) - (heading(along) + turn));
-          const about = new Matrix4().makeTranslation(bogie.pivot.x, 0, bogie.pivot.z).multiply(levelMove(by, new Vector3())).multiply(new Matrix4().makeTranslation(-bogie.pivot.x, 0, -bogie.pivot.z));
-          const parent = bogie.frame.clone().multiply(bogie.placed.clone().invert());
-          const next = parent.clone().invert().multiply(about).multiply(parent).multiply(bogie.placed);
-          bogieLines.set(bogie.line, partLine(lines[bogie.line].trim().split(/\s+/), next));
+        const height = targets.reduce((sum, p) => sum + p.y, 0) / targets.length;
+        const lift = c.mine.reduce((sum, r, i) => sum + (height - radius(r)) - c.centers[i].y, 0) / c.mine.length;
+        const nodeMove = new Map<number, Matrix4>();
+        for (let k = 1; k < nodes.length - 1; k++) {
+          const [p, q, a, b] = [pivots[k - 1], pivots[k], targets[k - 1], targets[k]];
+          const turn = heading(b.clone().sub(a)) - heading(q.clone().sub(p));
+          const mid = p.clone().add(q).multiplyScalar(0.5);
+          const goal = a.clone().add(b).multiplyScalar(0.5);
+          nodeMove.set(nodes[k], levelMove(turn, flat(goal).sub(flat(mid.applyMatrix4(levelMove(turn, new Vector3())))).setY(lift)));
         }
+        for (const [k, next, pk] of [[0, 1, 0], [nodes.length - 1, nodes.length - 2, pivots.length - 1]]) {
+          const base = nodeMove.get(nodes[next])!;
+          const way = new Vector3().crossVectors(up, wheelsetsOn(nodes[k])[0].axis).transformDirection(base);
+          const by = halfTurn(heading(at(places[pk]).t) - heading(way));
+          const pivot = pivots[pk].clone().applyMatrix4(base);
+          const about = new Matrix4().makeTranslation(pivot.x, 0, pivot.z).multiply(levelMove(by, new Vector3())).multiply(new Matrix4().makeTranslation(-pivot.x, 0, -pivot.z));
+          nodeMove.set(nodes[k], about.multiply(base));
+        }
+        // Every other body of the car with the chain's body it is joined to (a coupling's holder
+        // with its bogie, a figure with its seat).
+        const bodyMove = new Map(nodeMove);
+        for (let grew = true; grew; ) {
+          grew = false;
+          for (const j of mech.joints) {
+            for (const [a, b] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
+              if (bodyMove.has(a) && !bodyMove.has(b) && carOf(b) === c.car) {
+                bodyMove.set(b, bodyMove.get(a)!);
+                grew = true;
+              }
+            }
+          }
+        }
+        const mine = parts.flatMap((_, i) => (find(i) === c.car ? [i] : []));
+        if (mine.every((i) => bodyMove.has(mech.bodyOf[i]))) for (const i of mine) partMove.set(i, bodyMove.get(mech.bodyOf[i])!);
+        else unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (a body of it is joined to none of its chain)`);
       }
     });
     free = Math.max(free, cursor + GAP);
@@ -581,9 +604,83 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     lines[line] = partLine(tokens, placed);
     moved++;
   }
-  for (const [line, text] of bogieLines) lines[line] = text;
-  if (unplaced.length) console.log(`  cars with bogies not set on them (the bogie isn't one submodel placed once): ${unplaced.join(', ')}`);
-  return { text: lines.join('\n'), trains: trains.length, moved: moved + bogieLines.size };
+  // The cars set by their chains, written: each line that places parts of them gets the move its
+  // parts share, relative to the move its block already has from the lines above it; a line whose
+  // parts move differently (a car's submodel holding its bogies) gets its most parts' move, and the
+  // lines of the submodel it places are written in turn. That submodel must be placed once: a copy
+  // for each placement is not made (decision 576), and such a car stays set as a whole.
+  const chainLines = writeChains(original, lineOf, partMove, (cars) => unplaced.push(...cars.map((p) => `p${p} (a submodel of it is placed more than once)`)), (i) => find(i));
+  for (const [line, text] of chainLines) lines[line] = text;
+  if (unplaced.length) console.log(`  cars set as a whole, not by their pivots: ${unplaced.join(', ')}`);
+  return { text: lines.join('\n'), trains: trains.length, moved: moved + chainLines.size };
+}
+
+// The lines that set the parts of the cars set by their chains (see setTrainsOnTrack): `lines`, the
+// file as read; `lineOf`, each part's line of the main model; `partMove`, each such part's move.
+// Where a car's lines can't be written so, it's left out (its parts keep the move its votes gave
+// them) and `refused` is told the car's first part.
+function writeChains(lines: string[], lineOf: number[], partMove: Map<number, Matrix4>, refused: (cars: number[]) => void, carOf: (part: number) => number): Map<number, string> {
+  const out = new Map<number, string>();
+  if (!partMove.size) return out;
+  const fileOf: string[] = [];
+  let file = '';
+  let files = 0;
+  for (const line of lines) {
+    const m = /^\s*0\s+FILE\s+(.*\S)\s*$/i.exec(line);
+    if (m) file = files++ === 0 ? '' : m[1].toLowerCase();
+    fileOf.push(file);
+  }
+  const tokensOf = (i: number) => lines[i].trim().split(/\s+/);
+  const nameOf = (i: number) => tokensOf(i).slice(14).join(' ');
+  const blocks = new Map<string, number[]>();
+  lines.forEach((l, i) => /^\s*1\s/.test(l) && blocks.set(fileOf[i], [...(blocks.get(fileOf[i]) ?? []), i]));
+  // How many parts a line places, in the order the model is read (a shortcut may be several).
+  const counts = new Map<string, number>();
+  const countOf = (i: number): number => {
+    const name = nameOf(i).toLowerCase();
+    if (!counts.has(name)) counts.set(name, blocks.has(name) && name !== '' ? blocks.get(name)!.reduce((sum, k) => sum + countOf(k), 0) : readText(`1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${nameOf(i)}`).length);
+    return counts.get(name)!;
+  };
+  const placements = (name: string) => lines.filter((l) => /^\s*1\s/.test(l) && l.trim().split(/\s+/).slice(14).join(' ').toLowerCase() === name).length;
+  const same = (a: Matrix4, b: Matrix4) => a.elements.every((v, k) => Math.abs(v - b.elements[k]) < 1e-9);
+  // One line, its parts from `start` on, in a block whose frame was `frame` and has moved by `moved`.
+  const write = (i: number, start: number, frame: Matrix4, moved: Matrix4, edits: Map<number, string>): boolean => {
+    const n = countOf(i);
+    const moves = Array.from({ length: n }, (_, k) => partMove.get(start + k));
+    // (A part of no car's, a loose part or a figure's in a car's submodel, goes with its line.)
+    const tally = new Map<Matrix4, number>();
+    for (const m of moves) if (m) tally.set(m, (tally.get(m) ?? 0) + 1);
+    if (!tally.size) return true; // (all of no car: it goes with its block)
+    const move = [...tally].sort((a, b) => b[1] - a[1])[0][0];
+    const placed = lineMatrix(tokensOf(i));
+    if (!same(move, moved)) edits.set(i, partLine(tokensOf(i), frame.clone().invert().multiply(moved.clone().invert()).multiply(move).multiply(frame).multiply(placed)));
+    if (tally.size === 1) return true;
+    const child = nameOf(i).toLowerCase();
+    if (!blocks.has(child) || placements(child) !== 1) return false;
+    let at = start;
+    for (const k of blocks.get(child)!) {
+      if (!write(k, at, frame.clone().multiply(placed), move, edits)) return false;
+      at += countOf(k);
+    }
+    return true;
+  };
+  const failed = new Set<number>();
+  const firstOf = new Map<number, number>();
+  lineOf.forEach((line, p) => firstOf.has(line) || firstOf.set(line, p));
+  const byLine = new Map<number, { edits: Map<number, string>; cars: Set<number> }>();
+  for (const [line, first] of firstOf) {
+    const own = lineOf.flatMap((l, p) => (l === line ? [p] : []));
+    if (!own.some((p) => partMove.has(p))) continue;
+    if (countOf(line) !== own.length) throw new Error(`line ${line + 1} reads as ${countOf(line)} parts, not ${own.length}`);
+    const edits = new Map<number, string>();
+    const cars = new Set(own.filter((p) => partMove.has(p)).map(carOf));
+    if (write(line, first, new Matrix4(), new Matrix4(), edits)) byLine.set(line, { edits, cars });
+    else for (const car of cars) failed.add(car);
+  }
+  // (A car with a line refused is left out whole: none of its lines written.)
+  for (const { edits, cars } of byLine.values()) if (![...cars].some((car) => failed.has(car))) for (const [k, text] of edits) out.set(k, text);
+  if (failed.size) refused([...failed]);
+  return out;
 }
 
 // On an oval laid for a set sold without track, nothing but a train stands on the track (decision
