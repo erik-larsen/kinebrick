@@ -69,6 +69,14 @@ describe('errata', () => {
     expect(wrongPart.refused[0]).toMatch(/p0 is 3003.dat/);
   });
 
+  it("check a part's name with spaces, as an embedded copy's is (\"p568 42069 - 32198\")", () => {
+    const copyAt = (n: number) => (n === 1 ? 'set - 3004.dat' : parseModel(MODEL).parts[n]?.name);
+    const entry = (part: string) => errata([{ id: 'c', what: 'move', file: 'sub.ldr', line: '1 2 40 0 0 1 0 0 0 1 0 0 0 1 3004.dat', part, position: [40, 8, 0], evidence: '', signedOff: signed }]);
+    expect(applyErrata(MODEL, entry('p1 set - 3004'), false, copyAt).applied).toEqual(['c']);
+    expect(applyErrata(MODEL, entry('p1 set - 3004.dat'), false, copyAt).applied).toEqual(['c']);
+    expect(applyErrata(MODEL, entry('p1 set'), false, copyAt).refused[0]).toMatch(/p1 is set - 3004.dat, not set$/);
+  });
+
   it('apply an entry not yet signed off only when asked to', () => {
     const entry = errata([{ id: 'p', what: 'move', file: 'sub.ldr', line: '1 1 0 0 0 1 0 0 0 1 0 0 0 1 3003.dat', position: [0, 8, 0], evidence: '', signedOff: null }]);
     expect(applyErrata(MODEL, entry, false, null).applied).toEqual([]);

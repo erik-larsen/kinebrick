@@ -121,7 +121,8 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
       refused.push(`${e.id}: its line is found ${found.length} times in ${e.file || 'the main model'}${e.within ? ` as placed in ${e.within.file || 'the main model'}` : ''}`);
       continue;
     }
-    const number = /^p(\d+)\s+(\S+)/.exec(e.part ?? '');
+    // The name is the rest of the field: an embedded copy's name has spaces ("p568 42069 - 32198").
+    const number = /^p(\d+)\s+(.+?)\s*$/.exec(e.part ?? '');
     if (number && partAt) {
       const now = partAt(Number(number[1]));
       if (!now || now.toLowerCase().replace(/\.dat$/, '') !== number[2].toLowerCase().replace(/\.dat$/, '')) {
