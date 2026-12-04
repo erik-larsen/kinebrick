@@ -124,6 +124,64 @@
         "sure": true,
         "source": "Decision 524 (the orchestrator, 2026-12-04, from the worker's evidence of the same day). Five panels support it, none goes against it: (1) the 8868's big-arm sticker, step 32 (scan omr/instructions/8868-1/034.jpg, sticker sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): lever toward the truck's front, the big arm up, its cylinder p2183 extending; (2) the 8868's front-arm sticker, the same step: lever toward the rear, the front arm up, p2742 extending; (3, 4) the 8049's right valve p290, book 2 page 36 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36), middle and right columns: lever down extends the boom-top cylinder p450, lever up retracts it; (5) the 8049's left valve p291, the same page's left column: lever up extends the post cylinder p420, with its hoses as book 1 page 64 step 7 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4585134.pdf#page=64) and book 2 page 16 step 28 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=16) fit them (the file's are swapped at the valve: erratum 8049 hoses-at-the-left-valve). No evidence from three: the 8868's slew sticker (its turn not tied to the two cylinders' racks), the 8854's page 2 diagram (scan 002.jpg: the lever's two ways and the rod's two ways not paired), and the 8110's book 5 pages 44-45 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=44: two-way arrows only). Middle closed: a seller's description (ToyPro) and Wikipedia's Lego pneumatics table."
       }
+    },
+    "u9417c01.dat": {
+      "name": "Technic Pneumatic Valve with Axle Hole Box (the V2 valve; complete as 19474-f1, -f2, -f3), turned by an axle through its rotor u9419",
+      "lever": {
+        "part": "u9419.dat",
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "handle": null,
+        "places": {
+          "middle": 0,
+          "down": 30,
+          "up": -30
+        },
+        "source": "The library's three complete valves place the casing u9417c01 at the origin and the rotor u9419 at the origin: 19474-f1.dat (Neutral Position), rows -1 0 0 / 0 0 1 / 0 1 0; 19474-f2.dat (Down Position), rows -1 0 0 / 0 -0.5 0.86603 / 0 0.86603 0.5, which is f1 turned about the casing's x by 30 degrees; 19474-f3.dat (Up Position), by -30 degrees. The rotor's axle hole (u9419.dat: axlehole from x -10 to 10) runs along the casing's x, the axis it turns about, so an axle through it turns the valve and its angle is the axle's: the places are the axle's angles. It has no handle: nothing on it leans toward a nozzle."
+      },
+      "nozzles": {
+        "inlet": [
+          0,
+          0,
+          37
+        ],
+        "outlet 0": [
+          0,
+          -20,
+          37
+        ],
+        "outlet 1": [
+          0,
+          20,
+          37
+        ],
+        "source": "The library's connection points of u9417c01.dat (data/library-connections.json): three round male points of radius 4, each pointing +z from z 37, in a row along y at -20, 0 and 20; the middle one the inlet, outlet 0 the one lower in y (as findAirLines numbers them). Two pin holes besides, at x 10, y -40 and 40, pointing -x."
+      },
+      "joins": {
+        "middle": {
+          "air": null,
+          "note": "every nozzle closed"
+        },
+        "down": {
+          "air": "outlet 0",
+          "vents": "outlet 1"
+        },
+        "up": {
+          "air": "outlet 1",
+          "vents": "outlet 0"
+        },
+        "rule": "not settled: taken as the lever valves have it for the same turn (the down place, +30 degrees about the casing's x, sends the air to the outlet lower in y), by analogy only",
+        "sure": false,
+        "source": "No source settles it. The away rule (decision 524) does not carry over: it is read from the handle's lean, and this valve has no handle; whether its channels turn the same way as the lever valves' is not known. The part's shape (u9417.dat) draws no channels. The 42080's booklet, page 203 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245456.pdf#page=203), shows each control gear with a two-way arrow and the boom and gripper moving both ways, nothing tying a way of the gear to a way of a cylinder. What would settle it: a booklet panel, sticker or review video of a set with this valve that shows the axle or its gear turned one way and a cylinder with known hoses moving one way; or a photo of the valve opened. The middle place closed: by analogy too (19474-f1 is named the Neutral Position)."
+      }
     }
   }
 }

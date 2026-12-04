@@ -17,8 +17,9 @@ describe('the pins a press with Shift frees', () => {
     expect(pinsForShift(loaded.mech, allFree, 2649).why).not.toBeNull();
   }, 180_000);
   const forest = 'omr/42080-1 Forest Machine.mpd';
-  it.skipIf(!existsSync(forest))("frees none for the 42080 Forest Machine's boom knob, in the frame even with every pin free", async () => {
+  // The knob turns its valve's rotor (decision 562), so it moves on its joints with no pin freed.
+  it.skipIf(!existsSync(forest))("frees none for the 42080 Forest Machine's boom knob, which turns on its valve's rotor", async () => {
     const loaded = await loadModel(forest, true);
-    expect(pinsForShift(loaded.mech, loaded.allFree(loaded.parts), 1893)).toEqual({ pins: [], why: 'more' });
+    expect(pinsForShift(loaded.mech, loaded.allFree(loaded.parts), 1893)).toEqual({ pins: [], why: 'joints' });
   }, 180_000);
 });

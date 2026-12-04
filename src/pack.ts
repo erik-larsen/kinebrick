@@ -147,6 +147,9 @@ export async function packModel(
   // references at a time (each round's files read all at once).
   const included = new Map<string, string>();
   if (parts.some((p) => p.removed)) included.set(REMOVED_FILE, '0 A part removed by an erratum: nothing to draw');
+  // The library's shortcut each copy read as its pieces is a copy of, so that the packed file holds
+  // all it takes to read it again so.
+  for (const lib of new Set(asLibrary.values())) included.set(lib, cache.get(lib) ?? '');
   for (const s of shapes) included.set(shapeName(s.submodel), s.lines.join('\n'));
   let round = [...references(model), ...shapes.flatMap((s) => references(s.lines.join('\n')))];
   while (round.length) {

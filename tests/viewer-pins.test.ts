@@ -51,14 +51,16 @@ describe("the viewer's friction pins for a drag", () => {
   it.skipIf(!existsSync(snowmobile))("frees no pin for the 8272 Snowmobile's right ski arm stopped on play, as it would still move only on play", async () => {
     expect(await exactly(snowmobile, 9)).toEqual([]);
   });
-  // Its knobs sit in the frame even with every friction pin free. The trial search would free
-  // p348, which joins the machine's two halves, so that each knob swings a half (decision 166).
+  // Its knobs turn its two valves' rotors (decision 562: the valves read by pieces), each held in its
+  // place by its stiff hinge as a lever valve's is. A drag of the boom knob frees that hinge, its
+  // valve's rotor p2060, and no other pin: the trial search once freed p348, which joins the
+  // machine's two halves, so that each knob swung a half (decision 166).
   const forest = 'omr/42080-1 Forest Machine.mpd';
-  it.skipIf(!existsSync(forest))("frees no pin for the 42080 Forest Machine's boom knob, which sits in the frame with every pin free", async () => {
+  it.skipIf(!existsSync(forest))("frees only its valve's own hinge for the 42080 Forest Machine's boom knob, which turns the valve's rotor", async () => {
     const loaded = await loadModel(forest, true);
-    expect(freeWithEveryPin(loaded.allFree(loaded.parts), 1893)).toBe(false);
-    const { before, pins } = await ask(forest, 1893, false);
-    expect(before).toBe(false);
-    expect(pins).toEqual([]);
+    expect(freeWithEveryPin(loaded.allFree(loaded.parts), 1893)).toBe(true);
+    const { pins, after } = await ask(forest, 1893, false);
+    expect(pins).toEqual([2060]);
+    expect(after).toBe(true);
   }, 120_000);
 });

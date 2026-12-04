@@ -18,9 +18,9 @@ export type Place = 'down' | 'middle' | 'up';
 export const PLACES: Place[] = ['down', 'middle', 'up'];
 
 interface ValveData {
-  lever: { part: string; at: number[]; axis: number[]; handle: number[]; places: Record<Place, number> };
+  lever: { part: string; at: number[]; axis: number[]; handle: number[] | null; places: Record<Place, number> };
   nozzles: Record<string, number[]>;
-  joins: Record<Place, { air: string | null; vents?: string }>;
+  joins: Record<Place, { air: string | null; vents?: string }> & { sure?: boolean };
 }
 
 // data/valves.json's valves, by casing part name.
