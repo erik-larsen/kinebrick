@@ -1341,6 +1341,9 @@ async function start() {
       if (sense !== null) keepTurn(part, angle * sense);
     },
     onDragEnded: () => {
+      // The air's drive read afresh where the drag left the levers (see AirPlay.again): a drive the
+      // page's frames began during the drag, under its holds, stopped where it stood.
+      airPlay?.again();
       meshAfresh();
       if (slid.size) afterSlide();
     },

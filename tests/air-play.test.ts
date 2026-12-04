@@ -67,5 +67,21 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))("th
     expect(went).toBeGreaterThan(26);
     expect(went).toBeLessThan(27.5);
   });
+  it('takes the drive afresh after a drag (again), where a drive begun under the drag stopped where it stood', () => {
+    const kin = new Kinematics(mech);
+    const play = new AirPlay(mech, parts, d.curated.airPairings);
+    play.set(kin);
+    const right = play.levers.find((v) => v.casing === 290)!;
+    const joint = leverJoint(right.lever, right.casing);
+    kin.turnJoint(joint, Math.sign(kin.mech.joints[joint].bodyB === mech.bodyOf[right.lever] ? 1 : -1) * turnTo(right, 'down'));
+    // A drive begun and stopped at once (as under a drag's holds: every step refused).
+    play.frame(kin, 0.1, () => false);
+    expect(play.driving()).toBe(false);
+    expect(play.frame(kin, 0.1)).toBe(0);
+    // The drag ended: the drive taken afresh, and it goes.
+    play.again();
+    expect(play.frame(kin, 0.1)).toBeGreaterThan(1);
+    expect(play.driving()).toBe(true);
+  });
 });
 

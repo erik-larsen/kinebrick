@@ -72,7 +72,13 @@ export const SETTLE_POLL = 250;
 // it waited, in ms.
 export async function waitAirDrive(page: { evaluate: (f: () => boolean) => Promise<boolean>; waitForTimeout: (ms: number) => Promise<void> }, most: number): Promise<number> {
   const t = Date.now();
-  while (Date.now() - t < most && (await page.evaluate(() => !!(window as any).kinebrick?.airPlay?.driving()))) await page.waitForTimeout(SETTLE_POLL);
+  // The drive for the levers' places as they stand now (AirPlay.set): asked straight after a drag,
+  // before the page's next frame has read the lever's new place, driving() still said nothing went.
+  const going = () => {
+    const k = (window as any).kinebrick;
+    return !!k?.airPlay && k.airPlay.set(k.kin).length > 0;
+  };
+  while (Date.now() - t < most && (await page.evaluate(going))) await page.waitForTimeout(SETTLE_POLL);
   return Date.now() - t;
 }
 

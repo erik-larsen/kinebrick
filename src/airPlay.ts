@@ -23,6 +23,7 @@ export class AirPlay {
   private key = '';
   private drives: AirDrive[] = [];
   private going = new Set<number>(); // the driven slides not yet stopped
+  private fresh = false; // the drive was set afresh: the collision test not yet asked since
 
   constructor(private readonly mech: Mechanism, private readonly parts: PlacedPart[], pairings: AirPairing[] = []) {
     this.levers = valveLevers(parts);
@@ -45,6 +46,7 @@ export class AirPlay {
       kin.holdByAir(r.held.map((h) => h.joint));
       this.drives = r.drives;
       this.going = new Set(r.drives.map((d) => d.joint));
+      this.fresh = true;
     }
     return this.drives.filter((d) => this.going.has(d.joint));
   }
@@ -55,6 +57,14 @@ export class AirPlay {
   frame(kin: Kinematics, seconds: number, allowed: () => boolean = () => true): number {
     const active = this.set(kin);
     if (!active.length || seconds <= 0) return 0;
+    // A drive set afresh, after the lever moved: the viewer's collision test asked once first, so
+    // that it tests the drive's steps for what the drive moves. Else the lever clicked into its place
+    // at its stop (snapToPlace), touching its casing, refused the first step, and the cylinder was
+    // dropped from the drive where it stood.
+    if (this.fresh) {
+      allowed();
+      this.fresh = false;
+    }
     const r = kin.driveSlides(active.map((d) => ({ joint: d.joint, way: d.way })), AIR_RATE * seconds, allowed);
     for (const s of r.stopped) this.going.delete(s.joint);
     return r.went.reduce((sum, w) => sum + Math.abs(w), 0);
@@ -71,6 +81,12 @@ export class AirPlay {
       if (!this.driving() || step === 0) break;
     }
     return went;
+  }
+
+  // The drive taken afresh at the next frame from the levers' places as they stand: after a drag,
+  // whose holds stopped a drive the frames began during it (a lever dragged through its place).
+  again() {
+    this.key = '';
   }
 
   // Whether a drive is still going (a lever down or up, and a cylinder not yet stopped).

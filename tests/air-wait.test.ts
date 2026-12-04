@@ -11,7 +11,7 @@ describe('waitAirDrive, part B waiting for a lever’s drive to stop', () => {
   // A page whose drive stops after `frames` asks; each wait passes the time asked.
   const page = (frames: number) => {
     let asked = 0;
-    (globalThis as any).window = { kinebrick: { airPlay: { driving: () => asked++ < frames } } };
+    (globalThis as any).window = { kinebrick: { kin: {}, airPlay: { set: () => (asked++ < frames ? [{}] : []) } } };
     return { evaluate: async (f: () => boolean) => f(), waitForTimeout: async (_ms: number) => {}, asked: () => asked };
   };
   it('asks until the drive has stopped', async () => {
@@ -25,7 +25,7 @@ describe('waitAirDrive, part B waiting for a lever’s drive to stop', () => {
     expect(p.asked()).toBe(1);
   });
   it('gives up after `most` ms', async () => {
-    (globalThis as any).window = { kinebrick: { airPlay: { driving: () => true } } };
+    (globalThis as any).window = { kinebrick: { kin: {}, airPlay: { set: () => [{}] } } };
     const waited = await waitAirDrive({ evaluate: async (f: () => boolean) => f(), waitForTimeout: (ms: number) => new Promise((r) => setTimeout(r, ms)) }, 2 * SETTLE_POLL);
     expect(waited).toBeGreaterThanOrEqual(2 * SETTLE_POLL);
     expect(waited).toBeLessThan(5 * SETTLE_POLL);
