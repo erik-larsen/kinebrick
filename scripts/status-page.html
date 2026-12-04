@@ -181,7 +181,7 @@ function show(s) {
   if (s.wip) title.append(' · WIP');
   const sub = el('p', 'sub', s.year ? `${s.year} · ` : '');
   const pieces = `${s.pieces.toLocaleString('en')} pieces`;
-  sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.fps ? ` · ${fps(s)} with its train running` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
+  sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.fps ? ` · ${fps(s)} with its train running` : '') + (s.offLine !== undefined ? ` · its wheelsets set at most ${s.offLine} LDU off the track's centre line` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
   d.replaceChildren(title, sub);
   if (s.note) d.append(el('p', 'sub', s.note));
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));

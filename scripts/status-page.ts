@@ -86,6 +86,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     ...(trains ? { link: TRAIN_VIEWER + encodeURIComponent(modelName(set.curated?.model) + '.mpd') } : {}),
     // Its train's frames a second in the viewer, on average and at the lowest, if measured.
     ...(trainFps[set.set] ? { fps: [trainFps[set.set].average, trainFps[set.set].lowest] } : {}),
+    // How far its wheelsets stand from the track's centre line as its layout sets them (the layout builder's, decision 577).
+    ...(trains && typeof set.curated?.offLine === 'number' ? { offLine: set.curated.offLine } : {}),
     // A train set not yet working in full is work in progress, and its box and card say so.
     ...(trains && results.some((r: { result: string }) => r.result !== 'works') ? { wip: true } : {}),
     // (Or, for a set the check has a known reason for, that reason as its record has it: see KNOWN.)

@@ -31,7 +31,7 @@ import { parseModel } from '../src/ldr.ts';
 import { applyErrata } from '../src/errata.ts';
 import { drawnDirectly } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
-import { ANGLE_TOLERANCE } from '../src/inference/shared.ts';
+import { ALIGN_TOLERANCE, ANGLE_TOLERANCE } from '../src/inference/shared.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { trainFunctions } from './train-checks.ts';
@@ -450,6 +450,11 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     const n = degrees();
     const ends = [...n].filter(([, k]) => k === 1).map(([b]) => b);
     if ([...n.values()].some((k) => k > 2) || ends.length !== 2 || n.size < 3) return 'not a chain';
+    // (Nor where an end is the car's largest body, its main body: a pivot the reading left out
+    // holds that end on it, as the 4551's front bogie and bonnet were held on its body as the
+    // builder read it, and the chain is only part of the car.)
+    const largest = mech.bodies.reduce((best, body, b) => (carOf(b) === car && body.parts.length > (best < 0 ? -1 : mech.bodies[best].parts.length) ? b : best), -1);
+    if (ends.includes(largest)) return 'not a chain';
     const nodes = [ends[0]];
     const pivots: Vector3[] = [];
     let left = [...edges];
@@ -546,9 +551,28 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
         }
         for (const [k, next, pk] of [[0, 1, 0], [nodes.length - 1, nodes.length - 2, pivots.length - 1]]) {
           const base = nodeMove.get(nodes[next])!;
-          const way = new Vector3().crossVectors(up, wheelsetsOn(nodes[k])[0].axis).transformDirection(base);
-          const by = halfTurn(heading(at(places[pk]).t) - heading(way));
           const pivot = pivots[pk].clone().applyMatrix4(base);
+          // Its wheelsets' middle: where it stands off the pivot (a bonnet carrying one axle well
+          // ahead of the pivot it turns on, as the 4551's: decision 577), it goes on the centre line
+          // too, the chord's length on from the pivot; where it stands on it (a bogie), the end is
+          // turned to the track's heading there.
+          const own = wheelsetsOn(nodes[k]);
+          const middleOf = own.reduce((sum, r) => sum.add(r.center), new Vector3()).multiplyScalar(1 / own.length);
+          const off = flat(middleOf).distanceTo(flat(pivots[pk]));
+          let by: number;
+          if (off > ALIGN_TOLERANCE) {
+            const sign = Math.sign(along(middleOf) - along(pivots[pk])) || (k === 0 ? -1 : 1);
+            let gm = places[pk] + sign * off;
+            for (let n = 0; n < 8; n++) gm += sign * (off - flat(at(gm).point).distanceTo(flat(at(places[pk]).point)));
+            if (!run.loop && (gm < run.start || gm > run.length)) {
+              unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (an end's wheelsets run off the track's end)`);
+              return;
+            }
+            by = heading(at(gm).point.sub(pivot)) - heading(middleOf.clone().applyMatrix4(base).sub(pivot));
+          } else {
+            const way = new Vector3().crossVectors(up, own[0].axis).transformDirection(base);
+            by = halfTurn(heading(at(places[pk]).t) - heading(way));
+          }
           const about = new Matrix4().makeTranslation(pivot.x, 0, pivot.z).multiply(levelMove(by, new Vector3())).multiply(new Matrix4().makeTranslation(-pivot.x, 0, -pivot.z));
           nodeMove.set(nodes[k], about.multiply(base));
         }
@@ -889,6 +913,16 @@ function ovalFor(theme: string, parts: { matrix: Matrix4 }[]): string[] {
   return [...new Array(4).fill(quarter), ...new Array(2 * side).fill(straight)];
 }
 
+// The largest distance of a wheelset's middle from the track's centre line, as a layout file sets
+// its trains (to a tenth of an LDU), or null if it has no track or no wheelsets.
+async function offLineOf(file: string): Promise<number | null> {
+  const { mech } = await loadModel(file, true);
+  const riders = mech.riders ?? [];
+  if (!mech.track || !riders.length) return null;
+  const at = new Matrix4();
+  return Math.round(10 * Math.max(...riders.map((r, k) => Math.abs(mech.track!.near(r.center, at, 800000 + k)?.offset ?? 0)))) / 10;
+}
+
 // Makes one set's model, and its function list (see the top of this file). `add`: track pieces
 // to add, which has the track laid out afresh. `trackless`: the theme of a set sold without
 // track, which is given an oval (see ovalFor).
@@ -974,8 +1008,11 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const json = join(SETS_DIR, `${set}.json`);
   const was = existsSync(json) ? JSON.parse(readFileSync(json, 'utf-8')) : {};
   const functions = await trainFunctions(out);
+  // How far its wheelsets stand from the track's centre line as set: the largest distance of a
+  // wheelset's middle (decision 577), kept, so that a change to the setting shows in the record.
+  const offLine = await offLineOf(out);
   if (state) for (const f of functions) if (f.kind === 'run') f.does += `: ${state.does}`;
-  writeFileSync(json, JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n');
+  writeFileSync(json, JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}), ...(offLine !== null ? { offLine } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n');
   console.log(`${out}: ${laid ? 'laid out' : 'layout made'}, ${known.length + add.length} track pieces, ${made.trains} trains, ${made.moved} lines moved, ${functions.length} functions`);
 }
 
