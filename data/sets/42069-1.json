@@ -166,14 +166,14 @@
     ]
   },
   "generated": {
-    "commit": "d3d8692f",
+    "commit": "31aba27a",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 187,
+    "seconds": 216,
     "counts": {
-      "works": 5,
+      "works": 6,
       "skipped": 2,
-      "partly": 3
+      "partly": 2
     },
     "loose": [
       "p722 64782",
@@ -362,6 +362,12 @@
       "p2406 41837",
       "p2408 41837"
     ],
+    "errata": {
+      "applied": [
+        "roof-bevel-inside-the-fork"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -423,7 +429,7 @@
             ]
           ]
         ],
-        "seconds": 16.2
+        "seconds": 18
       },
       {
         "result": "works",
@@ -481,52 +487,45 @@
             ]
           ]
         ],
-        "seconds": 10
+        "seconds": 12.1
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
-            -1.5
+            -0.33
           ]
-        ],
-        "still": [
-          "p567 6589",
-          "p566 92696",
-          "p1214 18945",
-          "p1215 18945",
-          "p2289 41239"
         ],
         "rates": [
           {
             "p579 32270": [
               1.67,
-              1.03e-13
+              1.22e-13
             ],
             "p567 6589": [
-              0,
-              7.64e-13
+              2.77,
+              0.075
             ],
             "p566 92696": [
-              0,
-              2.55e-13
+              0.00291,
+              1.38
             ],
             "p1214 18945": [
-              0,
-              4.74e-15
+              0.0423,
+              0.71
             ],
             "p1215 18945": [
-              0,
-              4.74e-15
+              0.0423,
+              0.71
             ],
             "p2289 41239": [
-              0,
-              0
+              0.00908,
+              3.65
             ],
             "p981 32270": [
               0,
@@ -563,12 +562,23 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p567 6589",
-        "seconds": 25.7
+        "collisionStops": [
+          [
+            0,
+            -1,
+            1227,
+            1281,
+            0.33,
+            0.33
+          ]
+        ],
+        "seconds": 10.9
       },
       {
         "result": "works",
@@ -624,7 +634,7 @@
             ]
           ]
         ],
-        "seconds": 31.8
+        "seconds": 40.7
       },
       {
         "result": "works",
@@ -810,7 +820,7 @@
             0.73
           ]
         ],
-        "seconds": 27.2
+        "seconds": 32.5
       },
       {
         "result": "partly",
@@ -948,7 +958,7 @@
               0
             ]
           ],
-          "seconds": 8
+          "seconds": 9.4
         }
       },
       {
@@ -1026,7 +1036,7 @@
             0
           ]
         ],
-        "seconds": 4.8
+        "seconds": 29.8
       },
       {
         "result": "works",
@@ -1139,20 +1149,20 @@
             "for": "p896 64782"
           }
         ],
-        "seconds": 47.3
+        "seconds": 45.8
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1854,
+    "peak": 1901,
     "replay": {
-      "code": "d56d74afbca6bd541da9d4f30ddd065a0f0cb11ec2ffc48432fd34fcd94f6f05",
+      "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "bd55e9572c9f1a6c1b881652e78a472e4c8f7ca14056166ca24e8cf3845613f9",
       "plan": "one",
-      "readings": "8e3f684727140a054ec3ac89e98f167b8494894db0b1a1c31492acf346f35cca"
+      "readings": "7dcc927e5b27f444eb993ee2df591e257b57a5438c48a375304b2e52497c6536"
     }
   }
 }

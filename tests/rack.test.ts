@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
 import { ConnectionTable } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { parseLdr } from '../src/ldr.ts';
@@ -75,3 +76,16 @@ describe('rack and pinion: an 8 tooth gear on two 1x4 racks, on a plate sliding 
     expect(Math.min(...reach)).toBeCloseTo(40, 0);
   });
 });
+
+// A bevel gear on a rack (decision 545): the 8854 Power Crane's boom, a 14 tooth bevel gear (4143)
+// on the 2428 Rack 1 x 20. The model needs the LDraw library: without it, skipped.
+if (existsSync('models/8854-Power Crane.mpd') && existsSync('ldraw/parts/2428.dat')) {
+  describe("a bevel gear meshes a rack (the 8854's boom)", async () => {
+    const { mech } = await loadModel('models/8854-Power Crane.mpd', false);
+    it('meshes the bevel gear p907 with the rack p903', () => {
+      const index = (part: number) => mech.gears.findIndex((g) => g.part === part);
+      const [gear, rack] = [index(907), index(903)];
+      expect(mech.meshes.some((m) => m.kind === 'rack' && m.gearA === gear && m.gearB === rack)).toBe(true);
+    });
+  });
+} else describe.skip("a bevel gear meshes a rack (the 8854's boom)", () => it('needs the LDraw library', () => {}));
