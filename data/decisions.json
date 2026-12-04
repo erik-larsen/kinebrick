@@ -5,8 +5,8 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 731,
-      "partly": 226,
+      "works": 733,
+      "partly": 224,
       "no": 89,
       "functions": 1223
     },
@@ -27,7 +27,50 @@
       "id": "lan-test-runners",
       "kind": "Your choice",
       "title": "Test runners: start the build",
-      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. On each iMac: Remote Login for that account only, Node.js 26.13.0 and git; a short setup note comes with the build.",
+      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. The setup steps for each iMac are below; steps 8 and 9 come out of the build.",
+      "steps": [
+        {
+          "title": "On each iMac now",
+          "numbered": true,
+          "items": [
+            "macOS Sequoia, up to date.",
+            "Xcode command line tools (this gives git). Check with `git --version`",
+            "Node.js, exactly version 26.13.0, the same as this Mac. Use the installer for that version from nodejs.org, not `brew install node`, which gives the newest. Check with `node -v`",
+            "A standard (non-admin) account only for the runner. Its home folder is the one folder the runner uses. No iCloud sign-in on it.",
+            "Remote Login for that account only: System Settings → General → Sharing → Remote Login → allow access for \"Only these users\" → that account.",
+            "Energy settings, so a run is not cut off: prevent sleeping when the display is off, and start up automatically after a power failure.",
+            "Wired network if you can. Note each iMac's local hostname (System Settings → General → Sharing)."
+          ]
+        },
+        {
+          "title": "What comes with the build",
+          "numbered": true,
+          "items": [
+            "One line to paste into the runner account's `~/.ssh/authorized_keys`. It lets this Mac start the runner's script and nothing else.",
+            "Files the checks need, copied once from this Mac: the LDraw parts library (619 MB) and the model files (about 350 MB with the train models). Then `npm ci` in the clone, and the test browser for viewer sweeps. The setup note from the build gives the exact commands."
+          ]
+        },
+        {
+          "title": "About the repository copy",
+          "items": [
+            "The runner makes its own clone inside the runner account and fetches each commit from GitHub. The repository is public, so it needs no GitHub sign-in or key.",
+            "A copy you synced into your own account is not used by the runner. It does no harm."
+          ]
+        },
+        {
+          "title": "Later, only for viewer sweeps and frame rates",
+          "items": [
+            "The runner account must be logged in at the iMac's screen, because the browser needs the graphics card. Function checks and tests do not need this."
+          ]
+        },
+        {
+          "title": "What Claude needs from you",
+          "items": [
+            "The model year or chip, and the memory, of each iMac. This sets how many sets each one runs at once. If they are Intel, the first job is the proof that they give the same records as this Mac.",
+            "The account name and the hostname of each, when they are up."
+          ]
+        }
+      ],
       "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
       "reply": "Build the test runners",
       "since": "2026-12-02"
@@ -36,11 +79,11 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "In preview since 3 December: the clips rule, six mends of the viewer sweep, and a push rule for the viewer that holds still the pivots a pushed part does not need (decisions 503 to 516). The hand test now repeats to the last figure from run to run, and seven functions went from not shown to shown. The first of two whole viewer sweeps is in as the new base (decision 516). Running tonight: the second, by the solver owner, with the free-parts rule on (it keeps still what nothing drives when a wheel is dragged; 732 working functions in its check of all sets). Then that rule through Claude's gate, then a part on an upright pivot carried round by what it sits on. Then a rule for a push in the viewer: a joint that rests at its end no longer stops the whole push (decision 517). Then pneumatics branch two's first step, air cylinders read as slides: its proof found that the 8862 Backhoe's boom could no longer be pushed up by hand, which that push rule mends. Behind them: the valve and the air's drive, and the solver owner's speed work on the check."
+      "what": "In preview since 4 December: the free-parts rule, which keeps still what nothing drives when a wheel is dragged (decision 526): three more functions work, 733 in all. One function it showed up as wrongly counted, the 8020's four free-rolling road wheels, reads partly for some hours: on that model a dragged wheel slid the car out of view where it should roll it. The cause is one tolerance in the solver, already mended on a branch, which comes through Claude's gate next and makes that function work truly (decisions 519 to 522). Then a rule for a push in the viewer: a joint that rests at its end no longer stops the whole push (decisions 517, 518), and a part on an upright pivot carried round by what it sits on. Then pneumatics branch two's first step, air cylinders read as slides, and behind it the valves' data with the hoses traced from each cylinder to its valve, which the worker has built (decisions 523 to 525). Behind them: the valve's drive, a limit in the check for a wheel function that does not come back, and the solver owner's speed work on the check."
     },
     {
       "title": "A sanity check of every working function in the viewer",
-      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The last whole sweep ran on 3 December with all of that day's mends (decision 516): of 752 functions 736 are shown, 10 are not, and 6 with a very short travel wait for a look at their booklets. Every stored record is now made by the same code and the same way of sweeping. 21 functions are held now."
+      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. Two whole sweeps ran on 3 December, the second with the free-parts rule (decisions 516, 526): of 754 functions 738 are shown, 10 are not, and 6 with a very short travel wait for a look at their booklets. Every stored record is made by the same way of sweeping. 21 functions are held now."
     },
     {
       "title": "System hinges, doors and clips",
@@ -767,6 +810,18 @@
     {
       "date": "2026-12-03",
       "what": "A whole viewer sweep of all 184 sets with the day's mends is the new base (decision 516): 736 of 752 functions shown, 10 not shown, 6 not decided, and no verdict differs from the records before it. Claude's own sweep of eight sets gave the same hand-test figures to the last digit."
+    },
+    {
+      "date": "2026-12-03",
+      "what": "The viewer has a dark theme, on your order: it opens with a black background, and a moon button left of the GitHub mark switches to the light one and back. In preview; main gets it when you move main."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "The free-parts rule is in preview (decision 526): when a wheel is dragged, parts that nothing drives stay still. 733 functions work, three more than before; the viewer shows all three. The 8020's road wheels, counted as working wrongly until now, read partly until the solver's tolerance mend lands."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "Pneumatic valves: air goes to the outlet the handle leans away from, by five booklet panels with none against; and an erratum for the 8049, whose model file has the left valve's two outlet hoses swapped (decision 524, accepted by Claude at high confidence after its own look at book 1 page 64, book 2 pages 16 and 36, and the file). On the worker's branch, behind the air cylinders in the gate."
     }
   ]
 }
