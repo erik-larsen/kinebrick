@@ -1,8 +1,8 @@
 {
   "set": "8020-1",
-  "commit": "f8fb003c",
-  "date": "2026-12-04T01:38:23.442Z",
-  "load": 2.4,
+  "commit": "ac6eee85",
+  "date": "2026-12-04T04:23:03.174Z",
+  "load": 3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 95,
-  "seconds": 52,
+  "seconds": 51,
   "functions": [
     {
       "function": 1,
@@ -80,7 +80,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -204,10 +204,10 @@
     {
       "function": 2,
       "does": "The four road wheels roll freely, the front ones on pins in the steering arms, the rear ones on pins in the chassis.",
-      "verdict": "shown",
+      "verdict": "not shown",
       "msOneCall": 7,
-      "msNextCall": 1,
-      "msPerStep": 1,
+      "msNextCall": 3,
+      "msPerStep": null,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -216,95 +216,121 @@
         "A": 0,
         "B": 37
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p101 3482",
+        "way": 1,
+        "went": 0,
+        "asked": 1.5,
+        "by": [
+          "ground: p10"
+        ]
+      },
+      "stops": [
+        "ground: p10"
+      ],
       "A": [
         {
           "control": "p101 3482",
           "way": 1,
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 38,
+          "went": 0,
+          "ms": 10,
           "msOneCall": 7,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 3,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p101 3482",
           "way": -1,
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 21,
+          "went": 0,
+          "ms": 3,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 3,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p107 3482",
           "way": 1,
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 20,
+          "went": 0,
+          "ms": 2,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 2,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p107 3482",
           "way": -1,
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 20,
+          "went": 0,
+          "ms": 2,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 2,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p103 3482",
           "way": 1,
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 19,
+          "went": 0,
+          "ms": 3,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 2,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p103 3482",
           "way": -1,
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 17,
+          "went": 0,
+          "ms": 2,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 2,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p105 3482",
           "way": 1,
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 17,
+          "went": 0,
+          "ms": 2,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 2,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         },
         {
           "control": "p105 3482",
           "way": -1,
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 16,
-          "msOneCall": 0,
-          "msNextCall": 1,
-          "stops": [],
+          "went": 0,
+          "ms": 2,
+          "msOneCall": 1,
+          "msNextCall": 2,
+          "stops": [
+            "ground: p10"
+          ],
           "moved": {}
         }
       ],
@@ -337,13 +363,17 @@
           ],
           "controlWent": [
             0,
-            19.12
+            2.33
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "ground: p10",
+            "ground: p29",
+            "ground: p97"
+          ]
         },
         {
           "control": "p107 3482",
@@ -379,7 +409,9 @@
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "ground: p23"
+          ]
         },
         {
           "control": "p103 3482",
@@ -415,7 +447,10 @@
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "ground: p10",
+            "ground: p22"
+          ]
         },
         {
           "control": "p105 3482",
@@ -451,9 +486,42 @@
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "ground: p10"
+          ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p101 3482",
+          "judged": "not shown",
+          "ground": true,
+          "why": "turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10)"
+        },
+        {
+          "control": "p107 3482",
+          "judged": "not shown",
+          "ground": true,
+          "why": "turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10)"
+        },
+        {
+          "control": "p103 3482",
+          "judged": "not shown",
+          "ground": true,
+          "why": "turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10)"
+        },
+        {
+          "control": "p105 3482",
+          "judged": "not shown",
+          "ground": true,
+          "why": "turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10)"
+        }
+      ],
+      "stopVerdict": "not shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "a collision stops a control: p101 3482: turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10); p107 3482: turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10); p103 3482: turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10); p105 3482: turns without end (kinds free-wheels; the text says: wheels, roll), but the ground stops it at +0 rad (ground: p10); -0 rad (ground: p10)",
       "seconds": 41
     }
   ]
