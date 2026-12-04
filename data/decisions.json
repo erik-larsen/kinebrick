@@ -5,8 +5,8 @@
       "moved": "2026-12-02"
     },
     "preview": {
-      "works": 731,
-      "partly": 226,
+      "works": 733,
+      "partly": 224,
       "no": 89,
       "functions": 1223
     },
@@ -79,11 +79,11 @@
   "coming": [
     {
       "title": "The set work: what each session does now",
-      "what": "In preview since 3 December: the clips rule, six mends of the viewer sweep, and a push rule for the viewer that holds still the pivots a pushed part does not need (decisions 503 to 516). The hand test now repeats to the last figure from run to run, and seven functions went from not shown to shown. The first of two whole viewer sweeps is in as the new base (decision 516). The second, with the free-parts rule on (it keeps still what nothing drives when a wheel is dragged), ran on 3 December: one function was lost, the 8020's four free-rolling road wheels. The solver owner's trace showed that the fault is older than the rule: on that model a dragged wheel slides the car sideways where it should roll it, so the function was counted as working wrongly. Claude saw it in the viewer: the 8020's car flies out of view when a wheel is kept turning. So nothing true is lost, and the rule goes through Claude's gate now, with that function counted as partly; the solver's fault behind it turned out to be one tolerance, already mended on a branch, and comes through the gate next, which makes that function work truly (decisions 519 to 522). Then a rule for a push in the viewer: a joint that rests at its end no longer stops the whole push (decision 517), and a part on an upright pivot carried round by what it sits on. Then pneumatics branch two's first step, air cylinders read as slides: its proof found that the 8862 Backhoe's boom could no longer be pushed up by hand, which that push rule mends. Behind them: the valve and the air's drive, and the solver owner's speed work on the check."
+      "what": "In preview since 4 December: the free-parts rule, which keeps still what nothing drives when a wheel is dragged (decision 526): three more functions work, 733 in all. One function it showed up as wrongly counted, the 8020's four free-rolling road wheels, reads partly for some hours: on that model a dragged wheel slid the car out of view where it should roll it. The cause is one tolerance in the solver, already mended on a branch, which comes through Claude's gate next and makes that function work truly (decisions 519 to 522). Then a rule for a push in the viewer: a joint that rests at its end no longer stops the whole push (decisions 517, 518), and a part on an upright pivot carried round by what it sits on. Then pneumatics branch two's first step, air cylinders read as slides, and behind it the valves' data with the hoses traced from each cylinder to its valve, which the worker has built (decisions 523 to 525). Behind them: the valve's drive, a limit in the check for a wheel function that does not come back, and the solver owner's speed work on the check."
     },
     {
       "title": "A sanity check of every working function in the viewer",
-      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. The last whole sweep ran on 3 December with all of that day's mends (decision 516): of 752 functions 736 are shown, 10 are not, and 6 with a very short travel wait for a look at their booklets. Every stored record is now made by the same code and the same way of sweeping. 21 functions are held now."
+      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. Two whole sweeps ran on 3 December, the second with the free-parts rule (decisions 516, 526): of 754 functions 738 are shown, 10 are not, and 6 with a very short travel wait for a look at their booklets. Every stored record is made by the same way of sweeping. 21 functions are held now."
     },
     {
       "title": "System hinges, doors and clips",
@@ -814,6 +814,14 @@
     {
       "date": "2026-12-03",
       "what": "The viewer has a dark theme, on your order: it opens with a black background, and a moon button left of the GitHub mark switches to the light one and back. In preview; main gets it when you move main."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "The free-parts rule is in preview (decision 526): when a wheel is dragged, parts that nothing drives stay still. 733 functions work, three more than before; the viewer shows all three. The 8020's road wheels, counted as working wrongly until now, read partly until the solver's tolerance mend lands."
+    },
+    {
+      "date": "2026-12-04",
+      "what": "Pneumatic valves: air goes to the outlet the handle leans away from, by five booklet panels with none against; and an erratum for the 8049, whose model file has the left valve's two outlet hoses swapped (decision 524, accepted by Claude at high confidence after its own look at book 1 page 64, book 2 pages 16 and 36, and the file). On the worker's branch, behind the air cylinders in the gate."
     }
   ]
 }
