@@ -101,12 +101,17 @@
           "crank-and-link: rear wing"
         ],
         "source": "book: book 2 steps 965-968 (the key) and page 310 (key in place, arrows on the key and the wing); 480-554 (wing and its shaft); inferred: which way of turning raises it, and whether the wing also tilts",
-        "control": "p1938 59443",
+        "control": "p3540 23948",
         "moves": [
           "p1939 15458",
           "p1910 32073"
         ],
-        "note": "in the file the key (its axle is p3540 23948) lies on the ground beside the left rear wheel rather than in its hole, which is p2099 59443"
+        "note": "the key's axle p3540 23948 is the control, as page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310) draws the turning arrow on the key; with the erratum speed-key-in-its-hole it lies in the yellow connector p1938 59443 at the end of the wing's shaft, which was the control before, and turns the same body",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 541: the speed key is the control, as page 310 draws it"
+        }
       },
       {
         "does": "The two doors swing open on hinges at their front edges.",
@@ -173,10 +178,10 @@
     ]
   },
   "generated": {
-    "commit": "7e9b45fa",
+    "commit": "31aba27a",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 525,
+    "seconds": 616,
     "counts": {
       "works": 4,
       "not back": 1,
@@ -224,27 +229,6 @@
       "p3513 93609",
       "p3514 2540",
       "p3515 93273",
-      "p3528 32525",
-      "p3529 2780",
-      "p3530 2780",
-      "p3531 4274",
-      "p3532 4274",
-      "p3533 4274",
-      "p3534 40490",
-      "p3535 4274",
-      "p3536 4274",
-      "p3537 4274",
-      "p3538 2780",
-      "p3539 41678",
-      "p3540 23948",
-      "p3541 3460",
-      "p3542 11477",
-      "p3543 11477",
-      "p3544 6636",
-      "p3545 3460",
-      "p3546 11477",
-      "p3547 11477",
-      "p3548 6636",
       "p3549 3710",
       "p3550 3710",
       "p3551 52107",
@@ -269,6 +253,7 @@
     ],
     "errata": {
       "applied": [
+        "speed-key-in-its-hole",
         "ring-p398-in-its-catch"
       ],
       "refused": []
@@ -313,11 +298,11 @@
         "torn": [
           [
             [
-              0.03,
+              0,
               0.01
             ],
             [
-              0.03,
+              0,
               0.01
             ]
           ]
@@ -338,8 +323,8 @@
             1.47
           ]
         ],
-        "seconds": 69.3,
-        "peak": 1562
+        "seconds": 86.7,
+        "peak": 1718
       },
       {
         "result": "works",
@@ -505,8 +490,8 @@
             0.03
           ]
         ],
-        "seconds": 59.5,
-        "peak": 1607
+        "seconds": 84.3,
+        "peak": 1656
       },
       {
         "result": "skipped"
@@ -600,8 +585,8 @@
         ],
         "cause": "part-fixed",
         "detail": "p682 2851",
-        "seconds": 50.2,
-        "peak": 1464
+        "seconds": 61,
+        "peak": 1578
       },
       {
         "result": "works",
@@ -667,8 +652,8 @@
           [],
           []
         ],
-        "seconds": 81.5,
-        "peak": 1360
+        "seconds": 109.7,
+        "peak": 1450
       },
       {
         "result": "partly",
@@ -681,7 +666,7 @@
           "turned": [
             [
               0,
-              -0.17
+              -0.03
             ]
           ],
           "rates": [
@@ -738,14 +723,14 @@
             [
               0,
               -1,
-              1927,
-              1944,
-              0.17,
-              0.17
+              1956,
+              3528,
+              0.03,
+              0.03
             ]
           ],
-          "seconds": 12,
-          "peak": 1271
+          "seconds": 11,
+          "peak": 1347
         }
       },
       {
@@ -840,8 +825,8 @@
             0.07
           ]
         ],
-        "seconds": 28.8,
-        "peak": 1620
+        "seconds": 35.8,
+        "peak": 1596
       },
       {
         "result": "partly",
@@ -972,8 +957,8 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 86.4,
-        "peak": 1778
+        "seconds": 73.1,
+        "peak": 1963
       },
       {
         "result": "no",
@@ -1072,8 +1057,8 @@
         ],
         "cause": "not-driven",
         "detail": "p3525 42083 - 37383p01",
-        "seconds": 58.8,
-        "peak": 1485
+        "seconds": 73.5,
+        "peak": 1535
       },
       {
         "result": "skipped"
@@ -1083,11 +1068,11 @@
       }
     ],
     "replay": {
-      "code": "28020c4e91adb679ea06da217d719dd7d1a773ff7f4940fce8e2f44039e983d5",
+      "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
       "plan": "functions",
-      "readings": "adf66530610e0694e70399045daa864902abfa5c90e68a208705845b64980d27"
+      "readings": "601ca567665f2af5e2edb49ebf83001ade05c7f4326485fd7f828082832a37f8"
     }
   }
 }
