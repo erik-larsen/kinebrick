@@ -118,7 +118,10 @@ export function axialOverlap(m: WorldCylinder, f: WorldCylinder, align = ALIGN_T
 
 // The parts outside the largest group of parts attached to each other, and outside any group
 // with an anchor in it (a train track, or a train on it: see anchorsOf), which stands on its own.
-export function findLooseParts(count: number, connections: Connection[], anchors: Set<number> = new Set()): number[] {
+// With `biggestStands` false, only the anchors' groups stand: on a train layout, the track and the
+// trains (decision 555), not whatever group is largest (the 4543's tractor, standing on its flatbed
+// with no joint to it, stood still as the flatbed ran out from under it).
+export function findLooseParts(count: number, connections: Connection[], anchors: Set<number> = new Set(), biggestStands = true): number[] {
   const leader = Array.from({ length: count }, (_, i) => i);
   const find = (i: number): number => {
     while (leader[i] !== i) i = leader[i];
@@ -129,7 +132,7 @@ export function findLooseParts(count: number, connections: Connection[], anchors
   for (let i = 0; i < count; i++) sizes.set(find(i), (sizes.get(find(i)) ?? 0) + 1);
   let biggest = -1;
   for (const [group, size] of sizes) if (biggest < 0 || size > sizes.get(biggest)!) biggest = group;
-  const standing = new Set([biggest, ...[...anchors].map(find)]);
+  const standing = new Set([...(biggestStands || !anchors.size ? [biggest] : []), ...[...anchors].map(find)]);
   const loose: number[] = [];
   for (let i = 0; i < count; i++) if (!standing.has(find(i))) loose.push(i);
   return loose;
