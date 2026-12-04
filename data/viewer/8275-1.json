@@ -1,8 +1,8 @@
 {
   "set": "8275-1",
-  "commit": "2bf607d6",
-  "date": "2026-12-04T01:50:42.721Z",
-  "load": 10.2,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T09:32:27.119Z",
+  "load": 12.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 1366,
-  "seconds": 136,
+  "seconds": 138,
   "functions": [
     {
       "function": 3,
       "does": "With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot.",
       "verdict": "shown",
-      "msOneCall": 182,
-      "msNextCall": 24,
-      "msPerStep": 14,
+      "msOneCall": 217,
+      "msNextCall": 27,
+      "msPerStep": 16,
       "time": {
-        "open": 12,
+        "open": 13,
         "collisions": 0,
         "first": 0,
         "reach": 6,
         "A": 2,
-        "B": 25
+        "B": 26
       },
       "stop": null,
       "stops": [],
@@ -36,8 +36,28 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 756,
-          "msOneCall": 182,
+          "ms": 906,
+          "msOneCall": 217,
+          "msNextCall": 27,
+          "stops": [],
+          "moved": {
+            "p2611 57519": [
+              0,
+              51.57
+            ],
+            "p2613 57519": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p569 4019",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 627,
+          "msOneCall": 23,
           "msNextCall": 24,
           "stops": [],
           "moved": {
@@ -52,33 +72,13 @@
           }
         },
         {
-          "control": "p569 4019",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 555,
-          "msOneCall": 19,
-          "msNextCall": 22,
-          "stops": [],
-          "moved": {
-            "p2611 57519": [
-              0,
-              51.57
-            ],
-            "p2613 57519": [
-              0,
-              0
-            ]
-          }
-        },
-        {
           "control": "p1195 4019",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 286,
-          "msOneCall": 10,
-          "msNextCall": 11,
+          "ms": 317,
+          "msOneCall": 14,
+          "msNextCall": 16,
           "stops": [],
           "moved": {
             "p2611 57519": [
@@ -96,9 +96,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 276,
-          "msOneCall": 7,
-          "msNextCall": 13,
+          "ms": 307,
+          "msOneCall": 11,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p2611 57519": [
@@ -208,21 +208,21 @@
           "stops": []
         }
       ],
-      "seconds": 45
+      "seconds": 48
     },
     {
       "function": 4,
       "does": "The six pistons of the V6 engine in the middle of the bulldozer pump in their cylinders as it drives: the left track's drive turns the crankshaft through 12 and 20 tooth double bevel gears.",
       "verdict": "shown",
-      "msOneCall": 213,
-      "msNextCall": 31,
-      "msPerStep": 17,
+      "msOneCall": 204,
+      "msNextCall": 26,
+      "msPerStep": 15,
       "time": {
-        "open": 9,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 6,
-        "A": 2,
+        "reach": 5,
+        "A": 1,
         "B": 14
       },
       "stop": null,
@@ -233,9 +233,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 941,
-          "msOneCall": 213,
-          "msNextCall": 30,
+          "ms": 822,
+          "msOneCall": 204,
+          "msNextCall": 26,
           "stops": [],
           "moved": {
             "p1397 2853": [
@@ -265,9 +265,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 727,
-          "msOneCall": 20,
-          "msNextCall": 31,
+          "ms": 552,
+          "msOneCall": 19,
+          "msNextCall": 22,
           "stops": [],
           "moved": {
             "p1397 2853": [
@@ -358,22 +358,22 @@
           "stops": []
         }
       ],
-      "seconds": 30
+      "seconds": 28
     },
     {
       "function": 5,
       "does": "One M motor raises and lowers the blade: an 8 tooth gear on its shaft drives a 24 tooth clutch gear, then 16 tooth gears up and forward to a worm at the front, which turns the 24 tooth gear on a cross axle; bent liftarms on that axle pull the blade up through links on both sides, and the long yellow push arms pivot on the frame.",
       "verdict": "shown",
-      "msOneCall": 186,
-      "msNextCall": 21,
-      "msPerStep": 8,
+      "msOneCall": 187,
+      "msNextCall": 20,
+      "msPerStep": 7,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
-        "reach": 16,
-        "A": 12,
-        "B": 24
+        "reach": 17,
+        "A": 11,
+        "B": 25
       },
       "stop": null,
       "stops": [],
@@ -387,9 +387,9 @@
           ],
           "asked": 6,
           "went": 6,
-          "ms": 1525,
-          "msOneCall": 186,
-          "msNextCall": 21,
+          "ms": 1350,
+          "msOneCall": 187,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p1449 4716": [
@@ -439,9 +439,9 @@
           ],
           "asked": 6.8,
           "went": -6.8,
-          "ms": 1475,
-          "msOneCall": 18,
-          "msNextCall": 21,
+          "ms": 1386,
+          "msOneCall": 20,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p1449 4716": [
@@ -573,7 +573,7 @@
           "stops": []
         }
       ],
-      "seconds": 61
+      "seconds": 62
     }
   ]
 }

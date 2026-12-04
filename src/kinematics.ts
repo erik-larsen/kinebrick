@@ -122,6 +122,18 @@ const SUSPENSION_GAIN = 2;
 // A joint whose axis lies this near level (the sine of its angle to the level) rocks or tips
 // what it carries rather than turning it round (see leastTiers' keepSteering).
 const LEVEL_AXIS = 0.1;
+// Whether an axis (a direction) is upright for the upright pivot (see leafBodies) and for the count of
+// off-balance holds (decision 492): nearer the upright than the level, |axis . DOWN| > √½ (decision 501).
+// No angle between is more than a choice: what decides in the real model is the pivot's friction
+// against the part's weight, and the viewer has neither. A bound tuned to which cases it keeps is a
+// number fitted to the proof, and LEVEL_AXIS, read as a cosine for this (25.8 degrees), was a number
+// borrowed for a meaning it never had. The two ways of being wrong aren't alike: a part carried round
+// that would in truth swing a little on a tilted pivot looks as if friction held it, a small error;
+// a part left standing in the world while what it turns on turns away under it (a blade that doesn't
+// go round with its rotor) is a plainly wrong picture. So where it is a choice, the rule carries.
+function upright(axis: Vector3): boolean {
+  return Math.abs(axis.dot(DOWN)) > Math.SQRT1_2;
+}
 // Play. Real parts have a little of it, and a loop of rigid parts built to fit only as the model
 // was built (an upright on two towballs a hair further apart than the arms it hangs from) turns
 // on it. When nothing turns a joint exactly, a motion that opens the loops at most PLAY_RATE (LDU
@@ -171,6 +183,13 @@ export interface Options {
   // friction holds what would only creep, rather than letting everything give a little. 0.2 does best
   // in the function check, and 0.3 fails one more test. KINEBRICK_STILLNESS sets it (0 turns it off).
   stillness: number;
+  // The free-parts rule (decisions 291, 295 and 309): a drag keeps every joint that it doesn't drive
+  // as still as it can, before everything else in its choice of motion: as few of them turning as
+  // can, as friction holds them (see leastTiers and classifyDrag). 'wheels': for a drag of a wheel
+  // on the ground only; 'all': for every drag, a trial; 'off': not at all, and the joints aren't
+  // classified. 'wheels' by default (decision 479); KINEBRICK_FREE_PARTS=off (or =all) sets it for
+  // the tests and scripts, ?freeparts=off (or =all) in the viewer.
+  freeParts: 'off' | 'wheels' | 'all';
   // Least motion: a drag that turns a joint is solved only over the parts it can reach, the rest
   // held where they are on the frame (see outOfReach). It's far quicker on a big model.
   // KINEBRICK_REACH=0 turns it off.
@@ -256,14 +275,17 @@ export interface Options {
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
 // KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
-// KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME and KINEBRICK_WS_PUSH=0.
+// KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME, KINEBRICK_WS_PUSH=0 and KINEBRICK_FREE_PARTS=off or all.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
+// The free-parts count (see Kinematics.countFree): off unless asked for.
+const FREE_COUNT = () => setting('KINEBRICK_FREE_COUNT') === '1';
 export const experiments: Options = {
   leastMotion: setting('KINEBRICK_LEAST') !== '0',
   oneProblem: setting('KINEBRICK_ONE') !== '0',
   closeStill: setting('KINEBRICK_CLOSE_STILL') !== undefined ? Number(setting('KINEBRICK_CLOSE_STILL')) : 1e-3,
   balanced: setting('KINEBRICK_BALANCED') !== '0',
   stillness: setting('KINEBRICK_STILLNESS') !== undefined ? Number(setting('KINEBRICK_STILLNESS')) : 0.2,
+  freeParts: (['off', 'all'].includes(setting('KINEBRICK_FREE_PARTS') ?? '') ? setting('KINEBRICK_FREE_PARTS') : 'wheels') as Options['freeParts'],
   reach: setting('KINEBRICK_REACH') !== '0',
   centres: setting('KINEBRICK_CENTRES') === '1',
   leastPush: setting('KINEBRICK_LEAST_PUSH') !== '0',
@@ -355,6 +377,21 @@ class Drag {
   drivenLast = false; // while they are, whether what its part drives is tried last (see chooseDragHolds)
   outOfReach = new Set<number>(); // the bodies it can't reach, held where they are on the frame (see Options.reach)
   springs = false; // whether the slides that springs hold at rest are held still for it (see chooseDragHolds)
+  // The free-parts rule's classification (see Kinematics.classifyDrag), made at the drag's first step.
+  free: Set<number> | null = null; // the joints free and not driven
+  candidates: number[] = []; // the joints the rule may hold: all but the driven, the wheels on the ground and the control's
+  heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
+  firstHeld = new Set<number>(); // those joints as first chosen, before any gave way (KINEBRICK_FREE_COUNT's count of them, see countFreeDrag)
+  // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
+  // state before its first step, and whether any of heldJoints has been let go since the drag was last
+  // taken from there.
+  begun: ReturnType<Kinematics['stepState']> | null = null;
+  loosened = false;
+  driven: Set<number> | null = null; // the joints whose turning the drag fixes
+  kind: 'wheel' | 'turn' | 'push' = 'turn';
+  // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
+  // how far each free joint has moved over the drag, and how far the control has.
+  counted: { rel: Matrix4[]; moved: number[]; travel: number; grab: Vector3 | null } | null = null;
 
   constructor(together: number[] = []) {
     this.together = together;
@@ -410,6 +447,18 @@ export class Kinematics {
   mounts = new Map<number, number>();
   private basisOrders = new WeakMap<number[][], number[]>(); // each basis's columns, deepest bodies' first (see leastSquares)
   private basisSmall: number[][] | null = null; // the basis on a working set's columns (see Options.workingSet)
+  // The free-parts rule's holds bind a step's motion only (decision 447): closing the loops works on
+  // every column, those the rule leaves out included (see closingLoops). These are the two bases so.
+  private basisClose: number[][] | null = null;
+  private basisCloseSmall: number[][] | null = null;
+  // Whether the loops are being closed (see closeLoops): the free-parts rule's holds don't bind then.
+  closingLoops = false;
+  // The columns of the tree joints the free-parts rule holds (see Drag.heldJoints), left out of the basis:
+  // such a joint is held by having no coordinate, as the working set leaves columns out, rather than by a
+  // row each (decision 324: 380 rows made a piece of 0.1 rad take 1.4 s on the 9397). Set from the held
+  // joints at a step's start (see syncHeldColumns), so a step's basis doesn't change under it.
+  private droppedColumns = new Set<number>();
+  private droppedKey = '';
   // The tree's coordinates, in which the solver works (see treeBasis): six for each root body
   // (how it turns and moves), then one for each joint in the tree (how fast it turns).
   private rootColumn = new Map<number, number>(); // a root body's first coordinate
@@ -446,6 +495,7 @@ export class Kinematics {
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
+  private pivotLeaves: Set<number> | null = null; // the bodies joined to their parent in the tree alone, on an upright pivot as built (see leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -1227,6 +1277,11 @@ export class Kinematics {
   // It depends only on where the bodies are, so it's kept until they move (see updatePoses):
   // a drag asks for the free motions many times over at one pose, holding different bodies.
   private treeBasis(): number[][] {
+    // Closing the loops: every column, the free-parts rule's held joints' too (see closingLoops).
+    if (this.closingLoops && this.droppedColumns.size) {
+      if (this.wsActive && this.ws) return (this.basisCloseSmall ??= this.makeBasis(this.ws.columns));
+      return (this.basisClose ??= this.makeBasis(null));
+    }
     // A drag's working set (see Options.workingSet): only its columns, while a step is worked on it.
     // A search for a step's motion on the set takes the wider columns of ws.search (see makeWorkingSet).
     if (this.wsActive && this.ws && this.wsSearching && this.ws.search) return (this.basisSearch ??= this.makeBasis(this.ws.search));
@@ -1267,7 +1322,7 @@ export class Kinematics {
     // beyond it, and stays among those bodies: far less work than taking every column against
     // every other, for a basis with the same span. Plain loops: this runs every step.
     const n = 6 * this.bodyCount;
-    const kept = (c: number) => !only || only.has(c);
+    const kept = (c: number) => (!only || only.has(c)) && (this.closingLoops || !this.droppedColumns.has(c));
     const columns: (Float64Array | undefined)[] = Array.from({ length: this.columns }, (_, c) => (kept(c) ? new Float64Array(n) : undefined));
     chains.forEach((chain, body) => {
       for (const { column, twist } of chain) {
@@ -1375,7 +1430,9 @@ export class Kinematics {
   // Rebuilds every body's pose from the root poses and joint angles.
   private updatePoses() {
     this.basis = null;
+    this.basisClose = null;
     this.basisSmall = null;
+    this.basisCloseSmall = null;
     this.basisSearch = null;
     for (const body of this.order) {
       const j = this.parentJoint[body];
@@ -1905,6 +1962,56 @@ export class Kinematics {
     return wormLocked;
   }
 
+  // The bodies joined to their parent in the tree and nothing else: no joint to another body, no
+  // gear, coupling or rest of their own, nothing hung from them (a door, a basket, a rotor blade on
+  // its pin), whose joint to the parent is a pivot upright as built (see leastTiers). Found once,
+  // with every joint at 0 and every root where it was built, as the steering bodies are (see
+  // steeringBodies): upright where the model stands now, the 8002's blasters, on pivots 23 degrees
+  // off the upright, counted against their arms while the arms swung out, and against the frame
+  // once the pivots had tipped past the bound then taken (25.8 degrees), and the arms' way back
+  // turned them into the arms. Upright: see upright.
+  private leafBodies(): Set<number> {
+    const now = this.snapshot();
+    this.jointAngles = this.mech.joints.map(() => 0);
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    this.updatePoses();
+    try {
+      return this.findLeafBodies();
+    } finally {
+      this.restore(now);
+    }
+  }
+
+  private findLeafBodies(): Set<number> {
+    const out = new Set<number>();
+    // A body with a pneumatic part with a port (a valve, cylinder, pump or junction) is tied by its hoses
+    // to the rest of the air system, whatever its joints say. Counted as free, the 42053 Volvo EW160E's
+    // T-piece and its hoses on the cab knob's upright shaft turned round with the shaft into the upper
+    // body, and stopped the knob at 0.47 rad one way. What this stands for is a hose from the body to
+    // another body; an air line (Mechanism.airLines) that reaches a port on another body would be the
+    // better test, but lines are read only in a model with a valve, and the 42053 has none: its hoses'
+    // ends lie 55 to 57 LDU off the T-piece's ports, near misses that make no line. So the part's kind
+    // stands in for the tie. Not a body with a flexible section drawn along a path alone: a string,
+    // cable or flexible axle is often on the body alone, and ties nothing (16 sets have such leaves,
+    // the 8012's and 42125's among the carried ones).
+    const tied = new Set<number>();
+    this.mech.roles.forEach((r, i) => {
+      if (r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(this.mech.bodyOf[i]);
+    });
+    for (let b = 1; b < this.bodyCount; b++) {
+      const link = this.parentLink(b);
+      if (!link) continue;
+      const j = this.mech.joints[link.joint];
+      if (j.kind !== 'revolute' || tied.has(b) || !upright(axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]))) continue;
+      const others = this.mech.joints.some((j) => (j.bodyA === b || j.bodyB === b) && j.bodyA !== link.parent && j.bodyB !== link.parent);
+      const gears = this.mech.gears.some((g) => g.body === b);
+      const couplings = this.mech.couplings.some((c) => c.bodyA === b || c.bodyB === b);
+      const rests = (this.mech.rests ?? []).some((r) => r.body === b);
+      if (!others && !gears && !couplings && !rests) out.add(b);
+    }
+    return out;
+  }
+
   // The steering bodies (see findSteeringBodies), found once, on the model as built, and kept for
   // every drag (decision 428): which bodies steer is the mechanism's, not the pose's. Found afresh
   // for each drag, where the model now stands, they came back empty once the steering had gone on
@@ -1972,7 +2079,13 @@ export class Kinematics {
     const axes = this.jointAxes();
     // How fast each tyre turns about the upright against the frame, in each motion; those rows
     // made orthonormal.
-    const headings = orthonormalize(treads.map((b) => motions.map((w) => { const f = this.frameOf[b]; return DOWN.x * (w[3 * b] - w[3 * f]) + DOWN.y * (w[3 * b + 1] - w[3 * f + 1]) + DOWN.z * (w[3 * b + 2] - w[3 * f + 2]); })));
+    const heading = treads.map((b) => motions.map((w) => { const f = this.frameOf[b]; return DOWN.x * (w[3 * b] - w[3 * f]) + DOWN.y * (w[3 * b + 1] - w[3 * f + 1]) + DOWN.z * (w[3 * b + 2] - w[3 * f + 2]); }));
+    // With the free-parts rule on (see Options.freeParts): a tyre's turning about the upright counts as
+    // a heading only above rounding, against the motions' own size, as the tests below are: where it was
+    // 1e-8 (the 8844 Helicopter after a turn of 0.01 rad, 0 at its built pose), orthonormalize made it a
+    // whole heading, and five free bodies counted as steering from a drag's second step on.
+    const most = Math.max(0, ...motions.map((w) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0)));
+    const headings = orthonormalize(this.options.freeParts === 'off' ? heading : heading.filter((r) => Math.hypot(...r) > 1e-6 * most));
     const steering = new Set<number>();
     if (headings.length === 0) return steering;
     for (const body of this.order) {
@@ -2365,7 +2478,363 @@ export class Kinematics {
 
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
+    if (FREE_COUNT()) this.countFreeDrag();
+    // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
+    // of the same control (see lastFreeChoice).
+    if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set(this.drag.heldJoints) };
     this.drag = new Drag();
+    this.syncHeldColumns();
+  }
+
+  // The basis's columns left out for the free-parts rule's held tree joints (see droppedColumns), set
+  // afresh from the drag's held joints; the basis is made again where they changed. Called where a
+  // step's motion is sought (jointMotion, freeMotions) and where a drag ends: the step that chose the
+  // joints keeps its basis, and holds them by rows (see holds.ts).
+  private syncHeldColumns() {
+    const tree = [...this.drag.heldJoints].filter((j) => this.inTree(j)).sort((a, b) => a - b);
+    const key = tree.join(',');
+    if (key === this.droppedKey) return;
+    this.droppedKey = key;
+    this.droppedColumns = new Set(tree.map((j) => this.jointColumn[j]));
+    this.basis = null;
+    this.basisClose = null;
+    this.basisSmall = null;
+    this.basisCloseSmall = null;
+    this.basisSearch = null;
+    this.lastSearch = null;
+  }
+
+  // Whether a held joint is held by its column left out (see droppedColumns), so needs no row.
+  heldByColumn(j: number): boolean {
+    return this.jointColumn[j] >= 0 && this.droppedColumns.has(this.jointColumn[j]);
+  }
+
+  // The free-parts rule's classification (decision 295, step one: it changes no motion). At a drag's
+  // first step, from the motions the model allows the drag (its holds and the tyres on the ground as
+  // they are, the frame free), each joint of the mechanism, the tree's and those that close loops
+  // alike, by its rate in each motion against the control's (`control`: the joint's rate for a turn,
+  // the grabbed point's speed along the push for a push):
+  //   driven: its rate is the same multiple of the control's in every motion (it turns as the
+  //     control does, and only so);
+  //   free and not driven: it turns in some motion that leaves the control still, so some motion
+  //     turns the control and leaves it still;
+  //   neither: it turns in no motion.
+  // "The same" and "turns" are to 1e-6 of the fastest joint in any of the motions. A track holds to
+  // the ground as a tyre does: each wheel in it is a tread (see trackTreads).
+  classifyDrag(control: (m: number[]) => number, kind: Drag['kind'], found?: { basis: number[][]; motions: number[][]; slipRows: number[][] }) {
+    const d = this.drag;
+    const kept = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    // Worked out where the model is, not moved to the origin as freeMotions does: that rounds the
+    // frame's place in its last bits, and this must change nothing.
+    // The motions the drag's own steps choose from (the free motions, the tyres scrubbing and lifting
+    // within what's allowed): a joint that moves only as a tyre scrubs or lifts (a plate swinging as the
+    // model rolls, the 8856) is a candidate too. The wheels on the ground are left out below.
+    let motions: number[][];
+    try {
+      const basis = found ? found.basis : this.treeBasis();
+      const inBasisAll = found ? found.motions : this.freeMotionsInBasis();
+      // A motion that is one coordinate of the basis alone (a free hub spinning: on the 9397 Logging
+      // Truck, most of them) is that coordinate's column, read off; the same numbers fromBasis gives.
+      const toMotion = (z: number[]) => {
+        let only = -1;
+        for (let c = 0; c < z.length; c++) {
+          if (z[c] === 0) continue;
+          if (only >= 0) return fromBasis(z, basis);
+          only = c;
+        }
+        return only < 0 ? fromBasis(z, basis) : basis.map((row) => row[only] * z[only]);
+      };
+      const all = inBasisAll.map(toMotion);
+      motions = all;
+    } finally {
+      [this.scrubNeeded, this.leastScrub, this.slipRows] = kept;
+    }
+    const c = motions.map(control);
+    const cc = c.reduce((sum, x) => sum + x * x, 0);
+    // Each joint's axis (and a slide's point) where the model is, once: its rate in a motion is then
+    // a few sums (see anyJointRate, which this works out the same way).
+    const axes = this.mech.joints.map((joint) => ({ d: axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]), p: joint.from.clone().applyMatrix4(this.poses[joint.bodyA]) }));
+    const rates = this.mech.joints.map((joint, j) => {
+      const { d, p } = axes[j];
+      const [a, b] = [6 * joint.bodyA, 6 * joint.bodyB];
+      return motions.map((m) => {
+        if (joint.kind !== 'slide') return (m[b] - m[a]) * d.x + (m[b + 1] - m[a + 1]) * d.y + (m[b + 2] - m[a + 2]) * d.z;
+        // A point's velocity on a body: the body's velocity at the origin plus its turning × the point.
+        const v = (o: number) => [m[o + 3] + m[o + 1] * p.z - m[o + 2] * p.y, m[o + 4] + m[o + 2] * p.x - m[o] * p.z, m[o + 5] + m[o] * p.y - m[o + 1] * p.x];
+        const [vb, va] = [v(b), v(a)];
+        return (vb[0] - va[0]) * d.x + (vb[1] - va[1]) * d.y + (vb[2] - va[2]) * d.z;
+      });
+    });
+    const size = (r: number[]) => Math.sqrt(r.reduce((sum, x) => sum + x * x, 0));
+    const scale = Math.max(0, ...rates.map(size));
+    const free = new Set<number>();
+    const driven = new Set<number>();
+    // A wheel on the ground (a tyre, or a track's wheel) is no free part: it rolls as the model goes.
+    // Its joint is left out, neither free nor driven.
+    const rolling = new Set(this.contactTreads.map((i) => this.mech.treads[i].body));
+    // Each joint that turns in some motion that leaves the control still could, alone, stay still
+    // while the control turns; together they may not (a steering linkage's joints, each of which some
+    // motion keeps still, but not all at once). So: the motion that turns the control and keeps those
+    // joints, all together, as still as it can (the least sum of their rates squared, as the rule's
+    // tier would): the ones it keeps still are free and not driven; the ones it must move are driven,
+    // with those whose rate is the control's in every motion.
+    const candidates: number[] = [];
+    rates.forEach((r, j) => {
+      const { bodyA, bodyB } = this.mech.joints[j];
+      if (rolling.has(bodyA) || rolling.has(bodyB)) return;
+      if (size(r) <= 1e-6 * scale) return;
+      const along = cc > 0 ? r.reduce((sum, x, i) => sum + x * c[i], 0) / cc : 0;
+      const rest = size(r.map((x, i) => x - along * c[i]));
+      if (rest <= 1e-6 * scale) driven.add(j);
+      else candidates.push(j);
+    });
+    // A motion that turns one candidate alone and not the control can always undo that joint's turning
+    // in any mix, touching nothing else: that joint is free, and it and the motion are left out of the
+    // least squares (the same answer for the rest, from a far smaller problem: on the 9397, most).
+    const tol = 1e-6 * scale;
+    const privateOf = new Map<number, number>(); // candidate's place -> its motion
+    const usedMotion = new Set<number>();
+    for (let m = 0; m < motions.length; m++) {
+      if (Math.abs(c[m]) > tol) continue;
+      let only = -1;
+      for (let k = 0; k < candidates.length; k++) {
+        if (Math.abs(rates[candidates[k]][m]) <= tol) continue;
+        if (only >= 0) { only = -2; break; }
+        only = k;
+      }
+      if (only >= 0 && !privateOf.has(only)) { privateOf.set(only, m); usedMotion.add(m); }
+    }
+    const keepMotions = motions.map((_, m) => m).filter((m) => !usedMotion.has(m));
+    const rest = candidates.map((_, k) => k).filter((k) => !privateOf.has(k));
+    // First the cheap question, by the sparse null space: does some motion turn the control and leave
+    // every one of them still? Then all are free. Only where none does, the least squares.
+    const restRows = rest.map((k) => keepMotions.map((m) => rates[candidates[k]][m]));
+    const keptC = keepMotions.map((m) => c[m]);
+    let solved: number[] | null = null;
+    if (cc > 0) {
+      const none = restRows.length ? nullSpace(restRows, keepMotions.length) : keepMotions.map((_, i) => keepMotions.map((__, k) => (k === i ? 1 : 0)));
+      const turns = none.some((v) => Math.abs(v.reduce((sum, x, i) => sum + x * keptC[i], 0)) > 1e-9 * Math.sqrt(v.reduce((sum, x) => sum + x * x, 0) * cc));
+      solved = turns ? rest.map(() => 0) : this.stillestMix(restRows, keptC);
+    }
+    const still = solved ? candidates.map((_, k) => (privateOf.has(k) ? 0 : solved[rest.indexOf(k)])) : null;
+    // The rule keeps still every joint the drag doesn't drive, not only those that move in the step's
+    // first-order motions: closing the loops moves others (the 8856's plate, still in every free motion
+    // but swung as the loops close).
+    d.candidates = this.mech.joints.flatMap((joint, j) => (driven.has(j) || rolling.has(joint.bodyA) || rolling.has(joint.bodyB) || (this.drag.turning && j === this.drag.turning.joint) ? [] : [j]));
+    for (const [k, j] of candidates.entries()) {
+      if (!still) free.add(j);
+      else if (Math.abs(still[k]) <= 1e-6) free.add(j);
+      else driven.add(j);
+    }
+    d.free = free;
+    d.driven = driven;
+    d.kind = kind;
+    if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts, ${kind}: ${motions.length} motions; driven ${[...driven].join(' ')}; candidates ${candidates.join(' ')}; free ${[...free].join(' ')}; on ${this.freeRuleOn()}`);
+  }
+
+  // Of the mixes a of the motions with sum a·c = 1 (the control turning at rate 1), the one that keeps
+  // the joints' rates (each row of `rows`, a joint's rate in each motion) least, summed squared; their
+  // rates in it. Where some mix keeps them all still and turns the control, one of those.
+  private stillestMix(rows: number[][], c: number[]): number[] {
+    const k = c.length;
+    const gram = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (_, b) => rows.reduce((sum, r) => sum + r[a] * r[b], 0)));
+    const { values, vectors } = symmetricEigen(gram);
+    const top = Math.max(0, ...values);
+    const tiny = 1e-12 * (top || 1);
+    const onto = (v: number[]) => v.reduce((sum, x, i) => sum + x * c[i], 0);
+    const nothing = vectors.filter((_, e) => values[e] <= tiny);
+    const turnsNothing = nothing.reduce((sum, v) => sum + onto(v) ** 2, 0);
+    let mix: number[];
+    if (turnsNothing > 1e-12 * c.reduce((sum, x) => sum + x * x, 0)) {
+      mix = new Array(k).fill(0);
+      for (const v of nothing) v.forEach((x, i) => (mix[i] += (x * onto(v)) / turnsNothing));
+    } else {
+      const g = new Array(k).fill(0);
+      vectors.forEach((v, e) => {
+        if (values[e] <= tiny) return;
+        v.forEach((x, i) => (g[i] += (x * onto(v)) / values[e]));
+      });
+      const cg = onto(g);
+      mix = g.map((x) => x / cg);
+    }
+    return rows.map((r) => r.reduce((sum, x, i) => sum + x * mix[i], 0));
+  }
+
+  // The free-parts rule's choice (decisions 291, 295 and 309), made once, at a drag's first step, and kept
+  // for the drag as its holds are: of the candidates (every joint the drag doesn't drive, but the wheels on
+  // the ground and the control's), those that the motion turning the control with as few of them turning as
+  // can (the least sum of their sizes, as static friction holds as many joints as it can), after the tiers
+  // that come before turning, leaves still. Each weighs by the parts on its two bodies: of two equal answers,
+  // the joint that carries fewer parts turns (an idle gear slips on its shaft rather than run a train of gears
+  // and axles). Kept, the choice can't jump between equal answers from one step to the next.
+  private chooseHeldJoints(joint: number, basis: number[][], motions: number[][]): number[] {
+    const cands = this.drag.candidates;
+    if (!cands.length || !motions.length) return [];
+    const zs = orthonormalize(motions);
+    const { turning, rateOf, rate, size } = this.measures(joint, basis);
+    const partsOn = (this.bodyParts ??= this.mech.bodyOf.reduce((n, b) => ((n[b] = (n[b] ?? 0) + 1), n), new Array(this.bodyCount).fill(0)));
+    const weight = cands.map((j) => partsOn[this.mech.joints[j].bodyA] + partsOn[this.mech.joints[j].bodyB]);
+    const tier: Tier = { cost: (z) => cands.map((j, k) => weight[k] * this.basisJointRate(z, j, basis, rateOf)), sparse: true };
+    // Before that, the tiers that come before turning in the drag's own choice (see leastTiers): what's mounted
+    // on the car, its steering, friction pins, the housing, and a car on two tyres kept from turning. The rule
+    // takes the place of the turning tiers only: else the 42123 McLaren Senna GTR, on two of its tyres, slid
+    // and swung round on them, its drive train held, where rolling straight would turn it.
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 5);
+    const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
+    if (!z) return [];
+    const c = Math.abs(rate(z));
+    if (!(c > 0)) return [];
+    const rates = new Map(cands.map((j) => [j, Math.abs(this.basisJointRate(z, j, basis, rateOf)) / c]));
+    let held = cands.filter((j) => rates.get(j)! <= 1e-6);
+    // The choice is a least-squares answer, so a joint it leaves still to rounding may still have to turn a
+    // hair for the control to turn at all: held, it leaves no motion that turns it. Then the held joints that
+    // the choice turns most are let go, the most first, until a motion turns the control (the 8880 Super Car,
+    // rolled back from where it was rolled to: the choice kept its engine still to 2.6e-7 of the wheel's turn,
+    // and held so, the car could only roll on play, and stopped at once with the engine left turned).
+    const reach = Math.max(0, ...zs.map((m) => Math.abs(rate(m))));
+    const turnsControl = (js: number[]) => {
+      if (!js.length) return true;
+      const rows = js.map((j) => zs.map((m) => this.basisJointRate(m, j, basis, rateOf)));
+      const left = mixes(zs, nullSpace(rows, zs.length));
+      return left.some((m) => Math.abs(rate(m)) > 1e-6 * reach * Math.hypot(...m));
+    };
+    while (held.length && !turnsControl(held)) {
+      const most = Math.max(...held.map((j) => rates.get(j)!));
+      held = most > 0 ? held.filter((j) => rates.get(j)! < most / 10) : [];
+    }
+    return held;
+  }
+  private bodyParts: number[] | null = null;
+
+  // A joint's rate in a motion in the tree basis's coordinates: a turning joint's turning (rateOf), a
+  // slide's sliding along its axis.
+  private basisJointRate(z: number[], j: number, basis: number[][], rateOf: (z: number[], i: number) => number): number {
+    const joint = this.mech.joints[j];
+    if (joint.kind !== 'slide') return rateOf(z, j);
+    const p = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
+    const d = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+    const twist = (b: number) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * b + k], z));
+    const at = (t: number[]) => new Vector3(t[3], t[4], t[5]).add(new Vector3(t[0], t[1], t[2]).cross(p));
+    return at(twist(joint.bodyB)).sub(at(twist(joint.bodyA))).dot(d);
+  }
+
+  // The row that holds a joint still (see Drag.heldJoints and holds.ts): a turning joint's turning about
+  // its axis, a slide's sliding.
+  heldJointRow(j: number): BodyRow {
+    const joint = this.mech.joints[j];
+    if (joint.kind === 'slide') return this.slideRow(joint);
+    const d = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+    const row = new BodyRow(6 * this.bodyCount);
+    for (let k = 0; k < 3; k++) {
+      row.add(6 * joint.bodyB + k, d.getComponent(k));
+      row.sub(6 * joint.bodyA + k, d.getComponent(k));
+    }
+    return row;
+  }
+
+  // Whether the free-parts rule holds for this drag (see Options.freeParts): 'all', or 'wheels' and a
+  // wheel on the ground.
+  freeRuleOn(): boolean {
+    const f = this.options.freeParts;
+    return this.drag.free !== null && (f === 'all' || (f === 'wheels' && this.drag.kind === 'wheel'));
+  }
+
+  // The free-parts rule for a push that doesn't go by the tiers (see push.ts): of `motions` (motion
+  // vectors), the mixes that leave every candidate joint still, if any; else `motions` as they are.
+  // The push's first step chooses (all the candidates, if some motion leaves them all still, else none),
+  // and the choice is kept for the push as holds (Drag.heldJoints): its later steps' motions have the rows.
+  freeStill(motions: number[][]): number[][] {
+    if (!this.freeRuleOn() || !this.drag.candidates.length || !motions.length) return motions;
+    if (this.drag.heldJoints.size) return motions;
+    const rows = this.drag.candidates.map((j) => motions.map((m) => this.anyJointRate(m, j)));
+    const mix = nullSpace(rows, motions.length);
+    if (!mix.length) return motions;
+    this.drag.heldJoints = new Set(this.drag.candidates);
+    return orthonormalize(mix.map((a) => combine(motions, a)));
+  }
+
+  // A joint's rate in a motion: a turning joint's turning about its axis, a slide's sliding along it.
+  private anyJointRate(motion: number[], j: number): number {
+    const joint = this.mech.joints[j];
+    if (joint.kind !== 'slide') return this.jointRate(motion, j);
+    const d = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+    const p = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
+    return this.pointVelocity(motion, joint.bodyB, p).sub(this.pointVelocity(motion, joint.bodyA, p)).dot(d);
+  }
+
+  // Whether a joint turns a wheel on the ground (a drag of it is a wheel drag for the free-parts rule):
+  // one of its bodies carries a tread that touches the ground (a tyre, or a track's wheel), or is a wheel
+  // of a track that does (a sprocket above the ground, driving a track whose run is on it).
+  private wheelTurned(joint: number): boolean {
+    const { bodyA, bodyB } = this.mech.joints[joint];
+    const bodies = [bodyA, bodyB];
+    if (this.contactTreads.some((i) => bodies.includes(this.mech.treads[i].body))) return true;
+    const onGround = new Set(this.contactTreads.flatMap((i) => (this.mech.treads[i].track === undefined ? [] : [this.mech.treads[i].track])));
+    return this.mech.treads.some((t) => t.track !== undefined && onGround.has(t.track) && bodies.includes(t.body));
+  }
+
+  // KINEBRICK_FREE_COUNT=1: how far each joint has moved since the count last looked (the turn
+  // between its two bodies, or the slide), added up over the drag, and how far the control has.
+  // Counted over every joint, the free ones picked out at the drag's end.
+  // `start`: the drag's first step is about to be taken (before its classification is made).
+  countFree(grabPoint: Vector3 | null = null, start = false) {
+    const d = this.drag;
+    if (!d.free && !start) return;
+    const rel = this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
+    if (!d.counted) {
+      d.counted = { rel, moved: rel.map(() => 0), travel: 0, grab: grabPoint };
+      return;
+    }
+    const q = new Quaternion();
+    this.mech.joints.forEach((j, i) => {
+      const step = d.counted!.rel[i].clone().invert().multiply(rel[i]);
+      if (j.kind === 'slide') d.counted!.moved[i] += new Vector3().setFromMatrixPosition(step).length();
+      else d.counted!.moved[i] += 2 * Math.acos(Math.min(1, Math.abs(q.setFromRotationMatrix(step).w)));
+    });
+    if (d.turning) d.counted.travel = d.counted.moved[d.turning.joint];
+    else if (grabPoint && d.counted.grab) d.counted.travel += grabPoint.distanceTo(d.counted.grab);
+    d.counted.rel = rel;
+    if (grabPoint) d.counted.grab = grabPoint;
+  }
+
+  static freeCounts: { kind: Drag['kind']; free: number; driven: number; travel: number; most: number; mostJoint: number; over: number }[] = [];
+  private countFreeDrag() {
+    const d = this.drag;
+    if (!d.free || !d.counted || !(d.counted.travel > 0)) return;
+    let most = 0;
+    let mostJoint = -1;
+    let over = 0;
+    for (const j of d.free) {
+      const m = d.counted.moved[j];
+      if (m > most) [most, mostJoint] = [m, j];
+      if (m > 1e-6 * d.counted.travel) over++;
+    }
+    const moving = this.mech.joints.map((_, j) => [j, d.counted!.moved[j]] as [number, number]).filter(([, m]) => m > 1e-6 * d.counted!.travel).sort((x, y) => y[1] - x[1]);
+    const cands = new Set(d.candidates);
+    const topMoving = moving.slice(0, 8).map(([j, m]) => `${j}${cands.has(j) ? 'c' : d.driven!.has(j) ? 'd' : ''}:${m.toFixed(3)}`).join(' ');
+    // The held revolutes whose child is off balance (its middle BALANCE or more off the axis, as
+    // leastTiers has it) about an axis that isn't upright, while what it turns on turns in the drag
+    // (some joint on its path to the frame moved): parts that weight would hang, held to their
+    // carrier (decision 487's count, the 8859's brick on its drive shaft). Of the joints as first
+    // chosen, each as joint:part:offset, with a ~ where it had given way by the drag's end.
+    const counted = d.counted;
+    const offBalance = this.mech.centers ? [...d.firstHeld].flatMap((j) => {
+      const joint = this.mech.joints[j];
+      if (joint.kind !== 'revolute') return [];
+      const child = this.parentLink(joint.bodyB)?.joint === j ? joint.bodyB : this.parentLink(joint.bodyA)?.joint === j ? joint.bodyA : -1;
+      if (child < 0) return [];
+      const carrier = child === joint.bodyB ? joint.bodyA : joint.bodyB;
+      const from = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
+      const axis = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+      if (upright(axis)) return [];
+      const off = this.mech.centers![child].clone().applyMatrix4(this.poses[child]).sub(from);
+      const offAxis = off.sub(axis.clone().multiplyScalar(off.dot(axis))).length();
+      if (offAxis < BALANCE) return [];
+      let turned = 0;
+      for (let b = carrier, l = this.parentLink(b); l; b = l.parent, l = this.parentLink(b)) turned += counted.moved[l.joint] ?? 0;
+      return turned > 1e-6 * counted.travel ? [`${d.heldJoints.has(j) ? '' : '~'}${j}:p${this.mech.bodies[child].parts[0]}:${offAxis.toFixed(0)}`] : [];
+    }) : [];
+    Kinematics.freeCounts.push({ kind: d.kind, free: d.free.size, driven: d.driven!.size, candidates: d.candidates.length, held: d.heldJoints.size, travel: d.counted.travel, most, mostJoint, over, topMoving, offBalance } as never);
   }
 
   // ---------------------------------------------------------------------------
@@ -2475,7 +2944,44 @@ export class Kinematics {
   // bigger.
   // Returns how far apart the joints still are (the largest gap, as at the start of the
   // last round): next to nothing, unless they can't come together (see turnJoint).
+  // The free-parts rule's holds bind a step's closing only as far as they let the loops close (decision
+  // 447): friction keeps a part still, it doesn't keep a loop from closing. The loops are closed with the
+  // rule's holds first; where that leaves them further apart than a step may be (the step would be
+  // refused, see turnJoint), they're closed again from the same place with the holds let go (see
+  // closingLoops). Held in every closing, the 42093's front wheel had every step refused, its loops
+  // 0.0022 LDU apart with no column left to close them; let go in every closing, held joints crept by
+  // the second order each step and the wheel came back with parts 1.5 LDU out.
   private closeLoops(keep: number): number {
+    const held = this.drag.heldJoints.size > 0 && !this.closingLoops;
+    const before = held ? this.snapshot() : null;
+    const last = this.closeLoopsHeld(keep);
+    if (!before || !(this.options.loopPlay ? !this.withinPlay() : last > DEAD_POINT_GAP)) return last;
+    this.restore(before);
+    const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
+    const was = rel();
+    let closed: number;
+    this.closingLoops = true;
+    try {
+      closed = this.closeLoopsHeld(keep);
+    } finally {
+      this.closingLoops = false;
+    }
+    // The held joints that closing had to move block the loops, as decision 319's holds that block the
+    // motion do: they give way for the rest of the drag, so that the steps' motions take them in, and
+    // they don't creep by the closing's second order step after step.
+    const now = rel();
+    const moved = [...this.drag.heldJoints].filter((j) => was[j].elements.some((x, k) => Math.abs(x - now[j].elements[k]) > 1e-9));
+    if (moved.length) {
+      for (const j of moved) this.drag.heldJoints.delete(j);
+      this.drag.loosened = true;
+      this.syncHeldColumns();
+      this.aheadKept = null;
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${moved.length} held joints give way to close the loops: ${moved.join(' ')}`);
+    }
+    return closed;
+  }
+
+  private closeLoopsHeld(keep: number): number {
     if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
     let last = 0;
     let previous = Infinity;
@@ -2802,6 +3308,7 @@ export class Kinematics {
   }
 
   freeMotions(): number[][] {
+    this.syncHeldColumns();
     return this.nearOrigin((toModel) => {
       const basis = this.treeBasis();
       return this.freeMotionsInBasis().map((z) => toModel(fromBasis(z, basis)));
@@ -3064,6 +3571,215 @@ export class Kinematics {
   // A turn whose sums meet a value that is not finite (see NotFinite) is refused: undone, with
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    // The classification is made in the first step's own search for a motion (see jointMotionNearOrigin),
+    // from the free motions it works out or reuses; here only if that search didn't run.
+    const classify = this.drag.turning?.joint === joint && !this.drag.free && (FREE_COUNT() || this.options.freeParts === 'all' || (this.options.freeParts === 'wheels' && this.wheelTurned(joint)));
+    if (classify) {
+      this.classifyPending = joint;
+      if (FREE_COUNT()) this.countFree(null, true);
+      this.drag.begun = this.stepState();
+    }
+    try {
+      return this.turnJointClassified(joint, angle, allowed, maxStep);
+    } finally {
+      if (classify && this.classifyPending === joint) {
+        this.classifyPending = -1;
+        this.classifyDrag((m) => this.jointRate(m, joint), this.wheelTurned(joint) ? 'wheel' : 'turn');
+      }
+    }
+  }
+
+  // The joint whose drag's first step is to classify the drag's joints (see classifyDrag), or -1.
+  private classifyPending = -1;
+  // The free-parts rule's choice of joints to hold, as the last drag left it (see letGoAfterDrag): a
+  // drag of the same control keeps it, so that the choice, only ever loosened within a drag (decision
+  // 319), isn't made afresh between there and back either. Made afresh at the far end, the 8110
+  // Unimog's wheel held again, on its way back, four joints that had given way on the way out; the turn
+  // back then found another way through the drive train, and its shaft p11 came back 73 degrees round.
+  private lastFreeChoice: { joint: number; held: Set<number> } | null = null;
+  // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
+  // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
+  stopsGivenWay = 0;
+  // How many times the free-parts rule has taken a drag again from where it began (see takeAgainOnce).
+  retakes = 0;
+  // Told each time the model is put back where it was (see restore): a step undone (halved, wild ahead,
+  // past a slide's end, stopped), a drag taken again from where it began, a probe step put back. For a
+  // measure that adds up motion over a turn's steps from its `allowed` (the viewer sweep's): a step
+  // taken from a pose put back replaces the steps taken since the model was last there, which aren't
+  // motion the model made. Changes no motion.
+  onRestore: (() => void) | null = null;
+  // Set where a step's search chose the free-parts rule's holds (see jointMotion).
+  private heldChosenNow = false;
+
+  private turnJointClassified(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    try {
+      return this.turnJointGivingWay(joint, angle, allowed, maxStep);
+    } finally {
+      if (FREE_COUNT()) this.countFree();
+    }
+  }
+
+  // The free-parts rule's holds give way where they block (decision 319): a free part stays where it is
+  // until the motion comes to need it, and then moves, as friction lets it. So where a turn ends short
+  // with the rule's holds on, and not because `allowed` said no (a collision, an end of travel), the
+  // held joints that the motion without the rule's holds turns are let go for the rest of the drag, and
+  // the rest of the turn is taken again; and so on while any is let go. The choice made at the drag's
+  // first step is only ever loosened, never made afresh, so it can't jump back. (The 9397 Logging
+  // Truck, rolled by a rear wheel: its engine's pistons stand at their dead centres as built, still to
+  // first order, so the choice held them; after 0.25 rad the wheels drove them, and held, they stopped
+  // the truck at a dead point.)
+  private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    let refused = false;
+    const asked = allowed ? () => (allowed() ? true : ((refused = true), false)) : undefined;
+    let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
+    while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
+      // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
+      // with what it hangs on where, free, it would stay (the 956 Auto Chassis's gear lever shaft, held
+      // on the driven shaft it hangs on, met the engine's parts at 0.07 rad). Held only by friction, it
+      // gives way to what it meets: the held joints the motion without the rule's holds turns are let go
+      // and the turn tried again; if that gains nothing, they are held again.
+      const stopped = refused;
+      const loosened = this.drag.loosened;
+      refused = false;
+      const state = this.stepState();
+      const held = [...this.drag.heldJoints];
+      const holdAgain = () => {
+        if (!stopped) return;
+        this.drag.heldJoints = new Set(held);
+        this.drag.loosened = loosened;
+        this.aheadKept = null;
+      };
+      this.drag.heldJoints = new Set();
+      this.lastSearch = null;
+      const m = this.jointMotion(joint);
+      this.restoreStepState(state);
+      this.lastSearch = null;
+      if (!m) {
+        if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no motion`);
+        holdAgain();
+        break;
+      }
+      const c = this.anyJointRate(m, joint);
+      let blocking = held.filter((j) => Math.abs(this.anyJointRate(m, j)) > 1e-6 * Math.abs(c));
+      if (!blocking.length) {
+        // None turns to first order: a part at a dead centre (a piston at the top of its stroke), which
+        // the step needs to move only to second order, as the loops close. A step without the rule's
+        // holds, from here, says which: those held joints that it moved (the turn between a joint's two
+        // bodies, or the slide).
+        const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
+        let was = rel();
+        const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
+        this.drag.heldJoints = new Set();
+        this.deadPoint = null;
+        let went = this.turnJointGuarded(joint, step, asked, maxStep);
+        let now = rel();
+        this.restoreStepState(state);
+        this.lastSearch = null;
+        // Stopped, and no step without the holds either: the holds may have brought a part where it meets
+        // on the way here (the 8840 Safari's p104, at 0.033 rad where free it meets at 0.07). The drag so
+        // far without the holds, from where it began, says which held joints the motion turns.
+        const far = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
+        if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12) {
+          this.restoreStepState(this.drag.begun);
+          this.drag.heldJoints = new Set();
+          this.lastSearch = null;
+          this.deadPoint = null;
+          was = rel();
+          went = this.turnJointGuarded(joint, far, undefined, maxStep);
+          now = rel();
+          this.restoreStepState(state);
+          this.lastSearch = null;
+          refused = false;
+        }
+        if (Math.abs(went) < 1e-12) {
+          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no step without the holds`);
+          holdAgain();
+          break;
+        }
+        const q = new Quaternion();
+        const moved = (j: number) => {
+          const d = was[j].clone().invert().multiply(now[j]);
+          return this.mech.joints[j].kind === 'slide' ? new Vector3().setFromMatrixPosition(d).length() : 2 * Math.acos(Math.min(1, Math.abs(q.setFromRotationMatrix(d).w)));
+        };
+        blocking = held.filter((j) => moved(j) > 1e-6 * Math.abs(went));
+        if (!blocking.length) {
+          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: the step without the holds moves no held joint (went ${went.toFixed(4)})`);
+          holdAgain();
+          break;
+        }
+      }
+      this.drag.heldJoints = new Set(held.filter((j) => !blocking.includes(j)));
+      this.drag.loosened = true;
+      this.deadPoint = null;
+      this.aheadKept = null;
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${blocking.length} held joints give way at ${turned.toFixed(4)} of ${angle}${stopped ? ' (stopped)' : ''}: ${blocking.join(' ')}`);
+      let more = this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+      // Let go where the turn stopped, a part may already stand where it meets (the 9393 Tow Truck's
+      // fast free gears, held still with their shafts, stood in each other's way 0.033 rad out): the
+      // drag so far is taken again from where it began with them let go, and the rest tried from there.
+      // If that still gains nothing, the holds stay let go: the drag so far went that way.
+      let retaken = false;
+      if (Math.abs(more) < 1e-12 && stopped && this.drag.begun && this.takeAgainOnce(joint, asked, maxStep)) {
+        retaken = true;
+        refused = false;
+        more = this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+      }
+      turned += more;
+      if (Math.abs(more) < 1e-12) {
+        if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: nothing gained${retaken ? ' (taken again)' : ''}`);
+        if (!retaken) holdAgain();
+        break;
+      }
+      if (stopped) this.stopsGivenWay++;
+    }
+    this.takeAgainLoosened(joint, asked, maxStep);
+    return turned;
+  }
+
+  // Where the free-parts rule's holds were let go during a drag (a give-way, or the loops closed without
+  // them), the drag so far is taken again from where it began, with the holds as they now are: the parts
+  // let go move as if they had never been held, and the drag back, which keeps the choice as this one
+  // leaves it (see lastFreeChoice), takes them the same way back. Taken from where they were let go, the
+  // way there and the way back differed: the 42049 Mining Loader's rear wheel came back with a part a
+  // step (0.1 rad) round, held still for the drag's first three steps and turned with the wheel after.
+  // If the drag can't be taken again as far (a collision on the way), it stays as it was.
+  private takeAgainLoosened(joint: number, allowed: (() => boolean) | undefined, maxStep: number) {
+    for (let tries = 0; this.drag.loosened && this.drag.begun && tries < 4; tries++) {
+      if (!this.takeAgainOnce(joint, allowed, maxStep)) return;
+    }
+  }
+
+  // The drag so far taken again from where it began, with the holds as they now are; true if it got as
+  // far, else the state is left as it was.
+  private takeAgainOnce(joint: number, allowed: (() => boolean) | undefined, maxStep: number): boolean {
+    const begun = this.drag.begun;
+    if (!begun) return false;
+    this.drag.loosened = false;
+    const now = this.stepState();
+    const held = new Set(this.drag.heldJoints);
+    const far = this.jointAngles[joint] - begun.state.jointAngles[joint];
+    this.restoreStepState(begun);
+    this.retakes++;
+    this.drag.heldJoints = held;
+    this.lastSearch = null;
+    this.aheadKept = null;
+    this.deadPoint = null;
+    if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
+    const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
+    if (Math.abs(got - far) > 1e-9) {
+      this.restoreStepState(now);
+      this.drag.heldJoints = held;
+      this.drag.loosened = false;
+      this.lastSearch = null;
+      this.aheadKept = null;
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: taken again only to ${got.toFixed(4)}; left as it was`);
+      return false;
+    }
+    return true;
+  }
+
+
+  private turnJointGuarded(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     const before = this.stepState();
     try {
       return this.turnJointWhole(joint, angle, allowed, maxStep);
@@ -3145,6 +3861,7 @@ export class Kinematics {
       // elsewhere and came back out of place: 0.97 LDU against 0.26 in full.
       this.wsActive = true;
       this.basisSmall = null;
+    this.basisCloseSmall = null;
       this.basisSearch = null;
       this.wsOpening = 0;
       let turned = 0;
@@ -3153,6 +3870,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+    this.basisCloseSmall = null;
         this.basisSearch = null;
       }
       const why = Math.abs(turned - angle) > 1e-12 ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, turned) ? 'ring' : null;
@@ -3758,13 +4476,6 @@ export class Kinematics {
     return dead !== null && dead.joint === joint && this.jointAngles.every((a, k) => a === dead.angles[k]);
   }
 
-  // Told each time the model is put back where it was (see restore): a step undone (halved, wild ahead,
-  // past a slide's end, stopped), a probe step put back, and with the free-parts rule a drag taken again
-  // from where it began. For a measure that adds up motion over a turn's steps from its `allowed` (the
-  // viewer sweep's): a step taken from a pose put back replaces the steps taken since the model was last
-  // there, which aren't motion the model made. Changes no motion.
-  onRestore: (() => void) | null = null;
-
   // Where everything is, so it can be put back (to undo a step).
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
@@ -3822,6 +4533,7 @@ export class Kinematics {
       const way = dir.clone();
       this.wsActive = true;
       this.basisSmall = null;
+    this.basisCloseSmall = null;
       this.basisSearch = null;
       this.wsOpening = 0;
       let how: 'moved' | 'stuck' | 'blocked' = 'stuck';
@@ -3830,6 +4542,7 @@ export class Kinematics {
       } finally {
         this.wsActive = false;
         this.basisSmall = null;
+    this.basisCloseSmall = null;
         this.basisSearch = null;
       }
       const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
@@ -4014,10 +4727,17 @@ export class Kinematics {
   // Null too where its sums meet a value that is not finite (see refuseNotFinite).
   // On a working set, the search is on the set's wider columns (ws.search, see makeWorkingSet).
   jointMotion(joint: number, play = true): number[] | null {
+    this.syncHeldColumns();
     const searching = this.wsSearching;
     this.wsSearching = true;
     try {
-      return this.jointMotionWhole(joint, play);
+      let motion = this.jointMotionWhole(joint, play);
+      if (this.heldChosenNow) {
+        this.heldChosenNow = false;
+        this.syncHeldColumns();
+        motion = this.jointMotionWhole(joint, play);
+      }
+      return this.letGoForScrub(joint, play, motion);
     } catch (err) {
       if (!(err instanceof NotFinite)) throw err;
       this.refuseNotFinite(err);
@@ -4026,6 +4746,52 @@ export class Kinematics {
       this.wsSearching = searching;
     }
   }
+
+  // The free-parts rule (decision 480): a step whose held joints leave the tyres no way to roll but by
+  // scrubbing more than they may, where the same step with no joint held needs no scrub, lets go those
+  // of the held joints that step moves that the scrub needs (see below), and is sought again. The choice holds what the drag's first step
+  // leaves still, and a joint still there to first order may have to move a step later: the 9397
+  // Logging Truck's rear wheel, rolled, held four slides of its shock absorbers that rolling moves 0.5
+  // to 0.86 LDU a radian from its second step, and from then on scrubbed (1.38 needed, 0.1 allowed),
+  // its working set refused and its free pins turning in the scrubbing motion: 387 columns where 65
+  // do without the rule, and 2.5 times as long. Tried once for each held set of a drag (a step that
+  // scrubs with nothing held too is left as it is). Only ever loosened, as the choice is (decision 319).
+  private letGoForScrub(joint: number, play: boolean, motion: number[] | null): number[] | null {
+    if (motion === null || this.scrubNeeded === null || this.wsActive || !this.freeRuleOn() || !this.drag.heldJoints.size) return motion;
+    const held = this.drag.heldJoints;
+    const key = [...held].sort((a, b) => a - b).join(',');
+    if (this.scrubTried?.drag === this.drag && this.scrubTried.key === key) return motion;
+    this.scrubTried = { drag: this.drag, key };
+    const kept = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    this.drag.heldJoints = new Set();
+    this.syncHeldColumns();
+    const free = this.jointMotionWhole(joint, play);
+    const rate = free ? Math.abs(this.anyJointRate(free, joint)) : 0;
+    let moved = free && this.scrubNeeded === null && rate > 0 ? [...held].filter((j) => Math.abs(this.anyJointRate(free, j)) > 1e-9 * rate) : [];
+    // Of those, only the ones the scrub needs are let go (decision 487): each in turn is held again,
+    // and stays held where the step still needs no scrub. The free step moves a free part too where
+    // nothing then keeps it (the 8859 Tractor's brick on its drive shaft, which the least turning
+    // keeps still in the world once its joint is free): let go with its engine's pistons a step into
+    // the way, the brick stopped there, a step's turn round from where the way out began, and stayed
+    // so the way back (3.82 degrees, where it comes back to 0 with the rule off).
+    for (const j of moved.length > 1 ? [...moved] : []) {
+      const trial = moved.filter((x) => x !== j);
+      this.drag.heldJoints = new Set([...held].filter((x) => !trial.includes(x)));
+      this.syncHeldColumns();
+      const m = this.jointMotionWhole(joint, play);
+      if (m && this.scrubNeeded === null && Math.abs(this.anyJointRate(m, joint)) > 0) moved = trial;
+    }
+    this.drag.heldJoints = new Set([...held].filter((j) => !moved.includes(j)));
+    this.syncHeldColumns();
+    if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: a held step scrubs ${kept[0]}; ${moved.length ? `let go ${moved.join(' ')}` : 'the free step scrubs too, nothing let go'}`);
+    if (!moved.length) {
+      [this.scrubNeeded, this.leastScrub, this.slipRows] = kept;
+      return motion;
+    }
+    this.scrubTried = { drag: this.drag, key: [...this.drag.heldJoints].sort((a, b) => a - b).join(',') };
+    return this.jointMotionWhole(joint, play);
+  }
+  private scrubTried: { drag: Drag; key: string } | null = null;
 
   // A joint's exact motion, worked on the drag's working set for that joint where it has a confirmed
   // one it may use (Options.wsPush), else in full: a push's aim at each step (see wayOnJoint in
@@ -4036,12 +4802,14 @@ export class Kinematics {
     if (!usable) return this.jointMotion(joint, false);
     this.wsActive = true;
     this.basisSmall = null;
+    this.basisCloseSmall = null;
     this.basisSearch = null;
     try {
       return this.jointMotion(joint, false);
     } finally {
       this.wsActive = false;
       this.basisSmall = null;
+    this.basisCloseSmall = null;
       this.basisSearch = null;
     }
   }
@@ -4208,7 +4976,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
+      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
     };
@@ -4236,7 +5004,35 @@ export class Kinematics {
       if (last.gripped) this.gripped = true;
     }
     const basis = reuse ? last.basis : this.treeBasis();
-    const [usual, suspension] = reuse ? [last.usual, last.suspension] : this.freeMotionsApart();
+    let [usual, suspension] = reuse ? [last.usual, last.suspension] : this.freeMotionsApart();
+    // Whether the free-parts rule chose its holds in this search (the motions then kept are those that
+    // hold them, so the choice among them is worked out afresh, not taken from the search before).
+    let heldHere = false;
+    // A drag's first step classifies its joints from these (see classifyDrag), where the model is now
+    // (moved to the origin, as these were worked out).
+    if (this.classifyPending === joint && !this.drag.choosingHolds) {
+      this.classifyPending = -1;
+      this.classifyDrag((m) => this.jointRate(m, joint), this.wheelTurned(joint) ? 'wheel' : 'turn', { basis, motions: orthonormalize([...usual, ...suspension]), slipRows: this.slipRows });
+      // The free-parts rule: which of the candidates to hold for the drag, chosen here, once; and this
+      // step's motions those that hold them (the later steps' have their rows).
+      if (this.freeRuleOn()) {
+        const last = this.lastFreeChoice;
+        const held = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
+        if (held.length) {
+          this.drag.heldJoints = new Set(held);
+          this.drag.firstHeld = new Set(held);
+          heldHere = true;
+          this.heldChosenNow = true;
+          const { rateOf } = this.measures(joint, basis);
+          const keep = (motions: number[][]) => {
+            if (!motions.length) return motions;
+            const rows = held.map((j) => motions.map((z) => this.basisJointRate(z, j, basis, rateOf)));
+            return orthonormalize(mixes(motions, nullSpace(rows, motions.length)));
+          };
+          [usual, suspension] = [keep(usual), keep(suspension)];
+        }
+      }
+    }
     const { turning, rateOf, rate, size } = this.measures(joint, basis);
     // The car moves on its suspension only if nothing else turns the joint without turning the
     // joints SUSPENSION_GAIN times as fast or more (where the only way is a hair of rolling, scaled
@@ -4245,7 +5041,7 @@ export class Kinematics {
     // where it had them going (the 41999 Crawler's portal hubs, stopped as at a dead point).
     const tiers = this.options.leastMotion && this.drag.turning?.joint === joint ? this.leastTiers(joint, turning, rateOf, size) : undefined;
     let choices: { plain: { motion: number[] | null; parked: number[] | null }; any: { motion: number[] | null; parked: number[] | null } };
-    if (reuse) choices = { plain: last.plain, any: last.any };
+    if (reuse && !heldHere) choices = { plain: last.plain, any: last.any };
     else {
       const gripped = this.gripped;
       this.gripped = false;
@@ -4565,8 +5361,21 @@ export class Kinematics {
     // shafts, kept as still as they could be as the cab slewed, moved its boom extension out.
     // So does a train coupling's holder, which swivels about the upright: nothing keeps its
     // heading as its car rounds a curve, and its pin's friction carries it round.
+    // So does any body that turns on an upright joint (nearer the model's up than the level as built;
+    // see upright and leafBodies), balanced or not, on a layout or not, with the free-parts rule or
+    // without (decision 475): gravity gives no torque about an upright axis, and less than about a
+    // level one near it, so the pivot's friction carries the part round with what it turns on (where
+    // it is a choice, see upright). Kept at its heading
+    // against the frame, the 42031 and 42088 Cherry Pickers' baskets stood still in the world as
+    // their booms' mounts slewed, the 8844 Helicopter's blades as its rotor turned, and a train
+    // door, as its car rounded a curve, swung into the window beside it (the 7735, decision 446).
+    // Only a free part, though, joined to what it turns on and nothing else (see leafBodies): what
+    // else a body is joined to (a knuckle's tie rod, a link's other pin) sets its heading. Counted
+    // against their parents, the 9395's steering links and knuckles chose otherwise, and its winch
+    // stopped early.
     const centers = this.mech.centers;
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
+    const leaves = this.pivotLeaves ??= this.leafBodies();
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -4574,6 +5383,7 @@ export class Kinematics {
       if (j.kind !== 'revolute') return 0;
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+      if (leaves.has(b)) return link.parent;
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;

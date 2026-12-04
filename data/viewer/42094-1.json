@@ -1,8 +1,8 @@
 {
   "set": "42094-1",
-  "commit": "f8fb003c",
-  "date": "2026-12-04T00:50:26.827Z",
-  "load": 5.4,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T09:25:17.936Z",
+  "load": 17.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 809,
-  "seconds": 160,
+  "seconds": 194,
   "functions": [
     {
       "function": 1,
       "does": "The rear one of the two black gear knobs on top of the engine cover raises and lowers the arm: its upright shaft turns a long shaft forward under the turntable to a linear actuator, which pushes the arm up.",
       "verdict": "shown",
-      "msOneCall": 121,
-      "msNextCall": 35,
+      "msOneCall": 123,
+      "msNextCall": 33,
       "msPerStep": 15,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 13
+        "B": 16
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 754,
-          "msOneCall": 121,
-          "msNextCall": 35,
+          "ms": 737,
+          "msOneCall": 123,
+          "msNextCall": 33,
           "stops": [],
           "moved": {
             "p30 55013": [
@@ -84,9 +84,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 611,
+          "ms": 621,
           "msOneCall": 23,
-          "msNextCall": 31,
+          "msNextCall": 32,
           "stops": [],
           "moved": {
             "p30 55013": [
@@ -211,7 +211,7 @@
           "stops": []
         }
       ],
-      "seconds": 20
+      "seconds": 24
     },
     {
       "function": 2,
@@ -221,16 +221,16 @@
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p42 18938 turned 0.4 degrees, 0.4 predicted (rate 0.2, turn -0.035)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p926 26603 turned 0.4 degrees, 0.4 predicted (rate 0.2, turn -0.035)"
       ],
-      "msOneCall": 102,
-      "msNextCall": 29,
-      "msPerStep": 39,
+      "msOneCall": 139,
+      "msNextCall": 38,
+      "msPerStep": 44,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 0,
-        "B": 11
+        "A": 1,
+        "B": 13
       },
       "stop": {
         "control": "p80 32270",
@@ -251,9 +251,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.244,
-          "ms": 223,
-          "msOneCall": 102,
-          "msNextCall": 28,
+          "ms": 283,
+          "msOneCall": 139,
+          "msNextCall": 38,
           "stops": [
             "284/983"
           ],
@@ -285,9 +285,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.035,
-          "ms": 39,
+          "ms": 44,
           "msOneCall": 21,
-          "msNextCall": 29,
+          "msNextCall": 27,
           "stops": [
             "914/934"
           ],
@@ -393,22 +393,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 17
+      "seconds": 21
     },
     {
       "function": 3,
       "does": "The black gear knob on the left side at the back winds the winch drum in the rear, reeling the cable and hook in or letting them out.",
       "verdict": "shown",
-      "msOneCall": 108,
-      "msNextCall": 21,
-      "msPerStep": 9,
+      "msOneCall": 125,
+      "msNextCall": 23,
+      "msPerStep": 10,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
+        "reach": 2,
         "A": 1,
-        "B": 10
+        "B": 13
       },
       "stop": null,
       "stops": [],
@@ -418,9 +418,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 466,
-          "msOneCall": 108,
-          "msNextCall": 21,
+          "ms": 525,
+          "msOneCall": 125,
+          "msNextCall": 18,
           "stops": [],
           "moved": {
             "p104 32012": [
@@ -446,9 +446,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 325,
-          "msOneCall": 12,
-          "msNextCall": 20,
+          "ms": 345,
+          "msOneCall": 15,
+          "msNextCall": 23,
           "stops": [],
           "moved": {
             "p104 32012": [
@@ -529,21 +529,21 @@
           "stops": []
         }
       ],
-      "seconds": 18
+      "seconds": 22
     },
     {
       "function": 4,
       "does": "The red lever on top at the back shifts a driving ring between two gears on the winch knob's shaft, giving the winch a fast and a slow speed, with a free middle position where the cable can be pulled out by hand.",
       "verdict": "shown",
-      "msOneCall": 119,
-      "msPerStep": 10,
+      "msOneCall": 125,
+      "msPerStep": 12,
       "time": {
-        "open": 8,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 4,
-        "B": 13
+        "A": 5,
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -554,8 +554,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 253,
-          "msOneCall": 119,
+          "ms": 259,
+          "msOneCall": 116,
           "stops": [],
           "moved": {
             "p149 6641": [
@@ -574,8 +574,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": -0.5,
-          "ms": 231,
-          "msOneCall": 105,
+          "ms": 279,
+          "msOneCall": 125,
           "stops": [],
           "moved": {
             "p149 6641": [
@@ -645,7 +645,7 @@
           ]
         }
       ],
-      "seconds": 23
+      "seconds": 27
     },
     {
       "function": 5,
@@ -655,12 +655,12 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 5,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 14
+        "A": 2,
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -760,22 +760,22 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 20
+      "seconds": 26
     },
     {
       "function": 6,
       "does": "The armrest consoles beside the seat, carrying the control levers, tip up on hinges at the back of the cab.",
       "verdict": "shown",
-      "msOneCall": 98,
-      "msNextCall": 28,
-      "msPerStep": 32,
+      "msOneCall": 109,
+      "msNextCall": 38,
+      "msPerStep": 39,
       "time": {
-        "open": 7,
+        "open": 10,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 20
+        "B": 24
       },
       "stop": {
         "control": "p965 2853",
@@ -796,9 +796,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 106,
-          "msOneCall": 98,
-          "msNextCall": 26,
+          "ms": 115,
+          "msOneCall": 109,
+          "msNextCall": 38,
           "stops": [
             "914/934"
           ],
@@ -822,9 +822,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 207,
-          "msOneCall": 38,
-          "msNextCall": 28,
+          "ms": 259,
+          "msOneCall": 43,
+          "msNextCall": 30,
           "stops": [],
           "moved": {
             "p948 11946": [
@@ -846,9 +846,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 162,
-          "msOneCall": 20,
-          "msNextCall": 19,
+          "ms": 227,
+          "msOneCall": 24,
+          "msNextCall": 21,
           "stops": [],
           "moved": {
             "p948 11946": [
@@ -870,9 +870,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.035,
-          "ms": 32,
-          "msOneCall": 17,
-          "msNextCall": 24,
+          "ms": 39,
+          "msOneCall": 21,
+          "msNextCall": 22,
           "stops": [
             "284/982"
           ],
@@ -1019,22 +1019,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 29
+      "seconds": 37
     },
     {
       "function": 7,
       "does": "The two tracks roll freely round their sprockets as the loader is pushed along.",
       "verdict": "shown",
-      "msOneCall": 116,
-      "msNextCall": 26,
-      "msPerStep": 10,
+      "msOneCall": 139,
+      "msNextCall": 32,
+      "msPerStep": 7,
       "time": {
-        "open": 7,
+        "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 24
+        "B": 26
       },
       "stop": null,
       "stops": [],
@@ -1044,9 +1044,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 519,
-          "msOneCall": 116,
-          "msNextCall": 23,
+          "ms": 434,
+          "msOneCall": 139,
+          "msNextCall": 32,
           "stops": [],
           "moved": {}
         },
@@ -1055,9 +1055,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 369,
-          "msOneCall": 16,
-          "msNextCall": 23,
+          "ms": 308,
+          "msOneCall": 26,
+          "msNextCall": 30,
           "stops": [],
           "moved": {}
         },
@@ -1066,9 +1066,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 357,
-          "msOneCall": 19,
-          "msNextCall": 20,
+          "ms": 302,
+          "msOneCall": 27,
+          "msNextCall": 30,
           "stops": [],
           "moved": {}
         },
@@ -1077,8 +1077,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 341,
-          "msOneCall": 15,
+          "ms": 304,
+          "msOneCall": 29,
           "msNextCall": 26,
           "stops": [],
           "moved": {}
@@ -1158,7 +1158,7 @@
           "stops": []
         }
       ],
-      "seconds": 33
+      "seconds": 37
     }
   ]
 }

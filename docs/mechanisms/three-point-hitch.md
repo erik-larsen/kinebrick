@@ -4,7 +4,7 @@ Lift arms raise and lower a tractor's implement on two lower links and a top lin
 
 First appears in 1977, in [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1): The tall lever beside the seat, linked by a short rod at its foot to the hitch, raises and lowers the three-point hitch and the harrow hung on it: the lower arms pivot on the rear axle line and the top link on an axle above it.
 
-Used in 7 of the 186 surveyed sets, by 8 functions. Kinebrick: 6 works, 1 partly, 1 not checked.
+Used in 7 of the 186 surveyed sets, by 8 functions. Kinebrick: 5 works, 2 partly, 1 not checked.
 
 ## By decade
 
@@ -35,7 +35,7 @@ Each detail by the set it first appears in.
 
 **1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
 
-- The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links. (works)
+- The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links. (partly)
 
 **1986, [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor)**
 

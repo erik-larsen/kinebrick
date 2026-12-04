@@ -1,8 +1,8 @@
 {
   "set": "42046-1",
-  "commit": "f8fb003c",
-  "date": "2026-12-04T01:41:10.098Z",
-  "load": 3.5,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:24:54.857Z",
+  "load": 12.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,17 @@
     "settle": true
   },
   "parts": 168,
-  "seconds": 43,
+  "seconds": 44,
   "functions": [
     {
       "function": 1,
       "does": "The rear wheels' 12-long axle runs through the pull-back motor under the back of the car, so the rear wheels roll, turning the motor's axle with them.",
       "verdict": "shown",
-      "msOneCall": 6,
-      "msNextCall": 1,
+      "msOneCall": 8,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 52,
-          "msOneCall": 6,
+          "ms": 56,
+          "msOneCall": 8,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -64,6 +64,34 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
+          "ms": 42,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p93 3708": [
+              0,
+              85.94
+            ],
+            "p158 55978": [
+              0,
+              85.94
+            ],
+            "p164 55978": [
+              0,
+              85.94
+            ],
+            "p20 12799": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p163 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
           "ms": 40,
           "msOneCall": 1,
           "msNextCall": 1,
@@ -89,40 +117,12 @@
         },
         {
           "control": "p163 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 39,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {
-            "p93 3708": [
-              0,
-              85.94
-            ],
-            "p158 55978": [
-              0,
-              85.94
-            ],
-            "p164 55978": [
-              0,
-              85.94
-            ],
-            "p20 12799": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p163 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 38,
+          "ms": 39,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p93 3708": [
@@ -268,8 +268,8 @@
       "function": 2,
       "does": "The front wheels roll freely on their own 12-long axle; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 6,
-      "msNextCall": 1,
+      "msOneCall": 8,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -287,9 +287,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 53,
-          "msOneCall": 6,
-          "msNextCall": 1,
+          "ms": 57,
+          "msOneCall": 8,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p56 3708": [
@@ -303,7 +303,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 40,
+          "ms": 42,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -319,7 +319,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 40,
+          "ms": 43,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -335,9 +335,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 37,
+          "ms": 40,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p56 3708": [
@@ -435,7 +435,7 @@
           "stops": []
         }
       ],
-      "seconds": 21
+      "seconds": 22
     }
   ]
 }

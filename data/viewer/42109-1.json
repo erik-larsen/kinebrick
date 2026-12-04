@@ -1,8 +1,8 @@
 {
   "set": "42109-1",
-  "commit": "f8fb003c",
-  "date": "2026-12-04T01:25:53.772Z",
-  "load": 4.2,
+  "commit": "657fe9a1",
+  "date": "2026-12-04T10:08:11.442Z",
+  "load": 11,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,14 @@
     "settle": true
   },
   "parts": 461,
-  "seconds": 69,
+  "seconds": 82,
   "functions": [
     {
       "function": 1,
       "does": "The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 24,
+      "msPerStep": 25,
       "time": {
         "open": 4,
         "collisions": 0,
@@ -34,26 +34,26 @@
           "control": "p40 22172",
           "way": 1,
           "asked": 1.5,
-          "went": 1.518,
-          "ms": 1051,
+          "went": 1.52,
+          "ms": 1091,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p351 32498": [
               0,
-              86.98
+              87.08
             ],
             "p16 42109 - 65414": [
               0,
-              111.83
+              111.97
             ],
             "p969 56145": [
               0,
-              111.83
+              111.97
             ],
             "p971 56145": [
               0,
-              111.83
+              111.97
             ],
             "p686 87761": [
               0,
@@ -65,26 +65,26 @@
           "control": "p40 22172",
           "way": -1,
           "asked": 1.5,
-          "went": -1.519,
-          "ms": 1018,
+          "went": -1.521,
+          "ms": 1013,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p351 32498": [
               0,
-              87.02
+              87.16
             ],
             "p16 42109 - 65414": [
               0,
-              111.88
+              112.06
             ],
             "p969 56145": [
               0,
-              111.88
+              112.06
             ],
             "p971 56145": [
               0,
-              111.88
+              112.06
             ],
             "p686 87761": [
               0,
@@ -103,7 +103,7 @@
           "drags": [],
           "controlWent": [
             0,
-            91.431
+            104.994
           ],
           "moved": [
             "p351 32498",
@@ -114,19 +114,19 @@
           "went": {
             "p351 32498": [
               0,
-              91.43
+              104.99
             ],
             "p16 42109 - 65414": [
               0,
-              117.55
+              134.99
             ],
             "p969 56145": [
               0,
-              117.55
+              134.99
             ],
             "p971 56145": [
               0,
-              117.55
+              134.99
             ]
           },
           "staysWent": {
@@ -145,16 +145,16 @@
       "function": 2,
       "does": "With the XL motor still, turning one rear wheel turns the other the opposite way through the differential.",
       "verdict": "shown",
-      "msOneCall": 32,
+      "msOneCall": 36,
       "msNextCall": 4,
-      "msPerStep": 2,
+      "msPerStep": 3,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -164,8 +164,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 137,
-          "msOneCall": 32,
+          "ms": 150,
+          "msOneCall": 36,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -196,9 +196,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 91,
+          "ms": 96,
           "msOneCall": 2,
-          "msNextCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p15 59426": [
@@ -288,69 +288,60 @@
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 3,
       "does": "The L motor at the front steers: a 12 tooth gear on its shaft slides the steering rack, which turns both front steering knuckles.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 27,
+      "msPerStep": 25,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 2
+        "B": 10
       },
-      "stop": {
-        "control": "p390 22169",
-        "way": 1,
-        "went": 1.098,
-        "asked": 1.1,
-        "by": [
-          "685/700"
-        ]
-      },
-      "stops": [
-        "685/700"
-      ],
+      "stop": null,
+      "stops": [],
       "A": [
         {
           "control": "p390 22169",
           "way": 1,
           "asked": 1.1,
-          "went": 1.098,
-          "ms": 835,
+          "went": 1.099,
+          "ms": 781,
           "msOneCall": null,
-          "stops": [
+          "stops": [],
+          "passed": [
             "685/700"
           ],
           "moved": {
             "p692 32270": [
               0,
-              62.91
+              62.99
             ],
             "p686 87761": [
-              16.47,
+              16.49,
               0
             ],
             "p670 48989": [
-              8.34,
-              24.07
+              8.35,
+              24.1
             ],
             "p674 48989": [
-              8.51,
-              24.57
+              8.52,
+              24.6
             ],
             "p965 56145": [
-              16.68,
-              29.87
+              16.7,
+              29.91
             ],
             "p967 56145": [
-              17.02,
-              30.49
+              17.04,
+              30.53
             ],
             "p969 56145": [
               0,
@@ -366,37 +357,34 @@
           "control": "p390 22169",
           "way": -1,
           "asked": 1.1,
-          "went": -1.1,
-          "ms": 760,
+          "went": -1.102,
+          "ms": 794,
           "msOneCall": null,
           "stops": [],
-          "passed": [
-            "682/696"
-          ],
           "moved": {
             "p692 32270": [
               0,
-              63
+              63.13
             ],
             "p686 87761": [
-              16.49,
+              16.53,
               0
             ],
             "p670 48989": [
-              8.53,
-              24.61
+              8.54,
+              24.66
             ],
             "p674 48989": [
-              8.35,
-              24.11
+              8.37,
+              24.16
             ],
             "p965 56145": [
-              17.04,
-              30.53
+              17.08,
+              30.61
             ],
             "p967 56145": [
-              16.7,
-              29.92
+              16.74,
+              29.98
             ],
             "p969 56145": [
               0,
@@ -419,7 +407,7 @@
           "drags": [],
           "controlWent": [
             0,
-            63.576
+            17.892
           ],
           "moved": [
             "p692 32270",
@@ -432,27 +420,27 @@
           "went": {
             "p692 32270": [
               0,
-              63.58
+              17.89
             ],
             "p686 87761": [
-              16.64,
+              4.68,
               0
             ],
             "p670 48989": [
-              8.61,
-              24.85
+              2.35,
+              6.72
             ],
             "p674 48989": [
-              8.43,
-              24.33
+              2.35,
+              6.72
             ],
             "p965 56145": [
-              17.22,
-              30.84
+              4.69,
+              8.37
             ],
             "p967 56145": [
-              16.86,
-              30.2
+              4.69,
+              8.36
             ]
           },
           "staysWent": {
@@ -467,37 +455,27 @@
           },
           "staysMoved": [],
           "stops": [
-            "685/700"
+            "685/700",
+            "682/696"
           ]
         }
       ],
-      "stopsJudged": [
-        {
-          "control": "p390 22169",
-          "judged": "stands",
-          "why": "stopped at +1.098 rad (685/700); kinds electric-motor: Control+ L, rack-steering"
-        }
-      ],
-      "stopVerdict": "shown",
-      "moved": {
-        "verdict": "shown"
-      },
-      "seconds": 7
+      "seconds": 16
     },
     {
       "function": 4,
       "does": "The front wheels roll freely, each on its own axle in its steering knuckle.",
       "verdict": "shown",
-      "msOneCall": 36,
-      "msNextCall": 8,
-      "msPerStep": 5,
+      "msOneCall": 39,
+      "msNextCall": 6,
+      "msPerStep": 4,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 19
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -507,9 +485,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 234,
-          "msOneCall": 36,
-          "msNextCall": 8,
+          "ms": 213,
+          "msOneCall": 39,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -518,8 +496,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 178,
-          "msOneCall": 4,
+          "ms": 164,
+          "msOneCall": 5,
           "msNextCall": 5,
           "stops": [],
           "moved": {}
@@ -529,9 +507,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 174,
-          "msOneCall": 4,
-          "msNextCall": 5,
+          "ms": 164,
+          "msOneCall": 5,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -540,8 +518,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 178,
-          "msOneCall": 4,
+          "ms": 165,
+          "msOneCall": 8,
           "msNextCall": 5,
           "stops": [],
           "moved": {}
@@ -621,22 +599,22 @@
           "stops": []
         }
       ],
-      "seconds": 26
+      "seconds": 27
     },
     {
       "function": 6,
       "does": "The bonnet lifts by hand.",
       "verdict": "shown",
-      "msOneCall": 27,
-      "msNextCall": 6,
-      "msPerStep": 31,
+      "msOneCall": 29,
+      "msNextCall": 7,
+      "msPerStep": 33,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -656,8 +634,8 @@
           },
           "asked": 0.03,
           "went": 0.03,
-          "ms": 31,
-          "msOneCall": 27,
+          "ms": 33,
+          "msOneCall": 29,
           "msNextCall": 5,
           "stops": [],
           "moved": {
@@ -686,9 +664,9 @@
           },
           "asked": 1.5,
           "went": -1.5,
-          "ms": 36,
+          "ms": 40,
           "msOneCall": 3,
-          "msNextCall": 6,
+          "msNextCall": 7,
           "stops": [],
           "moved": {
             "p893 64683": [
@@ -757,7 +735,7 @@
           ]
         }
       ],
-      "seconds": 15
+      "seconds": 16
     }
   ]
 }
