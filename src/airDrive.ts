@@ -7,9 +7,10 @@
 // "away" rule of decision 524: the air goes to the outlet the handle leans away from); in the middle
 // every nozzle is closed. A cylinder port fed from the outlet under air is pressed: a base port
 // extends its cylinder, a rod's-end port retracts it (AirTrace.stroke). A cylinder with a pressed
-// port is driven that way; one whose ports lead only to closed valves, or to no valve's lever (a
-// pump, or no trace), is held by its air; one pressed both ways is held too, the two ways
-// fighting.
+// port is driven that way; one whose ports lead only to closed valves is held by its air; one
+// pressed both ways is held too, the two ways fighting. One whose ports lead to no valve's lever
+// (a pump, or no trace: a file with no hoses and a set with no pairings) is left free, to be
+// worked by hand as before the air was read (decision 578): no lever could move it again.
 
 import { Vector3 } from 'three';
 import type { AirTrace } from './inference/air.ts';
@@ -36,17 +37,18 @@ export interface AirHeld {
   joint: number;
   cylinder: number;
   piston: number;
-  why: 'closed' | 'no lever' | 'both ways' | 'closed upstream'; // its valves in the middle; fed by no valve (a pump, or nothing traced); pressed both ways; its valve gives the air, but a valve feeding that valve does not (decision 564)
+  why: 'closed' | 'both ways' | 'closed upstream'; // its valves in the middle; pressed both ways; its valve gives the air, but a valve feeding that valve does not (decision 564)
 }
 
 // A one-port cylinder's slide whose port the valve's place vents (decision 562): the air neither
 // drives it nor holds it, and it goes where its load puts it (the 8851's boom, stick and bucket
-// fall back under their weight, as its booklet's page 2 shows). Not in the air-held set.
+// fall back under their weight, as its booklet's page 2 shows). Not in the air-held set. Or one
+// fed by no valve's lever ("no lever": a pump, or nothing traced), left to the hand (decision 578).
 export interface AirFree {
   joint: number;
   cylinder: number;
   piston: number;
-  why: 'vented';
+  why: 'vented' | 'no lever';
 }
 
 export interface AirDriveResult {
@@ -128,7 +130,8 @@ export function airDrive(mech: Mechanism, parts: PlacedPart[], traces: AirTrace[
       const p = pressed[0];
       drives.push({ joint: slide.joint, way: (p.stroke === 'extend' ? slide.extend : -slide.extend) as 1 | -1, cylinder, piston, stroke: p.stroke, valve: p.valve, place: p.place, ...(p.suction ? { suction: true as const } : {}) });
     } else if (vented && !ways.size) free.push({ joint: slide.joint, cylinder, piston, why: 'vented' });
-    else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : upstream ? 'closed upstream' : fedByLever ? 'closed' : 'no lever' });
+    else if (!ways.size && !upstream && !fedByLever) free.push({ joint: slide.joint, cylinder, piston, why: 'no lever' });
+    else held.push({ joint: slide.joint, cylinder, piston, why: ways.size > 1 ? 'both ways' : upstream ? 'closed upstream' : 'closed' });
   }
   return { drives, held, free };
 }
