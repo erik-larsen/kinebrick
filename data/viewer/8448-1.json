@@ -1,23 +1,25 @@
 {
   "set": "8448-1",
-  "commit": "1a6d10cf",
-  "date": "2026-12-03T17:30:07.722Z",
-  "load": 3.2,
+  "commit": "f8fb003c",
+  "date": "2026-12-04T01:16:56.941Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
     "shift": true,
-    "listed": true
+    "listed": true,
+    "settle": true
   },
   "parts": 1268,
-  "seconds": 83,
+  "seconds": 85,
   "functions": [
     {
       "function": 2,
       "does": "Pushing the car along runs the V8: the rear wheels drive the differential, whose output, by a bevel pair and a propeller shaft forward, drives the gearbox, and the gearbox turns the crankshaft, so the eight pistons go up and down and the three-bladed fan at the front of the engine spins.",
       "verdict": "shown",
-      "msOneCall": 149,
-      "msPerStep": 22,
+      "msOneCall": 137,
+      "msNextCall": 37,
+      "msPerStep": 24,
       "time": {
         "open": 4,
         "collisions": 0,
@@ -34,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 951,
-          "msOneCall": 149,
+          "ms": 1155,
+          "msOneCall": 137,
+          "msNextCall": 36,
           "stops": [],
           "moved": {
             "p236 6573": [
@@ -73,8 +76,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 913,
-          "msOneCall": 37,
+          "ms": 1029,
+          "msOneCall": 29,
+          "msNextCall": 37,
           "stops": [],
           "moved": {
             "p236 6573": [
@@ -118,16 +122,16 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 6
+      "seconds": 7
     },
     {
       "function": 3,
       "does": "The gear lever between the seats changes gear: moving it across picks one of the gearbox's three shafts by sliding the selector rail, and moving it fore or aft slides that shaft's driving ring onto one of its 16-tooth clutch gears, so the engine turns at a different speed for the same wheel speed.",
       "verdict": "shown",
-      "msOneCall": 149,
-      "msPerStep": 7,
+      "msOneCall": 135,
+      "msPerStep": 6,
       "time": {
-        "open": 11,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -154,8 +158,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 0.453,
-          "ms": 71,
-          "msOneCall": 127,
+          "ms": 203,
+          "msOneCall": 135,
           "stops": [
             "564/576"
           ],
@@ -184,8 +188,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -0.453,
-          "ms": 86,
-          "msOneCall": 149,
+          "ms": 203,
+          "msOneCall": 133,
           "stops": [
             "565/576"
           ],
@@ -229,17 +233,19 @@
             {
               "kind": "along",
               "amount": 1,
-              "fromLast": true
+              "fromLast": true,
+              "wayOff": 23.318
             },
             {
               "kind": "along",
               "amount": -1,
-              "fromLast": true
+              "fromLast": true,
+              "wayOff": 23.318
             }
           ],
           "controlWent": [
-            36.49,
-            55.78
+            36.27,
+            55.41
           ],
           "moved": [
             "p575 6641",
@@ -248,12 +254,12 @@
           ],
           "went": {
             "p575 6641": [
-              18.71,
-              55.78
+              18.6,
+              55.41
             ],
             "p486 3707": [
               0,
-              55.78
+              55.41
             ],
             "p497 6539": [
               10,
@@ -285,21 +291,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 23
+      "seconds": 24
     },
     {
       "function": 4,
       "does": "The differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 120,
-      "msPerStep": 6,
+      "msOneCall": 121,
+      "msNextCall": 14,
+      "msPerStep": 7,
       "time": {
-        "open": 7,
+        "open": 8,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -309,8 +316,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 267,
-          "msOneCall": 120,
+          "ms": 405,
+          "msOneCall": 121,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p481 32196": [
@@ -336,8 +344,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 267,
-          "msOneCall": 15,
+          "ms": 293,
+          "msOneCall": 12,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p481 32196": [
@@ -377,16 +386,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 37.382
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 37.382
             }
           ],
           "controlWent": [
             0,
-            145.9
+            81.34
           ],
           "moved": [
             "p481 32196",
@@ -395,11 +406,11 @@
           "went": {
             "p481 32196": [
               0,
-              145.9
+              81.34
             ],
             "p237 6589": [
               0,
-              145.9
+              81.34
             ]
           },
           "staysWent": {
@@ -422,10 +433,11 @@
       "function": 5,
       "does": "The front wheels have independent suspension: each hub rides between two suspension arms with a shock absorber, and moves up and down, steering as it goes.",
       "verdict": "not decided",
-      "msOneCall": 101,
-      "msPerStep": 25,
+      "msOneCall": 102,
+      "msNextCall": 26,
+      "msPerStep": 60,
       "time": {
-        "open": 11,
+        "open": 12,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -450,8 +462,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 27,
-          "msOneCall": 101,
+          "ms": 109,
+          "msOneCall": 102,
+          "msNextCall": 25,
           "stops": [
             "345/396"
           ],
@@ -479,8 +492,9 @@
           "way": -1,
           "asked": 0.03,
           "went": -0.03,
-          "ms": 25,
-          "msOneCall": 61,
+          "ms": 60,
+          "msOneCall": 53,
+          "msNextCall": 26,
           "stops": [],
           "moved": {
             "p370 32184": [
@@ -507,7 +521,8 @@
           "asked": 0.03,
           "went": 0.03,
           "ms": 24,
-          "msOneCall": 24,
+          "msOneCall": 18,
+          "msNextCall": 24,
           "stops": [],
           "moved": {
             "p370 32184": [
@@ -533,8 +548,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 20,
-          "msOneCall": 21,
+          "ms": 21,
+          "msOneCall": 17,
+          "msNextCall": 19,
           "stops": [
             "345/396"
           ],
@@ -576,16 +592,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 50.125
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 50.125
             }
           ],
           "controlWent": [
-            2.21,
-            2.53
+            2.17,
+            2.49
           ],
           "moved": [
             "p370 32184",
@@ -593,7 +611,7 @@
           ],
           "went": {
             "p370 32184": [
-              1.77,
+              1.74,
               0
             ],
             "p384 32184": [
@@ -601,8 +619,8 @@
               0
             ],
             "p475 32196": [
-              4.87,
-              0.36
+              4.78,
+              0.39
             ],
             "p484 32196": [
               0,
@@ -634,11 +652,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 8.46
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 8.46
             }
           ],
           "controlWent": [
