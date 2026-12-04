@@ -3,7 +3,7 @@
 // Here are the types the rest of the code reads, and the order the rules run in (see
 // buildMechanism). Each rule is a file in src/inference/.
 
-import { type AirLine, type AirMiss, findAirLines } from './inference/air.ts';
+import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
@@ -11,6 +11,8 @@ import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
 import { buildTrack, outermostRiders, Track, wheelPairs } from './track.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
+import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
+import { holdLevers } from './valves.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
 import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
@@ -248,7 +250,12 @@ export interface Mechanism {
   strings: StringLine[]; // strings wound on drums and run over pulleys
   steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
   airLines?: AirLine[]; // what each valve outlet's hoses reach (see findAirLines); only where there are some
+  airCylinders?: Pick<AirCylinder, 'cylinder' | 'piston' | 'past'>[]; // each pneumatic cylinder's part and its piston's, which slides in it (see airCylinders); only where there are some
   airMisses?: AirMiss[]; // hose ends on no port, with how far off (see findAirLines)
+  airTraces?: AirTrace[]; // each cylinder port's hose followed back to its valve or pump, or why not (see findAirLines; read only, nothing driven by it yet)
+  airSources?: AirSource[]; // each valve outlet fed from a distribution block's pressure or suction nozzle (decision 566)
+  airGates?: AirGate[]; // each valve fed through another valve's outlet (decision 564; see findAirLines)
+  junctionRides?: [number, number][]; // each air junction on a line, with the part at the other end of the hose that leads back toward its valve's outlet (decision 513; read only, not yet applied)
   pinWheels?: PinWheel[]; // wheels a paddle's pawl strikes round (see findPinWheels); only where there are some
   kickers?: Kicker[]; // intermittent drives (see findKickers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
@@ -530,6 +537,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // the same reason: the 6641 was structure before it had a role, and the 8002 builds its shell
   // of ten of them, so the role alone moved its frame.
   // The pneumatic parts' roles (decision 460) likewise: they were structure before they had them.
+  // A pump built of a one-port cylinder's pieces and a spring (the 8851's) is a pump, not a cylinder.
+  for (const i of springPumps(parts)) roles[i] = 'air pump';
   const frameRoles = roles.map((r, i) => ((r === 'axle' && AXLES_COUNTED_AS_STRUCTURE.has(plain(parts[i].name).replace(/^.* - /, ''))) || r === 'changeover catch' || AIR_STRUCTURE.has(r) ? 'structure' : r));
   // A part an erratum removed isn't there: no connection points, and never loose.
   const cyls = worldCylinders(parts, table).filter((c) => roles[c.part] !== 'path' && !parts[c.part].removed);
@@ -580,10 +589,42 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // Pneumatics (decision 460): the air lines, read before the hoses are placed on what they ride
   // with (see findAirLines): a hose on a port with its port's part, here; a hose on no port with
   // the frame, once the frame is known (below), and never loose meanwhile.
-  const air = findAirLines(parts, roles, roleList, table, cyls, paths);
+  // A piston slides in its cylinder, as far as its stroke (decision 512, B2a): read first, so that a
+  // line's cylinder knows its own piston.
+  const airPairs = airCylinders(parts, connections);
+  const air = findAirLines(parts, roles, roleList, table, cyls, paths, new Map(airPairs.map((a) => [a.cylinder, a.piston])));
   const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
-  const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors, !(rails.length)).filter((i) => !toFrame.has(i));
+  const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors, !rails.length).filter((i) => !toFrame.has(i));
   connections.push(...decorations(parts, roles, cyls, connections, air.rides));
+  // Each air junction rides with the part at the other end of the hose that leads back toward
+  // its valve's outlet (decision 513, applied by decision 558): a T-piece hangs on its hoses, and
+  // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that nothing
+  // but hoses (their tubes, caps and paths) holds: one pinned to a brick stays, and so does one
+  // held to a brick through its hoses' caps and paths (the 8110's p2318, held so in its crane
+  // subframe, which a ride to the truck's distribution block would make one with the truck).
+  const hoseRoles = ['air hose', 'decoration', 'path'];
+  const heldByStructure = (junction: number) => {
+    const seen = new Set([junction]);
+    const todo = [junction];
+    while (todo.length) {
+      const at = todo.pop()!;
+      for (const c of connections) {
+        if ((c.kind !== 'rigid' && c.kind !== 'stud') || (c.male !== at && c.female !== at)) continue;
+        const other = c.male === at ? c.female : c.male;
+        if (seen.has(other) || roles[other] === 'air junction') continue;
+        if (!hoseRoles.includes(roles[other])) return true;
+        seen.add(other);
+        todo.push(other);
+      }
+    }
+    return false;
+  };
+  for (const [junction, on] of air.junctionRides) {
+    const held = connections.some((c) => (c.male === junction || c.female === junction) && !hoseRoles.includes(roles[c.male === junction ? c.female : c.male])) || heldByStructure(junction);
+    if (held || on === junction) continue;
+    const at = new Vector3().setFromMatrixPosition(parts[junction].matrix);
+    connections.push({ male: junction, female: on, kind: 'rigid', from: at, to: at.clone() });
+  }
   connections.push(...guidedPistons(parts, roles, cyls, connections));
   const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
   connections.push(...shocks, ...squareRodsInBores(cyls, shocks));
@@ -690,6 +731,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
       connections.push({ male: i, female: frame, kind: 'rigid', from: at, to: at.clone() });
     }
   }
+  // A valve's lever keeps the place it is left in (decision 558, see holdLevers).
+  holdLevers(parts, connections);
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
   // slidingOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
@@ -758,5 +801,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
       if ([...meets.values()].some((with_) => with_.some((j) => (inGroup.get(j) ?? 0) !== own && !loose.includes(j)))) drawnOn.push(frames[k]);
     });
   }
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

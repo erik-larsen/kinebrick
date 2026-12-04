@@ -10,6 +10,50 @@
   },
   "curated": {
     "model": "omr/8464-1 Pneumatic Front End Loader.mpd",
+    "airPairings": [
+      {
+        "cylinder": "p201 2793c03",
+        "port": "base",
+        "valve": "p394 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The booklet (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf, omr/instructions/8464-1-1.pdf) marks each hose with a coloured dot. The valves: step 33 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=34) fits the black hoses marked yellow and green to the valve whose stud end carries a tile and whose bottom end a black long pin (the model's p394: tile p391 3069b on its stud end, long pin p393 6558 at its bottom end); the inset puts yellow on the black-pin end, which is the casing's outlet 1 (y 37, the lower), and green on the tile end, outlet 0 (y 15). Step 34 (page 35, #page=35) fits the blue hoses marked white and orange to the other valve (p400: long pin p399 6558 on its stud end); the inset puts white on the black-pin end, outlet 0, and orange on the other, outlet 1. The lift cylinders' hoses: step 17 (page 13, #page=13) joins the green hose by a T-piece to two hoses marked cyan and white, step 18 (page 14, #page=14) the yellow hose to two marked red and pink; step 25 (page 24, #page=24) fits red to the cylinder's port by its dark cap (the rod end: 2793c01's black 2795 sits at the end the rod leaves by) and cyan to the port at its yellow end (the base). The T-pieces are not in the model file. So outlet 0 (green, then cyan and white) feeds both lift cylinders' bases (decision 525)."
+      },
+      {
+        "cylinder": "p201 2793c03",
+        "port": "rod",
+        "valve": "p394 4694c04",
+        "nozzle": "outlet 1",
+        "source": "As the base's pairing: outlet 1 (yellow, then red and pink) feeds both lift cylinders' rod ports (decision 525)."
+      },
+      {
+        "cylinder": "p202 2793c03",
+        "port": "base",
+        "valve": "p394 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The booklet (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf, omr/instructions/8464-1-1.pdf) marks each hose with a coloured dot. The valves: step 33 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=34) fits the black hoses marked yellow and green to the valve whose stud end carries a tile and whose bottom end a black long pin (the model's p394: tile p391 3069b on its stud end, long pin p393 6558 at its bottom end); the inset puts yellow on the black-pin end, which is the casing's outlet 1 (y 37, the lower), and green on the tile end, outlet 0 (y 15). Step 34 (page 35, #page=35) fits the blue hoses marked white and orange to the other valve (p400: long pin p399 6558 on its stud end); the inset puts white on the black-pin end, outlet 0, and orange on the other, outlet 1. The lift cylinders' hoses: step 17 (page 13, #page=13) joins the green hose by a T-piece to two hoses marked cyan and white, step 18 (page 14, #page=14) the yellow hose to two marked red and pink; step 25 (page 24, #page=24) fits red to the cylinder's port by its dark cap (the rod end: 2793c01's black 2795 sits at the end the rod leaves by) and cyan to the port at its yellow end (the base). The T-pieces are not in the model file. So outlet 0 (green, then cyan and white) feeds both lift cylinders' bases (decision 525)."
+      },
+      {
+        "cylinder": "p202 2793c03",
+        "port": "rod",
+        "valve": "p394 4694c04",
+        "nozzle": "outlet 1",
+        "source": "As the base's pairing: outlet 1 (yellow, then red and pink) feeds both lift cylinders' rod ports (decision 525)."
+      },
+      {
+        "cylinder": "p203 2793c03",
+        "port": "base",
+        "valve": "p400 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The booklet (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf, omr/instructions/8464-1-1.pdf) marks each hose with a coloured dot. The valves: step 33 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=34) fits the black hoses marked yellow and green to the valve whose stud end carries a tile and whose bottom end a black long pin (the model's p394: tile p391 3069b on its stud end, long pin p393 6558 at its bottom end); the inset puts yellow on the black-pin end, which is the casing's outlet 1 (y 37, the lower), and green on the tile end, outlet 0 (y 15). Step 34 (page 35, #page=35) fits the blue hoses marked white and orange to the other valve (p400: long pin p399 6558 on its stud end); the inset puts white on the black-pin end, outlet 0, and orange on the other, outlet 1. The tilt cylinder's hoses: step 19 (page 20, #page=20) brings the white and orange hoses to it, and its inset loops orange into the port by the dark cap, the rod end; white goes to the other, the base. So outlet 0 (white) feeds the tilt cylinder's base (decision 525)."
+      },
+      {
+        "cylinder": "p203 2793c03",
+        "port": "rod",
+        "valve": "p400 4694c04",
+        "nozzle": "outlet 1",
+        "source": "As the base's pairing: outlet 1 (orange) feeds the tilt cylinder's rod port (decision 525)."
+      }
+    ],
     "instructions": "omr/instructions/8464-1-1.pdf (the loader is pages 4-49; the alternate grab model is pages 50-89, and pages 90-98 add a motor to the loader)",
     "functions": [
       {
@@ -125,8 +169,8 @@
         "moves": [
           "p234 3702",
           "p250 3702",
-          "p201 2793c01-f1",
-          "p202 2793c01-f1",
+          "p201 2793c03",
+          "p202 2793c03",
           "p558 32030"
         ],
         "stays": [
@@ -144,7 +188,7 @@
         "control": "p400 4694c04",
         "moves": [
           "p558 32030 against p234 3702",
-          "p203 2793c01-f1"
+          "p203 2793c03"
         ],
         "stays": [
           "p234 3702",
@@ -159,10 +203,10 @@
     ]
   },
   "generated": {
-    "commit": "31aba27a",
+    "commit": "b1d77773",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 15,
+    "seconds": 7,
     "counts": {
       "partly": 5,
       "works": 2,
@@ -173,6 +217,17 @@
       "p172 6141",
       "p173 6141",
       "p174 6141"
+    ],
+    "airPast": [
+      "p578 2796c01 in p203 2793c03: 0 LDU past its stroke"
+    ],
+    "airTraced": [
+      "p201 2793c03 base port (extend): p394 4694c04 outlet 0 (paired in the set's data, no hose: The booklet (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf, omr/instructions/8464-1-1.pdf) marks each hose with a coloured dot. The valves: step 33 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=34) fits the black hoses marked yellow and green to the valve whose stud end carries a tile and whose bottom end a black long pin (the model's p394: tile p391 3069b on its stud end, long pin p393 6558 at its bottom end); the inset puts yellow on the black-pin end, which is the casing's outlet 1 (y 37, the lower), and green on the tile end, outlet 0 (y 15). Step 34 (page 35, #page=35) fits the blue hoses marked white and orange to the other valve (p400: long pin p399 6558 on its stud end); the inset puts white on the black-pin end, outlet 0, and orange on the other, outlet 1. The lift cylinders' hoses: step 17 (page 13, #page=13) joins the green hose by a T-piece to two hoses marked cyan and white, step 18 (page 14, #page=14) the yellow hose to two marked red and pink; step 25 (page 24, #page=24) fits red to the cylinder's port by its dark cap (the rod end: 2793c01's black 2795 sits at the end the rod leaves by) and cyan to the port at its yellow end (the base). The T-pieces are not in the model file. So outlet 0 (green, then cyan and white) feeds both lift cylinders' bases (decision 525).)",
+      "p201 2793c03 rod port (retract): p394 4694c04 outlet 1 (paired in the set's data, no hose: As the base's pairing: outlet 1 (yellow, then red and pink) feeds both lift cylinders' rod ports (decision 525).)",
+      "p202 2793c03 base port (extend): p394 4694c04 outlet 0 (paired in the set's data, no hose: The booklet (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf, omr/instructions/8464-1-1.pdf) marks each hose with a coloured dot. The valves: step 33 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=34) fits the black hoses marked yellow and green to the valve whose stud end carries a tile and whose bottom end a black long pin (the model's p394: tile p391 3069b on its stud end, long pin p393 6558 at its bottom end); the inset puts yellow on the black-pin end, which is the casing's outlet 1 (y 37, the lower), and green on the tile end, outlet 0 (y 15). Step 34 (page 35, #page=35) fits the blue hoses marked white and orange to the other valve (p400: long pin p399 6558 on its stud end); the inset puts white on the black-pin end, outlet 0, and orange on the other, outlet 1. The lift cylinders' hoses: step 17 (page 13, #page=13) joins the green hose by a T-piece to two hoses marked cyan and white, step 18 (page 14, #page=14) the yellow hose to two marked red and pink; step 25 (page 24, #page=24) fits red to the cylinder's port by its dark cap (the rod end: 2793c01's black 2795 sits at the end the rod leaves by) and cyan to the port at its yellow end (the base). The T-pieces are not in the model file. So outlet 0 (green, then cyan and white) feeds both lift cylinders' bases (decision 525).)",
+      "p202 2793c03 rod port (retract): p394 4694c04 outlet 1 (paired in the set's data, no hose: As the base's pairing: outlet 1 (yellow, then red and pink) feeds both lift cylinders' rod ports (decision 525).)",
+      "p203 2793c03 base port (extend): p400 4694c04 outlet 0 (paired in the set's data, no hose: The booklet (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf, omr/instructions/8464-1-1.pdf) marks each hose with a coloured dot. The valves: step 33 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=34) fits the black hoses marked yellow and green to the valve whose stud end carries a tile and whose bottom end a black long pin (the model's p394: tile p391 3069b on its stud end, long pin p393 6558 at its bottom end); the inset puts yellow on the black-pin end, which is the casing's outlet 1 (y 37, the lower), and green on the tile end, outlet 0 (y 15). Step 34 (page 35, #page=35) fits the blue hoses marked white and orange to the other valve (p400: long pin p399 6558 on its stud end); the inset puts white on the black-pin end, outlet 0, and orange on the other, outlet 1. The tilt cylinder's hoses: step 19 (page 20, #page=20) brings the white and orange hoses to it, and its inset loops orange into the port by the dark cap, the rod end; white goes to the other, the base. So outlet 0 (white) feeds the tilt cylinder's base (decision 525).)",
+      "p203 2793c03 rod port (retract): p400 4694c04 outlet 1 (paired in the set's data, no hose: As the base's pairing: outlet 1 (orange) feeds the tilt cylinder's rod port (decision 525).)"
     ],
     "functions": [
       {
@@ -237,7 +292,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p268 3647",
-        "seconds": 1.2
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -311,7 +366,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 2.5
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -330,27 +385,27 @@
           {
             "p569 2995": [
               1,
-              2.27e-13
+              3.79e-13
             ],
             "p8 4019": [
               1,
-              1.89e-13
+              7.58e-14
             ],
             "p31 3650a": [
               0.667,
-              1.34e-13
+              3.79e-14
             ],
             "p69 3712": [
               0.667,
-              5.68e-14
+              7.58e-14
             ],
             "p132 3650a": [
               0.667,
-              5.68e-14
+              7.58e-14
             ],
             "p126 4019": [
               1,
-              5.12e-13
+              6.44e-13
             ],
             "p427 2854": [
               0,
@@ -358,11 +413,11 @@
             ],
             "p437 2851": [
               0,
-              0
+              3.79e-14
             ],
             "p449 2851": [
               0,
-              0
+              3.79e-14
             ]
           }
         ],
@@ -401,7 +456,7 @@
         ],
         "cause": "not-driven",
         "detail": "p427 2854",
-        "seconds": 1.6
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -455,7 +510,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -509,7 +564,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -526,8 +581,8 @@
         "still": [
           "p234 3702",
           "p250 3702",
-          "p201 2793c01-f1",
-          "p202 2793c01-f1",
+          "p201 2793c03",
+          "p202 2793c03",
           "p558 32030"
         ],
         "rates": [
@@ -540,11 +595,11 @@
               0,
               0
             ],
-            "p201 2793c01-f1": [
+            "p201 2793c03": [
               0,
               0
             ],
-            "p202 2793c01-f1": [
+            "p202 2793c03": [
               0,
               0
             ],
@@ -596,7 +651,7 @@
         "judged": [
           0
         ],
-        "cause": "part-fixed",
+        "cause": "not-driven",
         "detail": "p234 3702",
         "collisionStops": [
           [
@@ -619,18 +674,18 @@
         "freedFor": [
           {
             "pin": "p131 6558",
-            "for": "p202 2793c01-f1"
+            "for": "p201 2793c03"
           },
           {
             "pin": "p143 6558",
-            "for": "p201 2793c01-f1"
+            "for": "p201 2793c03"
           },
           {
             "pin": "p393 6558",
             "for": "p394 4694c04"
           }
         ],
-        "seconds": 2.2
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -642,7 +697,7 @@
         ],
         "still": [
           "p558 32030 against p234 3702",
-          "p203 2793c01-f1"
+          "p203 2793c03"
         ],
         "rates": [
           {
@@ -650,7 +705,7 @@
               0,
               0
             ],
-            "p203 2793c01-f1": [
+            "p203 2793c03": [
               0,
               0
             ],
@@ -724,16 +779,16 @@
             "for": "p400 4694c04"
           }
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       }
     ],
-    "peak": 446,
+    "peak": 482,
     "replay": {
-      "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
+      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "93dde5ae468016063393f4c25bc47ef367f354889208482153e1e8845be7fa71"
+      "readings": "c1d496a5e00b8e5c20ba48908e1421de5057c6a5003ca312b949e92819500392"
     }
   }
 }

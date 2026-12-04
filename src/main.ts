@@ -1417,7 +1417,7 @@ async function start() {
   // holds still; on an actuator it turns.
   const inputs = new Set(mech.screws.flatMap((screw) => mech.bodies[screw.input].parts.map((i) => libraryName(startParts[i].name, table))));
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
-  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles);
+  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
   const grid = frameCamera(model, kin.groundY);
   // A link that points at parts (see SHOW) starts close to them, seen from the usual side.
   const pointedAt = SHOW.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
@@ -1671,9 +1671,11 @@ function unconnected(parts: PlacedPart[], table: ConnectionTable, roles: Record<
 
 // Lists, if there are any, the parts that aren't attached to the rest of the model (outlined red
 // and marked ⚠ with the Warnings option on), the parts Kinebrick can't connect, the moving parts it can't move yet (from
-// data/not-moving-yet.json, each with what it doesn't do), and the files that couldn't be found,
-// so aren't drawn: under Warnings, which counts each kind, and opens to the list.
-async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[]) {
+// data/not-moving-yet.json, each with what it doesn't do), the files that couldn't be found,
+// so aren't drawn, and each pneumatic piston built past its cylinder's stroke (decision 514: its
+// slide's end is where it is built; an erratum candidate): under Warnings, which counts each kind,
+// and opens to the list.
+async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
   const warnings = document.getElementById('warnings') as HTMLDetailsElement;
   const warning = document.getElementById('warning')!;
   const list = async (parts: string[], count: number, note: (name: string) => string = () => '') => {
@@ -1697,6 +1699,7 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     const what = missing.length === 1 ? "1 file isn't" : `${missing.length} files aren't`;
     lines.push(`${what} in the LDraw library or the model file, so not drawn: ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? `, and ${missing.length - 8} more` : ''}`);
   }
+  for (const a of past) lines.push(`A pneumatic piston is built ${Math.round(a.past! * 100) / 100} LDU past its cylinder's stroke: ${await list([names[a.piston]], 1)} in ${await list([names[a.cylinder]], 1)}`);
   if (!lines.length) return;
   warning.replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
   const counts = [
@@ -1704,6 +1707,7 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     [unconnected.length, 'unknown'],
     [stuck.length, 'not moving yet'],
     [missing.length, 'missing'],
+    [past.length, 'past its stroke'],
   ].filter(([count]) => count);
   warnings.querySelector('summary')!.textContent = `Warnings: ${counts.map(([count, what]) => `${count} ${what}`).join(' · ')}`;
   warnings.hidden = false;

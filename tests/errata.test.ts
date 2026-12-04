@@ -26,6 +26,16 @@ describe('errata', () => {
     expect(at(text, 1)).toEqual([40, 8, 0]);
   });
 
+  it("move a path's point and cap by their posOri, the rest of the line as it was (decision 524)", () => {
+    const point = '0 !LDCAD PATH_POINT [type=bezier] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20]';
+    const cap = '0 !LDCAD PATH_CAP [group=start] [color=16] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [part=165.dat] [extraLen=8mm]';
+    const text = ['0 FILE main.ldr', '1 16 0 0 0 1 0 0 0 1 0 0 0 1 hose.ldr', '', '0 FILE hose.ldr', '0 !LDCAD CONTENT [type=path] [looped=false]', point, cap, ''].join('\n');
+    const { text: after, applied } = applyErrata(text, errata([{ id: 'p', what: 'move', file: 'hose.ldr', line: point, position: [-22, 0, 0], evidence: '', signedOff: signed }, { id: 'c', what: 'move', file: 'hose.ldr', line: cap, position: [-22, 0, 0], orientation: [1, 0, 0, 0, 1, 0, 0, 0, 1], evidence: '', signedOff: signed }]), false, null);
+    expect(applied).toEqual(['p', 'c']);
+    expect(after).toContain('0 !LDCAD PATH_POINT [type=bezier] [posOri=-22 0 0 1 0 0 0 0 1 0 -1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20]');
+    expect(after).toContain('0 !LDCAD PATH_CAP [group=start] [color=16] [posOri=-22 0 0 1 0 0 0 1 0 0 0 1] [part=165.dat] [extraLen=8mm]');
+  });
+
   it('add parts after every other part, the pieces numbered after the model included, so no number moves', () => {
     const pieces = (name: string) => (name === '3005.dat' ? ['0 !KINEBRICK PIECES AFTER', '1 16 0 0 0 1 0 0 0 1 0 0 0 1 3006.dat', '1 16 0 8 0 1 0 0 0 1 0 0 0 1 3007.dat'] : null);
     const model = MODEL.replace('1 4 0 -24 0 1 0 0 0 1 0 0 0 1 3001.dat', '1 4 0 -24 0 1 0 0 0 1 0 0 0 1 3001.dat\n1 4 0 -48 0 1 0 0 0 1 0 0 0 1 3005.dat');

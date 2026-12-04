@@ -189,10 +189,10 @@
     ]
   },
   "generated": {
-    "commit": "31aba27a",
+    "commit": "b1d77773",
     "freeParts": "wheels",
     "date": "2026-12-04",
-    "seconds": 31,
+    "seconds": 26,
     "counts": {
       "works": 8,
       "pivoted": 1,
@@ -200,6 +200,14 @@
       "skipped": 1
     },
     "loose": [],
+    "airTraced": [
+      "p232 2793c03 base port (extend): not traced, no hose on this port in the file",
+      "p232 2793c03 rod port (retract): not traced, no hose on this port in the file",
+      "p280 2793c03 base port (extend): not traced, no hose on this port in the file",
+      "p280 2793c03 rod port (retract): not traced, no hose on this port in the file",
+      "p318 2793c03 base port (extend): not traced, no hose on this port in the file",
+      "p318 2793c03 rod port (retract): not traced, no hose on this port in the file"
+    ],
     "functions": [
       {
         "result": "works",
@@ -254,7 +262,7 @@
           "rise": 0.03,
           "tyre": "p376 4266c01"
         },
-        "seconds": 2.6
+        "seconds": 1.6
       },
       {
         "result": "partly",
@@ -324,7 +332,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p596 3702 against p580 3895",
-        "seconds": 4.1
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -374,7 +382,7 @@
             ]
           ]
         ],
-        "seconds": 3.6
+        "seconds": 2
       },
       {
         "result": "works",
@@ -424,7 +432,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -518,7 +526,7 @@
             0.97
           ]
         ],
-        "seconds": 1.9
+        "seconds": 1
       },
       {
         "result": "works",
@@ -573,28 +581,28 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 1.5
       },
       {
         "result": "works",
         "turned": [
           [
-            1.5,
-            -0.03
+            0.8,
+            0
           ]
         ],
         "rates": [
           {
             "p233 2796c01 against p232 2793c03": [
-              1,
-              121
+              0.00000286,
+              70.9
             ]
           }
         ],
         "back": [
           [
             [
-              0,
+              0.03,
               0
             ],
             [
@@ -606,7 +614,7 @@
         "torn": [
           [
             [
-              0,
+              0.03,
               0
             ],
             [
@@ -617,21 +625,14 @@
         ],
         "stop": [
           [
-            null,
+            "stuck",
             "limit"
           ]
         ],
-        "collisionStops": [
-          [
-            0,
-            -1,
-            302,
-            302,
-            0.03,
-            0.03
-          ]
+        "pushed": [
+          true
         ],
-        "seconds": 1.3
+        "seconds": 7.6
       },
       {
         "result": "partly",
@@ -643,30 +644,30 @@
           "result": "works",
           "turned": [
             [
-              0.17,
-              -0.07
+              0.2,
+              -0.04
             ]
           ],
           "rates": [
             {
               "p281 2796c01 against p280 2793c03": [
-                1,
-                60.2
+                0.00000106,
+                33.4
               ],
               "p264 3702": [
                 0,
-                1.72e-13
+                6.17e-11
               ]
             }
           ],
           "back": [
             [
               [
-                0.03,
+                0,
                 0
               ],
               [
-                0.01,
+                0,
                 0
               ]
             ]
@@ -674,11 +675,11 @@
           "torn": [
             [
               [
-                0.03,
+                0,
                 0
               ],
               [
-                0.01,
+                0,
                 0
               ]
             ]
@@ -697,20 +698,20 @@
               0,
               1,
               264,
-              281,
-              0.17,
-              0.17
+              280,
+              0.2,
+              0.2
             ],
             [
               0,
               -1,
-              306,
-              318,
-              0.07,
-              0.07
+              302,
+              302,
+              0.04,
+              0.04
             ]
           ],
-          "seconds": 1.8
+          "seconds": 0.9
         }
       },
       {
@@ -730,12 +731,12 @@
           "rates": [
             {
               "p319 2796c01 against p318 2793c03": [
-                0.826,
-                49.4
+                8.43e-8,
+                38.1
               ],
               "p292 3703": [
                 0,
-                1.19e-11
+                4.69e-12
               ]
             }
           ],
@@ -772,17 +773,7 @@
           "pushed": [
             true
           ],
-          "collisionStops": [
-            [
-              0,
-              1,
-              306,
-              318,
-              0,
-              0
-            ]
-          ],
-          "seconds": 1.2
+          "seconds": 0.8
         }
       },
       {
@@ -966,16 +957,16 @@
           [],
           []
         ],
-        "seconds": 5.5
+        "seconds": 3.5
       }
     ],
-    "peak": 480,
+    "peak": 583,
     "replay": {
-      "code": "8a905ef999ed37e3dc2962701cae7b16a760edd4b14454b44fd905aba2fbbda6",
+      "code": "dcb6c07ec30ea0f03988b248e75aaa66e86dbf523a22e8d534c89f9bd0eca034",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "b457d5ad5eea1ff9a4fd52ef8b409ee5b0b92209def1b3f71b7b688fd04916fa",
       "plan": "one",
-      "readings": "caffe90c60ed9d378ead5f439bad1338f8c7896362c36d6221c5fa6bfa16fab7"
+      "readings": "0b9bad0f4fee8b8f5c16a74eac5f9dfa91ba71fc67cf8a48b32b48770209f459"
     }
   }
 }

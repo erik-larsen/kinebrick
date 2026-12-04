@@ -1,0 +1,49 @@
+{
+  "about": "Pneumatic distribution blocks with non-return valves (the 1984 system, decision 566): for each block, which nozzle the pump feeds and what each outer nozzle carries. Coordinates are the part's own, in LDU, as the library draws it: the nozzles' connection points (data/library-connections.json), each pointing -z.",
+  "blocks": {
+    "4692c01.dat": {
+      "name": "Technic Pneumatic Distribution Block 2 x 4 (Complete)",
+      "nozzles": {
+        "pump": [
+          0,
+          10,
+          -20
+        ],
+        "pressure": [
+          20,
+          10,
+          -20
+        ],
+        "suction": [
+          -20,
+          10,
+          -20
+        ]
+      },
+      "sure": false,
+      "source": "Technicopedia, 1984 (https://technicopedia.com/1984.html), the Parts section: the centre port is for input from the pump; both outer ports hold a check (non-return) valve, one blowing air out (pressure) and one drawing it in (suction); in its drawing, left for suction and right for pressure, which the page calls illustrative; a one-port cylinder on the suction side is pushed in by the atmosphere as the pump draws, never with more than atmospheric pressure. 2ttoys (https://www.2ttoys.nl/no-hu/pages/alles-wat-je-wil-weten-over-lego-pneumatiek): the same, without which side is which. Which side is which on the part: the library draws the two outer nozzles alike (4706.dat: three equal pipes at x -20, 0 and 20, no valves), so the side is read from the 8851 booklet page 2, panel 4 (scan omr/instructions/8851-1/002.jpg), with the file's own hoses and the valve rule of decision 524. The panel draws the block and the valve from the nozzle side, studs and lever up: the pump to the block's middle nozzle, the block's left nozzle to the valve's right outer nozzle and its right nozzle to the valve's left (crossed), the valve's middle nozzle to the cylinder; lever right, the rod goes up; middle, held; lever left, the rod goes down. Seen so in LDraw's right-handed frame (-y up), the block's right is its x +20, the valve's right its casing's -y (outlet 0), and the lever leaning right its up place. The 8851's file wires block -20 to every outlet 0 and +20 to every outlet 1, the panel's crossed wiring. The up place joins the valve's middle nozzle to outlet 1 (the air goes to the outlet the handle leans away from), so to x +20, and the panel has the rod going out: x +20 is the pressure side, x -20 the suction side; Technicopedia's right pressure, left suction, for a block seen from the front. Not sure: read from one panel, in one handedness. A second panel tying a lever place to a rod's way with the block's hoses shown, or a photo of the part's non-return valves, would make it sure."
+    },
+    "73479.dat": {
+      "name": "Technic Pneumatic Distribution Block 2 x 4 (Complete) Lt Grey (Obsolete): 4692c01 in light grey",
+      "nozzles": {
+        "pump": [
+          0,
+          10,
+          -20
+        ],
+        "pressure": [
+          20,
+          10,
+          -20
+        ],
+        "suction": [
+          -20,
+          10,
+          -20
+        ]
+      },
+      "sure": false,
+      "source": "Technicopedia, 1984 (https://technicopedia.com/1984.html), the Parts section: the centre port is for input from the pump; both outer ports hold a check (non-return) valve, one blowing air out (pressure) and one drawing it in (suction); in its drawing, left for suction and right for pressure, which the page calls illustrative; a one-port cylinder on the suction side is pushed in by the atmosphere as the pump draws, never with more than atmospheric pressure. 2ttoys (https://www.2ttoys.nl/no-hu/pages/alles-wat-je-wil-weten-over-lego-pneumatiek): the same, without which side is which. Which side is which on the part: the library draws the two outer nozzles alike (4706.dat: three equal pipes at x -20, 0 and 20, no valves), so the side is read from the 8851 booklet page 2, panel 4 (scan omr/instructions/8851-1/002.jpg), with the file's own hoses and the valve rule of decision 524. The panel draws the block and the valve from the nozzle side, studs and lever up: the pump to the block's middle nozzle, the block's left nozzle to the valve's right outer nozzle and its right nozzle to the valve's left (crossed), the valve's middle nozzle to the cylinder; lever right, the rod goes up; middle, held; lever left, the rod goes down. Seen so in LDraw's right-handed frame (-y up), the block's right is its x +20, the valve's right its casing's -y (outlet 0), and the lever leaning right its up place. The 8851's file wires block -20 to every outlet 0 and +20 to every outlet 1, the panel's crossed wiring. The up place joins the valve's middle nozzle to outlet 1 (the air goes to the outlet the handle leans away from), so to x +20, and the panel has the rod going out: x +20 is the pressure side, x -20 the suction side; Technicopedia's right pressure, left suction, for a block seen from the front. Not sure: read from one panel, in one handedness. A second panel tying a lever place to a rod's way with the block's hoses shown, or a photo of the part's non-return valves, would make it sure."
+    }
+  }
+}

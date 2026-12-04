@@ -49,6 +49,14 @@ const RAIL_TOLERANCE = 4; // on a train layout (see findGround): GROUND_TOLERANC
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
 const LIMIT_TOLERANCE = 1e-6;
+// How many times one push step is solved again with more slides held at their ends (see
+// pushStepHoldingEnds; decision 517).
+const PUSH_END_HOLDS = 4;
+// How near an end of its travel a slide must rest, in LDU, before a push step, to be held there
+// when the step is refused (see pushStepHoldingEnds): the 8862's cylinders, built fully in, rest
+// at it, or 1.5e-3 LDU off it after a step; a push step (1 LDU at the grabbed point) moves a slide
+// far more.
+const PUSH_END_REST = 0.01;
 // How far a tyre must roll in a step, in LDU, for that step to set its scrub rate (see
 // Kinematics.treadScrubRate): the tiny steps that close a loop or settle the model on the ground
 // would make it meaningless.
@@ -536,6 +544,10 @@ export class Kinematics {
   // The slides a step of the turn under way left past an end, though the motion didn't push them
   // there (closing the loops did, to second order): held for the rest of the turn (see turnJoint).
   private turnHeld = new Set<number>();
+  // The slides held for the push step under way, which a refused try took past an end of their
+  // travel (see pushStepHoldingEnds; decisions 517 and 518). Apart from endHeld, which a turn's
+  // search sets afresh.
+  private pushHeld = new Set<number>();
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -2946,7 +2958,7 @@ export class Kinematics {
     // 0.21 asked (tests/keep-ahead.test.ts); why is not traced.
     all = true;
     if (this.traceNames) this.traceName = 'slide ends';
-    for (const j of this.endHeld) {
+    for (const j of new Set([...this.endHeld, ...this.pushHeld])) {
       const joint = this.mech.joints[j];
       const offset = this.slideOffset(j);
       let gap = 0;
@@ -4943,6 +4955,73 @@ export class Kinematics {
     });
   }
 
+  // One step of a push of `body`, with each end of a slide's travel one-sided (decisions 517 and
+  // 518). `take` takes the step, asking `allowed` (given) whether it may stand, as the push's own
+  // test, and moves nothing unless the step stands (`stood` says whether it did). Where the step is
+  // refused and slides that rested at an end of their travel (within PUSH_END_REST) are past it,
+  // they are held at it for the step and the step taken again, up to PUSH_END_HOLDS times; a later
+  // step may take them off their end the allowed way. A slide the step carried past its end from
+  // further along its travel is not held: that is the push's own stop, as before. Held where it
+  // was, it froze the 8832's shock absorber 1 LDU short of its end, and the swing arm's push went
+  // on by moving the frame round the frozen shock; the way back stuck, 23 LDU off. A try with slides held stands only if
+  // it turns the joint the part hangs on the way the refused try did, at least half as far: holding
+  // takes a stray share of the mix out, and doesn't send the push elsewhere (the 8862's stick,
+  // pushed into its own cylinder's end, swung the whole boom, and the way back left it 203 LDU off).
+  // So a slide the push itself drives to its end still stops it, as before: held, the part's own
+  // joint can't go on, and the first refusal is the answer. It stops a step short of the end, or
+  // less, as before; nothing brings it to the exact end. Not for a part that hangs on no joint (a
+  // whole model pushed).
+  // A real share of a loop in the push's least-squares mix, not rounding: the 8862 Backhoe's boom,
+  // pushed up, turned the stick's cylinder, built fully in, in by 1.6e-3 LDU (B2a), and every step
+  // was refused, so the boom never moved; pushed back down in the check, it brought the stick's
+  // cylinder in to 1.5e-3 LDU off its end, the next step was refused, and the boom came back 3.6
+  // LDU short. The same as a turn does for a slide its motion pushes out (see jointMotionWhole;
+  // decision 192), but only after a refusal, so a push that stands is as it was.
+  pushStepHoldingEnds<R>(body: number, take: (allowed: () => boolean) => R, allowed: () => boolean, stood: (result: R) => boolean): R {
+    const link = this.parentLink(body);
+    if (!link) return take(allowed);
+    const own = link.joint;
+    const from = this.jointAngles[own];
+    let turned = 0;
+    const held: number[] = [];
+    let first: R | null = null;
+    try {
+      for (let tries = 0; ; tries++) {
+        let past: number[] = [];
+        const resting = this.slidesNearEnds(PUSH_END_REST);
+        const result = take(() => {
+          const now = this.jointAngles[own] - from;
+          if (tries > 0 && !(now * turned > 0 && Math.abs(now) >= Math.abs(turned) / 2)) {
+            past = [];
+            return false;
+          }
+          const ok = allowed();
+          if (tries === 0) turned = now;
+          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j) && resting.includes(j));
+          return ok;
+        });
+        if (stood(result)) return result;
+        first ??= result;
+        if (past.length === 0 || tries >= PUSH_END_HOLDS) return first;
+        held.push(...past);
+        this.pushHeld = new Set(held);
+      }
+    } finally {
+      this.pushHeld = new Set();
+    }
+  }
+
+  // The slides within `near` LDU of an end of their travel, or past it.
+  private slidesNearEnds(near: number): number[] {
+    const out: number[] = [];
+    this.mech.joints.forEach((j, i) => {
+      if (j.kind !== 'slide' || !j.range || !j.sliding) return;
+      const offset = this.slideOffset(i);
+      if (offset < j.range[0] + near || offset > j.range[1] - near) out.push(i);
+    });
+    return out;
+  }
+
   // The slides past an end of their travel (see atLimit).
   private slidesPastEnds(): number[] {
     const out: number[] = [];
@@ -5063,7 +5142,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
+      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
     };

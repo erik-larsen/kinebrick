@@ -82,6 +82,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.ts';
+import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
@@ -303,13 +304,15 @@ interface Fn {
 // Given `only`, just that function (by its place in the list) is checked, and only its model is
 // loaded: the others' entries are left out (null), for a set checked a function to a process
 // (see SPLIT_OVER).
-async function check(set: { curated: { model: string; functions: Fn[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
+async function check(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
   const { model, functions } = set.curated;
   // What each function came to the last time, for --causes: for a held one, what was found (see holds.ts).
   const priors = (set.generated?.functions ?? []).map(foundOf);
   const modelOf = (fn: Fn) => fn.model ?? model;
   const checked: Checked[] = [];
   const loose: string[] = [];
+  const airPast: string[] = [];
+  const airTraced: string[] = [];
   // The errata applied to its models, and those refused (see src/errata.ts).
   const errata = { applied: [] as string[], refused: [] as string[] };
   // Each model's readings, for a later check to tell whether this one can have changed (see Kept).
@@ -318,14 +321,16 @@ async function check(set: { curated: { model: string; functions: Fn[] }; generat
   for (const m of new Set(functions.map(modelOf))) {
     const mine = functions.flatMap((fn, i) => (modelOf(fn) === m && wanted(i) ? [i] : []));
     if (mine.length === 0) continue;
-    const found = await checkModel(m, mine.map((i) => functions[i]), mine.map((i) => priors[i]));
+    const found = await checkModel(m, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? set.curated.airPairings : []);
     mine.forEach((i, at) => (checked[i] = found.checked[at]));
     loose.push(...found.loose.map((p) => (m === model ? p : `${p} in ${m}`)));
+    airPast.push(...found.airPast.map((p) => (m === model ? p : `${p} in ${m}`)));
+    airTraced.push(...found.airTraced.map((p) => (m === model ? p : `${p} in ${m}`)));
     errata.applied.push(...found.errata.applied);
     errata.refused.push(...found.errata.refused);
     readings.push(found.readings);
   }
-  return { counts: countsOf(checked), loose, ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
+  return { counts: countsOf(checked), loose, ...(airPast.length ? { airPast } : {}), ...(airTraced.length ? { airTraced } : {}), ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
 }
 
 // Whether a function that left a part not back came back torn (a part left more than BACK LDU
@@ -401,7 +406,7 @@ function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, 
 }
 
 // Checks functions on one model: each one's result, and the model's loose parts.
-async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[]) {
+async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[], pairings: AirPairing[] = []) {
   // A model from the OMR, or a changed copy of one (see invariance.ts), is read with the library's
   // connections.
   const loaded = await loadModel(model, model.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(model));
@@ -1044,6 +1049,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
     const why: string[] = [];
+    // What holds each part friction pins seem to hold (see heldWhy), worked out once a function for
+    // each set of pins freed: its ways ask the same.
+    const heldSaid = new Map<string, string>();
     let freedPins = 0;
     // For each friction pin freed, the part it was freed for (decision 304): the control, a part the
     // function lists to move, or the control after its first steps; the first reason kept.
@@ -1123,10 +1131,67 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             kin.restore(before);
             return Math.abs(went) > 1e-6;
           };
+          // What holds such a part, where the control goes and the part stays fast (decision 556):
+          // - With every friction pin free (allFree) it is still in its reference's body: no pin holds
+          //   it. It "is fixed to" the part it joins in that body, by that connection's kind (the 8074's
+          //   plate on its studs, the 8283's links in a loop of revolutes that locks); a part read as
+          //   loose "rides on" it instead. Its cause is part-fixed (a loose part keeps loose-part).
+          // - Else the pins that free it (pinsToFree's, or the trial search's) are named, and the
+          //   control turned a hair with them freed, holding what its drag holds: where the part
+          //   stays still, the control doesn't drive it, and its cause is not-driven (the 42113's
+          //   actuator p882: freed by p881, the motor's output turns and p882 stays).
+          // - Where no pins free it, or the control drives it once they are, the words stay as
+          //   before: held by friction pins the control doesn't reach. So too where the part is one
+          //   of the function's controls (the 42082's fn9, the 42078's fn12): its own joint turns, and
+          //   the drive test would turn the part it measures.
+          // See heldCause, which reads the cause back from these words.
+          const heldWhy = (m: { ref: string; part: number; body: number }): string => {
+            const key = `${m.ref}|${[...freed].sort((x, y) => x - y).join(',')}`;
+            if (!heldSaid.has(key)) heldSaid.set(key, heldWords(m));
+            return heldSaid.get(key)!;
+          };
+          const heldWords = (m: { ref: string; part: number; body: number }): string => {
+            if (controls.some((x) => part(x) === m.part)) return `${m.ref} is held by friction pins the control doesn't reach`;
+            allFree ??= loaded.allFree(asLoaded.parts);
+            const free = allFree;
+            const reference = m.ref.split(' against ')[1];
+            const apart = reference ? free.bodyOf[part(reference)] !== free.bodyOf[m.part] : freeWithEveryPin(free, m.part);
+            if (!apart) {
+              const joins = free.connections.filter((x) => (x.male === m.part || x.female === m.part) && free.bodyOf[x.male] === free.bodyOf[x.female]);
+              const by = joins.find((x) => x.kind !== 'revolute') ?? joins[0];
+              const other = by ? (by.male === m.part ? by.female : by.male) : null;
+              if (mech.loose.includes(m.part)) return other === null ? `${m.ref} is loose` : `${m.ref} is loose and rides on ${name(other)}`;
+              if (other === null) return `${m.ref} is fixed to what it's measured against`;
+              const kind = by.kind === 'stud' ? 'studs' : by.kind === 'revolute' ? 'revolutes that lock in a loop' : `a ${by.kind} connection`;
+              return `${m.ref} is fixed to ${name(other)} by ${kind}`;
+            }
+            const loose = () => {
+              const a = against(m.ref);
+              return mech.bodyOf[a.part] !== a.body;
+            };
+            let pins = pinsToFree(free, m.part).filter((p) => !freed.has(p));
+            if (!(pins.length && withFreed(new Set(pins), loose))) pins = pinTrial ? byTrial(m.part, loose) : [];
+            const words = `${m.ref} is held by friction pins the control doesn't reach`;
+            if (!pins.length) return words;
+            const driven = withFreed(new Set(pins), () => {
+              const link = kin.parentLink(worked(c));
+              if (!link) return false;
+              const a = against(m.ref);
+              const start = kin.poses.map((x) => x.clone());
+              const before = kin.snapshot();
+              kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(link.joint) !== null, link.joint);
+              kin.turnJoint(link.joint, 0.01, () => true);
+              kin.letGoAfterDrag();
+              const went = moved(a, start, new Map(), 1e-3);
+              kin.restore(before);
+              return went;
+            });
+            return driven ? words : `${words}: with ${pins.map(name).join(', ')} freed it is loose, and the control leaves it still`;
+          };
           // Where the control goes only on play (no exact motion as its drag holds it), a part held
           // fast gets its pins all the same (decision 139: the 41999 Crawler's and the 42040 Fire
           // Plane's, whose controls go on play while the parts they should move stay fast).
-          if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(`${m.ref} is held by friction pins the control doesn't reach`);
+          if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(heldWhy(m));
           else {
             allFree ??= loaded.allFree(asLoaded.parts);
             for (const m of held) for (const pin of pinsToFree(allFree, m.part)) {
@@ -1167,6 +1232,29 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (to !== nearestPosition(slider, from)) shiftTo(new Map([[p, to]]));
           else why.push(`${first.control}, worked first, didn't shift`);
           continue;
+        }
+        // A control worked first that friction pins hold (the 42000's catch p246, held by its lever's
+        // pins): a user's drag of it frees them, as the viewer's pin search for a drag does, so its
+        // pins are found by trying them as the control's own are (decision 565).
+        const turns = () => {
+          const link = kin.parentLink(worked(p));
+          return !!link && !kin.frames.includes(worked(p)) && kin.jointMotion(link.joint, false) !== null;
+        };
+        if (FREE_PINS && pinTrial && !turns()) {
+          const now = readNow();
+          const current = { parts, mech, kin };
+          const pins = pinsByTrial(heldPins(mech, p, freed), (more) => {
+            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            const ok = turns();
+            use(current);
+            return ok;
+          });
+          if (pins.length) {
+            for (const pin of pins) freed.add(pin);
+            noteFreed(pins, `${first.control}, worked first`);
+            use(loaded.read(now, freed, slid));
+            freedPins = Math.max(freedPins, freed.size);
+          }
         }
         const b = worked(p);
         const went = kin.parentLink(b) ? turn(b, first.by) : 0;
@@ -1739,7 +1827,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     return { ...found, seconds };
   });
-  return { checked, loose: mech.loose.map(name), errata: loaded.errata, readings: { model, inputs, log } };
+  // A pneumatic piston built past its stroke (decision 514, see airCylinders): listed, an erratum candidate.
+  const airPast = (mech.airCylinders ?? []).flatMap((a: { cylinder: number; piston: number; past?: number }) => (a.past ? [`${name(a.piston)} in ${name(a.cylinder)}: ${Math.round(a.past * 100) / 100} LDU past its stroke`] : []));
+  // Each cylinder port's hose followed back to its valve or pump, or why not (decision 523, see
+  // findAirLines): one line a port, read only.
+  // A port no hose reaches takes its valve from the set's pairing, if it has one (decision 525).
+  const airTraced = pairTraces(mech.airTraces ?? [], pairings, parts).map((t: AirTrace) => `${name(t.cylinder)} ${t.port} port (${t.stroke}): ${t.valve !== undefined ? `${name(t.valve)} ${t.nozzle ?? 'outlet not read'}` : t.pump !== undefined ? `pump ${name(t.pump)}` : `not traced, ${t.why}`}${t.via.length ? ` via ${t.via.map(name).join(', ')}` : ''}${t.offBy ? ` (a hose end ${t.offBy} LDU outside its nozzle, joined within the reach)` : ''}${t.paired ? ` (paired in the set's data, no hose: ${t.paired})` : ''}`);
+  return { checked, loose: mech.loose.map(name), airPast, airTraced, errata: loaded.errata, readings: { model, inputs, log } };
 }
 
 // One control's share of a function's check (see checkModel's workWay), as data: what a process
@@ -1782,7 +1876,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
   const found = ways.find((w) => w.explained)?.explained;
   if (!found && shared && still.length && !explainStill) return null;
   const first = found ?? (shared && still.length ? explainStill!(still) : undefined);
-  const explained = first ? { cause: first.cause, ...(first.detail ? { detail: first.detail } : {}) } : {};
+  const explained = first ? { cause: heldCause(why, first), ...(first.detail ? { detail: first.detail } : {}) } : {};
   if (prior) {
     const kept: Checked = { ...prior };
     delete kept.cause;
@@ -1817,6 +1911,18 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(result === 'works' ? {} : { judged: ways.map((w) => w.judged) }),
     ...(result === 'works' ? {} : explained),
   };
+}
+
+// A function's cause where it names a part that friction pins seemed to hold (see heldWhy in
+// checkFunction, decision 556): part-fixed where the part is fixed to its reference with every pin
+// free, not-driven where pins free it and the control leaves it still. Only a cause found for that
+// part (part-fixed or not-driven, its detail that part) is replaced; any other stands.
+function heldCause(why: string[], found: Explained): Cause {
+  if (!found.detail || !(found.cause === 'part-fixed' || found.cause === 'not-driven')) return found.cause;
+  const line = why.find((w) => w.startsWith(`${found.detail} is `));
+  if (line?.startsWith(`${found.detail} is fixed to `)) return 'part-fixed';
+  if (line?.endsWith(' the control leaves it still')) return 'not-driven';
+  return found.cause;
 }
 
 // How each result ranks, best first, for telling better from worse.
@@ -2139,6 +2245,7 @@ async function main() {
       if ('functions' in found && data.generated) data.generated = { ...data.generated, causes: commit, functions: found.functions };
     } else {
       if ('functions' in found) for (const line of changes(data.curated.functions, data.generated?.functions ?? [], found.functions)) console.log(`${data.set}: ${proposed ? 'with proposed errata: ' : ''}${line}`);
+      if ('airPast' in found && found.airPast?.length) console.log(`${data.set}: pneumatic pistons built past their stroke (erratum candidates): ${found.airPast.join('; ')}`);
       if ('errata' in found && found.errata) console.log(`${data.set}: errata applied: ${found.errata.applied.join(', ') || 'none'}${found.errata.refused.length ? `; refused: ${found.errata.refused.join('; ')}` : ''}`);
       // A track drawn link by link isn't read as a track: the set's results say so (see unread-tracks.ts).
       const unread = unreadTracks(modelsOf(data.curated));
@@ -2252,12 +2359,16 @@ async function main() {
     let failed: Found | null = null;
     const processes: (Process | null)[] = [];
     const loose = new Map<string, string[]>(); // each model's loose parts
+    const airPast = new Map<string, string[]>(); // each model's pneumatic pistons built past their stroke
+    const airTraced = new Map<string, string[]>(); // each model's cylinder ports followed back to their valves
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
     const functionDone = () => {
       const applied = [...errata.values()].flatMap((e) => e.applied);
       const refused = [...errata.values()].flatMap((e) => e.refused);
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...ofErrata, functions: checked }, total, processes);
+      const past = models.flatMap((m) => airPast.get(m) ?? []);
+      const traced = models.flatMap((m) => airTraced.get(m) ?? []);
+      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
     };
     // Checks function i in a process (its control `way` only, if given): its entry, or null if the
     // process failed.
@@ -2272,6 +2383,8 @@ async function main() {
       }
       processes.push(found.readings ? { only: i, way, readings: found.readings } : null);
       loose.set(modelOf(functions[i]), found.loose);
+      if (found.airPast?.length) airPast.set(modelOf(functions[i]), found.airPast);
+      if (found.airTraced?.length) airTraced.set(modelOf(functions[i]), found.airTraced);
       if (found.errata) errata.set(modelOf(functions[i]), found.errata);
       const peak = (found as { peak?: number }).peak;
       return { ...found.functions[i], ...(peak ? { peak } : {}) };

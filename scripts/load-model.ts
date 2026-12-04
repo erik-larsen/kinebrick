@@ -16,7 +16,7 @@ import type { Mechanism } from '../src/mechanism.ts';
 import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { isLayout } from '../src/track.ts';
-import { drawnDirectly, piecesLines, piecesRole } from '../src/pack.ts';
+import { drawnDirectly, libraryCopy, piecesLines, piecesRole } from '../src/pack.ts';
 
 // The parts' shapes are read with it (see partShapes), for what its loose parts touch (see
 // touchingFrom, decision 259): or given, by a caller that has read them already.
@@ -135,8 +135,18 @@ export function readParts(file: string, omr: boolean) {
     const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
     piecesFor = (text) => {
       const embedded = embeddedParts(text);
+      // An embedded copy that comes to the library's pieces is read as the library's (decision 562,
+      // libraryCopy in src/pack.ts).
+      const library = (n: string) => {
+        for (const dir of ['ldraw/parts/', 'ldraw/p/']) if (existsSync(dir + n)) return readFileSync(dir + n, 'utf-8');
+        return null;
+      };
+      const copies = new Map<string, string | undefined>();
       return (n) => {
         if (!embedded.has(n)) return pieces[n] ?? null;
+        if (!copies.has(n)) copies.set(n, libraryCopy(n, embedded, roles, library));
+        const lib = copies.get(n);
+        if (lib) return pieces[lib] ?? null;
         const role = piecesRole(n, roles, embedded);
         return role ? piecesLines(role, embedded.get(n)!) : null;
       };
