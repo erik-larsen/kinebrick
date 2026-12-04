@@ -61,7 +61,8 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3): Vector3 |
 export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
   const before = kin.snapshot();
   try {
-    return pushStepWhole(kin, body, grab, dir, step, allowed);
+    // Slides resting at an end of their travel are one-sided for the step (decision 517).
+    return kin.pushStepHoldingEnds((ok) => pushStepWhole(kin, body, grab, dir, step, ok), allowed, (how) => how === 'blocked');
   } catch (err) {
     if (!(err instanceof NotFinite)) throw err;
     kin.restore(before);

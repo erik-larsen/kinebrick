@@ -546,13 +546,40 @@ export function setUpInteraction(s: InteractionSetup) {
         const h = 1 / Math.max(v.length(), 1e-9);
         return toScreen(g.clone().addScaledVector(v, h)).sub(gScreen).divideScalar(h);
       };
-      const step = freePushStep(s.kin, d.body, g, all, gap, screenSpeed, d.still, d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all');
-      if (!step) return true;
-      d.stillMode ??= step.still;
-      const combined = step.motion;
-      const before = s.kin.snapshot();
-      s.kin.advance(combined, 1);
-      if (stopIfBlocked(before)) return true;
+      // The step, with the slides resting at an end of their travel one-sided (decision 517): a step
+      // refused for taking one past its end is taken again with it held there. The motions are
+      // found afresh for each try after the first, as holding a slide changes them.
+      const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';
+      let pair: [number, number] | null = null;
+      let still: boolean | null = null;
+      let tries = 0;
+      const how = s.kin.pushStepHoldingEnds(
+        (allowed) => {
+          let motions = all;
+          if (tries++ > 0) {
+            const freeNow = s.kin.freeMotions();
+            const ownNow = s.kin.ownMotions(freeNow, d.body, g);
+            motions = ownNow.length ? ownNow : freeNow;
+          }
+          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode);
+          if (!step) return 'none';
+          still = step.still;
+          const before = s.kin.snapshot();
+          s.kin.advance(step.motion, 1);
+          if (allowed()) return 'moved';
+          s.kin.restore(before);
+          return 'blocked';
+        },
+        () => (pair = s.blockedBy()) === null,
+        (h) => h === 'blocked',
+      );
+      if (still !== null) d.stillMode ??= still;
+      if (how === 'none') return true;
+      d.struck = pair;
+      if (pair) {
+        s.appearance.flashBlocked(pair);
+        return true;
+      }
     }
     return true;
   }
@@ -674,17 +701,6 @@ export function setUpInteraction(s: InteractionSetup) {
       updateArrow(d);
     }
     s.onMoved();
-  }
-
-  // If the last step made two parts pass through each other, puts everything back where it
-  // was before the step, outlines the two parts in red, and says so.
-  function stopIfBlocked(before: ReturnType<Kinematics['snapshot']>): boolean {
-    const pair = s.blockedBy();
-    if (drag) drag.struck = pair;
-    if (!pair) return false;
-    s.kin.restore(before);
-    s.appearance.flashBlocked(pair);
-    return true;
   }
 
   // ---------------------------------------------------------------------------
