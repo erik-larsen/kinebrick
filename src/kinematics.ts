@@ -4096,18 +4096,21 @@ export class Kinematics {
 
   // One step of a push, with the slides that rest at an end of their travel when it starts taken as
   // one-sided (decision 517). `take` takes the step, asking `allowed` (given) whether it may stand,
-  // as the push's own test; `blocked` says whether what it returned is a step refused. Where the
-  // step is refused and slides that rested at an end are past it, they are held there and the step
-  // taken again, up to PUSH_END_HOLDS times; a later step may take them off their end the allowed
-  // way. A slide not at its end when the step starts is left as before: the step refused, as now.
+  // as the push's own test, and moves nothing unless the step stands (`stood` says whether it did).
+  // Where the step is refused and slides that rested at an end are past it, they are held there and
+  // the step taken again, up to PUSH_END_HOLDS times; a later step may take them off their end the
+  // allowed way. If no try stands, the first refusal is the answer, as before (the 8862's boom pushed
+  // down, its cylinder fully in: an end of travel, not stuck). A slide not at its end when the step
+  // starts is left as before: the step refused.
   // A real share of a loop in the push's least-squares mix, not rounding: the 8862 Backhoe's boom,
   // pushed up, turned the stick's cylinder in by 1.6e-3 LDU, built fully in (B2a), and every step
   // was refused, so the boom never moved. The same as a turn does for a slide its motion pushes out
   // (see jointMotionWhole; decision 192), but only after a refusal, so a push that stands is as it was.
-  pushStepHoldingEnds<R>(take: (allowed: () => boolean) => R, allowed: () => boolean, blocked: (result: R) => boolean): R {
+  pushStepHoldingEnds<R>(take: (allowed: () => boolean) => R, allowed: () => boolean, stood: (result: R) => boolean): R {
     const ends = this.slidesAtEnds();
     if (ends.length === 0) return take(allowed);
     const held: number[] = [];
+    let first: R | null = null;
     try {
       for (let tries = 0; ; tries++) {
         let past: number[] = [];
@@ -4116,7 +4119,9 @@ export class Kinematics {
           past = ok ? [] : this.slidesPastEnds().filter((j) => ends.includes(j) && !held.includes(j));
           return ok;
         });
-        if (!blocked(result) || past.length === 0 || tries >= PUSH_END_HOLDS) return result;
+        if (stood(result)) return result;
+        first ??= result;
+        if (past.length === 0 || tries >= PUSH_END_HOLDS) return first;
         held.push(...past);
         this.pushHeld = new Set(held);
       }

@@ -549,32 +549,37 @@ export function setUpInteraction(s: InteractionSetup) {
       // The step, with the slides resting at an end of their travel one-sided (decision 517): a step
       // refused for taking one past its end is taken again with it held there. The motions are
       // found afresh for each try after the first, as holding a slide changes them.
+      // If no try stands, the first is the answer: its pair is the one shown, and its mode kept.
       const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';
-      let pair: [number, number] | null = null;
-      let still: boolean | null = null;
-      let tries = 0;
+      const pairs: ([number, number] | null)[] = [];
+      const stills: boolean[] = [];
       const how = s.kin.pushStepHoldingEnds(
         (allowed) => {
           let motions = all;
-          if (tries++ > 0) {
+          if (stills.length > 0) {
             const freeNow = s.kin.freeMotions();
             const ownNow = s.kin.ownMotions(freeNow, d.body, g);
             motions = ownNow.length ? ownNow : freeNow;
           }
           const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode);
           if (!step) return 'none';
-          still = step.still;
+          stills.push(step.still);
           const before = s.kin.snapshot();
           s.kin.advance(step.motion, 1);
           if (allowed()) return 'moved';
           s.kin.restore(before);
           return 'blocked';
         },
-        () => (pair = s.blockedBy()) === null,
-        (h) => h === 'blocked',
+        () => {
+          const pair = s.blockedBy();
+          pairs.push(pair);
+          return pair === null;
+        },
+        (h) => h === 'moved',
       );
-      if (still !== null) d.stillMode ??= still;
+      if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
+      const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
       if (pair) {
         s.appearance.flashBlocked(pair);
