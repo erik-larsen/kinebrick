@@ -582,7 +582,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // the frame, once the frame is known (below), and never loose meanwhile.
   const air = findAirLines(parts, roles, roleList, table, cyls, paths);
   const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
-  const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors).filter((i) => !toFrame.has(i));
+  const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors, !(rails.length)).filter((i) => !toFrame.has(i));
   connections.push(...decorations(parts, roles, cyls, connections, air.rides));
   connections.push(...guidedPistons(parts, roles, cyls, connections));
   const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
@@ -651,7 +651,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // The bodies so far, to tell whether what a loose group touches is all of one body.
   const bodiesSoFar = touches ? groupIntoBodies(parts.length, frameRoles, connections) : null;
   // (On a train layout, without the magnet couplings: see uncoupled.)
-  const welds = rideAlong(parts, cyls, uncoupled, loose, undefined, carriedGroups, touches, bodiesSoFar);
+  const welds = rideAlong(parts, cyls, uncoupled, loose, undefined, carriedGroups, touches, bodiesSoFar, rails.length ? new Set(rails.map((r) => r.part)) : undefined);
   connections.push(...welds);
   // A carried model rides along as loose parts do, but isn't loose: where it is welded.
   const carried = carriedGroups.map((group) => {

@@ -127,7 +127,7 @@ export function findRiders(treads: Tread[], roles: string[]): Rider[] {
 // from it (a car's chassis stands on its wheels, 31 LDU above the wagon's deck in 167). Such
 // groups are taken out of `riding`, the groups to look at. A train's wheels don't count: they
 // turn, and what stands beside them (a signalman by the track) is no load.
-const LOAD_REACH = 40;
+export const LOAD_REACH = 40;
 export function loads(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[], riding: Set<number>): Connection[] {
   const joined = parts.map((_, i) => i);
   const top = (i: number): number => (joined[i] === i ? i : (joined[i] = top(joined[i])));
@@ -144,11 +144,20 @@ export function loads(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[
   const wheels = new Set(cyls.filter((c) => c.secs.some((s) => s.shape === 'T' || s.shape === 'W')).map((c) => c.part));
   const lowest = new Map<number, number>();
   for (const i of riding) if (!wheels.has(i) && (!lowest.has(find(i)) || parts[i].matrix.elements[13] > parts[lowest.get(find(i))!].matrix.elements[13])) lowest.set(find(i), i);
+  // (A part of the track's own submodel rides with its rails: see trackSubmodels.)
+  const ofTrack = new Set(parts.flatMap((p, i) => (roles[i] === 'rail' ? [p.submodel ?? ''] : [])));
   const result: Connection[] = [];
   for (const [group, low] of lowest) {
     const at = new Vector3().setFromMatrixPosition(parts[low].matrix);
     let nearest: WorldCylinder | null = null;
-    for (const c of cyls) if (!riding.has(c.part) && roles[c.part] !== 'train wheel' && c.start.y >= at.y - 1 && (!nearest || c.start.distanceTo(at) < nearest.start.distanceTo(at))) nearest = c;
+    // (And the nearest of a train's, for a rail's: see RIDE_REACH in rideAlong.ts.)
+    let ofTrain: WorldCylinder | null = null;
+    for (const c of cyls) {
+      if (riding.has(c.part) || roles[c.part] === 'train wheel' || c.start.y < at.y - 1) continue;
+      if (!nearest || c.start.distanceTo(at) < nearest.start.distanceTo(at)) nearest = c;
+      if (trains.has(top(c.part)) && roles[c.part] !== 'rail' && (!ofTrain || c.start.distanceTo(at) < ofTrain.start.distanceTo(at))) ofTrain = c;
+    }
+    if (!ofTrack.has(parts[low].submodel ?? '') && nearest && roles[nearest.part] === 'rail' && ofTrain && ofTrain.start.distanceTo(at) <= LOAD_REACH) nearest = ofTrain;
     if (!nearest || !trains.has(top(nearest.part)) || nearest.start.distanceTo(at) > LOAD_REACH) continue;
     result.push({ male: low, female: nearest.part, kind: 'rigid', from: at, to: at.clone() });
     for (const i of [...riding]) if (find(i) === group) riding.delete(i);

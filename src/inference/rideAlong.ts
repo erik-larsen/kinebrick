@@ -4,6 +4,22 @@ import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection, ConnectionKind } from '../mechanism.ts';
 import type { WorldCylinder } from './shared.ts';
+import { LOAD_REACH } from './trains.ts';
+
+// On a train layout (decision 555), what rides along rides with a train before the track: the
+// rails' connection points count only where no other body's lies within LOAD_REACH of it (the gap a
+// load may stand above a train, see loads). Out of that reach the nearest of all, as before, a rail
+// among them. Before it, whatever stood nearer a rail than a train rode on the rail, and was held on
+// the track as the train ran (the 10233's loco front, which fits nothing, lies 42 LDU from a rail;
+// its loco's nearest point is 71 away, out of this reach, so it still does). Not a part of the
+// track's own submodel (see trackSubmodels): a loose sleeper rides with its rails, not the train
+// above it (the 7715's, 7730's, 7740's and 7745's).
+export const RIDE_REACH = LOAD_REACH;
+
+// The submodels that hold a layout's rails ('' for the file's top level): the track's own.
+export function trackSubmodels(parts: PlacedPart[], rails: (i: number) => boolean): Set<string> {
+  return new Set(parts.flatMap((p, i) => (rails(i) ? [p.submodel ?? ''] : [])));
+}
 
 // Decoration: parts that are there for looks and connect to nothing in a way that matters,
 // such as stickers and the old pneumatic hoses models use for exhausts and cables. Each moves
@@ -14,10 +30,17 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
   const isDecoration = (i: number) => roles[i] === 'decoration' || roles[i] === 'air hose' || roles[i] === 'path' || roles[i] === 'figure';
   // Not a train's wheels, which turn: a figure standing by the track beside them stays put.
   const anchors = cyls.filter((c) => !isDecoration(c.part) && roles[c.part] !== 'train wheel');
-  const nearestTo = (at: Vector3) => {
+  const rail = (part: number) => roles[part] === 'rail';
+  const ofTrack = trackSubmodels(parts, rail);
+  const nearestTo = (at: Vector3, own: boolean) => {
     let nearest: WorldCylinder | null = null;
-    for (const c of anchors) if (!nearest || c.start.distanceTo(at) < nearest.start.distanceTo(at)) nearest = c;
-    return nearest;
+    let off: WorldCylinder | null = null;
+    for (const c of anchors) {
+      if (!nearest || c.start.distanceTo(at) < nearest.start.distanceTo(at)) nearest = c;
+      if (!rail(c.part) && (!off || c.start.distanceTo(at) < off.start.distanceTo(at))) off = c;
+    }
+    // (A rail only where no other body is in reach: see RIDE_REACH.)
+    return !own && nearest && rail(nearest.part) && off && off.start.distanceTo(at) <= RIDE_REACH ? off : nearest;
   };
   // On a train layout, a figure is fixed as one, to what its lowest piece (its feet) is nearest:
   // a figure standing on the track beside a train joins neither to the other. Its pieces are
@@ -58,7 +81,7 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
       return;
     }
     const feet = lowest.get(find(i));
-    const nearest = nearestTo(feet === undefined ? at : new Vector3().setFromMatrixPosition(parts[feet].matrix));
+    const nearest = nearestTo(feet === undefined ? at : new Vector3().setFromMatrixPosition(parts[feet].matrix), ofTrack.has(p.submodel ?? ''));
     if (nearest) result.push({ male: i, female: nearest.part, kind: 'rigid', from: at, to: at.clone() });
   });
   return result;
@@ -97,7 +120,9 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
 // that touches parts of several bodies, or none, rides as above (the 42084's carried model touched
 // a gear of its hook arm's drive as well as the bed, and rode on the gear; the 42069's hoses lie
 // between door and frame).
-export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connections: Connection[], loose: number[], among?: Set<number>, carried: number[][] = [], touches: Map<number, number[]> | null = null, bodyOf: number[] | null = null): Connection[] {
+// On a train layout (`rails`, the track's rail parts), a rail is an anchor only where no other
+// body's point lies within RIDE_REACH of the group (decision 555).
+export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connections: Connection[], loose: number[], among?: Set<number>, carried: number[][] = [], touches: Map<number, number[]> | null = null, bodyOf: number[] | null = null, rails?: Set<number>): Connection[] {
   if (loose.length === 0) return [];
   const isLoose = new Set(loose);
   const leader = new Map(loose.map((i) => [i, i]));
@@ -111,8 +136,17 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
   const at = new Map(loose.map((i) => [i, new Vector3().setFromMatrixPosition(parts[i].matrix)]));
   // Each remaining group's nearest anchor so far; only the parts given (`among`), if any, are
   // anchors at first: scenery rides with a train track's rails.
-  type Best = { part: number; anchor: number; distance: number };
+  type Best = { part: number; anchor: number; distance: number; raw: number };
   const best = new Map<number, Best>();
+  // The best that isn't a rail, on a layout (see rails).
+  const bestOff = new Map<number, Best>();
+  const ofTrack = rails ? trackSubmodels(parts, (i) => rails.has(i)) : new Set<string>();
+  const chosen = (g: number) => {
+    const b = best.get(g);
+    const o = bestOff.get(g);
+    const own = groups.get(g)?.some((i) => ofTrack.has(parts[i].submodel ?? '')) ?? false;
+    return !own && b && rails?.has(b.anchor) && o && o.raw <= RIDE_REACH ? o : b;
+  };
   // Each group's parts that aren't loose it touches, if any and all of one body: it rides on one of them alone.
   const touchedOf = new Map<number, Set<number>>();
   if (touches) {
@@ -135,9 +169,12 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
         for (const c of anchorCyls) {
           if (touched ? !touched.has(c.part) : c.own) continue;
           // Another submodel's part counts as much further away.
-          const distance = c.start.distanceTo(at.get(i)!) + (!ofAnotherModel && parts[c.part].submodel === parts[i].submodel ? 0 : 1e6);
+          const raw = c.start.distanceTo(at.get(i)!);
+          const distance = raw + (!ofAnotherModel && parts[c.part].submodel === parts[i].submodel ? 0 : 1e6);
           const b = best.get(g);
-          if (!b || distance < b.distance) best.set(g, { part: i, anchor: c.part, distance });
+          if (!b || distance < b.distance) best.set(g, { part: i, anchor: c.part, distance, raw });
+          const o = bestOff.get(g);
+          if (rails && !rails.has(c.part) && (!o || distance < o.distance)) bestOff.set(g, { part: i, anchor: c.part, distance, raw });
         }
       }
     }
@@ -150,18 +187,19 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
   // The other groups' nearest anchor is fixed now: they ride on the parts that aren't loose.
   const ofSecondModel = new Set(carried.flat());
   const singles = [...groups].filter(([, members]) => !members.some((i) => ofSecondModel.has(i))).map(([g]) => g);
-  const fixed = new Map(singles.flatMap((g) => (best.has(g) ? [[g, best.get(g)!] as const] : [])));
+  const fixed = new Map(singles.flatMap((g) => (best.has(g) ? [[g, chosen(g)!] as const] : [])));
   for (const g of singles) groups.delete(g);
   const welds: Connection[] = [];
   const weld = ({ part, anchor }: Best) => welds.push({ male: part, female: anchor, kind: 'rigid' as ConnectionKind, from: at.get(part)!.clone(), to: at.get(part)!.clone() });
   while (groups.size) {
     let next: number | null = null;
-    for (const [g, b] of best) if (groups.has(g) && (next === null || b.distance < best.get(next)!.distance)) next = g;
+    for (const g of best.keys()) if (groups.has(g) && (next === null || chosen(g)!.distance < chosen(next)!.distance)) next = g;
     if (next === null) break; // no anchor at all
     const members = groups.get(next)!;
-    weld(best.get(next)!);
+    weld(chosen(next)!);
     groups.delete(next);
     best.delete(next);
+    bestOff.delete(next);
     // Its parts are anchors now for the groups still loose.
     offer(members.flatMap((i) => cylsOf.get(i) ?? []), true);
   }
