@@ -510,6 +510,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
+| [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-xl-motor-on-its-axle) | xl-motor-on-its-axle | moves `42070 - powerFuncMotorXL-LQ-1.ldr` to 0 -256 -390 | Signed off by Erik, 2026-11-21 |
@@ -1429,6 +1430,20 @@ In `42064 - ship.ldr`, the line
 is read with its part at 0 -110 -380.
 
 In the real set the hatch is fixed on its two pins, not hinged; what that means for fn 9 is the audit's table for Erik.
+
+### 42069-1: roof-bevel-inside-the-fork
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Page 100 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=100), step 145: the parts box holds the small linear actuator, the 11L axle and the two tan bevel gears; sub-step 3 at 1:1 draws the 20 tooth bevel on the axle inside the actuator's fork, flat against one prong's inner face, its teeth on the 12 tooth gear at the fork's middle, with nothing between gear and prong. In the file the gear (p568, the embedded copy of 32198) stands at x -22 on the 11L axle p563 23948, its teeth from x -25 to -15, 5 LDU into the left prong of the actuator p564 92693c01 (the prongs, by the LDraw shapes, at x -30 to -20 and 20 to 30). At x -17 its back face lies on the prong's inner face at -20, on the same axle; nothing else holds it.
+
+In the main model (p568 32198), the line
+
+```
+1 19 -22 -290 80 0 0 -1 0 1 0 1 0 0 42069 - 32198.dat
+```
+
+is read with its part at -17 -290 80.
 
 ### 42070-1: rear-differential-ring-faces-back
 
