@@ -457,6 +457,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
+| [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8285-1](#8285-1-gear-on-the-worm-half-bush-2) | gear-on-the-worm-half-bush-2 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 25 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -670,6 +674,62 @@ In `8258 - m-1g''''.ldr` (p2103 62520), the line
 ```
 
 is read with its part at 0 0 -50, turned to -1 0 0 0 0.906106 0.42305 0 0.42305 -0.906106.
+
+### 8285-1: gear-on-the-worm-axle
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p610 3705), the line
+
+```
+1 0 40 40 40 1 0 0 0 1 0 0 0 1 3705.dat
+```
+
+is read with its part at 40 40 20.
+
+### 8285-1: gear-on-the-worm
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p611 3648b), the line
+
+```
+1 71 40 40 40 0 0 -1 0 1 0 1 0 0 3648b.dat
+```
+
+is read with its part at 40 40 20.
+
+### 8285-1: gear-on-the-worm-half-bush-1
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p612 32123b), the line
+
+```
+1 71 55 40 40 0 0 -1 0 1 0 1 0 0 32123b.dat
+```
+
+is read with its part at 55 40 20.
+
+### 8285-1: gear-on-the-worm-half-bush-2
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p613 32123b), the line
+
+```
+1 71 25 40 40 0 0 -1 0 1 0 1 0 0 32123b.dat
+```
+
+is read with its part at 25 40 20.
 
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
