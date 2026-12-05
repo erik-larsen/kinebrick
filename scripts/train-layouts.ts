@@ -943,7 +943,8 @@ async function makeModel(set: string, name: string, source: string, add: string[
   // applies them to an OMR file of its own: the 7817's crane on its turntable (decision 561).
   const errataFile = join('data', 'errata', `${set}.json`);
   if (existsSync(errataFile)) {
-    const { text: corrected, refused } = applyErrata(text, JSON.parse(readFileSync(errataFile, 'utf-8')), false, null);
+    // (KINEBRICK_PROPOSED=1: the entries not yet signed off too, as the check's --proposed, to see a set before and after.)
+    const { text: corrected, refused } = applyErrata(text, JSON.parse(readFileSync(errataFile, 'utf-8')), process.env.KINEBRICK_PROPOSED === '1', null);
     if (refused.length) throw new Error(`${set}: errata refused: ${refused.join('; ')}`);
     text = corrected;
   }

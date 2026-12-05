@@ -934,6 +934,13 @@
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 20 8] [center=true] [pos=0 0 0] [ori=1 0 0 0 0 1 0 -1 0]
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 18] [center=true] [pos=0 0 21] [ori=1 0 0 0 0 1 0 -1 0]
 
+0 FILE 112-2 - x580.dat
+0 // Electric Train Motor 4 x 12 x 4 - Base: an unofficial part, Michael Heidemann's (2004), embedded in the OMR's 112-2 file under that file's own name; the library has none. The bores its four wheels' metal axles (269, radius 4) turn in, along x at y 82 and z 60 and -60, through its end walls from 36 to 40 LDU either side of its middle: its own lower half cylinders there (the file's lines 859, 865, 897 and 903), the cover (x579) holding the upper halves (its lines 676, 678, 680 and 682). Decision 581
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=38 82 60] [ori=0 -1 0 1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=-38 82 60] [ori=0 -1 0 1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=38 82 -60] [ori=0 -1 0 1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=-38 82 -60] [ori=0 -1 0 1 0 0 0 0 1]
+
 0 FILE 245c01.dat
 0 // Train Wheel 4 Studs with Conical Rim with Stub Axle (the 1960s trains', in the 112-2), as its sister with a cylindrical rim (243c01): the library's data gives it only its four studs and its metal axle (269). Its tread, about its z axis: 22 LDU in radius, 8 wide, within the cone of its rim (18.6 at z -2 to 24 at z 4, its flange 28), the outer radius of the 12V tyre (458c01) the 112-2 seats on each wheel; and its rim, 18 LDU in radius from z -8 to 2, the seat that tyre fits on (decision 580)
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 22 8] [center=true] [pos=0 0 0] [ori=1 0 0 0 0 1 0 -1 0]
