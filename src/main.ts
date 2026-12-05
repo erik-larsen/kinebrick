@@ -29,6 +29,8 @@ import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { AirPlay } from './airPlay.ts';
+import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
+import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, shapesFrom, touchingFrom } from './collisions.ts';
@@ -768,7 +770,10 @@ async function start() {
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   kin.scrub = scrub / 100;
   // The air at work (see AirPlay): the levers' places set the drive, held and driven each frame.
-  let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts) : null;
+  // The set's pairings of hoseless ports (data/air-pairings.json, by the model's name), so that the
+  // viewer drives what the check drives (decision 578).
+  const airPairings = ((airPairingsJson as Record<string, AirPairing[]>)[FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL] ?? []) as AirPairing[];
+  let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
   airPlay?.set(kin);
   let sliders: Slider[] = [];
   let sticks: Stick[] = [];
@@ -878,7 +883,7 @@ async function start() {
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
-    airPlay = AIR_HELD ? new AirPlay(mech, parts) : null;
+    airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
     airPlay?.set(kin);
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);
@@ -928,7 +933,9 @@ async function start() {
       // collisionWorker.ts), so the model can be turned at once; a drag goes without the collision
       // stop until they're known.
       const placedAt = partMatrices();
-      collisions = new Collisions(shapes, mech.bodyOf, connected, placedAt, true);
+      // A pneumatic hose's parts are not tested, as a path's pieces aren't: a hose bends (see
+      // collisionsNow in check-functions.ts).
+      collisions = new Collisions(shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s)), mech.bodyOf, connected, placedAt, true);
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = new Set(mech.loose);

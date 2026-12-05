@@ -494,8 +494,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // against its own model's ground (Kinematics.groundOf, decision 419). A lifted
   // model has no ground (Kinematics' groundY is null), as in the viewer (decision 368: the 42111's
   // wheelie bar turned 0.73 rad in the check and stopped at the floor in the viewer).
+  // The limit that last refused a step (see mayGo): what checkByLever says stopped a drive.
+  let limitBy: [number, number] | null = null;
   const mayGo = () => {
-    if (kin.atLimit() !== null) return false;
+    const limit = kin.atLimit();
+    if (limit !== null) {
+      limitBy = limit;
+      return false;
+    }
     if (!stopping) return true;
     const now = matricesNow();
     const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
@@ -523,6 +529,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     for (const key of c.faceToFace(mech, parts.map((p) => p.matrix)).keys()) connected.add(key);
     return connected;
   };
+  // A pneumatic hose's parts (its tube ends, 71533k01, as a path's pieces already are) are not
+  // tested: a hose bends, and a cylinder the air drives stopped where its hose's end met a liftarm
+  // (the 8868's slew pair after 0.53 LDU, its big arm after 1.81; decision 578).
   const collisionsNow = () => {
     const known = shapesHere();
     if (!known) return null;
@@ -535,12 +544,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (!stopWatch && near) {
       // The pairs that touch as built, from the kept file, as the viewer has them.
       const built = loaded.parts.map((p) => p.matrix);
-      stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, built, true);
+      stopWatch = new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, built, true);
       faceToFace(stopWatch, connected);
       const n = parts.length;
       stopWatch.setNear(stopWatch.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, n))), built, matrices);
     } else if (!stopWatch) {
-      stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, matrices);
+      stopWatch = new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, matrices);
       stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     } else stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
@@ -1091,6 +1100,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const went = kin.parentLink(b) ? turn(b, f.by) : 0;
       if (Math.abs(went) < 0.9 * Math.abs(f.by)) why.push(`${f.control}, worked first, went ${round(went)} of ${f.by}`);
     }
+    // The collision test for the model as it now stands, as a way's turn has it (see watching): the
+    // lever's turns and the drive's steps stopped where parts meet. Before, checkByLever drove with
+    // the test the last function left, or none.
+    stopping = collide ? collisionsNow() : null;
+    stoppedBy = null;
     const lb = mech.bodyOf[lever.lever];
     if (!kin.parentLink(lb)) return done({ result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' });
     const angle = () => leverAngleNow(lever, parts, mech, (b) => kin.poses[b]);
@@ -1125,10 +1139,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const going = new Set(drives.map((d) => d.joint));
       for (let k = 0; k < 200 && going.size; k++) {
         const active = drives.filter((d) => going.has(d.joint));
+        stoppedBy = null;
+        limitBy = null;
         const r = kin.driveSlides(active.map((d) => ({ joint: d.joint, way: d.way })), 10, mayGo);
         for (const st of r.stopped) {
           going.delete(st.joint);
-          stopped[cylinderRef(active.find((x) => x.joint === st.joint)!.cylinder)] = st.why;
+          // A drive stopped where parts meet: the pair; at another slide's or joint's limit: that.
+          const met = stoppedBy as [number, number] | null;
+          const by = st.why !== 'blocked' ? '' : met ? `: ${name(met[0])} meets ${name(met[1])}` : limitBy !== null ? `: ${name((limitBy as [number, number])[0])} and ${name((limitBy as [number, number])[1])} at the end of their travel` : '';
+          stopped[cylinderRef(active.find((x) => x.joint === st.joint)!.cylinder)] = st.why + by;
         }
         if (r.went.every((w) => Math.abs(w) < 1e-6)) break;
       }
@@ -1792,7 +1811,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             // The parts' shapes, if they match the model's parts (but a path's, a chain's links,
             // which only show where it runs, as in the viewer).
             const known = shapesHere();
-            const collisions = known ? new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), placedNow().map((p) => p.matrix)) : null;
+            const collisions = known ? new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), placedNow().map((p) => p.matrix)) : null;
             if (collisions) collisions.watch(mech.bodyOf, faceToFace(collisions, connectedPairs(mech)), placedNow().map((p) => p.matrix));
             // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
             if (collisions) collisions.ignored = new Set(mech.loose);
