@@ -568,6 +568,12 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
+| [8851-1](#8851-1-bucket-link-left-to-lugs) | bucket-link-left-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -18 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-link-right-to-lugs) | bucket-link-right-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -56 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-on-links-axle) | bucket-on-links-axle | moves `4700.dat` (in `8851 - arm.ldr`) to -293.563 -37 -165.563, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-links-axle-to-lugs) | bucket-links-axle-to-lugs | moves `3705.dat` (in `8851 - arm.ldr`) to -377.048885 -36 -168.388523, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-links-axle-bush-a) | bucket-links-axle-bush-a | moves `4265a.dat` (in `8851 - arm.ldr`) to -377.048885 -67 -168.388523, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-links-axle-bush-b) | bucket-links-axle-bush-b | moves `4265a.dat` (in `8851 - arm.ldr`) to -377.048885 -7 -168.388523, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [8859-1](#8859-1-top-link-on-both-axles) | top-link-on-both-axles | moves `3702.dat` to -95 -98.999 140.167, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8868-1](#8868-1-rod-line-1368-on-its-piston) | rod-line-1368-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to 10 10 30, turned | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-piston-line-1384-on-its-rod) | piston-line-1384-on-its-rod | moves `2851.dat` (in `8868-1 - Motorblock.ldr`) to -25.908 -7.624 30 | Signed off by Erik, 2026-11-18 |
@@ -2328,6 +2334,90 @@ In `8840 - step4b.ldr` (p121 2851), the line
 ```
 
 is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629 0.777 0.
+
+### 8851-1: bucket-link-left-to-lugs
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1062 4263), the line
+
+```
+1 7 -357.582 -18 -145.524 0.694 0 -0.72 0 1 0 0.72 0 0.694 4263.dat
+```
+
+is read with its part at -356.905443 -18 -146.156246, turned to 0.671448 0 -0.741076 0 1 0 0.741076 0 0.671448.
+
+### 8851-1: bucket-link-right-to-lugs
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1064 4263), the line
+
+```
+1 7 -357.582 -56 -145.524 -0.694 0 -0.72 0 -1 0 -0.72 0 0.694 4263.dat
+```
+
+is read with its part at -356.905443 -56 -146.156246, turned to -0.671448 0 -0.741076 0 -1 0 -0.741076 0 0.671448.
+
+### 8851-1: bucket-on-links-axle
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+The bucket p1070 (4700) hangs on the stick-tip axle p1077 by its two lower holes, and its two upper lug holes lie 1.320 LDU off the axle p1071 (3705) that runs through the links p1062 and p1064 (4263), past ALIGN_TOLERANCE, so the reading leaves the bucket unjoined to its links and it swings alone on p1077 (the 8851's functions 1 to 3). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4. The loop of bucket, links and rod misses by 1.3 LDU in the file: the lug hole is 83.544 LDU from p1077's axis, the links' far hole 60.007 from the rod axle p1060's, the two axes 60.007 apart. Turned 0.901 degrees about p1077's axis (the second of two turns; see bucket-links-axle-to-lugs), its lug holes lie on p1071's axis.
+
+In `8851 - arm.ldr` (p1070 4700), the line
+
+```
+1 14 -293.563 -37 -165.563 0 -0.963 0.27 1 0 0 0 0.27 0.963 4700.dat
+```
+
+is read with its part at -293.563 -37 -165.563, turned to 0 -0.967128 0.254819 1 0 0 0 0.254819 0.967128.
+
+### 8851-1: bucket-links-axle-to-lugs
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1071 3705), the line
+
+```
+1 0 -378.402 -36 -167.124 0 0.72 -0.694 1 0 0 0 -0.694 -0.72 3705.dat
+```
+
+is read with its part at -377.048885 -36 -168.388523, turned to 0 0.741076 -0.671448 1 0 0 0 -0.671448 -0.741076.
+
+### 8851-1: bucket-links-axle-bush-a
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1072 4265a), the line
+
+```
+1 7 -378.402 -67 -167.124 0.72 -0.694 0 0 0 1 -0.694 -0.72 0 4265a.dat
+```
+
+is read with its part at -377.048885 -67 -168.388523, turned to 0.741076 -0.671448 0 0 0 1 -0.671448 -0.741076 0.
+
+### 8851-1: bucket-links-axle-bush-b
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1073 4265a), the line
+
+```
+1 7 -378.402 -7 -167.124 0.72 0.694 0 0 0 -1 -0.694 0.72 0 4265a.dat
+```
+
+is read with its part at -377.048885 -7 -168.388523, turned to 0.741076 0.671448 0 0 0 -1 -0.671448 0.741076 0.
 
 ### 8859-1: top-link-on-both-axles
 
