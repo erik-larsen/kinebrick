@@ -447,14 +447,14 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 
 | Set | Entry | What it does | Status |
 | --- | --- | --- | --- |
-| [112-2](#112-2-wheel-+x+z-into-its-bore) | wheel-+x+z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 60 | Proposed, not applied until signed off |
-| [112-2](#112-2-tyre-+x+z-into-its-bore) | tyre-+x+z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 60 | Proposed, not applied until signed off |
-| [112-2](#112-2-tyre--x-z-into-its-bore) | tyre--x-z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 -60 | Proposed, not applied until signed off |
-| [112-2](#112-2-tyre-+x-z-into-its-bore) | tyre-+x-z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 -60 | Proposed, not applied until signed off |
-| [112-2](#112-2-tyre--x+z-into-its-bore) | tyre--x+z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 60 | Proposed, not applied until signed off |
-| [112-2](#112-2-wheel-+x-z-into-its-bore) | wheel-+x-z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 -60 | Proposed, not applied until signed off |
-| [112-2](#112-2-wheel--x-z-into-its-bore) | wheel--x-z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 -60 | Proposed, not applied until signed off |
-| [112-2](#112-2-wheel--x+z-into-its-bore) | wheel--x+z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 60 | Proposed, not applied until signed off |
+| [112-2](#112-2-wheel-+x+z-into-its-bore) | wheel-+x+z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-tyre-+x+z-into-its-bore) | tyre-+x+z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-tyre--x-z-into-its-bore) | tyre--x-z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 -60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-tyre-+x-z-into-its-bore) | tyre-+x-z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 -60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-tyre--x+z-into-its-bore) | tyre--x+z-into-its-bore | moves `458c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-wheel-+x-z-into-its-bore) | wheel-+x-z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to 50 42 -60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-wheel--x-z-into-its-bore) | wheel--x-z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 -60 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [112-2](#112-2-wheel--x+z-into-its-bore) | wheel--x+z-into-its-bore | moves `245c01.dat` (in `112-2 - 0112-66 Lokomotive with Motor.ldr`) to -50 42 60 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [850-1](#850-1-handwheel-down) | handwheel-down | moves `3736.dat` to -90 -198 -100 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
@@ -650,7 +650,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 
 ### 112-2: wheel-+x+z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 The four wheels (245c01) and their tyres (458c01) in '112-2 - 0112-66 Lokomotive with Motor.ldr' (the OMR file's lines 136 to 143) stand at y 40, which is y 80 in the motor (placed by line 135 at y -40, turned half round): 2 LDU above the bores their metal axles turn in, at y 82 in the motor. By the shapes: the axle (269) is drawn with radius 4, as the bores are, so there is no play to take 2 LDU. The bores are the base's lower half cylinders (x580, the file's lines 859, 865, 897 and 903: '1 16 36 82 60 0 4 0 0 0 4 4 0 0 2-4cyli.dat' and its mirrors) and the cover's upper ones (x579, lines 676, 678, 680 and 682: '1 16 -40 82 60 0 4 0 0 0 -4 -4 0 0 2-4cyli.dat' and its mirrors). Measured from the LDraw shapes in the motor's frame, sampling every part's triangles, wheels and tyres aside: with the axle centred at y 80 it cuts 2 LDU into the cover (3,314 samples of x579 inside it, the nearest 1.96 from its axis), and hangs 2 LDU above the base's half of its bore; at y 82 nothing is inside it, the nearest part 3.92 from its axis (its bore). By its sister: the 126-1 seats its 243c01 wheels' axles in a wheel holder brick's bushes (7049b), not in this motor, at the holes' centre (its wheels at y -20, the holes at -19.9). The booklet cannot show 2 LDU. Moved 2 LDU down, to y 42, each axle turns in its bore.
 
@@ -664,7 +664,7 @@ is read with its part at 50 42 60.
 
 ### 112-2: tyre-+x+z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
@@ -678,7 +678,7 @@ is read with its part at 50 42 60.
 
 ### 112-2: tyre--x-z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
@@ -692,7 +692,7 @@ is read with its part at -50 42 -60.
 
 ### 112-2: tyre-+x-z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
@@ -706,7 +706,7 @@ is read with its part at 50 42 -60.
 
 ### 112-2: tyre--x+z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
@@ -720,7 +720,7 @@ is read with its part at -50 42 60.
 
 ### 112-2: wheel-+x-z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
@@ -734,7 +734,7 @@ is read with its part at 50 42 -60.
 
 ### 112-2: wheel--x-z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
@@ -748,7 +748,7 @@ is read with its part at -50 42 -60.
 
 ### 112-2: wheel--x+z-into-its-bore
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
 As wheel-+x+z-into-its-bore: the same 2 LDU, each wheel with its tyre.
 
