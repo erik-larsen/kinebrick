@@ -113,6 +113,9 @@ function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (
   const lineOf = new Map<number, { at: Vector3; way: Vector3 }>();
   for (const c of allFree.connections) {
     if (!c.stiff || c.motor || !pins.has(c.male) || lineOf.has(c.male) || c.from.distanceTo(c.to) < 1e-6) continue;
+    // Friction pins only: a valve's lever turns stiffly on its casing too (see holdLevers), on the
+    // line of the valve's rotor, and is not a pin to free with it (the 42080's boom knob).
+    if (allFree.roles[c.male] !== 'friction pin') continue;
     lineOf.set(c.male, { at: c.from.clone(), way: c.to.clone().sub(c.from).normalize() });
   }
   const sameLine = (p: number, q: number) => {
