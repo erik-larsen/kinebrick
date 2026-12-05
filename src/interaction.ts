@@ -1,5 +1,6 @@
 // Pointer interaction in the 3D view (see "Viewer" in the README):
 //   hover    highlight the part under the pointer, tint its body, label it
+//            (a link of a track or chain stands for its whole loop: see linkOnWheel)
 //   press    show how the grabbed point can move: an arrow (push) or an arc (turn)
 //   drag     move the mechanism so the grabbed point follows the pointer
 //   release  leave the model where it is
@@ -165,6 +166,7 @@ interface Drag {
   lastY: number;
   owed: number; // how far the joint has still to turn to catch up with the pointer (turn only)
   sideOn: boolean; // its plane of turning is seen edge-on, so it's turned by pushing its near side (turn only)
+  rayShift?: Vector3; // a drag begun on a link of a loop's run: from where the pointer took it to where its run meets the wheel (see linkOnWheel)
   putSlidesBack: () => void; // puts back the friction on the slides the drag let go (see letGoOwnSlides)
   steps: { steppers: Stepper[]; from: number }; // the steppers whose pawls the drag carries, and its body's joint angle at the start (see src/steps.ts)
   struck: [number, number] | null; // the two parts that stopped the drag's last step, if a collision did and nothing has moved since (see pawlStrike)
@@ -342,6 +344,49 @@ export function setUpInteraction(s: InteractionSetup) {
     return d.grabStart.clone().applyMatrix4(s.kin.poses[d.body]);
   }
 
+  // The loop (an index into mech.loops) a part is a link of, or -1: a track's or a chain's.
+  function loopOfLink(part: number): number {
+    return s.mech.loops.findIndex((loop) => loop.links.includes(part));
+  }
+
+  // A link of a track or chain stands for its loop: a press on it acts on the loop's wheel
+  // nearest the pointer, so that any link turns, freezes or keeps turning the whole track, and
+  // not the body the link happens to be filed under (the one nearest it: on the 856 Bulldozer
+  // the links of a track's two runs are filed under the chassis, so a drag of one pushed the
+  // model). Returns the part of that wheel to act on, where the wheel is grabbed, and how far that
+  // is from where the pointer is. A link on the wheel is grabbed where it is. A link on a run
+  // between two wheels is grabbed where its run meets the wheel (the point where the straight
+  // line through it touches the wheel's circle, on the side that leads on to the next wheel), and
+  // the drag's pointer is taken as being there (Drag.rayShift): the run moves as fast as the
+  // wheel's rim does at that point, so the link follows the pointer along its run. Null for
+  // any other part, or a loop round no wheel.
+  function linkOnWheel(part: number, point: Vector3): { part: number; grab: Vector3; shift: Vector3 } | null {
+    const loop = s.mech.loops[loopOfLink(part)];
+    if (!loop || loop.wheels.length === 0) return null;
+    // Each wheel's middle, on its axle, level with the pointer along the axle.
+    const wheels = loop.wheels.map((w) => {
+      const { point: on, dir } = s.kin.jointAxisNow(w.joint);
+      const hub = on.clone().addScaledVector(dir, new Vector3().subVectors(point, on).dot(dir));
+      return { w, dir, hub, away: hub.distanceTo(point) };
+    });
+    wheels.sort((a, b) => a.away - b.away);
+    const [near, next] = wheels;
+    const wheelPart = s.mech.bodyOf.findIndex((b, i) => b === near.w.body && s.mech.roles[i] !== 'path');
+    if (wheelPart < 0) return null;
+    const radius = loop.path.points[near.w.point].radius;
+    const out = new Vector3().subVectors(point, near.hub);
+    const grab = point.clone();
+    // Beyond the wheel (a quarter of its radius allows for the links' own depth): on a run.
+    if (next && out.length() > radius * 1.25) {
+      const turn = Math.acos(radius / out.length());
+      const touches = [turn, -turn].map((angle) => near.hub.clone().add(out.clone().setLength(radius).applyAxisAngle(near.dir, angle)));
+      const onward = new Vector3().subVectors(next.hub, near.hub);
+      const lead = (touch: Vector3) => new Vector3().subVectors(point, touch).dot(onward);
+      grab.copy(lead(touches[0]) >= lead(touches[1]) ? touches[0] : touches[1]);
+    }
+    return { part: wheelPart, grab, shift: new Vector3().subVectors(grab, point) };
+  }
+
   // Where on screen (pixels) a drag that starts at this pixel turns its part about, if the part
   // there turns like a knob: its axle level with the point grabbed, where turnTowards measures
   // the pointer's sweep from. The part's middle is not that, seen at a slant: a hand (or a test)
@@ -493,7 +538,9 @@ export function setUpInteraction(s: InteractionSetup) {
     const name = s.partNames[part];
     const number = name.replace(/\.dat$/, '');
     const role = s.mech.roles[part];
-    const body = s.mech.bodies[s.mech.bodyOf[part]].name;
+    // A link of a track or chain is named by its loop, not by the body it is filed under.
+    const loop = s.mech.loops[loopOfLink(part)];
+    const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
     showLabel(`${number} · ${role} · ${body}`, clientX, clientY);
     s.partTitle(name).then((title) => {
       if (s.appearance.hoveredPart === part && !drag && !showingMessage) showLabel(`${number} ${title} · ${role} · ${body}`, clientX, clientY);
@@ -620,7 +667,13 @@ export function setUpInteraction(s: InteractionSetup) {
     const { hub, dir } = turnAxis(d);
     const outward = new Vector3().subVectors(grabPoint(d), hub);
     const minRadius = Math.max(outward.length() / 2, 1);
-    let angle = d.sideOn ? null : knobTurn({ hub, dir, from: rayAt(d.lastX, d.lastY), to: rayAt(clientX, clientY), minRadius });
+    // A drag begun on a link of a run is turned from where its run meets the wheel (see linkOnWheel).
+    const ray = (x: number, y: number) => {
+      const r = rayAt(x, y);
+      if (d.rayShift) r.origin.add(d.rayShift);
+      return r;
+    };
+    let angle = d.sideOn ? null : knobTurn({ hub, dir, from: ray(d.lastX, d.lastY), to: ray(clientX, clientY), minRadius });
     if (angle === null) {
       d.sideOn = true;
       // The side nearest the camera, and where it would move per radian, turning about a still axle.
@@ -1216,8 +1269,11 @@ export function setUpInteraction(s: InteractionSetup) {
       if (s.inView?.()) return; // in a view, a drag looks round (see views.ts)
       ctrlClickHandled = false;
       hover(e.clientX, e.clientY);
-      const hit = hitAt(e.clientX, e.clientY);
-      if (!hit) return; // empty space: let the camera turn
+      const pressed = hitAt(e.clientX, e.clientY);
+      if (!pressed) return; // empty space: let the camera turn
+      // A link of a track or chain stands for its loop's wheel (see linkOnWheel).
+      const onWheel = linkOnWheel(pressed.part, pressed.point);
+      const hit = onWheel ? { part: onWheel.part, point: onWheel.grab } : pressed;
       if (e.altKey) {
         // Alt-click: freeze the part's body, or unfreeze it. Keep the camera from turning.
         e.stopImmediatePropagation();
@@ -1299,6 +1355,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
       drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null };
+      if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
       // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
       holdPawls(s.kin, drag.steps.steppers);
       hideLabel();

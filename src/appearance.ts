@@ -1,6 +1,7 @@
 // How parts look. Each kind of information gets its own channel, so they never fight:
 //   fill colour  which body a part belongs to (body colours), or its own LEGO colours
 //   yellow glow  what the pointer is on: the hovered part, and faintly the rest of its body
+//                (for a link of a track or chain: the rest of its loop, see groupOf)
 //   outline      status: frozen (cyan), the part kept turning (green); and, only with Warnings
 //                on (drawWarnings), the warnings in red: a loose part all the time, and for a
 //                moment the two parts that would have run into each other
@@ -43,6 +44,8 @@ export class Appearance {
   private outlines: Outlines;
   private badges: CSS2DObject[] = [];
   private glowCache = new Map<string, Material>();
+  // For each link of a track or chain, its loop (an index into mech.loops): see groupOf.
+  private loopOfLink = new Map<number, number>();
   private blockedTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(partObjects: Object3D[], mech: Mechanism, outlines: Outlines) {
@@ -70,7 +73,10 @@ export class Appearance {
   // Switches to a mechanism worked out afresh (after a shift): the bodies may have changed.
   setMechanism(mech: Mechanism) {
     this.mech = mech;
-    while (this.bodyMaterials.length < mech.bodies.length) {
+    this.loopOfLink.clear();
+    (mech.loops ?? []).forEach((loop, k) => loop.links.forEach((part) => this.loopOfLink.set(part, k)));
+    // A colour for each body and, after them, for each loop (see groupOf).
+    while (this.bodyMaterials.length < mech.bodies.length + (mech.loops ?? []).length) {
       const i = this.bodyMaterials.length;
       // Bodies of one colour share its material, so that their parts of one shape are drawn together
       // (see instancing.ts).
@@ -81,17 +87,34 @@ export class Appearance {
     this.looseParts = new Set(mech.loose);
   }
 
+  // What a part is shown with: its body, or, for a link of a track or chain, its loop (numbered
+  // after the bodies). A loop's links move as one, round their loop, whatever body each is filed
+  // under (the one nearest it: the wheel it wraps, or the frame its run lies along), so they are
+  // lit, coloured, faded and outlined as one, and not with those bodies: the 856 Bulldozer's
+  // tracks showed as four pieces each, two of them lit with the whole chassis.
+  private groupOf(part: number): number {
+    const loop = this.loopOfLink.get(part);
+    return loop === undefined ? this.mech.bodyOf[part] : this.mech.bodies.length + loop;
+  }
+
+  // Whether one of the bodies in `bodies` is the part's own, or, for a link, a wheel of its loop.
+  private among(bodies: Set<number>, part: number): boolean {
+    const loop = this.loopOfLink.get(part);
+    if (loop === undefined) return bodies.has(this.mech.bodyOf[part]);
+    return this.mech.loops[loop].wheels.some((w) => bodies.has(w.body));
+  }
+
   // Applies everything above. Call after changing any of the public fields.
   update() {
     // Fill, with a yellow glow on the hovered part and a fainter one on the rest of its body
-    const hoveredBody = this.hoveredPart >= 0 ? this.mech.bodyOf[this.hoveredPart] : -1;
+    const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
     this.meshesOfPart.forEach((meshes, part) => {
-      const body = this.mech.bodyOf[part];
-      const glow = part === this.hoveredPart ? 'part' : body === hoveredBody ? 'body' : null;
-      const faded = this.focusBodies !== null && !this.focusBodies.has(body) && glow === null;
+      const group = this.groupOf(part);
+      const glow = part === this.hoveredPart ? 'part' : group === hoveredGroup ? 'body' : null;
+      const faded = this.focusBodies !== null && !this.among(this.focusBodies, part) && glow === null;
       const look = (m: Material) => (faded ? this.fading(m) : this.glowing(m, glow));
       for (const mesh of meshes) {
-        const base = this.showBodyColours ? this.bodyMaterials[body] : this.originalMaterial.get(mesh)!;
+        const base = this.showBodyColours ? this.bodyMaterials[group] : this.originalMaterial.get(mesh)!;
         mesh.material = Array.isArray(base) ? base.map(look) : look(base);
       }
       for (const line of this.linesOfPart[part]) line.visible = !faded;
@@ -99,7 +122,7 @@ export class Appearance {
 
     // Outlines
     const partsOf = (test: (part: number) => boolean) => this.partObjects.filter((_, part) => test(part));
-    this.outlines.set('frozen', partsOf((p) => this.frozenBodies.has(this.mech.bodyOf[p])));
+    this.outlines.set('frozen', partsOf((p) => this.among(this.frozenBodies, p)));
     this.outlines.set('loose', this.drawWarnings ? partsOf((p) => this.looseParts.has(p)) : []);
     // Only the part that was Ctrl-clicked, not the rest of its body.
     this.outlines.set('driven', partsOf((p) => p === this.drivenPart));
