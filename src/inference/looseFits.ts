@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { findConnections } from './fits.ts';
 import { clipPins } from './pins.ts';
-import { ANGLE_TOLERANCE, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+import { ANGLE_TOLERANCE, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, TOLERANCE_EDGE, type WorldCylinder } from './shared.ts';
 import { anchorsOf } from './trains.ts';
 
 const LINKS = ['steering link', 'connecting rod'];
@@ -54,7 +54,7 @@ export function onAxleTips(roles: string[], cyls: WorldCylinder[], connections: 
       // Where each of the hole's sections starts and ends, along the axle from its tip.
       let at = new Vector3().subVectors(hole.start, tip).dot(axle.dir);
       const sideways = new Vector3().subVectors(hole.start, tip).addScaledVector(axle.dir, -at).length();
-      if (sideways > LOOSE_ALIGN_TOLERANCE) continue;
+      if (sideways > LOOSE_ALIGN_TOLERANCE + TOLERANCE_EDGE) continue;
       const way = Math.sign(hole.dir.dot(axle.dir));
       for (const sec of hole.secs) {
         const end = at + way * sec.length;
