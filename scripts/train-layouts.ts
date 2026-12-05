@@ -427,7 +427,7 @@ async function setTrainsOnTrack(text: string, generated = false, before?: string
   // pivots make no such chain, or whose lines can't be written so, is set as a whole on its
   // wheelsets' places, as before, and listed.
   // The chains are read from the train as the file builds it, before the track is laid out afresh
-  // under it (`before`: the file with its track pieces taken out, decision 591): read with the new
+  // under it (`before`: the file with that track set far below the trains, decisions 591 and 593): read with the new
   // track lying through it, the 4551's front bogie was held on its frame with the track. Its parts
   // are the laid file's first ones, in one order (the track's lines go after the rest); where they
   // aren't, the laid file's own reading is used, as before.
@@ -990,8 +990,8 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const laid = new Set(track.lines.map((_, i) => find(i))).size === 1 && add.length === 0;
   let lines = text.split(/\r?\n/);
   let note = 'the track as the OMR file lays it out';
-  // The file with its track pieces taken out, where the track is laid out afresh: the trains as the
-  // file builds them, read for their chains (see setTrainsOnTrack).
+  // The file with its new track set far below the trains, where the track is laid out afresh: the
+  // trains as the file builds them, read for their chains (see setTrainsOnTrack).
   let withoutTrack: string | undefined;
   if (!laid) {
     // Every track piece taken out, wherever it was, and laid out afresh in the main model. Single
@@ -1012,8 +1012,22 @@ async function makeModel(set: string, name: string, source: string, add: string[
     });
     pieces.push(...add.map((name) => ({ name, color: '7' })));
     const [, end] = mainRange(lines);
-    withoutTrack = lines.join('\n');
-    lines.splice(end, 0, ...layOut(pieces));
+    const laidPieces = layOut(pieces);
+    lines.splice(end, 0, ...laidPieces);
+    // (The same file with the new track far below the trains, for their chains: read as a layout,
+    // by the layout's rules, but with no track lying through a train. Read with no track at all,
+    // the 10233's middle section was one body with its coach, and its wheelset stood 51 LDU off
+    // the line: decision 593.)
+    // It is set below by the file's own extent: the largest span, along any axis, of the places of the
+    // lines in it, the new track's among them. Its pieces then lie no higher than the lowest of every
+    // other line's place, and, as the track is laid out along x and z, at least its own span lower.
+    const places = lines.map((line) => line.trim().split(/\s+/)).filter((tokens) => tokens[0] === '1').map((tokens) => tokens.slice(2, 5).map(Number));
+    const extent = Math.max(...[0, 1, 2].map((axis) => Math.max(...places.map((p) => p[axis])) - Math.min(...places.map((p) => p[axis]))));
+    const below = (line: string) => {
+      const tokens = line.trim().split(/\s+/);
+      return tokens[0] === '1' ? partLine(tokens, new Matrix4().makeTranslation(0, extent, 0).multiply(lineMatrix(tokens))) : line;
+    };
+    withoutTrack = [...lines.slice(0, end), ...laidPieces.map(below), ...lines.slice(end + laidPieces.length)].join('\n');
     note = trackless !== undefined ? 'an oval of track laid out for it (the set has none)' : add.length ? `a test layout: the track of ${set.replace(/^test-\d+$/, 'a set')}, with pieces added, laid out afresh` : "the track laid out afresh from the set's own pieces";
   }
   // Kinebrick's note, after the main model's header.
