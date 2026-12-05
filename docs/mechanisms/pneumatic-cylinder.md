@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 13 works, 9 partly, 1 no, 6 skipped.
+Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 16 works, 6 partly, 1 no, 6 skipped.
 
 ## By decade
 
@@ -38,9 +38,9 @@ Each detail by the set it first appears in.
 
 **1984, [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator)**
 
-- *boom:* Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it. (partly)
-- *stick:* The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip. (partly)
-- *bucket:* The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links. (partly)
+- *boom:* Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it. (works)
+- *stick:* The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip. (works)
+- *bucket:* The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links. (works)
 
 **1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane)**
 
