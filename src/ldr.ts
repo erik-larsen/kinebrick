@@ -521,6 +521,22 @@ export const ADDED = '0 !KINEBRICK ADDED';
 // skips it, while the parts it placed keep their numbers here, marked removed.
 export const REMOVED = '0 !KINEBRICK REMOVED';
 
+// A line a drawing program hides ("0 MLCAD HIDE 1 …", or behind "0 GHOST 0"): hidden in the editor
+// only, it places its part or submodel as any other line does (decision 600: the 8258 Crane Truck
+// hides its eight wheels and twelve of its assemblies, its hook's and string's among them, and
+// places them nowhere else). Its parts are numbered after every other part, so no part number
+// another part holds moves. Three things stay out, as the editor's and not the model's:
+//   - an LSynth constraint part (see LSYNTH_CONSTRAINT): a marker LSynth hides, which bends the
+//     band, string or hose it draws (the 8273's 216 LS04s);
+//   - a line inside a "0 SYNTH BEGIN … 0 SYNTH END" block: LSynth's input, the parts it draws a
+//     band round (the 8245's target, its two 3713s and two 2736s);
+//   - a double: a part placed where a part of the same name already is, turned the same way (the
+//     8257's rubber treads, the 8848's 3673s).
+const HIDDEN = /^\s*0\s+(?:GHOST\s+0\s+)?MLCAD\s+HIDE\s+(1\s.*)$/;
+// LSynth's constraint parts (LS01 to LS09, LS100 and up: "LSynth Constraint Part"), as against
+// the segments and cross sections it draws with (LS20 to LS99).
+const LSYNTH_CONSTRAINT = /(^|[ /])ls(0\d|1\d\d)\.dat$/;
+
 export function parseModel(
   text: string,
   isPrimitive: (name: string) => boolean = () => false,
@@ -536,6 +552,8 @@ export function parseModel(
   const after: { lines: string[]; matrix: Matrix4; color: number; submodel: string | undefined; depth: number; within: string[]; removed: boolean }[] = [];
   // Those numbered last (see PIECES_LAST).
   const last: typeof after = [];
+  // The lines a drawing program hides (see HIDDEN), placed after all of these.
+  const hidden: typeof after = [];
   const shapes: PlacedShape[] = [];
   // A path's caps (a cable's plugs, or the receiver it comes out of) are parts in their own
   // right, not links of it: by path, the parts its submodel names as caps.
@@ -546,7 +564,15 @@ export function parseModel(
     if (depth > 64) throw new Error(`Submodels nested too deep (does one place itself?): ${submodel}`);
     const first = parts.length;
     const caps = (path && capsOf.get(path)) ?? new Set<string>();
+    let synth = 0; // inside how many "0 SYNTH BEGIN" blocks
     for (const line of lines) {
+      if (/^\s*0\s+SYNTH\s+BEGIN\b/.test(line)) synth++;
+      else if (/^\s*0\s+SYNTH\s+END\b/.test(line)) synth = Math.max(0, synth - 1);
+      const shown = HIDDEN.exec(line)?.[1];
+      if (shown !== undefined) {
+        if (!synth && !LSYNTH_CONSTRAINT.test(normalizePartName(shown.trim().split(/\s+/).slice(14).join(' ')))) hidden.push({ lines: [shown], matrix: placement, color, submodel, depth, within, removed });
+        continue;
+      }
       const cut = line.trim().startsWith(REMOVED) ? line.trim().slice(REMOVED.length) : null;
       const gone = removed || cut !== null;
       const tokens = (cut ?? line).trim().split(/\s+/);
@@ -580,6 +606,21 @@ export function parseModel(
   for (let i = 0; i < after.length; i++) place(after[i].lines, after[i].matrix, after[i].color, after[i].submodel, after[i].depth, true, null, after[i].within, after[i].removed);
   if (addedAt >= 0) place(main.slice(addedAt + 1), new Matrix4(), INHERIT, undefined, 0);
   for (let i = 0; i < last.length; i++) place(last[i].lines, last[i].matrix, last[i].color, last[i].submodel, last[i].depth, true, null, last[i].within, last[i].removed);
+  // The hidden lines, each placed as its file places it (a hidden submodel's own hidden lines after).
+  const shownFrom = parts.length;
+  for (let i = 0; i < hidden.length; i++) {
+    const h = hidden[i];
+    place(h.lines, h.matrix, h.color, h.submodel, h.depth, false, null, h.within, h.removed);
+  }
+  // A double: a hidden line's part where a shown part of the same name is, turned the same way.
+  if (parts.length > shownFrom) {
+    const same = (a: Matrix4, b: Matrix4) => a.elements.every((x, k) => Math.abs(x - b.elements[k]) < (k >= 12 ? 0.5 : 0.01));
+    const byName = new Map<string, PlacedPart[]>();
+    for (const p of parts.slice(0, shownFrom)) byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
+    const kept = parts.slice(shownFrom).filter((p) => !(byName.get(p.name) ?? []).some((q) => same(p.matrix, q.matrix)));
+    parts.length = shownFrom;
+    parts.push(...kept);
+  }
   // A shape whose submodel places no part (a sticker sheet's stickers, drawn in a file of their
   // own) moves with the part nearest where it's drawn.
   for (const shape of shapes) {
