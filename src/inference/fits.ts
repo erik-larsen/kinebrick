@@ -84,15 +84,15 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
 
 // A pin or axle short of its hole (decision 614): on the hole's axis, within `align` across as
 // any fit, but its end stopping up to SEAT_SHORT short of the hole along it, so that the two don't
-// overlap. Pushed in, as a real pin sits: joined as if it reached MIN_OVERLAP in, where nothing
+// overlap. Pushed in, as a real pin sits: joined as if it reached MIN_OVERLAP into the bore it fits, where nothing
 // else sits in that hole. Across the axis nothing changes, so a loop it closes closes on places
 // that agree (unlike a join across the axis, decision 539); the 42038's pin p562 stops 2 LDU short
 // of p559's hole, and the drive through it is read.
 export const SEAT_SHORT = 2;
 function seatedShort(males: WorldCylinder[], females: WorldCylinder[], near: (m: WorldCylinder) => WorldCylinder[], made: Connection[], align: number): Connection[] {
   const length = (c: WorldCylinder) => c.secs.reduce((sum, sec) => sum + sec.length, 0);
-  // Whether a male point of another part already sits in the hole `f`.
-  const taken = (f: WorldCylinder) => males.some((o) => o.part !== f.part && axialOverlap(o, f, align) !== null);
+  // Whether a male point of a third part already sits in the hole `f`.
+  const taken = (f: WorldCylinder, m: WorldCylinder) => males.some((o) => o.part !== f.part && o.part !== m.part && axialOverlap(o, f, align) !== null);
   const joined = new Set(made.map((c) => `${c.male},${c.female}`));
   const seated: Connection[] = [];
   for (const m of males) {
@@ -105,11 +105,15 @@ function seatedShort(males: WorldCylinder[], females: WorldCylinder[], near: (m:
       if (offset.clone().addScaledVector(m.dir, -along).length() > align) continue;
       const fEnd = along + (f.dir.dot(m.dir) > 0 ? 1 : -1) * length(f);
       const [fLo, fHi] = [Math.min(along, fEnd), Math.max(along, fEnd)];
-      // How far the hole lies past the pin's end (or before its start), along the pin's axis.
-      const gap = fLo >= length(m) ? fLo - length(m) : fHi <= 0 ? -fHi : -1;
-      if (gap < 0 || gap > SEAT_SHORT || taken(f)) continue;
-      const push = (fLo >= length(m) ? 1 : -1) * (gap + MIN_OVERLAP);
-      const c = connect({ ...m, start: m.start.clone().addScaledVector(m.dir, push) }, f, align);
+      // How far the hole's mouth lies past the pin's end (or before its start), along the pin's
+      // axis: less than 0 where the end is already in the mouth, in a countersink (2 LDU of a wider
+      // bore, which an axle doesn't fit) and so fits nothing yet.
+      const way = (fLo + fHi) / 2 > length(m) / 2 ? 1 : -1;
+      const gap = way > 0 ? fLo - length(m) : -fHi;
+      if (gap > SEAT_SHORT || gap < -SEAT_SHORT - 2 || taken(f, m)) continue;
+      // Pushed in till it fits MIN_OVERLAP into the bore it fits, past a countersink if there is one.
+      let c: Connection | null = null;
+      for (let more = 0; !c && more <= 4; more++) c = connect({ ...m, start: m.start.clone().addScaledVector(m.dir, way * (Math.max(gap, 0) + MIN_OVERLAP + more)) }, f, align);
       if (c) {
         seated.push(c);
         joined.add(`${m.part},${f.part}`);
