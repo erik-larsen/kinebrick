@@ -331,7 +331,11 @@ async function setTrainsOnTrack(text: string, generated = false, before?: string
     if (mech.roles[c.male] === 'magnet' && mech.roles[c.female] === 'magnet') coupled.push([c.male, c.female]);
     else lead[find(c.male)] = find(c.female);
   }
-  const carOf = (body: number) => find(mech.bodies[body].parts[0]);
+  // A body's car: that of its first part that is neither track nor a figure, which the cars leave
+  // out (a figure in a cab rides in the cab's body, and may be its first part: the 7740's loco was
+  // read as the driver's own car, its bogies' pivots as joining two cars, decision 608).
+  const ownPart = (m: typeof mech, body: number) => m.bodies[body].parts.find((i) => !['rail', 'figure'].includes(m.roles[i])) ?? m.bodies[body].parts[0];
+  const carOf = (body: number) => find(ownPart(mech, body));
   // Each rider's running radius: how far its wheels reach below the axle.
   const radius = (r: (typeof riders)[number]) => mech.treads.find((t) => t.body === r.body)?.radius ?? 22;
   const identity = new Matrix4();
@@ -458,7 +462,7 @@ async function setTrainsOnTrack(text: string, generated = false, before?: string
     if (cm.roles[c.male] === 'magnet' && cm.roles[c.female] === 'magnet') continue;
     cmLead[cmFind(c.male)] = cmFind(c.female);
   }
-  const cmCar = (b: number) => cmFind(cm.bodies[b].parts[0]);
+  const cmCar = (b: number) => cmFind(ownPart(cm, b));
   const cmRiders = riders.map((r) => ({ ...r, body: cm.bodyOf[mech.bodies[r.body].parts[0]] }));
   const up = new Vector3(0, -1, 0);
   const upright = (j: (typeof cm.joints)[number]) => j.kind === 'revolute' && new Vector3().crossVectors(j.to.clone().sub(j.from).normalize(), up).length() < ANGLE_TOLERANCE;
