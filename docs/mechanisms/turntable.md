@@ -4,7 +4,7 @@ A part slews round on a turntable or an upright pivot, geared or by hand. (Movin
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The cab slews round on its turntable, carrying the boom with it.
 
-Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 24 works, 11 partly, 3 no, 1 not checked.
+Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 25 works, 10 partly, 3 no, 1 not checked.
 
 ## By decade
 
@@ -150,7 +150,7 @@ Each detail by the set it first appears in.
 **2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
 
 - *cab and boom:* The cab and boom slew round on a turntable on the front unit, about 270 degrees. (works)
-- *harvester head:* The black gear on the boom's tip turns the harvester head round on its 28 tooth turntable. (partly)
+- *harvester head:* The black gear on the boom's tip turns the harvester head round on its 28 tooth turntable. (works)
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
