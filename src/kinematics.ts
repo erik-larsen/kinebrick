@@ -3036,21 +3036,21 @@ export class Kinematics {
       if (!space.length) continue;
       const motion = this.slideDriveIn(space, drives);
       if (!motion) continue;
-      const kept = this.driveStill?.key === key ? this.driveStill.joints : null;
-      if (kept) {
-        const held = this.withJointsStill(space, kept);
-        const found = held ? this.slideDriveIn(held, drives) : null;
-        if (found) return found;
-      }
+      // The joints held at the last step of the same drive first, where they still let it go, then
+      // those the motion now moves, from the fastest: each step, as the mechanism turns, more may
+      // move (the 8868's claw head, held at the first step, swung 11.6 degrees over the stroke), and
+      // the needless motion that is largest goes first (the 8851's p1070, held after the slower
+      // ones, couldn't be, and turned up to 58 degrees against p1034).
+      const kept = this.driveStill?.key === key ? this.driveStill.joints : [];
       const driven = new Set(drives.map((d) => d.joint));
       const rate = (m: number[], j: number) => Math.abs(this.anyJointRate(m, j));
       const fastest = Math.max(...this.mech.joints.map((J, j) => (J.kind === 'ball' ? 0 : rate(motion, j))));
       const moving = this.mech.joints
-        .flatMap((J, j) => (J.kind !== 'ball' && !driven.has(j) && rate(motion, j) > 1e-9 * fastest ? [j] : []))
-        .sort((x, y) => rate(motion, x) - rate(motion, y) || x - y);
+        .flatMap((J, j) => (J.kind !== 'ball' && !driven.has(j) && !kept.includes(j) && rate(motion, j) > 1e-9 * fastest ? [j] : []))
+        .sort((x, y) => rate(motion, y) - rate(motion, x) || x - y);
       const chosen: number[] = [];
       let best = motion;
-      for (const j of moving) {
+      for (const j of [...kept, ...moving]) {
         const held = this.withJointsStill(space, [...chosen, j]);
         const found = held ? this.slideDriveIn(held, drives) : null;
         if (found) {
