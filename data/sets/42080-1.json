@@ -154,14 +154,13 @@
     ]
   },
   "generated": {
-    "commit": "62875960",
+    "commit": "a32c5e22",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 137,
+    "seconds": 124,
     "counts": {
       "partly": 2,
-      "works": 5,
-      "no": 1,
+      "works": 6,
       "not back": 2,
       "free-turned": 1,
       "torn": 1
@@ -365,7 +364,7 @@
               0.1
             ]
           ],
-          "seconds": 70.6
+          "seconds": 67.9
         }
       },
       {
@@ -396,12 +395,12 @@
           {
             "place": "up",
             "drove": {
-              "p1946 19466c01": 119.96,
-              "p1949 19466c01": 119.96
+              "p1946 19466c01": 120,
+              "p1949 19466c01": 120
             },
             "stopped": {
-              "p1946 19466c01": "stuck",
-              "p1949 19466c01": "stuck"
+              "p1946 19466c01": "end",
+              "p1949 19466c01": "end"
             },
             "movedParts": [
               "p1946 19466c01",
@@ -410,49 +409,46 @@
             ]
           }
         ],
-        "seconds": 11.4
+        "seconds": 9.5
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0.52,
             -0.52
           ]
         ],
-        "still": [
-          "p1421 2947b",
-          "p1522 42080 - 27266",
-          "p1529 42080 - 27266"
-        ],
         "air": [
           {
             "place": "down",
             "drove": {
-              "p1421 2947b": 0
+              "p1421 2947b": -8.26
             },
             "stopped": {
-              "p1421 2947b": "blocked"
+              "p1421 2947b": "end"
             },
-            "movedParts": []
+            "movedParts": [
+              "p1522 42080 - 27266",
+              "p1529 42080 - 27266"
+            ]
           },
           {
             "place": "up",
             "drove": {
-              "p1421 2947b": 0
+              "p1421 2947b": 38
             },
             "stopped": {
-              "p1421 2947b": "blocked"
+              "p1421 2947b": "end"
             },
-            "movedParts": []
+            "movedParts": [
+              "p1421 2947b",
+              "p1522 42080 - 27266",
+              "p1529 42080 - 27266"
+            ]
           }
         ],
-        "why": [
-          "p1421 2947b went less than a quarter of its 38 LDU stroke at each place, and stopped short of its end"
-        ],
-        "cause": "stopped-early",
-        "detail": "p1421 2947b",
-        "seconds": 1.7
+        "seconds": 3
       },
       {
         "result": "works",
@@ -494,7 +490,7 @@
             ]
           ]
         ],
-        "seconds": 5.7
+        "seconds": 4.9
       },
       {
         "result": "works",
@@ -548,7 +544,7 @@
         "strayed": [
           "p2056 6117"
         ],
-        "seconds": 7.7
+        "seconds": 7.4
       },
       {
         "result": "partly",
@@ -608,7 +604,7 @@
         ],
         "cause": "one-link-too-many",
         "onPlay": 1.13,
-        "seconds": 3.3
+        "seconds": 3
       },
       {
         "result": "works",
@@ -867,12 +863,12 @@
           [],
           []
         ],
-        "seconds": 31.1
+        "seconds": 23.3
       }
     ],
-    "peak": 870,
+    "peak": 817,
     "replay": {
-      "code": "9c2b9d8fce07484acd785e6204123bbf2a321638471bfb33456ca0c060613e66",
+      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "cc3cd532d79521b17d4d1a5ec89eb5a3bf876f4d1b5529e1496658821ea7693d",
       "plan": "one",

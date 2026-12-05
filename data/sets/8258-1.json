@@ -100,7 +100,7 @@
           "function-selector",
           "turntable: crane"
         ],
-        "source": "book: 3 page 6 (arrows: the crane turning both ways; the other yellow lever up)",
+        "source": "book: 3 page 6 (arrows: the crane turning both ways; the other yellow lever up); the lever pulled up: book 3 page 6 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4561903.pdf#page=6)",
         "control": "p767 58121",
         "moves": [
           "p2027 48168",
@@ -111,7 +111,18 @@
           "p0 64179",
           "p2026 48452",
           "p2123 32526 against p2046 40490"
-        ]
+        ],
+        "first": [
+          {
+            "control": "p171 6641",
+            "by": 0.4
+          }
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the first step, the second yellow lever up, from book 3 page 6 (both panels show a yellow lever pulled up before the crane slews); which lever it is from the check, which slews the crane only with the lever of its first step turned by +0.4"
+        }
       },
       {
         "does": "The upper boom folds up and down at the lower boom's tip, pushed by the second linear actuator, driven by the motor when the first yellow lever (the one with p164 and p167) is set.",
@@ -167,8 +178,10 @@
         ],
         "source": "book: 5 pages 55-61 (V8, sub-steps 1-13), steps 89-91 (fitted and joined to the shaft); inferred: that the rear wheels drive it, as the book draws no arrow",
         "control": [
-          "p686 4519",
-          "p687 4519"
+          "p4027 86652",
+          "p4028 86652",
+          "p4029 86652",
+          "p4030 86652"
         ],
         "together": true,
         "moves": [
@@ -182,35 +195,62 @@
           "p1375 2850a",
           "p1376 2850a"
         ],
-        "note": "the model file has no wheels (see the next function), so the controls are the rear axles' half shafts"
+        "note": "the rear four wheels turned together, as a hand turns them",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the four rear wheels as the controls, now that the hidden lines place the wheels (book 4 step 179, page 50: eight tyres and eight rims)"
+        }
       },
       {
         "does": "The eight wheels roll; the front four steer.",
         "mechanisms": [
           "free-wheels"
         ],
-        "source": "book: 4 step 179 (wheels)",
-        "note": "the model file places no wheels or tyres, so there's nothing to name here yet"
+        "source": "book: 4 step 179, page 50 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4565562.pdf#page=50)",
+        "control": [
+          "p4023 86652",
+          "p4024 86652",
+          "p4025 86652",
+          "p4026 86652",
+          "p4027 86652",
+          "p4028 86652",
+          "p4029 86652",
+          "p4030 86652"
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the eight wheels as the controls, book 4 step 179, page 50, read by the orchestrator: eight tyres and eight rims fitted"
+        }
       },
       {
         "does": "The hook hangs on its string from the upper boom's tip.",
         "mechanisms": [
           "hangs-free: hook"
         ],
-        "source": "book: 3 page 2 (the finished model) and the cover",
-        "note": "the model file never places the hook's sub-assembly: its submodel 8258 - m-1o'''' (with the 70644 hook) and fourteen others are defined but not used. Whether the string can be wound in, and how, is still to find out from the book"
+        "source": "book: 3 page 2 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4561903.pdf#page=2) and the cover",
+        "control": "p3960 32012",
+        "moves": [
+          "p3975 70644 against p2123 32526"
+        ],
+        "note": "the reel p3960 is the control as the model reads it (a body of its own on its axle); no page found that shows how the hook is wound in",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the reel as the control, as the model reads it; medium confidence, for no page shows how the hook is wound in: listed for Erik to look at"
+        }
       }
     ]
   },
   "generated": {
-    "commit": "62875960",
+    "commit": "b55b276b",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 82,
+    "seconds": 329,
     "counts": {
-      "not checked": 3,
-      "works": 5,
-      "partly": 1
+      "not checked": 1,
+      "works": 8
     },
     "loose": [
       "p285 8258 - ls70",
@@ -282,7 +322,11 @@
       "p1942 8258 - ls41",
       "p1943 8258 - ls41",
       "p1944 8258 - ls41",
-      "p1945 8258 - ls40"
+      "p1945 8258 - ls40",
+      "p4031 4519",
+      "p4032 6536",
+      "p4033 4519",
+      "p4034 6536"
     ],
     "errata": {
       "applied": [
@@ -293,8 +337,7 @@
     },
     "functions": [
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "not checked"
       },
       {
         "result": "works",
@@ -372,7 +415,8 @@
             ]
           ]
         ],
-        "seconds": 13.7
+        "seconds": 19.1,
+        "peak": 1046
       },
       {
         "result": "works",
@@ -393,12 +437,12 @@
               0.425
             ],
             "p2180 32524 against p2046 40490": [
-              0.00612,
-              4.02
+              0.0106,
+              4.18
             ],
             "p2046 40490": [
-              0,
-              4.52e-12
+              2.48e-8,
+              1.76e-13
             ],
             "p524 32524": [
               0,
@@ -413,7 +457,7 @@
               0
             ],
             [
-              0,
+              0.01,
               0
             ]
           ]
@@ -425,7 +469,7 @@
               0
             ],
             [
-              0,
+              0.01,
               0
             ]
           ]
@@ -436,34 +480,30 @@
             null
           ]
         ],
-        "seconds": 16.3
+        "seconds": 23.3,
+        "peak": 1068
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            3,
+            -3
           ]
-        ],
-        "still": [
-          "p2027 48168",
-          "p2046 40490",
-          "p2123 32526"
         ],
         "rates": [
           {
             "p2027 48168": [
-              0,
-              0
+              0.00595,
+              5.92e-16
             ],
             "p2046 40490": [
-              0,
-              0
+              0.00595,
+              0.238
             ],
             "p2123 32526": [
-              0,
-              0
+              0.00595,
+              0.906
             ],
             "p0 64179": [
               0,
@@ -471,11 +511,11 @@
             ],
             "p2026 48452": [
               0,
-              0
+              6.94e-16
             ],
             "p2123 32526 against p2046 40490": [
-              0,
-              0
+              1.12e-7,
+              3.65e-13
             ]
           }
         ],
@@ -503,12 +543,8 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p2027 48168",
-        "seconds": 5.6
+        "seconds": 33.7,
+        "peak": 1024
       },
       {
         "result": "works",
@@ -525,12 +561,12 @@
               0.198
             ],
             "p2180 32524 against p2123 32526": [
-              0.0043,
-              0.258
+              0.00505,
+              0.303
             ],
             "p2123 32526 against p2046 40490": [
               0,
-              2.23e-14
+              6.26e-12
             ]
           }
         ],
@@ -558,7 +594,8 @@
             ]
           ]
         ],
-        "seconds": 27
+        "seconds": 59.8,
+        "peak": 1369
       },
       {
         "result": "works",
@@ -583,7 +620,7 @@
               9.17
             ],
             "p469 64781": [
-              0,
+              2.81e-8,
               15.9
             ],
             "p407 48989": [
@@ -616,11 +653,11 @@
         "back": [
           [
             [
-              0.1,
+              0.12,
               0.14
             ],
             [
-              0.1,
+              0.12,
               0.14
             ]
           ]
@@ -628,16 +665,17 @@
         "torn": [
           [
             [
-              0.1,
+              0.12,
               0.14
             ],
             [
-              0.1,
+              0.12,
               0.14
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 7.3,
+        "peak": 988
       },
       {
         "result": "works",
@@ -651,15 +689,15 @@
           {
             "p682 62821": [
               1,
-              3.79e-14
+              1.92e-13
             ],
             "p6 3708": [
               1.4,
-              0
+              3.16e-30
             ],
             "p1351 2853": [
               1.4,
-              0
+              6.08e-14
             ],
             "p1366 2851 against p1375 2850a": [
               0,
@@ -709,24 +747,288 @@
             ]
           ]
         ],
-        "seconds": 9.2
+        "seconds": 15.8,
+        "peak": 1147
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "movedBy": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "seconds": 124.2,
+        "peak": 993
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "turned": [
+          [
+            0.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p3975 70644 against p2123 32526": [
+              0,
+              6.74
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "dead point",
+            null
+          ]
+        ],
+        "seconds": 8.4,
+        "peak": 1041
       }
     ],
-    "peak": 1005,
     "replay": {
-      "code": "9c2b9d8fce07484acd785e6204123bbf2a321638471bfb33456ca0c060613e66",
+      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "d28b0ce2d2a5a82d9f8bb8c5bef258e4e6f36950fe43945207b693b407ded4f9"
+      "plan": "functions",
+      "readings": "31efb6354f7dc7dd34b809134a9ad03aef5a3f2ff1a7064f85942c8328656f8c"
     }
   }
 }

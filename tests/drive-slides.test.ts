@@ -154,3 +154,48 @@ describe.skipIf(!ready('omr/42080-1 Forest Machine.mpd'))("the 42080's boom pair
   });
 });
 const LEAST = 1 / 64;
+
+// The drive holds still what it doesn't need (see slideDriveMotion): the 42080's single cylinder
+// p1421, its valve's lever (p396's) turned to its stop, was refused at every step, each step turning
+// the lever a hair past its stop; with the lever held it goes to its end each way.
+describe.skipIf(!ready('omr/42080-1 Forest Machine.mpd'))("the 42080's p1421 driven with its lever at the stop", async () => {
+  const { parts, mech } = ready('omr/42080-1 Forest Machine.mpd') ? await load('42080-1') : ({} as Awaited<ReturnType<typeof load>>);
+  it('goes to the end of its stroke, the lever kept within its stop', async () => {
+    const d = JSON.parse(readFileSync('data/sets/42080-1.json', 'utf-8'));
+    const traces = pairTraces(mech.airTraces ?? [], d.curated.airPairings, parts);
+    const lever = valveLevers(parts).find((v) => v.casing === 396)!;
+    const hinge = mech.joints.findIndex((x) => x.turnPlaces && x.stopParts?.[0] === lever.lever);
+    for (const place of ['down', 'up'] as const) {
+      const kin = new Kinematics(mech);
+      const r0 = airDriveByLever(mech, parts, traces, [396]).get(396)!.middle;
+      kin.holdByAir(r0.held.map((h) => h.joint));
+      const want = mech.joints[hinge].turnPlaces![place === 'down' ? 0 : 2];
+      kin.turnJoint(hinge, want, () => kin.atLimit() === null);
+      kin.snapToPlace(hinge, () => kin.atLimit() === null);
+      const r = airDriveByLever(mech, parts, traces, [396]).get(396)![place];
+      kin.holdByAir(r.held.map((h) => h.joint));
+      const res = kin.driveSlides(r.drives, 200, () => kin.atLimit() === null);
+      expect(res.stopped.map((s) => s.why)).toEqual(['end']);
+      expect(res.went[0]).toBeGreaterThan(8);
+      expect(kin.atLimit()).toBeNull();
+    }
+  });
+});
+
+// reset() puts back the air as built (see holdByAir): a slide a drive left held at its end is held
+// again where it stands as built, and the next motion is not pulled towards the end.
+describe.skipIf(!ready('omr/8049-1 Tractor with Log Loader.mpd'))('a reset after a drive', async () => {
+  const { drive } = ready('omr/8049-1 Tractor with Log Loader.mpd') ? await load('8049-1') : ({} as Awaited<ReturnType<typeof load>>);
+  it("holds the 8049's cylinders where they stand as built", () => {
+    const { r, kin } = drive(290, 'down', 100);
+    const j = r.drives[0].joint;
+    expect(kin.slideOffset(j)).toBeGreaterThan(20);
+    kin.reset();
+    expect(Math.abs(kin.slideOffset(j))).toBeLessThan(1e-9);
+    // Held as given at the start (the post's cylinder; the driven one was not held then), each where
+    // it stands as built, so a step that closes the loops leaves them there.
+    expect(kin.airHeldSlides().sort()).toEqual(r.held.map((h) => h.joint).sort());
+    const s = kin.snapshot();
+    expect(s.airHeld!.every(([, at]) => Math.abs(at) < 1e-9)).toBe(true);
+  });
+});
