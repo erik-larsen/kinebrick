@@ -294,7 +294,7 @@ function layOut(pieces: { name: string; color: string }[]): string[] {
 // it as a car beside the track is. And a main line moves with the car that has the most of its
 // parts, if any has: a car's body the file doesn't join to its wheels (the 7810's engine) leaves
 // that car short of half its line's parts, and there's no scenery on the line to hold it back.
-async function setTrainsOnTrack(text: string, generated = false): Promise<{ text: string; trains: number; moved: number }> {
+async function setTrainsOnTrack(text: string, generated = false, before?: string): Promise<{ text: string; trains: number; moved: number }> {
   const lines = text.split(/\r?\n/);
   const original = [...lines];
   const { parts, mech } = await mechanismOf(text);
@@ -426,16 +426,32 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
   // Each body's move is written into the lines that place its parts (see the end). A car whose
   // pivots make no such chain, or whose lines can't be written so, is set as a whole on its
   // wheelsets' places, as before, and listed.
+  // The chains are read from the train as the file builds it, before the track is laid out afresh
+  // under it (`before`: the file with its track pieces taken out, decision 591): read with the new
+  // track lying through it, the 4551's front bogie was held on its frame with the track. Its parts
+  // are the laid file's first ones, in one order (the track's lines go after the rest); where they
+  // aren't, the laid file's own reading is used, as before.
+  const beforeRead = before ? await mechanismOf(before) : null;
+  const cm = beforeRead && beforeRead.parts.length <= parts.length && beforeRead.parts.every((p, i) => parts[i].name === p.name) ? beforeRead.mech : mech;
+  const cmLead = parts.map((_, i) => i);
+  const cmFind = (i: number): number => (cmLead[i] === i ? i : (cmLead[i] = cmFind(cmLead[i])));
+  for (const c of cm.connections) {
+    if (['rail', 'figure'].includes(cm.roles[c.male]) || ['rail', 'figure'].includes(cm.roles[c.female])) continue;
+    if (cm.roles[c.male] === 'magnet' && cm.roles[c.female] === 'magnet') continue;
+    cmLead[cmFind(c.male)] = cmFind(c.female);
+  }
+  const cmCar = (b: number) => cmFind(cm.bodies[b].parts[0]);
+  const cmRiders = riders.map((r) => ({ ...r, body: cm.bodyOf[mech.bodies[r.body].parts[0]] }));
   const up = new Vector3(0, -1, 0);
-  const upright = (j: (typeof mech.joints)[number]) => j.kind === 'revolute' && new Vector3().crossVectors(j.to.clone().sub(j.from).normalize(), up).length() < ANGLE_TOLERANCE;
-  const level = (j: (typeof mech.joints)[number]) => j.kind === 'revolute' && !upright(j);
-  const axlesOf = (b: number) => new Set([b, ...mech.joints.flatMap((k) => (level(k) && (k.bodyA === b || k.bodyB === b) ? [k.bodyA === b ? k.bodyB : k.bodyA] : []))]);
-  const wheelsetsOn = (b: number) => riders.filter((r) => axlesOf(b).has(r.body));
+  const upright = (j: (typeof cm.joints)[number]) => j.kind === 'revolute' && new Vector3().crossVectors(j.to.clone().sub(j.from).normalize(), up).length() < ANGLE_TOLERANCE;
+  const level = (j: (typeof cm.joints)[number]) => j.kind === 'revolute' && !upright(j);
+  const axlesOf = (b: number) => new Set([b, ...cm.joints.flatMap((k) => (level(k) && (k.bodyA === b || k.bodyB === b) ? [k.bodyA === b ? k.bodyB : k.bodyA] : []))]);
+  const wheelsetsOn = (b: number) => cmRiders.filter((r) => axlesOf(b).has(r.body));
   type Chain = { nodes: number[]; pivots: Vector3[] }; // pivots[k] joins nodes[k] and nodes[k + 1]
   const chainOf = (car: number): Chain | 'none' | 'not a chain' => {
     // (Not a coupling's swivel: its holder turning on a bogie, between two cars, as the 7745's.)
     const couplers = parts.flatMap((p, i) => (['coupling', 'magnet'].includes(mech.roles[i]) ? [new Vector3().setFromMatrixPosition(p.matrix)] : []));
-    let edges = mech.joints.filter((j) => upright(j) && carOf(j.bodyA) === car && carOf(j.bodyB) === car && (wheelsetsOn(j.bodyA).length > 0 || wheelsetsOn(j.bodyB).length > 0) && !axlesOf(j.bodyA).has(j.bodyB) && !couplers.some((p) => p.distanceTo(j.from) < REACH));
+    let edges = cm.joints.filter((j) => upright(j) && cmCar(j.bodyA) === car && cmCar(j.bodyB) === car && (wheelsetsOn(j.bodyA).length > 0 || wheelsetsOn(j.bodyB).length > 0) && !axlesOf(j.bodyA).has(j.bodyB) && !couplers.some((p) => p.distanceTo(j.from) < REACH));
     const degrees = () => {
       const n = new Map<number, number>();
       for (const j of edges) for (const b of [j.bodyA, j.bodyB]) n.set(b, (n.get(b) ?? 0) + 1);
@@ -453,7 +469,7 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
     // (Nor where an end is the car's largest body, its main body: a pivot the reading left out
     // holds that end on it, as the 4551's front bogie and bonnet were held on its body as the
     // builder read it, and the chain is only part of the car.)
-    const largest = mech.bodies.reduce((best, body, b) => (carOf(b) === car && body.parts.length > (best < 0 ? -1 : mech.bodies[best].parts.length) ? b : best), -1);
+    const largest = cm.bodies.reduce((best, body, b) => (cmCar(b) === car && body.parts.length > (best < 0 ? -1 : cm.bodies[best].parts.length) ? b : best), -1);
     if (ends.includes(largest)) return 'not a chain';
     const nodes = [ends[0]];
     const pivots: Vector3[] = [];
@@ -515,7 +531,8 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
       // it, which the chain's place would change by a little, enough to read the two cars as one
       // where their magnets meet, as the 7745's did.)
       const coupledAsBuiltHere = coupledToNext || (k > 0 && coupledAsBuilt(train[k - 1], c));
-      const chain = kept || coupledAsBuiltHere ? 'none' : chainOf(c.car);
+      const cCar = cmCar(cm.bodyOf[mech.bodies[c.mine[0].body].parts[0]]);
+      const chain = kept || coupledAsBuiltHere ? 'none' : chainOf(cCar);
       if (chain === 'not a chain') unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (its pivots make no chain)`);
       if (typeof chain === 'object') {
         let { nodes, pivots } = chain;
@@ -581,9 +598,9 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
         const bodyMove = new Map(nodeMove);
         for (let grew = true; grew; ) {
           grew = false;
-          for (const j of mech.joints) {
+          for (const j of cm.joints) {
             for (const [a, b] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-              if (bodyMove.has(a) && !bodyMove.has(b) && carOf(b) === c.car) {
+              if (bodyMove.has(a) && !bodyMove.has(b) && cmCar(b) === cCar) {
                 bodyMove.set(b, bodyMove.get(a)!);
                 grew = true;
               }
@@ -591,7 +608,7 @@ async function setTrainsOnTrack(text: string, generated = false): Promise<{ text
           }
         }
         const mine = parts.flatMap((_, i) => (find(i) === c.car ? [i] : []));
-        if (mine.every((i) => bodyMove.has(mech.bodyOf[i]))) for (const i of mine) partMove.set(i, bodyMove.get(mech.bodyOf[i])!);
+        if (mine.every((i) => bodyMove.has(cm.bodyOf[i]))) for (const i of mine) partMove.set(i, bodyMove.get(cm.bodyOf[i])!);
         else unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (a body of it is joined to none of its chain)`);
       }
     });
@@ -973,6 +990,9 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const laid = new Set(track.lines.map((_, i) => find(i))).size === 1 && add.length === 0;
   let lines = text.split(/\r?\n/);
   let note = 'the track as the OMR file lays it out';
+  // The file with its track pieces taken out, where the track is laid out afresh: the trains as the
+  // file builds them, read for their chains (see setTrainsOnTrack).
+  let withoutTrack: string | undefined;
   if (!laid) {
     // Every track piece taken out, wherever it was, and laid out afresh in the main model. Single
     // rails go as the whole pieces they make (see railPieces), with their sleepers.
@@ -992,6 +1012,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
     });
     pieces.push(...add.map((name) => ({ name, color: '7' })));
     const [, end] = mainRange(lines);
+    withoutTrack = lines.join('\n');
     lines.splice(end, 0, ...layOut(pieces));
     note = trackless !== undefined ? 'an oval of track laid out for it (the set has none)' : add.length ? `a test layout: the track of ${set.replace(/^test-\d+$/, 'a set')}, with pieces added, laid out afresh` : "the track laid out afresh from the set's own pieces";
   }
@@ -999,7 +1020,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const [start] = mainRange(lines);
   const firstPart = lines.findIndex((l, i) => i > start && !/^\s*0\s/.test(l) && l.trim() !== '');
   lines.splice(firstPart < 0 ? start + 1 : firstPart, 0, `0 // Kinebrick: ${note}, with the trains set on it (scripts/train-layouts.ts)`);
-  let made = await setTrainsOnTrack(lines.join('\n'), trackless !== undefined);
+  let made = await setTrainsOnTrack(lines.join('\n'), trackless !== undefined, withoutTrack);
   if (trackless !== undefined) {
     const cleared = await clearTheTrack(made.text, await trackWidth(add.find((n) => trackPiece(n)?.kind === 'straight')!));
     made = { ...made, text: cleared.text, moved: made.moved + cleared.moved };
