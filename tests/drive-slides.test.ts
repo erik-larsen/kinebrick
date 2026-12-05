@@ -106,3 +106,51 @@ describe.skipIf(!ready('omr/8049-1 Tractor with Log Loader.mpd'))("the 8049's va
     }
   });
 });
+
+// A snapshot restored after a drive puts the air-held slides back as they were with it: a slide the
+// drive dropped at its end and held there, held at that end after the restore while the slide was
+// back where it began, closed every later step's loops towards the end, and the lever, turned back,
+// turned 0 (the worker's restore-after-drive-repro.ts).
+describe.skipIf(!ready('omr/8049-1 Tractor with Log Loader.mpd'))('a restore after a drive', async () => {
+  const { parts, mech } = ready('omr/8049-1 Tractor with Log Loader.mpd') ? await load('8049-1') : ({} as Awaited<ReturnType<typeof load>>);
+  it("lets the 8049's lever turn back as a fresh solver does", async () => {
+    const { airDrive } = await import('../src/airDrive.ts');
+    const traces = pairTraces(mech.airTraces ?? [], [], parts);
+    const kin = new Kinematics(mech);
+    kin.holdByAir(airDrive(mech, parts, traces, new Map()).held.map((h) => h.joint));
+    const b = mech.bodyOf[507];
+    const j = kin.parentLink(b)!.joint;
+    const turn = (amount: number) => {
+      kin.holdWhatTheDragDoesntNeed(b, () => kin.jointMotion(j) !== null, j);
+      const went = kin.turnJoint(j, amount);
+      kin.letGoAfterDrag();
+      return went;
+    };
+    const start = kin.snapshot();
+    expect(turn(0.52)).toBeCloseTo(0.52, 3);
+    const r = airDrive(mech, parts, traces, new Map([[291, 'down' as const]]));
+    expect(kin.driveSlides(r.drives, 100).stopped.map((s) => s.why)).toEqual(['end']);
+    kin.restore(start);
+    expect(turn(-0.52)).toBeCloseTo(-0.52, 3);
+  });
+});
+
+// Two cylinders on one boom, driven together: the 42080's pair (p1946 and p1949, valve p385). Each
+// step closing the loops keeps 72% of the step's first order, at any size; the drive takes such a
+// step (the slides went their way) and goes on, where it stopped at once before.
+describe.skipIf(!ready('omr/42080-1 Forest Machine.mpd'))("the 42080's boom pair driven", async () => {
+  const { mech, drive } = ready('omr/42080-1 Forest Machine.mpd') ? await load('42080-1') : ({} as Awaited<ReturnType<typeof load>>);
+  it('goes together to the end of the stroke each way', () => {
+    for (const place of ['up', 'down'] as const) {
+      const { r, kin, result } = drive(385, place, 200);
+      expect(r.drives.length).toBe(2);
+      expect(result.stopped.map((s) => s.why)).toEqual(['end', 'end']);
+      expect(Math.abs(result.went[0] - result.went[1])).toBeLessThan(1e-3);
+      const j = r.drives[0].joint;
+      const range = mech.joints[j].range!;
+      const end = r.drives[0].way > 0 ? range[1] : range[0];
+      expect(Math.abs(kin.slideOffset(j) - end)).toBeLessThan(LEAST);
+    }
+  });
+});
+const LEAST = 1 / 64;

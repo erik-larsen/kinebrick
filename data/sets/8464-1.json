@@ -228,15 +228,14 @@
     ]
   },
   "generated": {
-    "commit": "da8e34a0",
+    "commit": "a89b744e",
     "freeParts": "wheels",
-    "date": "2026-12-04",
-    "seconds": 7,
+    "date": "2026-12-05",
+    "seconds": 6,
     "counts": {
-      "partly": 4,
+      "partly": 5,
       "works": 2,
-      "skipped": 1,
-      "no": 1
+      "skipped": 1
     },
     "loose": [
       "p171 6141",
@@ -318,7 +317,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p268 3647",
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -392,7 +391,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.3
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -482,7 +481,7 @@
         ],
         "cause": "not-driven",
         "detail": "p427 2854",
-        "seconds": 1.2
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -536,7 +535,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -590,56 +589,77 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0.52,
-            -0.52
-          ]
-        ],
-        "still": [
-          "p234 3702",
-          "p250 3702",
-          "p201 2793c03",
-          "p202 2793c03",
-          "p558 32030"
-        ],
-        "air": [
-          {
-            "place": "down",
-            "drove": {
-              "p201 2793c03": 0,
-              "p202 2793c03": 0
+        "result": "partly",
+        "hold": {
+          "reason": "The check works the boom by its valve's lever after freeing the friction pins p131 and p143 for the two driven cylinders, and both go 60.05 LDU each way. The viewer frees no pin for a cylinder that a lever drives: in the sweep at the gate of decision 587 the cylinders p201 and p202 and the boom's parts did not move, by the lever or by hand.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "freed": 2,
+          "freedFor": [
+            {
+              "pin": "p131 6558",
+              "for": "p201 2793c03, driven at down"
             },
-            "stopped": {
-              "p201 2793c03": "stuck",
-              "p202 2793c03": "stuck"
+            {
+              "pin": "p143 6558",
+              "for": "p201 2793c03, driven at down"
+            }
+          ],
+          "turned": [
+            [
+              0.52,
+              -0.52
+            ]
+          ],
+          "air": [
+            {
+              "place": "down",
+              "drove": {
+                "p201 2793c03": 60.05,
+                "p202 2793c03": 60.05
+              },
+              "stopped": {
+                "p201 2793c03": "blocked",
+                "p202 2793c03": "blocked"
+              },
+              "movedParts": [
+                "p234 3702",
+                "p250 3702",
+                "p201 2793c03",
+                "p202 2793c03",
+                "p558 32030"
+              ]
             },
-            "movedParts": []
-          },
-          {
-            "place": "up",
-            "drove": {
-              "p201 2793c03": 0,
-              "p202 2793c03": 0
-            },
-            "stopped": {
-              "p201 2793c03": "end",
-              "p202 2793c03": "end"
-            },
-            "movedParts": []
-          }
-        ],
-        "cause": "stopped-early",
-        "detail": "p234 3702",
-        "seconds": 0.2
+            {
+              "place": "up",
+              "drove": {
+                "p201 2793c03": -60.05,
+                "p202 2793c03": -60.05
+              },
+              "stopped": {
+                "p201 2793c03": "end",
+                "p202 2793c03": "end"
+              },
+              "movedParts": [
+                "p234 3702",
+                "p250 3702",
+                "p201 2793c03",
+                "p202 2793c03",
+                "p558 32030"
+              ]
+            }
+          ],
+          "seconds": 1.9
+        }
       },
       {
         "result": "partly",
@@ -659,7 +679,7 @@
               "p203 2793c03": 2.14
             },
             "stopped": {
-              "p203 2793c03": "blocked"
+              "p203 2793c03": "blocked: p203 2793c03 meets p247 4519"
             },
             "movedParts": [
               "p203 2793c03"
@@ -683,13 +703,13 @@
         "seconds": 0.2
       }
     ],
-    "peak": 636,
+    "peak": 492,
     "replay": {
-      "code": "26152b9026b96ddcb9b3a4de1a9cbd177d670a7ace61ec6dc96a7633b812c05c",
+      "code": "9029cbba9bf72405e77b2e1b691f0d9a17acf8bbb14a7fc1cba2a1b370e3222e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "ae6ce6b1a40b75f5cc27b907c69463a95a50923d705ac578d682cab898cee497",
       "plan": "one",
-      "readings": "add65770b8287bcd369fe58c48877851e6cf01fe83ae8dc3c39435a216cd58db"
+      "readings": "039c14716164a6fe0d832ae82086769d5e25739f3c0fc099a5ef591c049758d9"
     }
   }
 }

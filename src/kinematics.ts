@@ -345,6 +345,10 @@ export interface KinematicsState {
   jointAngles: number[];
   treadTravel: number[];
   treadScrub: number[];
+  // The slides the air holds and where (see Kinematics.airHeld): the air is shut in where the
+  // valves' levers stand, and a lever's place is in jointAngles. Absent, a restore leaves them as
+  // they are.
+  airHeld?: [number, number][];
 }
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
@@ -3129,8 +3133,13 @@ export class Kinematics {
         before = this.snapshot();
         const from = active.map((i) => this.slideOffset(drives[i].joint));
         this.advance(motion, amount);
-        // Each driven slide where the step's first order put it, to a tenth of the step.
-        const onWay = active.every((i, k) => Math.abs(drives[i].way * (this.slideOffset(drives[i].joint) - from[k]) - amount) <= 0.1 * amount + LIMIT_TOLERANCE);
+        // Each driven slide gone its way, by half the step to half as much again: closing the loops
+        // may keep less of a step than its first order says (the 42080's boom pair kept 72% of each
+        // step, at any size, with the loops closed to 1e-12: four of the seven free motions that
+        // slide its cylinder keep that share of it), and the slides go on so. A slide that goes the
+        // other way, or hardly at all, is off its way: a dead point, or a motion the loops refuse.
+        const share = (i: number, k: number) => (drives[i].way * (this.slideOffset(drives[i].joint) - from[k])) / amount;
+        const onWay = active.every((i, k) => share(i, k) >= 0.5 && share(i, k) <= 1.5);
         if (onWay && withinEnds() && allowed()) {
           active.forEach((i, k) => (went[i] += drives[i].way * (this.slideOffset(drives[i].joint) - from[k])));
           left -= amount;
@@ -3145,22 +3154,31 @@ export class Kinematics {
           continue;
         }
         // Refused at the least step: the slide whose hold lets the others take it stops; else all.
-        const blocked = active.length > 1 ? active.find((i) => {
+        // Only where the step was refused, not where the slides left their way: the 42080's pair,
+        // off its way at every size, had one slide named blocked and the other then stuck.
+        const blocked = onWay && active.length > 1 ? active.find((i) => {
           const rest = active.filter((k) => k !== i);
           const m = this.slideDriveMotion(rest.map((k) => drives[k]));
           if (!m) return false;
           const b = this.snapshot();
           const at = this.airHeld.get(drives[i].joint);
           this.holdOneByAir(drives[i].joint);
+          const was = rest.map((k) => this.slideOffset(drives[k].joint));
           this.advance(m, LEAST_SLIDE_STEP);
-          const ok = withinEnds() && allowed();
+          // The others gone their way (as onWay asks), and the step allowed.
+          const ok = rest.every((k, n) => {
+            const s = (drives[k].way * (this.slideOffset(drives[k].joint) - was[n])) / LEAST_SLIDE_STEP;
+            return s >= 0.5 && s <= 1.5;
+          }) && withinEnds() && allowed();
           this.restore(b);
           if (at === undefined) this.airHeld.delete(drives[i].joint);
           else this.airHeld.set(drives[i].joint, at);
           return ok;
         }) : undefined;
         if (blocked === undefined) {
-          for (const i of [...active]) drop(i, onWay ? 'blocked' : 'stuck');
+          // A slide within the least step of its end has reached it (the 42080's boom pair, whose
+          // steps keep 72% of themselves, came within 0.013 LDU of the end and no step was left).
+          for (const i of [...active]) drop(i, room(i) <= LEAST_SLIDE_STEP ? 'end' : onWay ? 'blocked' : 'stuck');
           break;
         }
         drop(blocked, 'blocked');
@@ -4501,7 +4519,7 @@ export class Kinematics {
 
   // Whether two states are the same to the last bit (see snapshot).
   private static sameState(a: KinematicsState, b: KinematicsState): boolean {
-    return a.jointAngles.length === b.jointAngles.length && a.jointAngles.every((x, i) => x === b.jointAngles[i]) && a.treadTravel.every((x, i) => x === b.treadTravel[i]) && a.treadScrub.every((x, i) => x === b.treadScrub[i]) && a.roots.size === b.roots.size && [...a.roots].every(([root, pose]) => b.roots.get(root)?.equals(pose) === true);
+    return a.jointAngles.length === b.jointAngles.length && a.jointAngles.every((x, i) => x === b.jointAngles[i]) && a.treadTravel.every((x, i) => x === b.treadTravel[i]) && a.treadScrub.every((x, i) => x === b.treadScrub[i]) && a.roots.size === b.roots.size && [...a.roots].every(([root, pose]) => b.roots.get(root)?.equals(pose) === true) && JSON.stringify(a.airHeld ?? []) === JSON.stringify(b.airHeld ?? []);
   }
 
   private turnJointPlain(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
@@ -4810,14 +4828,19 @@ export class Kinematics {
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
     for (const [root, pose] of this.rootPoses) roots.set(root, pose.clone());
-    return { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice() };
+    return { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld] };
   }
 
+  // Everything where it was in `state`, the air-held slides too: a drive drops a slide at its end
+  // and holds it there (see driveSlides), and a restore that kept that hold, the slide back where
+  // it was, closed every later step's loops towards the end (the 8049's lever, turned back after
+  // a drive and a restore, turned 0 of -0.52 rad).
   restore(state: KinematicsState) {
     for (const [root, pose] of state.roots) this.rootPoses.set(root, pose.clone());
     this.jointAngles = state.jointAngles.slice();
     this.treadTravel = state.treadTravel.slice();
     this.treadScrub = state.treadScrub.slice();
+    if (state.airHeld) this.airHeld = new Map(state.airHeld);
     this.updatePoses();
     this.onRestore?.();
   }
