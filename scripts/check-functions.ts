@@ -82,8 +82,9 @@ import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinemat
 import { PlacedPart } from '../src/ldr.ts';
 import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
+import { airDrive } from '../src/airDrive.ts';
 import { AirPlay } from '../src/airPlay.ts';
-import { leverAngleNow, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
+import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
@@ -1089,17 +1090,56 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const own = new Kinematics(mech, { lifted });
     own.scrub = kin.scrub;
     use({ parts, mech, kin: own });
+    const freedBefore = freed;
     const done = (r: Checked): Checked => {
       use(was);
+      freed = freedBefore;
       return r;
     };
-    const moves = (fn.moves ?? []).map(against);
-    const stays = (fn.stays ?? []).map(against);
     for (const f of fn.first ?? []) {
       const b = worked(part(f.control));
       const went = kin.parentLink(b) ? turn(b, f.by) : 0;
       if (Math.abs(went) < 0.9 * Math.abs(f.by)) why.push(`${f.control}, worked first, went ${round(went)} of ${f.by}`);
     }
+    // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
+    // fused to the frame by their pins as read): those pins found by trying them, as for a control
+    // (see pinTrial), in the model as it stands after the first steps, for each place.
+    const freedFor: { pin: string; for: string }[] = [];
+    if (FREE_PINS && pinTrial) {
+      const traces = pairTraces(mech.airTraces ?? [], pairings, parts);
+      const drivesAt = (place: Place) => {
+        const places = new AirPlay(mech, parts, pairings).places(kin);
+        places.set(lever.casing, place);
+        const r = airDrive(mech, parts, traces, places);
+        kin.holdByAir(r.held.map((h) => h.joint));
+        return r.drives;
+      };
+      const goes = (place: Place, cylinder: number) => {
+        const d = drivesAt(place).find((x) => x.cylinder === cylinder);
+        return !d || kin.slideDriveMotion([{ joint: d.joint, way: d.way }]) !== null;
+      };
+      for (const place of ['down', 'up'] as const) {
+        for (const d of drivesAt(place)) {
+          if (goes(place, d.cylinder)) continue;
+          const now = readNow();
+          const current = { parts, mech, kin };
+          const pins = pinsByTrial(heldPins(mech, d.cylinder, freed), (more) => {
+            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            const ok = goes(place, d.cylinder);
+            use(current);
+            return ok;
+          });
+          if (!pins.length) continue;
+          freed = new Set([...freed, ...pins]);
+          for (const pin of pins) freedFor.push({ pin: name(pin), for: `${name(d.cylinder)}, driven at ${place}` });
+          use(loaded.read(now, freed, slid));
+        }
+      }
+      // The air held as the lever's middle has it, the pins freed or not.
+      new AirPlay(mech, parts, pairings).set(kin);
+    }
+    const moves = (fn.moves ?? []).map(against);
+    const stays = (fn.stays ?? []).map(against);
     // The collision test for the model as it now stands, as a way's turn has it (see watching): the
     // lever's turns and the drive's steps stopped where parts meet. Before, checkByLever drove with
     // the test the last function left, or none.
@@ -1179,6 +1219,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const cause: Cause | undefined = works ? undefined : firstShort ? 'first-failed' : !droveAny ? (air.some((a) => Object.keys(a.drove).length) ? 'stopped-early' : 'not-driven') : wrong.length ? 'stay-forced' : wrongWay.length ? 'other-motion' : 'not-driven';
     return done({
       result,
+      ...(freedFor.length ? { freed: freedFor.length, freedFor } : {}),
       turned: [[round(lever.places.down - lever.places.middle), round(lever.places.up - lever.places.middle)]],
       ...(still.length ? { still } : {}),
       ...(wrong.length ? { wrong } : {}),
