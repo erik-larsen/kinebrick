@@ -699,7 +699,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // The bodies so far, to tell whether what a loose group touches is all of one body.
   const bodiesSoFar = touches ? groupIntoBodies(parts.length, frameRoles, connections) : null;
   // (On a train layout, without the magnet couplings: see uncoupled.)
-  const welds = rideAlong(parts, cyls, uncoupled, loose, undefined, carriedGroups, touches, bodiesSoFar, rails.length ? new Set(rails.map((r) => r.part)) : undefined);
+  const welds = rideAlong(parts, cyls, uncoupled, loose, undefined, carriedGroups, touches, bodiesSoFar, rails.length ? new Set(rails.map((r) => r.part)) : undefined, rails.length ? new Set(roles.flatMap((r, i) => (r === 'train wheel' ? [i] : []))) : undefined);
   connections.push(...welds);
   // A carried model rides along as loose parts do, but isn't loose: where it is welded.
   const carried = carriedGroups.map((group) => {

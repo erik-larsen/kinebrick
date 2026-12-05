@@ -122,7 +122,10 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
 // between door and frame).
 // On a train layout (`rails`, the track's rail parts), a rail is an anchor only where no other
 // body's point lies within RIDE_REACH of the group (decision 555).
-export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connections: Connection[], loose: number[], among?: Set<number>, carried: number[][] = [], touches: Map<number, number[]> | null = null, bodyOf: number[] | null = null, rails?: Set<number>): Connection[] {
+// And there (decision 586) a loose part never rides with a train wheel (`wheels`): a wheel turns,
+// and what is loose doesn't turn with it, as the figures and the touches have it (the 112-2's
+// battery box, standing on nothing it fits, rode with a wheel's studs and turned into the loco).
+export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connections: Connection[], loose: number[], among?: Set<number>, carried: number[][] = [], touches: Map<number, number[]> | null = null, bodyOf: number[] | null = null, rails?: Set<number>, wheels?: Set<number>): Connection[] {
   if (loose.length === 0) return [];
   const isLoose = new Set(loose);
   const leader = new Map(loose.map((i) => [i, i]));
@@ -183,7 +186,7 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
   for (const c of cyls) if (isLoose.has(c.part)) cylsOf.set(c.part, [...(cylsOf.get(c.part) ?? []), c]);
   const withPoints = new Set(cyls.map((c) => c.part));
   const ownPoints = [...new Set([...touchedOf.values()].flatMap((t) => [...t]))].filter((p) => !withPoints.has(p)).map((p) => ({ part: p, start: new Vector3().setFromMatrixPosition(parts[p].matrix), own: true }));
-  offer([...cyls.filter((c) => !isLoose.has(c.part) && (!among || among.has(c.part))), ...ownPoints]);
+  offer([...cyls.filter((c) => !isLoose.has(c.part) && (!among || among.has(c.part)) && !wheels?.has(c.part)), ...ownPoints]);
   // The other groups' nearest anchor is fixed now: they ride on the parts that aren't loose.
   const ofSecondModel = new Set(carried.flat());
   const singles = [...groups].filter(([, members]) => !members.some((i) => ofSecondModel.has(i))).map(([g]) => g);

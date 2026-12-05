@@ -41,4 +41,12 @@ describe('on a train layout, a rail is the last thing to ride with', () => {
     const ps = [placed(0, 'track.ldr'), placed(5, 'track.ldr'), placed(30)];
     expect(rideAlong(ps, [point(1, 5), point(2, 30)], [], [0], undefined, [], null, null, new Set([1]))[0].female).toBe(1);
   });
+
+  // A loose part by a train wheel (part 1, at x 5) and a car's part (part 2, at x 60) (decision 586).
+  it('a loose part never rides with a train wheel, on a layout', () => {
+    const ps = [placed(0, 'load.ldr'), placed(5), placed(60)];
+    const cs = [point(1, 5), point(2, 60)];
+    expect(rideAlong(ps, cs, [], [0], undefined, [], null, null, new Set([9]), new Set([1]))[0].female).toBe(2);
+    expect(rideAlong(ps, cs, [], [0])[0].female).toBe(1);
+  });
 });
