@@ -240,13 +240,13 @@
     ]
   },
   "generated": {
-    "commit": "0e4062af",
+    "commit": "ed1019f7",
     "freeParts": "wheels",
-    "date": "2026-12-04",
-    "seconds": 46,
+    "date": "2026-12-05",
+    "seconds": 34,
     "counts": {
-      "works": 7,
-      "partly": 1,
+      "works": 6,
+      "partly": 2,
       "wrong amount": 1,
       "skipped": 1,
       "not checked": 1
@@ -446,7 +446,7 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -504,7 +504,7 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -570,7 +570,7 @@
           [],
           []
         ],
-        "seconds": 10.1
+        "seconds": 7.7
       },
       {
         "result": "works",
@@ -790,51 +790,58 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 20.3
+        "seconds": 14.9
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.52,
-            -0.52
-          ]
-        ],
-        "air": [
-          {
-            "place": "down",
-            "drove": {
-              "p1407 2793": 0.53,
-              "p1410 2793": -0.53
-            },
-            "stopped": {
-              "p1407 2793": "blocked",
-              "p1410 2793": "stuck"
-            },
-            "movedParts": [
-              "p2045 2855",
-              "p2420 2717"
+        "result": "partly",
+        "hold": {
+          "reason": "The slew is hardly driven: with the rear valve's lever down the two cylinders go 0.53 LDU and stop (one blocked, one stuck), with it up 1.08 LDU. The check passes it on that travel; in the viewer's sweep at the gate of decision 578 the pistons do not move against their cylinders (p1409 against p1407, p1412 against p1410).",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.52,
+              -0.52
             ]
-          },
-          {
-            "place": "up",
-            "drove": {
-              "p1407 2793": -1.08,
-              "p1410 2793": 1.08
+          ],
+          "air": [
+            {
+              "place": "down",
+              "drove": {
+                "p1407 2793": 0.53,
+                "p1410 2793": -0.53
+              },
+              "stopped": {
+                "p1407 2793": "blocked",
+                "p1410 2793": "stuck"
+              },
+              "movedParts": [
+                "p2045 2855",
+                "p2420 2717"
+              ]
             },
-            "stopped": {
-              "p1407 2793": "blocked",
-              "p1410 2793": "stuck"
-            },
-            "movedParts": [
-              "p2045 2855",
-              "p2420 2717",
-              "p1409 2796c01 against p1407 2793",
-              "p1412 2796c01 against p1410 2793"
-            ]
-          }
-        ],
-        "seconds": 0.7
+            {
+              "place": "up",
+              "drove": {
+                "p1407 2793": -1.08,
+                "p1410 2793": 1.08
+              },
+              "stopped": {
+                "p1407 2793": "blocked",
+                "p1410 2793": "stuck"
+              },
+              "movedParts": [
+                "p2045 2855",
+                "p2420 2717",
+                "p1409 2796c01 against p1407 2793",
+                "p1412 2796c01 against p1410 2793"
+              ]
+            }
+          ],
+          "seconds": 0.5
+        }
       },
       {
         "result": "works",
@@ -872,7 +879,7 @@
             ]
           }
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -910,7 +917,7 @@
             ]
           }
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -960,7 +967,7 @@
           "down: p3207 3704 against p2831 4519 moved"
         ],
         "cause": "stay-forced",
-        "seconds": 2.6
+        "seconds": 1.8
       },
       {
         "result": "skipped",
@@ -971,11 +978,11 @@
         "seconds": 0
       }
     ],
-    "peak": 806,
+    "peak": 800,
     "replay": {
-      "code": "91596b70888923e0da2ca1aca8b1df6e004664febeed7f741c379c9a37e8567f",
+      "code": "26152b9026b96ddcb9b3a4de1a9cbd177d670a7ace61ec6dc96a7633b812c05c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "bc26b5e5d075f31c610a77ce5e48c26205c9660ca6b1e525ac53ef2994b45057",
       "plan": "one",
       "readings": "61d57b07376a324e7e4f190af190374081bf36944effec6fa298e247d781aff7"
     }

@@ -168,7 +168,7 @@ const LIFTED = params.get('lifted') === '1';
 // The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
 // holds with the valves' levers where they stand is held so, and a valve's lever down or up drives
 // the cylinders its place feeds (see AirPlay). The set's pairings of hoseless ports are not read
-// here: a port they pair reads as fed by no lever, which holds its cylinder. airheld=off turns it off.
+// here: a port they pair reads as fed by no lever, which leaves its cylinder to the hand (decision 578). airheld=off turns it off.
 const AIR_HELD = params.get('airheld') !== 'off';
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the

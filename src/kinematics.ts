@@ -550,7 +550,7 @@ export class Kinematics {
   private endHeld = new Set<number>();
   // The pneumatic cylinders' slides that their air holds where they stand (decision 513, B2b's
   // first piece): each slide joint, an index into mech.joints, with the offset it is held at. Set
-  // by holdByAir from airDrive's `held` (the valves closed, no lever, or pressed both ways). Each
+  // by holdByAir from airDrive's `held` (the valves closed, or pressed both ways). Each
   // holds as a row, as a slide held at its end does (see buildEquations), in every motion, and no
   // drag lets go of it: a cylinder with its air shut in is as stiff as a strut, and only its valve
   // frees it. Empty unless the air is read.

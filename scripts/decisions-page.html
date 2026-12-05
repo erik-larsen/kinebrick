@@ -48,7 +48,8 @@ button.copy:hover { border-color: var(--fg); }
 .plain li { display: flex; flex-direction: column; gap: 2px; }
 .plain .t { font-weight: 600; }
 .log li { flex-direction: row; gap: 12px; align-items: baseline; }
-.log time { flex: none; width: 6.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.log time { flex: none; width: 6.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log .n { flex: none; width: 5.4em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 </style>
 <div class="page">
   <header>
@@ -144,5 +145,6 @@ const coming = document.getElementById('coming-list');
 for (const c of DATA.coming) { const li = el('li', '', undefined, coming); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
 document.getElementById('coming').hidden = !DATA.coming.length;
 const done = document.getElementById('done-list');
-for (const d of DATA.done) { const li = el('li', '', undefined, done); el('time', '', d.date, li); el('span', '', d.what, li); }
+// Each decided entry: its date, its decision number in docs/plan.md where it has one (the number Claude names it by in the chat), and what was decided.
+for (const d of DATA.done) { const li = el('li', '', undefined, done); el('time', '', d.date, li); el('span', 'n', d.n ? 'No. ' + d.n : '', li); el('span', '', d.what, li); }
 </script>
