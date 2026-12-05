@@ -1088,6 +1088,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     kin.reset();
     freed = new Set();
     slid = new Set();
+    // And left so, its air held as built: else the model as loaded kept the holds of the lever's
+    // middle, where the drive left each cylinder, and the next function began with a cylinder held
+    // away from where it stands (the 8049's fn6 after its lever functions, stopped early).
+    const done = (r: Checked): Checked => {
+      use(asLoaded);
+      kin.reset();
+      if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts, pairings));
+      return r;
+    };
     for (const f of fn.first ?? []) {
       const b = worked(part(f.control));
       const went = kin.parentLink(b) ? turn(b, f.by) : 0;
@@ -1138,7 +1147,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     stopping = collide ? collisionsNow() : null;
     stoppedBy = null;
     const lb = mech.bodyOf[lever.lever];
-    if (!kin.parentLink(lb)) return { result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' };
+    if (!kin.parentLink(lb)) return done({ result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' });
     const angle = () => leverAngleNow(lever, parts, mech, (b) => kin.poses[b]);
     const cylinderRef = name;
     const air: NonNullable<Checked['air']> = [];
@@ -1228,7 +1237,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const works = !firstShort && droveAny && !still.length && !wrong.length && !wrongWay.length && !short.length;
     const result: Result = works ? 'works' : movedAny.size || droveAny ? 'partly' : 'no';
     const cause: Cause | undefined = works ? undefined : firstShort ? 'first-failed' : !droveAny ? (air.some((a) => Object.keys(a.drove).length) ? 'stopped-early' : 'not-driven') : wrong.length ? 'stay-forced' : wrongWay.length ? 'other-motion' : short.length ? 'short-travel' : 'not-driven';
-    return {
+    return done({
       result,
       ...(freedFor.length ? { freed: freedFor.length, freedFor } : {}),
       turned: [[round(lever.places.down - lever.places.middle), round(lever.places.up - lever.places.middle)]],
@@ -1238,7 +1247,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       ...(why.length ? { why } : {}),
       ...(cause ? { cause, ...(still.length ? { detail: still[0] } : cause === 'short-travel' ? { detail: short[0] } : {}) } : {}),
       seconds: round((Date.now() - t0) / 1000),
-    };
+    });
   };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
