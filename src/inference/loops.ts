@@ -113,7 +113,7 @@ function nearestPart(point: Vector3, parts: PlacedPart[], roles: string[]): numb
 // circle's radius of it) nearest the middle along it. (A drum is often just an axle, its
 // middle well along from where the string is wound.) `forString`, for a string's drum and pulleys:
 // the wheel and its mount don't swap (see below).
-export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], reach = AXIS_TOLERANCE, accept?: (body: number) => boolean, forString = false): LoopWheel | null {
+export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], reach = AXIS_TOLERANCE, accept?: (body: number) => boolean, forString = false, drum = false): LoopWheel | null {
   if (!point.circle) return null;
   // The joints along the circle's axis within `within` of its middle, each with a part of its
   // bodies within the circle's radius of the middle: of those, the one whose part is nearest the
@@ -143,13 +143,15 @@ export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], 
     });
     return found;
   };
-  // A string's circle round a drum (decision 607): a rope wound on a drum lies round it, not on
-  // its axis, so where no joint's axis runs within `reach` of its middle, a joint's axis within the
-  // circle's own radius does, the nearest axis taken. The 7817 Crane Wagon's rope goes round its
-  // winch's drum 0.9 LDU off the drum's axis (the file's LSynth rope against LDraw's drum). Chains
-  // keep `reach` (see CHAIN_REACH).
+  // A string's circle round its drum (`drum`, decision 607): a rope wound on a drum lies round it,
+  // not on its axis, so where no joint's axis runs within `reach` of its middle, a joint's axis
+  // within the circle's own radius does, the nearest axis taken. The 7817 Crane Wagon's rope goes
+  // round its winch's drum 0.9 LDU off the drum's axis (the file's LSynth rope against LDraw's
+  // drum). Only for the drum at a string's start: for its pulleys the same reach put the 42042's
+  // and the 8074's strings over axles they don't run over (the 42042's fn3, works, then didn't).
+  // Chains keep `reach` (see CHAIN_REACH).
   let best = scan(reach, false);
-  if (!best && forString && point.radius > reach) {
+  if (!best && forString && drum && point.radius > reach) {
     best = scan(point.radius, true);
     if (best) reach = point.radius;
   }

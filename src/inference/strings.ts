@@ -64,7 +64,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
       // its reel and a small bend there, its turns round the reel only after (the 8258 Crane
       // Truck's: a point and a circle of 1.5 on the reel p3960, then the reel's own circle of
       // 12.7). The points before it are the rope's tied end, and are left out.
-      let drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints, undefined, undefined, true);
+      let drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints, undefined, undefined, true, true);
       let from = 0;
       if (!drum) {
         const k = path.points.findIndex((q, n) => n > 0 && n < path.points.length - 1 && q.circle && findWheel(q, n, parts, roles, bodyOf, joints, undefined, undefined, true));
