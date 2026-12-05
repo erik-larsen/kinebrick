@@ -103,7 +103,9 @@ if (existsSync(TOW)) {
     const { mech } = await loadModel(TOW, true);
     it('traces both of p51\'s ports to the valve p1884, each saying how far outside its nozzle the end lies', () => {
       const p51 = (mech.airTraces ?? []).filter((t) => t.cylinder === 51).map((t) => [t.port, t.valve, t.nozzle, t.offBy]);
-      expect(p51.sort()).toEqual([['base', 1884, 'outlet 0', 1.56], ['rod', 1884, 'outlet 1', 1.72]]);
+      // The ends measured at the hoses' tube ends (165, read as air hoses since decision 611), which
+      // lie nearer their nozzles than the hoses' last links did (1.56 and 1.72 LDU before).
+      expect(p51.sort()).toEqual([['base', 1884, 'outlet 0', 0.28], ['rod', 1884, 'outlet 1', 0.44]]);
       expect((mech.airMisses ?? []).filter((m) => m.part === 51)).toEqual([]);
     });
   });
