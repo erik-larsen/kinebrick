@@ -57,9 +57,23 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   return [...paths
     .filter((path) => !path.looped && path.points.some((p) => p.circle))
     .flatMap((path) => {
-      const drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints, undefined, undefined, true);
       const nearest = (p: Vector3, hung = false) =>
         parts.reduce((best, _, i) => (roles[i] !== 'path' && (hung || !hanging.has(i)) && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
+      // Its drum: at its first point, or else at its first circle on a wheel, if the points before
+      // that lie on the wheel's own body (decision 601): LSynth starts a rope with its end tied on
+      // its reel and a small bend there, its turns round the reel only after (the 8258 Crane
+      // Truck's: a point and a circle of 1.5 on the reel p3960, then the reel's own circle of
+      // 12.7). The points before it are the rope's tied end, and are left out.
+      let drum = findWheel(path.points[0], 0, parts, roles, bodyOf, joints, undefined, undefined, true);
+      let from = 0;
+      if (!drum) {
+        const k = path.points.findIndex((q, n) => n > 0 && n < path.points.length - 1 && q.circle && findWheel(q, n, parts, roles, bodyOf, joints, undefined, undefined, true));
+        const wheel = k > 0 ? findWheel(path.points[k], k, parts, roles, bodyOf, joints, undefined, undefined, true) : null;
+        if (wheel && path.points.slice(0, k).every((q) => bodyOf[nearest(q.center)] === wheel.body)) {
+          drum = wheel;
+          from = k;
+        }
+      }
       // A circle on no wheel, round something attached near its middle (not the drum: LSynth
       // bends a rope a little as it leaves its drum), is a guide the string slides over (a cross
       // block a crane's rope runs over at its boom tip): its joint is -1.
@@ -69,7 +83,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         if (i < 0 || at[i].distanceTo(point.center) >= point.radius + GUIDE_REACH || bodyOf[i] === drum?.body) return null;
         return { body: bodyOf[i], joint: -1, mount: bodyOf[i], point: index };
       };
-      const pulleys = path.points.slice(1, -1).flatMap((point, k) => findWheel(point, k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, k + 1) ?? []);
+      const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? []);
       if (!drum && !pulleys.some((w) => w.joint >= 0)) return [];
       const last = path.points[path.points.length - 1].center;
       const start = drum ? null : { body: bodyOf[nearest(path.points[0].center)], at: path.points[0].center.clone() };
