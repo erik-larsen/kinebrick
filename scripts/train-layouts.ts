@@ -504,14 +504,16 @@ async function setTrainsOnTrack(text: string, generated = false, before?: string
     // the line and couples it, see setOnRails).
     const kept = train[0].g !== null && train.every((c, k) => k === 0 || c.g! + c.front - (train[k - 1].g! + train[k - 1].rear) < REACH);
     let cursor = train[0].g !== null ? train[0].g! + train[0].front : clearStretch(free, train.reduce((n, c) => n + c.rear - c.front + COUPLE, 0));
-    train.forEach((c, k) => {
-      const middle = cursor - c.front;
+    // A car set on the run with its middle at `middle`: turned and moved as a whole to put its
+    // wheelsets on their places, or set by its chain of pivots (each part's move).
+    // (Placed again, it forgets its last place: its parts' moves and its note in `unplaced`.)
+    const placeCar = (c: (typeof train)[number], middle: number) => {
+      const first = `p${mech.bodies[c.mine[0].body].parts[0]} (`;
+      for (let n = unplaced.length - 1; n >= 0; n--) if (unplaced[n].startsWith(first)) unplaced.splice(n, 1);
+      parts.forEach((_, i) => {
+        if (find(i) === c.car) partMove.delete(i);
+      });
       const targets = kept ? c.mine.map((r, i) => c.centers[i].clone().setY((track.under(c.centers[i], identity)?.y ?? track.head()) - radius(r))) : c.wheels.map((w, i) => at(middle + w).point.addScaledVector(new Vector3(0, 1, 0), -radius(c.mine[i])));
-      const next = train[k + 1];
-      const coupledToNext = next && coupledAsBuilt(c, next);
-      // The gap to the next car's front end: as built, if they're coupled (measured between their
-      // middles), else magnet to magnet.
-      cursor = middle + c.rear + (coupledToNext ? Math.abs(next.mean.clone().sub(c.mean).dot(c.u)) - c.rear + next.front : COUPLE);
       // Turned about the upright and moved, as one, to put its wheelsets on their places.
       const ct = targets.reduce((sum, t) => sum.add(t), new Vector3()).multiplyScalar(1 / targets.length);
       let angle: number;
@@ -526,13 +528,11 @@ async function setTrainsOnTrack(text: string, generated = false, before?: string
       } else angle = heading(at(middle).t) - heading(c.u);
       const turned = c.mean.clone().applyMatrix4(levelMove(angle, new Vector3()));
       moves.set(c.car, kept ? lifted(ct.y - c.centers.reduce((sum, p) => sum + p.y, 0) / c.centers.length) : levelMove(angle, ct.clone().sub(turned)));
-      // A car on a chain of pivots: set by them (see chainOf).
-      // (Not a car coupled as built to the next or the one before: it keeps the gap the file gives
-      // it, which the chain's place would change by a little, enough to read the two cars as one
-      // where their magnets meet, as the 7745's did.)
-      const coupledAsBuiltHere = coupledToNext || (k > 0 && coupledAsBuilt(train[k - 1], c));
+      // A car on a chain of pivots: set by them (see chainOf), coupled as built or not: a car
+      // coupled as built to the one before it is then moved along the run until their magnets
+      // stand as far apart as built (see below; decision 599).
       const cCar = cmCar(cm.bodyOf[mech.bodies[c.mine[0].body].parts[0]]);
-      const chain = kept || coupledAsBuiltHere ? 'none' : chainOf(cCar);
+      const chain = kept ? 'none' : chainOf(cCar);
       if (chain === 'not a chain') unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (its pivots make no chain)`);
       if (typeof chain === 'object') {
         let { nodes, pivots } = chain;
@@ -610,6 +610,32 @@ async function setTrainsOnTrack(text: string, generated = false, before?: string
         const mine = parts.flatMap((_, i) => (find(i) === c.car ? [i] : []));
         if (mine.every((i) => bodyMove.has(cm.bodyOf[i]))) for (const i of mine) partMove.set(i, bodyMove.get(cm.bodyOf[i])!);
         else unplaced.push(`p${mech.bodies[c.mine[0].body].parts[0]} (a body of it is joined to none of its chain)`);
+      }
+    };
+    // Where a part of a placed car now stands: its own move (a car set by its chain), or its car's.
+    const placedAt = (i: number) => partAt(i).applyMatrix4(partMove.get(i) ?? moves.get(find(i)) ?? identity);
+    train.forEach((c, k) => {
+      let middle = cursor - c.front;
+      const next = train[k + 1];
+      const coupledToNext = next && coupledAsBuilt(c, next);
+      // The gap to the next car's front end: as built, if they're coupled (measured between their
+      // middles), else magnet to magnet.
+      cursor = middle + c.rear + (coupledToNext ? Math.abs(next.mean.clone().sub(c.mean).dot(c.u)) - c.rear + next.front : COUPLE);
+      placeCar(c, middle);
+      // Coupled as built to the car before it: the two magnets kept as far apart as built (their
+      // places across the run, level), the car moved back or on along the run by what differs. A
+      // chain's places, or a curve, change the gap a little, and two magnets drawn into each other
+      // read their cars as one (the 7745's fall of 4 December).
+      const pair = k > 0 ? coupled.find(([a, b]) => [find(a), find(b)].includes(train[k - 1].car) && [find(a), find(b)].includes(c.car)) : undefined;
+      if (pair) {
+        const built = flat(partAt(pair[0])).distanceTo(flat(partAt(pair[1])));
+        for (let n = 0; n < 8; n++) {
+          const off = flat(placedAt(pair[0])).distanceTo(flat(placedAt(pair[1]))) - built;
+          if (Math.abs(off) < ALIGN_TOLERANCE) break;
+          middle -= off;
+          cursor -= off;
+          placeCar(c, middle);
+        }
       }
     });
     free = Math.max(free, cursor + GAP);
