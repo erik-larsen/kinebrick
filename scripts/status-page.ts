@@ -94,7 +94,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     ...(trains && (NOTES[set.set] || KNOWN[set.set]) ? { note: NOTES[set.set] ?? results.find((r: { why?: string[] }, i: number) => KNOWN[set.set]?.[curated[i]?.kind as 'run'] && r.why?.length)?.why?.[0] ?? '' } : {}),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
-    functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),
+    // (A train function held at a worse result than found, see holds.ts: its hold's reason.)
+    functions: results.map((r: { result: string; cause?: string; detail?: string; hold?: { reason: string } }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? (trains && r.hold ? `held: ${r.hold.reason}` : ''), times.get(i + 1) ?? null]),
     // When the sweep timed it, and at which commit.
     swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,
   });

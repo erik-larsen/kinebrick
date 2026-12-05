@@ -38,10 +38,11 @@ describe('held results', () => {
   });
 
   it("names, in the file, functions that each set's list has", () => {
-    const sets = new Set(readdirSync('data/sets').map((f) => f.replace(/\.json$/, '')));
+    // (A set's record in data/sets, or a train's in data/trains: the check holds both alike.)
+    const dirOf = new Map([...readdirSync('data/trains').map((f) => [f.replace(/\.json$/, ''), 'data/trains'] as const), ...readdirSync('data/sets').map((f) => [f.replace(/\.json$/, ''), 'data/sets'] as const)]);
     for (const h of readHolds()) {
-      expect(sets.has(h.set)).toBe(true);
-      const data = JSON.parse(readFileSync(`data/sets/${h.set}.json`, 'utf-8'));
+      expect(dirOf.has(h.set)).toBe(true);
+      const data = JSON.parse(readFileSync(`${dirOf.get(h.set)}/${h.set}.json`, 'utf-8'));
       expect(data.curated.functions[h.function - 1]).toBeTruthy();
       expect(['works', 'partly', 'no']).toContain(h.result);
       expect(h.reason.length).toBeGreaterThan(0);
