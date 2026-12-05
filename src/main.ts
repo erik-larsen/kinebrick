@@ -28,6 +28,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { AirPlay } from './airPlay.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, shapesFrom, touchingFrom, underIt } from './collisions.ts';
@@ -167,6 +168,11 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
+// The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
+// holds with the valves' levers where they stand is held so, and a valve's lever down or up drives
+// the cylinders its place feeds (see AirPlay). The set's pairings of hoseless ports are not read
+// here: a port they pair reads as fed by no lever, which leaves its cylinder to the hand (decision 578). airheld=off turns it off.
+const AIR_HELD = params.get('airheld') !== 'off';
 // A part kept turning from the start, by its place in the model file (counting from 0, as
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
@@ -663,7 +669,7 @@ async function start() {
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD });
     });
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
@@ -779,6 +785,9 @@ async function start() {
   let lifted = LIFTED;
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   kin.scrub = scrub / 100;
+  // The air at work (see AirPlay): the levers' places set the drive, held and driven each frame.
+  let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts) : null;
+  airPlay?.set(kin);
   let sliders: Slider[] = [];
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
@@ -887,6 +896,8 @@ async function start() {
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
+    airPlay = AIR_HELD ? new AirPlay(mech, parts) : null;
+    airPlay?.set(kin);
     sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
     sticks = findSticks(parts, roles, sliders);
     catches = findCatches(parts, sliders, mech.roles, catches);
@@ -1369,6 +1380,9 @@ async function start() {
       if (sense !== null) keepTurn(part, angle * sense);
     },
     onDragEnded: () => {
+      // The air's drive read afresh where the drag left the levers (see AirPlay.again): a drive the
+      // page's frames began during the drag, under its holds, stopped where it stood.
+      airPlay?.again();
       meshAfresh();
       if (slid.size) afterSlide();
     },
@@ -1459,7 +1473,7 @@ async function start() {
       .catch((err) => console.warn('switch forms', err))
       .finally(() => summary.textContent?.startsWith('Fetching parts') && (summary.textContent = ''));
   const interaction = setUpInteraction(setup);
-  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, views };
+  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, views, get airPlay() { return airPlay; } };
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
@@ -1500,6 +1514,7 @@ async function start() {
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     kin.scrub = scrub / 100;
     kin.poseAs(was.poses, was.jointAngles);
+    kin.holdByAir(was.airHeldSlides());
     for (const body of was.frozenBodies()) kin.toggleFreeze(body);
     setup.kin = kin;
     interaction.motionsChanged();
@@ -1514,6 +1529,11 @@ async function start() {
   const frameMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
   const frameMiddleNow = () => ldrawSpace.localToWorld(frameMiddle.clone().applyMatrix4(kin.poses[0]));
   onFrame = (seconds) => {
+    // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
+    if (airPlay && !interaction.dragBusy() && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+      interaction.motionsChanged();
+      showPoses();
+    }
     // The camera to the chosen view (see the Views card), after the parts have moved.
     if (!interaction.motorRunning()) return views.update();
     const before = frameMiddleNow();

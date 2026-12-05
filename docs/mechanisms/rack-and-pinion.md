@@ -4,7 +4,7 @@ A pinion drives a toothed rack in a straight line, for anything but steering: fo
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1): The handwheel on the mast's left side raises and lowers the forks: the axle across the top of the mast carries two small gears that run up and down the carriage's two long racks.
 
-Used in 25 of the 186 surveyed sets, by 30 functions. Kinebrick: 19 works, 7 partly, 4 no.
+Used in 25 of the 186 surveyed sets, by 30 functions. Kinebrick: 19 works, 8 partly, 3 no.
 
 ## By decade
 
@@ -82,7 +82,7 @@ Each detail by the set it first appears in.
 
 **1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
 
-- *slewing:* The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (no)
+- *slewing:* The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (partly)
 
 **2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
 

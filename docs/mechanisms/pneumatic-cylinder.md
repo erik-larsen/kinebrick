@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 5 works, 9 partly, 9 no, 6 skipped.
+Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 7 works, 12 partly, 4 no, 6 skipped.
 
 ## By decade
 
@@ -38,13 +38,13 @@ Each detail by the set it first appears in.
 
 **1984, [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator)**
 
-- *boom:* Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it. (no)
-- *stick:* The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip. (no)
-- *bucket:* The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links. (no)
+- *boom:* Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it. (partly)
+- *stick:* The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip. (partly)
+- *bucket:* The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links. (partly)
 
 **1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane)**
 
-- *boom:* The two pneumatic cylinders behind the cab raise and lower the boom: their piston rods slide out as the boom rises, and the cylinders tilt on their pivot axle. (works)
+- *boom:* The two pneumatic cylinders behind the cab raise and lower the boom: their piston rods slide out as the boom rises, and the cylinders tilt on their pivot axle. (partly)
 - *boom:* Pumping the spring-loaded pump on the chassis, with the valve lever on the superstructure pushed one way or the other, raises or lowers the boom. (skipped)
 
 **1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe)**
@@ -60,31 +60,31 @@ Each detail by the set it first appears in.
 
 **1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
 
-- *slewing:* The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (no)
-- *big arm:* The front valve on the cab's left side raises and lowers the big arm: a cylinder from the turntable pushes it up about its foot. (no)
-- *front arm:* The rear valve on the cab's right side raises and lowers the front arm: a cylinder along the top of the big arm tips the front arm about the big arm's top. (no)
-- *claw:* The front valve on the cab's right side opens and closes the claw: a small cylinder in the claw head pushes or pulls the inner and outer yellow fingers together or apart. (no)
+- *slewing:* The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (partly)
+- *big arm:* The front valve on the cab's left side raises and lowers the big arm: a cylinder from the turntable pushes it up about its foot. (works)
+- *front arm:* The rear valve on the cab's right side raises and lowers the front arm: a cylinder along the top of the big arm tips the front arm about the big arm's top. (works)
+- *claw:* The front valve on the cab's right side opens and closes the claw: a small cylinder in the claw head pushes or pulls the inner and outer yellow fingers together or apart. (partly)
 
 **2001, [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1)**
 
-- *boom:* One valve raises and lowers the boom: it feeds the two cylinders low down between the front wheels, which push the boom up about its pivot at the top of the black uprights; the bucket rises and falls with it. (partly)
+- *boom:* One valve raises and lowers the boom: it feeds the two cylinders low down between the front wheels, which push the boom up about its pivot at the top of the black uprights; the bucket rises and falls with it. (no)
 - *bucket:* The other valve tips the bucket: it feeds the cylinder on top of the boom, which turns the bucket on the end of the boom through a lever and two links. (partly)
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
-- *wheel-lift arm:* The valve lever on the crane base's right side sends air to the yellow cylinder under the back of the deck, which raises or lowers the wheel-lift arm. (skipped)
+- *wheel-lift arm:* The valve lever on the crane base's right side sends air to the yellow cylinder under the back of the deck, which raises or lowers the wheel-lift arm. (partly)
 
 **2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
 
 - *boom:* The hand pump on the trailer, with the left valve set, works the cylinder in the crane's red post, raising or lowering the boom on its pivot at the top of the post. (works)
-- *outer arm:* The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up. (partly)
+- *outer arm:* The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up. (works)
 
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 
 - *main boom:* The first valve on the crane base works the cylinder that raises and lowers the crane's main boom. (works)
 - *outer arm:* The second valve works the cylinder that swings the crane's outer arm with the grab up and down. (no)
 - *grab:* The third valve works the small cylinder that opens and closes the grab's jaws. (works)
-- A fourth valve on the truck, by the gearbox, is part of the air system. (no)
+- The red lever by the gearbox selects which crane mount gets the compressor's air: down the rear mount, where the crane is built (the valve's outlet 0, to the distribution block p802), up the front (outlet 1, to p1257). The crane's three valves are fed through it: its down place is the first step of functions 11 to 13. (skipped)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
@@ -98,8 +98,8 @@ Each detail by the set it first appears in.
 
 **2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
 
-- *boom:* The black gear on the machine's left, by the cab, turns a pneumatic valve that sends air to the two big yellow cylinders, raising and lowering the boom. (partly)
-- *gripper arms:* The black gear on the machine's right, by the cab, turns the second pneumatic valve, which works the small cylinder in the harvester head, opening and closing its two spiked gripper arms. (partly)
+- *boom:* The black gear on the machine's left, by the cab, turns a pneumatic valve that sends air to the two big yellow cylinders, raising and lowering the boom. (no)
+- *gripper arms:* The black gear on the machine's right, by the cab, turns the second pneumatic valve, which works the small cylinder in the harvester head, opening and closing its two spiked gripper arms. (no)
 
 ---
 

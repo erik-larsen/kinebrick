@@ -11,9 +11,14 @@ import { Vector3 } from 'three';
 // push, by the point `at` (on it as built), unless its hinge is stuck there (see
 // Kinematics.hingeStuck). With the model lifted off the ground if `lifted` (as the function, or the
 // viewer's option, has it). A motor is taken by its output, as pinsToFree takes it. With `exact`,
-// only an exact motion counts (see pinsForDrag).
-export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = false, exact = false): boolean {
+// only an exact motion counts (see pinsForDrag). `air`, where the page reads the air (see
+// airHeldAsBuilt): the cylinders' slides its air holds in that build, held so (see
+// Kinematics.holdByAir), as the page holds them: a pin that frees a part only where the air would
+// let it go frees nothing (the 8049's arm, two pins freed one by one and still held by its post's
+// cylinder).
+export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = false, exact = false, air?: (mech: Mechanism) => number[]): boolean {
   const kin = new Kinematics(mech, { lifted });
+  if (air) kin.holdByAir(air(mech));
   const body = mech.roles[part] === 'motor' ? motorOutput(mech, part) : mech.bodyOf[part];
   const link = kin.parentLink(body);
   if (kin.frames.includes(body) || !link || kin.hingeStuck(body, [at])) return false;
@@ -30,13 +35,13 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
 // `search`: freeing pins after which it still moves only on play gains it nothing, and the drag
 // keeps what it turned (the 8272 Snowmobile's ski arm, turned 0.28 rad on play, its shock near the
 // end of its travel: each drag freed one more pin, went back to its start, and ended there).
-export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, search: boolean, lifted = false, exact = false): number[] {
+export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, search: boolean, lifted = false, exact = false, air?: (mech: Mechanism) => number[]): number[] {
   if (!freeWithEveryPin(allFree, part)) return [];
   const pins = pinsToFree(allFree, part).filter((p) => !freed.has(p));
   if (!search && !exact) return pins;
-  if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact)) return pins;
+  if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact, air)) return pins;
   if (!search) return [];
-  return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact));
+  return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact, air));
 }
 
 // The friction pins a press with Shift frees (decision 173 of 2026-11-17): those that hold `part`

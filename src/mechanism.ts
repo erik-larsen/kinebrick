@@ -12,7 +12,7 @@ import { PlacedPart, PlacedPath } from './ldr.ts';
 import { buildTrack, outermostRiders, Track, wheelPairs } from './track.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
 import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
-import { holdLevers } from './valves.ts';
+import { holdLevers, leverStops } from './valves.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
 import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
@@ -97,6 +97,13 @@ export interface Joint {
   range?: [number, number];
   sliding?: [number, number];
   turns?: boolean; // a slide joint along which bodyB may also turn about the axis, relative to bodyA
+  // A turning joint with stops and places (a valve's lever on its casing, see leverStops): how far
+  // bodyB may turn against bodyA about from -> to, from where it was built (radians, as
+  // Kinematics.revoluteTurn measures it); the places it is left in (see Kinematics.snapToPlace); and
+  // the two parts that meet at a stop.
+  turnStops?: [number, number];
+  turnPlaces?: number[];
+  stopParts?: [number, number];
   // A slide that a spring holds at rest, as a shock absorber's rod in its cylinder, or that friction
   // holds, as a part's that turns on an axle (see slidingOnAxles). Free to slide,
   // but held where the question is the model at rest (see Kinematics.springRows): finding its
@@ -801,5 +808,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
       if ([...meets.values()].some((with_) => with_.some((j) => (inGroup.get(j) ?? 0) !== own && !loose.includes(j)))) drawnOn.push(frames[k]);
     });
   }
+  // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
+  leverStops(parts, bodyOf, joints);
   return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }
