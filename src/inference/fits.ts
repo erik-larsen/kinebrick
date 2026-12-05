@@ -71,6 +71,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       if (c) connections.push(c);
     }
   }
+  connections.push(...seatedShort(males, females, near, connections, align));
   // A pin or a stud that turns in a part's round hole isn't also a stud in it: a hole the data
   // gives twice, open (a hole a pin turns in) and closed at one end (read as an anti-stud), holds
   // what's in it only as the hole does. A plate with a hole (3176) on a pin through it (the 8466's
@@ -79,6 +80,43 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   // joint with no turn between the same two parts on the same axis (a half pin's end in the
   // underside of a plate, a brick on its studs) still holds.
   return connections.filter((s) => s.kind !== 'stud' || !connections.some((r) => r.kind === 'revolute' && r.male === s.male && r.female === s.female && onOneAxis(r, s, align)));
+}
+
+// A pin or axle short of its hole (decision 614): on the hole's axis, within `align` across as
+// any fit, but its end stopping up to SEAT_SHORT short of the hole along it, so that the two don't
+// overlap. Pushed in, as a real pin sits: joined as if it reached MIN_OVERLAP in, where nothing
+// else sits in that hole. Across the axis nothing changes, so a loop it closes closes on places
+// that agree (unlike a join across the axis, decision 539); the 42038's pin p562 stops 2 LDU short
+// of p559's hole, and the drive through it is read.
+export const SEAT_SHORT = 2;
+function seatedShort(males: WorldCylinder[], females: WorldCylinder[], near: (m: WorldCylinder) => WorldCylinder[], made: Connection[], align: number): Connection[] {
+  const length = (c: WorldCylinder) => c.secs.reduce((sum, sec) => sum + sec.length, 0);
+  // Whether a male point of another part already sits in the hole `f`.
+  const taken = (f: WorldCylinder) => males.some((o) => o.part !== f.part && axialOverlap(o, f, align) !== null);
+  const joined = new Set(made.map((c) => `${c.male},${c.female}`));
+  const seated: Connection[] = [];
+  for (const m of males) {
+    if (!goesInForTechnic(m)) continue;
+    for (const f of near(m)) {
+      if (f.part === m.part || !opensForTechnic(f) || joined.has(`${m.part},${f.part}`)) continue;
+      if (new Vector3().crossVectors(m.dir, f.dir).length() > ANGLE_TOLERANCE) continue;
+      const offset = new Vector3().subVectors(f.start, m.start);
+      const along = offset.dot(m.dir);
+      if (offset.clone().addScaledVector(m.dir, -along).length() > align) continue;
+      const fEnd = along + (f.dir.dot(m.dir) > 0 ? 1 : -1) * length(f);
+      const [fLo, fHi] = [Math.min(along, fEnd), Math.max(along, fEnd)];
+      // How far the hole lies past the pin's end (or before its start), along the pin's axis.
+      const gap = fLo >= length(m) ? fLo - length(m) : fHi <= 0 ? -fHi : -1;
+      if (gap < 0 || gap > SEAT_SHORT || taken(f)) continue;
+      const push = (fLo >= length(m) ? 1 : -1) * (gap + MIN_OVERLAP);
+      const c = connect({ ...m, start: m.start.clone().addScaledVector(m.dir, push) }, f, align);
+      if (c) {
+        seated.push(c);
+        joined.add(`${m.part},${f.part}`);
+      }
+    }
+  }
+  return seated;
 }
 
 // Whether two connections lie on one axis: parallel, and each one's line through the other's.
