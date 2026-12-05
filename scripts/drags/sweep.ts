@@ -634,16 +634,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const shiftMoves = parts.map(moveOf);
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
             const rebuilt = k.mech !== mechBefore;
-            // A valve's lever goes back to the middle, as a hand puts it, which holds what its place
-            // drove; not restored: after a drive a restored snapshot leaves the lever's hinge turning
-            // 0 (the solver owner's, reported with restore-after-drive-repro.ts). The next way begins
-            // from there, as the check works the lever.
-            if (airLever) {
-              turn(-went);
-              k.airPlay.set(k.kin);
-            }
-            if (!rebuilt && !airLever) k.kin.restore(snap);
-            if (!rebuilt && !airLever && k.mech.roles[control] !== 'motor') {
+            if (!rebuilt) k.kin.restore(snap);
+            // A valve's lever restored to where it began: its drive taken afresh from there.
+            if (airLever) k.airPlay.again();
+            if (!rebuilt && k.mech.roles[control] !== 'motor') {
               const t1 = performance.now();
               turn(way * step);
               nextCall = performance.now() - t1;
@@ -826,15 +820,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // fits it no more (the 42037's function 4: 181 joint angles put on 214, its poses not numbers,
         // and the aim's pointer not a number): the way begins where the last ended, as before
         // decision 493, and its drag says so (fromLast).
-        // A valve's lever begins each way where the last left it (see part A: not restored after a drive).
-        const fromLast = !firstWay && (airLeverB || !(await v.page.evaluate(() => {
+        const fromLast = !firstWay && !(await v.page.evaluate(() => {
           const k = (window as any).kinebrick;
           const b = (window as any).sweepB;
           if (k.mech !== b.mech) return false;
           k.kin.restore(b.snap);
           k.setup.onMoved();
           return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
-        })));
+        }));
         firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);

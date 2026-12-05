@@ -1083,19 +1083,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const checkByLever = (fn: Fn, lever: ValveLever): Checked => {
     const t0 = Date.now();
     const why: string[] = [];
-    // Worked in a solver of its own, made from the model as read, and left so: after a drive, a
-    // snapshot restored leaves a lever's hinge turning 0 (the solver owner's, reported with
-    // restore-after-drive-repro.ts), and the next function's lever would not turn.
-    const was = { parts, mech, kin };
-    const own = new Kinematics(mech, { lifted });
-    own.scrub = kin.scrub;
-    use({ parts, mech, kin: own });
-    const freedBefore = freed;
-    const done = (r: Checked): Checked => {
-      use(was);
-      freed = freedBefore;
-      return r;
-    };
+    // From the model as loaded, as a control's way begins (see workWay).
+    use(asLoaded);
+    kin.reset();
+    freed = new Set();
+    slid = new Set();
     for (const f of fn.first ?? []) {
       const b = worked(part(f.control));
       const went = kin.parentLink(b) ? turn(b, f.by) : 0;
@@ -1146,12 +1138,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     stopping = collide ? collisionsNow() : null;
     stoppedBy = null;
     const lb = mech.bodyOf[lever.lever];
-    if (!kin.parentLink(lb)) return done({ result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' });
+    if (!kin.parentLink(lb)) return { result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' };
     const angle = () => leverAngleNow(lever, parts, mech, (b) => kin.poses[b]);
     const cylinderRef = name;
     const air: NonNullable<Checked['air']> = [];
     const wrongWay: string[] = [];
     const strokes = new Map<string, Record<string, 'extend' | 'retract'>>();
+    // The travel rule (decision 584): each driven cylinder goes at least a quarter of its stroke, or
+    // to its end where that is nearer, at one place at least. Else a drive stopped after a hair (the
+    // 8868's slew, 0.53 LDU, where a hose's tube end met a liftarm) passed as a drive. Each driven
+    // cylinder's whole stroke, in LDU, and those that went far enough at some place. Measured at each
+    // place from where the place began: the up place from where the down place left it.
+    const travel = new Map<string, number>();
+    const farEnough = new Set<string>();
     // As a hand works it (decision 559): to down and back to the middle, then to up and back, the
     // air holding in the middle what its place drove.
     const toMiddle = () => {
@@ -1196,6 +1195,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const ref = cylinderRef(d.cylinder);
         const out = (kin.slideOffset(d.joint) - from.get(d.joint)!) * d.way * (d.stroke === 'extend' ? 1 : -1);
         drove[ref] = round(out);
+        const went = Math.abs(kin.slideOffset(d.joint) - from.get(d.joint)!);
+        const range = mech.joints[d.joint].range;
+        if (range) {
+          const room = d.way > 0 ? range[1] - from.get(d.joint)! : from.get(d.joint)! - range[0];
+          travel.set(ref, range[1] - range[0]);
+          // Or held short by another cylinder of the drive that reached its end (the 8868's slew: p1407
+          // at its end after 5 LDU, its partner p1410 stuck there): what the pair's ends allow.
+          const pairEnd = stopped[ref] === 'stuck' && Object.values(stopped).includes('end');
+          if (went >= 1 && (went >= Math.min((range[1] - range[0]) / 4, room) - 0.05 || pairEnd)) farEnough.add(ref);
+        } else if (went >= 1) farEnough.add(ref);
         strokes.set(ref, { ...(strokes.get(ref) ?? {}), [place]: d.stroke });
         const expected = fn.ways?.[ref]?.[place];
         if (expected && expected !== d.stroke) wrongWay.push(`${ref} ${place}: ${d.stroke}, ${expected} expected`);
@@ -1214,10 +1223,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const droveAny = air.some((a) => Object.values(a.drove).some((x) => Math.abs(x) >= 1));
     const firstShort = why.some((w) => w.includes('worked first'));
     if (wrongWay.length) why.push(...wrongWay.map((w) => `the way: ${w}`));
-    const works = !firstShort && droveAny && !still.length && !wrong.length && !wrongWay.length;
+    const short = [...travel.keys()].filter((ref) => !farEnough.has(ref));
+    for (const ref of short) why.push(`${ref} went less than a quarter of its ${round(travel.get(ref)!)} LDU stroke at each place, and stopped short of its end`);
+    const works = !firstShort && droveAny && !still.length && !wrong.length && !wrongWay.length && !short.length;
     const result: Result = works ? 'works' : movedAny.size || droveAny ? 'partly' : 'no';
-    const cause: Cause | undefined = works ? undefined : firstShort ? 'first-failed' : !droveAny ? (air.some((a) => Object.keys(a.drove).length) ? 'stopped-early' : 'not-driven') : wrong.length ? 'stay-forced' : wrongWay.length ? 'other-motion' : 'not-driven';
-    return done({
+    const cause: Cause | undefined = works ? undefined : firstShort ? 'first-failed' : !droveAny ? (air.some((a) => Object.keys(a.drove).length) ? 'stopped-early' : 'not-driven') : wrong.length ? 'stay-forced' : wrongWay.length ? 'other-motion' : short.length ? 'short-travel' : 'not-driven';
+    return {
       result,
       ...(freedFor.length ? { freed: freedFor.length, freedFor } : {}),
       turned: [[round(lever.places.down - lever.places.middle), round(lever.places.up - lever.places.middle)]],
@@ -1225,9 +1236,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       ...(wrong.length ? { wrong } : {}),
       air,
       ...(why.length ? { why } : {}),
-      ...(cause ? { cause, ...(still.length ? { detail: still[0] } : {}) } : {}),
+      ...(cause ? { cause, ...(still.length ? { detail: still[0] } : cause === 'short-travel' ? { detail: short[0] } : {}) } : {}),
       seconds: round((Date.now() - t0) / 1000),
-    });
+    };
   };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);

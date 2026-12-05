@@ -36,6 +36,9 @@ export const CAUSES = {
   // the give of its pins and a bending shaft, which is for the dynamics, not this reading.
   'one-link-too-many': { owner: 'solver', says: 'A loop moves only to first order where it was built: rigid parts bind at once, where the real set gives a little at its pins' },
   'too-little': { owner: 'solver', says: 'The control went far enough, but a part it must move hardly moved' },
+  // A function worked by a valve's lever whose drive went less than a quarter of a cylinder's
+  // stroke at each place, short of its end (the travel rule, decision 584).
+  'short-travel': { owner: 'solver', says: "A cylinder the lever's air drives went less than a quarter of its stroke, short of its end" },
   'stay-forced': { owner: 'function lists', says: 'A part that should stay has to move whenever the control does' },
   'stay-chosen': { owner: 'solver', says: 'A part that should stay moved, though the control can move without it' },
   // A wheel, track, engine or shaft (see endless.ts) that a collision stops, where the real part
