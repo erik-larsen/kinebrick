@@ -27,7 +27,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Box3, Matrix4, Vector3 } from 'three';
-import { parseModel } from '../src/ldr.ts';
+import { ADDED, parseModel, PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
 import { applyErrata } from '../src/errata.ts';
 import { drawnDirectly } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
@@ -254,17 +254,35 @@ const pieceLines: Record<string, string[]> = JSON.parse(readFileSync('packed/pie
 const readText = (text: string) => parseModel(text, (n) => drawnDirectly(n, primitives), (n) => pieceLines[n] ?? null).parts;
 
 // For each part the model places (in the order parseModel gives them), the line of the main
-// model it comes from: its own, or the submodel's that places it.
+// model it comes from: its own, or the submodel's that places it. A part read as its pieces
+// numbered after the model's other parts (PIECES_AFTER, the winch 73037's) or last (PIECES_LAST)
+// has only its first piece in its own place; the rest come after every other part of the main
+// model (before its added lines, ADDED) or at the very end, and map to the line of the part they
+// are pieces of (decision 607).
 function lineOfEachPart(lines: string[]): number[] {
   const [start, end] = mainRange(lines);
+  // A part's pieces as they'd be read in place: only the first of those numbered after or last.
+  const inPlace = (n: string) => {
+    const own = pieceLines[n];
+    if (!own || !own.some((l) => [PIECES_AFTER, PIECES_LAST].includes(l.trim()))) return own ?? null;
+    return own.filter((l) => /^\s*1\s/.test(l)).slice(0, 1);
+  };
+  const lastOnes = (n: string) => (pieceLines[n]?.some((l) => l.trim() === PIECES_LAST) ? pieceLines[n] : inPlace(n));
   const of: number[] = [];
+  const after: number[] = [];
+  const last: number[] = [];
   for (let i = start; i < end; i++) {
+    if (lines[i].trim() === ADDED) of.push(...after.splice(0));
     if (!/^\s*1\s/.test(lines[i])) continue;
-    const alone = [...lines.slice(0, start), ...(start < end && /FILE/i.test(lines[start]) ? [lines[start]] : []), lines[i], ...lines.slice(end)];
-    const count = readText(alone.join('\n')).length;
-    for (let k = 0; k < count; k++) of.push(i);
+    const alone = [...lines.slice(0, start), ...(start < end && /FILE/i.test(lines[start]) ? [lines[start]] : []), lines[i], ...lines.slice(end)].join('\n');
+    const all = readText(alone).length;
+    const own = parseModel(alone, (n) => drawnDirectly(n, primitives), inPlace).parts.length;
+    const withLast = parseModel(alone, (n) => drawnDirectly(n, primitives), lastOnes).parts.length;
+    for (let k = 0; k < own; k++) of.push(i);
+    for (let k = own; k < all - (withLast - own); k++) after.push(i);
+    for (let k = 0; k < withLast - own; k++) last.push(i);
   }
-  return of;
+  return [...of, ...after, ...last];
 }
 
 // The model's mechanism, read as the scripts read an OMR set.

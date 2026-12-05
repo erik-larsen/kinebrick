@@ -1511,3 +1511,9 @@
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=270 8 10]
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=270 8 30]
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=270 8 50]
+0 FILE 3752.dat
+0 // Winch 2 x 4 x 2 Drum: the drum the winch (73037) holds, read as its own piece (73037 has role "pieces"), with its crank. By its shape, its shaft runs along x through its middle, 4 LDU round (its 4-4cyli at x -40 to -19 and 19 to 41), the spool's flanges and the crank's wheel on it, the crank's handle at x 75, y 16. Its shaft, whole, from x -40 to 41, open at both ends: it turns in the winch's frame (3750c01). The shadow library has no file for it. Decision 598
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 81] [center=true] [pos=0.5 0 0] [ori=0 -1 0 1 0 0 0 0 1]
+0 FILE 3750c01.dat
+0 // Winch 2 x 4 x 2 Body: the bore its drum (3752, placed at y 18 in 73037) turns in, through its two end walls (its base, 3750, from x -40 to 40), along x at y 18, 4 LDU round as the drum's shaft. Decision 598
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 80] [center=true] [pos=0 18 0] [ori=0 -1 0 1 0 0 0 0 1]
