@@ -1088,13 +1088,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     kin.reset();
     freed = new Set();
     slid = new Set();
-    // And left so, its air held as built: else the model as loaded kept the holds of the lever's
-    // middle, where the drive left each cylinder, and the next function began with a cylinder held
-    // away from where it stands (the 8049's fn6 after its lever functions, stopped early).
+    // And left so: reset puts the air back as built too (the solver owner's mend of reset), so the
+    // next function begins with every cylinder held where it stands.
     const done = (r: Checked): Checked => {
       use(asLoaded);
       kin.reset();
-      if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts, pairings));
       return r;
     };
     for (const f of fn.first ?? []) {
@@ -1194,7 +1192,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           going.delete(st.joint);
           // A drive stopped where parts meet: the pair; at another slide's or joint's limit: that.
           const met = stoppedBy as [number, number] | null;
-          const by = st.why !== 'blocked' ? '' : met ? `: ${name(met[0])} meets ${name(met[1])}` : limitBy !== null ? `: ${name((limitBy as [number, number])[0])} and ${name((limitBy as [number, number])[1])} at the end of their travel` : '';
+          const by = st.why !== 'blocked' ? '' : met ? (met[0] === met[1] ? `: ${name(met[0])} goes below the ground` : `: ${name(met[0])} meets ${name(met[1])}`) : limitBy !== null ? `: ${name((limitBy as [number, number])[0])} and ${name((limitBy as [number, number])[1])} at the end of their travel` : '';
           stopped[cylinderRef(active.find((x) => x.joint === st.joint)!.cylinder)] = st.why + by;
         }
         if (r.went.every((w) => Math.abs(w) < 1e-6)) break;
