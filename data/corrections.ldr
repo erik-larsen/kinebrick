@@ -988,6 +988,8 @@
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 20] [pos=10 72 110]
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 20] [pos=30 72 90]
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 20] [pos=30 72 110]
+0 // And where it sits on the base (x580): the two are one LEGO element, the 4.5V train motor 4 x 12 x 4, drawn as two parts for their two colours, so one rigid fit holds them as one: an axle pair in the middle of the face both draw at the motor's end, z -80, from y 64 to 88 and x -28 to 28 (vertices both parts' lines share: (+-28, 64, -80), (+-28, 88, -80)), along z. Decision 592
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 4 4] [center=true] [pos=0 76 -80] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 112-2 - x580.dat
 0 // Electric Train Motor 4 x 12 x 4 - Base: an unofficial part, Michael Heidemann's (2004), embedded in the OMR's 112-2 file under that file's own name; the library has none. The bores its four wheels' metal axles (269, radius 4) turn in, along x at y 82 and z 60 and -60, through its end walls from 36 to 40 LDU either side of its middle: its own lower half cylinders there (the file's lines 859, 865, 897 and 903), the cover (x579) holding the upper halves (its lines 676, 678, 680 and 682). Decision 581
@@ -995,6 +997,8 @@
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=-38 82 60] [ori=0 -1 0 1 0 0 0 0 1]
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=38 82 -60] [ori=0 -1 0 1 0 0 0 0 1]
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 4] [center=true] [pos=-38 82 -60] [ori=0 -1 0 1 0 0 0 0 1]
+0 // And the cover's tie, as the cover's note says: the matching axle hole in the face both draw at the motor's end, at (0, 76, -80), along z. Decision 592
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 4 4] [center=true] [pos=0 76 -80] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 593.dat
 0 // Electric 4.5V Battery Box 7 x 11 x 3 Type 2 Base: the library's data gives it only the two holes at its end. Its underside takes studs round its 45 tubes (its own stud4.dat lines, at y 4, turned over: its bottom at y 8), at the four corners of each, 66 places; so the 112-2's battery box stands on the bricks under it, where it rode with a wheel as a loose part. Decision 585
