@@ -602,7 +602,12 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
                 went = turn(way * asked);
                 // A valve's lever (decision 574): the air's drive its place sets, run as the page's
                 // frames run it (AirPlay), half a second a frame, till every driven cylinder stops.
-                if (airLever) k.airPlay.runToStop(k.kin, () => k.setup.blockedBy() === null);
+                // The pins that hold a driven cylinder freed first, as the page's frame frees them
+                // before it drives (see freeDrivePins in main.ts).
+                if (airLever) {
+                  k.freeDrivePins();
+                  k.airPlay.runToStop(k.kin, () => k.setup.blockedBy() === null);
+                }
               } finally {
                 k.setup.blockedBy = blockedBy;
                 k.kin.onRestore = null;
