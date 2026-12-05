@@ -426,7 +426,10 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   } else {
     // A line: to the end it goes towards, then back to the other.
     // (Stopped at an end by something there, it has reached that end: that's no fault.)
-    const atEnd = () => bufferNear(track, riders.map((_, i) => track.placeOf(i)!), stopped ? STOPPED_AT_END : AT_END);
+    // (Only the train's own wheelsets: measure, which keeps each rider's place on the track, keeps
+    // no other vehicle's, whose place would be as it stood: decision 591.)
+    const own = riders.flatMap((r, i) => (!wheelsets.length || wheelsets.includes(r.body) ? [i] : []));
+    const atEnd = () => bufferNear(track, own.map((i) => track.placeOf(i)!), stopped ? STOPPED_AT_END : AT_END);
     await go(1, () => false, most);
     const there = travelled;
     const firstEnd = atEnd();

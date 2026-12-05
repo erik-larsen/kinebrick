@@ -458,6 +458,14 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-down) | handwheel-down | moves `3736.dat` to -90 -198 -100 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
+| [4555-1](#4555-1-gantry-wheel-line-230-on-its-pin) | gantry-wheel-line-230-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 788 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-231-on-its-pin) | gantry-wheel-line-231-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 812 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-234-on-its-pin) | gantry-wheel-line-234-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 453 813 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-235-on-its-pin) | gantry-wheel-line-235-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 453 788.999 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-239-on-its-pin) | gantry-wheel-line-239-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 53 13 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-240-on-its-pin) | gantry-wheel-line-240-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 53 -11.001 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-242-on-its-pin) | gantry-wheel-line-242-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 142 53 -13 | Proposed, not applied until signed off |
+| [4555-1](#4555-1-gantry-wheel-line-243-on-its-pin) | gantry-wheel-line-243-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 142 53 11.001 | Proposed, not applied until signed off |
 | [7817-1](#7817-1-crane-on-its-turntable) | crane-on-its-turntable | moves `7817 - crane.ldr` (in `7817 - wagon.ldr`) to 0 -96 45.5188 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
@@ -800,6 +808,118 @@ Added to the main model:
 1 0 0 -198 -100 -1 0 0 0 1 0 0 0 -1 3737.dat
 1 7 90 -198 -100 0 0 1 0 1 0 -1 0 0 3647.dat
 ```
+
+### 4555-1: gantry-wheel-line-230-on-its-pin
+
+Proposed, not applied until signed off.
+
+In '4555 - gantry.ldr' (the OMR file's lines 156 on) the gantry's eight wheels (2927, Train Wheel Tiny; lines 230, 231, 234, 235, 239, 240, 242, 243) stand 3 LDU across and 1 LDU down from the pins of the four plates they turn on (4870, Plate 2 x 2 with 2 Wheel Pins; lines 233, 236, 241, 244): by the 4870's own geometry its pins (its wpin lines) are at (+-2, 29, 16), so the plate at line 233, at (130, 424, 800) turned a quarter round y, has its pin at x 146, y 453, and its wheels (lines 230, 231) stand at x 143, y 454; the same at all four. So no wheel is on its pin: all eight are read as bodies joined to nothing, and the four 4870s are loose. Two ways mend it; the shapes bear this one: as the file stands, each wheel's tread (radius 10) lies on the top of the runway rail under it (3228b, top at y -32 in the main model, the wheel's centre at -42); moved onto its pin, along the rail and 1 up, its tread stands 1 LDU above the rail. Moving the 4870s instead, 3 LDU across their plates, would take their studs 3 LDU off the plates' anti-studs, past the fit's tolerance. The booklet cannot show 3 LDU. The figures were checked by the orchestrator from the file's lines (decision 589).
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 143 454 788 1 0 0 0 1 0 0 0 1 2927.dat
+```
+
+is read with its part at 146 453 788.
+
+### 4555-1: gantry-wheel-line-231-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 143 454 812 -1 0 0 0 1 0 0 0 -1 2927.dat
+```
+
+is read with its part at 146 453 812.
+
+### 4555-1: gantry-wheel-line-234-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 -162 454 813 -1 0 0 0 1 0 0 0 -1 2927.dat
+```
+
+is read with its part at -165 453 813.
+
+### 4555-1: gantry-wheel-line-235-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 -162 454 788.999 1 0 0 0 1 0 0 0 1 2927.dat
+```
+
+is read with its part at -165 453 788.999.
+
+### 4555-1: gantry-wheel-line-239-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 -162 54 13 -1 0 0 0 1 0 0 0 -1 2927.dat
+```
+
+is read with its part at -165 53 13.
+
+### 4555-1: gantry-wheel-line-240-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 -162 54 -11.001 1 0 0 0 1 0 0 0 1 2927.dat
+```
+
+is read with its part at -165 53 -11.001.
+
+### 4555-1: gantry-wheel-line-242-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 139 54 -13 1 0 0 0 1 0 0 0 1 2927.dat
+```
+
+is read with its part at 142 53 -13.
+
+### 4555-1: gantry-wheel-line-243-on-its-pin
+
+Proposed, not applied until signed off.
+
+As gantry-wheel-line-230-on-its-pin: the same 3 LDU across and 1 up, onto its 4870's pin.
+
+In `4555 - gantry.ldr`, the line
+
+```
+1 0 139 54 11.001 -1 0 0 0 1 0 0 0 -1 2927.dat
+```
+
+is read with its part at 142 53 11.001.
 
 ### 7817-1: crane-on-its-turntable
 
