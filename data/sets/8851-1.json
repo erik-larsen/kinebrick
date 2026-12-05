@@ -181,15 +181,14 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "b55b276b",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 6,
+    "seconds": 7,
     "counts": {
-      "partly": 4,
-      "wrong amount": 2,
+      "works": 4,
       "skipped": 1,
-      "works": 1
+      "partly": 1
     },
     "loose": [
       "p262 128",
@@ -215,21 +214,18 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.52,
             -0.52
           ]
         ],
-        "wrong": [
-          "p1070 4700 against p1034 3703"
-        ],
         "air": [
           {
             "place": "down",
             "drove": {
-              "p264 4701": -16.53
+              "p264 4701": -16.28
             },
             "stopped": {
               "p264 4701": "blocked: p1070 4700 goes below the ground"
@@ -239,15 +235,12 @@
               "p261 337",
               "p1034 3703",
               "p1070 4700"
-            ],
-            "wrong": [
-              "p1070 4700 against p1034 3703"
             ]
           },
           {
             "place": "up",
             "drove": {
-              "p264 4701": 42.91
+              "p264 4701": 42.65
             },
             "stopped": {
               "p264 4701": "blocked: p261 337 meets p1045 3713"
@@ -257,35 +250,24 @@
               "p261 337",
               "p1034 3703",
               "p1070 4700"
-            ],
-            "wrong": [
-              "p1070 4700 against p1034 3703"
             ]
           }
         ],
-        "why": [
-          "down: p1070 4700 against p1034 3703 moved",
-          "up: p1070 4700 against p1034 3703 moved"
-        ],
-        "cause": "stay-forced",
         "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.52,
             -0.52
           ]
         ],
-        "wrong": [
-          "p1070 4700 against p1034 3703"
-        ],
         "air": [
           {
             "place": "down",
             "drove": {
-              "p1050 4701": -4.97
+              "p1050 4701": -5.2
             },
             "stopped": {
               "p1050 4701": "blocked"
@@ -294,47 +276,32 @@
               "p1034 3703 against p1038 3703",
               "p1047 337 against p1038 3703",
               "p1070 4700 against p1038 3703"
-            ],
-            "wrong": [
-              "p1070 4700 against p1034 3703"
             ]
           },
           {
             "place": "up",
             "drove": {
-              "p1050 4701": 9.51
+              "p1050 4701": 62.06
             },
             "stopped": {
-              "p1050 4701": "blocked: p1070 4700 meets p1072 4265a"
+              "p1050 4701": "end"
             },
             "movedParts": [
               "p1034 3703 against p1038 3703",
               "p1047 337 against p1038 3703",
               "p1070 4700 against p1038 3703"
-            ],
-            "wrong": [
-              "p1070 4700 against p1034 3703"
             ]
           }
         ],
-        "why": [
-          "down: p1070 4700 against p1034 3703 moved",
-          "up: p1070 4700 against p1034 3703 moved",
-          "p1050 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
-        ],
-        "cause": "stay-forced",
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.52,
             -0.52
           ]
-        ],
-        "still": [
-          "p1070 4700 against p1034 3703"
         ],
         "air": [
           {
@@ -346,6 +313,7 @@
               "p1055 4701": "end"
             },
             "movedParts": [
+              "p1070 4700 against p1034 3703",
               "p1058 337 against p1034 3703",
               "p1062 4263 against p1034 3703"
             ]
@@ -353,20 +321,19 @@
           {
             "place": "up",
             "drove": {
-              "p1055 4701": 19.51
+              "p1055 4701": 57.95
             },
             "stopped": {
-              "p1055 4701": "blocked: p1070 4700 meets p1072 4265a"
+              "p1055 4701": "blocked: p1058 337 meets p1081 3713"
             },
             "movedParts": [
+              "p1070 4700 against p1034 3703",
               "p1058 337 against p1034 3703",
               "p1062 4263 against p1034 3703"
             ]
           }
         ],
-        "cause": "not-driven",
-        "detail": "p1070 4700 against p1034 3703",
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "skipped",
@@ -628,16 +595,16 @@
             0.1
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.4
       }
     ],
-    "peak": 486,
+    "peak": 490,
     "replay": {
       "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "eccac5b19e16fe74e7436a5292404cae1d074633603efc0fdb9ecde5ee12aa0f"
+      "readings": "7439cfe6791174c6edc7dc38136c00eed6ed1f90c61fb8b7c9d5987d7cd222ae"
     }
   }
 }
