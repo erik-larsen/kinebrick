@@ -240,10 +240,10 @@
     ]
   },
   "generated": {
-    "commit": "6f9f8140",
+    "commit": "cb288d21",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 58,
+    "seconds": 54,
     "counts": {
       "works": 6,
       "partly": 2,
@@ -446,7 +446,7 @@
             ]
           ]
         ],
-        "seconds": 5.9
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -504,7 +504,7 @@
             ]
           ]
         ],
-        "seconds": 3.5
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -570,7 +570,7 @@
           [],
           []
         ],
-        "seconds": 13.2
+        "seconds": 11.4
       },
       {
         "result": "works",
@@ -790,7 +790,7 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 24.9
+        "seconds": 21.9
       },
       {
         "result": "partly",
@@ -810,27 +810,29 @@
             {
               "place": "down",
               "drove": {
-                "p1407 2793": 0.53,
-                "p1410 2793": -0.53
+                "p1407 2793": 5,
+                "p1410 2793": -5
               },
               "stopped": {
-                "p1407 2793": "blocked",
-                "p1410 2793": "blocked"
+                "p1407 2793": "end",
+                "p1410 2793": "stuck"
               },
               "movedParts": [
                 "p2045 2855",
-                "p2420 2717"
+                "p2420 2717",
+                "p1409 2796c01 against p1407 2793",
+                "p1412 2796c01 against p1410 2793"
               ]
             },
             {
               "place": "up",
               "drove": {
-                "p1407 2793": -1.08,
-                "p1410 2793": 1.08
+                "p1407 2793": -13.42,
+                "p1410 2793": 13.42
               },
               "stopped": {
-                "p1407 2793": "blocked",
-                "p1410 2793": "blocked"
+                "p1407 2793": "blocked: p2877 2730 meets p3203 2905",
+                "p1410 2793": "blocked: p2877 2730 meets p3203 2905"
               },
               "movedParts": [
                 "p2045 2855",
@@ -840,7 +842,7 @@
               ]
             }
           ],
-          "seconds": 1
+          "seconds": 1.7
         }
       },
       {
@@ -855,10 +857,10 @@
           {
             "place": "down",
             "drove": {
-              "p2183 2793": 1.81
+              "p2183 2793": 13.04
             },
             "stopped": {
-              "p2183 2793": "blocked"
+              "p2183 2793": "end"
             },
             "movedParts": [
               "p2459 4519 against p2420 2717",
@@ -868,7 +870,7 @@
           {
             "place": "up",
             "drove": {
-              "p2183 2793": -2.95
+              "p2183 2793": -14.76
             },
             "stopped": {
               "p2183 2793": "blocked"
@@ -879,7 +881,7 @@
             ]
           }
         ],
-        "seconds": 1.3
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -917,7 +919,7 @@
             ]
           }
         ],
-        "seconds": 0.9
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -967,7 +969,7 @@
           "down: p3207 3704 against p2831 4519 moved"
         ],
         "cause": "stay-forced",
-        "seconds": 3.2
+        "seconds": 3.1
       },
       {
         "result": "skipped",
@@ -978,9 +980,9 @@
         "seconds": 0
       }
     ],
-    "peak": 822,
+    "peak": 804,
     "replay": {
-      "code": "7cf4c2996343a387d04edb98668d3e52f01736f9a4a9c4d5690ffad0fb7c509b",
+      "code": "9029cbba9bf72405e77b2e1b691f0d9a17acf8bbb14a7fc1cba2a1b370e3222e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "bc26b5e5d075f31c610a77ce5e48c26205c9660ca6b1e525ac53ef2994b45057",
       "plan": "one",

@@ -181,7 +181,7 @@
     ]
   },
   "generated": {
-    "commit": "6f9f8140",
+    "commit": "cb288d21",
     "freeParts": "wheels",
     "date": "2026-12-05",
     "seconds": 5,
@@ -247,10 +247,10 @@
           {
             "place": "up",
             "drove": {
-              "p264 4701": 35.23
+              "p264 4701": 9.05
             },
             "stopped": {
-              "p264 4701": "end"
+              "p264 4701": "blocked: p1042 4263 meets p1098 3020"
             },
             "movedParts": [
               "p1038 3703",
@@ -265,10 +265,11 @@
         ],
         "why": [
           "down: p1070 4700 against p1034 3703 moved",
-          "up: p1070 4700 against p1034 3703 moved"
+          "up: p1070 4700 against p1034 3703 moved",
+          "p264 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
         ],
         "cause": "stay-forced",
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -297,10 +298,10 @@
           {
             "place": "up",
             "drove": {
-              "p1050 4701": 57.24
+              "p1050 4701": 17.58
             },
             "stopped": {
-              "p1050 4701": "end"
+              "p1050 4701": "blocked: p1070 4700 meets p1072 4265a"
             },
             "movedParts": [
               "p1034 3703 against p1038 3703",
@@ -313,10 +314,11 @@
           }
         ],
         "why": [
-          "up: p1070 4700 against p1034 3703 moved"
+          "up: p1070 4700 against p1034 3703 moved",
+          "p1050 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
         ],
         "cause": "stay-forced",
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -343,10 +345,10 @@
           {
             "place": "up",
             "drove": {
-              "p1055 4701": 45.61
+              "p1055 4701": 15.06
             },
             "stopped": {
-              "p1055 4701": "stuck"
+              "p1055 4701": "blocked: p1070 4700 meets p1072 4265a"
             },
             "movedParts": [
               "p1058 337 against p1034 3703",
@@ -354,9 +356,12 @@
             ]
           }
         ],
-        "cause": "not-driven",
+        "why": [
+          "p1055 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
+        ],
+        "cause": "short-travel",
         "detail": "p1070 4700 against p1034 3703",
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -414,7 +419,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -621,9 +626,9 @@
         "seconds": 1
       }
     ],
-    "peak": 493,
+    "peak": 501,
     "replay": {
-      "code": "7cf4c2996343a387d04edb98668d3e52f01736f9a4a9c4d5690ffad0fb7c509b",
+      "code": "9029cbba9bf72405e77b2e1b691f0d9a17acf8bbb14a7fc1cba2a1b370e3222e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
