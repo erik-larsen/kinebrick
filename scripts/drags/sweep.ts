@@ -961,10 +961,13 @@ async function turnsPlain(v: Viewer, control: number): Promise<boolean> {
   }, control);
 }
 
-async function firstSteps(v: Viewer, first: { control: string; by: number; slide?: boolean }[]): Promise<string[]> {
+async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[]): Promise<string[]> {
   const notDone: string[] = [];
   for (const step of first) {
     const part = refOf(step.control).part;
+    const by = step.by ?? 0;
+    // A selector set by place (decision 623): the ring's target, the part it stands against.
+    const target = step.place !== undefined ? refOf(step.place).part : null;
     if (step.slide) {
       // A slide on the part's axle, as a user does it (decision 279, item 4): Shift pressed on the
       // part asks for the slide (setup.slideOnAxle), then a drag along it, which pushes its slide
@@ -1002,10 +1005,10 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
           k.setup.onDragEnded();
           return moved;
         },
-        { part, by: step.by },
+        { part, by: by },
       );
-      if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${step.by} (it can't slide on its axle in the viewer)`);
-      else if (went < 0.9 * Math.abs(step.by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(step.by)} LDU`);
+      if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
+      else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
       // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
       // collision test ready for it, where a fixed 2 s stood.)
       await frames(v.page);
@@ -1021,13 +1024,14 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
     }, part);
     if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
     const done = await v.page.evaluate(
-      ({ part, by }) => {
+      ({ part, by, target }) => {
         const k = (window as any).kinebrick;
         // A driving ring is slid by hand, `by` LDU, to the click-in place nearest that, as a drag
-        // on it does (the viewer's shiftTowards), and as the check does it.
+        // on it does (the viewer's shiftTowards), and as the check does it; with a place, to the
+        // click-in place at which it stands against that part (the viewer's placeToward).
         const slide = k.setup.slideOf?.(part);
         if (slide) {
-          const wanted = slide.position + by;
+          const wanted = target !== null ? k.placeToward(part, target) : slide.position + by;
           const nearest = slide.positions.reduce((best: number, p: number) => (Math.abs(p - wanted) < Math.abs(best - wanted) ? p : best));
           if (Math.abs(nearest - slide.position) < 1e-6) return false;
           // A ring a changeover catch holds: slid by hand in the viewer, it goes back where the
@@ -1081,9 +1085,9 @@ async function firstSteps(v: Viewer, first: { control: string; by: number; slide
         k.setup.onDragEnded();
         return done;
       },
-      { part, by: step.by },
+      { part, by, target },
     );
-    if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${step.by} (it has no joint to turn, or didn't turn)`);
+    if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)
     await frames(v.page);

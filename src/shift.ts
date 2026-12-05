@@ -74,6 +74,15 @@ export function sliderMovedTo(parts: PlacedPart[], table: ConnectionTable, slide
   return new Matrix4().makeTranslation(dir.x * by, dir.y * by, dir.z * by).multiply(parts[slider.part].matrix);
 }
 
+// The click-in position at which the slider's part stands nearest part `target` (decision 623): a
+// driving ring's place named by the clutch gear it locks, as a booklet's page shows a selector set,
+// so that a list says "the ring against that gear" rather than how far it slides.
+export function positionToward(parts: PlacedPart[], table: ConnectionTable, slider: Slider, target: number): number {
+  const at = new Vector3().setFromMatrixPosition(parts[target].matrix);
+  const distance = (position: number) => new Vector3().setFromMatrixPosition(sliderMovedTo(parts, table, slider, position)).distanceTo(at);
+  return slider.positions.reduce((best, p) => (distance(p) < distance(best) ? p : best));
+}
+
 // The click-in position nearest `position`.
 export function nearestPosition(slider: Slider, position: number): number {
   return slider.positions.reduce((best, p) => (Math.abs(p - position) < Math.abs(best - position) ? p : best));
