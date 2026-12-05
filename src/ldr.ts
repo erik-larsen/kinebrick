@@ -86,20 +86,66 @@ const LSYNTH_STRING = '60';
 const LSYNTH_GAP = 6; // LDU: segments further apart than this are on different paths
 const MIN_TURN = Math.PI / 6;
 function lsynthPaths(parts: PlacedPart[]) {
+  const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  // The runs: segments of one kind one after another in a submodel, each within LSYNTH_GAP of the
+  // one before.
+  const runs: { kind: string; segments: number[] }[] = [];
   let start = 0;
   while (start < parts.length) {
     const kind = LSYNTH_SEGMENT.exec(parts[start].name)?.[2];
     let end = start + 1;
-    const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
     while (kind && end < parts.length && parts[end].name === parts[start].name && parts[end].submodel === parts[start].submodel && !parts[end].path && at(end).distanceTo(at(end - 1)) < LSYNTH_GAP) end++;
-    if (kind && !parts[start].path && end - start > 1) {
-      const points = parts.slice(start, end).map((p) => new Vector3().setFromMatrixPosition(p.matrix));
-      const looped = points.length > 8 && points[0].distanceTo(points[points.length - 1]) < LSYNTH_GAP;
-      const path: PlacedPath = { looped, skin: parts[start].name, points: kind === LSYNTH_STRING ? stringPoints(points) : points.map(throughPoint) };
-      for (let i = start; i < end; i++) parts[i].path = path;
-    }
+    if (kind && !parts[start].path) runs.push({ kind, segments: Array.from({ length: end - start }, (_, k) => start + k) });
     start = end;
   }
+  for (const segments of joinStringRuns(runs, at)) {
+    if (segments.length < 2) continue;
+    const kind = LSYNTH_SEGMENT.exec(parts[segments[0]].name)![2];
+    const points = segments.map(at);
+    const looped = points.length > 8 && points[0].distanceTo(points[points.length - 1]) < LSYNTH_GAP;
+    const path: PlacedPath = { looped, skin: parts[segments[0]].name, points: kind === LSYNTH_STRING ? stringPoints(points) : points.map(throughPoint) };
+    for (const i of segments) parts[i].path = path;
+  }
+}
+
+// A string's runs joined where they meet end to end (decision 580): a file that places a string's
+// segments one by one breaks its run where other lines come between them (the 7817 Crane Wagon's,
+// at its arm's tip), or goes on in another submodel (its arm's string, on down into the crane's
+// house). Two runs of LS60 join where an end of one lies within LSYNTH_GAP of an end of the other,
+// and of no other run's end; an end that two or more others meet is a branch, and the runs there
+// are left apart, each read on its own. Other kinds (hoses, cables) are left as their runs are.
+export function joinStringRuns(runs: { kind: string; segments: number[] }[], at: (i: number) => Vector3): number[][] {
+  const strings = runs.filter((r) => r.kind === LSYNTH_STRING);
+  const out = runs.filter((r) => r.kind !== LSYNTH_STRING).map((r) => r.segments);
+  // Each run's two ends: 2k its first segment, 2k + 1 its last.
+  const endAt = (e: number) => at(e % 2 ? strings[e >> 1].segments[strings[e >> 1].segments.length - 1] : strings[e >> 1].segments[0]);
+  const ends = strings.flatMap((_, k) => [2 * k, 2 * k + 1]);
+  const meets = ends.map((e) => ends.filter((o) => o >> 1 !== e >> 1 && endAt(o).distanceTo(endAt(e)) < LSYNTH_GAP));
+  // A run of one segment has one place for both its ends: it joins nothing (a stub).
+  const joinOf = (e: number) => (strings[e >> 1].segments.length > 1 && meets[e].length === 1 && meets[meets[e][0]].length === 1 && strings[meets[e][0] >> 1].segments.length > 1 ? meets[e][0] : -1);
+  const used = new Set<number>();
+  strings.forEach((_, k) => {
+    if (used.has(k)) return;
+    // Back to the chain's first run, then along it.
+    let first = 2 * k;
+    const seen = new Set([k]);
+    for (let j = joinOf(first); j >= 0; j = joinOf(first)) {
+      if (seen.has(j >> 1)) break; // round in a loop: started anywhere
+      seen.add(j >> 1);
+      first = j ^ 1;
+    }
+    const segments: number[] = [];
+    for (let e = first; ; ) {
+      const run = strings[e >> 1];
+      used.add(e >> 1);
+      segments.push(...(e % 2 ? [...run.segments].reverse() : run.segments));
+      const j = joinOf(e ^ 1);
+      if (j < 0 || used.has(j >> 1)) break;
+      e = j;
+    }
+    out.push(segments);
+  });
+  return out;
 }
 
 const throughPoint = (center: Vector3): PathPoint => ({ circle: false, center, axis: new Vector3(0, 0, 1), radius: 0, turn: 1 });

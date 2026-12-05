@@ -4,7 +4,7 @@ A part swings free under gravity: a hook, claw or bucket hangs straight, a tailg
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The hook hangs straight down beneath the boom tip as the cab slews and the boom luffs.
 
-Used in 17 of the 186 surveyed sets, by 17 functions. Kinebrick: 6 works, 2 partly, 6 skipped, 3 not checked.
+Used in 17 of the 186 surveyed sets, by 17 functions. Kinebrick: 7 works, 2 partly, 6 skipped, 2 not checked.
 
 ## By decade
 
@@ -63,7 +63,7 @@ Each detail by the set it first appears in.
 
 **2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
 
-- *hook:* The hook hangs on its string from the upper boom's tip. (not checked)
+- *hook:* The hook hangs on its string from the upper boom's tip. (works)
 
 **2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
 

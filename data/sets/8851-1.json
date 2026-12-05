@@ -181,10 +181,10 @@
     ]
   },
   "generated": {
-    "commit": "de719276",
+    "commit": "2cd458ba",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 4,
+    "seconds": 6,
     "counts": {
       "partly": 4,
       "wrong amount": 2,
@@ -229,10 +229,10 @@
           {
             "place": "down",
             "drove": {
-              "p264 4701": -7.26
+              "p264 4701": -16.53
             },
             "stopped": {
-              "p264 4701": "blocked"
+              "p264 4701": "blocked: p1070 4700 meets p1070 4700"
             },
             "movedParts": [
               "p1038 3703",
@@ -247,10 +247,10 @@
           {
             "place": "up",
             "drove": {
-              "p264 4701": 9.05
+              "p264 4701": 42.91
             },
             "stopped": {
-              "p264 4701": "blocked: p1042 4263 meets p1098 3020"
+              "p264 4701": "blocked: p261 337 meets p1045 3713"
             },
             "movedParts": [
               "p1038 3703",
@@ -265,11 +265,10 @@
         ],
         "why": [
           "down: p1070 4700 against p1034 3703 moved",
-          "up: p1070 4700 against p1034 3703 moved",
-          "p264 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
+          "up: p1070 4700 against p1034 3703 moved"
         ],
         "cause": "stay-forced",
-        "seconds": 0.6
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -286,19 +285,24 @@
           {
             "place": "down",
             "drove": {
-              "p1050 4701": -0.39
+              "p1050 4701": -4.97
             },
             "stopped": {
               "p1050 4701": "blocked"
             },
             "movedParts": [
+              "p1034 3703 against p1038 3703",
+              "p1047 337 against p1038 3703",
               "p1070 4700 against p1038 3703"
+            ],
+            "wrong": [
+              "p1070 4700 against p1034 3703"
             ]
           },
           {
             "place": "up",
             "drove": {
-              "p1050 4701": 17.58
+              "p1050 4701": 9.51
             },
             "stopped": {
               "p1050 4701": "blocked: p1070 4700 meets p1072 4265a"
@@ -314,11 +318,12 @@
           }
         ],
         "why": [
+          "down: p1070 4700 against p1034 3703 moved",
           "up: p1070 4700 against p1034 3703 moved",
           "p1050 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
         ],
         "cause": "stay-forced",
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -335,17 +340,20 @@
           {
             "place": "down",
             "drove": {
-              "p1055 4701": -0.75
+              "p1055 4701": -15.08
             },
             "stopped": {
-              "p1055 4701": "blocked"
+              "p1055 4701": "end"
             },
-            "movedParts": []
+            "movedParts": [
+              "p1058 337 against p1034 3703",
+              "p1062 4263 against p1034 3703"
+            ]
           },
           {
             "place": "up",
             "drove": {
-              "p1055 4701": 15.06
+              "p1055 4701": 19.51
             },
             "stopped": {
               "p1055 4701": "blocked: p1070 4700 meets p1072 4265a"
@@ -356,12 +364,9 @@
             ]
           }
         ],
-        "why": [
-          "p1055 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
-        ],
-        "cause": "short-travel",
+        "cause": "not-driven",
         "detail": "p1070 4700 against p1034 3703",
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -419,7 +424,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -623,12 +628,12 @@
             0.1
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1.1
       }
     ],
-    "peak": 496,
+    "peak": 489,
     "replay": {
-      "code": "9029cbba9bf72405e77b2e1b691f0d9a17acf8bbb14a7fc1cba2a1b370e3222e",
+      "code": "fea2a13236bd70edebffa5d7dead4115ea0db313ad1f298a70e6dcfcfe42ed6c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
