@@ -100,7 +100,7 @@
           "function-selector",
           "turntable: crane"
         ],
-        "source": "book: 3 page 6 (arrows: the crane turning both ways; the other yellow lever up)",
+        "source": "book: 3 page 6 (arrows: the crane turning both ways; the other yellow lever up); the lever pulled up: book 3 page 6 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4561903.pdf#page=6)",
         "control": "p767 58121",
         "moves": [
           "p2027 48168",
@@ -111,7 +111,18 @@
           "p0 64179",
           "p2026 48452",
           "p2123 32526 against p2046 40490"
-        ]
+        ],
+        "first": [
+          {
+            "control": "p171 6641",
+            "by": 0.4
+          }
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the first step, the second yellow lever up, from book 3 page 6 (both panels show a yellow lever pulled up before the crane slews); which lever it is from the check, which slews the crane only with p171 by +0.4"
+        }
       },
       {
         "does": "The upper boom folds up and down at the lower boom's tip, pushed by the second linear actuator, driven by the motor when the first yellow lever (the one with p164 and p167) is set.",
@@ -167,8 +178,10 @@
         ],
         "source": "book: 5 pages 55-61 (V8, sub-steps 1-13), steps 89-91 (fitted and joined to the shaft); inferred: that the rear wheels drive it, as the book draws no arrow",
         "control": [
-          "p686 4519",
-          "p687 4519"
+          "p4027 86652",
+          "p4028 86652",
+          "p4029 86652",
+          "p4030 86652"
         ],
         "together": true,
         "moves": [
@@ -182,23 +195,51 @@
           "p1375 2850a",
           "p1376 2850a"
         ],
-        "note": "the model file has no wheels (see the next function), so the controls are the rear axles' half shafts"
+        "note": "the rear four wheels turned together, as a hand turns them",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the four rear wheels as the controls, now that the hidden lines place the wheels (book 4 step 179, page 50: eight tyres and eight rims)"
+        }
       },
       {
         "does": "The eight wheels roll; the front four steer.",
         "mechanisms": [
           "free-wheels"
         ],
-        "source": "book: 4 step 179 (wheels)",
-        "note": "the model file places no wheels or tyres, so there's nothing to name here yet"
+        "source": "book: 4 step 179, page 50 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4565562.pdf#page=50)",
+        "control": [
+          "p4023 86652",
+          "p4024 86652",
+          "p4025 86652",
+          "p4026 86652",
+          "p4027 86652",
+          "p4028 86652",
+          "p4029 86652",
+          "p4030 86652"
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the eight wheels as the controls, book 4 step 179, page 50, read by the orchestrator: eight tyres and eight rims fitted"
+        }
       },
       {
         "does": "The hook hangs on its string from the upper boom's tip.",
         "mechanisms": [
           "hangs-free: hook"
         ],
-        "source": "book: 3 page 2 (the finished model) and the cover",
-        "note": "the model file never places the hook's sub-assembly: its submodel 8258 - m-1o'''' (with the 70644 hook) and fourteen others are defined but not used. Whether the string can be wound in, and how, is still to find out from the book"
+        "source": "book: 3 page 2 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4561903.pdf#page=2) and the cover",
+        "control": "p3960 32012",
+        "moves": [
+          "p3975 70644 against p2123 32526"
+        ],
+        "note": "the reel p3960 is the control as the model reads it (a body of its own on its axle); no page found that shows how the hook is wound in",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-05",
+          "words": "decision 606: the reel as the control, as the model reads it; medium confidence, for no page shows how the hook is wound in: listed for Erik to look at"
+        }
       }
     ]
   },
