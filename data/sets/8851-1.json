@@ -181,10 +181,10 @@
     ]
   },
   "generated": {
-    "commit": "c218d1c7",
+    "commit": "cb288d21",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 7,
+    "seconds": 5,
     "counts": {
       "partly": 4,
       "wrong amount": 2,
@@ -265,10 +265,11 @@
         ],
         "why": [
           "down: p1070 4700 against p1034 3703 moved",
-          "up: p1070 4700 against p1034 3703 moved"
+          "up: p1070 4700 against p1034 3703 moved",
+          "p264 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
         ],
         "cause": "stay-forced",
-        "seconds": 1
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -313,10 +314,11 @@
           }
         ],
         "why": [
-          "up: p1070 4700 against p1034 3703 moved"
+          "up: p1070 4700 against p1034 3703 moved",
+          "p1050 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
         ],
         "cause": "stay-forced",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -354,9 +356,12 @@
             ]
           }
         ],
-        "cause": "not-driven",
+        "why": [
+          "p1055 4701 went less than a quarter of its 72 LDU stroke at each place, and stopped short of its end"
+        ],
+        "cause": "short-travel",
         "detail": "p1070 4700 against p1034 3703",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -414,7 +419,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -618,12 +623,12 @@
             0.1
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1
       }
     ],
-    "peak": 492,
+    "peak": 501,
     "replay": {
-      "code": "90dc980cd9c30f029be256b0b3f6a024bd1c40fa4806248b0ede1743846f28a1",
+      "code": "9029cbba9bf72405e77b2e1b691f0d9a17acf8bbb14a7fc1cba2a1b370e3222e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
