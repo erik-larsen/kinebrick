@@ -129,6 +129,9 @@ const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
 // How near an end of its travel a driven slide stops, in LDU: closing the loops after a step that
 // takes it to its end leaves it a hair short.
 const SLIDE_END_NEAR = 1e-3;
+// How many of the joints a drive's motion moves it tries to hold still at a step (see
+// slideDriveMotion), the fastest first.
+const DRIVE_STILL_TRIED = 24;
 // How many times as fast as the joint being turned another joint may turn, if gears don't tie it
 // to that joint, before the motion counts as a dead point (see turnJoint). Linkages turn their
 // joints a few times as fast at most; past this, the mechanism is near singular as read (the
@@ -3032,27 +3035,44 @@ export class Kinematics {
     const frameRows = this.frames.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => all.map((m) => m[6 * f + k])));
     const still = frameRows.length ? mixes(all, nullSpace(frameRows, all.length)) : all;
     const key = `${drives.map((d) => `${d.joint}:${d.way}`).join(',')}|${[...this.airHeld.keys()].join(',')}`;
+    const driven = new Set(drives.map((d) => d.joint));
     for (const space of [still.length ? orthonormalize(still) : [], all]) {
       if (!space.length) continue;
-      const motion = this.slideDriveIn(space, drives);
+      // Each joint's rate in each motion of the space, worked out once for the step.
+      const rows = new Map<number, number[]>();
+      const row = (j: number) => {
+        let r = rows.get(j);
+        if (!r) rows.set(j, (r = space.map((m) => this.anyJointRate(m, j))));
+        return r;
+      };
+      const solve = (held: number[]) => this.slideDriveIn(space, drives, held, row);
+      const motion = solve([]);
       if (!motion) continue;
-      // The joints held at the last step of the same drive first, where they still let it go, then
-      // those the motion now moves, from the fastest: each step, as the mechanism turns, more may
-      // move (the 8868's claw head, held at the first step, swung 11.6 degrees over the stroke), and
-      // the needless motion that is largest goes first (the 8851's p1070, held after the slower
-      // ones, couldn't be, and turned up to 58 degrees against p1034).
-      const kept = this.driveStill?.key === key ? this.driveStill.joints : [];
-      const driven = new Set(drives.map((d) => d.joint));
+      // The joints a motion moves besides the driven slides, by more than a thousandth of its
+      // fastest joint: smaller rates are the loops' own, not a part that swings.
       const rate = (m: number[], j: number) => Math.abs(this.anyJointRate(m, j));
-      const fastest = Math.max(...this.mech.joints.map((J, j) => (J.kind === 'ball' ? 0 : rate(motion, j))));
-      const moving = this.mech.joints
-        .flatMap((J, j) => (J.kind !== 'ball' && !driven.has(j) && !kept.includes(j) && rate(motion, j) > 1e-9 * fastest ? [j] : []))
-        .sort((x, y) => rate(motion, y) - rate(motion, x) || x - y);
+      const movingIn = (m: number[], skip: number[]) => {
+        const rates = this.mech.joints.map((J, j) => (J.kind === 'ball' || driven.has(j) ? 0 : rate(m, j)));
+        const fastest = Math.max(...rates);
+        return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) ? [j] : []));
+      };
+      // The joints held at the last step of the same drive first, where they still let it go and
+      // nothing else starts to move; else those and the joints the motion now moves, from the
+      // fastest, DRIVE_STILL_TRIED at most: each step, as the mechanism turns, more may move (the
+      // 8868's claw head, held at the first step only, swung 11.6 degrees over the stroke), and
+      // the needless motion that is largest goes first (tried from the slowest, a joint that moved
+      // most could no longer be held).
+      const kept = this.driveStill?.key === key ? this.driveStill.joints : [];
+      if (kept.length) {
+        const found = solve(kept);
+        if (found && !movingIn(found, kept).length) return found;
+      }
+      const rates = new Map(movingIn(motion, kept).map((j) => [j, rate(motion, j)]));
+      const moving = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y).slice(0, DRIVE_STILL_TRIED);
       const chosen: number[] = [];
       let best = motion;
       for (const j of [...kept, ...moving]) {
-        const held = this.withJointsStill(space, [...chosen, j]);
-        const found = held ? this.slideDriveIn(held, drives) : null;
+        const found = solve([...chosen, j]);
         if (found) {
           chosen.push(j);
           best = found;
@@ -3068,30 +3088,25 @@ export class Kinematics {
   // `key`.
   private driveStill: { key: string; joints: number[] } | null = null;
 
-  // The mixes of `space` (orthonormal motions) that leave each of `joints` still, orthonormal; null
-  // if none does.
-  private withJointsStill(space: number[][], joints: number[]): number[][] | null {
-    if (!joints.length) return space;
-    const rows = joints.map((j) => space.map((m) => this.anyJointRate(m, j)));
-    const mixed = nullSpace(rows, space.length);
-    return mixed.length ? orthonormalize(mixes(space, mixed)) : null;
-  }
-
-  // slideDriveMotion among `free` (orthonormal motions).
-  private slideDriveIn(free: number[][], drives: { joint: number; way: 1 | -1 }[]): number[] | null {
+  // slideDriveMotion among `free` (orthonormal motions), with `held` joints still: the least-size
+  // mix c of them whose driven slides go their ways at rate 1 and whose held joints don't turn or
+  // slide, one small system (a row for each, `row` giving a joint's rate in each motion) of the
+  // size of the drives and holds, not of the motions. Null where no mix does so.
+  private slideDriveIn(free: number[][], drives: { joint: number; way: 1 | -1 }[], held: number[] = [], row: (j: number) => number[] = (j) => free.map((m) => this.anyJointRate(m, j))): number[] | null {
     if (!free.length) return null;
-    // Each driven slide's rate in each free motion, its way up.
-    const a = drives.map((d) => free.map((m) => d.way * this.anyJointRate(m, d.joint)));
-    // The least-size mix c with a·c = 1 for every slide: c = aᵀ y, (a aᵀ) y = 1.
+    const a = [...drives.map((d) => row(d.joint).map((x) => d.way * x)), ...held.map((j) => row(j))];
+    const target = [...drives.map(() => 1), ...held.map(() => 0)];
+    // The least-size mix c with a·c = target: c = aᵀ y, (a aᵀ) y = target.
     const gram = a.map((r) => a.map((q) => dot(r, q)));
     const largest = Math.max(...gram.map((r, i) => r[i]));
     if (!(largest > 1e-12)) return null;
-    const y = solveSymmetric(gram, drives.map(() => 1), 1e-9 * largest);
-    const c = free.map((_, i) => drives.reduce((sum, _d, k) => sum + a[k][i] * y[k], 0));
-    const motion = combine(free, c);
-    // Each driven slide must go its way at the rate asked, to a part in a thousand.
-    const rates = drives.map((d) => d.way * this.anyJointRate(motion, d.joint));
-    return rates.every((r) => Math.abs(r - 1) < 1e-3) ? motion : null;
+    const y = solveSymmetric(gram, target, 1e-9 * largest);
+    const c = free.map((_, i) => a.reduce((sum, r, k) => sum + r[i] * y[k], 0));
+    // Each driven slide its way at the rate asked, to a part in a thousand, and each held joint
+    // still, to a thousandth of that.
+    const at = a.map((r) => dot(r, c));
+    if (!drives.every((_, k) => Math.abs(at[k] - 1) < 1e-3) || !held.every((_, k) => Math.abs(at[drives.length + k]) < 1e-3)) return null;
+    return combine(free, c);
   }
 
   // The air's drive (decision 513, B2b's second piece): slides each of `drives` (airDrive's, a
