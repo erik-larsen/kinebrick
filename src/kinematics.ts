@@ -48,6 +48,10 @@ const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, ge
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
 const LIMIT_TOLERANCE = 1e-6;
+// The same for a turning joint's stop (a valve's lever, see Joint.turnStops), in radians: a lever at
+// its stop, held still by a drive, is turned on by closing the loops a few millionths of a radian (the
+// 42080's p396 lever, 2e-6 past its stop, refused every step of its cylinder's drive).
+const TURN_STOP_TOLERANCE = 1e-4;
 // How many times one push step is solved again with more slides held at their ends (see
 // pushStepHoldingEnds; decision 517).
 const PUSH_END_HOLDS = 4;
@@ -125,6 +129,9 @@ const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
 // How near an end of its travel a driven slide stops, in LDU: closing the loops after a step that
 // takes it to its end leaves it a hair short.
 const SLIDE_END_NEAR = 1e-3;
+// How many of the joints a drive's motion moves it tries to hold still at a step (see
+// slideDriveMotion), the fastest first.
+const DRIVE_STILL_TRIED = 24;
 // How many times as fast as the joint being turned another joint may turn, if gears don't tie it
 // to that joint, before the motion counts as a dead point (see turnJoint). Linkages turn their
 // joints a few times as fast at most; past this, the mechanism is near singular as read (the
@@ -555,6 +562,8 @@ export class Kinematics {
   // drag lets go of it: a cylinder with its air shut in is as stiff as a strut, and only its valve
   // frees it. Empty unless the air is read.
   private airHeld = new Map<number, number>();
+  // The slides the air holds as built (see holdByAir, reset); null until the set is given there.
+  private airAtStart: number[] | null = null;
   // The way the turn under way turns its joint (1 or -1), or 0 outside a turn (see jointMotion).
   private turnWay = 0;
   // The slides a step of the turn under way left past an end, though the motion didn't push them
@@ -719,6 +728,9 @@ export class Kinematics {
   }
 
   // Back to the starting position.
+  // And the air as built (see holdByAir): each slide its air held at the start held again where it
+  // now stands, those it didn't let go. Else a drive's holds stayed, a cylinder held where the drive
+  // left it while it stood back where it was built (the 8049's fn6 after its lever functions).
   reset() {
     this.jointAngles = this.mech.joints.map(() => 0);
     this.treadTravel = this.mech.treads.map(() => 0);
@@ -726,6 +738,7 @@ export class Kinematics {
     this.treadScrubRate = this.mech.treads.map(() => 0);
     for (const root of this.rootPoses.keys()) this.rootPoses.set(root, this.settledRoots.get(root)?.clone() ?? new Matrix4());
     this.updatePoses();
+    if (this.airAtStart) this.airHeld = new Map(this.airAtStart.map((j) => [j, this.slideOffset(j)]));
     if (this.built) this.setOnRails();
   }
 
@@ -1764,7 +1777,7 @@ export class Kinematics {
       // A turning joint past one of its stops (a valve's lever, see leverStops).
       if (turnStops && stopParts) {
         const turn = this.revoluteTurn(j);
-        if (turn < turnStops[0] - LIMIT_TOLERANCE || turn > turnStops[1] + LIMIT_TOLERANCE) return stopParts;
+        if (turn < turnStops[0] - TURN_STOP_TOLERANCE || turn > turnStops[1] + TURN_STOP_TOLERANCE) return stopParts;
       }
       if (!range || !sliding) continue;
       const offset = this.slideOffset(j);
@@ -2955,8 +2968,11 @@ export class Kinematics {
   // The cylinders' slides that their air holds from now on, each where it stands (see airHeld):
   // airDrive's `held`, for the valves' places. Replaces the set held before; an empty list lets
   // them all go. Only slides.
+  // Given with the model where it starts (every joint and tread as at the start, see reset), the
+  // set is also the air as built, which reset puts back.
   holdByAir(joints: number[]) {
     this.airHeld = new Map(joints.filter((j) => this.mech.joints[j]?.kind === 'slide').map((j) => [j, this.slideOffset(j)]));
+    if (this.jointAngles.every((a) => a === 0) && this.treadTravel.every((t) => t === 0)) this.airAtStart = [...this.airHeld.keys()];
   }
 
   // How far a turning joint has turned since the model was built: bodyB against bodyA, about the
@@ -3006,30 +3022,91 @@ export class Kinematics {
   // As a motor's turn does (the least-motion tiers' first), the frames stand still where some such
   // mix drives the slides: else the 8049's boom-top cylinder, driven out, carried the whole tractor
   // (503 of its 508 parts moved). Only where none does may a frame move.
+  // And as a drag holds what it doesn't need (see holdWhatTheDragDoesntNeed), the joints that the
+  // least-size motion moves besides the driven slides are held still, one by one from the slowest,
+  // wherever the drive still goes with them held: a valve's lever on its hinge (the 42080's, moved
+  // a hair past its stop by each step, so every step was refused), a slide that rests at its end
+  // (the 8285's), a free part that swings (the 8868's claw head). The joints so held are kept for the
+  // next step of the same drive while it still goes with them (see driveStill).
   slideDriveMotion(drives: { joint: number; way: 1 | -1 }[]): number[] | null {
     if (!drives.length) return null;
     const all = this.freeStill(this.freeMotions());
     if (!all.length) return null;
     const frameRows = this.frames.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => all.map((m) => m[6 * f + k])));
     const still = frameRows.length ? mixes(all, nullSpace(frameRows, all.length)) : all;
-    return (still.length ? this.slideDriveIn(orthonormalize(still), drives) : null) ?? this.slideDriveIn(all, drives);
+    const key = `${drives.map((d) => `${d.joint}:${d.way}`).join(',')}|${[...this.airHeld.keys()].join(',')}`;
+    const driven = new Set(drives.map((d) => d.joint));
+    for (const space of [still.length ? orthonormalize(still) : [], all]) {
+      if (!space.length) continue;
+      // Each joint's rate in each motion of the space, worked out once for the step.
+      const rows = new Map<number, number[]>();
+      const row = (j: number) => {
+        let r = rows.get(j);
+        if (!r) rows.set(j, (r = space.map((m) => this.anyJointRate(m, j))));
+        return r;
+      };
+      const solve = (held: number[]) => this.slideDriveIn(space, drives, held, row);
+      const motion = solve([]);
+      if (!motion) continue;
+      // The joints a motion moves besides the driven slides, by more than a thousandth of its
+      // fastest joint: smaller rates are the loops' own, not a part that swings.
+      const rate = (m: number[], j: number) => Math.abs(this.anyJointRate(m, j));
+      const movingIn = (m: number[], skip: number[]) => {
+        const rates = this.mech.joints.map((J, j) => (J.kind === 'ball' || driven.has(j) ? 0 : rate(m, j)));
+        const fastest = Math.max(...rates);
+        return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) ? [j] : []));
+      };
+      // The joints held at the last step of the same drive first, where they still let it go and
+      // nothing else starts to move; else those and the joints the motion now moves, from the
+      // fastest, DRIVE_STILL_TRIED at most: each step, as the mechanism turns, more may move (the
+      // 8868's claw head, held at the first step only, swung 11.6 degrees over the stroke), and
+      // the needless motion that is largest goes first (tried from the slowest, a joint that moved
+      // most could no longer be held).
+      const kept = this.driveStill?.key === key ? this.driveStill.joints : [];
+      if (kept.length) {
+        const found = solve(kept);
+        if (found && !movingIn(found, kept).length) return found;
+      }
+      const rates = new Map(movingIn(motion, kept).map((j) => [j, rate(motion, j)]));
+      const moving = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y).slice(0, DRIVE_STILL_TRIED);
+      const chosen: number[] = [];
+      let best = motion;
+      for (const j of [...kept, ...moving]) {
+        const found = solve([...chosen, j]);
+        if (found) {
+          chosen.push(j);
+          best = found;
+        }
+      }
+      this.driveStill = { key, joints: chosen };
+      return best;
+    }
+    return null;
   }
 
-  // slideDriveMotion among `free` (orthonormal motions).
-  private slideDriveIn(free: number[][], drives: { joint: number; way: 1 | -1 }[]): number[] | null {
+  // The joints a drive holds still (see slideDriveMotion), for the drives and air-held slides of
+  // `key`.
+  private driveStill: { key: string; joints: number[] } | null = null;
+
+  // slideDriveMotion among `free` (orthonormal motions), with `held` joints still: the least-size
+  // mix c of them whose driven slides go their ways at rate 1 and whose held joints don't turn or
+  // slide, one small system (a row for each, `row` giving a joint's rate in each motion) of the
+  // size of the drives and holds, not of the motions. Null where no mix does so.
+  private slideDriveIn(free: number[][], drives: { joint: number; way: 1 | -1 }[], held: number[] = [], row: (j: number) => number[] = (j) => free.map((m) => this.anyJointRate(m, j))): number[] | null {
     if (!free.length) return null;
-    // Each driven slide's rate in each free motion, its way up.
-    const a = drives.map((d) => free.map((m) => d.way * this.anyJointRate(m, d.joint)));
-    // The least-size mix c with a·c = 1 for every slide: c = aᵀ y, (a aᵀ) y = 1.
+    const a = [...drives.map((d) => row(d.joint).map((x) => d.way * x)), ...held.map((j) => row(j))];
+    const target = [...drives.map(() => 1), ...held.map(() => 0)];
+    // The least-size mix c with a·c = target: c = aᵀ y, (a aᵀ) y = target.
     const gram = a.map((r) => a.map((q) => dot(r, q)));
     const largest = Math.max(...gram.map((r, i) => r[i]));
     if (!(largest > 1e-12)) return null;
-    const y = solveSymmetric(gram, drives.map(() => 1), 1e-9 * largest);
-    const c = free.map((_, i) => drives.reduce((sum, _d, k) => sum + a[k][i] * y[k], 0));
-    const motion = combine(free, c);
-    // Each driven slide must go its way at the rate asked, to a part in a thousand.
-    const rates = drives.map((d) => d.way * this.anyJointRate(motion, d.joint));
-    return rates.every((r) => Math.abs(r - 1) < 1e-3) ? motion : null;
+    const y = solveSymmetric(gram, target, 1e-9 * largest);
+    const c = free.map((_, i) => a.reduce((sum, r, k) => sum + r[i] * y[k], 0));
+    // Each driven slide its way at the rate asked, to a part in a thousand, and each held joint
+    // still, to a thousandth of that.
+    const at = a.map((r) => dot(r, c));
+    if (!drives.every((_, k) => Math.abs(at[k] - 1) < 1e-3) || !held.every((_, k) => Math.abs(at[drives.length + k]) < 1e-3)) return null;
+    return combine(free, c);
   }
 
   // The air's drive (decision 513, B2b's second piece): slides each of `drives` (airDrive's, a
