@@ -1623,10 +1623,13 @@ export class Kinematics {
   // reached through it is a bridge if nothing reached from there leads back to before it. (Asking
   // of each joint whether a search round it gets from one body to the other takes minutes on a
   // model of thousands of bodies, the 42131 Cat D11 Bulldozer.)
-  private findLoopJoints(): Set<number> {
+  // `without`: joints left out of the walk, as if they weren't there (the slides a drive slides,
+  // see slideDriveMotion); they are in no loop then.
+  private findLoopJoints(without: Set<number> = new Set()): Set<number> {
     const joints = this.mech.joints;
     const ends: number[][] = Array.from({ length: this.bodyCount }, () => []); // the joints at each body
     joints.forEach((j, index) => {
+      if (without.has(index)) return;
       ends[j.bodyA].push(index);
       if (j.bodyB !== j.bodyA) ends[j.bodyB].push(index);
     });
@@ -3069,9 +3072,16 @@ export class Kinematics {
       }
       const rates = new Map(movingIn(motion, kept).map((j) => [j, rate(motion, j)]));
       const moving = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y).slice(0, DRIVE_STILL_TRIED);
+      // A joint that only hangs (in no closed loop of joints but those through the driven slides:
+      // what is beyond it hangs on it alone, the drive aside) first, after the last step's: gravity
+      // keeps it still. Tried with the faster joints, the 8868's claw head (j116, on its arm, in a
+      // loop only through the claw's own driven cylinder) couldn't be held once five of them were,
+      // though it could alone, and swung up into the arm.
+      const loops = this.findLoopJoints(driven);
+      const hanging = moving.filter((j) => !loops.has(j));
       const chosen: number[] = [];
       let best = motion;
-      for (const j of [...kept, ...moving]) {
+      for (const j of [...kept, ...hanging, ...moving.filter((j) => loops.has(j))]) {
         const found = solve([...chosen, j]);
         if (found) {
           chosen.push(j);
