@@ -29,6 +29,8 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   const at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
   const nearestTo = (p: Vector3) => parts.reduce((best, _, i) => (roles[i] !== 'path' && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
   const hungBodies = new Set([...hanging].map((i) => bodyOf[i]));
+  // The bodies a joint joins: a body with none is a hook block's at most (see blockAt).
+  const jointed = new Set(joints.flatMap((j) => [j.bodyA, j.bodyB]));
   const wound = shapes
     ? ropes.flatMap((rope): StringLine[] => {
         const pts = rope.path.points;
@@ -83,11 +85,33 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         if (i < 0 || at[i].distanceTo(point.center) >= point.radius + GUIDE_REACH || bodyOf[i] === drum?.body) return null;
         return { body: bodyOf[i], joint: -1, mount: bodyOf[i], point: index };
       };
-      const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? []);
+      // A circle a body with no joint goes round (decision 618): a hook block the string is reeved
+      // through, which hangs in a loop of it (the 7817 Crane Wagon's, its rope down round the
+      // block's pin connector p83 and back up). "Goes round": a connection point of the body runs
+      // along the circle's axis, its axis within the circle's radius and GUIDE_REACH of the middle
+      // (the 7817's, 12.6 LDU off a circle of 11.3). Not the frame's.
+      const hookBlocks = new Set<number>();
+      const blockAt = (point: PathPoint, index: number): LoopWheel | null => {
+        if (!point.circle) return null;
+        let best: { body: number; off: number } | null = null;
+        for (const c of cyls) {
+          const body = bodyOf[c.part];
+          if (body === 0 || jointed.has(body) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
+          const o = point.center.clone().sub(c.start);
+          const off = o.addScaledVector(c.dir, -o.dot(c.dir)).length();
+          if (off <= point.radius + GUIDE_REACH && (!best || off < best.off)) best = { body, off };
+        }
+        if (!best) return null;
+        hookBlocks.add(index);
+        return { body: best.body, joint: -1, mount: best.body, point: index };
+      };
+      const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
       if (!drum && !pulleys.some((w) => w.joint >= 0)) return [];
       const last = path.points[path.points.length - 1].center;
       const start = drum ? null : { body: bodyOf[nearest(path.points[0].center)], at: path.points[0].center.clone() };
-      const hung = pulleys.findIndex((w) => parts.some((_, i) => hanging.has(i) && (bodyOf[i] === w.body || bodyOf[i] === w.mount)));
+      const hungLoose = pulleys.findIndex((w) => parts.some((_, i) => hanging.has(i) && (bodyOf[i] === w.body || bodyOf[i] === w.mount)));
+      // Else a hook block it is reeved through (see blockAt).
+      const hung = hungLoose >= 0 ? hungLoose : pulleys.findIndex((w) => hookBlocks.has(w.point));
       const tied = nearest(last, hung < 0);
       // Tied to something attached to nothing that doesn't hang on it (a tow truck's hook, run out
       // level), it's left out: what it's tied to rides along with what's near it, and would hold
