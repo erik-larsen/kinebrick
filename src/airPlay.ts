@@ -19,7 +19,7 @@ export const AIR_RATE = 20;
 
 export class AirPlay {
   readonly levers: ValveLever[];
-  private readonly traces;
+  readonly traces;
   private key = '';
   private drives: AirDrive[] = [];
   private going = new Set<number>(); // the driven slides not yet stopped
