@@ -178,17 +178,17 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "73dcd134",
     "freeParts": "wheels",
     "date": "2026-12-05",
-    "seconds": 471,
+    "seconds": 496,
     "counts": {
-      "works": 4,
+      "no": 2,
+      "works": 3,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
       "partly": 3,
-      "no": 1,
       "not checked": 1
     },
     "loose": [
@@ -260,38 +260,43 @@
     },
     "functions": [
       {
-        "result": "works",
+        "result": "no",
         "turned": [
           [
-            1.47,
-            -1.5
+            0,
+            0
           ]
+        ],
+        "still": [
+          "p1039 42083 - 23801",
+          "p1046 42083 - 23801",
+          "p1119 64781"
         ],
         "rates": [
           {
             "p1039 42083 - 23801": [
-              0.23,
-              0.00000617
+              0,
+              0
             ],
             "p1046 42083 - 23801": [
-              0.229,
-              0.0000133
+              0,
+              0
             ],
             "p1119 64781": [
-              2.81e-8,
-              9
+              0,
+              0
             ]
           }
         ],
         "back": [
           [
             [
-              0.06,
-              0.01
+              0,
+              0
             ],
             [
-              0.06,
-              0.01
+              0,
+              0
             ]
           ]
         ],
@@ -299,32 +304,26 @@
           [
             [
               0,
-              0.01
+              0
             ],
             [
               0,
-              0.01
+              0
             ]
           ]
         ],
         "stop": [
           [
-            "limit",
-            null
+            "no motion",
+            "no motion"
           ]
         ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            1105,
-            1121,
-            1.47,
-            1.47
-          ]
+        "judged": [
+          0
         ],
-        "seconds": 63.9,
-        "peak": 1736
+        "cause": "control-jammed",
+        "seconds": 47.4,
+        "peak": 1443
       },
       {
         "result": "works",
@@ -490,8 +489,8 @@
             0.03
           ]
         ],
-        "seconds": 52.1,
-        "peak": 1725
+        "seconds": 64.9,
+        "peak": 1565
       },
       {
         "result": "skipped"
@@ -516,11 +515,11 @@
           {
             "p597 2854": [
               0,
-              1.62e-27
+              6.44e-30
             ],
             "p609 2851": [
               0,
-              5.73e-13
+              8.19e-13
             ],
             "p671 2854": [
               0,
@@ -528,7 +527,7 @@
             ],
             "p682 2851": [
               0,
-              7.97e-13
+              1.24e-12
             ],
             "p705 2854": [
               0,
@@ -536,15 +535,15 @@
             ],
             "p716 2851": [
               0,
-              7.48e-13
+              1.2e-12
             ],
             "p218 62821": [
               1,
-              6.63e-14
+              1.99e-13
             ],
             "p1012 62821": [
               1,
-              3.59e-13
+              5.08e-13
             ]
           }
         ],
@@ -585,8 +584,8 @@
         ],
         "cause": "part-fixed",
         "detail": "p682 2851",
-        "seconds": 43.1,
-        "peak": 1576
+        "seconds": 45.9,
+        "peak": 1563
       },
       {
         "result": "works",
@@ -652,8 +651,8 @@
           [],
           []
         ],
-        "seconds": 82.3,
-        "peak": 1496
+        "seconds": 91.9,
+        "peak": 1349
       },
       {
         "result": "partly",
@@ -729,8 +728,8 @@
               0.03
             ]
           ],
-          "seconds": 7.6,
-          "peak": 1298
+          "seconds": 8.1,
+          "peak": 1293
         }
       },
       {
@@ -825,8 +824,8 @@
             0.07
           ]
         ],
-        "seconds": 20.2,
-        "peak": 1641
+        "seconds": 25.7,
+        "peak": 1475
       },
       {
         "result": "partly",
@@ -850,7 +849,7 @@
           {
             "p1046 42083 - 23801": [
               0,
-              1.12e-12
+              2.44e-13
             ]
           }
         ],
@@ -919,7 +918,7 @@
           1,
           1
         ],
-        "cause": "not-driven",
+        "cause": "part-fixed",
         "detail": "p1046 42083 - 23801",
         "collisionStops": [
           [
@@ -957,8 +956,8 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 82.4,
-        "peak": 2058
+        "seconds": 83.1,
+        "peak": 1790
       },
       {
         "result": "no",
@@ -1057,8 +1056,8 @@
         ],
         "cause": "not-driven",
         "detail": "p3525 42083 - 37383p01",
-        "seconds": 49.1,
-        "peak": 1515
+        "seconds": 47.1,
+        "peak": 1465
       },
       {
         "result": "skipped"
@@ -1072,7 +1071,7 @@
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
       "plan": "functions",
-      "readings": "601ca567665f2af5e2edb49ebf83001ade05c7f4326485fd7f828082832a37f8"
+      "readings": "fc4cc862ef3797ac864e355ac0348e3488d057c168829926e2446133867445fb"
     }
   }
 }
