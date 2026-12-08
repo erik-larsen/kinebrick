@@ -2042,7 +2042,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // Compare mode with kept sets (decision 642, B(i)): the steps worked on a kept set apart.
       const onKept = st.compared.filter((c) => (c as { kept?: boolean }).kept);
       const keptPart = { keptCompared: onKept.length, keptBeyond: onKept.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6).length, keptWorstPose: Math.max(0, ...onKept.map((c) => c.pose)), keptWorstAngle: Math.max(0, ...onKept.map((c) => c.angle2)), keptWorst: onKept.sort((x, y) => y.pose - x.pose)[0] ?? null };
-      console.error(`ws-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify({ ...keptPart, small: st.small, made: st.made, kept: st.kept, lone: st.lone, loneLeft: st.loneLeft, excluded: st.excluded, fallback: st.fallback, compared: st.compared.length, beyond: beyond.length, worstPose: Math.max(0, ...st.compared.map((c) => c.pose)), worstAngle: Math.max(0, ...st.compared.map((c) => c.angle2)), turnedApart: st.compared.filter((c) => Math.abs(c.small - c.full) > 1e-12).length, worst: beyond.sort((x, y) => y.pose - x.pose)[0] ?? null })}`);
+      // Compare mode with hanging sets (decision 642, A): the steps worked on a hanging block's set
+      // apart, by joint: [steps, beyond 1e-6, worst pose, worst angle].
+      const onHanging = st.compared.filter((c) => (c as { lone?: string }).lone === 'hanging');
+      const byJoint: Record<number, number[]> = {};
+      for (const c of onHanging) {
+        const e = (byJoint[c.joint] ??= [0, 0, 0, 0]);
+        e[0]++;
+        if (c.pose > 1e-6 || c.angle2 > 1e-6) e[1]++;
+        e[2] = Math.max(e[2], c.pose);
+        e[3] = Math.max(e[3], c.angle2);
+      }
+      const hangingPart = { hangingCompared: onHanging.length, hangingBeyond: onHanging.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6).length, hangingJoints: byJoint, hangingWorst: onHanging.sort((x, y) => y.pose - x.pose)[0] ?? null };
+      console.error(`ws-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify({ ...keptPart, ...hangingPart, small: st.small, made: st.made, kept: st.kept, lone: st.lone, hanging: st.hanging, loneLeft: st.loneLeft, excluded: st.excluded, fallback: st.fallback, compared: st.compared.length, beyond: beyond.length, worstPose: Math.max(0, ...st.compared.map((c) => c.pose)), worstAngle: Math.max(0, ...st.compared.map((c) => c.angle2)), turnedApart: st.compared.filter((c) => Math.abs(c.small - c.full) > 1e-12).length, worst: beyond.sort((x, y) => y.pose - x.pose)[0] ?? null })}`);
       if (st.shadow.length) {
         // The shadow: the most the set and the full calculation came apart over the turn, where, and
         // for each drag whether it was still growing at its end; and the calls that turned apart.
@@ -2056,7 +2068,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const partsOf = (body: number | undefined) => mech.bodyOf.flatMap((bb: number, pp: number) => (bb === body ? [name(pp)] : [])).slice(0, 6);
         console.error(`ws-shadow function ${i + 1}: ${JSON.stringify({ calls: st.shadow.length, drags: byDrag.size, ldu: most.ldu, rad: mostRad, at: most.at, growingAtEnd: growing, turnedApart: apart.length, firstApart: apart[0] ?? null, parts: partsOf(most.body), radParts: partsOf(st.shadow.reduce((m, s) => (s.rad > m.rad ? s : m), st.shadow[0]).radBody) })}`);
       }
-      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 }, compared: [], shadow: [] });
+      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, hanging: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 }, compared: [], shadow: [] });
     }
     return { ...found, seconds };
   });
