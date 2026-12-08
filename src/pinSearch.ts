@@ -21,8 +21,27 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
   if (air) kin.holdByAir(air(mech));
   const body = mech.roles[part] === 'motor' ? motorOutput(mech, part) : mech.bodyOf[part];
   const link = kin.parentLink(body);
-  if (kin.frames.includes(body) || !link || kin.hingeStuck(body, [at])) return false;
+  if (kin.frames.includes(body) || !link || kin.hingeStuck(body, [offAxis(mech, kin, link.joint, at)])) return false;
   return kin.jointMotion(link.joint, false) !== null || kin.dragMoves(body, !exact);
+}
+
+// A point of the part off its own joint's axis: `at`, or where `at` lies on that axis (within
+// ON_AXIS), `at` moved OFF_AXIS across it. A point on the axis never moves as the part turns, so
+// the hinge counted as stuck there whatever held it, and no pins were found: asked at the part's
+// middle (npm run pins, the Shift press), which on a gear or an axle lies on its axis, the 42106's
+// p2085 got none, where a press on its teeth gets p2093 (decision 666). As a press grabs the part's
+// surface, off the axis.
+const ON_AXIS = 0.01;
+const OFF_AXIS = 4;
+function offAxis(mech: Mechanism, kin: Kinematics, joint: number, at: Vector3): Vector3 {
+  const j = mech.joints[joint];
+  if (j.kind !== 'revolute') return at;
+  const from = j.from.clone().applyMatrix4(kin.poses[j.bodyA]);
+  const axis = j.to.clone().applyMatrix4(kin.poses[j.bodyA]).sub(from).normalize();
+  const out = at.clone().sub(from);
+  if (out.sub(axis.clone().multiplyScalar(out.dot(axis))).length() > ON_AXIS) return at;
+  const least = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)].reduce((a, b) => (Math.abs(b.dot(axis)) < Math.abs(a.dot(axis)) ? b : a));
+  return at.clone().addScaledVector(least.cross(axis).normalize(), OFF_AXIS);
 }
 
 // The pins to free, besides `freed`, so that `part` can move, grabbed at `at` (on it as built): those pinsToFree names in `allFree`
