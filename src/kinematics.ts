@@ -296,6 +296,9 @@ export interface Options {
   // structure, with no holds chosen and no full first step (decision 632: the speed-and-feel plan's
   // stage 2; see Kinematics.loneGrab); off with KINEBRICK_LONE_SET=0.
   loneSet: boolean;
+  // A confirmed working set kept for a new drag of the same control (see Kinematics.keptSets;
+  // decision 642, B(i)); off with KINEBRICK_KEPT_SETS=0.
+  keptSets: boolean;
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
@@ -334,6 +337,7 @@ export const experiments: Options = {
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
   wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
   loneSet: setting('KINEBRICK_LONE_SET') !== '0',
+  keptSets: setting('KINEBRICK_KEPT_SETS') !== '0',
 };
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
@@ -746,6 +750,9 @@ export class Kinematics {
     this.updatePoses();
     if (this.airAtStart) this.airHeld = new Map(this.airAtStart.map((j) => [j, this.slideOffset(j)]));
     if (this.built) this.setOnRails();
+    // A reset starts with no kept working set (see keptSets): what follows it (the next function of
+    // the check, or of a visitor's play) is worked as from loading, whatever was dragged before.
+    this.keptSets.clear();
   }
 
   // Moves the whole model as one by `pose`, opening no joint: a model worked out afresh where its
@@ -3905,9 +3912,16 @@ export class Kinematics {
   // A lone joint's set (see loneGrab) has `lone`: its far side, what the drag grabbed and its test,
   // the model as the set was made (the tyres on the ground and the slides the air holds), and
   // whether the drag's holds were chosen as today's (in compare mode, or once the set gave way).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean } } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean } | null = null;
   private wsActive = false;
   private stepping = 0; // within a turn, a push step or a push's aim (see jointMotion)
+  // Confirmed working sets kept for a new drag of the same control (decision 642, B(i)), by joint:
+  // the set's columns, with the key of all it depends on (see keptSetKey). A drag whose key comes
+  // out the same goes on the kept set from its first step, where it would work two steps in full to
+  // make and confirm it; its fall-backs are those of any set. Kept by this Kinematics only: a
+  // reading of the model afresh (a pin freed, a shift of a selector, clutch or switch, a slide
+  // asked, the model lifted or set down) makes a new one, with none kept.
+  private keptSets = new Map<number, { key: string; columns: Set<number>; ring: Set<number>; w: Set<number>; search: Set<number> | null }>();
   private wsSearching = false; // in a search for a step's motion (see jointMotion), on ws.search
   private basisSearch: number[][] | null = null; // the basis of the set's search columns
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
@@ -3932,6 +3946,7 @@ export class Kinematics {
   static wsShared = {
     small: 0,
     made: 0,
+    kept: 0, // drags that took a set kept from an earlier drag of the same control (see keptSets)
     lone: 0, // lone sets made at a grab (see loneGrab), and those given way to today's path
     loneLeft: 0,
     fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 } as Record<string, number>,
@@ -4234,6 +4249,9 @@ export class Kinematics {
     const was = this.ws;
     const lone = was?.lone && was.drag === this.drag && was.joint === joint ? was.lone : undefined;
     if (lone && this.wsExcluded(was!)) this.leaveLone(was!);
+    // A drag with no set yet: the set kept from an earlier drag of the same control, where all it
+    // depends on is the same (see keptSets).
+    if (!(this.ws && this.ws.drag === this.drag && this.ws.joint === joint)) this.takeKeptSet(joint);
     const ws = this.ws;
     const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
     // A call of more than one step, with no set yet confirmed for it, in pieces of one step (see
@@ -4297,7 +4315,32 @@ export class Kinematics {
       return turned;
     }
     this.ws = this.makeWorkingSet(joint, before, turned, ours && !ws!.confirmed ? ws!.w : null);
+    this.keepSet();
     return turned;
+  }
+
+  // What a working set depends on besides the mechanism (see keptSets): the joint, the frozen bodies,
+  // the body kept still, the tyres on the ground, the slides the air holds, the drag's holds and
+  // what it turns together, the scrub allowed and the options (the model lifted among them).
+  private keptSetKey(joint: number): string {
+    const d = this.drag;
+    const list = (s: Iterable<number>) => [...s].sort((a, b) => a - b).join(',');
+    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, this.scrub, JSON.stringify(this.options)].join('|');
+  }
+
+  // A confirmed set just made: kept for the next drag of its joint.
+  private keepSet() {
+    const ws = this.ws;
+    if (!this.options.keptSets || !ws || !ws.confirmed || ws.drag !== this.drag) return;
+    this.keptSets.set(ws.joint, { key: this.keptSetKey(ws.joint), columns: new Set(ws.columns), ring: new Set(ws.ring), w: new Set(ws.w), search: ws.search ? new Set(ws.search) : null });
+  }
+
+  // The kept set for `joint`, made the drag's own where its key is the same.
+  private takeKeptSet(joint: number) {
+    const kept = this.options.keptSets ? this.keptSets.get(joint) : undefined;
+    if (!kept || kept.key !== this.keptSetKey(joint)) return;
+    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null, kept: true };
+    this.wsStats.kept++;
   }
 
   // Compare mode (see Options.workingSetCompare): a step on the set (`set`, the state it left and how
@@ -4323,7 +4366,7 @@ export class Kinematics {
       const was = before.roots.get(root)!;
       outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
     }
-    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening } as never);
+    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening, kept: ws.kept === true } as never);
   }
 
   // A call of more than one step, worked as one call of each step, so that the drag's working set,
@@ -5025,6 +5068,8 @@ export class Kinematics {
     const was = this.ws;
     const lone = was?.lone && was.drag === this.drag && was.joint === joint ? was.lone : undefined;
     if (lone && this.wsExcluded(was!)) this.leaveLone(was!);
+    // A drag with no set yet: the set kept from an earlier drag of the same control (see keptSets).
+    if (!(this.ws && this.ws.drag === this.drag && this.ws.joint === joint)) this.takeKeptSet(joint);
     const ws = this.ws;
     const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
     if (ours && ws!.confirmed && !this.wsExcluded(ws!)) {
@@ -5075,6 +5120,7 @@ export class Kinematics {
     if (how === 'moved') {
       const turned = this.jointAngles[joint] - before.jointAngles[joint];
       this.ws = this.makeWorkingSet(joint, before, Math.max(Math.abs(turned), EPSILON), ours && !ws!.confirmed ? ws!.w : null);
+      this.keepSet();
     }
     return how;
   }
