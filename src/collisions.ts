@@ -17,7 +17,7 @@
 // little towards its middle (by INSET at each face of its box), so parts that only touch,
 // face to face, don't count.
 
-import { Box3, BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
 
@@ -35,6 +35,27 @@ export function collisionGeometry(source: BufferGeometry): BufferGeometry {
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(source.getAttribute('position').array), 3));
   if (source.index) geometry.setIndex(source.index.clone());
   return geometry;
+}
+
+// A part's meshes for collision checks, each a copy of its geometry (collisionGeometry) with its
+// place in the part: the product of the local matrices from the part down to the mesh, from the
+// identity, in the order three's own updateMatrixWorld takes them. The viewer (main.ts) and the
+// check (scripts/part-shapes.ts) both make a part's list with this, so their shapes are the same to
+// the last bit (decision 672): the check reads each part placed at the identity, where its world
+// matrices are this product exactly; the viewer reads a part where it stands, where the part's
+// inverse placement times a mesh's world matrix gives it only to rounding. Depth first, a mesh
+// before what it holds, as Object3D.traverse.
+export function partMeshes(part: Object3D): PartMesh[] {
+  const list: PartMesh[] = [];
+  const walk = (node: Object3D, at: Matrix4) => {
+    for (const child of node.children) {
+      const here = at.clone().multiply(child.matrix);
+      if ((child as Mesh).isMesh) list.push({ geometry: collisionGeometry((child as Mesh).geometry), matrix: here });
+      walk(child, here);
+    }
+  };
+  walk(part, new Matrix4());
+  return list;
 }
 
 // The pairs of parts that may touch, as "a,b" (the lower first), so aren't checked: those directly

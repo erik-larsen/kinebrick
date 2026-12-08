@@ -13,10 +13,10 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Mesh, Object3D } from 'three';
+import { Object3D } from 'three';
 import { LDrawLoader } from '../src/vendor/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
-import { collisionGeometry, PartMesh } from '../src/collisions.ts';
+import { partMeshes, PartMesh } from '../src/collisions.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { packModel, REMOVED_FILE } from '../src/pack.ts';
 
@@ -94,13 +94,8 @@ export async function partShapes(file: string, modelText?: string, parts?: { nam
     const obj = lineChildren[next];
     if (!obj || loaded(obj.name) !== nameOf(key) || String(obj.userData.colorCode) !== key.slice(0, key.indexOf(' '))) continue;
     next++;
-    const toPart = obj.matrixWorld.clone().invert();
-    const shape: PartMesh[] = [];
-    obj.traverse((child) => {
-      const mesh = child as Mesh;
-      if (mesh.isMesh) shape.push({ geometry: collisionGeometry(mesh.geometry), matrix: toPart.clone().multiply(mesh.matrixWorld) });
-    });
-    byKey.set(key, { name: nameOf(key), shape });
+    // Made as the viewer makes it (partMeshes, decision 672).
+    byKey.set(key, { name: nameOf(key), shape: partMeshes(obj) });
   }
   if (next !== lineChildren.length) throw new Error(`${file}: the loader made ${lineChildren.length} parts and shapes, of which ${next} match the model's lines; from ${lineChildren[next].name} on, none do`);
   // Each line's shape, in order, or null where the loader made no child for it.
