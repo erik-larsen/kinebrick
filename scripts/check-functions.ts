@@ -93,7 +93,7 @@ import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
-import { Catch, catchShifts, findCatches, findSliders, nearestPosition, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { Catch, catchShifts, findCatches, findSliders, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -289,10 +289,12 @@ interface Fn {
   moves?: string[];
   stays?: string[];
   // Worked before the control, in order: a driving ring slid `by` LDU to its nearest click-in
-  // place; with `slide`, a part slid along its axle `by` LDU, the sign along the part's own axis
-  // that runs that way, as far as it goes before something stops it (see slideFirst); else the
-  // control's joint turned `by`.
-  first?: { control: string; by: number; slide?: boolean }[];
+  // place, or with `place` to the click-in place at which it stands against that part (the clutch
+  // gear it locks: "p2726 18946"; decision 623, a selector set by place, see positionToward); with
+  // `slide`, a part slid along its axle `by` LDU, the sign along the part's own axis that runs that
+  // way, as far as it goes before something stops it (see slideFirst); else the control's joint
+  // turned `by`.
+  first?: { control: string; by?: number; place?: string; slide?: boolean }[];
   // A pneumatic function, its control a valve's lever (decision 559's form, decision 574): the
   // function the pump is (it is not asked for: pressure is not modelled), and for each cylinder the
   // way its place drives it, with the page that says so, "by the valve rule, no page", or "no
@@ -1097,8 +1099,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     for (const f of fn.first ?? []) {
       const b = worked(part(f.control));
-      const went = kin.parentLink(b) ? turn(b, f.by) : 0;
-      if (Math.abs(went) < 0.9 * Math.abs(f.by)) why.push(`${f.control}, worked first, went ${round(went)} of ${f.by}`);
+      const went = kin.parentLink(b) ? turn(b, (f.by ?? 0)) : 0;
+      if (Math.abs(went) < 0.9 * Math.abs((f.by ?? 0))) why.push(`${f.control}, worked first, went ${round(went)} of ${(f.by ?? 0)}`);
     }
     // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
     // fused to the frame by their pins as read): those pins found by trying them, as for a control
@@ -1435,15 +1437,24 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       for (const first of fn.first ?? []) {
         const p = part(first.control);
         if (first.slide) {
-          const how = slideFirst(p, first.by);
+          const how = slideFirst(p, (first.by ?? 0));
           if (how) why.push(`${first.control}, slid first, ${how}`);
           continue;
         }
-        // A driving ring is slid by hand, `by` LDU, to the click-in position nearest that.
+        // A driving ring is slid by hand, `by` LDU, to the click-in position nearest that; or, with
+        // `place`, to the click-in place at which it stands against that part.
         const slider = sliders.find((s) => s.part === p);
+        if (first.place !== undefined && !slider) {
+          why.push(`${first.control}, set first to ${first.place}: not a part that slides into places`);
+          continue;
+        }
         if (slider) {
           const from = sliderPosition(placedNow(), table, slider);
-          const to = nearestPosition(slider, from + first.by);
+          const to = first.place !== undefined ? positionToward(placedNow(), table, slider, part(first.place)) : nearestPosition(slider, from + (first.by ?? 0));
+          if (first.place !== undefined) {
+            if (to !== nearestPosition(slider, from)) shiftTo(new Map([[p, to]]));
+            continue;
+          }
           if (to !== nearestPosition(slider, from)) shiftTo(new Map([[p, to]]));
           else why.push(`${first.control}, worked first, didn't shift`);
           continue;
@@ -1472,8 +1483,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           }
         }
         const b = worked(p);
-        const went = kin.parentLink(b) ? turn(b, first.by) : 0;
-        if (Math.abs(went) < 0.9 * Math.abs(first.by)) why.push(`${first.control}, worked first, went ${round(went)} of ${first.by}`);
+        const went = kin.parentLink(b) ? turn(b, (first.by ?? 0)) : 0;
+        if (Math.abs(went) < 0.9 * Math.abs((first.by ?? 0))) why.push(`${first.control}, worked first, went ${round(went)} of ${(first.by ?? 0)}`);
         // A catch it turned shifts its ring.
         const shifts = catchShifts(placedNow(), table, catches);
         if (shifts.size) shiftTo(shifts);
@@ -1954,7 +1965,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       if ((fn.first ?? []).some((f) => f.slide)) {
         freed = new Set();
         slid = new Set();
-        for (const f of fn.first!) if (f.slide) slideFirst(part(f.control), f.by);
+        for (const f of fn.first!) if (f.slide) slideFirst(part(f.control), (f.by ?? 0));
         pressed = loaded.allFree(readNow());
       }
       const pins = new Set<number>();
