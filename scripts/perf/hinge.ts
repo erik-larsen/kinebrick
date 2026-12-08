@@ -9,8 +9,8 @@
 //   npx tsx scripts/perf/hinge.ts 8448-1:9 956-1:7   a set's function, by its number from 1
 //   npx tsx scripts/perf/hinge.ts --steps 60         how many steps each way (default STEPS)
 //
-// Only Kinebrick's own models (models/), whose packed files give the parts' shapes; a set from the
-// OMR needs omr/ and ldraw/. A control held by friction pins has no joint as built, and is said so:
+// Kinebrick's own models (models/), whose packed files give the parts' shapes, and sets from the OMR
+// (omr/), which need omr/ and ldraw/. A control held by friction pins has no joint as built, and is said so:
 // the viewer's pin search, which frees it, is not timed here. Nothing is drawn, so the drawing's
 // time is not in it (scripts/perf/frames.ts measures that). On a busy machine its times are slower.
 
@@ -30,7 +30,7 @@ const STEP = 0.035;
 const args = process.argv.slice(2);
 const stepsAt = args.indexOf('--steps');
 const steps = stepsAt >= 0 ? Number(args[stepsAt + 1]) : STEPS;
-const asked = args.filter((a, i) => /^[\w-]+:\d+$/.test(a) && i !== stepsAt + 1);
+const asked = args.filter((a, i) => /^[\w-]+:\d+$/.test(a) && (stepsAt < 0 || i !== stepsAt + 1));
 const drags = (asked.length ? asked : DRAGS).map((d) => ({ set: d.split(':')[0], fn: Number(d.split(':')[1]) }));
 
 // The time inside each of these, summed over a step (reset before it).
@@ -62,14 +62,15 @@ for (const { set, fn } of drags) {
   const data = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8'));
   const f = data.curated.functions[fn - 1];
   const model: string = f?.model ?? data.curated.model;
-  if (!f || !model.startsWith('models/')) {
-    console.log(`| ${set} f${fn} | ${f ? 'not one of models/' : 'no such function'} |`);
+  const omr = model.startsWith('omr/');
+  if (!f || (!model.startsWith('models/') && !omr)) {
+    console.log(`| ${set} f${fn} | ${f ? 'not one of models/ or omr/' : 'no such function'} |`);
     continue;
   }
   if (!models.has(model)) {
     const started = performance.now();
-    const loaded = await loadModel(model, false);
-    const shapes = await partShapes(model, readParts(model, false).text, loaded.parts);
+    const loaded = await loadModel(model, omr);
+    const shapes = await partShapes(model, readParts(model, omr).text, loaded.parts);
     // The collision test as the viewer builds it: parts connected aren't tested, nor two parts
     // that turn face to face on one joint, and a loose part never stops a motion.
     const built = loaded.parts.map((p) => p.matrix);

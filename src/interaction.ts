@@ -1722,6 +1722,9 @@ export function setUpInteraction(s: InteractionSetup) {
   });
 
   return {
+    // The drag going on, for measures (scripts/perf/drag-frames.ts): its joint, how far it has still
+    // to turn to catch up with the pointer (the lag, radians), and the joint's angle where it began.
+    dragState: () => (drag ? { joint: drag.joint, owed: drag.owed, startAngle: drag.startAngle, part: drag.part } : null),
     runMotor, // call every frame with the seconds since the last
     stopMotor: () => setMotor(-1),
     reverseMotor,

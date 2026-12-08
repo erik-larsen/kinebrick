@@ -1,0 +1,96 @@
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { Kinematics, type Options } from '../src/kinematics.ts';
+import { loneJoints } from '../src/lone.ts';
+import type { Coupling, Joint, Mechanism } from '../src/mechanism.ts';
+
+// A lone hinge beside a geared pair (decision 632: the speed-and-feel plan's stage 2). The frame
+// (body 0) carries a door (body 1) on a hinge along z at x = 60, and two shafts (bodies 2 and 3) on
+// the z axis at x = 0 and x = 30 that a coupling turns together, as two gears would. A flap (body 4)
+// hangs free on the door, on a hinge along z at x = 90. The door's hinge is lone: its far side is
+// the door and the flap, which tie to nothing else; the flap's is lone too. The shafts' joints are not: the
+// coupling ties each to the other. A drag of the door goes on its lone set from the grab, one column
+// and no holds chosen, and ends where the same drag as before ends; a drag of a shaft takes the path
+// as before, its set made from its first full steps.
+const along = (x: number) => [new Vector3(x, 0, 3), new Vector3(x, 0, -3)] as const;
+const revolute = (bodyA: number, bodyB: number, [from, to]: readonly [Vector3, Vector3]): Joint => ({ kind: 'revolute', bodyA, bodyB, from, to, stiff: false });
+
+function model(): Mechanism {
+  const axis = new Vector3(0, 0, 1);
+  const pair: Coupling = { bodyA: 2, bodyB: 3, center: new Vector3(15, 0, 0), axisA: axis, axisB: axis, atA: new Vector3(0, 0, 0), atB: new Vector3(30, 0, 0), turningOnly: true };
+  return {
+    roles: ['structure', 'structure', 'structure', 'structure', 'structure'],
+    bodyOf: [0, 1, 2, 3, 4],
+    bodies: [0, 1, 2, 3, 4].map((i) => ({ name: i === 0 ? 'frame' : `body ${i}`, parts: [i] })),
+    joints: [revolute(0, 1, along(60)), revolute(0, 2, along(0)), revolute(0, 3, along(30)), revolute(1, 4, along(90))],
+    connections: [],
+    treads: [],
+    gears: [],
+    meshes: [],
+    loose: [],
+    couplings: [pair],
+    loops: [],
+    strings: [],
+    screws: [],
+    rests: [],
+  };
+}
+
+// A drag of `joint` (the body it carries grabbed), 0.5 radians in the viewer's steps.
+function drag(joint: number, options: Partial<Options> = {}) {
+  const kin = new Kinematics(model(), options);
+  const body = kin.mech.joints[joint].bodyB;
+  const stats = Kinematics.wsShared;
+  const [lone, small] = [stats.lone, stats.small];
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  const set = kin.ws;
+  let turned = 0;
+  for (let k = 0; k < 10; k++) turned += kin.turnJoint(joint, 0.05);
+  return { kin, turned, lone: stats.lone - lone, small: stats.small - small, set, poses: kin.poses.flatMap((m) => [...m.elements]) };
+}
+
+const apart = (a: number[], b: number[]) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
+
+describe('a lone hinge beside a geared pair', () => {
+  it('finds the hinges lone, the door with the flap as its far side, and neither shaft', () => {
+    const lone = loneJoints(model(), [0], []);
+    expect([...lone.keys()].sort()).toEqual([0, 3]);
+    expect(lone.get(0)!.sort()).toEqual([1, 4]);
+    expect(lone.get(3)).toEqual([4]);
+  });
+
+  // As before, the flap, free on the door, turns back as the door turns, to keep still (least motion).
+  it('drags the hinge on its lone set from the grab, ending where it ends as before', () => {
+    const fast = drag(0);
+    expect(fast.lone).toBe(1);
+    expect(fast.set?.lone).toBeDefined();
+    expect(fast.set!.columns.size).toBe(2);
+    expect(fast.set!.ring.size).toBe(0);
+    expect(fast.set!.drag.held.size).toBe(0);
+    expect(fast.small).toBe(10);
+    expect(fast.turned).toBeCloseTo(0.5, 12);
+    const before = drag(0, { loneSet: false });
+    expect(before.lone).toBe(0);
+    expect(before.turned).toBeCloseTo(0.5, 12);
+    expect(apart(fast.poses, before.poses)).toBeLessThan(1e-12);
+    expect(fast.kin.jointAngles[3]).toBeCloseTo(before.kin.jointAngles[3], 12);
+  });
+
+  it('drags the flap on a set of its one column', () => {
+    const flap = drag(3);
+    expect(flap.lone).toBe(1);
+    expect(flap.set!.columns.size).toBe(1);
+    expect(flap.turned).toBeCloseTo(0.5, 12);
+    expect(apart(flap.poses, drag(3, { loneSet: false }).poses)).toBeLessThan(1e-12);
+  });
+
+  it('drags a geared shaft as before: no lone set, and the other shaft turns with it', () => {
+    const shaft = drag(1);
+    expect(shaft.lone).toBe(0);
+    expect(shaft.set?.lone).toBeUndefined();
+    expect(shaft.turned).toBeCloseTo(0.5, 12);
+    expect(Math.abs(shaft.kin.jointAngles[2])).toBeCloseTo(0.5, 9);
+    const before = drag(1, { loneSet: false });
+    expect(apart(shaft.poses, before.poses)).toBeLessThan(1e-12);
+  });
+});
