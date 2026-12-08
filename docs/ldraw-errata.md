@@ -609,6 +609,18 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42000-1](#42000-1-right-front-rocker-p581) | right-front-rocker-p581 | moves `32523.dat` (in `42000 - 42000.L3B.ldr`) to 40.2408 -100 -256.9058, turned | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-right-front-pushrod-p580) | right-front-pushrod-p580 | moves `32293.dat` (in `42000 - 42000.L3B.ldr`) to 53.8116 -102 -299.5184, turned | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-right-front-shock-cylinder-p582) | right-front-shock-cylinder-p582 | moves `4255.dat` (in `42000 - 42000.L3B.ldr`) to 20.4816 -120 -253.8116, turned | Signed off by Erik, 2026-11-18 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p395) | stick-shaft-driver-into-cup-p395 | moves `32494.dat` (in `42006 - 42006.L3B.ldr`) to -18.879251 -252.74643 -172.701599, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p462) | stick-shaft-driver-into-cup-p462 | moves `3707.dat` (in `42006 - 42006.L3B.ldr`) to -12.035584 -346.72067 -219.036043, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p463) | stick-shaft-driver-into-cup-p463 | moves `59443.dat` (in `42006 - 42006.L3B.ldr`) to -6.821299 -418.32082 -254.337827, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p464) | stick-shaft-driver-into-cup-p464 | moves `32209.dat` (in `42006 - 42006.L3B.ldr`) to -3.106224 -469.336003 -279.490894, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p465) | stick-shaft-driver-into-cup-p465 | moves `62520.dat` (in `42006 - 42006.L3B.ldr`) to 1 -525.721 -307.291, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p467) | stick-shaft-driver-into-cup-p467 | moves `62519.dat` (in `42006 - 42006.L3B.ldr`) to 1 -525.721 -307.291, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p411) | grab-shaft-driver-into-cup-p411 | moves `32494.dat` (in `42006 - 42006.L3B.ldr`) to 20.831684 -252.187386 -172.803862, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p431) | grab-shaft-driver-into-cup-p431 | moves `59443.dat` (in `42006 - 42006.L3B.ldr`) to 12.608817 -317.089059 -227.0737, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p432) | grab-shaft-driver-into-cup-p432 | moves `4519.dat` (in `42006 - 42006.L3B.ldr`) to 15.510948 -294.182815 -207.918873, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p433) | grab-shaft-driver-into-cup-p433 | moves `32209.dat` (in `42006 - 42006.L3B.ldr`) to 7.094692 -360.611504 -263.465767, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p434) | grab-shaft-driver-into-cup-p434 | moves `62520.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Proposed, not applied until signed off |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p436) | grab-shaft-driver-into-cup-p436 | moves `62519.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Proposed, not applied until signed off |
 | [42038-1](#42038-1-rear-left-tread-on-its-unit) | rear-left-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to -165 161.666 300.4165 | Signed off by Erik, 2026-11-18 |
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
@@ -2921,6 +2933,174 @@ In `42000 - 42000.L3B.ldr` (p582 4255.dat), the line
 ```
 
 is read with its part at 20.4816 -120 -253.8116, turned to 1 -0.0051 0 0 0 -1 0.0051 1 0.
+
+### 42006-1: stick-shaft-driver-into-cup-p395
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p395 32494), the line
+
+```
+1 71 -19.0635 -241.5 -198.477 0.888906 -0.453342 0.0657819 -0.107713 -0.346421 -0.931875 0.445246 0.821263 -0.356766 32494.dat
+```
+
+is read with its part at -18.879251 -252.74643 -172.701599, turned to 0.891669 -0.447971 0.065178 -0.146286 -0.421395 -0.895002 0.4284 0.78851 -0.441276.
+
+### 42006-1: stick-shaft-driver-into-cup-p462
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p462 3707), the line
+
+```
+1 0 -12.1564 -339.346 -235.938 -0.0657819 0.0812339 -0.994522 0.931875 0.361355 -0.0321222 0.356766 -0.928883 -0.0994704 3707.dat
+```
+
+is read with its part at -12.035584 -346.72067 -219.036043, turned to -0.065178 0.075216 -0.995035 0.895002 0.445364 -0.02496 0.441276 -0.892184 -0.096346.
+
+### 42006-1: stick-shaft-driver-into-cup-p463
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p463 59443), the line
+
+```
+1 72 -6.89379 -413.896 -264.479 0.994522 0.0812339 -0.0657819 0.0321222 0.361355 0.931875 0.0994704 -0.928883 0.356766 59443.dat
+```
+
+is read with its part at -6.821299 -418.32082 -254.337827, turned to 0.995035 0.075216 -0.065178 0.02496 0.445364 0.895002 0.096346 -0.892184 0.441276.
+
+### 42006-1: stick-shaft-driver-into-cup-p464
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p464 32209), the line
+
+```
+1 72 -3.14428 -467.013 -284.815 0.0657819 0.0812339 0.994522 -0.931875 0.361355 0.0321222 -0.356766 -0.928883 0.0994704 32209.dat
+```
+
+is read with its part at -3.106224 -469.336003 -279.490894, turned to 0.065178 0.075216 0.995035 -0.895002 0.445364 0.02496 -0.441276 -0.892184 0.096346.
+
+### 42006-1: stick-shaft-driver-into-cup-p465
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p465 62520), the line
+
+```
+1 71 1 -525.721 -307.291 0.994522 0.0812339 -0.0657819 0.0321222 0.361355 0.931875 0.0994704 -0.928883 0.356766 62520.dat
+```
+
+is read with its part at 1 -525.721 -307.291, turned to 0.995035 0.075216 -0.065178 0.02496 0.445364 0.895002 0.096346 -0.892184 0.441276.
+
+### 42006-1: stick-shaft-driver-into-cup-p467
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p467 62519), the line
+
+```
+1 71 1 -525.721 -307.291 0.994522 0 -0.104529 0.0321222 0.951611 0.305622 0.0994704 -0.307306 0.946398 62519.dat
+```
+
+is read with its part at 1 -525.721 -307.291, turned to 0.995035 -0.003318 -0.099472 0.02496 0.975824 0.217129 0.096346 -0.218534 0.971062.
+
+### 42006-1: grab-shaft-driver-into-cup-p411
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p411 32494), the line
+
+```
+1 71 20.0928 -253.214 -171.477 0.00935558 -0.996341 -0.0931355 -0.648393 0.0648959 -0.758536 0.761247 0.0675263 -0.64494 32494.dat
+```
+
+is read with its part at 20.831684 -252.187386 -172.803862, turned to 0.010128 -0.995989 -0.09674 -0.642198 0.067714 -0.763544 0.766471 0.069903 -0.638468.
+
+### 42006-1: grab-shaft-driver-into-cup-p431
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p431 59443), the line
+
+```
+1 72 12.1763 -317.69 -226.297 -0.994522 -0.0474549 -0.0931355 0.0400013 0.6504 -0.758538 0.0965717 -0.758108 -0.644938 59443.dat
+```
+
+is read with its part at 12.608817 -317.089059 -227.0737, turned to -0.994141 -0.048214 -0.09674 0.043053 0.644317 -0.763546 0.099144 -0.763237 -0.638466.
+
+### 42006-1: grab-shaft-driver-into-cup-p432
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p432 4519), the line
+
+```
+1 71 14.9703 -294.934 -206.948 -0.0931355 -0.0474549 0.994522 -0.758538 0.6504 -0.0400013 -0.644938 -0.758108 -0.0965717 4519.dat
+```
+
+is read with its part at 15.510948 -294.182815 -207.918873, turned to -0.09674 -0.048214 0.994141 -0.763546 0.644317 -0.043053 -0.638466 -0.763237 -0.099144.
+
+### 42006-1: grab-shaft-driver-into-cup-p433
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p433 32209), the line
+
+```
+1 72 6.86762 -360.927 -263.058 -0.0931355 -0.0474549 0.994522 -0.758538 0.6504 -0.0400013 -0.644938 -0.758108 -0.0965717 32209.dat
+```
+
+is read with its part at 7.094692 -360.611504 -263.465767, turned to -0.09674 -0.048214 0.994141 -0.763546 0.644317 -0.043053 -0.638466 -0.763237 -0.099144.
+
+### 42006-1: grab-shaft-driver-into-cup-p434
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p434 62520), the line
+
+```
+1 71 1 -408.715 -303.689 0.994522 -0.0474549 0.0931355 -0.0400013 0.6504 0.758538 -0.0965717 -0.758108 0.644938 62520.dat
+```
+
+is read with its part at 1 -408.715 -303.689, turned to 0.994141 -0.048214 0.09674 -0.043053 0.644317 0.763546 -0.099144 -0.763237 0.638466.
+
+### 42006-1: grab-shaft-driver-into-cup-p436
+
+Proposed, not applied until signed off.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p436 62519), the line
+
+```
+1 71 1 -408.715 -303.689 0.994522 0 0.104529 -0.0400013 0.923879 0.380587 -0.0965717 -0.382683 0.918818 62519.dat
+```
+
+is read with its part at 1 -408.715 -303.689, turned to 0.994141 0.00096 0.108085 -0.043053 0.920732 0.387811 -0.099144 -0.390192 0.91538.
 
 ### 42038-1: rear-left-tread-on-its-unit
 
