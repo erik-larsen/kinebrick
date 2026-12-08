@@ -86,6 +86,16 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
     const across = new Vector3().crossVectors(axisA, out).normalize();
     return { a, b, pitchPoint, across };
   }
+  if (mesh.kind === 'internal') {
+    // a is the ring, its teeth facing inward; b the gear inside it. Their teeth touch beyond the
+    // gear, on the line from the ring's centre through the gear's, at the ring's pitch radius:
+    // equal speeds there turn both the same way, the gear r/R as fast as the ring turns it
+    // (decision 685; between the centres, as for spur gears, they would turn opposite ways).
+    const out = new Vector3().subVectors(cb, ca);
+    const pitchPoint = ca.clone().addScaledVector(out.clone().normalize(), a.radius);
+    const across = new Vector3().crossVectors(axisA, out).normalize();
+    return { a, b, pitchPoint, across };
+  }
   if (mesh.kind === 'spur') {
     // On the line between the centres, split in the ratio of the pitch radii.
     const pitchPoint = ca.clone().lerp(cb, a.radius / (a.radius + b.radius));

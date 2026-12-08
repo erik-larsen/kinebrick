@@ -47,6 +47,8 @@ export interface Section {
   //                gear whose axle crosses its own at right angles.
   worm?: number; // a worm: how far its thread advances along the axis per turn (positive for a
   //               right-handed thread about dir). Meshes with a spur gear at right angles.
+  internal?: boolean; // its teeth face inward, round a ring (a turntable base's): meshes with a spur
+  //                     gear inside it on a parallel axle, which turns the same way (decision 682)
   rack?: Vec3; // a rack: the way its teeth face, in the part's own coordinates. The cylinder
   //              is its pitch line, the section's length the length of its teeth, radius 0; or
   //              for a round rack (its teeth rings round a bar, facing every way), the bar's
