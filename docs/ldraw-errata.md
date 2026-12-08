@@ -568,6 +568,12 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.969 -14.73 40 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.087 -14.884 80 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 38.626 -25.355 80 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-249) | v6-piston-onto-its-rod-249 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.985 -25.711 120 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-rod-onto-its-bore-242) | v6-rod-onto-its-bore-242 | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-242) | v6-piston-onto-its-rod-242 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.905 -25.644 40 | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [8851-1](#8851-1-bucket-link-left-to-lugs) | bucket-link-left-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -18 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [8851-1](#8851-1-bucket-link-right-to-lugs) | bucket-link-right-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -56 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [8851-1](#8851-1-bucket-on-links-axle) | bucket-on-links-axle | moves `4700.dat` (in `8851 - arm.ldr`) to -293.563 -37 -165.563, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
@@ -629,6 +635,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
+| [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
@@ -2350,6 +2357,90 @@ In `8840 - step4b.ldr` (p121 2851), the line
 
 is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629 0.777 0.
 
+### 8850-1: v6-piston-onto-its-rod-241
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.31 LDU up its bore from its rod's ball (p241 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.31 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.27 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p252 2851), the line
+
+```
+1 8 22.665 -11.957 40 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at 25.969 -14.73 40.
+
+### 8850-1: v6-piston-onto-its-rod-245
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.55 LDU up its bore from its rod's ball (p245 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.55 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.31 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p256 2851), the line
+
+```
+1 8 -21.601 -11.958 80 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at -25.087 -14.884 80.
+
+### 8850-1: v6-piston-onto-its-rod-246
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 5.84 LDU up its bore from its rod's ball (p246 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 5.84 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.01 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p253 2851), the line
+
+```
+1 8 34.155 -21.602 80 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at 38.626 -25.355 80.
+
+### 8850-1: v6-piston-onto-its-rod-249
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.39 LDU up its bore from its rod's ball (p249 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.39 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.88 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p255 2851), the line
+
+```
+1 8 -34.623 -22.889 120 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at -37.985 -25.711 120.
+
+### 8850-1: v6-rod-onto-its-bore-242
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file this connecting rod (40 LDU from its crank pin to its ball) is turned so that its ball end is 3.24 LDU to one side of its piston's bore, where the other five rods' balls lie within 1.9 LDU of theirs. Turned 4.69 degrees about its crank pin (its own origin, on the crankshaft's line), so that its ball lies on the bore's axis; its crank end stays where it is. Its piston (p257) then moves with it, in the next entry.
+
+In `8850 - Rally Support Truck Engine.ldr` (p242 2852), the line
+
+```
+1 7 -9.768 2.791 41 -0.766 0.643 0 0.643 0.766 0 0 0 -1 2852.dat
+```
+
+is read with its part at undefined, turned to -0.711 0.703 0 0.703 0.711 0 0 0 -1.
+
+### 8850-1: v6-piston-onto-its-rod-242
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. With its rod (p242) turned onto the bore's axis in the entry before, this piston moves 1.29 LDU down its bore (along its own axis only) so that the rod's ball lies in its socket.
+
+In `8850 - Rally Support Truck Engine.ldr` (p257 2851), the line
+
+```
+1 8 -36.921 -24.818 40 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at -37.905 -25.644 40.
+
 ### 8851-1: bucket-link-left-to-lugs
 
 Signed off by orchestrator (decision 424), 2026-12-05.
@@ -3218,6 +3309,20 @@ In `42064 - ship.ldr`, the line
 is read with its part at 0 -110 -380.
 
 In the real set the hatch is fixed on its two pins, not hinged; what that means for fn 9 is the audit's table for Erik.
+
+### 42064-1: tail-bevel-onto-its-mate
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Book page 10, step 17, parts 5 and 6 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6195824.pdf#page=10): in the helicopter's tail frame an axle 5 with a 12 tooth bevel gear on its end, then an axle 4 with stop pushed through a second 12 tooth bevel gear, the two gears face to face in mesh, with the tail rotor (6041) on the axle 4's other end. In the file (42064 - helico.ldr) the axle 5's gear (p1324) has its cone tip where the two axes cross, but the axle 4's gear (p1326) is 22 LDU from the crossing where its cone wants 17: 5 LDU out along its axle, so its tip is 5 LDU short and the pair is not read as meshing (decision 630's count). Moved 5 LDU along its axle 4 (x, in the sub-build) towards the other gear; it stays on the axle (from -30 to 50).
+
+In `42064 - helico.ldr` (p1326 6589), the line
+
+```
+1 19 -22 -40 160 0 0 1 0 1 0 -1 0 0 6589.dat
+```
+
+is read with its part at -17 -40 160.
 
 ### 42069-1: roof-bevel-inside-the-fork
 
