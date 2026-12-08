@@ -64,14 +64,23 @@ export function connectedPairs(mech: Mechanism): Set<string> {
   const connected = new Set<string>();
   const pairKey = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
   for (const c of mech.connections) connected.add(pairKey(c.male, c.female));
+  // But on an axle asked to slide (see slidesAsked), what the axle carries and the holes it
+  // slides in are watched: there a slide stops (the 42078's lock bar, lifted until its
+  // connector meets the door's pin it slides in). Each connection is paired only with those on
+  // the same pin or axle, found by its male part, in the connections' own order: the pairs come
+  // out as every connection paired with every other would give them, in the same order, without
+  // the 135 million pairs of the 42100's 11,611 connections (decision 670).
+  const pairable = (c: Mechanism['connections'][number]) => !c.asked && c.kind !== 'stud';
+  const onMale = new Map<number, Mechanism['connections']>();
+  for (const c of mech.connections) {
+    if (!pairable(c)) continue;
+    const list = onMale.get(c.male);
+    if (list) list.push(c);
+    else onMale.set(c.male, [c]);
+  }
   for (const a of mech.connections) {
-    for (const b of mech.connections) {
-      // But on an axle asked to slide (see slidesAsked), what the axle carries and the holes it
-      // slides in are watched: there a slide stops (the 42078's lock bar, lifted until its
-      // connector meets the door's pin it slides in).
-      if (a.asked || b.asked) continue;
-      if (a.male === b.male && a.female !== b.female && a.kind !== 'stud' && b.kind !== 'stud') connected.add(pairKey(a.female, b.female));
-    }
+    if (!pairable(a)) continue;
+    for (const b of onMale.get(a.male)!) if (a.female !== b.female) connected.add(pairKey(a.female, b.female));
   }
   for (const m of mech.meshes) connected.add(pairKey(mech.gears[m.gearA].part, mech.gears[m.gearB].part));
   // Nor are any two gears: Kinebrick doesn't know where each gear's teeth are round it, so two
