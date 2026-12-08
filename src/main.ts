@@ -167,6 +167,9 @@ if (params.has('passes')) experiments.oneProblem = false;
 const RPM = whole(params.get('rpm')) ?? DEFAULT_RPM;
 // The fastest the speed's box and buttons set it.
 const MAX_RPM = 300;
+// How long one slice of building the collision test's search trees in idle time takes at most, in
+// ms (see prepareCollisions): half a frame at 60 a second, so the view keeps turning smoothly.
+const PREPARE_SLICE = 8;
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -833,6 +836,16 @@ async function start() {
   // since the last call are placed again (see placements).
   const placeMoved = placements();
   let collisions: Collisions | null = null;
+  // The collision test's search trees, built in slices of the page's idle time after the next
+  // frame (see Collisions.prepare), each time the pairs it watches are set: a press that comes
+  // first builds what it needs as before.
+  const prepareCollisions = () => {
+    const c = collisions;
+    const slice = () => {
+      if (c && collisions === c && !c.waiting && !c.prepare(PREPARE_SLICE)) setTimeout(slice, 0);
+    };
+    requestAnimationFrame(() => setTimeout(slice, 0));
+  };
   // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17):
   // a loose group that touches nothing of the model as built and meets the ground lies beside the
   // model (the 42083's start key, which rode on a rear wheel), so it rides on nothing that moves.
@@ -935,6 +948,7 @@ async function start() {
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       collisions.watch(mech.bodyOf, connected, partMatrices());
+      prepareCollisions();
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
       // collisionWorker.ts), so the model can be turned at once; a drag goes without the collision
@@ -950,6 +964,7 @@ async function start() {
       const n = shapes.length;
       const done = (near: [number, number][]) => {
         collisions!.setNear(tested, new Set(near.map(([a, b]) => pairNumber(a, b, n))), placedAt, partMatrices());
+        prepareCollisions();
         collisionNote.textContent = '';
         startPinWorker();
       };
