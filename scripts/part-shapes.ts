@@ -14,7 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Mesh, Object3D } from 'three';
-import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
+import { LDrawLoader } from '../src/vendor/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { collisionGeometry, PartMesh } from '../src/collisions.ts';
 import { normalizePartName } from '../src/connections.ts';
