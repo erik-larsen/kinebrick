@@ -4543,10 +4543,10 @@ export class Kinematics {
   }
 
   // The grab of a drag of a lone joint (decision 632: the speed-and-feel plan's stage 2): its working
-  // set made at once from the structure, the joint's own column, with no ring and no rows (no row
-  // ties a lone joint's column: see lone.ts), so each step turns the far side about the joint as
-  // one, with the step's size, its halving, the ends of travel and the collision test as on any
-  // set. No holds are chosen and no step is worked in full first: the drag holds only the worms
+  // set made at once from the structure, the far side's columns (see makeLoneSet), with no ring (no
+  // row ties a column of the far side to one outside it: see lone.ts), so each step moves the far
+  // side alone, with the step's size, its halving, the ends of travel and the collision test as on
+  // any set. A far side of one body is the joint's own column, turned with no rows. No holds are chosen and no step is worked in full first: the drag holds only the worms
   // against it and the slides the springs hold, as any drag does. Where the set gives way (see
   // turnJointSet), the holds are chosen as before and the drag goes on as before. In compare mode
   // they are chosen as before at once, so that each step's twin in full is the step as before.
@@ -4569,9 +4569,13 @@ export class Kinematics {
     return wormLocked;
   }
 
+  // The set's columns: the far side's joints in the tree, the lone joint's own among them. Each other
+  // joint there may turn as the step's motion chooses (the 8001's legs, which hang free on its hips
+  // and are kept still as the hips turn); no row ties any of them to a column outside (see lone.ts).
   private makeLoneSet(grabbed: number, joint: number, stillPossible: () => boolean, holds: boolean) {
-    const column = this.jointColumn[joint];
-    this.ws = { drag: this.drag, joint, columns: new Set([column]), ring: new Set(), turned: 0, confirmed: true, w: new Set([column]), search: new Set([column]), lone: { far: new Set(this.loneFarSide(joint)!), grabbed, stillPossible, model: this.loneModel(), holds } };
+    const far = new Set(this.loneFarSide(joint)!);
+    const columns = new Set([...far].flatMap((b) => { const j = this.parentJoint[b]; return j >= 0 && this.jointColumn[j] >= 0 ? [this.jointColumn[j]] : []; }));
+    this.ws = { drag: this.drag, joint, columns, ring: new Set(), turned: 0, confirmed: true, w: new Set(columns), search: new Set(columns), lone: { far, grabbed, stillPossible, model: this.loneModel(), holds } };
   }
 
   // A lone set that gives way: dropped, and the drag's holds chosen as before, if they weren't.

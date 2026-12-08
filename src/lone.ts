@@ -1,8 +1,9 @@
 // Lone joints (decision 632: the speed-and-feel plan's stage 2): a turning or sliding joint whose
 // side away from the ground ties to nothing but through it. Taken out of the tie graph (below), it
 // leaves its two bodies apart, and one side, the far side, holds no frame and no tyre on the
-// ground. A drag of such a joint moves the far side as one, turned about the joint or slid along
-// it, and nothing else: the working set of one column (see Kinematics.loneSet).
+// ground. A drag of such a joint moves the far side and nothing else: its working set is the far
+// side's columns, with no ring (see Kinematics.loneGrab). A far side of one body turns about the
+// joint or slides along it as one: a set of one column.
 //
 // The tie graph: a node for each body and one for the ground, and an edge for each of
 // - every joint, of any kind (a slide the air holds is its joint);
