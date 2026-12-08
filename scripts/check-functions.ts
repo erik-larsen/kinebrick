@@ -76,7 +76,7 @@ import { execFileSync, execSync, spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
@@ -2020,6 +2020,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (process.env.KINEBRICK_FREE_COUNT === '1') {
       console.error(`free-count function ${i + 1}: ${JSON.stringify(Kinematics.freeCounts)}`);
       Kinematics.freeCounts = [];
+    }
+    if (process.env.KINEBRICK_REUSE_SEARCH === 'check') {
+      console.error(`search-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify(Kinematics.searchShared)}`);
+      Object.assign(Kinematics.searchShared, { reused: 0, worked: 0, differ: 0, played: 0, playedDiffer: 0 });
     }
     if (process.env.KINEBRICK_WORKING_SET === '1') {
       const st = Kinematics.wsShared;
