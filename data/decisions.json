@@ -87,6 +87,15 @@
       "effect": "If you know the set: is the hook wound by hand on that reel? If not, say how, and the list is changed.",
       "reply": "\"8258 hook: fine\", or how it is really worked",
       "since": "2026-12-05"
+    },
+    {
+      "id": "feel-judge",
+      "kind": "look",
+      "title": "Speed and feel: judge the easing and coasting",
+      "what": "Easing and coasting are in preview behind an address option (decision 636). Add option=feel to the viewer's address: a part you let go coasts to rest (a door settles in a fifth of a second, a free wheel runs down over about 4 seconds, a train of gears over about 1 second), the part follows the pointer through a very short lag, and a part set turning with Ctrl-click comes up to speed over 0.3 seconds. Without the option the viewer behaves as before. Local link: http://localhost:5174/?model=856-Bulldozer&library=/ldraw/&option=feel",
+      "effect": "Your eye sets the values: the three times to rest and the pull's lag. Say what feels too long, too short, too heavy or too loose, on which model and part; when it feels right it becomes the default.",
+      "reply": "\"feel: good\", or what to change",
+      "since": "2026-12-07"
     }
   ],
   "coming": [
@@ -1226,6 +1235,16 @@
       "date": "2026-12-07",
       "n": "634",
       "what": "Feel: the pointer has three states in preview: a normal pointer, an open hand over anything a drag would move (the chassis included, where the model can roll), a closed hand during a drag."
+    },
+    {
+      "date": "2026-12-07",
+      "n": "635",
+      "what": "Speed: a drag measured in the browser shows the steps already hold their frames; what a visitor waits for is the press and, most of all, the search for friction pins (11.7 seconds on one door). The solver owner takes those after the fast path."
+    },
+    {
+      "date": "2026-12-07",
+      "n": "636",
+      "what": "Feel: easing and coasting are in preview behind option=feel, for your eye."
     }
   ]
 }
