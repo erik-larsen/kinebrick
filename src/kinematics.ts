@@ -744,6 +744,9 @@ export class Kinematics {
     this.updatePoses();
     if (this.airAtStart) this.airHeld = new Map(this.airAtStart.map((j) => [j, this.slideOffset(j)]));
     if (this.built) this.setOnRails();
+    // A reset starts with no kept working set (see keptSets): what follows it (the next function of
+    // the check, or of a visitor's play) is worked as from loading, whatever was dragged before.
+    this.keptSets.clear();
   }
 
   // Moves the whole model as one by `pose`, opening no joint: a model worked out afresh where its
