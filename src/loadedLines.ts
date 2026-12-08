@@ -1,7 +1,7 @@
 // Which child the LDraw loader made for each line of a packed model (see loadedLines).
 
 import { Group, Matrix4, Object3D } from 'three';
-import type { LDrawLoader } from './vendor/LDrawLoader.js';
+import type { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { normalizePartName } from './connections.ts';
 import { colourCode } from './ldr.ts';
 

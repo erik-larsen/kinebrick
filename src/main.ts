@@ -25,7 +25,7 @@ import {
 } from 'three';
 import GUI, { Controller } from 'lil-gui';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { LDrawLoader } from './vendor/LDrawLoader.js';
+import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { pinsForDrive } from './airPins.ts';

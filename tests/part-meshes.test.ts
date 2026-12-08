@@ -2,7 +2,7 @@ import { Group, Matrix4, Mesh, Object3D } from 'three';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { describe, expect, it } from 'vitest';
 import { partMeshes, PartMesh } from '../src/collisions.ts';
-import { LDrawLoader } from '../src/vendor/LDrawLoader.js';
+import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 
 // A part's collision list is made one way, by partMeshes, in the viewer (main.ts) and in the check
 // (scripts/part-shapes.ts), so their shapes cannot drift apart (decision 672): the same numbers to
