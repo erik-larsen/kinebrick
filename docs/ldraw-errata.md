@@ -636,6 +636,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-right) | rear-half-shafts-outer-balls-in-their-hubs-right | moves `32494.dat` (in `42096 - porsche.ldr`) to 155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42099-1](#42099-1-rear-side-gear-p45-in-line) | rear-side-gear-p45-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to 17 -40 0 | Signed off by Erik, 2026-11-15 |
 | [42099-1](#42099-1-rear-side-gear-p46-in-line) | rear-side-gear-p46-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to -17 -40 0 | Signed off by Erik, 2026-11-15 |
+| [42100-1](#42100-1-stick-shaft-axle-through-toggle) | stick-shaft-axle-through-toggle | moves `3705.dat` (in `42100 - arm3b.ldr`) to 0 29.698 20.402, turned | Proposed, not applied until signed off |
 | [42109-1](#42109-1-no-pin-p381) | no-pin-p381 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-pin-p382) | no-pin-p382 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
@@ -3306,6 +3307,20 @@ In `42099 - rearaxle.ldr` (p46 6589), the line
 ```
 
 is read with its part at -17 -40 0.
+
+### 42100-1: stick-shaft-axle-through-toggle
+
+Proposed, not applied until signed off.
+
+Book 2, step 577, page 74 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=74): an axle 4 is pushed through the double toggle joint (87408), with the universal joint's end (62520) on one end and a 12 tooth bevel gear (6589) on the other, all in one line. In the file the sub-build (42100 - arm3b.ldr) is turned 36.87 degrees about x throughout (0.8 and 0.6), but its axle 4 is turned 45 degrees (0.707): 8.13 degrees off, so it lies in neither the joint's end nor the bevel (decision 630's count), the bevel is read as fixed to the toggle joint, and the axle and its long pin are loose. Given the sub-build's turn and moved 7.07 LDU onto the line through the toggle joint's hole (which passes through the bevel's middle and the joint end's hole, both found on it to the last digit), with its middle where its old middle falls on that line, it fills the joint's hole and passes through the toggle joint and the bevel.
+
+In `42100 - arm3b.ldr` (p3388 3705), the line
+
+```
+1 0 0 35.355 24.645 0 0 -1 -0.707 0.707 0 0.707 0.707 0 3705.dat
+```
+
+is read with its part at 0 29.698 20.402, turned to 0 0 -1 -0.6 0.8 0 0.8 0.6 0.
 
 ### 42109-1: no-pin-p381
 

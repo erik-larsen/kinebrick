@@ -1,0 +1,29 @@
+{
+  "set": "42100-1",
+  "entries": [
+    {
+      "id": "stick-shaft-axle-through-toggle",
+      "what": "move",
+      "file": "42100 - arm3b.ldr",
+      "line": "1 0 0 35.355 24.645 0 0 -1 -0.707 0.707 0 0.707 0.707 0 3705.dat",
+      "part": "p3388 3705",
+      "position": [
+        0,
+        29.698,
+        20.402
+      ],
+      "orientation": [
+        0,
+        0,
+        -1,
+        -0.6,
+        0.8,
+        0,
+        0.8,
+        0.6,
+        0
+      ],
+      "evidence": "Book 2, step 577, page 74 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=74): an axle 4 is pushed through the double toggle joint (87408), with the universal joint's end (62520) on one end and a 12 tooth bevel gear (6589) on the other, all in one line. In the file the sub-build (42100 - arm3b.ldr) is turned 36.87 degrees about x throughout (0.8 and 0.6), but its axle 4 is turned 45 degrees (0.707): 8.13 degrees off, so it lies in neither the joint's end nor the bevel (decision 630's count), the bevel is read as fixed to the toggle joint, and the axle and its long pin are loose. Given the sub-build's turn and moved 7.07 LDU onto the line through the toggle joint's hole (which passes through the bevel's middle and the joint end's hole, both found on it to the last digit), with its middle where its old middle falls on that line, it fills the joint's hole and passes through the toggle joint and the bevel."
+    }
+  ]
+}
