@@ -96,6 +96,15 @@
       "effect": "Your eye sets the values: the three times to rest, the pull's lag, and the two strengths of the glow. Say what feels too long, too short, too heavy, too loose, too bright or too faint, on which model and part; when it feels right it becomes the default.",
       "reply": "\"feel: good\", or what to change",
       "since": "2026-12-07"
+    },
+    {
+      "id": "three-upstream",
+      "kind": "Your choice",
+      "title": "Offer the loader fix to three.js?",
+      "what": "The worker found that one loop in the three.js library's LDraw part loader gets slower the more separate pieces a part has (flexible axles, ribbed hoses). Kinebrick now carries its own copy of that file with three lines changed (decision 665); the shading comes out the same to the last bit, and the 42125 loads in 2.5 s where it took 14.4 s. The same fix could be offered to the three.js project as a pull request or an issue, from your GitHub account. Nothing goes upstream without your word.",
+      "effect": "If yes: Claude drafts the report for you to read first. If no or not now: nothing changes; Kinebrick keeps its copy, and a test tells us when three's own file changes.",
+      "reply": "\"Draft the three.js report\" or \"Not now\"",
+      "since": "2026-12-08"
     }
   ],
   "coming": [
@@ -1365,6 +1374,31 @@
       "date": "2026-12-08",
       "n": "662",
       "what": "Feel: a press that must free friction pins now opens the part in the same press and stroke, with the camera still (the 42110's door: one stroke, 55 degrees). Two more errata are in (42064, 8850). All 186 sets checked: no result changed, 762 functions work."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "663",
+      "what": "Speed: a second drag of the same control starts faster. At this gate Claude found a fault that came in with the kept pin answers that morning: on the 42106 a press on the ramp lever pushed the whole model. Guarded the same day; all 186 sets checked, 762 functions work."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "664",
+      "what": "The kept pins' fault traced: 23 of 886 kept answers were wrong. Five are covered by the guard; 18 (on the 42056 and the 42069, parts that are not controls) free two pins too many at a press until the full mend is in."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "665",
+      "what": "Speed: every slow-loading model for its size has one cause, a loop in the three.js part loader. Mended in our own copy of that file; the 42125 can be played with at 2.5 s where 14.4 s (the worker's measure). Waits for the next check."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "666",
+      "what": "The kept pins' full mend is ordered from the solver owner."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "667",
+      "what": "A choice of motion weighted by what each body carries is not built: it made as many functions worse as better. The 42064's rotors are parked."
     }
   ]
 }

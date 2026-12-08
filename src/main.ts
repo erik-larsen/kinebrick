@@ -696,10 +696,13 @@ async function start() {
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
-  // the helper's own answer, found by npm run pins, at once.
+  // the helper's own answer, found by npm run pins, at once. A kept answer that frees nothing is
+  // not used: the helper is asked, since its answer for a press at a point can free a pin where
+  // the kept one, asked without the point, freed none (the 42106's ramp lever p2085, which the
+  // press then pushed with the whole model; decision 663).
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
     const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
-    return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
+    return kept?.length ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
     new Promise<number[]>((resolve) => {
