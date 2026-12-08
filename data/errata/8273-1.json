@@ -1,0 +1,16 @@
+{
+  "set": "8273-1",
+  "entries": [
+    {
+      "id": "slew-gear-train",
+      "what": "add",
+      "lines": [
+        "1 0 0 -120 360 1 0 0 0 0 -1 0 1 0 32184.dat",
+        "1 71 0 -120 360 0 -1 0 1 0 0 0 0 1 4519.dat",
+        "1 71 0 -100 360 -1 0 0 0 0 -1 0 -1 0 32270.dat",
+        "1 71 0 -140 360 -1 0 0 0 0 -1 0 -1 0 3647.dat"
+      ],
+      "evidence": "The slew's drive from the rear knob to the turntable is missing. Book 1 step 30's sub-build, page 33 (sub-steps 1 to 3 of step 6; https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4515182.pdf#page=33), puts a black axle-and-pin connector 32184 on an axle 3, then pushes an axle 3 with a 12 tooth double bevel at its bottom up through the connector's middle pin hole, and an 8 tooth gear on its top; step 32, page 36 (\u2026#page=36) shows the 8 tooth gear at the 56 tooth turntable's rim, the slew turned from the rear knob (green arrows). The file has none of it: the rear knob's 12 tooth double bevel p136 (at 20, -80, 360 on the knob's cross axle) meshes nothing, the turntable top p212 (48168) meshes nothing, and the superstructure slews freely. The parts list (book 2, pages 47 and 48, \u20264515474.pdf#page=48) has 9 12 tooth double bevels (4211634), 6 8 tooth gears (4211432), 29 axles 3 (4211815) and, by my reading of its picture, 14 of the black connector 4121667; the file places 8, 5 and 27, and 13 black 32184. The four lines add one of each but one axle 3, laid out as the front knob's drive beside it is (p130 at 20, -80, 280 meshing p199 at 0, -100, 280): the upright axle 3 at x 0, z 360, 80 LDU from the turntable's axis (the frame's 4 studs from the central shaft), from y -90 to -150, turning in the connector's pin hole; the 12 tooth double bevel at y -100 meshing p136 as p199 meshes p130; the 8 tooth gear at y -140, the turntable's teeth height, its pitch radius 10 and the turntable's 70 making the 80. The connector hangs by its end axle hole on the cross axle p206 (an axle 7 at y -120, z 380), standing in for the page's axle 3 through the connector's end; its other end (z 340) is free. The second missing axle 3 isn't placed: the file has p206 where the page has that axle. Earlier this day's report called p206 and p291 two vertical axles on one line: they lie across the chassis (an axle runs along its own x), at y -120 and -140, both in the parts list, and stay as they are. Checked on the reading with this entry proposed (scripts/probes in the worker's notes): the 12 tooth double bevel meshes p136 (bevel) and the 8 tooth gear meshes p212 (spur); the connector hangs on p206 by a rigid axle connection and the upright axle turns in its pin hole (revolute). Their shrunk meshes (the collision test's) pass through nothing but p206 (the axle in the connector's own hole) and the gears they mesh; the turntable base p211, whose box the connector's box meets, is not met. The frame is the file's: the two 9 hole beams p194 and p201 at x 20 and -20, through which p206 runs at z 380, as the page's frame of step 30."
+    }
+  ]
+}
