@@ -4332,7 +4332,7 @@ export class Kinematics {
       const was = before.roots.get(root)!;
       outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
     }
-    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening } as never);
+    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening, lone: ws.lone ? (this.loneFound?.joints.has(ws.joint) ? 'lone' : 'hanging') : undefined } as never);
   }
 
   // A call of more than one step, worked as one call of each step, so that the drag's working set,
