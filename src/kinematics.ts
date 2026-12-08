@@ -4646,6 +4646,17 @@ export class Kinematics {
     this.makeLoneSet(grabbed, joint, stillPossible, compare);
     this.wsStats.lone++;
     if (!this.loneFound?.joints.has(joint)) this.wsStats.hanging++;
+    // A set on which the joint has no motion is left at once, and the holds chosen as today's: the
+    // set holds the slides the springs hold, where today's holds let a spring give as nothing else
+    // can move. Asked here, at the grab, so that every press's test and every first step finds the
+    // drag as today's: the viewer's push tests its press by the ways the grab point can go, not by
+    // the joint's motion, and on the set the 8820's swinging arm (two shock absorbers) went nowhere
+    // in its strokes (decision 684).
+    if (this.onSet(() => this.jointMotionAll(joint, false)) === null) {
+      this.wsStats.loneLeft++;
+      this.ws = null;
+      return compare ? wormLocked : this.holdsToday(grabbed, stillPossible, joint);
+    }
     return wormLocked;
   }
 

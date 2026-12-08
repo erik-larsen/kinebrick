@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Kinematics, type Options } from '../src/kinematics.ts';
 import { loneJoints } from '../src/lone.ts';
+import { pointDirections } from '../src/push.ts';
 import type { Coupling, Joint, Mechanism } from '../src/mechanism.ts';
 
 // A lone hinge beside a geared pair (decision 632: the speed-and-feel plan's stage 2). The frame
@@ -244,5 +245,15 @@ describe('a swinging arm on a shock absorber', () => {
     const before = run({ hangingSet: 'off' });
     expect(before.moves).toBe(true);
     expect(apart(set.poses, before.poses)).toBeLessThan(1e-9);
+  });  // As the viewer's push holds and tests a press (decision 684): by the ways the grab point can go,
+  // not by the joint's motion. The set is left at the grab, so the point can go.
+  it("lets the arm's push go, tested as the viewer tests a push", () => {
+    const kin = new Kinematics(withShock());
+    const at = new Vector3(120, 0, 0);
+    const directions = pointDirections(kin, 5, at);
+    kin.holdWhatTheDragDoesntNeed(5, () => pointDirections(kin, 5, at) === directions);
+    expect(kin.ws?.lone).toBeUndefined();
+    expect(pointDirections(kin, 5, at)).toBeGreaterThan(0);
   });
 });
+
