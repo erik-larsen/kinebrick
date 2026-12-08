@@ -10,6 +10,19 @@
       "evidence": "The foredeck hatch (hatch.ldr, 17 parts) is drawn 20 LDU above where it belongs: its panel's holes lie on the axes of its two pins 15100 (p457, p458), 20 LDU past their ends, so it is loose. The booklet presses it down onto those two pins (42064-1 book, pages 185 to 187; docs/audits/function-lists-batch-3.md). Confidence high (the audit). Moved 20 LDU down.",
       "signedOff": { "by": "Erik", "date": "2026-11-14", "words": "Sign all three" },
       "note": "In the real set the hatch is fixed on its two pins, not hinged; what that means for fn 9 is the audit's table for Erik."
+    },
+    {
+      "id": "tail-bevel-onto-its-mate",
+      "what": "move",
+      "file": "42064 - helico.ldr",
+      "line": "1 19 -22 -40 160 0 0 1 0 1 0 -1 0 0 6589.dat",
+      "part": "p1326 6589",
+      "position": [
+        -17,
+        -40,
+        160
+      ],
+      "evidence": "Book page 10, step 17, parts 5 and 6 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6195824.pdf#page=10): in the helicopter's tail frame an axle 5 with a 12 tooth bevel gear on its end, then an axle 4 with stop pushed through a second 12 tooth bevel gear, the two gears face to face in mesh, with the tail rotor (6041) on the axle 4's other end. In the file (42064 - helico.ldr) the axle 5's gear (p1324) has its cone tip where the two axes cross, but the axle 4's gear (p1326) is 22 LDU from the crossing where its cone wants 17: 5 LDU out along its axle, so its tip is 5 LDU short and the pair is not read as meshing (decision 630's count). Moved 5 LDU along its axle 4 (x, in the sub-build) towards the other gear; it stays on the axle (from -30 to 50)."
     }
   ]
 }
