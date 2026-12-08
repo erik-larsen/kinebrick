@@ -119,3 +119,79 @@ export function loneJoints(mech: Mechanism, frames: number[], treadBodies: numbe
   }
   return lone;
 }
+
+// A joint in a small closed linkage that hangs on a frame (decision 642, A): the tie graph's blocks
+// (its biconnected parts), walked from the ground, each entered through one body, its head. Where the
+// head is a frame (not the ground), the block and all that hangs below it tie to the rest of the
+// model through the head alone: that is the far side, and no row ties one of its columns to a column
+// outside it (decision 393's tree paths), so a drag of a joint in the block goes on the far side's
+// columns, its loops closed on them, as a lone joint's drag does (see Kinematics.loneGrab). Each such
+// joint (not a ball, not in a block of two bodies: those are lone), with its far side, the block's
+// own bodies and whether the block ties by joints alone.
+export function hangingJoints(mech: Mechanism, frames: number[], treadBodies: number[]): Map<number, { far: number[]; block: number; jointsOnly: boolean }> {
+  const n = mech.bodies.length;
+  const ground = n;
+  const { from, to, jointOf } = tieGraph(mech, frames, treadBodies);
+  const edgesOf: number[][] = Array.from({ length: n + 1 }, () => []);
+  from.forEach((a, e) => {
+    edgesOf[a].push(e);
+    edgesOf[to[e]].push(e);
+  });
+  const order = new Array<number>(n + 1).fill(-1);
+  const low = new Array<number>(n + 1).fill(0);
+  const last = new Array<number>(n + 1).fill(0);
+  const byOrder: number[] = [];
+  const out = new Map<number, { far: number[]; block: number; jointsOnly: boolean }>();
+  const frameSet = new Set(frames);
+  let count = 0;
+  const edgeStack: number[] = [];
+  const stack: { node: number; via: number; next: number }[] = [{ node: ground, via: -1, next: 0 }];
+  order[ground] = low[ground] = count++;
+  byOrder.push(ground);
+  const blocks: { head: number; child: number; edges: number[] }[] = [];
+  while (stack.length) {
+    const top = stack[stack.length - 1];
+    const edges = edgesOf[top.node];
+    if (top.next < edges.length) {
+      const e = edges[top.next++];
+      if (e === top.via) continue;
+      const other = from[e] === top.node ? to[e] : from[e];
+      if (order[other] < 0) {
+        order[other] = low[other] = count++;
+        byOrder.push(other);
+        edgeStack.push(e);
+        stack.push({ node: other, via: e, next: 0 });
+      } else if (order[other] < order[top.node]) {
+        low[top.node] = Math.min(low[top.node], order[other]);
+        edgeStack.push(e);
+      }
+      continue;
+    }
+    stack.pop();
+    last[top.node] = count - 1;
+    if (!stack.length) continue;
+    const parent = stack[stack.length - 1].node;
+    low[parent] = Math.min(low[parent], low[top.node]);
+    if (low[top.node] >= order[parent]) {
+      const edges: number[] = [];
+      while (edgeStack.length) {
+        const e = edgeStack.pop()!;
+        edges.push(e);
+        if (e === top.via) break;
+      }
+      blocks.push({ head: parent, child: top.node, edges });
+    }
+  }
+  for (const b of blocks) {
+    if (b.head === ground || !frameSet.has(b.head)) continue;
+    const bodies = new Set(b.edges.flatMap((e) => [from[e], to[e]]));
+    if (bodies.size < 3) continue;
+    const far = byOrder.slice(order[b.child], last[b.child] + 1);
+    const jointsOnly = b.edges.every((e) => jointOf[e] >= 0);
+    for (const e of b.edges) {
+      const j = jointOf[e];
+      if (j >= 0 && mech.joints[j].kind !== 'ball') out.set(j, { far, block: bodies.size, jointsOnly });
+    }
+  }
+  return out;
+}

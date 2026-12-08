@@ -38,7 +38,7 @@ import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
-import { loneJoints } from './lone.ts';
+import { hangingJoints, loneJoints } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -296,6 +296,10 @@ export interface Options {
   // structure, with no holds chosen and no full first step (decision 632: the speed-and-feel plan's
   // stage 2; see Kinematics.loneGrab); off with KINEBRICK_LONE_SET=0.
   loneSet: boolean;
+  // The same for a joint in a small closed linkage that hangs on a frame (see hangingJoints; decision
+  // 642, A): 'small', a block of joints alone whose far side has HANGING_SMALL bodies or fewer;
+  // 'all', every such block; 'off'. KINEBRICK_HANGING_SET.
+  hangingSet: 'off' | 'small' | 'all';
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
@@ -334,7 +338,11 @@ export const experiments: Options = {
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
   wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
   loneSet: setting('KINEBRICK_LONE_SET') !== '0',
+  hangingSet: (['small', 'all'].includes(setting('KINEBRICK_HANGING_SET') ?? '') ? setting('KINEBRICK_HANGING_SET') : 'off') as Options['hangingSet'],
 };
+
+// The most bodies a 'small' hanging block's far side has (see Options.hangingSet).
+const HANGING_SMALL = 10;
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
 // sparse friction tier (see leastTiers).
@@ -3933,6 +3941,7 @@ export class Kinematics {
     small: 0,
     made: 0,
     lone: 0, // lone sets made at a grab (see loneGrab), and those given way to today's path
+    hanging: 0, // of the lone sets, those of a hanging block (see hangingJoints)
     loneLeft: 0,
     fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 } as Record<string, number>,
     excluded: 0,
@@ -4530,13 +4539,18 @@ export class Kinematics {
   }
 
   // Lone joints (see lone.ts) as the model now stands, by its frames and the tyres on the ground,
-  // found again where those change: each with its far side.
-  private loneFound: { key: string; joints: Map<number, number[]> } | null = null;
+  // found again where those change: each with its far side. And the joints of small closed linkages
+  // that hang on a frame (see hangingJoints; decision 642, A), as Options.hangingSet allows them.
+  private loneFound: { key: string; joints: Map<number, number[]>; hanging: ReturnType<typeof hangingJoints> } | null = null;
   private loneFarSide(joint: number): number[] | null {
     const treads = this.contactTreads.map((i) => this.mech.treads[i].body);
     const key = `${this.frames.join()}|${treads.join()}`;
-    if (this.loneFound?.key !== key) this.loneFound = { key, joints: loneJoints(this.mech, this.frames, treads) };
-    return this.loneFound.joints.get(joint) ?? null;
+    if (this.loneFound?.key !== key) this.loneFound = { key, joints: loneJoints(this.mech, this.frames, treads), hanging: hangingJoints(this.mech, this.frames, treads) };
+    const lone = this.loneFound.joints.get(joint);
+    if (lone) return lone;
+    const hanging = this.loneFound.hanging.get(joint);
+    const allowed = this.options.hangingSet === 'all' || (this.options.hangingSet === 'small' && hanging?.jointsOnly && hanging.far.length <= HANGING_SMALL);
+    return hanging && allowed ? hanging.far : null;
   }
 
   // What a lone set depends on beyond the structure: the tyres on the ground and the slides the air
@@ -4557,8 +4571,8 @@ export class Kinematics {
     if (FREE_COUNT() || o.freeParts === 'all' || (o.freeParts === 'wheels' && this.wheelTurned(joint))) return false;
     const far = this.loneFarSide(joint);
     if (!far || !far.includes(grabbed)) return false;
-    const child = far.includes(j.bodyB) ? j.bodyB : j.bodyA;
-    if (this.parentJoint[child] !== joint) return false;
+    // The joint's child in the tree, on the far side (in a hanging block, both its bodies may be).
+    if (![j.bodyA, j.bodyB].some((b) => far.includes(b) && this.parentJoint[b] === joint)) return false;
     return !far.some((b) => this.frozen.has(b) || b === this.fixedBody);
   }
 
@@ -4586,6 +4600,7 @@ export class Kinematics {
     }
     this.makeLoneSet(grabbed, joint, stillPossible, compare);
     this.wsStats.lone++;
+    if (!this.loneFound?.joints.has(joint)) this.wsStats.hanging++;
     return wormLocked;
   }
 
