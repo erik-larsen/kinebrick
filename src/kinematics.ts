@@ -3876,7 +3876,7 @@ export class Kinematics {
   // drag starts to move only to second order (a linkage at a dead point, whose rate is 0 where
   // the drag starts and grows with its turn) is still under the bound in the first, but not in the
   // second (the 42083 Bugatti Chiron's steering moves its body 159 so).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; kept?: boolean } | null = null;
   private wsActive = false;
   // Confirmed working sets kept for a new drag of the same control (decision 642, B(i)), by joint:
   // the set's columns, with the key of all it depends on (see keptSetKey). A drag whose key comes
@@ -4289,7 +4289,7 @@ export class Kinematics {
   private takeKeptSet(joint: number) {
     const kept = this.options.keptSets ? this.keptSets.get(joint) : undefined;
     if (!kept || kept.key !== this.keptSetKey(joint)) return;
-    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null };
+    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null, kept: true };
     this.wsStats.kept++;
   }
 
@@ -4316,7 +4316,7 @@ export class Kinematics {
       const was = before.roots.get(root)!;
       outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
     }
-    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening } as never);
+    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening, kept: ws.kept === true } as never);
   }
 
   // A call of more than one step, worked as one call of each step, so that the drag's working set,

@@ -76,7 +76,7 @@ import { execFileSync, execSync, spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
@@ -2024,7 +2024,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (process.env.KINEBRICK_WORKING_SET === '1') {
       const st = Kinematics.wsShared;
       const beyond = st.compared.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6);
-      console.error(`ws-stats function ${i + 1}: ${JSON.stringify({ small: st.small, made: st.made, kept: st.kept, excluded: st.excluded, fallback: st.fallback, compared: st.compared.length, beyond: beyond.length, worstPose: Math.max(0, ...st.compared.map((c) => c.pose)), worstAngle: Math.max(0, ...st.compared.map((c) => c.angle2)), turnedApart: st.compared.filter((c) => Math.abs(c.small - c.full) > 1e-12).length, worst: beyond.sort((x, y) => y.pose - x.pose)[0] ?? null })}`);
+      // Compare mode with kept sets (decision 642, B(i)): the steps worked on a kept set apart.
+      const onKept = st.compared.filter((c) => (c as { kept?: boolean }).kept);
+      const keptPart = { keptCompared: onKept.length, keptBeyond: onKept.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6).length, keptWorstPose: Math.max(0, ...onKept.map((c) => c.pose)), keptWorstAngle: Math.max(0, ...onKept.map((c) => c.angle2)), keptWorst: onKept.sort((x, y) => y.pose - x.pose)[0] ?? null };
+      console.error(`ws-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify({ ...keptPart, small: st.small, made: st.made, kept: st.kept, excluded: st.excluded, fallback: st.fallback, compared: st.compared.length, beyond: beyond.length, worstPose: Math.max(0, ...st.compared.map((c) => c.pose)), worstAngle: Math.max(0, ...st.compared.map((c) => c.angle2)), turnedApart: st.compared.filter((c) => Math.abs(c.small - c.full) > 1e-12).length, worst: beyond.sort((x, y) => y.pose - x.pose)[0] ?? null })}`);
       if (st.shadow.length) {
         // The shadow: the most the set and the full calculation came apart over the turn, where, and
         // for each drag whether it was still growing at its end; and the calls that turned apart.
