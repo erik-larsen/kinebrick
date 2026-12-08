@@ -827,6 +827,37 @@ export class Collisions {
   // 42100 the boxes and pairs took over half a function's check, the meshes' own test 2%). A pair
   // the search leaves out has boxes apart in that frame, so its meshes can't overlap: the answer is
   // the one every pair tested in order gives.
+  // A group's two sides' boxes and the search tree of the larger, built once, from the bodies'
+  // boxes in their frames as watch took them (so the same whenever they are built).
+  private sidesOf(group: Group) {
+    if (group.sideA) return;
+    group.sideA = new Box3();
+    group.sideB = new Box3();
+    for (const a of group.onA) group.sideA.union(this.bodyBox(a));
+    for (const b of group.onB) group.sideB.union(this.bodyBox(b));
+    group.treeOnA = group.onA.length >= group.onB.length;
+    const side = group.treeOnA ? group.onA : group.onB;
+    group.tree = new BoxTree(side, side.map((i) => this.bodyBox(i)));
+  }
+
+  // Builds what check builds when first asked (each group's sides and search tree, see sidesOf),
+  // for up to `budget` ms: whether all is built. The page calls it in its idle time once the
+  // pairs to watch are known, so that the first drag's first step does not pay for it (0.1 to 1.1
+  // s on the large models, decision 640). Nothing it builds differs from what check would build.
+  // `first`: a body whose groups are built before the others (the one under the pointer, which the
+  // press most likely to come will drag).
+  prepare(budget: number, first = -1): boolean {
+    if (this.waiting) return false;
+    const end = performance.now() + budget;
+    const mine = (g: Group) => this.bodyOf[g.a] === first || this.bodyOf[g.b] === first;
+    for (const group of first >= 0 ? [...this.groups.filter(mine), ...this.groups.filter((g) => !mine(g))] : this.groups) {
+      if (group.sideA) continue;
+      if (performance.now() > end) return false;
+      this.sidesOf(group);
+    }
+    return true;
+  }
+
   check(partMatrices: Matrix4[]): [number, number] | null {
     // Each part's box in model coordinates, worked out when first needed.
     const boxes: (Box3 | undefined)[] = [];
@@ -836,15 +867,7 @@ export class Collisions {
     for (const group of this.groups) {
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
       if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
-      if (!group.sideA) {
-        group.sideA = new Box3();
-        group.sideB = new Box3();
-        for (const a of group.onA) group.sideA.union(this.bodyBox(a));
-        for (const b of group.onB) group.sideB.union(this.bodyBox(b));
-        group.treeOnA = group.onA.length >= group.onB.length;
-        const side = group.treeOnA ? group.onA : group.onB;
-        group.tree = new BoxTree(side, side.map((i) => this.bodyBox(i)));
-      }
+      this.sidesOf(group);
       // B's frame -> A's frame, from the two bodies' frames as placed now.
       const frameA = partMatrices[this.frameOf.get(this.bodyOf[group.a])!];
       const frameB = partMatrices[this.frameOf.get(this.bodyOf[group.b])!];

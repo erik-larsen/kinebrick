@@ -38,6 +38,7 @@ import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
+import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
 import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
@@ -167,6 +168,13 @@ if (params.has('passes')) experiments.oneProblem = false;
 const RPM = whole(params.get('rpm')) ?? DEFAULT_RPM;
 // The fastest the speed's box and buttons set it.
 const MAX_RPM = 300;
+// What the panel says between the model's first frame and the moment it can be played with (see
+// "Show first, play second" in start), and then for a moment.
+const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
+const PLAY_NOW = 'Ready to play: drag a part';
+// How long one slice of building the collision test's search trees in idle time takes at most, in
+// ms (see prepareCollisions): half a frame at 60 a second, so the view keeps turning smoothly.
+const PREPARE_SLICE = 8;
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -504,7 +512,13 @@ async function start() {
   const { parts: startParts, shapes: drawnShapes, paths } = parseModel(modelText, (name) => primitives.has(name), (name) => packed?.pieces[name] ?? null);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
-  const keptPins = await keptPivots(FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL, pivotsKey(startParts, table, roles));
+  const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
+  const keptPins = await keptPivots(pivotsName, pivotsKey(startParts, table, roles));
+  // The pins a press on a part frees, and the rule's pins with them, as kept for this model (see
+  // keptPins.ts), if its kept file's key matches: else the helper finds them (see pinsToFree).
+  const keptPress = await keptPressPins(pivotsName, pinsKey(startParts, table, roles));
+  // The rule's pins for a reading of the parts as built with the pins `freed`, where kept.
+  const keptFor = (freed: Set<number>) => (freed.size ? (keptPress?.pivots[freedKey(freed)] ?? null) : keptPins);
   // The mechanism is worked out once the parts' shapes are loaded (below), for what its loose
   // parts touch as built (see touchingFrom, decision 259 of 2026-11-20). A model with a string
   // (a path that isn't looped, with circles: a crane's rope) is also worked out here, before
@@ -516,7 +530,7 @@ async function start() {
     await shown();
   }
   const copyPoint = (p: PathPoint) => ({ ...p, center: p.center.clone(), axis: p.axis.clone() });
-  const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptPins).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
+  const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length)))).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
 
   // Loading, with how far the download has got.
   const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
@@ -587,8 +601,35 @@ async function start() {
     return list;
   });
 
+  // Show first, play second (decision 640): the model drawn as built, and the camera free, as soon
+  // as its shapes are in; the mechanism and the setting up after, while the panel says the model
+  // can be looked at but not yet played with. The pointer stays the normal pointer until then (the
+  // pointer's handlers come with the interaction, at the end). Once it can be played with, the
+  // camera is pointed as it always was (the model may have settled on its tyres meanwhile) unless
+  // the user has moved it, and the grid goes onto the ground the mechanism found.
+  // A link that points at parts (see SHOW) starts close to them, seen from the usual side.
+  const aimAtShown = () => {
+    const pointedAt = SHOW.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
+    if (!pointedAt.length) return;
+    const box = new Box3();
+    // The model may not have been drawn yet, so its parts' places in the scene are worked out here.
+    for (const object of pointedAt) object.updateWorldMatrix(true, true);
+    for (const object of pointedAt) box.expandByObject(object);
+    // A part that an erratum removed has nothing drawn: the view goes to where it was.
+    for (const object of pointedAt) box.expandByPoint(object.getWorldPosition(new Vector3()));
+    const centre = box.getCenter(new Vector3());
+    const reach = Math.max(box.getSize(new Vector3()).length() * 3, 300);
+    controls.target.copy(centre);
+    camera.position.copy(centre).add(new Vector3(0.9, 0.7, 1.1).normalize().multiplyScalar(reach));
+    controls.update();
+  };
+  const firstGrid = frameCamera(model, null);
+  aimAtShown();
+  model.visible = true;
+  const shownCamera = { position: camera.position.clone(), target: controls.target.clone() };
+
   // The mechanism, worked out from the parts as placed and what its loose parts touch as built.
-  summary.textContent = 'Working out how it moves…';
+  summary.textContent = PLAY_SOON;
   await shown();
   // From the model's kept first collision pass where its key matches (see keptPairs.ts): its near
   // pairs are the touches, by the same test, and nothing need be tested (decision 274's open point).
@@ -598,7 +639,7 @@ async function start() {
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
   touching.shapes = shapesFrom(shapes);
-  let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptPins, new Set(), touching);
+  let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length))), new Set(), touching);
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
@@ -653,7 +694,14 @@ async function start() {
     };
     pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles } });
   }
-  const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) =>
+  // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
+  // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
+  // the helper's own answer, found by npm run pins, at once.
+  const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
+    const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
+    return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
+  };
+  const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
     new Promise<number[]>((resolve) => {
       startPinWorker();
       if (!pinWorker) return resolve([]);
@@ -833,6 +881,19 @@ async function start() {
   // since the last call are placed again (see placements).
   const placeMoved = placements();
   let collisions: Collisions | null = null;
+  // The collision test's search trees, built in slices of the page's idle time after the next
+  // frame (see Collisions.prepare), each time the pairs it watches are set: a press that comes
+  // first builds what it needs as before.
+  const prepareCollisions = () => {
+    const c = collisions;
+    const slice = () => {
+      // The body under the pointer first, where it's one a drag would move (see src/cursor.ts).
+      const hovered = setup.appearance.hoveredPart;
+      const first = hovered >= 0 && renderer.domElement.style.cursor === 'grab' ? mech.bodyOf[hovered] : -1;
+      if (c && collisions === c && !c.waiting && !c.prepare(PREPARE_SLICE, first)) setTimeout(slice, 0);
+    };
+    requestAnimationFrame(() => setTimeout(slice, 0));
+  };
   // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17):
   // a loose group that touches nothing of the model as built and meets the ground lies beside the
   // model (the 42083's start key, which rode on a rear wheel), so it rides on nothing that moves.
@@ -866,7 +927,7 @@ async function start() {
   // partObjects already there.
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
-    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, placed === startParts ? keptPins : null, slid, touching);
+    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, !slid.size && placed.every((p, i) => p === startParts[i]) ? keptFor(freed) : null, slid, touching);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -935,6 +996,7 @@ async function start() {
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       collisions.watch(mech.bodyOf, connected, partMatrices());
+      prepareCollisions();
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
       // collisionWorker.ts), so the model can be turned at once; a drag goes without the collision
@@ -950,6 +1012,7 @@ async function start() {
       const n = shapes.length;
       const done = (near: [number, number][]) => {
         collisions!.setNear(tested, new Set(near.map(([a, b]) => pairNumber(a, b, n))), placedAt, partMatrices());
+        prepareCollisions();
         collisionNote.textContent = '';
         startPinWorker();
       };
@@ -1393,7 +1456,7 @@ async function start() {
     slideOnAxle,
     unslideOnAxle,
   };
-  summary.textContent = 'Setting up…';
+  summary.textContent = 'Setting up… Look round it meanwhile: it can be played with once this goes';
   await shown();
   read(startParts, mech);
   const placed = [...new Set(startParts.map((p) => libraryName(p.name, table)))];
@@ -1407,26 +1470,18 @@ async function start() {
   const inputs = new Set(mech.screws.flatMap((screw) => mech.bodies[screw.input].parts.map((i) => libraryName(startParts[i].name, table))));
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
   showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
-  const grid = frameCamera(model, kin.groundY);
-  // A link that points at parts (see SHOW) starts close to them, seen from the usual side.
-  const pointedAt = SHOW.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
-  if (pointedAt.length) {
-    const box = new Box3();
-    // The model may not have been drawn yet, so its parts' places in the scene are worked out here.
-    for (const object of pointedAt) object.updateWorldMatrix(true, true);
-    for (const object of pointedAt) box.expandByObject(object);
-    // A part that an erratum removed has nothing drawn: the view goes to where it was.
-    for (const object of pointedAt) box.expandByPoint(object.getWorldPosition(new Vector3()));
-    const centre = box.getCenter(new Vector3());
-    const reach = Math.max(box.getSize(new Vector3()).length() * 3, 300);
-    controls.target.copy(centre);
-    camera.position.copy(centre).add(new Vector3(0.9, 0.7, 1.1).normalize().multiplyScalar(reach));
-    controls.update();
-  }
-  model.visible = true;
+  // The camera as it was always first pointed, unless the user has moved it while the model was
+  // being read (see aimAtShown); the grid on the ground either way.
+  const untouched = camera.position.equals(shownCamera.position) && controls.target.equals(shownCamera.target);
+  scene.remove(firstGrid);
+  const grid = frameCamera(model, kin.groundY, untouched);
+  if (untouched) aimAtShown();
   // Where the camera starts, for Reset (the camera follows the model while a part turns).
   const startCamera = { position: camera.position.clone(), target: controls.target.clone() };
   const interaction = setUpInteraction(setup);
+  // Said plainly, for a moment, now that it can be played with (see PLAY_SOON).
+  summary.textContent = PLAY_NOW;
+  setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, freeDrivePins: () => freeDrivePins() };
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -1617,12 +1672,14 @@ async function start() {
 // Point the camera at the model from above and to one side, and put a grid on the ground
 // (or under the model, if nothing touches the ground).
 // Returns the grid.
-function frameCamera(model: Object3D, groundY: number | null): GridHelper {
+function frameCamera(model: Object3D, groundY: number | null, aim = true): GridHelper {
   const box = new Box3().setFromObject(model);
   const center = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3()).length();
-  controls.target.copy(center);
-  camera.position.copy(center).add(new Vector3(0.9, 0.7, 1.1).multiplyScalar(size));
+  if (aim) {
+    controls.target.copy(center);
+    camera.position.copy(center).add(new Vector3(0.9, 0.7, 1.1).multiplyScalar(size));
+  }
   const grid = new GridHelper(size * 6, 60, 0x9aa3b0, 0xc4cad3);
   grid.material.color = gridTint; // dimmed with the dark theme (see setDarkTheme)
   grid.userData.cell = (size * 6) / 60;
