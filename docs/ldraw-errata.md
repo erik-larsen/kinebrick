@@ -629,6 +629,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
+| [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
@@ -3218,6 +3219,20 @@ In `42064 - ship.ldr`, the line
 is read with its part at 0 -110 -380.
 
 In the real set the hatch is fixed on its two pins, not hinged; what that means for fn 9 is the audit's table for Erik.
+
+### 42064-1: tail-bevel-onto-its-mate
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Book page 10, step 17, parts 5 and 6 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6195824.pdf#page=10): in the helicopter's tail frame an axle 5 with a 12 tooth bevel gear on its end, then an axle 4 with stop pushed through a second 12 tooth bevel gear, the two gears face to face in mesh, with the tail rotor (6041) on the axle 4's other end. In the file (42064 - helico.ldr) the axle 5's gear (p1324) has its cone tip where the two axes cross, but the axle 4's gear (p1326) is 22 LDU from the crossing where its cone wants 17: 5 LDU out along its axle, so its tip is 5 LDU short and the pair is not read as meshing (decision 630's count). Moved 5 LDU along its axle 4 (x, in the sub-build) towards the other gear; it stays on the axle (from -30 to 50).
+
+In `42064 - helico.ldr` (p1326 6589), the line
+
+```
+1 19 -22 -40 160 0 0 1 0 1 0 -1 0 0 6589.dat
+```
+
+is read with its part at -17 -40 160.
 
 ### 42069-1: roof-bevel-inside-the-fork
 
