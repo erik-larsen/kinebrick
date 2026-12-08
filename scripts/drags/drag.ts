@@ -107,7 +107,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = process.argv[2] ?? 'http://localhost:5174';
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
-  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`);
+  // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
+  // unless the settings ask for it (scripts/drags/coast.ts).
+  const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
+  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${plain}${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`);
   await page.waitForFunction(() => {
     const k = (window as any).kinebrick;
     return k && k.kin && k.kin.poses.length > 0;

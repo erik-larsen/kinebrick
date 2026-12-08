@@ -152,6 +152,11 @@ const INSTANCED_CONDITIONAL_LINES = true;
 // The free-parts rule (see Options.freeParts in kinematics.ts): "wheels" unless ?freeparts=off (or all) asks otherwise.
 const FREE_PARTS: { freeParts?: 'off' | 'wheels' | 'all' } = ['off', 'wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'off' | 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
+// option=feel: the feel of decision 632 (src/feel.ts): the pull's lag, a coast on release and the
+// motor's ramp. Off until Erik has judged it on the preview site; never under the browser's
+// reduced-motion setting; option=plain keeps it off whatever the default becomes. The drag scripts
+// and the viewer sweep open the viewer with option=plain, so every stored verdict is made without it.
+const FEEL = OPTIONS.includes('feel') && !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
 if (params.has('holds')) experiments.leastMotion = false;
@@ -1377,6 +1382,7 @@ async function start() {
     },
     slideOf,
     stickOf,
+    feel: FEEL,
     clicks: (part: number) => !!sliderOf(part) || sticks.some((st) => mech.bodyOf[st.part] === mech.bodyOf[part]),
     shiftStick,
     shift,
