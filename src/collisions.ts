@@ -17,7 +17,7 @@
 // little towards its middle (by INSET at each face of its box), so parts that only touch,
 // face to face, don't count.
 
-import { Box3, BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
 
@@ -37,20 +37,50 @@ export function collisionGeometry(source: BufferGeometry): BufferGeometry {
   return geometry;
 }
 
+// A part's meshes for collision checks, each a copy of its geometry (collisionGeometry) with its
+// place in the part: the product of the local matrices from the part down to the mesh, from the
+// identity, in the order three's own updateMatrixWorld takes them. The viewer (main.ts) and the
+// check (scripts/part-shapes.ts) both make a part's list with this, so their shapes are the same to
+// the last bit (decision 672): the check reads each part placed at the identity, where its world
+// matrices are this product exactly; the viewer reads a part where it stands, where the part's
+// inverse placement times a mesh's world matrix gives it only to rounding. Depth first, a mesh
+// before what it holds, as Object3D.traverse.
+export function partMeshes(part: Object3D): PartMesh[] {
+  const list: PartMesh[] = [];
+  const walk = (node: Object3D, at: Matrix4) => {
+    for (const child of node.children) {
+      const here = at.clone().multiply(child.matrix);
+      if ((child as Mesh).isMesh) list.push({ geometry: collisionGeometry((child as Mesh).geometry), matrix: here });
+      walk(child, here);
+    }
+  };
+  walk(part, new Matrix4());
+  return list;
+}
+
 // The pairs of parts that may touch, as "a,b" (the lower first), so aren't checked: those directly
 // connected, or on the same pin or axle (two beams on one pin lie face to face), and gears.
 export function connectedPairs(mech: Mechanism): Set<string> {
   const connected = new Set<string>();
   const pairKey = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
   for (const c of mech.connections) connected.add(pairKey(c.male, c.female));
+  // But on an axle asked to slide (see slidesAsked), what the axle carries and the holes it
+  // slides in are watched: there a slide stops (the 42078's lock bar, lifted until its
+  // connector meets the door's pin it slides in). Each connection is paired only with those on
+  // the same pin or axle, found by its male part, in the connections' own order: the pairs come
+  // out as every connection paired with every other would give them, in the same order, without
+  // the 135 million pairs of the 42100's 11,611 connections (decision 670).
+  const pairable = (c: Mechanism['connections'][number]) => !c.asked && c.kind !== 'stud';
+  const onMale = new Map<number, Mechanism['connections']>();
+  for (const c of mech.connections) {
+    if (!pairable(c)) continue;
+    const list = onMale.get(c.male);
+    if (list) list.push(c);
+    else onMale.set(c.male, [c]);
+  }
   for (const a of mech.connections) {
-    for (const b of mech.connections) {
-      // But on an axle asked to slide (see slidesAsked), what the axle carries and the holes it
-      // slides in are watched: there a slide stops (the 42078's lock bar, lifted until its
-      // connector meets the door's pin it slides in).
-      if (a.asked || b.asked) continue;
-      if (a.male === b.male && a.female !== b.female && a.kind !== 'stud' && b.kind !== 'stud') connected.add(pairKey(a.female, b.female));
-    }
+    if (!pairable(a)) continue;
+    for (const b of onMale.get(a.male)!) if (a.female !== b.female) connected.add(pairKey(a.female, b.female));
   }
   for (const m of mech.meshes) connected.add(pairKey(mech.gears[m.gearA].part, mech.gears[m.gearB].part));
   // Nor are any two gears: Kinebrick doesn't know where each gear's teeth are round it, so two
