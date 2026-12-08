@@ -199,3 +199,30 @@ describe.skipIf(!ready('omr/8049-1 Tractor with Log Loader.mpd'))('a reset after
     expect(s.airHeld!.every(([, at]) => Math.abs(at) < 1e-9)).toBe(true);
   });
 });
+
+// A joint that only hangs, the drive aside, is held first (see slideDriveMotion): the 8868's claw
+// head hangs on its arm (j116), in a loop only through the claw's own cylinder p3204. Held after
+// the faster joints, it couldn't be once five of them were, and the claw driven out swung the head
+// up into the arm (fn8, stay-forced). Down, then up from there, it now stays still on the arm.
+describe.skipIf(!ready('omr/8868-1 Air Tech Claw Rig.mpd'))("the 8868's claw head, its claw driven", async () => {
+  const { parts, mech } = ready('omr/8868-1 Air Tech Claw Rig.mpd') ? await load('8868-1') : ({} as Awaited<ReturnType<typeof load>>);
+  it('stays still on its arm, the claw driven down and then up', async () => {
+    const d = JSON.parse(readFileSync('data/sets/8868-1.json', 'utf-8'));
+    const traces = pairTraces(mech.airTraces ?? [], d.curated.airPairings, parts);
+    const valve = valveLevers(parts).find((v) => v.lever === 3361)!.casing;
+    const byPlace = airDriveByLever(mech, parts, traces, [valve]).get(valve)!;
+    const kin = new Kinematics(mech);
+    const [head, arm] = [mech.bodyOf[3207], mech.bodyOf[2831]];
+    const relative = () => kin.poses[arm].clone().invert().multiply(kin.poses[head]);
+    const start = relative();
+    for (const place of ['down', 'up'] as const) {
+      const r = byPlace[place];
+      kin.holdByAir(r.held.map((h) => h.joint));
+      kin.driveSlides(r.drives, 200);
+      kin.holdByAir(byPlace.middle.held.map((h) => h.joint));
+    }
+    const turn = relative().multiply(start.clone().invert());
+    const angle = Math.acos(Math.min(1, (turn.elements[0] + turn.elements[5] + turn.elements[10] - 1) / 2));
+    expect(angle).toBeLessThan(Math.PI / 180);
+  });
+});

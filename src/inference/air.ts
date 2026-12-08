@@ -250,8 +250,15 @@ export function findAirLines(
     addHose(at);
     ride([i], at);
   });
-  // Any other hose part (a path's link, a tube end of no hose read): no end on a port.
+  // Any other hose part (a path's link, a tube end of no hose read): no end on a port, but for a
+  // tube end that sits on a nozzle, which rides with that nozzle's part as a hose's own cap does
+  // (decision 611): else it rode with the frame, and its fit on its nozzle tied the nozzle's
+  // cylinder to the frame (the 8049's tube ends, 165, once read as air hoses).
   parts.forEach((p, i) => {
+    if (!p.path && roles[i] === 'air hose') {
+      const on = capEnds(i).map(onPort).find((x) => x);
+      if (on) ride([i], [on]);
+    }
     if (roles[i] === 'air hose' || (p.path && roleList[p.path.skin.replace(/^.* - /, '')] === 'air hose')) ride([i], []);
   });
 

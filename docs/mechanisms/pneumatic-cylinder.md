@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 16 works, 6 partly, 1 no, 6 skipped.
+Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 5 partly, 6 skipped.
 
 ## By decade
 
@@ -63,7 +63,7 @@ Each detail by the set it first appears in.
 - *slewing:* The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (works)
 - *big arm:* The front valve on the cab's left side raises and lowers the big arm: a cylinder from the turntable pushes it up about its foot. (works)
 - *front arm:* The rear valve on the cab's right side raises and lowers the front arm: a cylinder along the top of the big arm tips the front arm about the big arm's top. (works)
-- *claw:* The front valve on the cab's right side opens and closes the claw: a small cylinder in the claw head pushes or pulls the inner and outer yellow fingers together or apart. (partly)
+- *claw:* The front valve on the cab's right side opens and closes the claw: a small cylinder in the claw head pushes or pulls the inner and outer yellow fingers together or apart. (works)
 
 **2001, [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1)**
 
@@ -82,7 +82,7 @@ Each detail by the set it first appears in.
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 
 - *main boom:* The first valve on the crane base works the cylinder that raises and lowers the crane's main boom. (works)
-- *outer arm:* The second valve works the cylinder that swings the crane's outer arm with the grab up and down. (no)
+- *outer arm:* The second valve works the cylinder that swings the crane's outer arm with the grab up and down. (works)
 - *grab:* The third valve works the small cylinder that opens and closes the grab's jaws. (works)
 - The red lever by the gearbox selects which crane mount gets the compressor's air: down the rear mount, where the crane is built (the valve's outlet 0, to the distribution block p802), up the front (outlet 1, to p1257). The crane's three valves are fed through it: its down place is the first step of functions 11 to 13. (skipped)
 
