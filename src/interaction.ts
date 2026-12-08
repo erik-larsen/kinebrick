@@ -47,6 +47,7 @@ import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, w
 import { letGoOwnSlides } from './slide.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
+import { cursorFor } from './cursor.ts';
 
 const HANDLE_COLOUR = 0x1d6fe0;
 const ARROW_LENGTH = 40; // LDU, each way
@@ -132,6 +133,7 @@ export interface InteractionSetup {
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
+  clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
 
 // A part that slides into set positions, as it is now (LDraw coordinates, LDU).
@@ -507,6 +509,7 @@ export function setUpInteraction(s: InteractionSetup) {
   let movingView = false;
   s.controls.addEventListener('start', () => {
     movingView = true;
+    setCursor(-1);
     if (s.appearance.hoveredPart >= 0) {
       s.appearance.hoveredPart = -1;
       s.appearance.update();
@@ -515,10 +518,22 @@ export function setUpInteraction(s: InteractionSetup) {
   });
   s.controls.addEventListener('end', () => (movingView = false));
 
+  // The pointer's look (see src/cursor.ts): the open hand over a part a drag would move, the
+  // closed hand while dragging, else the normal pointer.
+  function setCursor(part: number) {
+    const look = cursorFor(!!drag || !!shifting, s.mech, part, {
+      frameHeld: (body) => (body === 0 ? s.kin.frameFixed() : s.kin.stillFrames.has(body)),
+      frozen: (body) => s.kin.isFrozen(body),
+      clicks: (p) => s.clicks?.(p) ?? false,
+    });
+    if (canvas.style.cursor !== look) canvas.style.cursor = look;
+  }
+
   function hover(clientX: number, clientY: number) {
     if (movingView) return;
     const hit = hitAt(clientX, clientY);
     const part = hit ? hit.part : -1;
+    setCursor(part);
     if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
       s.appearance.update();
@@ -1325,12 +1340,14 @@ export function setUpInteraction(s: InteractionSetup) {
       const stick = s.stickOf(hit.part);
       if (stick) {
         shifting = { pointerId: e.pointerId, part: hit.part, startX: e.clientX, startY: e.clientY, startPosition: stick.position, lever: true };
+        setCursor(hit.part);
         hideLabel();
         return;
       }
       const slide = s.slideOf(hit.part);
       if (slide) {
         shifting = { pointerId: e.pointerId, part: hit.part, startX: e.clientX, startY: e.clientY, startPosition: slide.position, lever: false };
+        setCursor(hit.part);
         hideLabel();
         showSlideArrow(slide);
         return;
@@ -1347,6 +1364,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
       drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null };
       if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
+      setCursor(hit.part);
       // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
       holdPawls(s.kin, drag.steps.steppers);
       hideLabel();
@@ -1489,13 +1507,20 @@ export function setUpInteraction(s: InteractionSetup) {
   canvas.addEventListener('pointerup', (e) => {
     // A last movement not yet worked through (let go within a frame of it) is, first.
     if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag);
-    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) endDrag();
+    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
+      endDrag();
+      hover(e.clientX, e.clientY); // the open hand again, or the normal pointer
+    }
   });
   canvas.addEventListener('pointercancel', (e) => {
-    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) endDrag();
+    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
+      endDrag();
+      setCursor(-1);
+    }
   });
   canvas.addEventListener('pointerleave', () => {
     if (drag || shifting) return;
+    setCursor(-1);
     s.appearance.hoveredPart = -1;
     s.appearance.update();
     hideLabel();
