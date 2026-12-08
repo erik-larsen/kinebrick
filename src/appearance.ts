@@ -1,9 +1,11 @@
 // How parts look. Each kind of information gets its own channel, so they never fight:
 //   fill colour  which body a part belongs to (body colours), or its own LEGO colours
-//   yellow glow  what the pointer is on: the hovered part, and faintly the rest of its body
-//                (for a link of a track or chain: the rest of its loop, see groupOf). With the
-//                feel on (evenGlow, decision 632): the body glows evenly, as one piece, and what a
-//                drag of it carries (carried) more faintly
+//   yellow glow  with Hints on (hints, option=hints, decision 695): what the pointer is on: the
+//                hovered part, and faintly the rest of its body (for a link of a track or chain:
+//                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
+//                body glows evenly, as one piece, and what a drag of it carries (carried) more
+//                faintly. With Hints off, no part changes colour or brightness for the pointer or
+//                a drag
 //   outline      status: frozen (cyan), the part kept turning (green); and, only with Warnings
 //                on (drawWarnings), the warnings in red: a loose part all the time, and for a
 //                moment the two parts that would have run into each other
@@ -32,7 +34,10 @@ export class Appearance {
   // outline of a loose part, and of two parts a drag stopped at.
   drawWarnings = false;
   hoveredPart = -1;
-  // With the feel on (option=feel): the hovered part's body (or loop) glows evenly, 'piece', with no
+  // Whether the pointer's part and what a drag carries glow (the Hints option, off unless chosen;
+  // decision 695). The interaction reads it too, for the arrow and the arc of a drag.
+  hints = false;
+  // With the feel on: the hovered part's body (or loop) glows evenly, 'piece', with no
   // part of it standing out, and the bodies in `carried` (what a drag of it moved, see
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
@@ -118,7 +123,9 @@ export class Appearance {
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
-      const glow: Glow | null = this.evenGlow
+      const glow: Glow | null = !this.hints
+        ? null
+        : this.evenGlow
         ? group === hoveredGroup
           ? 'piece'
           : hoveredGroup >= 0 && this.carried && this.among(this.carried, part)

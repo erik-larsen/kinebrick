@@ -153,11 +153,12 @@ const INSTANCED_CONDITIONAL_LINES = true;
 // The free-parts rule (see Options.freeParts in kinematics.ts): "wheels" unless ?freeparts=off (or all) asks otherwise.
 const FREE_PARTS: { freeParts?: 'off' | 'wheels' | 'all' } = ['off', 'wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'off' | 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
-// option=feel: the feel of decision 632 (src/feel.ts): the pull's lag, a coast on release and the
-// motor's ramp. Off until Erik has judged it on the preview site; never under the browser's
-// reduced-motion setting; option=plain keeps it off whatever the default becomes. The drag scripts
-// and the viewer sweep open the viewer with option=plain, so every stored verdict is made without it.
-const FEEL = OPTIONS.includes('feel') && !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// The feel of decision 632 (src/feel.ts): the pull's lag, a coast on release and the motor's ramp.
+// On, since Erik judged it good (decision 695); never under the browser's reduced-motion setting,
+// and option=plain turns it off. option=feel, which turned it on before, is still taken in an
+// address and does nothing. The drag scripts and the viewer sweep open the viewer with
+// option=plain, so every stored verdict is made without it.
+const FEEL = !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
 if (params.has('holds')) experiments.leastMotion = false;
@@ -275,8 +276,9 @@ function storedTheme(): string | null {
     return null;
   }
 }
-// Dark unless the light theme was chosen. A thumbnail is always drawn light.
-setDarkTheme(storedTheme() !== 'light' && !params.has('thumb'));
+// Light unless the dark theme was chosen (the moon button, kept in this browser; decision 695). A
+// thumbnail is always drawn light.
+setDarkTheme(storedTheme() === 'dark' && !params.has('thumb'));
 themeButton.addEventListener('click', () => {
   const dark = themeButton.getAttribute('aria-pressed') !== 'true';
   setDarkTheme(dark);
@@ -855,6 +857,9 @@ async function start() {
   appearance.shownParts = new Set(SHOW);
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
+  // option=hints: the glow of what the pointer is on and of what a drag carries, and the arrow or
+  // arc of a drag (see Appearance.hints); off unless chosen (decision 695).
+  appearance.hints = OPTIONS.includes('hints');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
   // turning or moving) has moved against the frame, and where each was against the frame as it
@@ -1360,6 +1365,7 @@ async function start() {
     contacts: contacts.visible,
     focus: focusOn,
     warnings: appearance.drawWarnings,
+    hints: appearance.hints,
     scrub,
     lifted,
   };
@@ -1395,6 +1401,11 @@ async function start() {
     badgeRenderer.domElement.hidden = !on;
     appearance.update();
     keepOption('warnings', on);
+  });
+  gui.add(settings, 'hints').name('Hints').onChange((on: boolean) => {
+    appearance.hints = on;
+    appearance.update();
+    keepOption('hints', on);
   });
 
   // Frozen parts get a cyan outline, and "Unfreeze all" (in the options panel,
