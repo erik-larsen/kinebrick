@@ -98,12 +98,12 @@
       "since": "2026-12-07"
     },
     {
-      "id": "three-upstream",
+      "id": "three-update",
       "kind": "Your choice",
-      "title": "Offer the loader fix to three.js?",
-      "what": "The worker found that one loop in the three.js library's LDraw part loader gets slower the more separate pieces a part has (flexible axles, ribbed hoses). Kinebrick now carries its own copy of that file with three lines changed (decision 665); the shading comes out the same to the last bit, and the 42125 loads in 2.5 s where it took 14.4 s. The same fix could be offered to the three.js project as a pull request or an issue, from your GitHub account. Nothing goes upstream without your word.",
-      "effect": "If yes: Claude drafts the report for you to read first. If no or not now: nothing changes; Kinebrick keeps its copy, and a test tells us when three's own file changes.",
-      "reply": "\"Draft the three.js report\" or \"Not now\"",
+      "title": "Update three.js to r187 and drop our copy of its loader?",
+      "what": "You asked for the three.js report. Before drafting it Claude read three's current code: three.js fixed this same loop itself on 25 October 2026 (pull request 35200, \"Optimize smoothNormals() by fixing quadratic time complexity\"), and released it in r187 on 30 October. Kinebrick has the release before it installed (0.186.1), which is why we met the slow loop. So there is nothing to report upstream. Kinebrick already has the speed, from its own copy of the loader file (decision 665). The open choice is whether to update the three.js package to r187 and delete our copy. An update downloads a package, which needs your word, and r187 changes more than this loop, so Claude would check it as a change to the renderer.",
+      "effect": "If yes: a branch that updates three to r187, a comparison of the shading with our copy's, a wide viewer sweep and screenshots before and after, then our copy is deleted. If not now: nothing changes; our copy stays, and a test tells us when the installed three differs from it.",
+      "reply": "\"Update three\" or \"Not now\"",
       "since": "2026-12-08"
     }
   ],
@@ -1409,6 +1409,36 @@
       "date": "2026-12-08",
       "n": "669",
       "what": "Speed: models with flexible axles or ribbed hoses load far faster. The 42125 can be played with at 1.9 s where it took 14.4 s, the 42123 at 0.9 s where 7.5 s, the 42082 at 4.9 s where 8.1 s; the picture is the same to the last bit."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "671",
+      "what": "The hanging-block set (the third press saving) failed its check: two working functions stopped (the 8810's and the 8820's rear swinging arm). Not merged; back with the solver owner."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "673",
+      "what": "Testing now goes by risk, on your proposal: low-risk changes are batched and get short gates; changes to how the solver or the reading behaves get the check of the quick sets; all sets with the slow ones once a day and before main."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "675",
+      "what": "Turntables are not a family (each of nine failing ones has its own cause). But 35 failing functions in 27 sets have a part in a ring of joints closed only by friction pins; a wider rule for freeing them is being tried."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "676",
+      "what": "Speed: the step that paired connections takes 8 ms on the 42100 where it took 1.1 s. Gated in 16 minutes by the new rule."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "677",
+      "what": "A trial, no build: free the friction pins that close a ring around a part that should move, for each of the 35 functions, and count how many then work and what it would break."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "678",
+      "what": "No report to three.js is needed: three fixed the same loop itself in its release r187 (30 October 2026). Kinebrick has the release before it and already has the speed from its own copy. The choice now is whether to update three and drop the copy."
     }
   ]
 }
