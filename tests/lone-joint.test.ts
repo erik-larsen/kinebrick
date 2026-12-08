@@ -93,4 +93,32 @@ describe('a lone hinge beside a geared pair', () => {
     const before = drag(1, { loneSet: false });
     expect(apart(shaft.poses, before.poses)).toBeLessThan(1e-12);
   });
+  // A lone set and a kept set in one sequence of drags on one solver (decisions 642 and 661): the
+  // shaft, then the door on its lone set, then the shaft again, which takes the set its first drag
+  // confirmed; each drag ends where it ends with no set kept.
+  it('drags the shaft, the door and the shaft again: the lone set, then the kept set', () => {
+    const run = (options: Partial<Options>) => {
+      const kin = new Kinematics(model(), options);
+      const stats = Kinematics.wsShared;
+      const [lone, kept] = [stats.lone, stats.kept];
+      const turns: number[] = [];
+      for (const joint of [1, 0, 1]) {
+        kin.holdWhatTheDragDoesntNeed(kin.mech.joints[joint].bodyB, () => kin.jointMotion(joint) !== null, joint);
+        let turned = 0;
+        for (let k = 0; k < 10; k++) turned += kin.turnJoint(joint, 0.05);
+        turns.push(turned);
+      }
+      return { kin, turns, lone: stats.lone - lone, kept: stats.kept - kept, poses: kin.poses.flatMap((m) => [...m.elements]) };
+    };
+    const both = run({});
+    expect(both.lone).toBe(1);
+    expect(both.kept).toBe(1);
+    expect(both.kin.ws?.kept).toBe(true);
+    for (const t of both.turns) expect(t).toBeCloseTo(0.5, 12);
+    const none = run({ keptSets: false });
+    expect(none.kept).toBe(0);
+    expect(none.lone).toBe(1);
+    expect(apart(both.poses, none.poses)).toBeLessThan(1e-12);
+    expect(apart(both.kin.jointAngles, none.kin.jointAngles)).toBeLessThan(1e-12);
+  });
 });
