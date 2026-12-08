@@ -1527,6 +1527,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // Whether a drag has pointer movements not yet worked through (see workSoon): a turn still owed,
     // or a push's target not reached. The viewer sweep waits on it after each move (decision 506).
     dragBusy: () => !!drag && (drag.owed !== 0 || !!drag.target),
+    // The drag going on, for measures (scripts/perf/drag-frames.ts): its joint, how far it has still
+    // to turn to catch up with the pointer (the lag, radians), and the joint's angle where it began.
+    dragState: () => (drag ? { joint: drag.joint, owed: drag.owed, startAngle: drag.startAngle, part: drag.part } : null),
     hitAt, // (clientX, clientY): the part under that pixel and the point hit, LDraw coordinates (see hitAt)
   };
 }
