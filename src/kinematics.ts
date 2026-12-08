@@ -5301,8 +5301,16 @@ export class Kinematics {
   jointMotion(joint: number, play = true): number[] | null {
     // Outside a step, a drag on a lone set (see loneGrab) is asked on its set: the press's test of
     // whether the part can move at all.
+    // Where the set has no motion for it, the set is left, the drag's holds chosen as today's, and it
+    // is asked in full: the set holds what today's holds let give where nothing else can move (the
+    // 8810's and 8820's swinging arms, whose shock absorbers the springs held, as a lone grab holds
+    // them: on the set the arm could not move, and the push stopped with "no motion").
     const ws = this.ws;
-    if (ws?.lone && !this.wsActive && this.stepping === 0 && ws.drag === this.drag && ws.joint === joint && !this.wsExcluded(ws)) return this.onSet(() => this.jointMotionAll(joint, play));
+    if (ws?.lone && !this.wsActive && this.stepping === 0 && ws.drag === this.drag && ws.joint === joint && !this.wsExcluded(ws)) {
+      const onSet = this.onSet(() => this.jointMotionAll(joint, play));
+      if (onSet !== null) return onSet;
+      this.leaveLone(ws);
+    }
     return this.jointMotionAll(joint, play);
   }
 

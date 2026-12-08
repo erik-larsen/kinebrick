@@ -205,3 +205,44 @@ describe('a hanging block beside a kept set', () => {
     expect(apart(both.kin.jointAngles, none.kin.jointAngles)).toBeLessThan(1e-9);
   });
 });
+
+// A swinging arm held up by a shock absorber, as the 8810's and 8820's rear wheels hang (decision
+// 671): the arm (body 5) on a hinge of the frame at x = 100; the shock's cylinder (body 6) on a hinge
+// of the frame at (140, 60); its rod (body 7) sliding in it, held by its spring, on a hinge of the
+// arm at (140, 0). A small block hanging on the frame: its set is made at the grab, where the
+// springs hold the slide still, and on it the arm has no motion. The press's test then leaves the
+// set and asks in full, where the spring gives as nothing else can move: the arm moves. Before, the
+// press found "no motion".
+function withShock(): Mechanism {
+  const m = model();
+  const at = (x: number, y: number) => [new Vector3(x, y, 3), new Vector3(x, y, -3)] as const;
+  for (const b of [5, 6, 7]) {
+    m.roles.push('structure');
+    m.bodyOf.push(b);
+    m.bodies.push({ name: `body ${b}`, parts: [b] });
+  }
+  m.joints.push(revolute(0, 5, at(100, 0)), revolute(0, 6, at(140, 60)), revolute(5, 7, at(140, 0)));
+  m.joints.push({ kind: 'slide', bodyA: 6, bodyB: 7, from: new Vector3(140, 60, 0), to: new Vector3(140, 0, 0), stiff: false, springHeld: true });
+  return m;
+}
+
+describe('a swinging arm on a shock absorber', () => {
+  it('finds a motion for the arm, leaving its hanging set, and turns it as before', () => {
+    const run = (options: Partial<Options>) => {
+      const kin = new Kinematics(withShock(), options);
+      const hanging = Kinematics.wsShared.hanging;
+      kin.holdWhatTheDragDoesntNeed(5, () => kin.jointMotion(4) !== null, 4);
+      const moves = kin.jointMotion(4, false) !== null;
+      let turned = 0;
+      for (let k = 0; k < 4; k++) turned += kin.turnJoint(4, 0.05);
+      return { moves, turned, hanging: Kinematics.wsShared.hanging - hanging, poses: kin.poses.flatMap((m) => [...m.elements]) };
+    };
+    const set = run({});
+    expect(set.hanging).toBe(1);
+    expect(set.moves).toBe(true);
+    expect(set.turned).toBeCloseTo(0.2, 12);
+    const before = run({ hangingSet: 'off' });
+    expect(before.moves).toBe(true);
+    expect(apart(set.poses, before.poses)).toBeLessThan(1e-9);
+  });
+});
