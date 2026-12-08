@@ -1,0 +1,53 @@
+{
+  "set": "42076-1",
+  "entries": [
+    {
+      "id": "ramp-joint-end-left-on-actuator-input",
+      "what": "move",
+      "file": "42076 - hover.ldr",
+      "line": "1 71 -20 -140 -240 1 0 0 0 -0.892 0.451 0 -0.451 -0.892 62520.dat",
+      "part": "p569 62520",
+      "position": [
+        -20,
+        -140,
+        -240
+      ],
+      "orientation": [
+        1,
+        0,
+        0,
+        0,
+        -0.917324,
+        0.398141,
+        0,
+        -0.398141,
+        -0.917324
+      ],
+      "evidence": "Booklet step 188, page 122 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6225298.pdf#page=122): each universal joint's end is pushed straight onto its small linear actuator's input, in line with it. In the file the actuator (92693c01) and its input (92695) are turned 156.5 degrees about x, and the joint's end (62520), placed at the same point, 153.1 degrees: 3.36 degrees off, so its axle hole lies across the input's axle end and no connection is read (decision 630's count; the ramp's function 3 is not driven). Given the actuator's own turn, normalized, and kept where it is, the end's hole lies on the input's axis."
+    },
+    {
+      "id": "ramp-joint-end-right-on-actuator-input",
+      "what": "move",
+      "file": "42076 - hover.ldr",
+      "line": "1 71 260 -140 -240 1 0 0 0 -0.892 0.451 0 -0.451 -0.892 62520.dat",
+      "part": "p578 62520",
+      "position": [
+        260,
+        -140,
+        -240
+      ],
+      "orientation": [
+        1,
+        0,
+        0,
+        0,
+        -0.917324,
+        0.398141,
+        0,
+        -0.398141,
+        -0.917324
+      ],
+      "evidence": "Booklet step 188, page 122 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6225298.pdf#page=122): each universal joint's end is pushed straight onto its small linear actuator's input, in line with it. In the file the actuator (92693c01) and its input (92695) are turned 156.5 degrees about x, and the joint's end (62520), placed at the same point, 153.1 degrees: 3.36 degrees off, so its axle hole lies across the input's axle end and no connection is read (decision 630's count; the ramp's function 3 is not driven). Given the actuator's own turn, normalized, and kept where it is, the end's hole lies on the input's axis."
+    }
+  ]
+}
