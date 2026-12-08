@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1) and [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 27 works, 21 partly, 1 no.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 28 works, 20 partly, 1 no.
 
 ## By decade
 
@@ -77,7 +77,7 @@ Each detail by the set it first appears in.
 **2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1)**
 
 - *boom:* With the rear lever's ring on its back gear, the knob raises and lowers the boom: a shaft along the middle of the superstructure turns a 20-tooth bevel that spins the big linear actuator under the boom. (works)
-- *stick:* With the rear lever's ring on its front gear, the knob moves the stick (arm) in and out: one of two upper side shafts takes the drive through a CV joint into the boom pivot and up the boom to the second big linear actuator. (partly)
+- *stick:* With the rear lever's ring on its front gear, the knob moves the stick (arm) in and out: one of two upper side shafts takes the drive through a CV joint into the boom pivot and up the boom to the second big linear actuator. (works)
 - *grab:* With the front lever's ring engaged, the knob opens and closes the four-claw grab: the other upper side shaft, through an idler gear, a CV joint, the boom pivot and shafts up the boom and stick, turns the small linear actuator in the grab, which swings the four claws together. (partly)
 
 **2014, [42023 Construction Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42023-1)**
