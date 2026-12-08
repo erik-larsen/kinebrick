@@ -11,7 +11,11 @@
 // ("drag it again"), and the stroke is made again; `pinsFreedMs` is the time from that first press
 // to the model read afresh (`pinsFreedMs` is null where none were), and the figures are the second stroke's.
 //
-//   npx tsx scripts/perf/drag-frames.ts <model file> <part> [way: 1 or -1] [stroke rad] [speed rad/s] [http://localhost:5174]
+// The pin helper's messages are timed too (see pinWorker.ts): `pinAskMs` from the press's question
+// to its answer (with the build of the model with every pin free, where that wasn't done yet), and
+// `pinReadMs` from the answer to the model read afresh with the pins freed.
+//
+//   npx tsx scripts/perf/drag-frames.ts <model file> <part> [way: 1 or -1] [stroke rad] [speed rad/s] [http://localhost:5174] [seconds to wait after loading, 4]
 //
 // The viewer must be running (npm run dev -- --port 5174). The part is one the viewer turns on its
 // joint (a hinge, a lever, a wheel) or pushes; a push's lag is 0, and its motion is the part's
@@ -19,7 +23,7 @@
 import { chromium } from 'playwright';
 import { LAUNCH, LIBRARY } from '../drags/drag.ts';
 
-const [file, partArg, wayArg = '1', strokeArg = '1.0', speedArg = '2.0', base = 'http://localhost:5174'] = process.argv.slice(2);
+const [file, partArg, wayArg = '1', strokeArg = '1.0', speedArg = '2.0', base = 'http://localhost:5174', waitArg = '4'] = process.argv.slice(2);
 const part = Number(partArg);
 const way = Number(wayArg) < 0 ? -1 : 1;
 const stroke = Number(strokeArg);
@@ -35,6 +39,26 @@ await page.addInitScript(() => {
   const w = window as any;
   w.frames = [];
   w.inFrame = { solve: 0, collide: 0, draw: 0 };
+  // The pin helper's messages, each way, with when.
+  w.workerLog = [];
+  const Base = window.Worker;
+  (window as any).Worker = class extends Base {
+    constructor(url: string | URL, options?: WorkerOptions) {
+      super(url, options);
+      this.addEventListener('message', (e: MessageEvent) => w.workerLog.push({ at: performance.now(), way: 'in', ask: e.data?.ask, pins: e.data?.pins?.length }));
+    }
+    postMessage(message: any, ...rest: any[]) {
+      w.workerLog.push({ at: performance.now(), way: 'out', ask: message?.ask, model: !!message?.model });
+      return (super.postMessage as any)(message, ...rest);
+    }
+  };
+  // The press's question to the pin helper, its answer, and the model read afresh after it.
+  w.pinTimes = (rereadAt: number | null) => {
+    const ask = w.workerLog.find((x: any) => x.way === 'out' && x.ask !== undefined && x.at >= w.pressedAt);
+    const answer = ask && w.workerLog.find((x: any) => x.way === 'in' && x.ask === ask.ask);
+    const sent = w.workerLog.find((x: any) => x.model);
+    return { pinAskMs: answer ? Math.round(answer.at - ask.at) : null, pinReadMs: answer && rereadAt ? Math.round(rereadAt - answer.at) : null, pinsAnswered: answer ? answer.pins : null, helperStartedBeforePressMs: sent ? Math.round(w.pressedAt - sent.at) : null };
+  };
   const time = (object: any, name: string, key: 'solve' | 'collide' | 'draw') => {
     const original = object?.[name];
     if (typeof original !== 'function' || original.timed) return;
@@ -80,6 +104,7 @@ await page.addInitScript(() => {
         if (m && !w.startAt) w.startAt = [m[12], m[13], m[14]];
         const moved = m && w.startAt ? Math.hypot(m[12] - w.startAt[0], m[13] - w.startAt[1], m[14] - w.startAt[2]) : null;
         w.frames.push({ at: s, gap: last ? s - last : 0, work: e - s, ...w.inFrame, lag: d ? Math.abs(d.owed) : null, angle, joint: d ? d.joint : null, moved, kin: w.kinebrick.kin === w.strokeKin });
+        if (w.kinebrick.kin !== w.strokeKin) w.rereadAt ??= s;
       }
       // Each frame's times are those since the last frame's end: the pointer's events between
       // frames (the press, which chooses the drag's holds) count in the frame after them.
@@ -91,7 +116,7 @@ const started = Date.now();
 await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}&show=${part}`);
 await page.waitForFunction(() => { const k = (window as any).kinebrick; return k && k.kin && k.kin.poses.length > 0 && k.interaction; }, null, { timeout: 600_000 });
 const loadSeconds = (Date.now() - started) / 1000;
-await page.waitForTimeout(4000);
+await page.waitForTimeout(Number(waitArg) * 1000);
 await page.evaluate(() => { const w = window as any; w.timing = true; w.wrap(); });
 
 // A point on the part to grab (the screen point nearest its middle that hovers it), and its hub
@@ -125,7 +150,7 @@ async function strokeOnce(grab: { x: number; y: number; hub: number[] }) {
   const radius = Math.max(40, Math.hypot(grab.x - hx, grab.y - hy));
   const a0 = Math.atan2(grab.y - hy, grab.x - hx);
   await page.mouse.move(grab.x, grab.y);
-  await page.evaluate((p) => { const w = window as any; w.frames = []; w.watched = p; w.startAt = null; w.strokeKin = w.kinebrick.kin; w.recording = true; w.pressedAt = performance.now(); }, part);
+  await page.evaluate((p) => { const w = window as any; w.frames = []; w.watched = p; w.startAt = null; w.strokeKin = w.kinebrick.kin; w.rereadAt = undefined; w.recording = true; w.pressedAt = performance.now(); }, part);
   await page.mouse.down();
   const frameMs = 1000 / 60;
   const steps = Math.ceil(stroke / speed / (frameMs / 1000));
@@ -184,14 +209,15 @@ let pinsFreedMs: number | null = null;
 // again, as the viewer asks.
 if (Math.abs(result.turned) < 1e-6 && result.movedLdu < 1e-3) {
   for (let i = 0; i < 600 && pinsFreedMs === null; i++) {
-    pinsFreedMs = await page.evaluate(() => { const w = window as any; return w.kinebrick.kin !== w.strokeKin ? Math.round(performance.now() - w.pressedAt) : null; });
+    pinsFreedMs = await page.evaluate(() => { const w = window as any; if (w.kinebrick.kin === w.strokeKin) return null; w.rereadAt ??= performance.now(); return Math.round(w.rereadAt - w.pressedAt); });
     if (pinsFreedMs === null) await page.waitForTimeout(100);
   }
 }
+const pinTimes = await page.evaluate(() => { const w = window as any; return w.pinTimes(w.rereadAt ?? null); });
 if (pinsFreedMs !== null) {
   await page.waitForTimeout(1000);
   grab = await findGrab();
   if (grab) result = await strokeOnce(grab);
 }
-console.log(JSON.stringify({ file, part, way, stroke, speed, loadSeconds, pinsFreedMs, ...result }));
+console.log(JSON.stringify({ file, part, way, stroke, speed, loadSeconds, pinsFreedMs, ...pinTimes, ...result }));
 await browser.close();
