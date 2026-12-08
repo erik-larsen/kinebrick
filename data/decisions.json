@@ -96,15 +96,6 @@
       "effect": "Your eye sets the values: the three times to rest, the pull's lag, and the two strengths of the glow. Say what feels too long, too short, too heavy, too loose, too bright or too faint, on which model and part; when it feels right it becomes the default.",
       "reply": "\"feel: good\", or what to change",
       "since": "2026-12-07"
-    },
-    {
-      "id": "three-update",
-      "kind": "Your choice",
-      "title": "Update three.js to r187 and drop our copy of its loader?",
-      "what": "You asked for the three.js report. Before drafting it Claude read three's current code: three.js fixed this same loop itself on 25 October 2026 (pull request 35200, \"Optimize smoothNormals() by fixing quadratic time complexity\"), and released it in r187 on 30 October. Kinebrick has the release before it installed (0.186.1), which is why we met the slow loop. So there is nothing to report upstream. Kinebrick already has the speed, from its own copy of the loader file (decision 665). The open choice is whether to update the three.js package to r187 and delete our copy. An update downloads a package, which needs your word, and r187 changes more than this loop, so Claude would check it as a change to the renderer.",
-      "effect": "If yes: a branch that updates three to r187, a comparison of the shading with our copy's, a wide viewer sweep and screenshots before and after, then our copy is deleted. If not now: nothing changes; our copy stays, and a test tells us when the installed three differs from it.",
-      "reply": "\"Update three\" or \"Not now\"",
-      "since": "2026-12-08"
     }
   ],
   "coming": [
@@ -1474,6 +1465,11 @@
       "date": "2026-12-08",
       "n": "687",
       "what": "The hanging-block set (the third press saving) failed its gate a second time: the check passed, but Claude's viewer sweep showed the 8820's swinging arm no longer moves. Not merged."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "688",
+      "what": "You said \"update three\": the three.js package goes to r187 on a branch, with its own fix for the slow loader loop, and Kinebrick's copy of the loader file is deleted once the shading is shown to be the same. Ordered from the worker; Claude gates it as a change to the renderer."
     }
   ]
 }
