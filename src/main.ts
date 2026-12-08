@@ -38,6 +38,7 @@ import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
+import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
 import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
@@ -504,7 +505,13 @@ async function start() {
   const { parts: startParts, shapes: drawnShapes, paths } = parseModel(modelText, (name) => primitives.has(name), (name) => packed?.pieces[name] ?? null);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
-  const keptPins = await keptPivots(FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL, pivotsKey(startParts, table, roles));
+  const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
+  const keptPins = await keptPivots(pivotsName, pivotsKey(startParts, table, roles));
+  // The pins a press on a part frees, and the rule's pins with them, as kept for this model (see
+  // keptPins.ts), if its kept file's key matches: else the helper finds them (see pinsToFree).
+  const keptPress = await keptPressPins(pivotsName, pinsKey(startParts, table, roles));
+  // The rule's pins for a reading of the parts as built with the pins `freed`, where kept.
+  const keptFor = (freed: Set<number>) => (freed.size ? (keptPress?.pivots[freedKey(freed)] ?? null) : keptPins);
   // The mechanism is worked out once the parts' shapes are loaded (below), for what its loose
   // parts touch as built (see touchingFrom, decision 259 of 2026-11-20). A model with a string
   // (a path that isn't looped, with circles: a crane's rope) is also worked out here, before
@@ -516,7 +523,7 @@ async function start() {
     await shown();
   }
   const copyPoint = (p: PathPoint) => ({ ...p, center: p.center.clone(), axis: p.axis.clone() });
-  const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptPins).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
+  const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length)))).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
 
   // Loading, with how far the download has got.
   const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
@@ -598,7 +605,7 @@ async function start() {
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
   touching.shapes = shapesFrom(shapes);
-  let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptPins, new Set(), touching);
+  let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length))), new Set(), touching);
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
@@ -653,7 +660,14 @@ async function start() {
     };
     pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles } });
   }
-  const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) =>
+  // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
+  // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
+  // the helper's own answer, found by npm run pins, at once.
+  const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
+    const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
+    return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
+  };
+  const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
     new Promise<number[]>((resolve) => {
       startPinWorker();
       if (!pinWorker) return resolve([]);
@@ -866,7 +880,7 @@ async function start() {
   // partObjects already there.
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
-    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, placed === startParts ? keptPins : null, slid, touching);
+    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, !slid.size && placed.every((p, i) => p === startParts[i]) ? keptFor(freed) : null, slid, touching);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
