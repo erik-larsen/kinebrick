@@ -12,7 +12,8 @@ const result: Record<string, [string, number][]> = {};
 for (const model of setModels(only)) {
   const loaded = await loadModel(model, /^omr\//.test(model));
   const { parts, mech } = loaded;
-  const known = await partShapes(model, undefined, parts);
+  // The model's text as the check reads it (its errata applied), as load-model.ts gives partShapes.
+  const known = await partShapes(model, loaded.text, parts);
   const c = new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), parts.map((p) => p.matrix), true);
   result[model] = [...c.faceToFace(mech, parts.map((p) => p.matrix))];
   console.log(`${model}: ${result[model].length} face-to-face pairs`);
