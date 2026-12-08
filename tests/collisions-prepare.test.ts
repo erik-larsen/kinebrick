@@ -44,6 +44,15 @@ describe('Collisions.prepare', () => {
     for (const p of poses) expect(ahead.check(p)).toEqual(plain.check(p));
   });
 
+  it("builds a given body's groups first, and still answers as without it", () => {
+    const plain = build();
+    const ahead = build();
+    expect(ahead.prepare(0, 2)).toBe(false); // one group built: one of body 2's
+    expect(ahead.check(poses[2])).toEqual(plain.check(poses[2]));
+    while (!ahead.prepare(0, 2));
+    for (const p of poses) expect(ahead.check(p)).toEqual(plain.check(p));
+  });
+
   it('builds nothing while it waits for the pairs near at the start', () => {
     const waiting = new Collisions([cube(), cube()], [0, 1], new Set(), [at(0), at(50)], true);
     expect(waiting.prepare(1000)).toBe(false);

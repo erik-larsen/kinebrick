@@ -842,7 +842,10 @@ async function start() {
   const prepareCollisions = () => {
     const c = collisions;
     const slice = () => {
-      if (c && collisions === c && !c.waiting && !c.prepare(PREPARE_SLICE)) setTimeout(slice, 0);
+      // The body under the pointer first, where it's one a drag would move (see src/cursor.ts).
+      const hovered = setup.appearance.hoveredPart;
+      const first = hovered >= 0 && renderer.domElement.style.cursor === 'grab' ? mech.bodyOf[hovered] : -1;
+      if (c && collisions === c && !c.waiting && !c.prepare(PREPARE_SLICE, first)) setTimeout(slice, 0);
     };
     requestAnimationFrame(() => setTimeout(slice, 0));
   };

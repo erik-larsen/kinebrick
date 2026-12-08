@@ -844,10 +844,13 @@ export class Collisions {
   // for up to `budget` ms: whether all is built. The page calls it in its idle time once the
   // pairs to watch are known, so that the first drag's first step does not pay for it (0.1 to 1.1
   // s on the large models, decision 640). Nothing it builds differs from what check would build.
-  prepare(budget: number): boolean {
+  // `first`: a body whose groups are built before the others (the one under the pointer, which the
+  // press most likely to come will drag).
+  prepare(budget: number, first = -1): boolean {
     if (this.waiting) return false;
     const end = performance.now() + budget;
-    for (const group of this.groups) {
+    const mine = (g: Group) => this.bodyOf[g.a] === first || this.bodyOf[g.b] === first;
+    for (const group of first >= 0 ? [...this.groups.filter(mine), ...this.groups.filter((g) => !mine(g))] : this.groups) {
       if (group.sideA) continue;
       if (performance.now() > end) return false;
       this.sidesOf(group);
