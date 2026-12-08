@@ -184,6 +184,7 @@ interface Drag {
   samples: { t: number; at: number; y?: number }[];
   wormLocked: boolean; // a worm or screw the drag holds locked (no coast on release)
   lastWork: number; // when the drag was last worked, ms (for the pull's lag)
+  startPoses: Matrix4[] | null; // with the feel on, every body's pose as the drag began, until its first step has told what it carries (see carriedBy)
 }
 
 // Pixels a second below which a pushed part's coast is at rest, whatever it began at (a turn's is
@@ -297,6 +298,24 @@ export function setUpInteraction(s: InteractionSetup) {
   // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
+  // With the feel on, what a drag of each body carries (decision 632, the glow): the bodies its
+  // first step moved, kept for each mechanism read, so that a second hover shows it at once. Not
+  // worked out on hover: on a large model that is a full step.
+  const carriedBy = new WeakMap<Mechanism, Map<number, Set<number>>>();
+  const carriedIn = (mech: Mechanism) => {
+    let known = carriedBy.get(mech);
+    if (!known) carriedBy.set(mech, (known = new Map()));
+    return known;
+  };
+  // What a drag of `part` carries, if a drag has shown it: for a link of a loop, a drag of any of
+  // its wheels (a press on a link turns one, see linkOnWheel).
+  function carriedOf(part: number): Set<number> | null {
+    if (part < 0) return null;
+    const known = carriedIn(s.mech);
+    const loop = s.mech.loops[loopOfLink(part)];
+    if (loop) return loop.wheels.map((w) => known.get(w.body)).find((c) => c) ?? null;
+    return known.get(s.mech.bodyOf[part]) ?? null;
+  }
   // Parts whose friction pins a press freed: their coast is a short one (see coastKind).
   const freedFor = new Set<number>();
   // The motor's ramp (see rampSpeed): how much of its speed it runs at, 0 to 1, and whether it's
@@ -556,6 +575,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(part);
     if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
+      if (s.feel) s.appearance.carried = carriedOf(part);
       s.appearance.update();
     }
     if (showingMessage) {
@@ -812,7 +832,23 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     d.lastWork = now;
     if (s.feel) sample(d, now);
+    if (d.startPoses) learnCarried(d);
     s.onMoved();
+  }
+
+  // Once the drag has moved: the bodies it moved, kept as what a drag of its body carries, and
+  // glowing from now on (see carriedBy).
+  function learnCarried(d: Drag) {
+    const moved = new Set<number>();
+    s.kin.poses.forEach((pose, b) => {
+      const was = d.startPoses![b];
+      if (was && pose.elements.some((x, i) => Math.abs(x - was.elements[i]) > 1e-9)) moved.add(b);
+    });
+    if (!moved.size) return;
+    d.startPoses = null;
+    carriedIn(s.mech).set(d.body, moved);
+    s.appearance.carried = moved;
+    s.appearance.update();
   }
 
   // Where the drag is now, kept for its speed at release (see releaseSpeed): the last
@@ -1515,7 +1551,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
       // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
       // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now() };
+      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
       if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
       setCursor(hit.part);
       // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
