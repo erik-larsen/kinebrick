@@ -1,7 +1,9 @@
 // How parts look. Each kind of information gets its own channel, so they never fight:
 //   fill colour  which body a part belongs to (body colours), or its own LEGO colours
 //   yellow glow  what the pointer is on: the hovered part, and faintly the rest of its body
-//                (for a link of a track or chain: the rest of its loop, see groupOf)
+//                (for a link of a track or chain: the rest of its loop, see groupOf). With the
+//                feel on (evenGlow, decision 632): the body glows evenly, as one piece, and what a
+//                drag of it carries (carried) more faintly
 //   outline      status: frozen (cyan), the part kept turning (green); and, only with Warnings
 //                on (drawWarnings), the warnings in red: a loose part all the time, and for a
 //                moment the two parts that would have run into each other
@@ -19,7 +21,8 @@ const BODY_COLOURS = [
   0x8a94a6, 0xe8833a, 0x2a9d8f, 0x7b5ea7, 0x5b8e7d, 0x9c6644, 0x8ab547, 0xedae49, 0x6b705c, 0xcb997e, 0x264653, 0xb5838d,
 ];
 const HOVER_GLOW = new Color(0xffd23f);
-const GLOW_STRENGTH = { part: 0.55, body: 0.15 };
+const GLOW_STRENGTH = { part: 0.55, body: 0.15, piece: 0.4, carried: 0.12 };
+type Glow = keyof typeof GLOW_STRENGTH;
 // How solid a part outside the drivetrain focus is drawn.
 const FADED_OPACITY = 0.12;
 
@@ -29,6 +32,11 @@ export class Appearance {
   // outline of a loose part, and of two parts a drag stopped at.
   drawWarnings = false;
   hoveredPart = -1;
+  // With the feel on (option=feel): the hovered part's body (or loop) glows evenly, 'piece', with no
+  // part of it standing out, and the bodies in `carried` (what a drag of it moved, see
+  // src/interaction.ts) glow faintly, 'carried'.
+  evenGlow = false;
+  carried: Set<number> | null = null;
   frozenBodies = new Set<number>();
   looseParts = new Set<number>();
   drivenPart = -1; // the part kept turning (Ctrl-click), or -1
@@ -110,7 +118,17 @@ export class Appearance {
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
-      const glow = part === this.hoveredPart ? 'part' : group === hoveredGroup ? 'body' : null;
+      const glow: Glow | null = this.evenGlow
+        ? group === hoveredGroup
+          ? 'piece'
+          : hoveredGroup >= 0 && this.carried && this.among(this.carried, part)
+            ? 'carried'
+            : null
+        : part === this.hoveredPart
+          ? 'part'
+          : group === hoveredGroup
+            ? 'body'
+            : null;
       const faded = this.focusBodies !== null && !this.among(this.focusBodies, part) && glow === null;
       const look = (m: Material) => (faded ? this.fading(m) : this.glowing(m, glow));
       for (const mesh of meshes) {
@@ -144,8 +162,8 @@ export class Appearance {
     this.blockedTimer = setTimeout(() => this.outlines.set('blocked', []), 700);
   }
 
-  // A copy of the material that glows yellow, a lot (part) or a little (body). Copies are cached.
-  private glowing(material: Material, glow: 'part' | 'body' | null): Material {
+  // A copy of the material that glows yellow, as strongly as GLOW_STRENGTH says for `glow`. Copies are cached.
+  private glowing(material: Material, glow: Glow | null): Material {
     if (!glow || !(material instanceof MeshStandardMaterial)) return material;
     const key = material.uuid + glow;
     let copy = this.glowCache.get(key);
