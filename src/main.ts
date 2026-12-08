@@ -167,6 +167,10 @@ if (params.has('passes')) experiments.oneProblem = false;
 const RPM = whole(params.get('rpm')) ?? DEFAULT_RPM;
 // The fastest the speed's box and buttons set it.
 const MAX_RPM = 300;
+// What the panel says between the model's first frame and the moment it can be played with (see
+// "Show first, play second" in start), and then for a moment.
+const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
+const PLAY_NOW = 'Ready to play: drag a part';
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -587,8 +591,35 @@ async function start() {
     return list;
   });
 
+  // Show first, play second (decision 640): the model drawn as built, and the camera free, as soon
+  // as its shapes are in; the mechanism and the setting up after, while the panel says the model
+  // can be looked at but not yet played with. The pointer stays the normal pointer until then (the
+  // pointer's handlers come with the interaction, at the end). Once it can be played with, the
+  // camera is pointed as it always was (the model may have settled on its tyres meanwhile) unless
+  // the user has moved it, and the grid goes onto the ground the mechanism found.
+  // A link that points at parts (see SHOW) starts close to them, seen from the usual side.
+  const aimAtShown = () => {
+    const pointedAt = SHOW.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
+    if (!pointedAt.length) return;
+    const box = new Box3();
+    // The model may not have been drawn yet, so its parts' places in the scene are worked out here.
+    for (const object of pointedAt) object.updateWorldMatrix(true, true);
+    for (const object of pointedAt) box.expandByObject(object);
+    // A part that an erratum removed has nothing drawn: the view goes to where it was.
+    for (const object of pointedAt) box.expandByPoint(object.getWorldPosition(new Vector3()));
+    const centre = box.getCenter(new Vector3());
+    const reach = Math.max(box.getSize(new Vector3()).length() * 3, 300);
+    controls.target.copy(centre);
+    camera.position.copy(centre).add(new Vector3(0.9, 0.7, 1.1).normalize().multiplyScalar(reach));
+    controls.update();
+  };
+  const firstGrid = frameCamera(model, null);
+  aimAtShown();
+  model.visible = true;
+  const shownCamera = { position: camera.position.clone(), target: controls.target.clone() };
+
   // The mechanism, worked out from the parts as placed and what its loose parts touch as built.
-  summary.textContent = 'Working out how it moves…';
+  summary.textContent = PLAY_SOON;
   await shown();
   // From the model's kept first collision pass where its key matches (see keptPairs.ts): its near
   // pairs are the touches, by the same test, and nothing need be tested (decision 274's open point).
@@ -1393,7 +1424,7 @@ async function start() {
     slideOnAxle,
     unslideOnAxle,
   };
-  summary.textContent = 'Setting up…';
+  summary.textContent = 'Setting up… Look round it meanwhile: it can be played with once this goes';
   await shown();
   read(startParts, mech);
   const placed = [...new Set(startParts.map((p) => libraryName(p.name, table)))];
@@ -1407,26 +1438,18 @@ async function start() {
   const inputs = new Set(mech.screws.flatMap((screw) => mech.bodies[screw.input].parts.map((i) => libraryName(startParts[i].name, table))));
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
   showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
-  const grid = frameCamera(model, kin.groundY);
-  // A link that points at parts (see SHOW) starts close to them, seen from the usual side.
-  const pointedAt = SHOW.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
-  if (pointedAt.length) {
-    const box = new Box3();
-    // The model may not have been drawn yet, so its parts' places in the scene are worked out here.
-    for (const object of pointedAt) object.updateWorldMatrix(true, true);
-    for (const object of pointedAt) box.expandByObject(object);
-    // A part that an erratum removed has nothing drawn: the view goes to where it was.
-    for (const object of pointedAt) box.expandByPoint(object.getWorldPosition(new Vector3()));
-    const centre = box.getCenter(new Vector3());
-    const reach = Math.max(box.getSize(new Vector3()).length() * 3, 300);
-    controls.target.copy(centre);
-    camera.position.copy(centre).add(new Vector3(0.9, 0.7, 1.1).normalize().multiplyScalar(reach));
-    controls.update();
-  }
-  model.visible = true;
+  // The camera as it was always first pointed, unless the user has moved it while the model was
+  // being read (see aimAtShown); the grid on the ground either way.
+  const untouched = camera.position.equals(shownCamera.position) && controls.target.equals(shownCamera.target);
+  scene.remove(firstGrid);
+  const grid = frameCamera(model, kin.groundY, untouched);
+  if (untouched) aimAtShown();
   // Where the camera starts, for Reset (the camera follows the model while a part turns).
   const startCamera = { position: camera.position.clone(), target: controls.target.clone() };
   const interaction = setUpInteraction(setup);
+  // Said plainly, for a moment, now that it can be played with (see PLAY_SOON).
+  summary.textContent = PLAY_NOW;
+  setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, freeDrivePins: () => freeDrivePins() };
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -1617,12 +1640,14 @@ async function start() {
 // Point the camera at the model from above and to one side, and put a grid on the ground
 // (or under the model, if nothing touches the ground).
 // Returns the grid.
-function frameCamera(model: Object3D, groundY: number | null): GridHelper {
+function frameCamera(model: Object3D, groundY: number | null, aim = true): GridHelper {
   const box = new Box3().setFromObject(model);
   const center = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3()).length();
-  controls.target.copy(center);
-  camera.position.copy(center).add(new Vector3(0.9, 0.7, 1.1).multiplyScalar(size));
+  if (aim) {
+    controls.target.copy(center);
+    camera.position.copy(center).add(new Vector3(0.9, 0.7, 1.1).multiplyScalar(size));
+  }
   const grid = new GridHelper(size * 6, 60, 0x9aa3b0, 0xc4cad3);
   grid.material.color = gridTint; // dimmed with the dark theme (see setDarkTheme)
   grid.userData.cell = (size * 6) / 60;
