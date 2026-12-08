@@ -2021,6 +2021,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       console.error(`free-count function ${i + 1}: ${JSON.stringify(Kinematics.freeCounts)}`);
       Kinematics.freeCounts = [];
     }
+    if (process.env.KINEBRICK_REUSE_SEARCH === 'check') {
+      console.error(`search-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify(Kinematics.searchShared)}`);
+      Object.assign(Kinematics.searchShared, { reused: 0, worked: 0, differ: 0, played: 0, playedDiffer: 0 });
+    }
     if (process.env.KINEBRICK_WORKING_SET === '1') {
       const st = Kinematics.wsShared;
       const beyond = st.compared.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6);

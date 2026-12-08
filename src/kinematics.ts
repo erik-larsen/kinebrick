@@ -5555,6 +5555,7 @@ export class Kinematics {
   // holds: on the 9397 Logging Truck's steering, two searches of about 200 ms each for one answer.
   private lastSearch: {
     on: SearchInputs;
+    play: boolean; // whether that search allowed play (not in its inputs: see jointMotionNearOrigin)
     basis: number[][];
     usual: number[][];
     suspension: number[][];
@@ -5566,6 +5567,11 @@ export class Kinematics {
   // How often a search was reused, worked out, and (with reuseSearchCheck) found to differ in a bit
   // from the one reused.
   searchStats = { reused: 0, worked: 0, differ: 0 };
+  // The same, summed over every Kinematics (a function check reads the model afresh, with a new one),
+  // reset by whoever reads it (see check-functions.ts, with KINEBRICK_REUSE_SEARCH=check).
+  // `played`: the searches reused, or compared, across a change of `play` alone (decision 642, D), and
+  // of those, how many differ in a bit.
+  static searchShared = { reused: 0, worked: 0, differ: 0, played: 0, playedDiffer: 0 };
 
   // What a search for joint's motion depends on besides the mechanism: the state (where every body
   // is, and the tyres' travel and scrub; see snapshot), the drag's holds and what it has found, the slides held at their ends and by their air (see airHeld: without them, a search made with the air held was taken again with it let go, and airWhy found nothing), the tyres on the ground, the
@@ -5578,7 +5584,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, play, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
+      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
     };
@@ -5600,8 +5606,10 @@ export class Kinematics {
     const inputs = this.options.reuseSearch ? this.searchInputs(joint, play) : null;
     const last = inputs && this.lastSearch && Kinematics.sameInputs(this.lastSearch.on, inputs) ? this.lastSearch : null;
     const reuse = last !== null && !this.options.reuseSearchCheck;
+    if (last && last.play !== play) Kinematics.searchShared.played++;
     if (reuse) {
       this.searchStats.reused++;
+      Kinematics.searchShared.reused++;
       [this.scrubNeeded, this.leastScrub, this.slipRows] = last.scrub;
       if (last.gripped) this.gripped = true;
     }
@@ -5654,11 +5662,16 @@ export class Kinematics {
       if (last) {
         const same = (a: number[] | null, b: number[] | null) => (a === null || b === null ? a === b : a.length === b.length && a.every((x, i) => Object.is(x, b[i])));
         const sameChoice = (a: { motion: number[] | null; parked: number[] | null }, b: { motion: number[] | null; parked: number[] | null }) => same(a.motion, b.motion) && same(a.parked, b.parked);
-        if (!sameChoice(last.plain, choices.plain) || !sameChoice(last.any, choices.any) || last.gripped !== found.gripped || !Object.is(last.scrub[0], found.scrub[0]) || !Object.is(last.scrub[1], found.scrub[1])) this.searchStats.differ++;
+        if (!sameChoice(last.plain, choices.plain) || !sameChoice(last.any, choices.any) || last.gripped !== found.gripped || !Object.is(last.scrub[0], found.scrub[0]) || !Object.is(last.scrub[1], found.scrub[1])) {
+          this.searchStats.differ++;
+          Kinematics.searchShared.differ++;
+          if (last.play !== play) Kinematics.searchShared.playedDiffer++;
+        }
       }
       if (inputs) {
         this.searchStats.worked++;
-        this.lastSearch = { on: inputs, basis, usual, suspension, plain: choices.plain, any: choices.any, ...found };
+        Kinematics.searchShared.worked++;
+        this.lastSearch = { on: inputs, play, basis, usual, suspension, plain: choices.plain, any: choices.any, ...found };
       }
     }
     const plain = this.chosen(choices.plain);

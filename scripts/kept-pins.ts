@@ -1,0 +1,119 @@
+// Keeps the pins a press on a part frees (decision 643), for each model the sets use, in
+// data/pins/<model>.json under the key it depends on (see pinsKey.ts): for each curated control a
+// press on which asks for pins (it can't move as built), the helper's own answer (pinsForDrag, as
+// pinWorker.ts asks it for a press: searched, grabbed at the part's middle, the air as built, not
+// lifted, nothing freed yet), an empty list where it frees none; the other parts of the control's
+// body whose pins from the model with every pin free are the same, where that is how the answer was
+// found; and for each answer, the pins the rule for stuck actuators frees besides (see
+// actuatorPivots). The viewer then frees a press's pins at once, and reads the model again without
+// working the rule out (see keptPins.ts). tests/kept-pins.test.ts fails when a kept file's key no
+// longer matches its model, and works a few answers out again.
+//
+//   npm run pins                   every model the sets use whose kept file is missing, or whose
+//                                  key no longer matches (the model, its errata, the roles or
+//                                  connections of its parts, PIVOTS_RULE or PINS_RULE changed)
+//   npm run pins -- 42110 8880     only models whose file name has one of these in it (a set's
+//                                  number names its model)
+//   npm run pins -- --force        worked out again even where the key matches
+//   npm run pins -- --check        worked out again, and each told where it differs from its kept
+//                                  file, nothing written: for a change the key doesn't see
+//
+// A heavy run: through the pool (npx tsx scripts/check-pool.ts run --mb 4000 --what … -- npm run pins).
+
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { Vector3 } from 'three';
+import { keptFileName } from '../src/collisions.ts';
+import { actuatorPivots } from '../src/mechanism.ts';
+import { pinsToFree } from '../src/inference/friction.ts';
+import { canMove, pinsForDrag } from '../src/pinSearch.ts';
+import { airHeldAsBuilt } from '../src/airHeld.ts';
+import { freedKey, type KeptPress, pinsKey } from '../src/pinsKey.ts';
+import { keptModels } from './collision-pairs.ts';
+import { loadModel, readParts } from './load-model.ts';
+
+export const PINS_DIR = 'data/pins';
+
+// The curated controls of the functions that use `model`, by part number.
+export function controlsOf(model: string): number[] {
+  const out = new Set<number>();
+  for (const f of readdirSync('data/sets').filter((f) => f.endsWith('.json'))) {
+    const curated = JSON.parse(readFileSync(`data/sets/${f}`, 'utf-8')).curated ?? {};
+    for (const fn of curated.functions ?? []) {
+      if ((fn.model ?? curated.model) !== model) continue;
+      for (const ref of [fn.control].flat()) {
+        const m = /^p(\d+)/.exec(String(ref ?? ''));
+        if (m) out.add(Number(m[1]));
+      }
+    }
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+// The kept answers for `model`, worked out (see above), as its kept file holds them.
+export async function pressPins(model: string): Promise<KeptPress> {
+  const omr = model.startsWith('omr/');
+  const { parts, table, paths } = readParts(model, omr);
+  const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  const loaded = await loadModel(model, omr);
+  const asRead = loaded.mech;
+  const allFree = loaded.allFree(loaded.parts);
+  const air = (m: typeof asRead) => airHeldAsBuilt(m, loaded.parts);
+  const build = (freed: Set<number>) => loaded.read(loaded.parts, freed).mech;
+  const answers: Record<string, number[]> = {};
+  const pivots: Record<string, number[]> = {};
+  for (const part of controlsOf(model)) {
+    if (part >= loaded.parts.length) continue;
+    const at = new Vector3().setFromMatrixPosition(loaded.parts[part].matrix);
+    if (canMove(asRead, part, at, false, false, air)) continue;
+    const pins = pinsForDrag(build, allFree, part, at, new Set(), true, false, false, air);
+    answers[part] = pins;
+    if (!pins.length) continue;
+    const key = freedKey(pins);
+    pivots[key] ??= actuatorPivots(parts, table, roles, paths, loaded.touching, new Set(pins));
+    // The other parts of the control's body, where the helper's answer is pinsToFree's from the
+    // model with every pin free and theirs is the same: the helper answers them so too.
+    if (asRead.roles[part] === 'motor' || freedKey(pinsToFree(allFree, part)) !== key) continue;
+    const body = asRead.bodyOf[part];
+    asRead.bodyOf.forEach((b, other) => {
+      if (b !== body || other === part || answers[other] || asRead.roles[other] === 'motor') return;
+      if (freedKey(pinsToFree(allFree, other)) === key) answers[other] = pins;
+    });
+  }
+  return { key: pinsKey(parts, table, roles), parts: answers, pivots };
+}
+
+if (process.argv[1]?.endsWith('kept-pins.ts')) {
+  // Worked out afresh: a reading here never takes kept answers (see keptPressPins in load-model.ts).
+  process.env.KINEBRICK_KEPT_PINS = '0';
+  const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const force = process.argv.includes('--force');
+  const check = process.argv.includes('--check');
+  const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  mkdirSync(PINS_DIR, { recursive: true });
+  let differ = 0;
+  const begun = Date.now();
+  for (const model of keptModels().filter((m) => !only.length || only.some((o) => m.includes(o)))) {
+    const start = Date.now();
+    const { parts, table } = readParts(model, model.startsWith('omr/'));
+    const file = `${PINS_DIR}/${keptFileName(model)}.json`;
+    const kept: KeptPress | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
+    if (!force && !check && kept?.key === pinsKey(parts, table, roles)) continue;
+    const found = await pressPins(model);
+    const seconds = ((Date.now() - start) / 1000).toFixed(1);
+    const asked = Object.keys(found.parts).length;
+    const freeing = Object.values(found.parts).filter((p) => p.length).length;
+    if (check) {
+      const same = kept !== null && JSON.stringify(kept) === JSON.stringify(found);
+      if (!same) differ++;
+      console.log(`${keptFileName(model)}: ${same ? 'as kept' : `differs from ${kept ? 'its kept file' : 'nothing kept'}`} (${seconds} s)`);
+      continue;
+    }
+    writeFileSync(file, JSON.stringify(found) + '\n');
+    console.log(`${keptFileName(model)}: ${asked} parts a press asks for, ${freeing} of them freeing pins (${seconds} s)`);
+  }
+  console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s in all`);
+  if (check) {
+    console.log(differ ? `${differ} differ from their kept files` : 'every kept file as worked out now');
+    if (differ) process.exitCode = 1;
+  }
+}
