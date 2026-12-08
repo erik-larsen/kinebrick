@@ -658,9 +658,12 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     if (!set) drumPartsKept.set(body, (set = new Set(early.flatMap((b, i) => (b === body ? [i] : [])))));
     return set;
   };
-  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls, drumParts);
-  const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
-  const riding = findLoose(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
+  // The loose parts, worked out once for the three questions below: none of them changes the
+  // connections, the anchors or the list (it was worked out three times over).
+  const looseNow = findLoose(parts.length, connections, anchors);
+  const hanging = hangingParts(parts, connections, looseNow, paths, ropes, shapes, atDrum, cyls, drumParts);
+  const hooked = hookedParts(cyls, connections, looseNow, paths);
+  const riding = looseNow.filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures
   // on it) is scenery, not loose: it rides along with the track, never with a train that happens
   // to stand beside it. A few parts on their own are loose as ever, and ride along with what's
