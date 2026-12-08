@@ -1,8 +1,8 @@
 // Keeps the pins a press on a part frees (decision 643), for each model the sets use, in
 // data/pins/<model>.json under the key it depends on (see pinsKey.ts): for each curated control a
 // press on which asks for pins (it can't move as built), the helper's own answer (pinsForDrag, as
-// pinWorker.ts asks it for a press: searched, grabbed at the part's middle, off its axis where the
-// middle lies on it (see canMove), the air as built, not lifted, nothing freed yet), an empty list
+// pinWorker.ts asks it for a press: searched, grabbed at the part's middle or beside it (see
+// canMove), the air as built, not lifted, nothing freed yet), an empty list
 // where it frees none; the other parts of the control's body whose pins from the model with every
 // pin free are the same, where that is how the answer was found and those pins let them move; and for each answer, the pins the rule for stuck actuators frees besides (see
 // actuatorPivots). The viewer then frees a press's pins at once, and reads the model again without

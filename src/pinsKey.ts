@@ -8,7 +8,7 @@ import { pivotsKey } from './pivotsKey.ts';
 
 // Made one more whenever what a press frees changes (the helper's search, see pinSearch.ts, or what
 // it asks of the solver): every kept file is then stale, and npm run pins makes them again.
-export const PINS_RULE = 2; // 2: a point on the part's axis taken off it, copies tested (decision 666)
+export const PINS_RULE = 2; // 2: a press's points beside the one given, copies tested (decision 666)
 
 // A model's kept file (data/pins/<model>.json): for each part a press on which asks for pins, the
 // pins the helper frees (see pinsForDrag in pinSearch.ts), and for each set of them, the pins the
