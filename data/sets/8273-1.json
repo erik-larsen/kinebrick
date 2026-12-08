@@ -211,15 +211,15 @@
     ]
   },
   "generated": {
-    "commit": "2d9360cd",
+    "commit": "ae7dcac4",
     "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-08",
-    "seconds": 20,
+    "seconds": 46,
     "counts": {
-      "works": 7,
+      "works": 6,
       "no": 1,
-      "partly": 2,
+      "partly": 3,
       "not checked": 1,
       "skipped": 1
     },
@@ -314,7 +314,7 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 2.6
       },
       {
         "result": "no",
@@ -344,7 +344,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -396,66 +396,73 @@
             null
           ]
         ],
-        "seconds": 1.6
+        "seconds": 3.6
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p136 32270": [
-              1,
-              5.69e-14
-            ],
-            "p212 48168": [
-              0.143,
-              0.000174
-            ],
-            "p455 32525": [
-              0.143,
-              3.02
-            ],
-            "p489 32524": [
-              0.143,
-              27.8
-            ],
-            "p4000 56145": [
-              0,
-              1.83e-11
+        "result": "partly",
+        "hold": {
+          "reason": "With the erratum of decision 684 the check turns the rear knob and the crane slews at its 7:1 (works). In the viewer the same turn made by the viewer itself slews the crane, but a drag of the knob by the pointer does not move it at all (the sweep at the gate of decision 689: control went 0 under two round and two along strokes, no stop named). Held until the pointer drag is traced.",
+          "date": "2026-12-08"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p136 32270": [
+                1,
+                5.69e-14
+              ],
+              "p212 48168": [
+                0.143,
+                0.000174
+              ],
+              "p455 32525": [
+                0.143,
+                3.02
+              ],
+              "p489 32524": [
+                0.143,
+                27.8
+              ],
+              "p4000 56145": [
+                0,
+                1.83e-11
+              ]
+            }
+          ],
+          "back": [
             [
-              0.08,
-              0.11
-            ],
-            [
-              0.06,
-              0.08
+              [
+                0.08,
+                0.11
+              ],
+              [
+                0.06,
+                0.08
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0.08,
-              0.11
-            ],
-            [
-              0.06,
-              0.08
+              [
+                0.08,
+                0.11
+              ],
+              [
+                0.06,
+                0.08
+              ]
             ]
-          ]
-        ],
-        "onPlay": 6,
-        "seconds": 3.7
+          ],
+          "onPlay": 6,
+          "seconds": 9.4
+        }
       },
       {
         "result": "partly",
@@ -525,7 +532,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p212 48168",
-        "seconds": 0.9
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -579,7 +586,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 2.2
       },
       {
         "result": "not checked",
@@ -657,7 +664,7 @@
             0
           ]
         ],
-        "seconds": 0.6
+        "seconds": 1.5
       },
       {
         "result": "partly",
@@ -728,7 +735,7 @@
               0
             ]
           ],
-          "seconds": 0.8
+          "seconds": 2
         }
       },
       {
@@ -803,7 +810,7 @@
             0.2
           ]
         ],
-        "seconds": 0.4
+        "seconds": 1
       },
       {
         "result": "works",
@@ -973,18 +980,18 @@
           [],
           []
         ],
-        "seconds": 8.1
+        "seconds": 18.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 650,
+    "peak": 651,
     "replay": {
       "code": "d98688177663668ba6a6ed9e5758cfd5b9d6d881bbd6fb7cc72936ff62517a52",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "281ef20bb4bdf0b316162866c5927c35ec572584b7085b22879feabe200a5342",
+      "holds": "19bc70414b1843c44136036d5f23e6cf5cad21178a9936c0028b334ca1401372",
       "plan": "one",
       "readings": "360479bb47e764ccbf1eaa77a711d379c82716e46ded2236b3b4d5a70798a99a"
     }

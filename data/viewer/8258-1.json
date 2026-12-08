@@ -1,8 +1,8 @@
 {
   "set": "8258-1",
-  "commit": "c9526402",
-  "date": "2026-12-05T21:37:15.263Z",
-  "load": 11.5,
+  "commit": "ae7dcac4",
+  "date": "2026-12-08T21:00:25.965Z",
+  "load": 7.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 1629,
-  "seconds": 400,
+  "seconds": 372,
   "functions": [
     {
       "function": 2,
@@ -20,9 +20,9 @@
       "msOneCall": null,
       "msPerStep": 33,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
-        "first": 4,
+        "first": 3,
         "reach": 0,
         "A": 3,
         "B": 2
@@ -34,41 +34,41 @@
           "control": "p767 58121",
           "way": 1,
           "asked": 1.6,
-          "went": 1.626,
-          "ms": 1544,
+          "went": 1.642,
+          "ms": 1535,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p531 64781": [
-              1.02,
+              1.03,
               0
             ],
             "p557 64781": [
-              1.02,
+              1.03,
               0
             ],
             "p1203 64781": [
-              1.02,
+              1.03,
               0
             ],
             "p1234 64781": [
-              1.02,
+              1.03,
               0
             ],
             "p524 32524": [
-              1.02,
+              1.03,
               0
             ],
             "p550 32524": [
-              1.02,
+              1.03,
               0
             ],
             "p1196 32524": [
-              1.02,
+              1.03,
               0
             ],
             "p1227 32524": [
-              1.02,
+              1.03,
               0
             ],
             "p0 64179": [
@@ -85,41 +85,41 @@
           "control": "p767 58121",
           "way": -1,
           "asked": 1.6,
-          "went": -1.601,
-          "ms": 1126,
+          "went": -1.625,
+          "ms": 1111,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p531 64781": [
-              1,
+              1.02,
               0
             ],
             "p557 64781": [
-              1,
+              1.02,
               0
             ],
             "p1203 64781": [
-              1,
+              1.02,
               0
             ],
             "p1234 64781": [
-              1,
+              1.02,
               0
             ],
             "p524 32524": [
-              1,
+              1.02,
               0
             ],
             "p550 32524": [
-              1,
+              1.02,
               0
             ],
             "p1196 32524": [
-              1,
+              1.02,
               0
             ],
             "p1227 32524": [
-              1,
+              1.02,
               0
             ],
             "p0 64179": [
@@ -143,7 +143,7 @@
           "drags": [],
           "controlWent": [
             0,
-            101.61
+            96.003
           ],
           "moved": [
             "p531 64781",
@@ -157,35 +157,35 @@
           ],
           "went": {
             "p531 64781": [
-              1.11,
+              1.05,
               0
             ],
             "p557 64781": [
-              1.11,
+              1.05,
               0
             ],
             "p1203 64781": [
-              1.11,
+              1.05,
               0
             ],
             "p1234 64781": [
-              1.11,
+              1.05,
               0
             ],
             "p524 32524": [
-              1.11,
+              1.05,
               0
             ],
             "p550 32524": [
-              1.11,
+              1.05,
               0
             ],
             "p1196 32524": [
-              1.11,
+              1.05,
               0
             ],
             "p1227 32524": [
-              1.11,
+              1.05,
               0
             ]
           },
@@ -203,39 +203,48 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "The lower boom rises and lowers, pushed by the linear actuator under it, driven by the motor when the first yellow lever is pulled up.",
       "verdict": "shown",
       "decidedBy": [
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p2097 62274c01 turned 0.01 degrees, 0.006 predicted (rate 0.00156, turn 0.069)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p2123 32526 against p2046 40490 turned 0.04 degrees, 0.042 predicted (rate 0.0106, turn 0.069)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p2180 32524 against p2046 40490 turned 0.04 degrees, 0.042 predicted (rate 0.0106, turn 0.069)"
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p2097 62274c01 turned 0.01 degrees, 0.006 predicted (rate 0.00156, turn 0.065)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p2123 32526 against p2046 40490 turned 0.04 degrees, 0.04 predicted (rate 0.0106, turn 0.065)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p2180 32524 against p2046 40490 turned 0.04 degrees, 0.04 predicted (rate 0.0106, turn 0.065)"
       ],
       "msOneCall": null,
-      "msPerStep": 454,
+      "msPerStep": 475,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
-        "first": 4,
+        "first": 3,
         "reach": 0,
-        "A": 2,
+        "A": 3,
         "B": 3
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p767 58121",
+        "way": 1,
+        "went": 0.065,
+        "asked": 0.07,
+        "by": [
+          "2097/2096"
+        ]
+      },
+      "stops": [
+        "2097/2096"
+      ],
       "A": [
         {
           "control": "p767 58121",
           "way": 1,
           "asked": 0.07,
-          "went": 0.069,
-          "ms": 900,
+          "went": 0.065,
+          "ms": 884,
           "msOneCall": null,
-          "stops": [],
-          "passed": [
+          "stops": [
             "2097/2096"
           ],
           "moved": {
@@ -248,7 +257,7 @@
               0.04
             ],
             "p2180 32524 against p2046 40490": [
-              0.29,
+              0.28,
               0.04
             ],
             "p2046 40490": [
@@ -265,13 +274,13 @@
           "control": "p767 58121",
           "way": -1,
           "asked": 1.7,
-          "went": -1.77,
-          "ms": 1266,
+          "went": -1.772,
+          "ms": 1487,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p2097 62274c01": [
-              1.08,
+              1.09,
               0.16
             ],
             "p2123 32526 against p2046 40490": [
@@ -279,7 +288,7 @@
               1.08
             ],
             "p2180 32524 against p2046 40490": [
-              7.4,
+              7.41,
               1.08
             ],
             "p2046 40490": [
@@ -303,7 +312,7 @@
           "drags": [],
           "controlWent": [
             0,
-            127.149
+            122.909
           ],
           "moved": [
             "p2097 62274c01",
@@ -312,16 +321,16 @@
           ],
           "went": {
             "p2097 62274c01": [
-              1.36,
-              0.2
+              1.31,
+              0.19
             ],
             "p2123 32526 against p2046 40490": [
-              0.94,
-              1.35
+              0.91,
+              1.3
             ],
             "p2180 32524 against p2046 40490": [
-              9.25,
-              1.35
+              8.95,
+              1.3
             ]
           },
           "staysWent": {
@@ -340,7 +349,18 @@
           ]
         }
       ],
-      "seconds": 17
+      "stopsJudged": [
+        {
+          "control": "p767 58121",
+          "judged": "stands",
+          "why": "stopped at +0.065 rad (2097/2096); kinds electric-motor, function-selector, linear-actuator: lower boom"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 14
     },
     {
       "function": 4,
@@ -349,9 +369,9 @@
       "msOneCall": null,
       "msPerStep": 29,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
-        "first": 4,
+        "first": 3,
         "reach": 0,
         "A": 5,
         "B": 3
@@ -363,22 +383,22 @@
           "control": "p767 58121",
           "way": 1,
           "asked": 3,
-          "went": 3.009,
-          "ms": 2519,
+          "went": 3.039,
+          "ms": 2484,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p2027 48168": [
               0,
-              1.03
+              1.04
             ],
             "p2046 40490": [
               0.72,
-              1.03
+              1.04
             ],
             "p2123 32526": [
-              2.73,
-              1.03
+              2.75,
+              1.04
             ],
             "p0 64179": [
               0,
@@ -398,22 +418,22 @@
           "control": "p767 58121",
           "way": -1,
           "asked": 3,
-          "went": -3.01,
-          "ms": 2004,
+          "went": -3.049,
+          "ms": 2009,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p2027 48168": [
               0,
-              1.03
+              1.04
             ],
             "p2046 40490": [
-              0.72,
-              1.03
+              0.73,
+              1.04
             ],
             "p2123 32526": [
-              2.73,
-              1.03
+              2.76,
+              1.04
             ],
             "p0 64179": [
               0,
@@ -440,7 +460,7 @@
           "drags": [],
           "controlWent": [
             0,
-            179.154
+            177.975
           ],
           "moved": [
             "p2027 48168",
@@ -450,15 +470,15 @@
           "went": {
             "p2027 48168": [
               0,
-              1.07
+              1.06
             ],
             "p2046 40490": [
               0.74,
-              1.07
+              1.06
             ],
             "p2123 32526": [
-              2.83,
-              1.07
+              2.81,
+              1.06
             ]
           },
           "staysWent": {
@@ -479,7 +499,7 @@
           "stops": []
         }
       ],
-      "seconds": 19
+      "seconds": 16
     },
     {
       "function": 5,
@@ -488,9 +508,9 @@
       "msOneCall": null,
       "msPerStep": 26,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
-        "first": 4,
+        "first": 3,
         "reach": 0,
         "A": 7,
         "B": 4
@@ -502,18 +522,18 @@
           "control": "p767 58121",
           "way": 1,
           "asked": 5.1,
-          "went": 5.153,
-          "ms": 3841,
+          "went": 5.188,
+          "ms": 3853,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p2167 62274c01 against p2166 62271c01": [
-              1.02,
+              1.03,
               0
             ],
             "p2180 32524 against p2123 32526": [
-              1.56,
-              1.49
+              1.57,
+              1.5
             ],
             "p2123 32526 against p2046 40490": [
               0,
@@ -526,7 +546,7 @@
           "way": -1,
           "asked": 5.1,
           "went": -5.121,
-          "ms": 3491,
+          "ms": 3358,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -555,7 +575,7 @@
           "drags": [],
           "controlWent": [
             0,
-            311.013
+            302.265
           ],
           "moved": [
             "p2167 62274c01 against p2166 62271c01",
@@ -563,12 +583,12 @@
           ],
           "went": {
             "p2167 62274c01 against p2166 62271c01": [
-              1.07,
+              1.04,
               0
             ],
             "p2180 32524 against p2123 32526": [
-              1.64,
-              1.57
+              1.59,
+              1.52
             ]
           },
           "staysWent": {
@@ -581,22 +601,22 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 20
     },
     {
       "function": 6,
       "does": "The round knob on top behind the cab steers the front two axles: a long vertical shaft takes it down to a knob gear that turns the knob gear on the steering shaft along the chassis, whose bevel gears drive the two steering racks; the front axle's wheels turn further than the second's.",
       "verdict": "shown",
-      "msOneCall": 425,
-      "msNextCall": 84,
-      "msPerStep": 14,
+      "msOneCall": 397,
+      "msNextCall": 64,
+      "msPerStep": 15,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 15
+        "B": 14
       },
       "stop": null,
       "stops": [],
@@ -606,9 +626,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1019,
-          "msOneCall": 425,
-          "msNextCall": 84,
+          "ms": 1027,
+          "msOneCall": 397,
+          "msNextCall": 62,
           "stops": [],
           "moved": {
             "p608 32072": [
@@ -654,9 +674,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 653,
-          "msOneCall": 59,
-          "msNextCall": 81,
+          "ms": 660,
+          "msOneCall": 65,
+          "msNextCall": 64,
           "stops": [],
           "moved": {
             "p608 32072": [
@@ -783,21 +803,21 @@
           "stops": []
         }
       ],
-      "seconds": 24
+      "seconds": 22
     },
     {
       "function": 7,
       "does": "The V8 engine turns as the truck rolls: the two rear axles drive the long shaft along the chassis through a differential, and it turns the crankshaft in front, moving the eight pistons up and down.",
       "verdict": "shown",
-      "msOneCall": 482,
-      "msNextCall": 94,
-      "msPerStep": 40,
+      "msOneCall": 441,
+      "msNextCall": 113,
+      "msPerStep": 47,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 4,
+        "A": 5,
         "B": 0
       },
       "stop": null,
@@ -808,9 +828,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2113,
-          "msOneCall": 482,
-          "msNextCall": 94,
+          "ms": 2239,
+          "msOneCall": 441,
+          "msNextCall": 113,
           "stops": [],
           "moved": {
             "p682 62821": [
@@ -848,9 +868,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1750,
-          "msOneCall": 82,
-          "msNextCall": 93,
+          "ms": 2073,
+          "msOneCall": 100,
+          "msNextCall": 108,
           "stops": [],
           "moved": {
             "p682 62821": [
@@ -896,22 +916,22 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 8
+      "seconds": 7
     },
     {
       "function": 8,
       "does": "The eight wheels roll; the front four steer.",
       "verdict": "shown",
-      "msOneCall": 511,
-      "msNextCall": 115,
-      "msPerStep": 44,
+      "msOneCall": 493,
+      "msNextCall": 138,
+      "msPerStep": 48,
       "time": {
-        "open": 35,
+        "open": 22,
         "collisions": 0,
         "first": 0,
-        "reach": 10,
-        "A": 31,
-        "B": 190
+        "reach": 11,
+        "A": 35,
+        "B": 188
       },
       "stop": null,
       "stops": [],
@@ -921,9 +941,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2181,
-          "msOneCall": 511,
-          "msNextCall": 111,
+          "ms": 2400,
+          "msOneCall": 493,
+          "msNextCall": 123,
           "stops": [],
           "moved": {}
         },
@@ -932,9 +952,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1889,
-          "msOneCall": 98,
-          "msNextCall": 113,
+          "ms": 2135,
+          "msOneCall": 115,
+          "msNextCall": 119,
           "stops": [],
           "moved": {}
         },
@@ -943,64 +963,64 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1926,
-          "msOneCall": 137,
-          "msNextCall": 108,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p4024 86652",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 1859,
-          "msOneCall": 97,
-          "msNextCall": 109,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p4025 86652",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 1966,
-          "msOneCall": 129,
+          "ms": 2043,
+          "msOneCall": 136,
           "msNextCall": 111,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p4025 86652",
+          "control": "p4024 86652",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1909,
-          "msOneCall": 99,
-          "msNextCall": 115,
+          "ms": 1954,
+          "msOneCall": 97,
+          "msNextCall": 119,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p4026 86652",
+          "control": "p4025 86652",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1851,
-          "msOneCall": 133,
+          "ms": 2062,
+          "msOneCall": 135,
+          "msNextCall": 116,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p4025 86652",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 2046,
+          "msOneCall": 98,
           "msNextCall": 114,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p4026 86652",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 2015,
+          "msOneCall": 137,
+          "msNextCall": 115,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p4026 86652",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1831,
-          "msOneCall": 100,
-          "msNextCall": 111,
+          "ms": 2060,
+          "msOneCall": 102,
+          "msNextCall": 138,
           "stops": [],
           "moved": {}
         },
@@ -1009,9 +1029,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1797,
-          "msOneCall": 83,
-          "msNextCall": 88,
+          "ms": 2006,
+          "msOneCall": 94,
+          "msNextCall": 95,
           "stops": [],
           "moved": {}
         },
@@ -1020,9 +1040,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1780,
-          "msOneCall": 80,
-          "msNextCall": 97,
+          "ms": 1902,
+          "msOneCall": 88,
+          "msNextCall": 108,
           "stops": [],
           "moved": {}
         },
@@ -1031,9 +1051,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1852,
-          "msOneCall": 90,
-          "msNextCall": 93,
+          "ms": 1943,
+          "msOneCall": 102,
+          "msNextCall": 96,
           "stops": [],
           "moved": {}
         },
@@ -1042,20 +1062,20 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1791,
-          "msOneCall": 78,
-          "msNextCall": 97,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p4029 86652",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 1680,
+          "ms": 1927,
           "msOneCall": 91,
-          "msNextCall": 84,
+          "msNextCall": 107,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p4029 86652",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 1905,
+          "msOneCall": 98,
+          "msNextCall": 95,
           "stops": [],
           "moved": {}
         },
@@ -1064,9 +1084,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1686,
-          "msOneCall": 75,
-          "msNextCall": 86,
+          "ms": 1939,
+          "msOneCall": 84,
+          "msNextCall": 97,
           "stops": [],
           "moved": {}
         },
@@ -1075,9 +1095,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1751,
-          "msOneCall": 82,
-          "msNextCall": 92,
+          "ms": 2035,
+          "msOneCall": 95,
+          "msNextCall": 104,
           "stops": [],
           "moved": {}
         },
@@ -1086,9 +1106,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1736,
-          "msOneCall": 78,
-          "msNextCall": 87,
+          "ms": 2008,
+          "msOneCall": 90,
+          "msNextCall": 96,
           "stops": [],
           "moved": {}
         }
@@ -1383,22 +1403,22 @@
           "stops": []
         }
       ],
-      "seconds": 267
+      "seconds": 257
     },
     {
       "function": 9,
       "does": "The hook hangs on its string from the upper boom's tip.",
       "verdict": "shown",
-      "msOneCall": 496,
-      "msNextCall": 124,
+      "msOneCall": 457,
+      "msNextCall": 81,
       "msPerStep": 28,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 16
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -1408,9 +1428,9 @@
           "way": 1,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 865,
-          "msOneCall": 496,
-          "msNextCall": 124,
+          "ms": 835,
+          "msOneCall": 457,
+          "msNextCall": 81,
           "stops": [],
           "moved": {
             "p3975 70644 against p2123 32526": [
@@ -1424,9 +1444,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 937,
-          "msOneCall": 93,
-          "msNextCall": 120,
+          "ms": 874,
+          "msOneCall": 90,
+          "msNextCall": 79,
           "stops": [],
           "moved": {
             "p3975 70644 against p2123 32526": [
@@ -1481,7 +1501,7 @@
           "stops": []
         }
       ],
-      "seconds": 26
+      "seconds": 23
     }
   ]
 }
