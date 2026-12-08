@@ -298,7 +298,9 @@ export interface Options {
   loneSet: boolean;
   // The same for a joint in a small closed linkage that hangs on a frame (see hangingJoints; decision
   // 642, A): 'small', a block of joints alone whose far side has HANGING_SMALL bodies or fewer;
-  // 'all', every such block; 'off'. KINEBRICK_HANGING_SET.
+  // 'all', every such block; 'off'. 'small' by default: in compare mode its 1,943 steps on 38 joints
+  // in 40 sets came out as in full but for one step of the 42110's (a loop outside the block closed
+  // 3.1e-4 LDU in full), and no record changed; 'all' changed six sets' verdicts. KINEBRICK_HANGING_SET.
   hangingSet: 'off' | 'small' | 'all';
 }
 
@@ -338,7 +340,7 @@ export const experiments: Options = {
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
   wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
   loneSet: setting('KINEBRICK_LONE_SET') !== '0',
-  hangingSet: (['small', 'all'].includes(setting('KINEBRICK_HANGING_SET') ?? '') ? setting('KINEBRICK_HANGING_SET') : 'off') as Options['hangingSet'],
+  hangingSet: (['off', 'all'].includes(setting('KINEBRICK_HANGING_SET') ?? '') ? setting('KINEBRICK_HANGING_SET') : 'small') as Options['hangingSet'],
 };
 
 // The most bodies a 'small' hanging block's far side has (see Options.hangingSet).
