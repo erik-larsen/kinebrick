@@ -4609,7 +4609,15 @@ export class Kinematics {
   // and are kept still as the hips turn); no row ties any of them to a column outside (see lone.ts).
   private makeLoneSet(grabbed: number, joint: number, stillPossible: () => boolean, holds: boolean) {
     const far = new Set(this.loneFarSide(joint)!);
-    const columns = new Set([...far].flatMap((b) => { const j = this.parentJoint[b]; return j >= 0 && this.jointColumn[j] >= 0 ? [this.jointColumn[j]] : []; }));
+    // A far body that is a root of the tree (one on a slide, which the tree doesn't take: a
+    // piston in a linkage) brings its six: without them it stood still on the set, and the 42057's
+    // linkage, two of whose bodies slide, could not move at all (decision 642, A).
+    const columns = new Set([...far].flatMap((b) => {
+      const j = this.parentJoint[b];
+      if (j >= 0) return this.jointColumn[j] >= 0 ? [this.jointColumn[j]] : [];
+      const first = this.rootColumn.get(b);
+      return first === undefined ? [] : [0, 1, 2, 3, 4, 5].map((k) => first + k);
+    }));
     this.ws = { drag: this.drag, joint, columns, ring: new Set(), turned: 0, confirmed: true, w: new Set(columns), search: new Set(columns), lone: { far, grabbed, stillPossible, model: this.loneModel(), holds } };
   }
 
