@@ -621,6 +621,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-xl-motor-on-its-axle) | xl-motor-on-its-axle | moves `42070 - powerFuncMotorXL-LQ-1.ldr` to 0 -256 -390 | Signed off by Erik, 2026-11-21 |
+| [42076-1](#42076-1-ramp-joint-end-left-on-actuator-input) | ramp-joint-end-left-on-actuator-input | moves `62520.dat` (in `42076 - hover.ldr`) to -20 -140 -240, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42076-1](#42076-1-ramp-joint-end-right-on-actuator-input) | ramp-joint-end-right-on-actuator-input | moves `62520.dat` (in `42076 - hover.ldr`) to 260 -140 -240, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42077-1](#42077-1-rear-half-shaft-inner-ball-level) | rear-half-shaft-inner-ball-level | moves `32494.dat` (in `42077 - rearaxle.ldr`) to -60 0 0, turned | Signed off by Erik, 2026-11-17 |
 | [42078-1](#42078-1-rear-crane-actuator-axle-to-its-connectors) | rear-crane-actuator-axle-to-its-connectors | moves `60485.dat` (in `42078 - craneactu.ldr` as placed in `42078 - crane1.ldr` only) to -0.012 -20 49.983 | Signed off by Erik, 2026-11-17 |
 | [42078-1](#42078-1-door-2-has-no-13L-beam) | door-2-has-no-13L-beam | removes `41239.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
@@ -3091,6 +3093,34 @@ In the main model, the line
 ```
 
 is read with its part at 0 -256 -390.
+
+### 42076-1: ramp-joint-end-left-on-actuator-input
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet step 188, page 122 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6225298.pdf#page=122): each universal joint's end is pushed straight onto its small linear actuator's input, in line with it. In the file the actuator (92693c01) and its input (92695) are turned 156.5 degrees about x, and the joint's end (62520), placed at the same point, 153.1 degrees: 3.36 degrees off, so its axle hole lies across the input's axle end and no connection is read (decision 630's count; the ramp's function 3 is not driven). Given the actuator's own turn, normalized, and kept where it is, the end's hole lies on the input's axis.
+
+In `42076 - hover.ldr` (p569 62520), the line
+
+```
+1 71 -20 -140 -240 1 0 0 0 -0.892 0.451 0 -0.451 -0.892 62520.dat
+```
+
+is read with its part at -20 -140 -240, turned to 1 0 0 0 -0.917324 0.398141 0 -0.398141 -0.917324.
+
+### 42076-1: ramp-joint-end-right-on-actuator-input
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet step 188, page 122 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6225298.pdf#page=122): each universal joint's end is pushed straight onto its small linear actuator's input, in line with it. In the file the actuator (92693c01) and its input (92695) are turned 156.5 degrees about x, and the joint's end (62520), placed at the same point, 153.1 degrees: 3.36 degrees off, so its axle hole lies across the input's axle end and no connection is read (decision 630's count; the ramp's function 3 is not driven). Given the actuator's own turn, normalized, and kept where it is, the end's hole lies on the input's axis.
+
+In `42076 - hover.ldr` (p578 62520), the line
+
+```
+1 71 260 -140 -240 1 0 0 0 -0.892 0.451 0 -0.451 -0.892 62520.dat
+```
+
+is read with its part at 260 -140 -240, turned to 1 0 0 0 -0.917324 0.398141 0 -0.398141 -0.917324.
 
 ### 42077-1: rear-half-shaft-inner-ball-level
 
