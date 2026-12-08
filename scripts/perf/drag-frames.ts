@@ -198,6 +198,26 @@ async function strokeOnce(grab: { x: number; y: number; hub: number[] }) {
 }
 
 let grab = await findGrab();
+// A part no point of which can be hovered from where the camera starts (hidden behind others): the
+// camera turned round the part's middle, a quarter turn at a time and from above and below, until
+// one can.
+for (let k = 1; !grab && k < 12; k++) {
+  await page.evaluate(([p, k]) => {
+    const kb = (window as any).kinebrick;
+    const { camera, controls, ldrawSpace } = kb.setup;
+    const mid = camera.position.clone().set(0, 0, 0).applyMatrix4(kb.matrices()[p]).applyMatrix4(ldrawSpace.matrixWorld);
+    const reach = camera.position.distanceTo(controls.target);
+    const around = (k % 4) * (Math.PI / 2) + Math.PI / 4;
+    const up = [0.6, -0.6, 0.1][Math.floor(k / 4)];
+    controls.target.copy(mid);
+    camera.position.set(mid.x + reach * Math.cos(around) * Math.cos(up), mid.y + reach * Math.sin(up), mid.z + reach * Math.sin(around) * Math.cos(up));
+    camera.lookAt(mid);
+    controls.update();
+    camera.updateMatrixWorld();
+  }, [part, k]);
+  await page.waitForTimeout(100);
+  grab = await findGrab();
+}
 if (!grab) {
   console.log(JSON.stringify({ file, part, error: 'no screen point hovers the part' }));
   await browser.close();
