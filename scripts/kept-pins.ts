@@ -1,10 +1,10 @@
 // Keeps the pins a press on a part frees (decision 643), for each model the sets use, in
 // data/pins/<model>.json under the key it depends on (see pinsKey.ts): for each curated control a
 // press on which asks for pins (it can't move as built), the helper's own answer (pinsForDrag, as
-// pinWorker.ts asks it for a press: searched, grabbed at the part's middle, the air as built, not
-// lifted, nothing freed yet), an empty list where it frees none; the other parts of the control's
-// body whose pins from the model with every pin free are the same, where that is how the answer was
-// found; and for each answer, the pins the rule for stuck actuators frees besides (see
+// pinWorker.ts asks it for a press: searched, grabbed at the part's middle or beside it (see
+// canMove), the air as built, not lifted, nothing freed yet), an empty list
+// where it frees none; the other parts of the control's body whose pins from the model with every
+// pin free are the same, where that is how the answer was found and those pins let them move; and for each answer, the pins the rule for stuck actuators frees besides (see
 // actuatorPivots). The viewer then frees a press's pins at once, and reads the model again without
 // working the rule out (see keptPins.ts). tests/kept-pins.test.ts fails when a kept file's key no
 // longer matches its model, and works a few answers out again.
@@ -26,6 +26,7 @@ import { keptFileName } from '../src/collisions.ts';
 import { actuatorPivots } from '../src/mechanism.ts';
 import { pinsToFree } from '../src/inference/friction.ts';
 import { canMove, pinsForDrag } from '../src/pinSearch.ts';
+import { freeWithEveryPin } from '../src/inference/friction.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { freedKey, type KeptPress, pinsKey } from '../src/pinsKey.ts';
 import { keptModels } from './collision-pairs.ts';
@@ -71,12 +72,20 @@ export async function pressPins(model: string): Promise<KeptPress> {
     const key = freedKey(pins);
     pivots[key] ??= actuatorPivots(parts, table, roles, paths, loaded.touching, new Set(pins));
     // The other parts of the control's body, where the helper's answer is pinsToFree's from the
-    // model with every pin free and theirs is the same: the helper answers them so too.
+    // model with every pin free and theirs is the same, and with those pins free the part can move
+    // at its own point (pinsForDrag's first test, which then answers with them): the helper answers
+    // them so too. Without the last test, 18 copies in the 42056 and the 42069 named two pins each
+    // where the helper names none (decision 666). Nor a part that moves as built: a press on it
+    // asks nothing.
     if (asRead.roles[part] === 'motor' || freedKey(pinsToFree(allFree, part)) !== key) continue;
     const body = asRead.bodyOf[part];
+    const freedBuild = build(new Set(pins));
     asRead.bodyOf.forEach((b, other) => {
       if (b !== body || other === part || answers[other] || asRead.roles[other] === 'motor') return;
-      if (freedKey(pinsToFree(allFree, other)) === key) answers[other] = pins;
+      if (freedKey(pinsToFree(allFree, other)) !== key || !freeWithEveryPin(allFree, other)) return;
+      const there = new Vector3().setFromMatrixPosition(loaded.parts[other].matrix);
+      if (canMove(asRead, other, there, false, false, air) || !canMove(freedBuild, other, there, false, false, air)) return;
+      answers[other] = pins;
     });
   }
   return { key: pinsKey(parts, table, roles), parts: answers, pivots };

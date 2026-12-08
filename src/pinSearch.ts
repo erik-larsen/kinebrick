@@ -21,8 +21,20 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
   if (air) kin.holdByAir(air(mech));
   const body = mech.roles[part] === 'motor' ? motorOutput(mech, part) : mech.bodyOf[part];
   const link = kin.parentLink(body);
-  if (kin.frames.includes(body) || !link || kin.hingeStuck(body, [at])) return false;
+  if (kin.frames.includes(body) || !link || kin.hingeStuck(body, pressPoints(at))) return false;
   return kin.jointMotion(link.joint, false) !== null || kin.dragMoves(body, !exact);
+}
+
+// The points a press may grab the part by: `at`, and 4 LDU from it along each axis. A point the
+// part's motion doesn't move (on the line it turns about) counts its hinge as stuck there, and no
+// pins were found: asked at the part's middle (npm run pins, the Shift press), which on a gear or an
+// axle lies on that line, the 42106's p2085 got none, where a press on its teeth gets p2093, and the
+// 42076's p935, whose line of turning as read (not its own joint's axis: what it turns on moves too)
+// passes through its middle, got none where a press beside it moves it as built (decision 666).
+// Four points not on one line all stand still only if the part doesn't move at all.
+const PRESS_SPREAD = 4;
+function pressPoints(at: Vector3): Vector3[] {
+  return [at, ...[new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((d) => at.clone().addScaledVector(d, PRESS_SPREAD))];
 }
 
 // The pins to free, besides `freed`, so that `part` can move, grabbed at `at` (on it as built): those pinsToFree names in `allFree`
