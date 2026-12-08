@@ -649,7 +649,15 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const early = ropes.length ? groupIntoBodies(parts.length, frameRoles, connections) : [];
   const earlyJoints = ropes.length ? findJoints(connections, early) : [];
   const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set());
-  const drumParts = (body: number) => new Set(early.flatMap((b, i) => (b === body ? [i] : [])));
+  // The parts of each early body, worked out once for each body asked: hangingParts asks for a
+  // drum's parts once for every candidate guide of every point of its rope (in guidesOf), and the
+  // set was built afresh, over every part, each time (4.2 s of the 42110's 5.4 s of reading).
+  const drumPartsKept = new Map<number, Set<number>>();
+  const drumParts = (body: number) => {
+    let set = drumPartsKept.get(body);
+    if (!set) drumPartsKept.set(body, (set = new Set(early.flatMap((b, i) => (b === body ? [i] : [])))));
+    return set;
+  };
   const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls, drumParts);
   const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
   const riding = findLoose(parts.length, connections, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
