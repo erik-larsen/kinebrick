@@ -345,9 +345,10 @@ const SHOCK_PIVOTS = typeof process !== 'undefined' && process.env?.KINEBRICK_SH
 // than parts (a string), which the parts alone don't show.
 // `freed`: friction pins left to turn, stiffly, though the others are held (see pinsToFree);
 // `allFree`, every friction pin left to turn, as KINEBRICK_FRICTION_RIGID=0 has them.
-// `kept`: the pins the rule for stuck actuators frees in this model, kept for it (see
-// pivotsOfStuckSlides, keptPivots.ts and npm run pivots), so the rule isn't worked out again.
-// Used only with no pins `freed`, as the kept result was found; else the rule is worked out.
+// `kept`: the pins the rule for stuck actuators frees in this model with the pins `freed` freed,
+// kept for it (see pivotsOfStuckSlides, keptPivots.ts and npm run pivots for none freed, keptPins.ts
+// and npm run pins for the pins a press frees), so the rule isn't worked out again. The caller
+// gives it only for the freed set it was kept for; else null, and the rule is worked out.
 // `slid`: parts asked to slide on their axles (see slidesAsked): a function's first step, or the
 // viewer's user, names them; none, and the reading is as it was.
 // `touching` says what the loose parts touch as built (see touchingFrom in collisions.ts, and
@@ -360,8 +361,9 @@ export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, role
 
 // The pins the rule for stuck actuators frees in a model as read, an empty list if none: what
 // npm run pivots keeps.
-export function actuatorPivots(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], touching: Touching | null = null): number[] {
-  return infer(parts, table, roleList, paths, new Set(), false, null, new Set(), touching).pivots;
+// With pins `freed`, the pins it frees besides them (what npm run pins keeps for a press's pins).
+export function actuatorPivots(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], touching: Touching | null = null, freed = new Set<number>()): number[] {
+  return infer(parts, table, roleList, paths, freed, false, null, new Set(), touching).pivots;
 }
 
 function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null): { mech: Mechanism; pivots: number[] } {
@@ -379,9 +381,9 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
     }
     return buildMechanism(parts, table, roleList, false, guide, allPaths, free, slid, touching);
   };
-  const useKept = kept !== null && !freed.size && FRICTION_RIGID && !allFree;
+  const useKept = kept !== null && FRICTION_RIGID && !allFree;
   let pivots: number[] = useKept ? kept : [];
-  if (useKept) freed = new Set(kept);
+  if (useKept) freed = new Set([...freed, ...kept]);
   let mech = build(new Set());
   // A linear actuator exists to change its length: where its slide can't move at all with the
   // friction pins held, the pins that hold it are real pivots (the 42070's front outrigger
