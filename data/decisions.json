@@ -89,13 +89,13 @@
       "since": "2026-12-05"
     },
     {
-      "id": "feel-judge",
-      "kind": "look",
-      "title": "Speed and feel: judge the easing, the coasting and the glow",
-      "what": "Easing and coasting are in preview behind an address option (decision 636). Add option=feel to the viewer's address: a part you let go coasts to rest (a door settles in a fifth of a second, a free wheel runs down over about 4 seconds, a train of gears over about 1 second), the part follows the pointer through a very short lag, and a part set turning with Ctrl-click comes up to speed over 0.3 seconds. Also with the option (decision 637): the piece under the pointer glows evenly as one thing, and after you have dragged it once, everything that drag carried glows more faintly when you hover it again. On a model that stands on the ground, a drag of a wheel or a track rolls the whole model, so all of it glows faintly then. Without the option the viewer behaves as before. Local link: http://localhost:5174/?model=856-Bulldozer&library=/ldraw/&option=feel",
-      "effect": "Your eye sets the values: the three times to rest, the pull's lag, and the two strengths of the glow. Say what feels too long, too short, too heavy, too loose, too bright or too faint, on which model and part; when it feels right it becomes the default.",
-      "reply": "\"feel: good\", or what to change",
-      "since": "2026-12-07"
+      "id": "dynamics-start",
+      "kind": "Your choice",
+      "title": "When to start the dynamics phase (weight and gravity)",
+      "what": "Four trials on 8 December tried to make the present solver keep a heavy body still where a light gear train should move. Each made some functions work and broke others, so none was built (decisions 667, 680, 686, 694). The last one showed what is missing: with a preference against lifting mass, five failing functions worked (the 42006's grab, the 8851's tracks, two on the 9396, the 8094's arm), but so did every wrong case where lifting is the function's purpose. A dynamics step would weigh the drive's force against the weight and tell the two apart. By the solver owner's count at least 32 functions in 27 sets wait for weight or play. This is step 6 of the project plan (a dynamics engine such as MuJoCo built for the browser). The solver can hand over bodies, joints, closed loops, gear ratios, friction pins and springs as they are; masses, contact shapes and self-locking drives are new work. A first stage could be small: one model with gravity and joint friction, compared with today's results on those five functions.",
+      "effect": "If now: the solver owner starts that first stage as a spike on a branch, beside the speed and feel work. If after main: it starts once the next main is out. If later: the 32 functions stay as they are.",
+      "reply": "\"Start the dynamics spike\", \"After main\" or \"Later\"",
+      "since": "2026-12-08"
     }
   ],
   "coming": [
@@ -1480,6 +1480,31 @@
       "date": "2026-12-08",
       "n": "691",
       "what": "The kept pins' full mend is pushed by the solver owner and is next in Claude's gate. For the functions that need weight, a preference for motions that do not lift mass is probed in a small first stage."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "692",
+      "what": "The kept pins' full mend is in: the 23 wrong kept answers are gone. The quick sets checked, no result changed; Claude's sweep of the seven sets that held them shows no verdict changed."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "694",
+      "what": "A preference against lifting mass is not built: it made five failing functions work and broke a differential, a suspension and four others. The question is closed inside the present solver; at least 32 functions wait for the dynamics phase."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "695",
+      "what": "You judged the feel good: easing and coasting become the default. A new option, Hints, shows the glow, the arrows and the green and red outlines; with it off nothing is drawn but the model in its normal colours. Light mode becomes the default again. Being built."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "696",
+      "what": "You decided the next offer of main waits for three things in preview: the kept pins' mend (in), Hints with the light default, and the three.js update."
+    },
+    {
+      "date": "2026-12-08",
+      "n": "699",
+      "what": "A mechanisms panel is designed on your request: it lists a set's working mechanisms by name, each with Play and Pause. 760 functions in 184 sets would be listed; 28 models on the published site get one. Built in three stages after Hints and the three.js update."
     }
   ]
 }
