@@ -138,10 +138,10 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //   axes         each joint's axis
 //   contacts     a dot where each pair of gears' teeth meet
 //   focus        drivetrain focus: only the parts the last drag or spin moved drawn solid
-//   warnings     the warnings on the model: in red, a loose part's outline, and for a moment the
-//                outlines of two parts a drag stopped at; and a ⚠ pinned to each loose part.
-//                Off otherwise: none of these is drawn (a part kept turning keeps its green
-//                outline, and a frozen part its blue one, either way).
+//   warnings     the warnings on the model: in red, a loose part's outline, and a ⚠ pinned to
+//                each loose part. Off otherwise: none of these is drawn. The red flash of two
+//                parts a drag stopped at, the green outline of a part kept turning and the cyan
+//                one of a frozen part come with `hints` (decision 695).
 //                An address written before the options were joined still works: `symbols`
 //                and `status` both mean `warnings`
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
@@ -857,8 +857,9 @@ async function start() {
   appearance.shownParts = new Set(SHOW);
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
-  // option=hints: the glow of what the pointer is on and of what a drag carries, and the arrow or
-  // arc of a drag (see Appearance.hints); off unless chosen (decision 695).
+  // option=hints: the glow of what the pointer is on and of what a drag carries, the arrow or arc
+  // of a drag, and the frozen, kept-turning and collision outlines (see Appearance.hints); off
+  // unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
   appearance.hints = OPTIONS.includes('hints');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
