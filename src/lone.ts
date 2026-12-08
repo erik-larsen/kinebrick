@@ -21,8 +21,8 @@
 
 import type { Mechanism } from './mechanism.ts';
 
-// Each lone joint (not a ball), with the bodies on its far side.
-export function loneJoints(mech: Mechanism, frames: number[], treadBodies: number[]): Map<number, number[]> {
+// The tie graph's edges (see above): node n is the ground; each edge's joint, or -1.
+export function tieGraph(mech: Mechanism, frames: number[], treadBodies: number[]): { from: number[]; to: number[]; jointOf: number[] } {
   const n = mech.bodies.length;
   const ground = n;
   const from: number[] = [];
@@ -59,7 +59,14 @@ export function loneJoints(mech: Mechanism, frames: number[], treadBodies: numbe
   for (const r of mech.riders ?? []) tie(r.body, ground);
   for (const f of frames) tie(f, ground);
   for (const b of treadBodies) tie(b, ground);
+  return { from, to, jointOf };
+}
 
+// Each lone joint (not a ball), with the bodies on its far side.
+export function loneJoints(mech: Mechanism, frames: number[], treadBodies: number[]): Map<number, number[]> {
+  const n = mech.bodies.length;
+  const ground = n;
+  const { from, to, jointOf } = tieGraph(mech, frames, treadBodies);
   const edgesOf: number[][] = Array.from({ length: n + 1 }, () => []);
   from.forEach((a, e) => {
     edgesOf[a].push(e);
