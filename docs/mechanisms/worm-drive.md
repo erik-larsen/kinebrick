@@ -4,7 +4,7 @@ A worm turns a gear, slowly, and holds it where it's left. (Drivetrain.)
 
 First appears in 1986, in [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor): The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.
 
-Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 54 works, 26 partly, 1 no, 2 skipped.
+Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 54 works, 27 partly, 2 skipped.
 
 ## By decade
 
@@ -105,7 +105,7 @@ Each detail by the set it first appears in.
 
 **2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1)**
 
-- The front of the two gear knobs on the chassis's left side raises and lowers the crane's red arm: a shaft up through the turntable's middle turns a worm, which turns the 24-tooth crown gear on the arm's pivot. (no)
+- The front of the two gear knobs on the chassis's left side raises and lowers the crane's red arm: a shaft up through the turntable's middle turns a worm, which turns the 24-tooth crown gear on the arm's pivot. (partly)
 - The gear knob at the top of the red arm folds the black jib up and down: it turns a worm inside the arm, which drives an 8-tooth gear and a linkage to the jib. (works)
 
 **2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
