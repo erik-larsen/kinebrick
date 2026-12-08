@@ -94,3 +94,41 @@ describe('a lone hinge beside a geared pair', () => {
     expect(apart(shaft.poses, before.poses)).toBeLessThan(1e-12);
   });
 });
+
+// A body on a slide is a root of the tree (the tree takes no slides), so it has no joint column: a
+// far side with one brings the root's six (decision 642, A). Without them the slider stood still on
+// the set, the slide's rows held the door, and the drag gave way to the full path at its first step
+// (the 42057's fn3 linkage, two of whose bodies slide, could not move at all). Here a slider (body
+// 5) rides on the door along x, on a slide of the door's own.
+function withSlider(): Mechanism {
+  const m = model();
+  m.roles.push('structure');
+  m.bodyOf.push(5);
+  m.bodies.push({ name: 'body 5', parts: [5] });
+  m.joints.push({ kind: 'slide', bodyA: 1, bodyB: 5, from: new Vector3(70, 0, 0), to: new Vector3(80, 0, 0), stiff: false });
+  return m;
+}
+
+describe('a lone hinge whose far side has a body on a slide', () => {
+  it("drags the door on its lone set, the slider's six columns in it, as before", () => {
+    const run = (options: Partial<Options>) => {
+      const kin = new Kinematics(withSlider(), options);
+      const stats = Kinematics.wsShared;
+      const [lone, left, small] = [stats.lone, stats.loneLeft, stats.small];
+      kin.holdWhatTheDragDoesntNeed(1, () => kin.jointMotion(0) !== null, 0);
+      const set = kin.ws;
+      let turned = 0;
+      for (let k = 0; k < 10; k++) turned += kin.turnJoint(0, 0.05);
+      return { kin, set, turned, lone: stats.lone - lone, left: stats.loneLeft - left, small: stats.small - small, poses: kin.poses.flatMap((m) => [...m.elements]) };
+    };
+    const fast = run({});
+    expect(fast.lone).toBe(1);
+    expect(fast.set!.columns.size).toBe(8);
+    expect(fast.left).toBe(0);
+    expect(fast.small).toBe(10);
+    expect(fast.turned).toBeCloseTo(0.5, 12);
+    const before = run({ loneSet: false });
+    expect(before.lone).toBe(0);
+    expect(apart(fast.poses, before.poses)).toBeLessThan(1e-9);
+  });
+});
