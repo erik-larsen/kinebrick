@@ -1377,6 +1377,7 @@ async function start() {
     },
     slideOf,
     stickOf,
+    clicks: (part: number) => !!sliderOf(part) || sticks.some((st) => mech.bodyOf[st.part] === mech.bodyOf[part]),
     shiftStick,
     shift,
     pinsToFree,
