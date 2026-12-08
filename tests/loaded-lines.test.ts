@@ -1,5 +1,5 @@
 import { Matrix4, Object3D } from 'three';
-import { LDrawLoader } from '../src/vendor/LDrawLoader.js';
+import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { describe, expect, it } from 'vitest';
 import { loadedLines } from '../src/loadedLines.ts';
