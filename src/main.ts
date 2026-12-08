@@ -34,7 +34,7 @@ import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
 import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
-import { collisionGeometry, Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, shapesFrom, touchingFrom } from './collisions.ts';
+import { Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
@@ -587,17 +587,25 @@ async function start() {
   const loadedMatrices = partObjects.map((obj) => obj.matrix.clone());
 
   // Collision checks: each part's meshes in the part's own coordinates. A path's parts (a
-  // chain's links) aren't checked: they only show where it runs.
+  // chain's links) aren't checked: they only show where it runs. The copies of a part in one
+  // colour, which the loader drew from the same meshes, share one list, made from the first
+  // copy, as the check's do (scripts/part-shapes.ts, decision 235): its collision shape and box
+  // tree are then built once (see shapeOf), where the 42100's 3,998 parts of 181 kinds built
+  // 5,033 trees of 5.9 million triangles (decision 670). The list is made by partMeshes, as the
+  // check's is, so the two are the same to the last bit (decision 672).
   model.updateMatrixWorld(true);
+  const shapeLists = new Map<string, PartMesh[]>();
   const shapes: PartMesh[][] = partObjects.map((obj, i) => {
     if (startParts[i].path) return [];
-    const toPart = obj.matrixWorld.clone().invert();
-    const list: PartMesh[] = [];
+    const meshes: Mesh[] = [];
     obj.traverse((child) => {
-      const mesh = child as Mesh;
-      if (!mesh.isMesh) return;
-      list.push({ geometry: collisionGeometry(mesh.geometry), matrix: toPart.clone().multiply(mesh.matrixWorld) });
+      if ((child as Mesh).isMesh) meshes.push(child as Mesh);
     });
+    const key = `${startParts[i].color} ${startParts[i].name} ${meshes.map((mesh) => mesh.geometry.uuid).join(' ')}`;
+    const known = shapeLists.get(key);
+    if (known) return known;
+    const list = partMeshes(obj);
+    shapeLists.set(key, list);
     return list;
   });
 
