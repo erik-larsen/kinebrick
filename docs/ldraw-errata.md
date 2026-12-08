@@ -557,6 +557,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
+| [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -2204,6 +2205,22 @@ In `8258 - m-1g''''.ldr` (p2103 62520), the line
 ```
 
 is read with its part at 0 0 -50, turned to -1 0 0 0 0.906106 0.42305 0 0.42305 -0.906106.
+
+### 8273-1: slew-gear-train
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+The slew's drive from the rear knob to the turntable is missing. Book 1 step 30's sub-build, page 33 (step 6; https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4515182.pdf#page=33), takes 2 axles 3, a 12 tooth double bevel, an 8 tooth gear and a black connector 32184: an axle 3 through the connector's end (sub-step 1), an axle 3 with the double bevel at its bottom pushed up through the connector's middle pin hole (sub-step 2), the 8 tooth gear on its top (sub-step 3); step 7 puts the second 9 hole beam on, so the connector sits between the frame's two beams; step 32, page 36 (…#page=36), shows the 8 tooth gear at the 56 tooth turntable's rim. The file has none of the five parts: the rear knob's 12 tooth double bevel p136 and the turntable top p212 mesh nothing, and the superstructure slews freely. The parts list (book 2, pages 47 and 48, …4515474.pdf#page=48) counts 9 12 tooth double bevels (4211634), 6 8 tooth gears (4211432) and 29 axles 3 (4211815), and, by my reading of its picture, 14 of the black connector 4121667; the file places 8, 5, 27, and 13 black 32184. Each added part and what holds it, as read with the entry proposed: the connector p4018 (32184) lies between the frame's 9 hole beams p194 and p201 (x 20 and -20, z 211 to 389), its long side along z, its end axle holes at z 340 and 380 and its middle pin hole at z 360; the added horizontal axle 3 p4019 runs along x at (0, -120, 340) through the connector's end axle hole (axle in axle hole, rigid) and the two beams' holes at z 340 (axle in round hole); the file's own axle 7 p206 runs through the connector's other end axle hole at z 380 (rigid) and the beams' end holes. Two parallel axles through the connector and the two beams hold it: the connector, p4019, p206 and the beams read as one body, the frame (body 22), and turn as nothing against it. The upright axle 3 p4020 at x 0, z 360, y -90 to -150, turns in the connector's pin hole (axle in pin hole, revolute), 80 LDU from the turntable's axis at z 280. The double bevel p4021 at y -100 is fixed on it (rigid) and meshes p136 (bevel), as the front knob's p199 meshes p130; the 8 tooth gear p4022 at y -140, the teeth's height, is fixed on it (rigid) and meshes the turntable top p212 (spur, pitch radii 10 and 70, the 80). Their shrunk meshes (the collision test's) pass through nothing but the parts they are fixed to and the gears they mesh. With it, by name (check-functions --one, --proposed): fn4 partly, not-driven → works; fn5 partly, stay-forced (the front knob still carries the superstructure round, now by turning the free rear knob back through the slew drive, as the real one would if the rear knob weren't held; the arm's friction pins p473 and p474 still close its linkage). Direct probe: the rear knob turned 9.42 rad slews the superstructure 1.346 rad, its 7:1, the frame still; the front knob with p473 and p474 free turns the crown 0.389 rad against the superstructure (the worm's 24:1 gives 0.393) and the arm 0.44 rad, the superstructure 0.096. An earlier form of this entry (signed and then withdrawn, decision 684) hung the connector on p206 alone: p206 turns in round holes, so the new axle's assembly swung about it (1.5 rad when the rear knob turned) and the slew fell short; the axle 3 through the connector's other end, the parts list's second missing axle 3, is what fixes it.
+
+Added to the main model:
+
+```
+1 0 0 -120 360 1 0 0 0 0 -1 0 1 0 32184.dat
+1 71 0 -120 340 1 0 0 0 1 0 0 0 1 4519.dat
+1 71 0 -120 360 0 -1 0 1 0 0 0 0 1 4519.dat
+1 71 0 -100 360 -1 0 0 0 0 -1 0 -1 0 32270.dat
+1 71 0 -140 360 -1 0 0 0 0 -1 0 -1 0 3647.dat
+```
 
 ### 8285-1: gear-on-the-worm-axle
 
