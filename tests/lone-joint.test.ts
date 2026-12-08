@@ -160,3 +160,48 @@ describe('a lone hinge whose far side has a body on a slide', () => {
     expect(apart(fast.poses, before.poses)).toBeLessThan(1e-9);
   });
 });
+
+// A hanging block and a kept set in one sequence of drags on one solver (decisions 642 and 661): the
+// lone-joint model with a parallelogram hung on the frame besides (bodies 5, 6 and 7 on four hinges
+// along z, at x = 100 and 140, y = 0 and 40), a small closed linkage tied to nothing else. The shaft,
+// then the parallelogram's crank on its hanging set, then the shaft again on the set its first drag
+// confirmed; each drag ends where it ends with no set kept and no hanging set.
+function withParallelogram(): Mechanism {
+  const m = model();
+  const at = (x: number, y: number) => [new Vector3(x, y, 3), new Vector3(x, y, -3)] as const;
+  for (const b of [5, 6, 7]) {
+    m.roles.push('structure');
+    m.bodyOf.push(b);
+    m.bodies.push({ name: `body ${b}`, parts: [b] });
+  }
+  m.joints.push(revolute(0, 5, at(100, 0)), revolute(5, 6, at(100, 40)), revolute(6, 7, at(140, 40)), revolute(0, 7, at(140, 0)));
+  return m;
+}
+
+describe('a hanging block beside a kept set', () => {
+  it('drags the shaft, the crank on its hanging set and the shaft again on its kept set, as before', () => {
+    const run = (options: Partial<Options>) => {
+      const kin = new Kinematics(withParallelogram(), options);
+      const stats = Kinematics.wsShared;
+      const [lone, hanging, kept, left] = [stats.lone, stats.hanging, stats.kept, stats.loneLeft];
+      const turns: number[] = [];
+      for (const joint of [1, 4, 1]) {
+        kin.holdWhatTheDragDoesntNeed(kin.mech.joints[joint].bodyB, () => kin.jointMotion(joint) !== null, joint);
+        let turned = 0;
+        for (let k = 0; k < 10; k++) turned += kin.turnJoint(joint, 0.05);
+        turns.push(turned);
+      }
+      return { kin, turns, lone: stats.lone - lone, hanging: stats.hanging - hanging, kept: stats.kept - kept, left: stats.loneLeft - left, poses: kin.poses.flatMap((m) => [...m.elements]) };
+    };
+    const both = run({});
+    expect(both.hanging).toBe(1);
+    expect(both.left).toBe(0);
+    expect(both.kept).toBe(1);
+    for (const t of both.turns) expect(t).toBeCloseTo(0.5, 12);
+    const none = run({ keptSets: false, hangingSet: 'off' });
+    expect(none.kept).toBe(0);
+    expect(none.hanging).toBe(0);
+    expect(apart(both.poses, none.poses)).toBeLessThan(1e-9);
+    expect(apart(both.kin.jointAngles, none.kin.jointAngles)).toBeLessThan(1e-9);
+  });
+});
