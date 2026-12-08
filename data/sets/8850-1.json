@@ -127,7 +127,8 @@
     ]
   },
   "generated": {
-    "commit": "b388ac8c",
+    "commit": "53d80ca6",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-08",
     "seconds": 8,
@@ -141,6 +142,17 @@
       "not checked": 1
     },
     "loose": [],
+    "errata": {
+      "applied": [
+        "v6-piston-onto-its-rod-241",
+        "v6-piston-onto-its-rod-245",
+        "v6-piston-onto-its-rod-246",
+        "v6-piston-onto-its-rod-249",
+        "v6-rod-onto-its-bore-242",
+        "v6-piston-onto-its-rod-242"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -219,7 +231,7 @@
           "rise": 0,
           "tyre": "p349 4267"
         },
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -237,13 +249,13 @@
           {
             "p76 73071 against p0 3702": [
               1,
-              4.43e-13
+              2.78e-13
             ]
           },
           {
             "p76 73071 against p0 3702": [
               1,
-              4.43e-13
+              4.82e-13
             ]
           }
         ],
@@ -302,7 +314,7 @@
             "p76 73071 against p0 3702"
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.2
       },
       {
         "result": "partly",
@@ -321,11 +333,11 @@
           {
             "p21 3708 against p0 3702": [
               2,
-              7.6e-14
+              3.27e-14
             ],
             "p264 4019 against p0 3702": [
               2,
-              6.49e-14
+              3.32e-14
             ],
             "p240 2853 against p0 3702": [
               0,
@@ -333,12 +345,18 @@
             ],
             "p252 2851 against p0 3702": [
               0,
-              2.37e-14
+              9.47e-15
             ],
             "p255 2851 against p0 3702": [
               0,
-              2.79e-14
+              2.37e-15
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p252 2851 against p0 3702": 0,
+            "p255 2851 against p0 3702": 0
           }
         ],
         "back": [
@@ -373,7 +391,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 2853 against p0 3702",
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -387,7 +405,7 @@
           {
             "p94 3737 against p0 3702": [
               6.03,
-              4.21e-14
+              3.39e-14
             ]
           }
         ],
@@ -418,7 +436,7 @@
         "strayed": [
           "p92 3647"
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -487,7 +505,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 1.2
       },
       {
         "result": "no",
@@ -595,7 +613,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p139 2825 against p0 3702",
-        "seconds": 1.6
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -639,13 +657,13 @@
         "seconds": 0
       }
     ],
-    "peak": 458,
+    "peak": 448,
     "replay": {
       "code": "e96adf0a08f709ce853b512fd7eff9c8353f8f51326c288231d494bbb7bae290",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "86dbb83692ea9d78624a906561fb4e8fff313f39b1ad325be9de38ee49448cd5"
+      "readings": "eeaa0249c0ac7015232cfc1c979624cd0fd416ec2ebcfdf51c923255fe0d93e3"
     }
   }
 }
