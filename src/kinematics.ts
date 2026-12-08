@@ -3153,6 +3153,17 @@ export class Kinematics {
     let most = MAX_SLIDE_STEP;
     let left = step;
     let before: KinematicsState | null = null;
+    // Slides that a step left past an end of their travel though the drive's motion didn't push them
+    // there (closing the loops did, to second order) are held at that end for the rest of the drive,
+    // as a turn holds them (see turnHeld; decision 192), and the step taken again. Left free, the
+    // 8285's slide j249 (p2270 in p2273), resting at its end while the air drives the wheel-lift
+    // arm, was carried a hair past it by each step and brought back to the limit's tolerance, where
+    // each step's limit test came out either way by rounding: the steps were refused and halved in
+    // a pattern rounding chose, and the drive stopped 17.4, 17.93 or 20.06 LDU out by the path its
+    // lever had turned on (decision 641).
+    const endWas = this.endHeld;
+    this.endHeld = new Set(endWas);
+    const driven = new Set(drives.map((d) => d.joint));
     try {
       while (left > 1e-9 && active.length) {
         // A slide at its end already stops there.
@@ -3182,6 +3193,13 @@ export class Kinematics {
         // other way, or hardly at all, is off its way: a dead point, or a motion the loops refuse.
         const share = (i: number, k: number) => (drives[i].way * (this.slideOffset(drives[i].joint) - from[k])) / amount;
         const onWay = active.every((i, k) => share(i, k) >= 0.5 && share(i, k) <= 1.5);
+        const past = onWay ? this.slidesPastEnds().filter((j) => !driven.has(j) && !this.endHeld.has(j) && !this.pushedPastEnds(motion!, 1, 0).includes(j)) : [];
+        if (past.length) {
+          this.restore(before);
+          before = null;
+          for (const j of past) this.endHeld.add(j);
+          continue;
+        }
         if (onWay && withinEnds() && allowed()) {
           active.forEach((i, k) => (went[i] += drives[i].way * (this.slideOffset(drives[i].joint) - from[k])));
           left -= amount;
@@ -3231,6 +3249,8 @@ export class Kinematics {
       if (before) this.restore(before);
       this.refuseNotFinite(err);
       for (const i of [...active]) drop(i, 'stuck');
+    } finally {
+      this.endHeld = endWas;
     }
     return { went, stopped };
   }
@@ -5306,7 +5326,9 @@ export class Kinematics {
     });
   }
 
-  private pushedPastEnds(motion: number[], way: number): number[] {
+  // `least`: the step within which a slide about to pass its end counts as pushed out (a turn's
+  // smallest); 0 for one past its end already.
+  private pushedPastEnds(motion: number[], way: number, least = LEAST_TURN_STEP): number[] {
     const out: number[] = [];
     this.mech.joints.forEach((j, i) => {
       if (j.kind !== 'slide' || !j.range || !j.sliding) return;
@@ -5322,8 +5344,8 @@ export class Kinematics {
       // 9397's plough, on play), is caught after the step and held for the turn (see turnHeld).
       const atTop = offset >= j.range[1] - LIMIT_TOLERANCE;
       const atBottom = offset <= j.range[0] + LIMIT_TOLERANCE;
-      if (rate > EPSILON && (atTop || offset + LEAST_TURN_STEP * rate > j.range[1] + LIMIT_TOLERANCE)) out.push(i);
-      else if (rate < -EPSILON && (atBottom || offset + LEAST_TURN_STEP * rate < j.range[0] - LIMIT_TOLERANCE)) out.push(i);
+      if (rate > EPSILON && (atTop || offset + least * rate > j.range[1] + LIMIT_TOLERANCE)) out.push(i);
+      else if (rate < -EPSILON && (atBottom || offset + least * rate < j.range[0] - LIMIT_TOLERANCE)) out.push(i);
     });
     return out;
   }
