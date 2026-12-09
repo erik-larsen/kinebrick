@@ -25,7 +25,7 @@ import {
 } from 'three';
 import GUI, { Controller } from 'lil-gui';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { LDrawLoader } from './vendor/LDrawLoader.js';
+import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { pinsForDrive } from './airPins.ts';
@@ -138,10 +138,10 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //   axes         each joint's axis
 //   contacts     a dot where each pair of gears' teeth meet
 //   focus        drivetrain focus: only the parts the last drag or spin moved drawn solid
-//   warnings     the warnings on the model: in red, a loose part's outline, and for a moment the
-//                outlines of two parts a drag stopped at; and a ⚠ pinned to each loose part.
-//                Off otherwise: none of these is drawn (a part kept turning keeps its green
-//                outline, and a frozen part its blue one, either way).
+//   warnings     the warnings on the model: in red, a loose part's outline, and a ⚠ pinned to
+//                each loose part. Off otherwise: none of these is drawn. The red flash of two
+//                parts a drag stopped at, the green outline of a part kept turning and the cyan
+//                one of a frozen part come with `hints` (decision 695).
 //                An address written before the options were joined still works: `symbols`
 //                and `status` both mean `warnings`
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
@@ -153,11 +153,12 @@ const INSTANCED_CONDITIONAL_LINES = true;
 // The free-parts rule (see Options.freeParts in kinematics.ts): "wheels" unless ?freeparts=off (or all) asks otherwise.
 const FREE_PARTS: { freeParts?: 'off' | 'wheels' | 'all' } = ['off', 'wheels', 'all'].includes(params.get('freeparts') ?? '') ? { freeParts: params.get('freeparts') as 'off' | 'wheels' | 'all' } : {};
 const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === 'symbols' || o === 'status' ? 'warnings' : o));
-// option=feel: the feel of decision 632 (src/feel.ts): the pull's lag, a coast on release and the
-// motor's ramp. Off until Erik has judged it on the preview site; never under the browser's
-// reduced-motion setting; option=plain keeps it off whatever the default becomes. The drag scripts
-// and the viewer sweep open the viewer with option=plain, so every stored verdict is made without it.
-const FEEL = OPTIONS.includes('feel') && !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// The feel of decision 632 (src/feel.ts): the pull's lag, a coast on release and the motor's ramp.
+// On, since Erik judged it good (decision 695); never under the browser's reduced-motion setting,
+// and option=plain turns it off. option=feel, which turned it on before, is still taken in an
+// address and does nothing. The drag scripts and the viewer sweep open the viewer with
+// option=plain, so every stored verdict is made without it.
+const FEEL = !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
 if (params.has('holds')) experiments.leastMotion = false;
@@ -275,8 +276,9 @@ function storedTheme(): string | null {
     return null;
   }
 }
-// Dark unless the light theme was chosen. A thumbnail is always drawn light.
-setDarkTheme(storedTheme() !== 'light' && !params.has('thumb'));
+// Light unless the dark theme was chosen (the moon button, kept in this browser; decision 695). A
+// thumbnail is always drawn light.
+setDarkTheme(storedTheme() === 'dark' && !params.has('thumb'));
 themeButton.addEventListener('click', () => {
   const dark = themeButton.getAttribute('aria-pressed') !== 'true';
   setDarkTheme(dark);
@@ -704,13 +706,13 @@ async function start() {
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
-  // the helper's own answer, found by npm run pins, at once. A kept answer that frees nothing is
-  // not used: the helper is asked, since its answer for a press at a point can free a pin where
-  // the kept one, asked without the point, freed none (the 42106's ramp lever p2085, which the
-  // press then pushed with the whole model; decision 663).
+  // the helper's own answer, found by npm run pins, at once, and an empty one too: the helper asks
+  // at a press's points beside the one given (see canMove), so its answer is a press's wherever
+  // on the part it presses (decision 666; the guard of decision 663, which asked the helper again
+  // for an empty answer, is taken out).
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
     const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
-    return kept?.length ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
+    return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
     new Promise<number[]>((resolve) => {
@@ -855,6 +857,10 @@ async function start() {
   appearance.shownParts = new Set(SHOW);
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
+  // option=hints: the glow of what the pointer is on and of what a drag carries, the arrow or arc
+  // of a drag, and the frozen, kept-turning and collision outlines (see Appearance.hints); off
+  // unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
+  appearance.hints = OPTIONS.includes('hints');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
   // turning or moving) has moved against the frame, and where each was against the frame as it
@@ -1362,6 +1368,7 @@ async function start() {
     contacts: contacts.visible,
     focus: focusOn,
     warnings: appearance.drawWarnings,
+    hints: appearance.hints,
     scrub,
     lifted,
   };
@@ -1397,6 +1404,11 @@ async function start() {
     badgeRenderer.domElement.hidden = !on;
     appearance.update();
     keepOption('warnings', on);
+  });
+  gui.add(settings, 'hints').name('Hints').onChange((on: boolean) => {
+    appearance.hints = on;
+    appearance.update();
+    keepOption('hints', on);
   });
 
   // Frozen parts get a cyan outline, and "Unfreeze all" (in the options panel,

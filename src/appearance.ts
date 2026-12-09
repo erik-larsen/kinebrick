@@ -1,14 +1,17 @@
 // How parts look. Each kind of information gets its own channel, so they never fight:
 //   fill colour  which body a part belongs to (body colours), or its own LEGO colours
-//   yellow glow  what the pointer is on: the hovered part, and faintly the rest of its body
-//                (for a link of a track or chain: the rest of its loop, see groupOf). With the
-//                feel on (evenGlow, decision 632): the body glows evenly, as one piece, and what a
-//                drag of it carries (carried) more faintly
-//   outline      status: frozen (cyan), the part kept turning (green); and, only with Warnings
-//                on (drawWarnings), the warnings in red: a loose part all the time, and for a
-//                moment the two parts that would have run into each other
-//   badge        with Warnings on, a ⚠ pinned to each loose part (a frozen part has no badge,
-//                only its cyan outline; a part kept turning has none either)
+//   yellow glow  with Hints on (hints, option=hints, decision 695): what the pointer is on: the
+//                hovered part, and faintly the rest of its body (for a link of a track or chain:
+//                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
+//                body glows evenly, as one piece, and what a drag of it carries (carried) more
+//                faintly. With Hints off, no part changes colour or brightness for the pointer or
+//                a drag
+//   outline      with Hints on: frozen (cyan), the part kept turning (green), and for a moment
+//                the two parts that would have run into each other (red); with Warnings on
+//                (drawWarnings), a loose part in red all the time; with show= in the address,
+//                the parts it points at (magenta)
+//   badge        with Warnings on, a ⚠ pinned to each loose part (a frozen part has no badge;
+//                a part kept turning has none either)
 //   see-through  with drivetrain focus, the parts the last drag or spin didn't move
 
 import { Box3, Color, LineSegments, Material, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
@@ -32,7 +35,10 @@ export class Appearance {
   // outline of a loose part, and of two parts a drag stopped at.
   drawWarnings = false;
   hoveredPart = -1;
-  // With the feel on (option=feel): the hovered part's body (or loop) glows evenly, 'piece', with no
+  // Whether the pointer's part and what a drag carries glow (the Hints option, off unless chosen;
+  // decision 695). The interaction reads it too, for the arrow and the arc of a drag.
+  hints = false;
+  // With the feel on: the hovered part's body (or loop) glows evenly, 'piece', with no
   // part of it standing out, and the bodies in `carried` (what a drag of it moved, see
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
@@ -118,7 +124,9 @@ export class Appearance {
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
-      const glow: Glow | null = this.evenGlow
+      const glow: Glow | null = !this.hints
+        ? null
+        : this.evenGlow
         ? group === hoveredGroup
           ? 'piece'
           : hoveredGroup >= 0 && this.carried && this.among(this.carried, part)
@@ -140,10 +148,12 @@ export class Appearance {
 
     // Outlines
     const partsOf = (test: (part: number) => boolean) => this.partObjects.filter((_, part) => test(part));
-    this.outlines.set('frozen', partsOf((p) => this.among(this.frozenBodies, p)));
+    // With Hints off, only the model in its own colours (Erik's goal, decision 695): no frozen or
+    // kept-turning outline. The loose parts' (Warnings) and the address's (show=) are their own choices.
+    this.outlines.set('frozen', this.hints ? partsOf((p) => this.among(this.frozenBodies, p)) : []);
     this.outlines.set('loose', this.drawWarnings ? partsOf((p) => this.looseParts.has(p)) : []);
     // Only the part that was Ctrl-clicked, not the rest of its body.
-    this.outlines.set('driven', partsOf((p) => p === this.drivenPart));
+    this.outlines.set('driven', this.hints ? partsOf((p) => p === this.drivenPart) : []);
     this.outlines.set('shown', partsOf((p) => this.shownParts.has(p)));
 
     // Badges: one ⚠ per loose part.
@@ -152,11 +162,11 @@ export class Appearance {
     for (const part of this.looseParts) this.addBadge(part, '⚠', 'loose');
   }
 
-  // Outlines two parts in red for a moment: they'd have run into each other, so the drag stopped.
+  // Outlines two parts in red for a moment, with Hints on: they'd have run into each other, so the drag stopped.
   flashBlocked(parts: number[]) {
     // Named in the browser's console too, for anyone asking what a model ran into.
     console.debug('blocked by', parts.map((p) => `p${p} ${this.partObjects[p]?.userData?.fileName ?? ''}`).join(' and '));
-    if (!this.drawWarnings) return;
+    if (!this.hints) return; // with Hints on (decision 695; under Warnings before)
     this.outlines.set('blocked', parts.map((p) => this.partObjects[p]));
     clearTimeout(this.blockedTimer);
     this.blockedTimer = setTimeout(() => this.outlines.set('blocked', []), 700);

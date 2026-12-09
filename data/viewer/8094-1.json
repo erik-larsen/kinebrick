@@ -1,8 +1,8 @@
 {
   "set": "8094-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:29:07.911Z",
-  "load": 14.1,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:45:37.660Z",
+  "load": 5.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 385,
-  "seconds": 28,
+  "seconds": 24,
   "functions": [
     {
       "function": 1,
       "does": "The base motor slews the robot round on its turntable: a rubber band from the motor turns the belt wheel on the side of the base, whose shaft's 8 tooth gear drives a 24 tooth gear, then two 16 tooth gears, a worm, a crown gear on an upright axle, and that axle's 8 tooth gear on top drives the turntable's teeth.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 12,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 8.8,
           "went": 8.8,
-          "ms": 282,
-          "msOneCall": 15,
+          "ms": 288,
+          "msOneCall": 12,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -60,9 +60,9 @@
           "way": -1,
           "asked": 8.8,
           "went": -8.8,
-          "ms": 231,
-          "msOneCall": 2,
-          "msNextCall": 2,
+          "ms": 232,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p161 2855 against p102 3709b": [
@@ -133,22 +133,22 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The same arm motor raises and lowers the arm: once the claws have closed on something, the drive turns the whole arm up on its shoulder pivot, and run the other way the arm comes down before the claws open again.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 3,
+      "msOneCall": 14,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -158,9 +158,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 107,
-          "msOneCall": 17,
-          "msNextCall": 3,
+          "ms": 110,
+          "msOneCall": 14,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p259 3703 against p161 2855": [
@@ -178,9 +178,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 78,
-          "msOneCall": 3,
-          "msNextCall": 3,
+          "ms": 72,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p259 3703 against p161 2855": [
@@ -244,7 +244,7 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 12
     }
   ]
 }

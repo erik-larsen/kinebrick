@@ -1,7 +1,7 @@
 // The feel of a drag, in the viewer only (decision 632, stage 3 of docs/speed-and-feel.md): pure
 // functions of time and angle, called by src/interaction.ts. Nothing here moves the mechanism:
 // every motion is still made of the solver's own steps (Kinematics.turnJoint, pushStep), so every
-// pose is one the mechanism allows. Behind option=feel; off under the browser's reduced-motion
+// pose is one the mechanism allows. On since decision 695 (option=plain turns it off); off under the browser's reduced-motion
 // setting, and for the drag scripts and the viewer's sweep, so that no stored verdict changes.
 //
 //   the pull     the turn a drag owes follows the pointer through a short lag (PULL_LAG), so a

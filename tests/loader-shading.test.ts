@@ -1,14 +1,16 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { BufferGeometry, Mesh, Object3D } from 'three';
-import { LDrawLoader as ThreeLoader } from 'three/addons/loaders/LDrawLoader.js';
+import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { describe, expect, it } from 'vitest';
 import { drawnDirectly, packModel } from '../src/pack.ts';
-import { LDrawLoader } from '../src/vendor/LDrawLoader.js';
 
-// The viewer's copy of three's LDrawLoader (src/vendor/LDrawLoader.js, decision 665) differs from
-// three's only in how smoothNormals finds the next edge it has not visited: the shading it gives
-// must be three's to the last bit, and the copy must be three's installed loader but for that.
+// The shading three's LDrawLoader gives, to the last bit: every mesh's positions and normals, hashed,
+// against what three 0.187.0 gives (decision 688). three 0.187 has the smoothNormals loop Kinebrick
+// mended in its own copy of the loader (decision 665: the same edges in the same order), and gave
+// the same numbers as that copy to the last bit, so the copy was dropped. A later update of three
+// that changes how parts are shaded fails here: look at what changed, then take its hashes.
 
 // Every mesh's normals and positions, in the order the model's tree is walked, as their bits.
 function bits(model: Object3D): string[] {
@@ -24,8 +26,8 @@ function bits(model: Object3D): string[] {
   return out;
 }
 
-async function load(Loader: typeof ThreeLoader, text: string): Promise<Object3D> {
-  const loader = new Loader();
+async function load(text: string): Promise<Object3D> {
+  const loader = new LDrawLoader();
   loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
   loader.smoothNormals = true;
   return new Promise<Object3D>((resolve, reject) => loader.parse(text, resolve, reject));
@@ -51,33 +53,17 @@ function rods(count: number): string {
   return lines.join('\n');
 }
 
-describe("the viewer's copy of three's LDraw loader", () => {
-  it("is three's installed loader but for its three marked changes", () => {
-    const three = readFileSync('node_modules/three/examples/jsm/loaders/LDrawLoader.js', 'utf-8');
-    const copy = readFileSync('src/vendor/LDrawLoader.js', 'utf-8');
-    // The copy without its own notice at the top, and its changes taken out again.
-    let body = copy.slice(copy.indexOf('import {'));
-    body = body.replace(/\t*\/\/ Kinebrick's change \(1 of 3\).*\n\tconst halfEdgeKeys = \[\];\n\tlet nextHalfEdge = 0;\n/, '');
-    body = body.replace(/\t*\/\/ Kinebrick's change \(2 of 3\)\n\t*if \( ! \( hash in halfEdgeList \) \) halfEdgeKeys\.push\( hash \);\n/, '');
-    body = body.replace(/\t*\/\/ Kinebrick's change \(3 of 3\).*\n.*\n.*halfEdgeKeys\[ nextHalfEdge \] \];\n/, '\t\tfor ( const key in halfEdgeList ) {\n\n\t\t\thalfEdge = halfEdgeList[ key ];\n\t\t\tbreak;\n\n\t\t}\n');
-    const version = JSON.parse(readFileSync('node_modules/three/package.json', 'utf-8')).version;
-    // On failing: three was updated (or the copy edited). Copy three's loader again, make the
-    // same three changes, name the version at the top, and run these tests.
-    expect(body === three, `three ${version}'s LDrawLoader differs from the copy taken from three 0.186.1`).toBe(true);
-    expect(copy).toContain('copied from three 0.186.1');
-  });
+const hash = (lines: string[]) => createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16);
 
-  it("shades a part of many separate pieces as three's does, to the last bit", async () => {
-    const text = rods(40);
-    const [ours, theirs] = [bits(await load(LDrawLoader, text)), bits(await load(ThreeLoader, text))];
-    expect(ours.length).toBeGreaterThan(0);
-    expect(ours).toEqual(theirs);
+describe("three's LDraw loader's shading", () => {
+  it('of a part of 40 separate rods is as three 0.187.0 gave it, to the last bit', async () => {
+    expect(hash(bits(await load(rods(40))))).toBe('139bfa4fc6a548d9');
   });
 
   // A model with a flexible axle, packed as the viewer packs a file it opens (src/main.ts): the
   // axle is a shape file of many separate segments. Needs omr/ and the library in ldraw/.
   const file = 'omr/42044-1 Display Team Jet.mpd';
-  it.skipIf(!existsSync(file) || !existsSync('ldraw/parts'))("shades a model with a flexible axle as three's does, to the last bit", async () => {
+  it.skipIf(!existsSync(file) || !existsSync('ldraw/parts'))('of a model with a flexible axle is as three 0.187.0 gave it, to the last bit', async () => {
     const primitives = new Set<string>(JSON.parse(readFileSync('packed/primitives.json', 'utf-8')));
     const colours = readFileSync('packed/colours.ldr', 'utf-8').trimEnd();
     const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -87,8 +73,6 @@ describe("the viewer's copy of three's LDraw loader", () => {
     };
     const packed = await packModel('42044-1 Display Team Jet', readFileSync(file, 'utf-8'), colours, readFile, (name) => drawnDirectly(name, primitives), roles);
     expect(packed.text).toMatch(/0 FILE kinebrick-shape\/.*flexaxle/i);
-    const [ours, theirs] = [bits(await load(LDrawLoader, packed.text)), bits(await load(ThreeLoader, packed.text))];
-    expect(ours.length).toBeGreaterThan(100);
-    expect(ours).toEqual(theirs);
+    expect(hash(bits(await load(packed.text)))).toBe('36c77b94e832b382');
   });
 });

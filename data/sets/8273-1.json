@@ -211,10 +211,10 @@
     ]
   },
   "generated": {
-    "commit": "c51d5d51",
+    "commit": "b4aa24a4",
     "freeParts": "wheels",
-    "date": "2026-12-08",
-    "seconds": 32,
+    "date": "2026-12-09",
+    "seconds": 27,
     "counts": {
       "works": 6,
       "no": 1,
@@ -238,6 +238,12 @@
       "p738 8273 - ls51",
       "p750 8273 - ls50"
     ],
+    "errata": {
+      "applied": [
+        "slew-gear-train"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -275,11 +281,11 @@
             ],
             "p4004 56145": [
               0,
-              1.45e-16
+              4.48e-16
             ],
             "p4006 56145": [
               0,
-              1.45e-16
+              4.48e-16
             ]
           }
         ],
@@ -307,7 +313,7 @@
             ]
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.6
       },
       {
         "result": "no",
@@ -351,7 +357,7 @@
           {
             "p763 32012": [
               1,
-              4.74e-14
+              2.84e-14
             ],
             "p3954 30395": [
               0,
@@ -389,75 +395,73 @@
             null
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2.2
       },
       {
         "result": "partly",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "still": [
-          "p212 48168",
-          "p455 32525",
-          "p489 32524"
-        ],
-        "rates": [
-          {
-            "p136 32270": [
-              1,
-              0
-            ],
-            "p212 48168": [
-              0,
-              0
-            ],
-            "p455 32525": [
-              0,
-              0
-            ],
-            "p489 32524": [
-              0,
-              0
-            ],
-            "p4000 56145": [
-              0,
-              0
+        "hold": {
+          "reason": "With the erratum of decision 684 the check turns the rear knob and the crane slews at its 7:1 (works). In the viewer the same turn made by the viewer itself slews the crane, but a drag of the knob by the pointer does not move it at all (the sweep at the gate of decision 689: control went 0 under two round and two along strokes, no stop named). Held until the pointer drag is traced.",
+          "date": "2026-12-08"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p136 32270": [
+                1,
+                5.69e-14
+              ],
+              "p212 48168": [
+                0.143,
+                0.000174
+              ],
+              "p455 32525": [
+                0.143,
+                3.02
+              ],
+              "p489 32524": [
+                0.143,
+                27.8
+              ],
+              "p4000 56145": [
+                0,
+                1.83e-11
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0.08,
+                0.11
+              ],
+              [
+                0.06,
+                0.08
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0.08,
+                0.11
+              ],
+              [
+                0.06,
+                0.08
+              ]
             ]
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p212 48168",
-        "seconds": 1.2
+          ],
+          "onPlay": 6,
+          "seconds": 5.3
+        }
       },
       {
         "result": "partly",
@@ -494,7 +498,7 @@
             ],
             "p212 48168": [
               1,
-              1.36e-13
+              1.33e-13
             ]
           }
         ],
@@ -527,7 +531,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p212 48168",
-        "seconds": 1.8
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -541,11 +545,11 @@
           {
             "p463 4716": [
               1,
-              6.76e-13
+              7.72e-13
             ],
             "p470 3647": [
               0.125,
-              1.78e-20
+              2.05e-20
             ],
             "p489 32524": [
               0.125,
@@ -581,7 +585,7 @@
             ]
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.5
       },
       {
         "result": "not checked",
@@ -599,7 +603,7 @@
           {
             "p114 6538b": [
               1,
-              5.68e-14
+              9.47e-14
             ],
             "p296 40490": [
               0.373,
@@ -611,11 +615,11 @@
             ],
             "p4008 56145": [
               0,
-              6.99e-16
+              2.66e-15
             ],
             "p212 48168": [
               0,
-              2.67e-41
+              1.91e-42
             ]
           }
         ],
@@ -659,7 +663,7 @@
             0
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -683,7 +687,7 @@
               ],
               "p370 40490": [
                 0,
-                1.01e-76
+                6.52e-79
               ]
             }
           ],
@@ -730,7 +734,7 @@
               0
             ]
           ],
-          "seconds": 1.8
+          "seconds": 1.2
         }
       },
       {
@@ -805,7 +809,7 @@
             0.2
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -975,20 +979,20 @@
           [],
           []
         ],
-        "seconds": 14.9
+        "seconds": 11.2
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 610,
+    "peak": 641,
     "replay": {
-      "code": "877a0e4efa4a9903858f4880fb5b0ad62f7e97c4f132ab3cecb1a382a7593870",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "281ef20bb4bdf0b316162866c5927c35ec572584b7085b22879feabe200a5342",
+      "holds": "19bc70414b1843c44136036d5f23e6cf5cad21178a9936c0028b334ca1401372",
       "plan": "one",
-      "readings": "cad7f5cb29f8c80753321c6cf1f3317440cbbba3b06aea356668261afd1abf88"
+      "readings": "360479bb47e764ccbf1eaa77a711d379c82716e46ded2236b3b4d5a70798a99a"
     }
   }
 }

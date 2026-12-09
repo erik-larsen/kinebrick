@@ -38,7 +38,7 @@ import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
-import { loneJoints } from './lone.ts';
+import { hangingJoints, loneJoints } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -299,6 +299,12 @@ export interface Options {
   // A confirmed working set kept for a new drag of the same control (see Kinematics.keptSets;
   // decision 642, B(i)); off with KINEBRICK_KEPT_SETS=0.
   keptSets: boolean;
+  // The same for a joint in a small closed linkage that hangs on a frame (see hangingJoints; decision
+  // 642, A): 'small', a block of joints alone whose far side has HANGING_SMALL bodies or fewer;
+  // 'all', every such block; 'off'. 'small' by default: in compare mode its 1,943 steps on 38 joints
+  // in 40 sets came out as in full but for one step of the 42110's (a loop outside the block closed
+  // 3.1e-4 LDU in full), and no record changed; 'all' changed six sets' verdicts. KINEBRICK_HANGING_SET.
+  hangingSet: 'off' | 'small' | 'all';
 }
 
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
@@ -338,7 +344,11 @@ export const experiments: Options = {
   wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
   loneSet: setting('KINEBRICK_LONE_SET') !== '0',
   keptSets: setting('KINEBRICK_KEPT_SETS') !== '0',
+  hangingSet: (['off', 'all'].includes(setting('KINEBRICK_HANGING_SET') ?? '') ? setting('KINEBRICK_HANGING_SET') : 'small') as Options['hangingSet'],
 };
+
+// The most bodies a 'small' hanging block's far side has (see Options.hangingSet).
+const HANGING_SMALL = 10;
 
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
 // sparse friction tier (see leastTiers).
@@ -3948,6 +3958,7 @@ export class Kinematics {
     made: 0,
     kept: 0, // drags that took a set kept from an earlier drag of the same control (see keptSets)
     lone: 0, // lone sets made at a grab (see loneGrab), and those given way to today's path
+    hanging: 0, // of the lone sets, those of a hanging block (see hangingJoints)
     loneLeft: 0,
     fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 } as Record<string, number>,
     excluded: 0,
@@ -4366,7 +4377,7 @@ export class Kinematics {
       const was = before.roots.get(root)!;
       outsideLdu = Math.max(outsideLdu, Math.hypot(m.elements[12] - was.elements[12], m.elements[13] - was.elements[13], m.elements[14] - was.elements[14]));
     }
-    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening, kept: ws.kept === true } as never);
+    this.wsStats.compared.push({ ...entry, pose, angle2, small_ok: true, where, which, outsideRad, outsideLdu, opening: set.opening, lone: ws.lone ? (this.loneFound?.joints.has(ws.joint) ? 'lone' : 'hanging') : undefined , kept: ws.kept === true } as never);
   }
 
   // A call of more than one step, worked as one call of each step, so that the drag's working set,
@@ -4573,13 +4584,18 @@ export class Kinematics {
   }
 
   // Lone joints (see lone.ts) as the model now stands, by its frames and the tyres on the ground,
-  // found again where those change: each with its far side.
-  private loneFound: { key: string; joints: Map<number, number[]> } | null = null;
+  // found again where those change: each with its far side. And the joints of small closed linkages
+  // that hang on a frame (see hangingJoints; decision 642, A), as Options.hangingSet allows them.
+  private loneFound: { key: string; joints: Map<number, number[]>; hanging: ReturnType<typeof hangingJoints> } | null = null;
   private loneFarSide(joint: number): number[] | null {
     const treads = this.contactTreads.map((i) => this.mech.treads[i].body);
     const key = `${this.frames.join()}|${treads.join()}`;
-    if (this.loneFound?.key !== key) this.loneFound = { key, joints: loneJoints(this.mech, this.frames, treads) };
-    return this.loneFound.joints.get(joint) ?? null;
+    if (this.loneFound?.key !== key) this.loneFound = { key, joints: loneJoints(this.mech, this.frames, treads), hanging: hangingJoints(this.mech, this.frames, treads) };
+    const lone = this.loneFound.joints.get(joint);
+    if (lone) return lone;
+    const hanging = this.loneFound.hanging.get(joint);
+    const allowed = this.options.hangingSet === 'all' || (this.options.hangingSet === 'small' && hanging?.jointsOnly && hanging.far.length <= HANGING_SMALL);
+    return hanging && allowed ? hanging.far : null;
   }
 
   // What a lone set depends on beyond the structure: the tyres on the ground and the slides the air
@@ -4600,8 +4616,8 @@ export class Kinematics {
     if (FREE_COUNT() || o.freeParts === 'all' || (o.freeParts === 'wheels' && this.wheelTurned(joint))) return false;
     const far = this.loneFarSide(joint);
     if (!far || !far.includes(grabbed)) return false;
-    const child = far.includes(j.bodyB) ? j.bodyB : j.bodyA;
-    if (this.parentJoint[child] !== joint) return false;
+    // The joint's child in the tree, on the far side (in a hanging block, both its bodies may be).
+    if (![j.bodyA, j.bodyB].some((b) => far.includes(b) && this.parentJoint[b] === joint)) return false;
     return !far.some((b) => this.frozen.has(b) || b === this.fixedBody);
   }
 
@@ -4629,6 +4645,18 @@ export class Kinematics {
     }
     this.makeLoneSet(grabbed, joint, stillPossible, compare);
     this.wsStats.lone++;
+    if (!this.loneFound?.joints.has(joint)) this.wsStats.hanging++;
+    // A set on which the joint has no motion is left at once, and the holds chosen as today's: the
+    // set holds the slides the springs hold, where today's holds let a spring give as nothing else
+    // can move. Asked here, at the grab, so that every press's test and every first step finds the
+    // drag as today's: the viewer's push tests its press by the ways the grab point can go, not by
+    // the joint's motion, and on the set the 8820's swinging arm (two shock absorbers) went nowhere
+    // in its strokes (decision 684).
+    if (this.onSet(() => this.jointMotionAll(joint, false)) === null) {
+      this.wsStats.loneLeft++;
+      this.ws = null;
+      return compare ? wormLocked : this.holdsToday(grabbed, stillPossible, joint);
+    }
     return wormLocked;
   }
 
@@ -4637,7 +4665,15 @@ export class Kinematics {
   // and are kept still as the hips turn); no row ties any of them to a column outside (see lone.ts).
   private makeLoneSet(grabbed: number, joint: number, stillPossible: () => boolean, holds: boolean) {
     const far = new Set(this.loneFarSide(joint)!);
-    const columns = new Set([...far].flatMap((b) => { const j = this.parentJoint[b]; return j >= 0 && this.jointColumn[j] >= 0 ? [this.jointColumn[j]] : []; }));
+    // A far body that is a root of the tree (one on a slide, which the tree doesn't take: a
+    // piston in a linkage) brings its six: without them it stood still on the set, and the 42057's
+    // linkage, two of whose bodies slide, could not move at all (decision 642, A).
+    const columns = new Set([...far].flatMap((b) => {
+      const j = this.parentJoint[b];
+      if (j >= 0) return this.jointColumn[j] >= 0 ? [this.jointColumn[j]] : [];
+      const first = this.rootColumn.get(b);
+      return first === undefined ? [] : [0, 1, 2, 3, 4, 5].map((k) => first + k);
+    }));
     this.ws = { drag: this.drag, joint, columns, ring: new Set(), turned: 0, confirmed: true, w: new Set(columns), search: new Set(columns), lone: { far, grabbed, stillPossible, model: this.loneModel(), holds } };
   }
 
@@ -5276,8 +5312,16 @@ export class Kinematics {
   jointMotion(joint: number, play = true): number[] | null {
     // Outside a step, a drag on a lone set (see loneGrab) is asked on its set: the press's test of
     // whether the part can move at all.
+    // Where the set has no motion for it, the set is left, the drag's holds chosen as today's, and it
+    // is asked in full: the set holds what today's holds let give where nothing else can move (the
+    // 8810's and 8820's swinging arms, whose shock absorbers the springs held, as a lone grab holds
+    // them: on the set the arm could not move, and the push stopped with "no motion").
     const ws = this.ws;
-    if (ws?.lone && !this.wsActive && this.stepping === 0 && ws.drag === this.drag && ws.joint === joint && !this.wsExcluded(ws)) return this.onSet(() => this.jointMotionAll(joint, play));
+    if (ws?.lone && !this.wsActive && this.stepping === 0 && ws.drag === this.drag && ws.joint === joint && !this.wsExcluded(ws)) {
+      const onSet = this.onSet(() => this.jointMotionAll(joint, play));
+      if (onSet !== null) return onSet;
+      this.leaveLone(ws);
+    }
     return this.jointMotionAll(joint, play);
   }
 

@@ -1,7 +1,8 @@
 // Pointer interaction in the 3D view (see "Viewer" in the README):
 //   hover    highlight the part under the pointer, tint its body, label it
 //            (a link of a track or chain stands for its whole loop: see linkOnWheel)
-//   press    show how the grabbed point can move: an arrow (push) or an arc (turn)
+//   press    show how the grabbed point can move: an arrow (push) or an arc (turn), with Hints
+//            on (Appearance.hints, decision 695); with Hints off, neither is drawn
 //   drag     move the mechanism so the grabbed point follows the pointer
 //   release  leave the model where it is
 //   Alt-click   freeze a part, or unfreeze it
@@ -134,7 +135,7 @@ export interface InteractionSetup {
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
-  feel?: boolean; // the feel of decision 632 (option=feel, not under reduced motion): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
+  feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
 
@@ -627,7 +628,7 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     arrow.position.copy(g);
     arrow.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), direction.normalize()); // built along y
-    arrow.visible = true;
+    arrow.visible = s.appearance.hints;
     return true;
   }
 
@@ -711,7 +712,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const side = new Vector3().crossVectors(dir, outward);
     d.arc.position.copy(hub);
     d.arc.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(outward, side, dir)); // arc built in its x-y plane
-    d.arc.visible = true;
+    d.arc.visible = s.appearance.hints;
   }
 
   // Owes the part a turn about its axle like a knob, by the angle the pointer swept around the
@@ -964,7 +965,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function showSlideArrow(slide: Slide) {
     arrow.position.copy(slide.at);
     arrow.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), slide.dir); // built along y
-    arrow.visible = true;
+    arrow.visible = s.appearance.hints;
   }
 
   // Slides the part to the position nearest to where the pointer has dragged it, if that's
