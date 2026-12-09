@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { aimJoint, holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
@@ -215,13 +215,14 @@ const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(locatio
 // no exact motion: the pivots past that joint instead, that its exact motion leaves still, so that
 // the push goes first the way the aim joint carries the part (decision 712).
 export function stillCandidates(kin: Kinematics, body: number, aim = -1): number[] {
-  const own = kin.parentLink(body);
-  const below = aim < 0 ? body : kin.parentLink(kin.mech.joints[aim].bodyA)?.joint === aim ? kin.mech.joints[aim].bodyA : kin.mech.joints[aim].bodyB;
-  const link = aim < 0 ? own : kin.parentLink(below);
-  const turn = link ? kin.jointMotion(link.joint, false) : null;
-  if (!link || !turn) return [];
-  const path: number[] = [];
-  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) path.push(up.joint);
+  // The pivots between the joint and what the model stands on (see jointsToStanding): where that is
+  // a ground body (decision 717), down to it, so that a slewing machine's boom pushed along its
+  // travel keeps its turntable still.
+  const joint = aim >= 0 ? aim : (kin.parentLink(body)?.joint ?? -1);
+  const turn = joint >= 0 ? kin.jointMotion(joint, false) : null;
+  if (!turn) return [];
+  const all = jointsToStanding(kin, body);
+  const path = aim >= 0 ? all.slice(all.indexOf(aim) + 1) : all;
   return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
 }
 

@@ -620,6 +620,7 @@ export class Kinematics {
     this.findFrames();
     this.findGround();
     this.buildTree();
+    this.groundBodyKnown = this.findGroundBody();
     this.findCouplings();
     this.findMounts();
     this.reset();
@@ -1859,6 +1860,62 @@ export class Kinematics {
     return this.fixedBody >= 0;
   }
 
+  // The ground body (decision 717): the body the main model stands on, where that isn't its frame.
+  // The frame is the body with the most structure parts; on a machine that slews, that is the
+  // superstructure, while the undercarriage rests on the ground under it. Held still, the frame let
+  // the undercarriage swing round on the ground as the superstructure slewed (the 42006 Excavator's
+  // tracks, the 42053 Volvo EW160E's tyres, scrubbing). The ground body is the body nearest the
+  // contacts through which every way, by the joints, from the frame to each tread on the ground
+  // passes: a body between them, not a set number, so an articulated machine, whose front and rear
+  // stand on wheels on both halves, keeps its frame. Only for a model standing on three or more
+  // contacts, and a body with structure parts (not a wheel or an axle, where the footing is read in
+  // part). 0, the frame, where there is no such body. Worked out once, as the model is built, from
+  // its footing then: asked first during a drag, it was asked while the drag's holds were chosen,
+  // with fewer contacts, and came out as the frame for good.
+  groundBody(): number {
+    return this.groundBodyKnown;
+  }
+  private groundBodyKnown = 0;
+  private findGroundBody(): number {
+    const onGround = [...new Set(this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === 0).map((i) => this.mech.treads[i].body))];
+    if (this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === 0).length < 3 || onGround.includes(0)) return 0;
+    // The bodies above each contact in the tree: a body every way passes through is on each of these.
+    const chain = (b: number) => {
+      const c = [b];
+      for (let link = this.parentLink(b); link; link = this.parentLink(link.parent)) c.push(link.parent);
+      return c;
+    };
+    const chains = onGround.map(chain);
+    const common = chains[0].filter((b) => b !== 0 && chains.every((c) => c.includes(b)));
+    const next = new Map<number, number[]>();
+    for (const j of this.mech.joints) {
+      next.set(j.bodyA, [...(next.get(j.bodyA) ?? []), j.bodyB]);
+      next.set(j.bodyB, [...(next.get(j.bodyB) ?? []), j.bodyA]);
+    }
+    // Whether, without body `x`, the frame reaches any of the contacts (but `x`, where it is one).
+    const reachesWithout = (x: number) => {
+      const seen = new Set([0, x]);
+      const todo = [0];
+      while (todo.length) {
+        for (const n of next.get(todo.pop()!) ?? []) {
+          if (seen.has(n)) continue;
+          if (onGround.includes(n)) return true;
+          seen.add(n);
+          todo.push(n);
+        }
+      }
+      return false;
+    };
+    // Nearest the contacts first.
+    return common.find((b) => this.mech.bodies[b].parts.some((p) => this.mech.roles[p] === 'structure') && !reachesWithout(b)) ?? 0;
+  }
+
+  // What a body's motions are taken against: its model's frame, or for the main model standing on
+  // a ground body (see groundBody), that body.
+  standingBody(body: number): number {
+    return this.frameOf[body] === 0 ? this.groundBody() : this.frameOf[body];
+  }
+
   // Freezing a body: a body that turns on a joint stops turning on it; a root body (the
   // frame) stops moving altogether. Everything else moves only in ways that allow that.
   toggleFreeze(body: number) {
@@ -2758,10 +2815,11 @@ export class Kinematics {
     const weight = cands.map((j) => partsOn[this.mech.joints[j].bodyA] + partsOn[this.mech.joints[j].bodyB]);
     const tier: Tier = { cost: (z) => cands.map((j, k) => weight[k] * this.basisJointRate(z, j, basis, rateOf)), sparse: true };
     // Before that, the tiers that come before turning in the drag's own choice (see leastTiers): what's mounted
-    // on the car, its steering, friction pins, the housing, and a car on two tyres kept from turning. The rule
-    // takes the place of the turning tiers only: else the 42123 McLaren Senna GTR, on two of its tyres, slid
-    // and swung round on them, its drive train held, where rolling straight would turn it.
-    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 5);
+    // on the car, its steering, friction pins, the housing, a car on two tyres kept from turning, and the ground
+    // body kept where it is (see groundBody). The rule takes the place of the turning tiers only: else the 42123
+    // McLaren Senna GTR, on two of its tyres, slid and swung round on them, its drive train held, where rolling
+    // straight would turn it.
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 6);
     const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
     if (!z) return [];
     const c = Math.abs(rate(z));
@@ -3697,8 +3755,12 @@ export class Kinematics {
   // the door; the model rolls only where the part has no motion of its own (decision 155 of
   // 2026-11-17). A wheel of a car on the ground has none: its tyre can't turn in place while the
   // car stands still, so pushing it rolls the car.
+  // Where the model stands on a ground body (see groundBody), its own motions are those that leave
+  // that body where it is (decision 717): a slewing machine's boom, pushed sideways, slews the
+  // superstructure, the frame, over the undercarriage; a push on the undercarriage moves the whole
+  // machine, as a car's frame does.
   ownMotions(motions: number[][], body: number, point: Vector3): number[][] {
-    const frame = this.frameOf[body];
+    const frame = this.standingBody(body);
     if (frame === body || motions.length === 0) return [];
     const rows = [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * frame + k]));
     const own = mixes(motions, nullSpace(rows, motions.length));
@@ -3766,10 +3828,13 @@ export class Kinematics {
     // it as freely as roll (the 42021 Snowmobile, on one track wheel, sank 23.6 LDU as it rolled).
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
+    // Parked: the frame kept where it is, or where the model stands on another body, that body (see
+    // groundBody): a slewing machine's undercarriage stays on the ground as its superstructure turns.
+    const parkedBody = this.groundBody();
     const frameStill = inBasis(
       Array.from({ length: 6 }, (_, k) => {
         const row = new BodyRow(n);
-        row.set(k, 1);
+        row.set(6 * parkedBody + k, 1);
         return row;
       }),
       basis,
@@ -5938,8 +6003,11 @@ export class Kinematics {
   private motionChoices(joint: number, all: number[][], rate: (z: number[]) => number, size: (z: number[]) => number[], tiers?: Tier[]): { motion: number[] | null; parked: number[] | null } {
     const basis = this.treeBasis();
     const smallest = (motions: number[][]) => (tiers ? leastTurning(motions, rate, tiers) : smallestTurning(motions, rate, size));
-    // The motions that leave the frame (body 0) where it is: the mixes with no frame part.
-    const frameRows = dotsWith(basis.slice(0, 6), all);
+    // The motions that leave the frame (body 0) where it is: the mixes with no frame part. Or, where
+    // the model stands on a ground body (see groundBody), that body: the 42053 Volvo EW160E and the
+    // 8837 Pneumatic Excavator slew their superstructure over a chassis that stays on its tyres.
+    const parkOn = this.groundBody();
+    const frameRows = dotsWith(basis.slice(6 * parkOn, 6 * parkOn + 6), all);
     const still = all.length ? orthonormalize(mixes(all, nullSpace(frameRows, all.length))) : [];
     // Least motion: of those, the ones in which no tyre on the ground scrubs or lifts, if any
     // turns the joint, as the frame is kept still if it can be: all or nothing. A motion that
@@ -6144,6 +6212,12 @@ export class Kinematics {
     // the ground, swung it round the other rear wheel and tipped it forward.
     const tipping = this.contactTreads.length > 0 && this.contactTreads.length < 3;
     const frameTurning = (z: number[]) => (tipping ? [0, 1, 2].map((k) => dot(basis[k], z)) : []);
+    // A model standing on a ground body (see groundBody) keeps that body where it is in the world, as
+    // its weight on its tracks or tyres would, before anything is weighed for turning against the
+    // frame: free-running tracks let the 42006 Excavator's undercarriage turn on the spot, scrubbing
+    // nothing (a track stands on the ground by the middle of its run), which parking alone allowed.
+    const ground = this.groundBody();
+    const groundStill = (z: number[]) => (ground > 0 ? [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * ground + k], z)) : []);
     // A resting body following its support as the loops close (see advance): its joints' turning costs
     // nothing either.
     const followed = this.closingFollowers;
@@ -6159,7 +6233,7 @@ export class Kinematics {
             return [w[b] - w[a], w[b + 1] - w[a + 1], w[b + 2] - w[a + 2]];
           })
       : size;
-    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundStill }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // The radius of the circle the frame's origin is driving round right now, Infinity when

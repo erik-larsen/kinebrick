@@ -8,10 +8,16 @@ import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
-// In how many independent directions a point on a body can move.
+// In how many independent directions a point on a body can move. Where the model stands on a ground
+// body (decision 717), by the motions that leave that body where it is, if any moves the point (see
+// Kinematics.ownMotions): counted by every motion, the holds a push chooses by it held a slewing
+// machine's turntable, its free-running tracks giving the point the same directions by carrying the
+// whole machine (the 42006 Excavator's superstructure, pushed, rolled away rather than slewed).
 export function pointDirections(kin: Kinematics, body: number, g: Vector3): number {
   const basis: Vector3[] = [];
-  for (const m of kin.freeMotions()) {
+  const all = kin.freeMotions();
+  const own = kin.groundBody() > 0 ? kin.ownMotions(all, body, g) : [];
+  for (const m of own.length ? own : all) {
     const v = kin.pointVelocity(m, body, g);
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
     if (v.length() > 1e-6) basis.push(v.normalize());
@@ -43,14 +49,41 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3): numbe
 // `aim`: another joint to follow round instead of the body's own, for a push that works on the
 // aim joint (see aimJoint).
 export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): Vector3 | null {
-  const link = kin.parentLink(body);
-  if (!link) return null;
+  const joint = aim ?? kin.parentLink(body)?.joint;
+  if (joint === undefined) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
   // way to aim one, and on a big model each takes seconds to find.
-  const motion = kin.jointMotionForAim(aim ?? link.joint);
+  const motion = kin.jointMotionForAim(joint);
   if (!motion) return null;
-  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, 0, g));
+  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, kin.standingBody(body), g));
   return v.length() < 1e-6 ? null : v.normalize();
+}
+
+// The joints between a body and what its model stands on (see Kinematics.standingBody), nearest the
+// body first, but its own joint: up the tree from it to where the standing body's chain meets it,
+// then down that chain. Where the model stands on its frame, the joints up to the frame, as before;
+// where it stands on a ground body (decision 717), past the frame and down to that body: for a
+// slewing machine's superstructure, its turntable first.
+export function jointsToStanding(kin: Kinematics, body: number): number[] {
+  const standing = kin.standingBody(body);
+  // The standing body's chain up to the root: each body, and the joint above each.
+  const chainBodies = [standing];
+  const chainJoints: number[] = [];
+  for (let link = kin.parentLink(standing); link; link = kin.parentLink(link.parent)) {
+    chainJoints.push(link.joint);
+    chainBodies.push(link.parent);
+  }
+  // Up from the body, its own joint left out, to a body on that chain (or to its own root).
+  const up: number[] = [];
+  let at = body;
+  while (!chainBodies.includes(at)) {
+    const link = kin.parentLink(at);
+    if (!link) return up;
+    if (at !== body) up.push(link.joint);
+    at = link.parent;
+  }
+  // Then down the chain from there to the standing body, nearest first.
+  return [...up, ...chainJoints.slice(0, chainBodies.indexOf(at)).reverse()];
 }
 
 // The aim joint (decision 712): for a pushed part whose own joint has no exact motion (the tree
@@ -62,13 +95,15 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: numb
 // nearest joint with a motion: often that one turns about an axis through the point and doesn't
 // move it (the 42108's j79, below the turntable). The frame itself is never moved by it, so such
 // a push never carries the whole model.
+// Against what the model stands on (decision 717): where that is a ground body, the joints down
+// to it count too (see jointsToStanding), so that a slewing machine's superstructure, pushed, slews
+// on its turntable over its undercarriage, the frame being the superstructure itself.
 export function aimJoint(kin: Kinematics, body: number, g: Vector3): number {
-  const link = kin.parentLink(body);
-  if (!link) return -1;
-  const frame = kin.frameOf[body];
-  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) {
-    const motion = kin.jointMotion(up.joint, false);
-    if (motion && kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, frame, g)).length() > 1e-6) return up.joint;
+  const standing = kin.standingBody(body);
+  if (body === standing) return -1;
+  for (const j of jointsToStanding(kin, body)) {
+    const motion = kin.jointMotion(j, false);
+    if (motion && kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, standing, g)).length() > 1e-6) return j;
   }
   return -1;
 }
