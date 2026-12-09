@@ -1,8 +1,8 @@
 {
   "set": "8851-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:33:32.990Z",
-  "load": 5.2,
+  "commit": "5978ac85",
+  "date": "2026-12-09T13:53:48.716Z",
+  "load": 8.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 325,
-  "seconds": 66,
+  "seconds": 70,
   "functions": [
     {
       "function": 1,
       "does": "Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msNextCall": 2,
-      "msPerStep": 11,
+      "msOneCall": 9,
+      "msNextCall": 3,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 14
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 143,
-          "msOneCall": 7,
-          "msNextCall": 2,
+          "ms": 190,
+          "msOneCall": 9,
+          "msNextCall": 3,
           "stops": [],
           "passed": [
             "ground: p1070"
@@ -79,7 +79,7 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 159,
+          "ms": 181,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -157,19 +157,19 @@
           ],
           "went": {
             "p1038 3703": [
-              103.06,
+              103.07,
               43.09
             ],
             "p261 337": [
               102.82,
-              32.66
+              32.67
             ],
             "p1034 3703": [
-              331.85,
+              331.87,
               43.09
             ],
             "p1070 4700": [
-              390.1,
+              390.12,
               43.09
             ]
           },
@@ -195,15 +195,15 @@
           ]
         }
       ],
-      "seconds": 17
+      "seconds": 18
     },
     {
       "function": 2,
       "does": "The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 8,
       "msNextCall": 3,
-      "msPerStep": 13,
+      "msPerStep": 15,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -220,8 +220,8 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 105,
-          "msOneCall": 7,
+          "ms": 119,
+          "msOneCall": 8,
           "msNextCall": 3,
           "stops": [],
           "passed": [
@@ -255,7 +255,7 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 181,
+          "ms": 204,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -326,7 +326,7 @@
             ],
             "p1047 337 against p1038 3703": [
               58.41,
-              6.33
+              6.27
             ],
             "p1070 4700 against p1038 3703": [
               214.18,
@@ -349,22 +349,22 @@
           ]
         }
       ],
-      "seconds": 19
+      "seconds": 20
     },
     {
       "function": 3,
       "does": "The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 4,
-      "msPerStep": 12,
+      "msOneCall": 10,
+      "msNextCall": 3,
+      "msPerStep": 13,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 15
+        "B": 16
       },
       "stop": null,
       "stops": [],
@@ -374,8 +374,8 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 90,
-          "msOneCall": 8,
+          "ms": 110,
+          "msOneCall": 10,
           "msNextCall": 3,
           "stops": [],
           "moved": {
@@ -406,9 +406,9 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 164,
+          "ms": 178,
           "msOneCall": 1,
-          "msNextCall": 4,
+          "msNextCall": 2,
           "stops": [],
           "passed": [
             "1058/1077",
@@ -505,14 +505,14 @@
           ]
         }
       ],
-      "seconds": 19
+      "seconds": 20
     },
     {
       "function": 5,
       "does": "The cab and arm slew round on the turntable above the tracks.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 2,
+      "msOneCall": 9,
+      "msNextCall": 4,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -520,7 +520,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -530,9 +530,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 38,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "ms": 49,
+          "msOneCall": 9,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p906 3403": [
@@ -558,8 +558,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 24,
-          "msOneCall": 1,
+          "ms": 27,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -640,7 +640,7 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     }
   ]
 }

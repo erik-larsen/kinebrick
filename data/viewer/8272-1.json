@@ -1,8 +1,8 @@
 {
   "set": "8272-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:37:45.696Z",
-  "load": 5.3,
+  "commit": "5978ac85",
+  "date": "2026-12-09T13:16:43.229Z",
+  "load": 11,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,21 +11,21 @@
     "settle": true
   },
   "parts": 313,
-  "seconds": 55,
+  "seconds": 58,
   "functions": [
     {
       "function": 2,
       "does": "The left ski has independent suspension: it rides on two wishbones of thin grey beams, upper and lower, and moves up and down, the yellow shock absorber squeezing.",
       "verdict": "shown",
-      "msOneCall": 10,
-      "msNextCall": 12,
-      "msPerStep": 7,
+      "msOneCall": 13,
+      "msNextCall": 13,
+      "msPerStep": 9,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
+        "A": 2,
         "B": 6
       },
       "stop": {
@@ -65,8 +65,8 @@
           },
           "asked": 0.3,
           "went": 0.3,
-          "ms": 64,
-          "msOneCall": 10,
+          "ms": 81,
+          "msOneCall": 13,
           "msNextCall": 12,
           "stops": [],
           "moved": {
@@ -129,8 +129,8 @@
           "asked": 1.5,
           "went": 0,
           "ms": 11,
-          "msOneCall": 6,
-          "msNextCall": 10,
+          "msOneCall": 5,
+          "msNextCall": 13,
           "stops": [
             "33/648"
           ],
@@ -264,7 +264,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 9
+      "seconds": 10
     },
     {
       "function": 3,
@@ -272,7 +272,7 @@
       "verdict": "shown",
       "msOneCall": 12,
       "msNextCall": 14,
-      "msPerStep": 8,
+      "msPerStep": 9,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -318,9 +318,9 @@
           },
           "asked": 0.3,
           "went": 0.3,
-          "ms": 71,
+          "ms": 77,
           "msOneCall": 12,
-          "msNextCall": 13,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p42 32063": [
@@ -381,9 +381,9 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 15,
+          "ms": 12,
           "msOneCall": 5,
-          "msNextCall": 14,
+          "msNextCall": 13,
           "stops": [
             "34/650"
           ],
@@ -517,13 +517,13 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 5,
       "does": "The track runs round its three black sprockets and the grey wheels beside them as the snowmobile is pushed along; nothing drives it.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 23,
       "msNextCall": 4,
       "msPerStep": 1,
       "time": {
@@ -542,8 +542,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 62,
-          "msOneCall": 19,
+          "ms": 79,
+          "msOneCall": 23,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -562,9 +562,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 37,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "ms": 45,
+          "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p142 57520": [
@@ -628,17 +628,17 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 6,
       "does": "Each ski rocks nose up and nose down on the pin that holds it under its spindle, following the ground.",
       "verdict": "shown",
-      "msOneCall": 10,
-      "msNextCall": 1,
-      "msPerStep": 1,
+      "msOneCall": 12,
+      "msNextCall": 2,
+      "msPerStep": 2,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -653,9 +653,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 17,
-          "msOneCall": 10,
-          "msNextCall": 1,
+          "ms": 19,
+          "msOneCall": 12,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -673,6 +673,26 @@
           "way": -1,
           "asked": 0.3,
           "went": -0.3,
+          "ms": 9,
+          "msOneCall": 2,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p53 2736": [
+              0,
+              0
+            ],
+            "p51 2736": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p626 32271",
+          "way": 1,
+          "asked": 0.2,
+          "went": 0.2,
           "ms": 7,
           "msOneCall": 1,
           "msNextCall": 1,
@@ -690,30 +710,10 @@
         },
         {
           "control": "p626 32271",
-          "way": 1,
-          "asked": 0.2,
-          "went": 0.2,
-          "ms": 5,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {
-            "p53 2736": [
-              0,
-              0
-            ],
-            "p51 2736": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p626 32271",
           "way": -1,
           "asked": 0.3,
           "went": -0.3,
-          "ms": 5,
+          "ms": 6,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -827,7 +827,7 @@
           ]
         }
       ],
-      "seconds": 21
+      "seconds": 22
     }
   ]
 }

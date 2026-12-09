@@ -1,8 +1,8 @@
 {
   "set": "9397-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T01:31:45.994Z",
-  "load": 6.9,
+  "commit": "5978ac85",
+  "date": "2026-12-09T14:14:21.413Z",
+  "load": 8.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,14 @@
     "settle": true
   },
   "parts": 1143,
-  "seconds": 358,
+  "seconds": 367,
   "functions": [
     {
       "function": 1,
       "does": "A Power Functions M motor in the chassis, switched on and reversed with the orange switch on the battery box, drives a gearbox with two driving rings; two change-over levers, one on each side of the chassis behind the cab, choose what it works: the container tipper or the plough lift.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 33,
+      "msPerStep": 40,
       "time": {
         "open": 4,
         "collisions": 0,
@@ -34,18 +34,18 @@
           "control": "p240 58120",
           "way": 1,
           "asked": 1.5,
-          "went": 1.524,
-          "ms": 1422,
+          "went": 1.521,
+          "ms": 1723,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p157 6538a": [
               0,
-              87.31
+              87.12
             ],
             "p160 6538a": [
               0,
-              87.31
+              87.12
             ]
           }
         },
@@ -53,18 +53,18 @@
           "control": "p240 58120",
           "way": -1,
           "asked": 1.5,
-          "went": -1.543,
-          "ms": 1150,
+          "went": -1.545,
+          "ms": 1171,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p157 6538a": [
               0,
-              88.39
+              88.5
             ],
             "p160 6538a": [
               0,
-              88.39
+              88.5
             ]
           }
         }
@@ -79,7 +79,7 @@
           "drags": [],
           "controlWent": [
             0,
-            106.641
+            106.164
           ],
           "moved": [
             "p157 6538a",
@@ -88,11 +88,11 @@
           "went": {
             "p157 6538a": [
               0,
-              106.64
+              106.16
             ],
             "p160 6538a": [
               0,
-              106.64
+              106.16
             ]
           },
           "staysWent": {},
@@ -100,21 +100,21 @@
           "stops": []
         }
       ],
-      "seconds": 8
+      "seconds": 9
     },
     {
       "function": 2,
       "does": "With one lever to one side, the motor tips the container frame up and down with the big linear actuator under it.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 27,
+      "msPerStep": 28,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 4,
         "reach": 0,
         "A": 6,
-        "B": 3
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -123,8 +123,8 @@
           "control": "p240 58120",
           "way": 1,
           "asked": 4.1,
-          "went": 4.106,
-          "ms": 3193,
+          "went": 4.143,
+          "ms": 3326,
           "msOneCall": null,
           "stops": [],
           "passed": [
@@ -132,12 +132,12 @@
           ],
           "moved": {
             "p624 62274c01 against p623 62271c01": [
-              1.46,
+              1.48,
               0
             ],
             "p894 64178": [
-              1.01,
-              0.72
+              1.02,
+              0.73
             ]
           }
         },
@@ -145,17 +145,17 @@
           "control": "p240 58120",
           "way": -1,
           "asked": 4.2,
-          "went": -4.217,
-          "ms": 2864,
+          "went": -4.272,
+          "ms": 3054,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p624 62274c01 against p623 62271c01": [
-              1.5,
+              1.52,
               0
             ],
             "p894 64178": [
-              1.01,
+              1.03,
               0.73
             ]
           }
@@ -171,7 +171,7 @@
           "drags": [],
           "controlWent": [
             0,
-            257.499
+            260.739
           ],
           "moved": [
             "p624 62274c01 against p623 62271c01",
@@ -179,12 +179,12 @@
           ],
           "went": {
             "p624 62274c01 against p623 62271c01": [
-              1.6,
+              1.62,
               0
             ],
             "p894 64178": [
-              1.11,
-              0.79
+              1.12,
+              0.8
             ]
           },
           "staysWent": {},
@@ -194,20 +194,20 @@
           ]
         }
       ],
-      "seconds": 17
+      "seconds": 19
     },
     {
       "function": 3,
       "does": "With the other lever to one side, the motor raises and lowers the plough at the front with the small linear actuator.",
       "verdict": "shown",
       "msOneCall": null,
-      "msPerStep": 46,
+      "msPerStep": 50,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 4,
         "reach": 0,
-        "A": 3,
+        "A": 4,
         "B": 2
       },
       "stop": null,
@@ -217,8 +217,8 @@
           "control": "p240 58120",
           "way": 1,
           "asked": 1.5,
-          "went": 1.501,
-          "ms": 1967,
+          "went": 1.519,
+          "ms": 2167,
           "msOneCall": null,
           "stops": [],
           "passed": [
@@ -227,10 +227,10 @@
           "moved": {
             "p464 92695 against p463 92693c01": [
               0,
-              85.98
+              87.01
             ],
             "p1340 32073": [
-              1.54,
+              1.56,
               0
             ]
           }
@@ -239,17 +239,17 @@
           "control": "p240 58120",
           "way": -1,
           "asked": 1.5,
-          "went": -1.504,
-          "ms": 1331,
+          "went": -1.545,
+          "ms": 1274,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p464 92695 against p463 92693c01": [
               0,
-              86.17
+              88.51
             ],
             "p1340 32073": [
-              1.54,
+              1.58,
               0
             ]
           }
@@ -265,7 +265,7 @@
           "drags": [],
           "controlWent": [
             0,
-            106.731
+            115.272
           ],
           "moved": [
             "p464 92695 against p463 92693c01",
@@ -274,10 +274,10 @@
           "went": {
             "p464 92695 against p463 92693c01": [
               0,
-              106.73
+              115.27
             ],
             "p1340 32073": [
-              1.91,
+              2.07,
               0
             ]
           },
@@ -288,21 +288,21 @@
           ]
         }
       ],
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 4,
       "does": "The front wheels steer from a knob on top of the cab (hand of god): its upright shaft turns a horizontal shaft through two knob gears, and a gear at its front end drives the steering rack.",
       "verdict": "shown",
-      "msOneCall": 356,
-      "msNextCall": 113,
-      "msPerStep": 32,
+      "msOneCall": 416,
+      "msNextCall": 135,
+      "msPerStep": 37,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 3,
+        "A": 4,
         "B": 17
       },
       "stop": null,
@@ -313,9 +313,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1695,
-          "msOneCall": 356,
-          "msNextCall": 113,
+          "ms": 1946,
+          "msOneCall": 416,
+          "msNextCall": 135,
           "stops": [],
           "moved": {
             "p813 32072": [
@@ -345,9 +345,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1008,
-          "msOneCall": 110,
-          "msNextCall": 111,
+          "ms": 1330,
+          "msOneCall": 121,
+          "msNextCall": 133,
           "stops": [],
           "moved": {
             "p813 32072": [
@@ -438,22 +438,22 @@
           "stops": []
         }
       ],
-      "seconds": 25
+      "seconds": 26
     },
     {
       "function": 5,
       "does": "Rolling the truck turns the engine: the two rear axles' differential drives a shaft forward to the crankshaft under the bonnet, so the four pistons go up and down.",
       "verdict": "shown",
-      "msOneCall": 1256,
-      "msNextCall": 512,
-      "msPerStep": 100,
+      "msOneCall": 1249,
+      "msNextCall": 570,
+      "msPerStep": 105,
       "time": {
-        "open": 5,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 19,
-        "B": 62
+        "A": 20,
+        "B": 64
       },
       "stop": null,
       "stops": [],
@@ -463,9 +463,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 5455,
-          "msOneCall": 1256,
-          "msNextCall": 435,
+          "ms": 5646,
+          "msOneCall": 1249,
+          "msNextCall": 455,
           "stops": [],
           "moved": {
             "p22 62821": [
@@ -495,9 +495,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3637,
-          "msOneCall": 342,
-          "msNextCall": 512,
+          "ms": 4187,
+          "msOneCall": 392,
+          "msNextCall": 570,
           "stops": [],
           "moved": {
             "p22 62821": [
@@ -527,9 +527,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4257,
-          "msOneCall": 844,
-          "msNextCall": 446,
+          "ms": 4672,
+          "msOneCall": 890,
+          "msNextCall": 494,
           "stops": [],
           "moved": {
             "p22 62821": [
@@ -559,9 +559,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3315,
-          "msOneCall": 342,
-          "msNextCall": 507,
+          "ms": 3556,
+          "msOneCall": 376,
+          "msNextCall": 500,
           "stops": [],
           "moved": {
             "p22 62821": [
@@ -715,22 +715,22 @@
           "stops": []
         }
       ],
-      "seconds": 87
+      "seconds": 92
     },
     {
       "function": 6,
       "does": "All six wheels roll; the front pair steer.",
       "verdict": "shown",
-      "msOneCall": 1021,
-      "msNextCall": 537,
-      "msPerStep": 101,
+      "msOneCall": 1056,
+      "msNextCall": 552,
+      "msPerStep": 105,
       "time": {
         "open": 13,
         "collisions": 0,
         "first": 0,
         "reach": 5,
-        "A": 39,
-        "B": 151
+        "A": 40,
+        "B": 148
       },
       "stop": null,
       "stops": [],
@@ -740,9 +740,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 882,
-          "msOneCall": 174,
-          "msNextCall": 21,
+          "ms": 991,
+          "msOneCall": 181,
+          "msNextCall": 24,
           "stops": [],
           "moved": {}
         },
@@ -751,9 +751,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 809,
-          "msOneCall": 26,
-          "msNextCall": 22,
+          "ms": 836,
+          "msOneCall": 70,
+          "msNextCall": 24,
           "stops": [],
           "moved": {}
         },
@@ -762,9 +762,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 794,
-          "msOneCall": 18,
-          "msNextCall": 20,
+          "ms": 754,
+          "msOneCall": 17,
+          "msNextCall": 25,
           "stops": [],
           "moved": {}
         },
@@ -773,9 +773,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 736,
-          "msOneCall": 19,
-          "msNextCall": 19,
+          "ms": 786,
+          "msOneCall": 20,
+          "msNextCall": 24,
           "stops": [],
           "moved": {}
         },
@@ -784,9 +784,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 5263,
-          "msOneCall": 1021,
-          "msNextCall": 505,
+          "ms": 5455,
+          "msOneCall": 1056,
+          "msNextCall": 504,
           "stops": [],
           "moved": {}
         },
@@ -795,9 +795,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3851,
-          "msOneCall": 364,
-          "msNextCall": 500,
+          "ms": 3771,
+          "msOneCall": 394,
+          "msNextCall": 484,
           "stops": [],
           "moved": {}
         },
@@ -806,9 +806,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4535,
-          "msOneCall": 896,
-          "msNextCall": 492,
+          "ms": 4513,
+          "msOneCall": 866,
+          "msNextCall": 514,
           "stops": [],
           "moved": {}
         },
@@ -817,9 +817,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3468,
-          "msOneCall": 378,
-          "msNextCall": 537,
+          "ms": 3568,
+          "msOneCall": 393,
+          "msNextCall": 552,
           "stops": [],
           "moved": {}
         },
@@ -828,9 +828,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4264,
-          "msOneCall": 848,
-          "msNextCall": 467,
+          "ms": 4376,
+          "msOneCall": 909,
+          "msNextCall": 408,
           "stops": [],
           "moved": {}
         },
@@ -839,9 +839,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3118,
-          "msOneCall": 378,
-          "msNextCall": 429,
+          "ms": 3330,
+          "msOneCall": 404,
+          "msNextCall": 446,
           "stops": [],
           "moved": {}
         },
@@ -850,9 +850,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4279,
-          "msOneCall": 897,
-          "msNextCall": 434,
+          "ms": 4511,
+          "msOneCall": 947,
+          "msNextCall": 392,
           "stops": [],
           "moved": {}
         },
@@ -861,9 +861,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3249,
-          "msOneCall": 384,
-          "msNextCall": 423,
+          "ms": 3265,
+          "msOneCall": 350,
+          "msNextCall": 426,
           "stops": [],
           "moved": {}
         }
@@ -1086,7 +1086,7 @@
           "stops": []
         }
       ],
-      "seconds": 209
+      "seconds": 208
     }
   ]
 }

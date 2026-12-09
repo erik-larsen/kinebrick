@@ -1,8 +1,8 @@
 {
   "set": "42101-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:35:11.091Z",
-  "load": 5.8,
+  "commit": "5978ac85",
+  "date": "2026-12-09T12:40:10.813Z",
+  "load": 10,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 113,
-  "seconds": 63,
+  "seconds": 66,
   "functions": [
     {
       "function": 2,
       "does": "The rear wheels ride on a swinging arm: the arm pivots under the seat and carries the 9-long rear axle, and the shock absorber runs from the frame behind the seat down to the arm's back, so the rear wheels rise and fall together.",
       "verdict": "shown",
-      "msOneCall": 11,
-      "msNextCall": 5,
+      "msOneCall": 13,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p22 32140",
@@ -46,8 +46,8 @@
           "way": 1,
           "asked": 0.33,
           "went": 0.33,
-          "ms": 27,
-          "msOneCall": 11,
+          "ms": 29,
+          "msOneCall": 13,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -90,9 +90,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 4,
+          "ms": 5,
           "msOneCall": 2,
-          "msNextCall": 5,
+          "msNextCall": 4,
           "stops": [
             "31/30"
           ],
@@ -223,22 +223,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 4,
       "does": "The four wheels roll freely; there's no drive and no engine. The two rear wheels turn together on one 9-long axle; each front wheel turns on its own 3-long axle in its steering knuckle.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 11,
       "msNextCall": 3,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -248,14 +248,58 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 42,
-          "msOneCall": 12,
+          "ms": 48,
+          "msOneCall": 11,
           "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p61 55982",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 29,
+          "msOneCall": 2,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p68 55982",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 31,
+          "msOneCall": 2,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p68 55982",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 31,
+          "msOneCall": 3,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p81 55982",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 24,
+          "msOneCall": 2,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p81 55982",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
@@ -266,66 +310,22 @@
           "moved": {}
         },
         {
-          "control": "p68 55982",
+          "control": "p84 55982",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
+          "ms": 27,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p68 55982",
+          "control": "p84 55982",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
           "ms": 24,
-          "msOneCall": 2,
-          "msNextCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p81 55982",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 22,
-          "msOneCall": 2,
-          "msNextCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p81 55982",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 22,
-          "msOneCall": 1,
-          "msNextCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p84 55982",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 21,
-          "msOneCall": 1,
-          "msNextCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p84 55982",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -478,17 +478,17 @@
           "stops": []
         }
       ],
-      "seconds": 42
+      "seconds": 43
     },
     {
       "function": 5,
       "does": "The steering wheel in front of the seat spins on its half pin; it isn't joined to the steering.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 9,
       "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -503,8 +503,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
-          "msOneCall": 7,
+          "ms": 21,
+          "msOneCall": 9,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -523,7 +523,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 9,
+          "ms": 11,
           "msOneCall": 1,
           "msNextCall": 0,
           "stops": [],

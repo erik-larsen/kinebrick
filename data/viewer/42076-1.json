@@ -1,8 +1,8 @@
 {
   "set": "42076-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:00:49.015Z",
-  "load": 6.9,
+  "commit": "5978ac85",
+  "date": "2026-12-09T12:10:35.932Z",
+  "load": 8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 1015,
-  "seconds": 190,
+  "seconds": 201,
   "functions": [
     {
       "function": 1,
       "does": "Pushed along, the hovercraft's hidden wheels underneath spin both propellers at the stern: a long shaft runs back to a cross shaft, and bevel gears take the drive up each propeller pod's upright shaft and round to the propeller.",
       "verdict": "shown",
-      "msOneCall": 59,
-      "msNextCall": 22,
-      "msPerStep": 6,
+      "msOneCall": 71,
+      "msNextCall": 23,
+      "msPerStep": 7,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 44,
+        "reach": 47,
         "A": 1,
-        "B": 21
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 318,
-          "msOneCall": 59,
-          "msNextCall": 19,
+          "ms": 348,
+          "msOneCall": 71,
+          "msNextCall": 23,
           "stops": [],
           "moved": {
             "p615 15790": [
@@ -56,8 +56,28 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 244,
-          "msOneCall": 14,
+          "ms": 238,
+          "msOneCall": 13,
+          "msNextCall": 17,
+          "stops": [],
+          "moved": {
+            "p615 15790": [
+              0,
+              238.73
+            ],
+            "p647 15790": [
+              0,
+              238.73
+            ]
+          }
+        },
+        {
+          "control": "p42 55982",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 245,
+          "msOneCall": 20,
           "msNextCall": 22,
           "stops": [],
           "moved": {
@@ -73,32 +93,12 @@
         },
         {
           "control": "p42 55982",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 274,
-          "msOneCall": 27,
-          "msNextCall": 21,
-          "stops": [],
-          "moved": {
-            "p615 15790": [
-              0,
-              238.73
-            ],
-            "p647 15790": [
-              0,
-              238.73
-            ]
-          }
-        },
-        {
-          "control": "p42 55982",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 239,
+          "ms": 237,
           "msOneCall": 17,
-          "msNextCall": 20,
+          "msNextCall": 18,
           "stops": [],
           "moved": {
             "p615 15790": [
@@ -210,22 +210,22 @@
           "stops": []
         }
       ],
-      "seconds": 71
+      "seconds": 75
     },
     {
       "function": 2,
       "does": "The black gear on top at the stern steers: it swings both propeller pods together, and the hidden wheels under the stern steer with them, so the hovercraft turns as it's pushed.",
       "verdict": "shown",
-      "msOneCall": 45,
-      "msNextCall": 15,
-      "msPerStep": 14,
+      "msOneCall": 59,
+      "msNextCall": 18,
+      "msPerStep": 17,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 11
+        "B": 12
       },
       "stop": {
         "control": "p374 32269",
@@ -246,9 +246,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.349,
-          "ms": 143,
-          "msOneCall": 45,
-          "msNextCall": 15,
+          "ms": 176,
+          "msOneCall": 59,
+          "msNextCall": 16,
           "stops": [
             "177/183"
           ],
@@ -280,9 +280,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.349,
-          "ms": 143,
-          "msOneCall": 13,
-          "msNextCall": 13,
+          "ms": 166,
+          "msOneCall": 17,
+          "msNextCall": 18,
           "stops": [
             "177/189"
           ],
@@ -390,22 +390,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 15
+      "seconds": 16
     },
     {
       "function": 3,
       "does": "Either gear on a yellow upright shaft on the deck beside the bow lowers and raises the ramp at the bow: bevel gears and a cross shaft under the deck tie the two together, and each turns a linear actuator through a universal joint.",
       "verdict": "shown",
-      "msOneCall": 64,
-      "msNextCall": 17,
-      "msPerStep": 9,
+      "msOneCall": 68,
+      "msNextCall": 21,
+      "msPerStep": 10,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 3,
         "A": 1,
-        "B": 22
+        "B": 23
       },
       "stop": {
         "control": "p348 32270",
@@ -425,9 +425,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.628,
-          "ms": 222,
-          "msOneCall": 64,
-          "msNextCall": 17,
+          "ms": 242,
+          "msOneCall": 68,
+          "msNextCall": 21,
           "stops": [
             "ground: p544"
           ],
@@ -455,9 +455,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 280,
-          "msOneCall": 15,
-          "msNextCall": 17,
+          "ms": 299,
+          "msOneCall": 16,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p544 64782": [
@@ -483,9 +483,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.628,
-          "ms": 154,
-          "msOneCall": 20,
-          "msNextCall": 16,
+          "ms": 177,
+          "msOneCall": 30,
+          "msNextCall": 17,
           "stops": [
             "ground: p544"
           ],
@@ -513,9 +513,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 263,
-          "msOneCall": 14,
-          "msNextCall": 15,
+          "ms": 302,
+          "msOneCall": 15,
+          "msNextCall": 18,
           "stops": [],
           "moved": {
             "p544 64782": [
@@ -675,22 +675,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 30
+      "seconds": 33
     },
     {
       "function": 8,
       "does": "The truck's four wheels roll; it can drive up the ramp onto the deck.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msNextCall": 2,
+      "msOneCall": 26,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 7,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 4,
+        "reach": 5,
         "A": 1,
-        "B": 38
+        "B": 39
       },
       "stop": null,
       "stops": [],
@@ -700,9 +700,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 87,
-          "msOneCall": 16,
-          "msNextCall": 2,
+          "ms": 119,
+          "msOneCall": 26,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -711,9 +711,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 59,
+          "ms": 75,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -722,9 +722,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 55,
+          "ms": 70,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -733,8 +733,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 53,
-          "msOneCall": 1,
+          "ms": 68,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -744,9 +744,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 55,
+          "ms": 62,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -755,7 +755,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 53,
+          "ms": 63,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -766,8 +766,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 60,
-          "msOneCall": 2,
+          "ms": 66,
+          "msOneCall": 3,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -777,7 +777,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 55,
+          "ms": 71,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -930,14 +930,14 @@
           "stops": []
         }
       ],
-      "seconds": 50
+      "seconds": 53
     },
     {
       "function": 9,
       "does": "The rotors in the two red fans on deck spin freely.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msNextCall": 2,
+      "msOneCall": 24,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 4,
@@ -945,7 +945,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 19
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -955,8 +955,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 84,
-          "msOneCall": 16,
+          "ms": 103,
+          "msOneCall": 24,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -966,9 +966,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 56,
+          "ms": 67,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -977,7 +977,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 54,
+          "ms": 63,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -988,8 +988,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 52,
-          "msOneCall": 2,
+          "ms": 67,
+          "msOneCall": 3,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -1069,7 +1069,7 @@
           "stops": []
         }
       ],
-      "seconds": 24
+      "seconds": 25
     }
   ]
 }

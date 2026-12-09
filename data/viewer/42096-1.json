@@ -1,8 +1,8 @@
 {
   "set": "42096-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:11:07.457Z",
-  "load": 7.4,
+  "commit": "5978ac85",
+  "date": "2026-12-09T12:38:10.046Z",
+  "load": 8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,21 +11,21 @@
     "settle": true
   },
   "parts": 1544,
-  "seconds": 113,
+  "seconds": 127,
   "functions": [
     {
       "function": 1,
       "does": "Pushed along, the rear wheels drive the flat six through a differential: half shafts with constant velocity joints run from the differential to the wheels, and the differential's ring gear turns a 20 tooth gear, which drives a 12 tooth gear on the crankshaft, so the six pistons run in and out of their cylinders in the two flat banks.",
       "verdict": "shown",
-      "msOneCall": 221,
-      "msNextCall": 56,
-      "msPerStep": 24,
+      "msOneCall": 258,
+      "msNextCall": 59,
+      "msPerStep": 28,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
+        "A": 3,
         "B": 0
       },
       "stop": null,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1208,
-          "msOneCall": 221,
-          "msNextCall": 56,
+          "ms": 1442,
+          "msOneCall": 258,
+          "msNextCall": 59,
           "stops": [],
           "moved": {
             "p6 62821": [
@@ -80,9 +80,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 1041,
-          "msOneCall": 60,
-          "msNextCall": 54,
+          "ms": 1198,
+          "msOneCall": 66,
+          "msNextCall": 56,
           "stops": [],
           "moved": {
             "p6 62821": [
@@ -136,16 +136,16 @@
       "function": 2,
       "does": "The steering wheel steers the front wheels: its column runs forward through two universal joints to a 12 tooth gear, which turns a 20 tooth gear beside it; a pair of 16 tooth gears takes the turn down to a 12 tooth pinion on the steering rack between the front wheels.",
       "verdict": "shown",
-      "msOneCall": 219,
-      "msNextCall": 50,
-      "msPerStep": 20,
+      "msOneCall": 217,
+      "msNextCall": 58,
+      "msPerStep": 23,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 16
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -155,9 +155,9 @@
           "way": 1,
           "asked": 1.47,
           "went": 1.47,
-          "ms": 1033,
-          "msOneCall": 219,
-          "msNextCall": 49,
+          "ms": 1174,
+          "msOneCall": 217,
+          "msNextCall": 58,
           "stops": [],
           "moved": {
             "p264 18575": [
@@ -191,9 +191,9 @@
           "way": -1,
           "asked": 1.47,
           "went": -1.47,
-          "ms": 817,
-          "msOneCall": 57,
-          "msNextCall": 50,
+          "ms": 848,
+          "msOneCall": 54,
+          "msNextCall": 47,
           "stops": [],
           "moved": {
             "p264 18575": [
@@ -296,22 +296,22 @@
           ]
         }
       ],
-      "seconds": 22
+      "seconds": 24
     },
     {
       "function": 3,
       "does": "The two doors swing open on hinges at their front edges.",
       "verdict": "shown",
-      "msOneCall": 91,
-      "msNextCall": 42,
-      "msPerStep": 5,
+      "msOneCall": 107,
+      "msNextCall": 48,
+      "msPerStep": 6,
       "time": {
         "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 24
+        "B": 26
       },
       "stop": {
         "control": "p851 64682",
@@ -332,9 +332,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 73,
-          "msOneCall": 17,
-          "msNextCall": 42,
+          "ms": 72,
+          "msOneCall": 16,
+          "msNextCall": 48,
           "stops": [
             "286/851"
           ],
@@ -350,8 +350,8 @@
           "way": -1,
           "asked": 1.17,
           "went": -1.17,
-          "ms": 253,
-          "msOneCall": 91,
+          "ms": 316,
+          "msOneCall": 107,
           "msNextCall": 6,
           "stops": [],
           "moved": {
@@ -366,9 +366,9 @@
           "way": 1,
           "asked": 1.17,
           "went": 1.17,
-          "ms": 139,
-          "msOneCall": 6,
-          "msNextCall": 6,
+          "ms": 200,
+          "msOneCall": 7,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p1529 41239": [
@@ -382,9 +382,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 33,
+          "ms": 40,
           "msOneCall": 2,
-          "msNextCall": 33,
+          "msNextCall": 42,
           "stops": [
             "277/1013"
           ],
@@ -501,22 +501,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 31
+      "seconds": 34
     },
     {
       "function": 4,
       "does": "The front wheels each have independent suspension: the hub rides between a lower and an upper suspension arm, and a shock absorber lets the wheel rise and fall.",
       "verdict": "shown",
-      "msOneCall": 1,
+      "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 6,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 0,
-        "B": 12
+        "B": 13
       },
       "stop": null,
       "stops": [],
@@ -526,8 +526,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 1,
-          "msOneCall": 1,
+          "ms": 0,
+          "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
           "moved": {}
@@ -630,7 +630,7 @@
           ]
         }
       ],
-      "seconds": 20
+      "seconds": 22
     },
     {
       "function": 5,
@@ -640,16 +640,16 @@
         "reason": "The booklet's arrow shows the suspension swinging plainly (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6314566.pdf#page=291), but in the viewer a collision stops p22 and p26 at 0.035 to 0.07 rad (parts 242/243 and 239/240). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 215,
-      "msNextCall": 175,
-      "msPerStep": 189,
+      "msOneCall": 292,
+      "msNextCall": 243,
+      "msPerStep": 330,
       "time": {
-        "open": 6,
+        "open": 8,
         "collisions": 0,
         "first": 0,
-        "reach": 4,
-        "A": 2,
-        "B": 23
+        "reach": 5,
+        "A": 3,
+        "B": 25
       },
       "stop": null,
       "stops": [],
@@ -659,9 +659,9 @@
           "way": 1,
           "asked": 0.07,
           "went": 0.07,
-          "ms": 299,
-          "msOneCall": 215,
-          "msNextCall": 167,
+          "ms": 407,
+          "msOneCall": 292,
+          "msNextCall": 213,
           "stops": [],
           "moved": {}
         },
@@ -670,9 +670,9 @@
           "way": -1,
           "asked": 0.03,
           "went": -0.03,
-          "ms": 189,
-          "msOneCall": 80,
-          "msNextCall": 172,
+          "ms": 330,
+          "msOneCall": 158,
+          "msNextCall": 243,
           "stops": [],
           "moved": {}
         },
@@ -681,9 +681,9 @@
           "way": 1,
           "asked": 0.07,
           "went": 0.07,
-          "ms": 169,
-          "msOneCall": 83,
-          "msNextCall": 175,
+          "ms": 210,
+          "msOneCall": 99,
+          "msNextCall": 217,
           "stops": [],
           "moved": {}
         },
@@ -692,9 +692,9 @@
           "way": -1,
           "asked": 0.13,
           "went": -0.13,
-          "ms": 441,
-          "msOneCall": 75,
-          "msNextCall": 164,
+          "ms": 576,
+          "msOneCall": 114,
+          "msNextCall": 186,
           "stops": [],
           "moved": {}
         }
@@ -760,7 +760,7 @@
           ]
         }
       ],
-      "seconds": 35
+      "seconds": 41
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "set": "9394-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:28:58.913Z",
-  "load": 5,
+  "commit": "5978ac85",
+  "date": "2026-12-09T14:11:30.632Z",
+  "load": 10,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 466,
-  "seconds": 72,
+  "seconds": 79,
   "functions": [
     {
       "function": 1,
       "does": "Turning the round exhaust nozzle at the tail sweeps both wings back and forward together: the nozzle's 24-tooth gear turns a small gear on an axle with a worm, the worm turns a 24-tooth gear whose two gears drive a pair of racks along the fuselage, and the racks' cross axle pushes a link to each wing, which pivots near the wing root.",
       "verdict": "shown",
-      "msOneCall": 58,
-      "msNextCall": 18,
-      "msPerStep": 8,
+      "msOneCall": 64,
+      "msNextCall": 23,
+      "msPerStep": 10,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 11
+        "B": 12
       },
       "stop": {
         "control": "p284 56145",
@@ -46,9 +46,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.395,
-          "ms": 372,
-          "msOneCall": 58,
-          "msNextCall": 18,
+          "ms": 468,
+          "msOneCall": 64,
+          "msNextCall": 23,
           "stops": [
             "315/477"
           ],
@@ -92,9 +92,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 289,
-          "msOneCall": 16,
-          "msNextCall": 18,
+          "ms": 343,
+          "msOneCall": 22,
+          "msNextCall": 21,
           "stops": [],
           "moved": {
             "p79 3648b": [
@@ -225,15 +225,15 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 16
     },
     {
       "function": 2,
       "does": "The smooth grey axle joiner low on the fuselage's left side raises and lowers the landing gear: it turns a worm, which turns a small gear on a long axle along the belly, and knob gears at its ends swing the nose leg and, through a cross axle, the two main legs.",
       "verdict": "shown",
-      "msOneCall": 46,
-      "msNextCall": 28,
-      "msPerStep": 11,
+      "msOneCall": 62,
+      "msNextCall": 33,
+      "msPerStep": 14,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -250,9 +250,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 474,
-          "msOneCall": 46,
-          "msNextCall": 28,
+          "ms": 575,
+          "msOneCall": 62,
+          "msNextCall": 33,
           "stops": [],
           "moved": {
             "p28 4716": [
@@ -298,9 +298,9 @@
           "way": -1,
           "asked": 0.17,
           "went": -0.17,
-          "ms": 62,
-          "msOneCall": 19,
-          "msNextCall": 26,
+          "ms": 76,
+          "msOneCall": 23,
+          "msNextCall": 31,
           "stops": [],
           "moved": {
             "p28 4716": [
@@ -430,7 +430,7 @@
           ]
         }
       ],
-      "seconds": 14
+      "seconds": 16
     },
     {
       "function": 4,
@@ -602,22 +602,22 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 8
+      "seconds": 9
     },
     {
       "function": 5,
       "does": "The three landing gear wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 64,
-      "msNextCall": 26,
+      "msOneCall": 83,
+      "msNextCall": 27,
       "msPerStep": 4,
       "time": {
-        "open": 4,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 1,
-        "B": 29
+        "B": 30
       },
       "stop": null,
       "stops": [],
@@ -627,8 +627,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 226,
-          "msOneCall": 64,
+          "ms": 263,
+          "msOneCall": 83,
           "msNextCall": 26,
           "stops": [],
           "moved": {}
@@ -638,9 +638,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 175,
+          "ms": 170,
           "msOneCall": 22,
-          "msNextCall": 26,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -660,7 +660,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 90,
+          "ms": 89,
           "msOneCall": 2,
           "msNextCall": 3,
           "stops": [],
@@ -671,8 +671,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 79,
-          "msOneCall": 2,
+          "ms": 104,
+          "msOneCall": 3,
           "msNextCall": 3,
           "stops": [],
           "moved": {}
@@ -682,8 +682,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 77,
-          "msOneCall": 2,
+          "ms": 104,
+          "msOneCall": 5,
           "msNextCall": 3,
           "stops": [],
           "moved": {}
@@ -799,7 +799,7 @@
           "stops": []
         }
       ],
-      "seconds": 37
+      "seconds": 39
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "set": "42092-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:37:14.851Z",
-  "load": 5.2,
+  "commit": "5978ac85",
+  "date": "2026-12-09T12:35:51.449Z",
+  "load": 8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,15 @@
     "settle": true
   },
   "parts": 322,
-  "seconds": 56,
+  "seconds": 59,
   "functions": [
     {
       "function": 1,
       "does": "The 12 tooth gear under the belly spins the main rotor on its upright shaft, and a 20 tooth bevel gear on that shaft drives a long shaft down the tail to bevel gears at its end, which spin the tail rotor.",
       "verdict": "shown",
-      "msOneCall": 12,
-      "msNextCall": 1,
-      "msPerStep": 1,
+      "msOneCall": 16,
+      "msNextCall": 2,
+      "msPerStep": 2,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
-          "msOneCall": 12,
-          "msNextCall": 1,
+          "ms": 90,
+          "msOneCall": 16,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p314 62743": [
@@ -72,9 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
+          "ms": 58,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p314 62743": [
@@ -173,14 +173,14 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "The tan gear beside the winch drum, high on the left side behind the cockpit, winds the winch, raising and lowering the stretcher on its string over the pulley at the end of the winch's arm.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msNextCall": 3,
+      "msOneCall": 17,
+      "msNextCall": 2,
       "msPerStep": 3,
       "time": {
         "open": 2,
@@ -188,7 +188,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p312 6589",
@@ -208,9 +208,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.628,
-          "ms": 58,
-          "msOneCall": 16,
-          "msNextCall": 3,
+          "ms": 73,
+          "msOneCall": 17,
+          "msNextCall": 2,
           "stops": [
             "307/310"
           ],
@@ -230,7 +230,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 60,
+          "ms": 63,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -315,16 +315,16 @@
       "function": 3,
       "does": "The 12 tooth gear high on the right side turns the winch too: it is on a cross axle whose other end's 12 tooth gear meshes with the tan gear on the drum.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 2,
-      "msPerStep": 4,
+      "msOneCall": 20,
+      "msNextCall": 3,
+      "msPerStep": 5,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p291 32270",
@@ -344,9 +344,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 93,
-          "msOneCall": 15,
-          "msNextCall": 2,
+          "ms": 103,
+          "msOneCall": 20,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p309 61510": [
@@ -368,7 +368,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.628,
-          "ms": 68,
+          "ms": 81,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [
@@ -458,17 +458,17 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "The two rear doors swing open sideways.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 9,
       "msNextCall": 4,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -494,8 +494,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 40,
-          "msOneCall": 8,
+          "ms": 48,
+          "msOneCall": 9,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -505,8 +505,8 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 4,
-          "msOneCall": 1,
+          "ms": 7,
+          "msOneCall": 2,
           "msNextCall": 4,
           "stops": [
             "95/118"
@@ -520,7 +520,7 @@
           "went": 0,
           "ms": 3,
           "msOneCall": 1,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [
             "108/117"
           ],
@@ -531,8 +531,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 26,
-          "msOneCall": 1,
+          "ms": 28,
+          "msOneCall": 2,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -633,7 +633,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 22
+      "seconds": 23
     }
   ]
 }

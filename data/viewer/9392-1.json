@@ -1,8 +1,8 @@
 {
   "set": "9392-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:41:43.115Z",
-  "load": 5.7,
+  "commit": "5978ac85",
+  "date": "2026-12-09T14:10:18.891Z",
+  "load": 9.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,17 @@
     "settle": true
   },
   "parts": 183,
-  "seconds": 53,
+  "seconds": 69,
   "functions": [
     {
       "function": 1,
       "does": "Turning the handlebars steers the front wheels: the steering column turns an arm at its foot, which pushes the two steering links to the front hubs.",
       "verdict": "shown",
-      "msOneCall": 36,
-      "msNextCall": 15,
-      "msPerStep": 16,
+      "msOneCall": 39,
+      "msNextCall": 17,
+      "msPerStep": 17,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 114,
-          "msOneCall": 36,
-          "msNextCall": 15,
+          "ms": 119,
+          "msOneCall": 39,
+          "msNextCall": 17,
           "stops": [],
           "moved": {
             "p121 32209": [
@@ -72,8 +72,8 @@
           "way": -1,
           "asked": 0.2,
           "went": -0.2,
-          "ms": 66,
-          "msOneCall": 11,
+          "ms": 70,
+          "msOneCall": 13,
           "msNextCall": 14,
           "stops": [],
           "moved": {
@@ -178,15 +178,15 @@
           ]
         }
       ],
-      "seconds": 13
+      "seconds": 14
     },
     {
       "function": 2,
       "does": "Rolling the quad works the engine: the rear axle's sprocket drives a chain forward to a cross shaft, whose gear turns the crankshaft, and the yellow piston pumps up and down in its cylinder.",
       "verdict": "shown",
-      "msOneCall": 52,
-      "msNextCall": 18,
-      "msPerStep": 8,
+      "msOneCall": 62,
+      "msNextCall": 25,
+      "msPerStep": 9,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -203,9 +203,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 367,
-          "msOneCall": 52,
-          "msNextCall": 18,
+          "ms": 459,
+          "msOneCall": 62,
+          "msNextCall": 25,
           "stops": [],
           "moved": {
             "p17 94925": [
@@ -235,9 +235,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 312,
-          "msOneCall": 16,
-          "msNextCall": 18,
+          "ms": 400,
+          "msOneCall": 21,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p17 94925": [
@@ -279,16 +279,16 @@
       "function": 3,
       "does": "The engine can also be turned from its crankshaft, turning the rear wheels through the gears and chain.",
       "verdict": "shown",
-      "msOneCall": 45,
-      "msNextCall": 19,
-      "msPerStep": 11,
+      "msOneCall": 59,
+      "msNextCall": 24,
+      "msPerStep": 13,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
-        "reach": 0,
+        "reach": 1,
         "A": 1,
-        "B": 11
+        "B": 13
       },
       "stop": null,
       "stops": [],
@@ -298,9 +298,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 511,
-          "msOneCall": 45,
-          "msNextCall": 19,
+          "ms": 607,
+          "msOneCall": 59,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p140 2851": [
@@ -330,9 +330,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 450,
-          "msOneCall": 16,
-          "msNextCall": 18,
+          "ms": 534,
+          "msOneCall": 17,
+          "msNextCall": 24,
           "stops": [],
           "moved": {
             "p140 2851": [
@@ -423,22 +423,147 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 16
     },
     {
-      "function": 5,
-      "does": "The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm with a shock absorber, and moves up and down, steering as it goes.",
+      "function": 4,
+      "does": "The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msNextCall": 19,
-      "msPerStep": 6,
+      "msOneCall": 0,
+      "msNextCall": 0,
+      "msPerStep": null,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 21
+        "B": 9
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p22 32140",
+          "way": 1,
+          "asked": 0.4,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p13 3737": [
+              0,
+              0
+            ],
+            "p182 56145": [
+              0,
+              0
+            ],
+            "p134 2850a": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p22 32140",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p13 3737": [
+              0,
+              0
+            ],
+            "p182 56145": [
+              0,
+              0
+            ],
+            "p134 2850a": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p22 32140",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            }
+          ],
+          "controlWent": [
+            7.09,
+            20.43
+          ],
+          "moved": [
+            "p13 3737",
+            "p182 56145"
+          ],
+          "went": {
+            "p13 3737": [
+              29.24,
+              18
+            ],
+            "p182 56145": [
+              29.24,
+              18
+            ]
+          },
+          "staysWent": {
+            "p134 2850a": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "6/198"
+          ]
+        }
+      ],
+      "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "seconds": 11
+    },
+    {
+      "function": 5,
+      "does": "The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm with a shock absorber, and moves up and down, steering as it goes.",
+      "verdict": "shown",
+      "msOneCall": 41,
+      "msNextCall": 23,
+      "msPerStep": 7,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 22
       },
       "stop": {
         "control": "p95 6572",
@@ -459,9 +584,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 45,
-          "msOneCall": 39,
-          "msNextCall": 18,
+          "ms": 48,
+          "msOneCall": 41,
+          "msNextCall": 20,
           "stops": [
             "102/202"
           ],
@@ -489,9 +614,9 @@
           "way": -1,
           "asked": 0.53,
           "went": -0.53,
-          "ms": 99,
-          "msOneCall": 15,
-          "msNextCall": 6,
+          "ms": 112,
+          "msOneCall": 16,
+          "msNextCall": 7,
           "stops": [],
           "moved": {
             "p106 6572": [
@@ -517,9 +642,9 @@
           "way": 1,
           "asked": 0.53,
           "went": 0.53,
-          "ms": 87,
-          "msOneCall": 11,
-          "msNextCall": 6,
+          "ms": 94,
+          "msOneCall": 14,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p106 6572": [
@@ -546,8 +671,8 @@
           "asked": 1.5,
           "went": 0,
           "ms": 24,
-          "msOneCall": 9,
-          "msNextCall": 19,
+          "msOneCall": 7,
+          "msNextCall": 23,
           "stops": [
             "101/200"
           ],
@@ -705,7 +830,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 24
+      "seconds": 25
     }
   ]
 }

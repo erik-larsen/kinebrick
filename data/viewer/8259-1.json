@@ -1,8 +1,8 @@
 {
   "set": "8259-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:44:51.654Z",
-  "load": 5.1,
+  "commit": "5978ac85",
+  "date": "2026-12-09T13:14:56.674Z",
+  "load": 9.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 165,
-  "seconds": 32,
+  "seconds": 35,
   "functions": [
     {
       "function": 1,
@@ -22,16 +22,16 @@
       },
       "verdict": "not shown",
       "why": "A: none not moved; p75 4019 against p0 32523, p74 4019 against p0 32523 listed to stay moved",
-      "msOneCall": 11,
-      "msNextCall": 4,
-      "msPerStep": 3,
+      "msOneCall": 14,
+      "msNextCall": 5,
+      "msPerStep": 4,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -41,9 +41,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 26,
-          "msOneCall": 11,
-          "msNextCall": 4,
+          "ms": 32,
+          "msOneCall": 14,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p56 4716 against p0 32523": [
@@ -81,9 +81,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 72,
-          "msOneCall": 3,
-          "msNextCall": 4,
+          "ms": 81,
+          "msOneCall": 4,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p56 4716 against p0 32523": [
@@ -196,17 +196,17 @@
           ]
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "The two tracks roll as the bulldozer is pushed along; nothing drives them. Each track runs round a 16 tooth gear at each end of its side, so its two gears turn together: p75 with p46 on one side, p74 with p55 on the other.",
       "verdict": "shown",
-      "msOneCall": 10,
-      "msNextCall": 2,
+      "msOneCall": 16,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -221,8 +221,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 49,
-          "msOneCall": 10,
+          "ms": 68,
+          "msOneCall": 16,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -232,9 +232,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 26,
-          "msOneCall": 1,
-          "msNextCall": 2,
+          "ms": 36,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -243,8 +243,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
-          "msOneCall": 1,
+          "ms": 29,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -254,7 +254,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 27,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -335,7 +335,7 @@
           "stops": []
         }
       ],
-      "seconds": 21
+      "seconds": 22
     }
   ]
 }
