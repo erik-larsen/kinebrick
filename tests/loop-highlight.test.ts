@@ -14,6 +14,7 @@ function scene() {
   const set: Record<string, Object3D[]> = {};
   const appearance = new Appearance(parts, mech as never, { set: (kind: string, objects: Object3D[]) => (set[kind] = objects) } as never);
   appearance.showBodyColours = false;
+  appearance.hints = true; // the glow is drawn with Hints on (decision 695)
   const glow = () => parts.map((p) => ((p.children[0] as Mesh).material as MeshStandardMaterial).emissive.getHex() !== 0);
   const fill = () => parts.map((p) => (p.children[0] as Mesh).material);
   return { parts, appearance, glow, fill, set };
