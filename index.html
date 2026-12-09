@@ -105,13 +105,31 @@
          placeCards in src/main.ts): at the bottom, side by side, a third of the width each. One
          that's open takes the whole width, over the other two, and scrolls if the window is too
          short for it. */
-      #cards.bottom { top: auto; bottom: 8px; left: 8px; right: 8px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 4px; max-height: none; overflow: visible; }
+      #cards.bottom { top: auto; bottom: 8px; left: 8px; right: 8px; padding: 0; display: grid; grid-template-columns: repeat(var(--cards, 3), minmax(0, 1fr)); align-items: end; gap: 4px; max-height: none; overflow: visible; }
       #cards.bottom > .lil-gui.root { grid-row: 1; width: auto; min-width: 0; max-width: none; }
       #cards.bottom > .lil-gui.root:nth-child(1) { grid-column: 1; }
       #cards.bottom > .lil-gui.root:nth-child(2) { grid-column: 2; }
       #cards.bottom > .lil-gui.root:nth-child(3) { grid-column: 3; }
+      #cards.bottom > .lil-gui.root:nth-child(4) { grid-column: 4; }
       #cards.bottom > .lil-gui.root:not(.closed) { grid-column: 1 / -1; z-index: 1; --background-color: #fff; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
       #cards.bottom .lil-gui.root.stats:not(.closed) #readout { width: 0; }
+      /* The Mechanisms card, under Options for a set's model (see src/mechanisms-panel.ts): a row
+         for each mechanism, its play button and its name, which points the camera at it; under a
+         row, why it can't move, if it can't; greyed, with Warnings on, those Kinebrick can't work. */
+      .lil-gui.root.mechanisms-card { width: max-content; min-width: var(--width); max-width: min(320px, calc(100vw - 24px)); }
+      #cards.bottom .lil-gui.root.mechanisms-card { max-width: none; }
+      ul.mechanisms { list-style: none; margin: 0; padding: 4px 6px 6px; max-height: 50vh; overflow-y: auto; }
+      ul.mechanisms li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 6px; padding: 1px 0; }
+      ul.mechanisms button.play { width: 24px; height: 20px; padding: 0; font-size: 11px; line-height: 20px; border: 0; border-radius: 4px; background: var(--widget-color); color: var(--text-color); cursor: pointer; }
+      ul.mechanisms button.play:hover { background: var(--hover-color); }
+      ul.mechanisms button.play.on { background: #1d2430; color: #fff; }
+      ul.mechanisms .name { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      ul.mechanisms .name:hover { text-decoration: underline; }
+      ul.mechanisms .note { grid-column: 2; color: #a33; font-size: 11px; white-space: normal; }
+      ul.mechanisms li.cannot { grid-template-columns: 1fr; padding-left: 30px; }
+      ul.mechanisms [hidden] { display: none; }
+      ul.mechanisms li.cannot .name { color: #9aa1ad; cursor: help; }
+      ul.mechanisms li.cannot .name:hover { text-decoration: none; }
       /* The FPS card, above Options: its title shows the frames drawn each second, and its number
          keeps its width as it changes. Inside: the average and the 1% low, one to a line. */
       .lil-gui.root.fps > .title { font-variant-numeric: tabular-nums; }

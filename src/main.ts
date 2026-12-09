@@ -53,6 +53,9 @@ import { LoopPath, loopLinks } from './paths.ts';
 import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
+import { mechanismsPanel } from './mechanisms-panel.ts';
+import { type Panel, panelName } from './panel-rows.ts';
+import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
@@ -465,6 +468,9 @@ async function start() {
   let table: ConnectionTable;
   let load: (onProgress: (event: ProgressEvent) => void) => Promise<Group>;
   let missingFiles: string[] = [];
+  // Whether the model is read as Kinebrick reads its set (one of its own, or a set's file beside
+  // the page, with its errata), so that the set's record's part numbers hold: not a file you opened.
+  let readAsSet = true;
   if (FILE) {
     // A file this browser doesn't keep is looked for beside the page, where npm run dev serves
     // the sets' own files, e.g. ?file=omr/8081-1+Extreme+Cruiser.mpd.
@@ -476,6 +482,7 @@ async function start() {
     // (Each part of its path is encoded: a name with a # in it, as the 42125's has, would be cut there.)
     const fetched = own === null ? await fetch(FILE.split('/').map(encodeURIComponent).join('/')).then((r) => (r.ok ? r.text() : null), () => null) : null;
     const kept = own ?? fetched;
+    readAsSet = own === null;
     if (kept === null) throw new Error(`${FILE} isn't kept in this browser: open it again with "Open a model file…" above`);
     const set = fetched !== null ? setOfFile(FILE) : null;
     const corrected = applyErrata(kept, set ? errataFiles[`../data/errata/${set}.json`] : null, OPTIONS.includes('proposed'), null);
@@ -519,6 +526,9 @@ async function start() {
   // The pins a press on a part frees, and the rule's pins with them, as kept for this model (see
   // keptPins.ts), if its kept file's key matches: else the helper finds them (see pinsToFree).
   const keptPress = await keptPressPins(pivotsName, pinsKey(startParts, table, roles));
+  // The Mechanisms card's rows, for a set's model (see mechanisms-panel.ts).
+  const panelSet = readAsSet ? setOfModel[panelName(pivotsName)] : undefined;
+  const mechanisms: Panel | null = panelSet ? ((await loadSet[panelSet]()).default[panelName(pivotsName)] ?? null) : null;
   // The rule's pins for a reading of the parts as built with the pins `freed`, where kept.
   const keptFor = (freed: Set<number>) => (freed.size ? (keptPress?.pivots[freedKey(freed)] ?? null) : keptPins);
   // The mechanism is worked out once the parts' shapes are loaded (below), for what its loose
@@ -618,8 +628,8 @@ async function start() {
   // camera is pointed as it always was (the model may have settled on its tyres meanwhile) unless
   // the user has moved it, and the grid goes onto the ground the mechanism found.
   // A link that points at parts (see SHOW) starts close to them, seen from the usual side.
-  const aimAtShown = () => {
-    const pointedAt = SHOW.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
+  const aimAt = (parts: number[]) => {
+    const pointedAt = parts.filter((part) => part < partObjects.length).map((part) => partObjects[part]);
     if (!pointedAt.length) return;
     const box = new Box3();
     // The model may not have been drawn yet, so its parts' places in the scene are worked out here.
@@ -633,6 +643,7 @@ async function start() {
     camera.position.copy(centre).add(new Vector3(0.9, 0.7, 1.1).normalize().multiplyScalar(reach));
     controls.update();
   };
+  const aimAtShown = () => aimAt(SHOW);
   const firstGrid = frameCamera(model, null);
   aimAtShown();
   model.visible = true;
@@ -1338,6 +1349,11 @@ async function start() {
   };
   const gui = new GUI({ title: 'Options', container: cards });
   gui.close();
+  // Under it, for a set's model, the Mechanisms card (see mechanisms-panel.ts), filled once the
+  // model can be played with (below); open, but closed where the cards go to the bottom.
+  const mechanismsCard = mechanisms ? new GUI({ title: 'Mechanisms', container: cards }) : null;
+  mechanismsCard?.domElement.classList.add('mechanisms-card');
+  let showMechanisms = () => {};
   // Under it, the Stats card: the model's counts and the readout (see index.html). Both cards
   // start closed.
   const statsCard = new GUI({ title: 'Stats', container: cards });
@@ -1358,6 +1374,8 @@ async function start() {
     cards.classList.toggle('bottom', covers);
   };
   placeCards();
+  cards.style.setProperty('--cards', String(cards.children.length));
+  if (cards.classList.contains('bottom')) mechanismsCard?.close();
   window.addEventListener('resize', placeCards);
   new ResizeObserver(placeCards).observe(panel);
   const settings = {
@@ -1401,6 +1419,7 @@ async function start() {
     appearance.drawWarnings = on;
     badgeRenderer.domElement.hidden = !on;
     appearance.update();
+    showMechanisms();
     keepOption('warnings', on);
   });
   gui.add(settings, 'hints').name('Hints').onChange((on: boolean) => {
@@ -1660,7 +1679,19 @@ async function start() {
       params.delete('autospin');
     }
     history.replaceState(null, '', address());
+    showMechanisms();
   };
+  if (mechanismsCard && mechanisms) {
+    showMechanisms = mechanismsPanel(mechanismsCard.$children, mechanisms, {
+      start: (part) => interaction.startMotor(part, startCamera.position, false),
+      pause: (paused) => interaction.pauseMotor(paused),
+      running: () => interaction.motorRunning(),
+      paused: () => interaction.motorPaused(),
+      motorPart: () => interaction.motorPart(),
+      aim: aimAt,
+      warnings: () => appearance.drawWarnings,
+    });
+  }
   showMotor();
   // The parts turned (see TURNS), in the order they were turned, each by how many degrees (one
   // after another turned again adding up). Kept as turns rather than where each part is, so they
