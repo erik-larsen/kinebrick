@@ -1555,6 +1555,11 @@
       "date": "2026-12-09",
       "n": "710",
       "what": "Found a difference between the check and the viewer: where the part a hand pushes hangs on a joint that cannot move, the check stops with \"no motion\", but the viewer goes on and uses any motion the model has (a crane pushed at its boom still slews). 43 functions in 35 sets stopped this way, 40 of them among the 76 that do not work at all. The solver owner sorts them and proposes one rule for both."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "711",
+      "what": "The 8837's knob can now be pulled up and then turned: the upper body slews a third of a turn for each turn of the knob, as its gears give. The function still reads \"partly\", because with the knob raised nothing ties the steering and the solver lets it drift; on the real model the wheels on the ground hold it. It joins the functions that wait for the dynamics phase (now at least 33 in 28 sets)."
     }
   ]
 }
