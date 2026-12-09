@@ -51,6 +51,15 @@ describe('the Mechanisms panel rows', () => {
     expect(functionName({ does: '', mechanisms: ['hinge: bonnet'], name: 'Bonnet' }, kinds)).toBe('Bonnet');
   });
 
+  it('never gives two rows of a model the same name (a curated "name" tells them apart)', () => {
+    for (const set of sets) {
+      for (const [model, panel] of panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all')) {
+        const names = [...panel.rows, ...panel.trial].map((r) => r.name);
+        expect([model, names.filter((n, i) => names.indexOf(n) !== i)]).toEqual([model, []]);
+      }
+    }
+  });
+
   it("gives the 956's rows as its list has them", () => {
     const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
     const panel = panels.get('models/956-Auto Chassis.mpd')!;
@@ -58,8 +67,8 @@ describe('the Mechanisms panel rows', () => {
       [1, 'Rack and pinion steering', 354],
       [2, 'Piston engine: 4 cylinders', expect.any(Number)],
       [3, 'Free wheels', 340],
-      [5, 'Rack and pinion: seat', 168],
-      [6, 'Rack and pinion: seat', 173],
+      [5, 'Rack and pinion: right seat', 168],
+      [6, 'Rack and pinion: left seat', 173],
       [7, 'Hinge: armrest', 425],
     ]);
     expect(panel.rows[2].others).toEqual(['p342 3739']);
