@@ -1,8 +1,8 @@
 {
   "set": "8273-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:04:48.897Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T16:05:50.589Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -26,15 +26,15 @@
             ],
             [
               32,
-              18.2
+              18.3
             ],
             [
               4000,
-              32
+              32.2
             ],
             [
               4002,
-              32
+              32.2
             ]
           ],
           "stays": [
@@ -54,31 +54,75 @@
           "reason": null
         },
         {
-          "controlMoved": 102.6,
+          "controlMoved": 89.9,
           "moves": [
             [
               518,
-              102.6
+              89.9
             ],
             [
               52,
-              102.6
+              95.3
             ],
             [
               51,
-              102.6
+              95.3
             ],
             [
               32,
-              17.2
+              17.1
             ],
             [
               4000,
-              30.3
+              30.1
             ],
             [
               4002,
-              30.3
+              30.1
+            ]
+          ],
+          "stays": [
+            [
+              4004,
+              0
+            ],
+            [
+              4006,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 95.1,
+          "moves": [
+            [
+              518,
+              100.7
+            ],
+            [
+              52,
+              100.7
+            ],
+            [
+              51,
+              100.7
+            ],
+            [
+              32,
+              18.2
+            ],
+            [
+              4000,
+              32.1
+            ],
+            [
+              4002,
+              32.1
             ]
           ],
           "stays": [
@@ -105,15 +149,15 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 136.3,
+          "controlMoved": 136.4,
           "moves": [
             [
               763,
-              124.3
+              134.3
             ],
             [
               3954,
-              32.9
+              36
             ]
           ],
           "stays": [],
@@ -124,15 +168,34 @@
           "reason": null
         },
         {
-          "controlMoved": 135.4,
+          "controlMoved": 134.9,
           "moves": [
             [
               763,
-              124
+              136.7
             ],
             [
               3954,
-              32.5
+              35.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 135.7,
+          "moves": [
+            [
+              763,
+              135.7
+            ],
+            [
+              3954,
+              35.9
             ]
           ],
           "stays": [],
@@ -150,11 +213,11 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 156.7,
+          "controlMoved": 180,
           "moves": [
             [
               463,
-              156.7
+              180
             ],
             [
               470,
@@ -162,7 +225,7 @@
             ],
             [
               489,
-              139.4
+              139.6
             ]
           ],
           "stays": [
@@ -178,19 +241,47 @@
           "reason": null
         },
         {
-          "controlMoved": 162,
+          "controlMoved": 174.2,
           "moves": [
             [
               463,
-              162
+              174.2
             ],
             [
               470,
-              51
+              51.7
             ],
             [
               489,
-              137.8
+              139.6
+            ]
+          ],
+          "stays": [
+            [
+              455,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 155.8,
+          "moves": [
+            [
+              463,
+              155.8
+            ],
+            [
+              470,
+              50
+            ],
+            [
+              489,
+              135.3
             ]
           ],
           "stays": [
@@ -213,11 +304,11 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 113.5,
+          "controlMoved": 120.3,
           "moves": [
             [
               114,
-              113.5
+              108.2
             ],
             [
               296,
@@ -245,19 +336,51 @@
           "reason": null
         },
         {
-          "controlMoved": 118.4,
+          "controlMoved": 121.1,
           "moves": [
             [
               114,
-              118.4
+              102.4
             ],
             [
               296,
-              86.4
+              85.5
             ],
             [
               370,
-              49.4
+              48.9
+            ]
+          ],
+          "stays": [
+            [
+              4008,
+              0
+            ],
+            [
+              212,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 120.4,
+          "moves": [
+            [
+              114,
+              106.6
+            ],
+            [
+              296,
+              86.5
+            ],
+            [
+              370,
+              49.1
             ]
           ],
           "stays": [
@@ -279,12 +402,67 @@
       ]
     },
     {
+      "function": 10,
+      "model": "omr/8273-1 Off Road Truck.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 12.4,
+          "moves": [
+            [
+              4004,
+              9.1
+            ],
+            [
+              4008,
+              13.3
+            ]
+          ],
+          "stays": [
+            [
+              4000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 12.3,
+          "moves": [
+            [
+              4004,
+              9.5
+            ],
+            [
+              4008,
+              14
+            ]
+          ],
+          "stays": [
+            [
+              4000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
       "function": 11,
       "model": "omr/8273-1 Off Road Truck.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 173.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -294,7 +472,17 @@
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 166.8,
           "moves": [],
           "stays": [],
           "paused": 0,

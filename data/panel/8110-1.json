@@ -1,8 +1,8 @@
 {
   "set": "8110-1",
-  "commit": "02e6807a",
-  "date": "2026-12-09T07:52:30.123Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T15:56:07.182Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -114,7 +114,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 178.3,
+          "controlMoved": 177.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -124,7 +124,17 @@
           "reason": null
         },
         {
-          "controlMoved": 176.6,
+          "controlMoved": 163.4,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 178.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -140,6 +150,46 @@
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
       "runs": [
+        {
+          "controlMoved": 180,
+          "moves": [
+            [
+              969,
+              180
+            ],
+            [
+              590,
+              180
+            ],
+            [
+              1145,
+              171.9
+            ],
+            [
+              1124,
+              156.2
+            ],
+            [
+              1133,
+              19.4
+            ],
+            [
+              1136,
+              20
+            ]
+          ],
+          "stays": [
+            [
+              1109,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
         {
           "controlMoved": 180,
           "moves": [
@@ -264,6 +314,25 @@
           "alone": true,
           "notes": [],
           "reason": null
+        },
+        {
+          "controlMoved": 180,
+          "moves": [
+            [
+              971,
+              144
+            ],
+            [
+              593,
+              180
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
         }
       ]
     },
@@ -271,19 +340,307 @@
       "function": 6,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "does not play",
-      "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)",
+      "reason": "the control did not move",
       "runs": [
         {
           "controlMoved": 0,
-          "moves": [],
+          "moves": [
+            [
+              241,
+              173.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              241,
+              171.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              4019,
+              165.1
+            ],
+            [
+              4001,
+              175.6
+            ],
+            [
+              4029,
+              162
+            ],
+            [
+              4030,
+              163.1
+            ]
+          ],
+          "stays": [
+            [
+              2216,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              4019,
+              169.6
+            ],
+            [
+              4001,
+              174.9
+            ],
+            [
+              4029,
+              160.2
+            ],
+            [
+              4030,
+              161.4
+            ]
+          ],
+          "stays": [
+            [
+              2216,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              767,
+              179.8
+            ],
+            [
+              2199,
+              179.8
+            ],
+            [
+              2172,
+              179.8
+            ],
+            [
+              2216,
+              14.8
+            ],
+            [
+              2319,
+              14.5
+            ]
+          ],
+          "stays": [
+            [
+              2215,
+              0
+            ],
+            [
+              4030,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              767,
+              165.2
+            ],
+            [
+              2199,
+              179.5
+            ],
+            [
+              2172,
+              180
+            ],
+            [
+              2216,
+              15
+            ],
+            [
+              2319,
+              14.8
+            ]
+          ],
+          "stays": [
+            [
+              2215,
+              0
+            ],
+            [
+              4030,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 9,
+      "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              422,
+              12
+            ],
+            [
+              730,
+              12
+            ]
+          ],
+          "stays": [
+            [
+              2216,
+              0
+            ],
+            [
+              4030,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              422,
+              12
+            ],
+            [
+              730,
+              12
+            ]
+          ],
+          "stays": [
+            [
+              2216,
+              0
+            ],
+            [
+              4030,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 10,
+      "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              422,
+              12
+            ],
+            [
+              730,
+              12
+            ]
+          ],
           "stays": [],
           "paused": 0,
           "kept": false,
-          "alone": false,
-          "notes": [
-            "page.click: Timeout 30000ms exceeded."
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              422,
+              12
+            ],
+            [
+              730,
+              12
+            ]
           ],
-          "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)"
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
         }
       ]
     },

@@ -1,8 +1,8 @@
 {
   "set": "42112-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:54:37.889Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T14:39:25.902Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,43 +10,43 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 41.4,
+          "controlMoved": 41.6,
           "moves": [
             [
               147,
-              31.4
+              39.3
             ],
             [
               61,
-              13.9
+              14.6
             ],
             [
               65,
-              13.9
+              14.6
             ],
             [
               69,
-              9.3
+              9.9
             ],
             [
               77,
-              9.3
+              9.8
             ],
             [
               694,
-              17.8
+              20.2
             ],
             [
               702,
-              19.3
+              20.4
             ],
             [
               692,
-              12
+              12.6
             ],
             [
               700,
-              13
+              13.6
             ]
           ],
           "stays": [
@@ -70,43 +70,103 @@
           "reason": null
         },
         {
-          "controlMoved": 41.6,
+          "controlMoved": 40.8,
           "moves": [
             [
               147,
-              32.9
+              37.2
             ],
             [
               61,
-              12.3
+              14.1
             ],
             [
               65,
-              12.3
+              14.1
             ],
             [
               69,
-              9.4
+              10
             ],
             [
               77,
-              9.4
+              9.3
             ],
             [
               694,
-              18.4
+              18.1
             ],
             [
               702,
-              19.9
+              19.6
             ],
             [
               692,
-              12.1
+              11.9
             ],
             [
               700,
-              13.1
+              12.9
+            ]
+          ],
+          "stays": [
+            [
+              688,
+              0
+            ],
+            [
+              696,
+              0
+            ],
+            [
+              1118,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 41,
+          "moves": [
+            [
+              147,
+              38.9
+            ],
+            [
+              61,
+              15.4
+            ],
+            [
+              65,
+              14.6
+            ],
+            [
+              69,
+              9.7
+            ],
+            [
+              77,
+              9.7
+            ],
+            [
+              694,
+              18.7
+            ],
+            [
+              702,
+              20.3
+            ],
+            [
+              692,
+              12.5
+            ],
+            [
+              700,
+              13.8
             ]
           ],
           "stays": [
@@ -137,7 +197,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 172.9,
+          "controlMoved": 175.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -147,7 +207,17 @@
           "reason": null
         },
         {
-          "controlMoved": 176.6,
+          "controlMoved": 177.6,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 179.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -159,12 +229,100 @@
       ]
     },
     {
+      "function": 3,
+      "model": "omr/42112-1 Concrete Mixer Truck.mpd",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "runs": [
+        {
+          "controlMoved": 154.8,
+          "moves": [
+            [
+              249,
+              148.9
+            ],
+            [
+              245,
+              174.5
+            ],
+            [
+              17,
+              178.2
+            ],
+            [
+              160,
+              178.2
+            ],
+            [
+              139,
+              178.2
+            ],
+            [
+              176,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              1006,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 167.8,
+          "moves": [
+            [
+              249,
+              167.8
+            ],
+            [
+              245,
+              177.2
+            ],
+            [
+              17,
+              177.2
+            ],
+            [
+              160,
+              177.2
+            ],
+            [
+              139,
+              174.5
+            ],
+            [
+              176,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              1006,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        }
+      ]
+    },
+    {
       "function": 4,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 39.4,
+          "controlMoved": 39.1,
           "moves": [
             [
               354,
@@ -179,7 +337,7 @@
           "reason": null
         },
         {
-          "controlMoved": 39,
+          "controlMoved": 39.6,
           "moves": [
             [
               354,
@@ -187,6 +345,116 @@
             ]
           ],
           "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 38.7,
+          "moves": [
+            [
+              354,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42112-1 Concrete Mixer Truck.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 148.2,
+          "moves": [
+            [
+              347,
+              172.1
+            ],
+            [
+              344,
+              170.7
+            ],
+            [
+              342,
+              170.6
+            ],
+            [
+              352,
+              166.3
+            ],
+            [
+              361,
+              168.4
+            ],
+            [
+              1118,
+              73
+            ]
+          ],
+          "stays": [
+            [
+              696,
+              0
+            ],
+            [
+              17,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 170.7,
+          "moves": [
+            [
+              347,
+              173.9
+            ],
+            [
+              344,
+              176.1
+            ],
+            [
+              342,
+              168.6
+            ],
+            [
+              352,
+              170.3
+            ],
+            [
+              361,
+              170
+            ],
+            [
+              1118,
+              87.2
+            ]
+          ],
+          "stays": [
+            [
+              696,
+              0
+            ],
+            [
+              17,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
@@ -205,11 +473,11 @@
           "moves": [
             [
               589,
-              17.7
+              15.5
             ],
             [
               600,
-              17.7
+              17.6
             ]
           ],
           "stays": [],
@@ -220,15 +488,34 @@
           "reason": null
         },
         {
-          "controlMoved": 15.9,
+          "controlMoved": 16.1,
           "moves": [
             [
               589,
-              17.5
+              15.8
             ],
             [
               600,
-              17.5
+              15.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 16,
+          "moves": [
+            [
+              589,
+              17.6
+            ],
+            [
+              600,
+              17.6
             ]
           ],
           "stays": [],
@@ -246,7 +533,31 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 46.9,
+          "controlMoved": 48.8,
+          "moves": [
+            [
+              559,
+              45.8
+            ]
+          ],
+          "stays": [
+            [
+              1118,
+              0
+            ],
+            [
+              696,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 47.8,
           "moves": [
             [
               559,
@@ -270,11 +581,11 @@
           "reason": null
         },
         {
-          "controlMoved": 48.5,
+          "controlMoved": 48.3,
           "moves": [
             [
               559,
-              46
+              45.2
             ]
           ],
           "stays": [

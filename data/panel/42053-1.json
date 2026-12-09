@@ -1,8 +1,8 @@
 {
   "set": "42053-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:22:09.771Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T12:22:00.370Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 5,
@@ -15,7 +15,7 @@
           "moves": [
             [
               2196,
-              8.8
+              8.7
             ],
             [
               2201,
@@ -47,11 +47,11 @@
           "reason": "a listed part did not move (p2201, p2222, p2407)"
         },
         {
-          "controlMoved": 8.8,
+          "controlMoved": 9.2,
           "moves": [
             [
               2196,
-              8.8
+              8.7
             ],
             [
               2201,
@@ -90,23 +90,23 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 47.4,
+          "controlMoved": 49.4,
           "moves": [
             [
               78,
-              47.4
+              48.7
             ],
             [
               66,
-              12.6
+              13
             ],
             [
               55,
-              21.6
+              21.3
             ],
             [
               56,
-              21.6
+              21.3
             ]
           ],
           "stays": [
@@ -130,23 +130,63 @@
           "reason": null
         },
         {
-          "controlMoved": 46.7,
+          "controlMoved": 49.4,
           "moves": [
             [
               78,
-              46.7
+              48.4
             ],
             [
               66,
-              12.4
+              12.6
             ],
             [
               55,
-              21.4
+              21.7
             ],
             [
               56,
-              21.5
+              21.7
+            ]
+          ],
+          "stays": [
+            [
+              96,
+              0
+            ],
+            [
+              97,
+              0
+            ],
+            [
+              284,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 49.6,
+          "moves": [
+            [
+              78,
+              48.4
+            ],
+            [
+              66,
+              10.8
+            ],
+            [
+              55,
+              18.6
+            ],
+            [
+              56,
+              18.6
             ]
           ],
           "stays": [
@@ -172,10 +212,75 @@
       ]
     },
     {
+      "function": 7,
+      "model": "omr/42053-1 Volvo EW160E.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 173.1,
+          "moves": [
+            [
+              0,
+              196.5
+            ]
+          ],
+          "stays": [
+            [
+              66,
+              0
+            ],
+            [
+              55,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 173,
+          "moves": [
+            [
+              0,
+              196.2
+            ]
+          ],
+          "stays": [
+            [
+              66,
+              0
+            ],
+            [
+              55,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
       "function": 9,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
       "runs": [
+        {
+          "controlMoved": 180,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
         {
           "controlMoved": 174.1,
           "moves": [],
@@ -187,7 +292,7 @@
           "reason": null
         },
         {
-          "controlMoved": 174.7,
+          "controlMoved": 157,
           "moves": [],
           "stays": [],
           "paused": 0,

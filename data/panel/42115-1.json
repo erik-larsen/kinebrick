@@ -1,8 +1,8 @@
 {
   "set": "42115-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:13:33.443Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T14:58:33.997Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 2,
@@ -11,7 +11,7 @@
       "reason": "a listed part did not move (p579, p439, p441, p323, p329)",
       "runs": [
         {
-          "controlMoved": 2.1,
+          "controlMoved": 2,
           "moves": [
             [
               579,
@@ -42,7 +42,7 @@
           "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
         },
         {
-          "controlMoved": 2.2,
+          "controlMoved": 1.8,
           "moves": [
             [
               579,
@@ -77,45 +77,20 @@
     {
       "function": 3,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
-      "verdict": "plays",
+      "verdict": "does not play",
+      "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)",
       "runs": [
         {
-          "controlMoved": 29.2,
-          "moves": [
-            [
-              1081,
-              29.2
-            ],
-            [
-              549,
-              10
-            ]
-          ],
+          "controlMoved": 0,
+          "moves": [],
           "stays": [],
           "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 29,
-          "moves": [
-            [
-              1081,
-              29
-            ],
-            [
-              549,
-              10
-            ]
+          "kept": false,
+          "alone": false,
+          "notes": [
+            "page.click: Timeout 30000ms exceeded."
           ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
+          "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)"
         }
       ]
     },
@@ -197,7 +172,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 165.6,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -207,7 +182,7 @@
           "reason": null
         },
         {
-          "controlMoved": 166.4,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,

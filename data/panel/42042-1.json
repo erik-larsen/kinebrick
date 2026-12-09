@@ -1,8 +1,8 @@
 {
   "set": "42042-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:11:15.514Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T11:56:16.515Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,43 +10,43 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 154.7,
           "moves": [
             [
               586,
-              173.9
+              154.7
             ],
             [
               522,
-              172.7
+              173.2
             ],
             [
               526,
-              172.7
+              173.2
             ],
             [
               529,
-              172.7
+              173.2
             ],
             [
               569,
-              172.7
+              173.2
             ],
             [
               584,
-              172.7
+              173.2
             ],
             [
               602,
-              172.7
+              173.2
             ],
             [
               605,
-              172.7
+              173.2
             ],
             [
               582,
-              172.7
+              173.2
             ]
           ],
           "stays": [],
@@ -57,46 +57,419 @@
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 150,
           "moves": [
             [
               586,
-              174
+              150
             ],
             [
               522,
-              169.2
+              172.8
             ],
             [
               526,
-              169.2
+              172.8
             ],
             [
               529,
-              169.2
+              172.8
             ],
             [
               569,
-              169.2
+              172.8
             ],
             [
               584,
-              169.2
+              172.8
             ],
             [
               602,
-              169.2
+              176.4
             ],
             [
               605,
-              169.2
+              176.4
             ],
             [
               582,
-              169.2
+              176.4
             ]
           ],
           "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 172.2,
+          "moves": [
+            [
+              586,
+              166.6
+            ],
+            [
+              522,
+              173.3
+            ],
+            [
+              526,
+              173.3
+            ],
+            [
+              529,
+              176.7
+            ],
+            [
+              569,
+              176.7
+            ],
+            [
+              584,
+              179.6
+            ],
+            [
+              602,
+              179.6
+            ],
+            [
+              605,
+              179.6
+            ],
+            [
+              582,
+              175.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42042-1 Crawler Crane.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 112.7,
+          "moves": [
+            [
+              576,
+              179.8
+            ],
+            [
+              710,
+              167.4
+            ],
+            [
+              45,
+              173.6
+            ],
+            [
+              97,
+              178.1
+            ],
+            [
+              154,
+              177.8
+            ],
+            [
+              147,
+              179.9
+            ],
+            [
+              205,
+              179
+            ],
+            [
+              141,
+              178.2
+            ],
+            [
+              199,
+              177.3
+            ]
+          ],
+          "stays": [
+            [
+              720,
+              0
+            ],
+            [
+              747,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 117,
+          "moves": [
+            [
+              576,
+              154.5
+            ],
+            [
+              710,
+              166.5
+            ],
+            [
+              45,
+              179.2
+            ],
+            [
+              97,
+              178.1
+            ],
+            [
+              154,
+              178.6
+            ],
+            [
+              147,
+              178.7
+            ],
+            [
+              205,
+              177.9
+            ],
+            [
+              141,
+              177
+            ],
+            [
+              199,
+              176.2
+            ]
+          ],
+          "stays": [
+            [
+              720,
+              0
+            ],
+            [
+              747,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42042-1 Crawler Crane.mpd",
+      "verdict": "does not play",
+      "reason": "a part listed to stay moved (p141 by 4.9)",
+      "runs": [
+        {
+          "controlMoved": 174.7,
+          "moves": [
+            [
+              577,
+              178
+            ],
+            [
+              581,
+              167.2
+            ],
+            [
+              588,
+              167
+            ],
+            [
+              639,
+              167.4
+            ],
+            [
+              499,
+              171.2
+            ],
+            [
+              636,
+              179.8
+            ],
+            [
+              648,
+              178.5
+            ],
+            [
+              132,
+              256.7
+            ]
+          ],
+          "stays": [
+            [
+              141,
+              4.9
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "a part listed to stay moved (p141 by 4.9)"
+        },
+        {
+          "controlMoved": 166.6,
+          "moves": [
+            [
+              577,
+              175.2
+            ],
+            [
+              581,
+              173.8
+            ],
+            [
+              588,
+              178.8
+            ],
+            [
+              639,
+              171.6
+            ],
+            [
+              499,
+              173.6
+            ],
+            [
+              636,
+              179
+            ],
+            [
+              648,
+              177.8
+            ],
+            [
+              132,
+              255.2
+            ]
+          ],
+          "stays": [
+            [
+              141,
+              4.9
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "a part listed to stay moved (p141 by 4.9)"
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42042-1 Crawler Crane.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 133.1,
+          "moves": [
+            [
+              578,
+              155.3
+            ],
+            [
+              530,
+              162.6
+            ],
+            [
+              797,
+              166.7
+            ],
+            [
+              724,
+              179.4
+            ],
+            [
+              720,
+              171.4
+            ],
+            [
+              719,
+              173.1
+            ],
+            [
+              1206,
+              77
+            ]
+          ],
+          "stays": [
+            [
+              747,
+              0
+            ],
+            [
+              906,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 160.1,
+          "moves": [
+            [
+              578,
+              159.4
+            ],
+            [
+              530,
+              163.6
+            ],
+            [
+              797,
+              161.6
+            ],
+            [
+              724,
+              172.9
+            ],
+            [
+              720,
+              167.3
+            ],
+            [
+              719,
+              168.8
+            ],
+            [
+              1206,
+              76.9
+            ]
+          ],
+          "stays": [
+            [
+              747,
+              0
+            ],
+            [
+              906,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
@@ -111,31 +484,31 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 166.3,
+          "controlMoved": 179.3,
           "moves": [
             [
               1344,
-              175
+              175.5
             ],
             [
               1342,
-              176.9
+              172.7
             ],
             [
               1343,
-              36.5
+              37
             ],
             [
               1337,
-              53.1
+              54.2
             ],
             [
               1339,
-              52.1
+              53.1
             ],
             [
               1340,
-              51.7
+              52.1
             ],
             [
               1353,
@@ -150,15 +523,15 @@
           "reason": null
         },
         {
-          "controlMoved": 171.6,
+          "controlMoved": 175.8,
           "moves": [
             [
               1344,
-              171.4
+              177.5
             ],
             [
               1342,
-              173
+              166.6
             ],
             [
               1343,
@@ -166,19 +539,58 @@
             ],
             [
               1337,
-              52.2
+              51.7
             ],
             [
               1339,
-              52.4
+              51.1
             ],
             [
               1340,
-              52.7
+              51.5
             ],
             [
               1353,
+              51.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 178.6,
+          "moves": [
+            [
+              1344,
+              177
+            ],
+            [
+              1342,
+              179.5
+            ],
+            [
+              1343,
+              35.6
+            ],
+            [
+              1337,
+              52.6
+            ],
+            [
+              1339,
               52.9
+            ],
+            [
+              1340,
+              53.3
+            ],
+            [
+              1353,
+              53.7
             ]
           ],
           "stays": [],
@@ -196,7 +608,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 166.1,
+          "controlMoved": 162.5,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -206,7 +618,17 @@
           "reason": null
         },
         {
-          "controlMoved": 168,
+          "controlMoved": 153.2,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 173.9,
           "moves": [],
           "stays": [],
           "paused": 0,

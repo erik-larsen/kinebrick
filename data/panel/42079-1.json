@@ -1,8 +1,8 @@
 {
   "set": "42079-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:16:36.645Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T13:48:42.520Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 2,
@@ -11,15 +11,15 @@
       "reason": "it stopped at an end without turning back",
       "runs": [
         {
-          "controlMoved": 129.1,
+          "controlMoved": 121.2,
           "moves": [
             [
               13,
-              75.4
+              68
             ],
             [
               471,
-              117.3
+              105.7
             ]
           ],
           "stays": [
@@ -35,15 +35,15 @@
           "reason": "it stopped at an end without turning back"
         },
         {
-          "controlMoved": 47.1,
+          "controlMoved": 11.4,
           "moves": [
             [
               13,
-              7
+              3.4
             ],
             [
               471,
-              10.8
+              3.2
             ]
           ],
           "stays": [
@@ -66,15 +66,15 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 25.9,
+          "controlMoved": 26,
           "moves": [
             [
               454,
-              19.7
+              26.1
             ],
             [
               456,
-              19.7
+              27.8
             ]
           ],
           "stays": [
@@ -94,11 +94,35 @@
           "moves": [
             [
               454,
-              17.7
+              25.8
             ],
             [
               456,
-              15.3
+              28
+            ]
+          ],
+          "stays": [
+            [
+              458,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 26.2,
+          "moves": [
+            [
+              454,
+              24.9
+            ],
+            [
+              456,
+              24.9
             ]
           ],
           "stays": [
@@ -121,6 +145,38 @@
       "verdict": "plays",
       "runs": [
         {
+          "controlMoved": 174.1,
+          "moves": [
+            [
+              54,
+              174.1
+            ],
+            [
+              245,
+              167.5
+            ],
+            [
+              250,
+              11.3
+            ],
+            [
+              251,
+              11
+            ]
+          ],
+          "stays": [
+            [
+              448,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
           "controlMoved": 168.1,
           "moves": [
             [
@@ -129,11 +185,43 @@
             ],
             [
               245,
-              159.4
+              169.3
             ],
             [
               250,
-              11.2
+              11.3
+            ],
+            [
+              251,
+              11.3
+            ]
+          ],
+          "stays": [
+            [
+              448,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 173.9,
+          "moves": [
+            [
+              54,
+              173.9
+            ],
+            [
+              245,
+              163.1
+            ],
+            [
+              250,
+              11
             ],
             [
               251,
@@ -151,30 +239,35 @@
           "alone": true,
           "notes": [],
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42079-1 Heavy Duty Forklift.mpd",
+      "verdict": "plays",
+      "runs": [
         {
-          "controlMoved": 168.2,
-          "moves": [
-            [
-              54,
-              168.2
-            ],
-            [
-              245,
-              157.9
-            ],
-            [
-              250,
-              11
-            ],
-            [
-              251,
-              11.3
-            ]
-          ],
+          "controlMoved": 180,
+          "moves": [],
           "stays": [
             [
-              448,
+              245,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 174.8,
+          "moves": [],
+          "stays": [
+            [
+              245,
               0
             ]
           ],

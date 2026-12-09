@@ -1,16 +1,240 @@
 {
   "set": "42070-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:00:39.915Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T13:28:45.743Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
+    {
+      "function": 1,
+      "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              405,
+              168.9
+            ],
+            [
+              448,
+              170
+            ],
+            [
+              381,
+              171.7
+            ],
+            [
+              471,
+              152.2
+            ],
+            [
+              755,
+              165.6
+            ],
+            [
+              845,
+              173.7
+            ],
+            [
+              2367,
+              175.7
+            ],
+            [
+              2369,
+              179.9
+            ],
+            [
+              2371,
+              173.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              405,
+              176.6
+            ],
+            [
+              448,
+              175.3
+            ],
+            [
+              381,
+              173.5
+            ],
+            [
+              471,
+              175.8
+            ],
+            [
+              755,
+              162.6
+            ],
+            [
+              845,
+              179.9
+            ],
+            [
+              2367,
+              169.8
+            ],
+            [
+              2369,
+              177
+            ],
+            [
+              2371,
+              176.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 171.1,
+          "moves": [
+            [
+              160,
+              178.9
+            ],
+            [
+              406,
+              174.9
+            ],
+            [
+              390,
+              76.1
+            ],
+            [
+              430,
+              47.8
+            ],
+            [
+              506,
+              13.2
+            ],
+            [
+              524,
+              20.1
+            ],
+            [
+              542,
+              19.4
+            ]
+          ],
+          "stays": [
+            [
+              2369,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 171.2,
+          "moves": [
+            [
+              160,
+              177.5
+            ],
+            [
+              406,
+              164.6
+            ],
+            [
+              390,
+              75.1
+            ],
+            [
+              430,
+              45.8
+            ],
+            [
+              506,
+              12.6
+            ],
+            [
+              524,
+              19.8
+            ],
+            [
+              542,
+              20.1
+            ]
+          ],
+          "stays": [
+            [
+              2369,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
     {
       "function": 4,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 31.3,
+          "controlMoved": 31.4,
+          "moves": [
+            [
+              1055,
+              28.9
+            ],
+            [
+              1056,
+              28.9
+            ],
+            [
+              403,
+              10
+            ],
+            [
+              404,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 31.2,
           "moves": [
             [
               1055,
@@ -37,15 +261,15 @@
           "reason": null
         },
         {
-          "controlMoved": 31.6,
+          "controlMoved": 30,
           "moves": [
             [
               1055,
-              29.1
+              27.9
             ],
             [
               1056,
-              29.1
+              27.9
             ],
             [
               403,
@@ -71,15 +295,15 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 29.9,
+          "controlMoved": 29.8,
           "moves": [
             [
               1067,
-              29.2
+              29.1
             ],
             [
               1068,
-              29.2
+              29.1
             ],
             [
               135,
@@ -98,15 +322,15 @@
           "reason": null
         },
         {
-          "controlMoved": 28.2,
+          "controlMoved": 28.8,
           "moves": [
             [
               1067,
-              27.6
+              28.2
             ],
             [
               1068,
-              27.6
+              28.2
             ],
             [
               135,
@@ -117,6 +341,378 @@
               10
             ]
           ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              1067,
+              29.3
+            ],
+            [
+              1068,
+              29.3
+            ],
+            [
+              135,
+              10
+            ],
+            [
+              136,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              174,
+              169.1
+            ],
+            [
+              378,
+              179.6
+            ],
+            [
+              124,
+              173.5
+            ],
+            [
+              1108,
+              173.4
+            ],
+            [
+              1088,
+              178.2
+            ],
+            [
+              1096,
+              97.9
+            ],
+            [
+              1336,
+              98.2
+            ],
+            [
+              1320,
+              32.9
+            ],
+            [
+              2086,
+              50.7
+            ]
+          ],
+          "stays": [
+            [
+              2369,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              174,
+              174
+            ],
+            [
+              378,
+              176.1
+            ],
+            [
+              124,
+              176
+            ],
+            [
+              1108,
+              169.8
+            ],
+            [
+              1088,
+              178
+            ],
+            [
+              1096,
+              96
+            ],
+            [
+              1336,
+              96.3
+            ],
+            [
+              1320,
+              32.2
+            ],
+            [
+              2086,
+              49.8
+            ]
+          ],
+          "stays": [
+            [
+              2369,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 158.2,
+          "moves": [
+            [
+              161,
+              173.9
+            ],
+            [
+              107,
+              177.5
+            ],
+            [
+              1003,
+              179.3
+            ],
+            [
+              1304,
+              178.5
+            ],
+            [
+              2113,
+              177.5
+            ],
+            [
+              2134,
+              176
+            ],
+            [
+              2152,
+              175.1
+            ]
+          ],
+          "stays": [
+            [
+              2086,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 167.3,
+          "moves": [
+            [
+              161,
+              168.5
+            ],
+            [
+              107,
+              176.9
+            ],
+            [
+              1003,
+              176.4
+            ],
+            [
+              1304,
+              179.7
+            ],
+            [
+              2113,
+              178.2
+            ],
+            [
+              2134,
+              176.6
+            ],
+            [
+              2152,
+              178.3
+            ]
+          ],
+          "stays": [
+            [
+              2086,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 9,
+      "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 155.7,
+          "moves": [
+            [
+              161,
+              176.2
+            ],
+            [
+              138,
+              179.4
+            ],
+            [
+              130,
+              177.1
+            ],
+            [
+              100,
+              157.5
+            ],
+            [
+              2131,
+              160.1
+            ],
+            [
+              2139,
+              162.3
+            ],
+            [
+              2145,
+              160.3
+            ],
+            [
+              2143,
+              21.8
+            ],
+            [
+              2153,
+              10.8
+            ]
+          ],
+          "stays": [
+            [
+              1320,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 177.6,
+          "moves": [
+            [
+              161,
+              169.9
+            ],
+            [
+              138,
+              166.8
+            ],
+            [
+              130,
+              171.3
+            ],
+            [
+              100,
+              160.1
+            ],
+            [
+              2131,
+              157.6
+            ],
+            [
+              2139,
+              163.6
+            ],
+            [
+              2145,
+              156.7
+            ],
+            [
+              2143,
+              21
+            ],
+            [
+              2153,
+              10.4
+            ]
+          ],
+          "stays": [
+            [
+              1320,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 10,
+      "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 11.2,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 11.2,
+          "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,

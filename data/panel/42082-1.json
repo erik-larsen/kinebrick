@@ -1,8 +1,8 @@
 {
   "set": "42082-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:28:25.124Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T14:07:32.407Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 2,
@@ -78,6 +78,212 @@
           "alone": true,
           "notes": [],
           "reason": null
+        },
+        {
+          "controlMoved": 180,
+          "moves": [
+            [
+              1223,
+              180
+            ],
+            [
+              1235,
+              18.5
+            ],
+            [
+              1236,
+              17.6
+            ],
+            [
+              1237,
+              18.5
+            ],
+            [
+              1238,
+              17.6
+            ],
+            [
+              1286,
+              180
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42082-1 Rough Terrain Crane.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 165.6,
+          "moves": [
+            [
+              2284,
+              178.1
+            ]
+          ],
+          "stays": [
+            [
+              1223,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 171.6,
+          "moves": [
+            [
+              2284,
+              175.9
+            ]
+          ],
+          "stays": [
+            [
+              1223,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42082-1 Rough Terrain Crane.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              827,
+              5.8
+            ],
+            [
+              858,
+              5.7
+            ],
+            [
+              992,
+              5.4
+            ],
+            [
+              1023,
+              5.3
+            ],
+            [
+              824,
+              3.4
+            ],
+            [
+              856,
+              3.4
+            ],
+            [
+              989,
+              3.5
+            ],
+            [
+              1021,
+              3.5
+            ]
+          ],
+          "stays": [
+            [
+              2649,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              827,
+              5.8
+            ],
+            [
+              858,
+              5.7
+            ],
+            [
+              992,
+              5.4
+            ],
+            [
+              1023,
+              5.3
+            ],
+            [
+              824,
+              3.5
+            ],
+            [
+              856,
+              3.5
+            ],
+            [
+              989,
+              3.6
+            ],
+            [
+              1021,
+              3.6
+            ]
+          ],
+          "stays": [
+            [
+              2649,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42082-1 Rough Terrain Crane.mpd",
+      "verdict": "does not play",
+      "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": false,
+          "notes": [
+            "page.click: Timeout 30000ms exceeded."
+          ],
+          "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)"
         }
       ]
     },

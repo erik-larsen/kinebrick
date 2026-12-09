@@ -1,8 +1,8 @@
 {
   "set": "8836-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:29:44.981Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T16:16:59.348Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -14,23 +14,23 @@
           "moves": [
             [
               69,
-              168.4
+              167.4
             ],
             [
               70,
-              19.9
+              20
             ],
             [
               71,
-              19.9
+              20
             ],
             [
               73,
-              19
+              19.1
             ],
             [
               74,
-              19.3
+              19.4
             ]
           ],
           "stays": [
@@ -50,11 +50,11 @@
           "reason": null
         },
         {
-          "controlMoved": 173.8,
+          "controlMoved": 174,
           "moves": [
             [
               69,
-              173.8
+              174
             ],
             [
               70,
@@ -62,15 +62,15 @@
             ],
             [
               71,
-              19.9
+              20
             ],
             [
               73,
-              19.1
+              18.9
             ],
             [
               74,
-              19.3
+              19.2
             ]
           ],
           "stays": [
@@ -80,6 +80,126 @@
             ],
             [
               76,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 168,
+          "moves": [
+            [
+              69,
+              168
+            ],
+            [
+              70,
+              19.9
+            ],
+            [
+              71,
+              19.9
+            ],
+            [
+              73,
+              19
+            ],
+            [
+              74,
+              19.4
+            ]
+          ],
+          "stays": [
+            [
+              75,
+              0
+            ],
+            [
+              76,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/8836-1 Sky Ranger.mpd",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "runs": [
+        {
+          "controlMoved": 31.3,
+          "moves": [
+            [
+              151,
+              31.3
+            ],
+            [
+              145,
+              31.3
+            ],
+            [
+              22,
+              22
+            ],
+            [
+              164,
+              33.7
+            ],
+            [
+              166,
+              33.7
+            ]
+          ],
+          "stays": [
+            [
+              162,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 30.4,
+          "moves": [
+            [
+              151,
+              30.4
+            ],
+            [
+              145,
+              30.4
+            ],
+            [
+              22,
+              21.6
+            ],
+            [
+              164,
+              33
+            ],
+            [
+              166,
+              33
+            ]
+          ],
+          "stays": [
+            [
+              162,
               0
             ]
           ],
@@ -107,7 +227,17 @@
           "reason": null
         },
         {
-          "controlMoved": 173.5,
+          "controlMoved": 174.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [],
           "paused": 0,
