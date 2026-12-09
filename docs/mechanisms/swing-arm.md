@@ -4,7 +4,7 @@ One arm carries the rear wheel, both rear wheels or the whole rear unit, pivotin
 
 First appears in 1988, in [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster): The rear wheels ride on a swinging arm: two 1x6 bricks pivot on the long axle under the seat and are joined at the back by an axle that pushes the shock absorber up against the roll bar, so the back wheels can rise and fall together.
 
-Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 11 works, 2 partly, 3 no.
+Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 12 works, 2 partly, 2 no.
 
 ## By decade
 
@@ -60,7 +60,7 @@ Each detail by the set it first appears in.
 
 **2012, [9392 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9392-1)**
 
-- The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm. (no)
+- The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm. (works)
 
 **2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
 
