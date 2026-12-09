@@ -749,7 +749,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const m = parts[control].matrix;
     const points = [at[control].clone()];
     for (const k of [0, 1, 2]) for (const way of [1, -1]) points.push(at[control].clone().addScaledVector(new Vector3().setFromMatrixColumn(m, k).normalize(), way * GRAB));
-    if (aim < 0 && kin.hingeStuck(body, points)) return null;
+    if (aim < 0 && (!kin.parentLink(body) || kin.hingeStuck(body, points))) return null;
     const motion = kin.jointMotion(aim >= 0 ? aim : kin.parentLink(body)!.joint, false);
     if (!motion) return null;
     const speeds = points.map((point) => kin.pointVelocity(motion, body, point.clone().applyMatrix4(kin.poses[body])));
@@ -776,9 +776,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // the control's origin instead, they locked the 42021 Snowmobile's ski arms, which the push's own
   // holds leave free, and the push went on another joint.
   const aimFor = (body: number, control: number) => {
-    // The frame of a model that stands on a ground body (decision 717): pushed, it turns on the
-    // joints down to that body (see aimJoint), as a slewing machine's superstructure slews.
-    if (body === 0 && kin.groundBody() > 0) return aimJoint(kin, body, at[control].clone().applyMatrix4(kin.poses[body]));
+    // The frame of a model that stands on a ground body (decision 717): pushed by a structure part (a
+    // hand on the superstructure, not a knob read into it), it turns on the joints down to that body
+    // (see aimJoint), as a slewing machine's superstructure slews.
+    if (body === 0 && kin.groundBody() > 0) return mech.roles[control] === 'structure' ? aimJoint(kin, body, at[control].clone().applyMatrix4(kin.poses[body])) : -1;
     const link = kin.parentLink(body);
     if (!link) return -1;
     const g = (grabOf(body, control)?.grab ?? at[control]).clone().applyMatrix4(kin.poses[body]);
@@ -1340,6 +1341,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const noGrab = () => !fn.together && isPushed(worked(c)) && grabOf(worked(c), c) === null;
         // Whether the control can move, in the model as it's now worked out.
         const controlGoes = () => {
+          // The frame of a model that stands on a ground body goes on its aim joint (see aimFor).
+          if (worked(c) === 0 && kin.groundBody() > 0) return !fn.together && aimFor(0, c) >= 0;
           const link = kin.parentLink(worked(c));
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null || noGrab());
         };

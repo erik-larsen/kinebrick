@@ -2815,8 +2815,8 @@ export class Kinematics {
     const weight = cands.map((j) => partsOn[this.mech.joints[j].bodyA] + partsOn[this.mech.joints[j].bodyB]);
     const tier: Tier = { cost: (z) => cands.map((j, k) => weight[k] * this.basisJointRate(z, j, basis, rateOf)), sparse: true };
     // Before that, the tiers that come before turning in the drag's own choice (see leastTiers): what's mounted
-    // on the car, its steering, friction pins, the housing, a car on two tyres kept from turning, and the ground
-    // body kept where it is (see groundBody). The rule takes the place of the turning tiers only: else the 42123
+    // on the car, its steering, friction pins, the housing, a car on two tyres kept from turning, and a ground
+    // body kept from turning (see groundBody). The rule takes the place of the turning tiers only: else the 42123
     // McLaren Senna GTR, on two of its tyres, slid and swung round on them, its drive train held, where rolling
     // straight would turn it.
     const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 6);
@@ -3828,15 +3828,17 @@ export class Kinematics {
     // it as freely as roll (the 42021 Snowmobile, on one track wheel, sank 23.6 LDU as it rolled).
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
-    // Parked: the frame kept where it is, or where the model stands on another body, that body (see
-    // groundBody): a slewing machine's undercarriage stays on the ground as its superstructure turns.
-    const parkedBody = this.groundBody();
+    // Parked: the frame kept where it is, and where the model stands on another body (see
+    // groundBody), that body too.
+    const parkedBodies = this.groundBody() > 0 ? [0, this.groundBody()] : [0];
     const frameStill = inBasis(
-      Array.from({ length: 6 }, (_, k) => {
-        const row = new BodyRow(n);
-        row.set(6 * parkedBody + k, 1);
-        return row;
-      }),
+      parkedBodies.flatMap((b) =>
+        Array.from({ length: 6 }, (_, k) => {
+          const row = new BodyRow(n);
+          row.set(6 * b + k, 1);
+          return row;
+        }),
+      ),
       basis,
     );
     const springs = grounded ? inBasis(this.springRows(), basis) : [];
@@ -6003,11 +6005,15 @@ export class Kinematics {
   private motionChoices(joint: number, all: number[][], rate: (z: number[]) => number, size: (z: number[]) => number[], tiers?: Tier[]): { motion: number[] | null; parked: number[] | null } {
     const basis = this.treeBasis();
     const smallest = (motions: number[][]) => (tiers ? leastTurning(motions, rate, tiers) : smallestTurning(motions, rate, size));
-    // The motions that leave the frame (body 0) where it is: the mixes with no frame part. Or, where
-    // the model stands on a ground body (see groundBody), that body: the 42053 Volvo EW160E and the
-    // 8837 Pneumatic Excavator slew their superstructure over a chassis that stays on its tyres.
-    const parkOn = this.groundBody();
-    const frameRows = dotsWith(basis.slice(6 * parkOn, 6 * parkOn + 6), all);
+    // The motions that leave the frame (body 0) where it is: the mixes with no frame part. Where the
+    // model stands on a ground body (see groundBody), that body too: what turns neither (a boom, the
+    // steering) is parked; what can only slew the superstructure or swing the undercarriage round
+    // under it (a slew), or move the whole machine (a drive), is left to the tiers, the last of which
+    // keeps the ground body from turning (see leastTiers). Parked on the ground body alone, a drive
+    // through the turntable's middle slewed the superstructure rather than drive the tracks (the
+    // 42042 Crawler Crane), and the 8837's steering knob, whose gear crosses the turntable, slewed it.
+    const ground = this.groundBody();
+    const frameRows = ground > 0 ? dotsWith([...basis.slice(0, 6), ...basis.slice(6 * ground, 6 * ground + 6)], all) : dotsWith(basis.slice(0, 6), all);
     const still = all.length ? orthonormalize(mixes(all, nullSpace(frameRows, all.length))) : [];
     // Least motion: of those, the ones in which no tyre on the ground scrubs or lifts, if any
     // turns the joint, as the frame is kept still if it can be: all or nothing. A motion that
@@ -6212,12 +6218,6 @@ export class Kinematics {
     // the ground, swung it round the other rear wheel and tipped it forward.
     const tipping = this.contactTreads.length > 0 && this.contactTreads.length < 3;
     const frameTurning = (z: number[]) => (tipping ? [0, 1, 2].map((k) => dot(basis[k], z)) : []);
-    // A model standing on a ground body (see groundBody) keeps that body where it is in the world, as
-    // its weight on its tracks or tyres would, before anything is weighed for turning against the
-    // frame: free-running tracks let the 42006 Excavator's undercarriage turn on the spot, scrubbing
-    // nothing (a track stands on the ground by the middle of its run), which parking alone allowed.
-    const ground = this.groundBody();
-    const groundStill = (z: number[]) => (ground > 0 ? [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * ground + k], z)) : []);
     // A resting body following its support as the loops close (see advance): its joints' turning costs
     // nothing either.
     const followed = this.closingFollowers;
@@ -6233,7 +6233,15 @@ export class Kinematics {
             return [w[b] - w[a], w[b + 1] - w[a + 1], w[b + 2] - w[a + 2]];
           })
       : size;
-    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundStill }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    // Where the model stands on a ground body (see groundBody), that body kept from turning in the
+    // world, before anything is weighed for turning against the frame: every tier is measured against
+    // the frame, so a slew could turn the superstructure or swing the undercarriage round on the
+    // ground under it, and free-running tracks let the 42006 Excavator's turn on the spot at less
+    // cost. Its turning only, not its moving: a drive through the turntable's middle (the 42042
+    // Crawler Crane's) rolls the machine, which moves that body without turning it, rather than slew.
+    const ground = this.groundBody();
+    const groundTurning = (z: number[]) => (ground > 0 ? [0, 1, 2].map((k) => dot(basis[6 * ground + k], z)) : []);
+    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // The radius of the circle the frame's origin is driving round right now, Infinity when

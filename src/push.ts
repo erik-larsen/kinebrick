@@ -55,7 +55,9 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: numb
   // way to aim one, and on a big model each takes seconds to find.
   const motion = kin.jointMotionForAim(joint);
   if (!motion) return null;
-  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, kin.standingBody(body), g));
+  // Against the frame (body 0), or what the main model stands on (decision 717).
+  const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
+  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, against, g));
   return v.length() < 1e-6 ? null : v.normalize();
 }
 
