@@ -1,36 +1,114 @@
 {
   "set": "8837-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:17:29.203Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:55:59.583Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 4,
       "model": "omr/8837-1 Pneumatic Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 100,
+      "load": 7.4,
       "runs": [
+        {
+          "controlMoved": 59.8,
+          "moves": [
+            [
+              19,
+              21.5
+            ],
+            [
+              16,
+              31.1
+            ],
+            [
+              23,
+              31.1
+            ],
+            [
+              230,
+              19.9
+            ],
+            [
+              15,
+              55.5
+            ]
+          ],
+          "stays": [
+            [
+              54,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 100,
+          "load": 7.4,
+          "reason": null
+        },
+        {
+          "controlMoved": 56.3,
+          "moves": [
+            [
+              19,
+              20.4
+            ],
+            [
+              16,
+              29.6
+            ],
+            [
+              23,
+              29.6
+            ],
+            [
+              230,
+              18.8
+            ],
+            [
+              15,
+              56.3
+            ]
+          ],
+          "stays": [
+            [
+              54,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 84,
+          "load": 7.1,
+          "reason": null
+        },
         {
           "controlMoved": 59.4,
           "moves": [
             [
               19,
-              21.4
+              21.3
             ],
             [
               16,
-              31
+              28.4
             ],
             [
               23,
-              31
+              28.4
             ],
             [
               230,
-              19.8
+              17.9
             ],
             [
               15,
-              59.4
+              53.7
             ]
           ],
           "stays": [
@@ -43,35 +121,68 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 64,
+          "load": 6.4,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/8837-1 Pneumatic Excavator.mpd",
+      "verdict": "plays",
+      "freezeMs": 69,
+      "load": 6.8,
+      "runs": [
+        {
+          "controlMoved": 176.5,
+          "moves": [
+            [
+              54,
+              165.3
+            ],
+            [
+              174,
+              381.9
+            ],
+            [
+              51,
+              176.5
+            ]
+          ],
+          "stays": [
+            [
+              19,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 69,
+          "load": 6.8,
           "reason": null
         },
         {
-          "controlMoved": 54.8,
+          "controlMoved": 175.4,
           "moves": [
             [
-              19,
-              19.6
+              54,
+              164.5
             ],
             [
-              16,
-              28.4
+              174,
+              382.3
             ],
             [
-              23,
-              28.4
-            ],
-            [
-              230,
-              18.3
-            ],
-            [
-              15,
-              54.8
+              51,
+              175.4
             ]
           ],
           "stays": [
             [
-              54,
+              19,
               0
             ]
           ],
@@ -79,6 +190,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 65,
+          "load": 6.9,
           "reason": null
         }
       ]
@@ -87,25 +200,43 @@
       "function": 6,
       "model": "omr/8837-1 Pneumatic Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 65,
+      "load": 6.4,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 174,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 57,
+          "load": 6.5,
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 174,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 6.2,
+          "reason": null
+        },
+        {
+          "controlMoved": 174.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 65,
+          "load": 6.4,
           "reason": null
         }
       ]

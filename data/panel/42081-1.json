@@ -1,14 +1,16 @@
 {
   "set": "42081-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:19:52.513Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:02:51.515Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 255,
+      "load": 12.3,
       "runs": [
         {
           "controlMoved": 0,
@@ -48,6 +50,8 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 255,
+          "load": 12.3,
           "reason": "the control did not move"
         },
         {
@@ -88,6 +92,8 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 246,
+          "load": 12.2,
           "reason": "the control did not move"
         }
       ]
@@ -96,21 +102,23 @@
       "function": 2,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
+      "freezeMs": 731,
+      "load": 12.3,
       "runs": [
         {
-          "controlMoved": 172.6,
+          "controlMoved": 146,
           "moves": [
             [
               464,
-              69
+              73.8
             ],
             [
               442,
-              19.8
+              21.1
             ],
             [
               1136,
-              138.3
+              147.9
             ]
           ],
           "stays": [
@@ -127,22 +135,24 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 221,
+          "load": 12.3,
           "reason": null
         },
         {
-          "controlMoved": 172.3,
+          "controlMoved": 151.6,
           "moves": [
             [
               464,
-              69
+              73.3
             ],
             [
               442,
-              19.8
+              21
             ],
             [
               1136,
-              138.3
+              147.4
             ]
           ],
           "stays": [
@@ -159,6 +169,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 731,
+          "load": 12.3,
           "reason": null
         }
       ]
@@ -167,17 +179,19 @@
       "function": 3,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
+      "freezeMs": 731,
+      "load": 12.9,
       "runs": [
         {
-          "controlMoved": 163.3,
+          "controlMoved": 179.9,
           "moves": [
             [
               1136,
-              44.4
+              46.3
             ],
             [
               506,
-              15.1
+              15.5
             ]
           ],
           "stays": [
@@ -190,18 +204,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 731,
+          "load": 12.9,
           "reason": null
         },
         {
-          "controlMoved": 169.3,
+          "controlMoved": 178.9,
           "moves": [
             [
               1136,
-              43.2
+              45.4
             ],
             [
               506,
-              14.8
+              15.3
             ]
           ],
           "stays": [
@@ -214,6 +230,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 658,
+          "load": 14.1,
           "reason": null
         }
       ]
@@ -222,17 +240,19 @@
       "function": 4,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
+      "freezeMs": 970,
+      "load": 13.3,
       "runs": [
         {
-          "controlMoved": 176.4,
+          "controlMoved": 165.4,
           "moves": [
             [
               315,
-              82.1
+              81.2
             ],
             [
               243,
-              46.3
+              45.8
             ]
           ],
           "stays": [
@@ -245,18 +265,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 970,
+          "load": 13.3,
           "reason": null
         },
         {
-          "controlMoved": 172.9,
+          "controlMoved": 168.6,
           "moves": [
             [
               315,
-              80.5
+              85.3
             ],
             [
               243,
-              45.3
+              48.3
             ]
           ],
           "stays": [
@@ -269,6 +291,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 366,
+          "load": 12.8,
           "reason": null
         }
       ]
@@ -277,13 +301,15 @@
       "function": 5,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
+      "freezeMs": 370,
+      "load": 12.3,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 153.8,
           "moves": [
             [
               621,
-              42.7
+              43.8
             ]
           ],
           "stays": [
@@ -300,14 +326,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 370,
+          "load": 12.3,
           "reason": null
         },
         {
-          "controlMoved": 174.6,
+          "controlMoved": 155.7,
           "moves": [
             [
               621,
-              42.7
+              44
             ]
           ],
           "stays": [
@@ -324,6 +352,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 223,
+          "load": 13.2,
           "reason": null
         }
       ]
@@ -332,25 +362,31 @@
       "function": 6,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
+      "freezeMs": 277,
+      "load": 13,
       "runs": [
         {
-          "controlMoved": 168.4,
+          "controlMoved": 168.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 277,
+          "load": 13,
           "reason": null
         },
         {
-          "controlMoved": 168.5,
+          "controlMoved": 174,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 231,
+          "load": 13.1,
           "reason": null
         }
       ]
@@ -359,25 +395,31 @@
       "function": 7,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
+      "freezeMs": 229,
+      "load": 12.8,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 179.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 229,
+          "load": 12.8,
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 173.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 199,
+          "load": 12.8,
           "reason": null
         }
       ]

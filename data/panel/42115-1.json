@@ -1,46 +1,17 @@
 {
   "set": "42115-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:58:33.997Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:42:34.350Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p579, p439, p441, p323, p329)",
+      "freezeMs": 15848,
+      "load": 7.5,
       "runs": [
-        {
-          "controlMoved": 2,
-          "moves": [
-            [
-              579,
-              0
-            ],
-            [
-              439,
-              0
-            ],
-            [
-              441,
-              0
-            ],
-            [
-              323,
-              0
-            ],
-            [
-              329,
-              0
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
-        },
         {
           "controlMoved": 1.8,
           "moves": [
@@ -70,6 +41,41 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1511,
+          "load": 12.6,
+          "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
+        },
+        {
+          "controlMoved": 2.1,
+          "moves": [
+            [
+              579,
+              0
+            ],
+            [
+              439,
+              0
+            ],
+            [
+              441,
+              0
+            ],
+            [
+              323,
+              0
+            ],
+            [
+              329,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 15848,
+          "load": 7.5,
           "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
         }
       ]
@@ -77,20 +83,51 @@
     {
       "function": 3,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
-      "verdict": "does not play",
-      "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)",
+      "verdict": "plays",
+      "freezeMs": 29397,
+      "load": 3.8,
       "runs": [
         {
-          "controlMoved": 0,
-          "moves": [],
+          "controlMoved": 29.3,
+          "moves": [
+            [
+              1081,
+              29.3
+            ],
+            [
+              549,
+              10
+            ]
+          ],
           "stays": [],
           "paused": 0,
-          "kept": false,
-          "alone": false,
-          "notes": [
-            "page.click: Timeout 30000ms exceeded."
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 18943,
+          "load": 4.2,
+          "reason": null
+        },
+        {
+          "controlMoved": 28.3,
+          "moves": [
+            [
+              1081,
+              28.3
+            ],
+            [
+              549,
+              10
+            ]
           ],
-          "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)"
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 29397,
+          "load": 3.8,
+          "reason": null
         }
       ]
     },
@@ -99,6 +136,8 @@
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p1017, p894)",
+      "freezeMs": 30056,
+      "load": 6.8,
       "runs": [
         {
           "controlMoved": 34,
@@ -130,6 +169,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 30056,
+          "load": 6.8,
           "reason": "a listed part did not move (p1017, p894)"
         },
         {
@@ -162,6 +203,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 6327,
+          "load": 2.2,
           "reason": "a listed part did not move (p1017, p894)"
         }
       ]
@@ -170,15 +213,19 @@
       "function": 5,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
+      "freezeMs": 2318,
+      "load": 3.7,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 144.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2318,
+          "load": 3.7,
           "reason": null
         },
         {
@@ -189,6 +236,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1341,
+          "load": 5,
           "reason": null
         }
       ]
@@ -198,6 +247,8 @@
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 5150,
+      "load": 6.6,
       "runs": [
         {
           "controlMoved": 0,
@@ -212,6 +263,8 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 1377,
+          "load": 5.4,
           "reason": "the control did not move"
         },
         {
@@ -227,6 +280,8 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 5150,
+          "load": 6.6,
           "reason": "the control did not move"
         }
       ]

@@ -1,14 +1,16 @@
 {
   "set": "42038-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:45:29.220Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T21:27:11.317Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 191,
+      "load": 3.2,
       "runs": [
         {
           "controlMoved": 0,
@@ -46,6 +48,8 @@
           "notes": [
             "This part can't turn: it's jammed"
           ],
+          "freezeMs": 191,
+          "load": 3.2,
           "reason": "the control did not move"
         },
         {
@@ -84,6 +88,8 @@
           "notes": [
             "This part can't turn: it's jammed"
           ],
+          "freezeMs": 170,
+          "load": 3.3,
           "reason": "the control did not move"
         }
       ]
@@ -92,37 +98,39 @@
       "function": 2,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 164,
+      "load": 2.9,
       "runs": [
         {
-          "controlMoved": 166.2,
+          "controlMoved": 179.3,
           "moves": [
             [
               69,
-              166.9
+              171.4
             ],
             [
               67,
-              166.9
+              179.3
             ],
             [
               6,
-              166.9
+              179.3
             ],
             [
               111,
-              166.9
+              179.3
             ],
             [
               113,
-              176.9
+              179.3
             ],
             [
               112,
-              28.6
+              25.7
             ],
             [
               323,
-              41.9
+              37.4
             ]
           ],
           "stays": [
@@ -139,38 +147,40 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 152,
+          "load": 2.9,
           "reason": null
         },
         {
-          "controlMoved": 178.5,
+          "controlMoved": 175.4,
           "moves": [
             [
               69,
-              177.5
+              173.5
             ],
             [
               67,
-              177.5
+              173.5
             ],
             [
               6,
-              177.5
+              173.5
             ],
             [
               111,
-              177.5
+              173.5
             ],
             [
               113,
-              172.5
+              173.5
             ],
             [
               112,
-              28.8
+              25.7
             ],
             [
               323,
-              42.3
+              37.5
             ]
           ],
           "stays": [
@@ -187,6 +197,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 164,
+          "load": 2.9,
           "reason": null
         }
       ]
@@ -195,41 +207,43 @@
       "function": 3,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 419,
+      "load": 2.9,
       "runs": [
         {
-          "controlMoved": 174.7,
+          "controlMoved": 165.2,
           "moves": [
             [
               69,
-              171.1
+              165.6
             ],
             [
               71,
-              171.1
+              165.6
             ],
             [
               33,
-              171.5
+              165.6
             ],
             [
               46,
-              171.5
+              165.6
             ],
             [
               107,
-              174.7
+              165.2
             ],
             [
               862,
-              174.7
+              165.2
             ],
             [
               866,
-              33.1
+              30
             ],
             [
               888,
-              28.3
+              25.7
             ]
           ],
           "stays": [
@@ -246,42 +260,44 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 168,
+          "load": 2.9,
           "reason": null
         },
         {
-          "controlMoved": 177.9,
+          "controlMoved": 172.6,
           "moves": [
             [
               69,
-              176.5
+              167.9
             ],
             [
               71,
-              176.5
+              167.9
             ],
             [
               33,
-              176.5
+              167.9
             ],
             [
               46,
-              176.5
+              167.9
             ],
             [
               107,
-              177.9
+              166.6
             ],
             [
               862,
-              177.9
+              166.6
             ],
             [
               866,
-              32.8
+              30
             ],
             [
               888,
-              28.1
+              25.7
             ]
           ],
           "stays": [
@@ -298,6 +314,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 419,
+          "load": 2.9,
           "reason": null
         }
       ]
@@ -306,9 +324,11 @@
       "function": 4,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 420,
+      "load": 2.8,
       "runs": [
         {
-          "controlMoved": 42.8,
+          "controlMoved": 31.2,
           "moves": [
             [
               69,
@@ -320,10 +340,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 420,
+          "load": 2.8,
           "reason": null
         },
         {
-          "controlMoved": 37.3,
+          "controlMoved": 42.9,
           "moves": [
             [
               69,
@@ -335,10 +357,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 299,
+          "load": 2.9,
           "reason": null
         },
         {
-          "controlMoved": 54.4,
+          "controlMoved": 54.1,
           "moves": [
             [
               69,
@@ -350,6 +374,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 294,
+          "load": 2.8,
           "reason": null
         }
       ]
@@ -358,17 +384,19 @@
       "function": 5,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 129,
+      "load": 2.5,
       "runs": [
         {
-          "controlMoved": 171.7,
+          "controlMoved": 166.1,
           "moves": [
             [
               888,
-              171.7
+              166.1
             ],
             [
               866,
-              166.2
+              166.1
             ]
           ],
           "stays": [
@@ -381,18 +409,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 129,
+          "load": 2.5,
           "reason": null
         },
         {
-          "controlMoved": 178.5,
+          "controlMoved": 166.6,
           "moves": [
             [
               888,
-              178.5
+              166.6
             ],
             [
               866,
-              178.5
+              166.6
             ]
           ],
           "stays": [
@@ -405,18 +435,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 117,
+          "load": 2.4,
           "reason": null
         },
         {
-          "controlMoved": 170.7,
+          "controlMoved": 178,
           "moves": [
             [
               888,
-              170.7
+              178
             ],
             [
               866,
-              170.7
+              178
             ]
           ],
           "stays": [
@@ -429,6 +461,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 116,
+          "load": 2.3,
           "reason": null
         }
       ]
@@ -437,13 +471,15 @@
       "function": 6,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 134,
+      "load": 2.3,
       "runs": [
         {
-          "controlMoved": 162,
+          "controlMoved": 179.9,
           "moves": [
             [
               893,
-              161.9
+              179.9
             ]
           ],
           "stays": [
@@ -456,14 +492,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 121,
+          "load": 2.3,
           "reason": null
         },
         {
-          "controlMoved": 173.5,
+          "controlMoved": 174.1,
           "moves": [
             [
               893,
-              173.5
+              174.1
             ]
           ],
           "stays": [
@@ -476,14 +514,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 134,
+          "load": 2.3,
           "reason": null
         },
         {
-          "controlMoved": 176.4,
+          "controlMoved": 165.4,
           "moves": [
             [
               893,
-              176.4
+              165.4
             ]
           ],
           "stays": [
@@ -496,6 +536,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 134,
+          "load": 2.4,
           "reason": null
         }
       ]
@@ -504,33 +546,8 @@
       "function": 9,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 174,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 179.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        }
-      ]
-    },
-    {
-      "function": 11,
-      "model": "omr/42038-1 Arctic Truck.mpd",
-      "verdict": "plays",
+      "freezeMs": 131,
+      "load": 2.4,
       "runs": [
         {
           "controlMoved": 179.9,
@@ -540,6 +557,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 131,
+          "load": 2.4,
           "reason": null
         },
         {
@@ -550,16 +569,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 126,
+          "load": 2.3,
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 11,
+      "model": "omr/42038-1 Arctic Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 135,
+      "load": 2.4,
+      "runs": [
         {
-          "controlMoved": 166.5,
+          "controlMoved": 173.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 135,
+          "load": 2.4,
+          "reason": null
+        },
+        {
+          "controlMoved": 174,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 132,
+          "load": 2.6,
+          "reason": null
+        },
+        {
+          "controlMoved": 167.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 132,
+          "load": 2.6,
           "reason": null
         }
       ]

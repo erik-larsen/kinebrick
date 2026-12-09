@@ -1,52 +1,54 @@
 {
   "set": "42042-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:56:16.515Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T21:34:55.105Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 739,
+      "load": 2.9,
       "runs": [
         {
-          "controlMoved": 154.7,
+          "controlMoved": 174,
           "moves": [
             [
               586,
-              154.7
+              174
             ],
             [
               522,
-              173.2
+              172.8
             ],
             [
               526,
-              173.2
+              172.8
             ],
             [
               529,
-              173.2
+              172.8
             ],
             [
               569,
-              173.2
+              172.8
             ],
             [
               584,
-              173.2
+              172.8
             ],
             [
               602,
-              173.2
+              172.8
             ],
             [
               605,
-              173.2
+              172.8
             ],
             [
               582,
-              173.2
+              172.8
             ]
           ],
           "stays": [],
@@ -54,46 +56,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 676,
+          "load": 2.7,
           "reason": null
         },
         {
-          "controlMoved": 150,
+          "controlMoved": 168.6,
           "moves": [
             [
               586,
-              150
+              168.6
             ],
             [
               522,
-              172.8
+              169.6
             ],
             [
               526,
-              172.8
+              169.6
             ],
             [
               529,
-              172.8
+              169.6
             ],
             [
               569,
-              172.8
+              169.6
             ],
             [
               584,
-              172.8
+              169.6
             ],
             [
               602,
-              176.4
+              169.6
             ],
             [
               605,
-              176.4
+              169.6
             ],
             [
               582,
-              176.4
+              169.6
             ]
           ],
           "stays": [],
@@ -101,46 +105,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 716,
+          "load": 2.8,
           "reason": null
         },
         {
-          "controlMoved": 172.2,
+          "controlMoved": 171.9,
           "moves": [
             [
               586,
-              166.6
+              171.9
             ],
             [
               522,
-              173.3
+              171.6
             ],
             [
               526,
-              173.3
+              171.6
             ],
             [
               529,
-              176.7
+              171.6
             ],
             [
               569,
-              176.7
+              171.6
             ],
             [
               584,
-              179.6
+              171.6
             ],
             [
               602,
-              179.6
+              171.6
             ],
             [
               605,
-              179.6
+              171.6
             ],
             [
               582,
-              175.9
+              171.6
             ]
           ],
           "stays": [],
@@ -148,6 +154,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 739,
+          "load": 2.9,
           "reason": null
         }
       ]
@@ -156,45 +164,47 @@
       "function": 2,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 866,
+      "load": 3.2,
       "runs": [
         {
-          "controlMoved": 112.7,
+          "controlMoved": 175.3,
           "moves": [
             [
               576,
-              179.8
+              173.7
             ],
             [
               710,
-              167.4
+              166.4
             ],
             [
               45,
-              173.6
+              155.9
             ],
             [
               97,
-              178.1
+              167
             ],
             [
               154,
-              177.8
+              169.5
             ],
             [
               147,
-              179.9
+              174.5
             ],
             [
               205,
-              179
+              175.2
             ],
             [
               141,
-              178.2
+              175.8
             ],
             [
               199,
-              177.3
+              176.6
             ]
           ],
           "stays": [
@@ -211,46 +221,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 712,
+          "load": 2.8,
           "reason": null
         },
         {
-          "controlMoved": 117,
+          "controlMoved": 168.1,
           "moves": [
             [
               576,
-              154.5
+              163.9
             ],
             [
               710,
-              166.5
+              163.4
             ],
             [
               45,
-              179.2
+              176.7
             ],
             [
               97,
-              178.1
+              179.5
             ],
             [
               154,
-              178.6
+              169.4
             ],
             [
               147,
-              178.7
+              177.1
             ],
             [
               205,
-              177.9
+              177.8
             ],
             [
               141,
-              177
+              178.5
             ],
             [
               199,
-              176.2
+              179.1
             ]
           ],
           "stays": [
@@ -267,6 +279,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 866,
+          "load": 3.2,
           "reason": null
         }
       ]
@@ -275,66 +289,20 @@
       "function": 3,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p141 by 4.9)",
+      "reason": "a part listed to stay moved (p141 by 4.6); then a part listed to stay moved (p141 by 4.5)",
+      "freezeMs": 920,
+      "load": 3.2,
       "runs": [
         {
-          "controlMoved": 174.7,
+          "controlMoved": 115.2,
           "moves": [
             [
               577,
-              178
+              168.5
             ],
             [
               581,
-              167.2
-            ],
-            [
-              588,
-              167
-            ],
-            [
-              639,
-              167.4
-            ],
-            [
-              499,
-              171.2
-            ],
-            [
-              636,
-              179.8
-            ],
-            [
-              648,
-              178.5
-            ],
-            [
-              132,
-              256.7
-            ]
-          ],
-          "stays": [
-            [
-              141,
-              4.9
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "a part listed to stay moved (p141 by 4.9)"
-        },
-        {
-          "controlMoved": 166.6,
-          "moves": [
-            [
-              577,
-              175.2
-            ],
-            [
-              581,
-              173.8
+              174.7
             ],
             [
               588,
@@ -342,36 +310,88 @@
             ],
             [
               639,
-              171.6
+              177.4
             ],
             [
               499,
-              173.6
+              176.5
             ],
             [
               636,
-              179
+              178.4
             ],
             [
               648,
-              177.8
+              176.6
             ],
             [
               132,
-              255.2
+              240.6
             ]
           ],
           "stays": [
             [
               141,
-              4.9
+              4.6
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p141 by 4.9)"
+          "freezeMs": 920,
+          "load": 3.2,
+          "reason": "a part listed to stay moved (p141 by 4.6)"
+        },
+        {
+          "controlMoved": 170.2,
+          "moves": [
+            [
+              577,
+              170
+            ],
+            [
+              581,
+              179.5
+            ],
+            [
+              588,
+              160.3
+            ],
+            [
+              639,
+              165.1
+            ],
+            [
+              499,
+              173.1
+            ],
+            [
+              636,
+              171.8
+            ],
+            [
+              648,
+              173.7
+            ],
+            [
+              132,
+              238.3
+            ]
+          ],
+          "stays": [
+            [
+              141,
+              4.5
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 681,
+          "load": 3.2,
+          "reason": "a part listed to stay moved (p141 by 4.5)"
         }
       ]
     },
@@ -379,37 +399,39 @@
       "function": 5,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 656,
+      "load": 3,
       "runs": [
         {
-          "controlMoved": 133.1,
+          "controlMoved": 164.1,
           "moves": [
             [
               578,
-              155.3
+              165.6
             ],
             [
               530,
-              162.6
+              170.4
             ],
             [
               797,
-              166.7
+              152
             ],
             [
               724,
-              179.4
+              160.3
             ],
             [
               720,
-              171.4
+              173.6
             ],
             [
               719,
-              173.1
+              174.6
             ],
             [
               1206,
-              77
+              75.6
             ]
           ],
           "stays": [
@@ -426,38 +448,40 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 656,
+          "load": 3,
           "reason": null
         },
         {
-          "controlMoved": 160.1,
+          "controlMoved": 180,
           "moves": [
             [
               578,
-              159.4
+              171.4
             ],
             [
               530,
-              163.6
+              166.3
             ],
             [
               797,
-              161.6
+              154.9
             ],
             [
               724,
-              172.9
+              155.8
             ],
             [
               720,
-              167.3
+              173
             ],
             [
               719,
-              168.8
+              174.1
             ],
             [
               1206,
-              76.9
+              75
             ]
           ],
           "stays": [
@@ -474,6 +498,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 415,
+          "load": 2.9,
           "reason": null
         }
       ]
@@ -482,76 +508,39 @@
       "function": 7,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 529,
+      "load": 2.9,
       "runs": [
         {
-          "controlMoved": 179.3,
+          "controlMoved": 174.8,
           "moves": [
             [
               1344,
-              175.5
+              176.8
             ],
             [
               1342,
-              172.7
+              164.7
             ],
             [
               1343,
-              37
+              36.1
             ],
             [
               1337,
-              54.2
+              52.2
             ],
             [
               1339,
-              53.1
+              51.6
             ],
             [
               1340,
-              52.1
+              51.2
             ],
             [
               1353,
-              51.3
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 175.8,
-          "moves": [
-            [
-              1344,
-              177.5
-            ],
-            [
-              1342,
-              166.6
-            ],
-            [
-              1343,
-              35.5
-            ],
-            [
-              1337,
-              51.7
-            ],
-            [
-              1339,
               51.1
-            ],
-            [
-              1340,
-              51.5
-            ],
-            [
-              1353,
-              51.9
             ]
           ],
           "stays": [],
@@ -559,6 +548,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 412,
+          "load": 3,
           "reason": null
         },
         {
@@ -566,31 +557,31 @@
           "moves": [
             [
               1344,
-              177
+              175
             ],
             [
               1342,
-              179.5
+              173.8
             ],
             [
               1343,
-              35.6
+              36.7
             ],
             [
               1337,
-              52.6
+              54.9
             ],
             [
               1339,
-              52.9
+              55.2
             ],
             [
               1340,
-              53.3
+              55.3
             ],
             [
               1353,
-              53.7
+              54.2
             ]
           ],
           "stays": [],
@@ -598,6 +589,49 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 509,
+          "load": 3,
+          "reason": null
+        },
+        {
+          "controlMoved": 173,
+          "moves": [
+            [
+              1344,
+              175.2
+            ],
+            [
+              1342,
+              174.2
+            ],
+            [
+              1343,
+              36.5
+            ],
+            [
+              1337,
+              53.2
+            ],
+            [
+              1339,
+              52.1
+            ],
+            [
+              1340,
+              51.5
+            ],
+            [
+              1353,
+              51.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 529,
+          "load": 2.9,
           "reason": null
         }
       ]
@@ -606,35 +640,43 @@
       "function": 9,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 543,
+      "load": 2.9,
       "runs": [
         {
-          "controlMoved": 162.5,
+          "controlMoved": 164,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 543,
+          "load": 2.9,
           "reason": null
         },
         {
-          "controlMoved": 153.2,
+          "controlMoved": 174.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 244,
+          "load": 2.8,
           "reason": null
         },
         {
-          "controlMoved": 173.9,
+          "controlMoved": 178.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 247,
+          "load": 3.1,
           "reason": null
         }
       ]

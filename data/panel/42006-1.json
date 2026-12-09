@@ -1,20 +1,22 @@
 {
   "set": "42006-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:30:15.512Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T21:20:11.593Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 372,
+      "load": 4.5,
       "runs": [
         {
-          "controlMoved": 168.1,
+          "controlMoved": 179.9,
           "moves": [
             [
               237,
-              168.1
+              179.9
             ]
           ],
           "stays": [],
@@ -22,14 +24,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 191,
+          "load": 4.6,
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.9,
           "moves": [
             [
               237,
-              180
+              179.9
             ]
           ],
           "stays": [],
@@ -37,14 +41,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 372,
+          "load": 4.5,
           "reason": null
         },
         {
-          "controlMoved": 167,
+          "controlMoved": 164.9,
           "moves": [
             [
               237,
-              167
+              164.9
             ]
           ],
           "stays": [],
@@ -52,6 +58,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 182,
+          "load": 4.1,
           "reason": null
         }
       ]
@@ -60,21 +68,23 @@
       "function": 2,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 235,
+      "load": 3.6,
       "runs": [
         {
-          "controlMoved": 171.4,
+          "controlMoved": 172.7,
           "moves": [
             [
               206,
-              172.5
+              158.3
             ],
             [
               361,
-              24.7
+              22.5
             ],
             [
               389,
-              58.7
+              53
             ]
           ],
           "stays": [
@@ -87,22 +97,24 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 190,
+          "load": 3.6,
           "reason": null
         },
         {
-          "controlMoved": 165.2,
+          "controlMoved": 165.3,
           "moves": [
             [
               206,
-              179.7
+              156.4
             ],
             [
               361,
-              24.7
+              22.4
             ],
             [
               389,
-              58.5
+              52.8
             ]
           ],
           "stays": [
@@ -115,6 +127,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 235,
+          "load": 3.6,
           "reason": null
         }
       ]
@@ -123,21 +137,23 @@
       "function": 3,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 679,
+      "load": 3.2,
       "runs": [
         {
           "controlMoved": 168.7,
           "moves": [
             [
               250,
-              151.2
+              178.9
             ],
             [
               458,
-              34.4
+              31.7
             ],
             [
               486,
-              22.6
+              20.9
             ]
           ],
           "stays": [
@@ -150,22 +166,24 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 374,
+          "load": 3.5,
           "reason": null
         },
         {
-          "controlMoved": 168.3,
+          "controlMoved": 169.9,
           "moves": [
             [
               250,
-              150.5
+              166.9
             ],
             [
               458,
-              34.7
+              31.6
             ],
             [
               486,
-              22.9
+              20.8
             ]
           ],
           "stays": [
@@ -178,7 +196,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 679,
+          "load": 3.2,
           "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42006-1 Excavator.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "freezeMs": 657,
+      "load": 3.1,
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              316,
+              231.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 657,
+          "load": 3.1,
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              316,
+              231.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 248,
+          "load": 3.4,
+          "reason": "the control did not move"
         }
       ]
     },
@@ -186,35 +250,43 @@
       "function": 6,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 137,
+      "load": 3.1,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 179.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 129,
+          "load": 3.3,
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 137,
+          "load": 3.1,
           "reason": null
         },
         {
-          "controlMoved": 167.2,
+          "controlMoved": 166.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 132,
+          "load": 3.4,
           "reason": null
         }
       ]

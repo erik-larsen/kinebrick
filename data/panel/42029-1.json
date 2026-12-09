@@ -1,36 +1,38 @@
 {
   "set": "42029-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:35:30.743Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T21:24:23.590Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 912,
+      "load": 3.4,
       "runs": [
         {
-          "controlMoved": 69,
+          "controlMoved": 69.4,
           "moves": [
             [
               437,
-              33
+              53.9
             ],
             [
               415,
-              26.1
+              60.6
             ],
             [
               405,
-              5.7
+              17.6
             ],
             [
               800,
-              8.2
+              26.6
             ],
             [
               804,
-              8.2
+              21
             ]
           ],
           "stays": [
@@ -43,6 +45,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 397,
+          "load": 3.6,
+          "reason": null
+        },
+        {
+          "controlMoved": 69,
+          "moves": [
+            [
+              437,
+              33.2
+            ],
+            [
+              415,
+              39.3
+            ],
+            [
+              405,
+              11.9
+            ],
+            [
+              800,
+              19.9
+            ],
+            [
+              804,
+              22.5
+            ]
+          ],
+          "stays": [
+            [
+              1143,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 314,
+          "load": 3.4,
           "reason": null
         },
         {
@@ -50,23 +92,23 @@
           "moves": [
             [
               437,
-              38.8
+              33.2
             ],
             [
               415,
-              44.4
+              28.4
             ],
             [
               405,
-              13.2
+              9
             ],
             [
               800,
-              19.2
+              15.4
             ],
             [
               804,
-              21.5
+              17.7
             ]
           ],
           "stays": [
@@ -79,42 +121,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 69.1,
-          "moves": [
-            [
-              437,
-              33.1
-            ],
-            [
-              415,
-              25.3
-            ],
-            [
-              405,
-              7.8
-            ],
-            [
-              800,
-              14.3
-            ],
-            [
-              804,
-              17.6
-            ]
-          ],
-          "stays": [
-            [
-              1143,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 912,
+          "load": 3.4,
           "reason": null
         }
       ]
@@ -123,9 +131,11 @@
       "function": 2,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 468,
+      "load": 3.3,
       "runs": [
         {
-          "controlMoved": 162.1,
+          "controlMoved": 174.1,
           "moves": [],
           "stays": [
             [
@@ -137,10 +147,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 312,
+          "load": 3.4,
           "reason": null
         },
         {
-          "controlMoved": 162,
+          "controlMoved": 174,
           "moves": [],
           "stays": [
             [
@@ -152,10 +164,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 468,
+          "load": 3.3,
           "reason": null
         },
         {
-          "controlMoved": 159.4,
+          "controlMoved": 157.5,
           "moves": [],
           "stays": [
             [
@@ -167,6 +181,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 462,
+          "load": 3.3,
           "reason": null
         }
       ]
@@ -175,33 +191,81 @@
       "function": 3,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 494,
+      "load": 3.6,
       "runs": [
         {
-          "controlMoved": 153.5,
+          "controlMoved": 179.9,
           "moves": [
             [
               457,
-              160.8
+              173
             ],
             [
               356,
-              179
+              159.5
             ],
             [
               367,
-              171.4
+              149.8
             ],
             [
               828,
-              160.9
+              160.3
             ],
             [
               690,
-              176.6
+              171.1
             ],
             [
               698,
-              17.3
+              16.5
+            ],
+            [
+              702,
+              16.9
+            ]
+          ],
+          "stays": [
+            [
+              674,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 478,
+          "load": 3.4,
+          "reason": null
+        },
+        {
+          "controlMoved": 164.6,
+          "moves": [
+            [
+              457,
+              164.6
+            ],
+            [
+              356,
+              174.8
+            ],
+            [
+              367,
+              178.4
+            ],
+            [
+              828,
+              169
+            ],
+            [
+              690,
+              177.7
+            ],
+            [
+              698,
+              17.6
             ],
             [
               702,
@@ -218,50 +282,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 170.1,
-          "moves": [
-            [
-              457,
-              159.6
-            ],
-            [
-              356,
-              158.8
-            ],
-            [
-              367,
-              172.7
-            ],
-            [
-              828,
-              173.2
-            ],
-            [
-              690,
-              158.1
-            ],
-            [
-              698,
-              17.1
-            ],
-            [
-              702,
-              17.4
-            ]
-          ],
-          "stays": [
-            [
-              674,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 494,
+          "load": 3.6,
           "reason": null
         }
       ]
@@ -270,35 +292,43 @@
       "function": 4,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 3888,
+      "load": 3.5,
       "runs": [
         {
-          "controlMoved": 177.1,
+          "controlMoved": 177.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 504,
+          "load": 3.7,
           "reason": null
         },
         {
-          "controlMoved": 169.6,
+          "controlMoved": 175.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3888,
+          "load": 3.5,
           "reason": null
         },
         {
-          "controlMoved": 175.1,
+          "controlMoved": 168.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3804,
+          "load": 3.2,
           "reason": null
         }
       ]
@@ -307,13 +337,15 @@
       "function": 5,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 3925,
+      "load": 3.4,
       "runs": [
         {
-          "controlMoved": 34,
+          "controlMoved": 34.1,
           "moves": [
             [
               111,
-              2
+              1.9
             ],
             [
               48,
@@ -330,6 +362,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3925,
+          "load": 3.4,
           "reason": null
         },
         {
@@ -354,6 +388,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 582,
+          "load": 4.2,
           "reason": null
         },
         {
@@ -378,6 +414,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 528,
+          "load": 3.7,
           "reason": null
         }
       ]
@@ -386,33 +424,35 @@
       "function": 6,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 444,
+      "load": 3.3,
       "runs": [
         {
-          "controlMoved": 174.9,
+          "controlMoved": 167.8,
           "moves": [
             [
               50,
-              171.5
+              170.7
             ],
             [
               64,
-              171.5
+              169.5
             ],
             [
               55,
-              171.5
+              169.5
             ],
             [
               832,
-              171.5
+              169.5
             ],
             [
               837,
-              133.8
+              128.4
             ],
             [
               841,
-              169
+              175
             ]
           ],
           "stays": [
@@ -425,34 +465,36 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 363,
+          "load": 3.7,
           "reason": null
         },
         {
-          "controlMoved": 166.5,
+          "controlMoved": 164.4,
           "moves": [
             [
               50,
-              147.9
+              164.1
             ],
             [
               64,
-              147.9
+              164.1
             ],
             [
               55,
-              147.9
+              164.1
             ],
             [
               832,
-              147.9
+              164.1
             ],
             [
               837,
-              138.5
+              128.2
             ],
             [
               841,
-              178.4
+              175.6
             ]
           ],
           "stays": [
@@ -465,6 +507,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 444,
+          "load": 3.3,
           "reason": null
         }
       ]
@@ -473,25 +517,27 @@
       "function": 7,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 430,
+      "load": 3.2,
       "runs": [
         {
-          "controlMoved": 179,
+          "controlMoved": 173.5,
           "moves": [
             [
               49,
-              179.3
+              179.5
             ],
             [
               62,
-              179.3
+              179.5
             ],
             [
               597,
-              178.4
+              179.5
             ],
             [
               974,
-              83.1
+              75.4
             ]
           ],
           "stays": [
@@ -504,26 +550,28 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 430,
+          "load": 3.2,
           "reason": null
         },
         {
-          "controlMoved": 173.7,
+          "controlMoved": 169,
           "moves": [
             [
               49,
-              172.8
+              171.5
             ],
             [
               62,
-              172.8
+              171.5
             ],
             [
               597,
-              172.8
+              171.5
             ],
             [
               974,
-              83
+              75.3
             ]
           ],
           "stays": [
@@ -536,6 +584,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 283,
+          "load": 3.2,
           "reason": null
         }
       ]
@@ -544,13 +594,15 @@
       "function": 8,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 443,
+      "load": 3.2,
       "runs": [
         {
           "controlMoved": 104.4,
           "moves": [
             [
               951,
-              86.2
+              96.9
             ]
           ],
           "stays": [],
@@ -558,14 +610,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 279,
+          "load": 3.1,
           "reason": null
         },
         {
-          "controlMoved": 104.1,
+          "controlMoved": 104,
           "moves": [
             [
               951,
-              101.8
+              102
             ]
           ],
           "stays": [],
@@ -573,14 +627,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 427,
+          "load": 3.5,
           "reason": null
         },
         {
-          "controlMoved": 103.1,
+          "controlMoved": 96.6,
           "moves": [
             [
               951,
-              102.2
+              96.6
             ]
           ],
           "stays": [],
@@ -588,6 +644,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 443,
+          "load": 3.2,
           "reason": null
         }
       ]

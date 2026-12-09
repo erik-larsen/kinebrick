@@ -1,13 +1,15 @@
 {
   "set": "42082-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:07:32.407Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:20:03.870Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 2901,
+      "load": 9.3,
       "runs": [
         {
           "controlMoved": 180,
@@ -42,6 +44,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2430,
+          "load": 6.5,
           "reason": null
         },
         {
@@ -77,6 +81,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2376,
+          "load": 7,
           "reason": null
         },
         {
@@ -112,6 +118,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2901,
+          "load": 9.3,
           "reason": null
         }
       ]
@@ -120,13 +128,15 @@
       "function": 3,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 11549,
+      "load": 9.7,
       "runs": [
         {
-          "controlMoved": 165.6,
+          "controlMoved": 149.8,
           "moves": [
             [
               2284,
-              178.1
+              128.7
             ]
           ],
           "stays": [
@@ -139,14 +149,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 11549,
+          "load": 9.7,
           "reason": null
         },
         {
-          "controlMoved": 171.6,
+          "controlMoved": 143,
           "moves": [
             [
               2284,
-              175.9
+              122.5
             ]
           ],
           "stays": [
@@ -159,6 +171,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 11501,
+          "load": 10.6,
           "reason": null
         }
       ]
@@ -168,6 +182,8 @@
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 13579,
+      "load": 12.6,
       "runs": [
         {
           "controlMoved": 0,
@@ -186,11 +202,11 @@
             ],
             [
               1023,
-              5.3
+              5.4
             ],
             [
               824,
-              3.4
+              3.5
             ],
             [
               856,
@@ -198,7 +214,7 @@
             ],
             [
               989,
-              3.5
+              3.4
             ],
             [
               1021,
@@ -215,6 +231,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 11385,
+          "load": 10.7,
           "reason": "the control did not move"
         },
         {
@@ -234,11 +252,11 @@
             ],
             [
               1023,
-              5.3
+              5.4
             ],
             [
               824,
-              3.5
+              3.4
             ],
             [
               856,
@@ -246,11 +264,11 @@
             ],
             [
               989,
-              3.6
+              3.5
             ],
             [
               1021,
-              3.6
+              3.5
             ]
           ],
           "stays": [
@@ -263,6 +281,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 13579,
+          "load": 12.6,
           "reason": "the control did not move"
         }
       ]
@@ -270,20 +290,69 @@
     {
       "function": 5,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
-      "verdict": "does not play",
-      "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)",
+      "verdict": "plays",
+      "freezeMs": 31381,
+      "load": 12.5,
       "runs": [
         {
-          "controlMoved": 0,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": false,
-          "alone": false,
-          "notes": [
-            "page.click: Timeout 30000ms exceeded."
+          "controlMoved": 87.7,
+          "moves": [
+            [
+              2649,
+              64.8
+            ],
+            [
+              2941,
+              196.4
+            ]
           ],
-          "reason": "the viewer stopped answering (page.click: Timeout 30000ms exceeded.)"
+          "stays": [
+            [
+              824,
+              0
+            ],
+            [
+              2941,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 10850,
+          "load": 12.4,
+          "reason": null
+        },
+        {
+          "controlMoved": 90,
+          "moves": [
+            [
+              2649,
+              66.5
+            ],
+            [
+              2941,
+              201.7
+            ]
+          ],
+          "stays": [
+            [
+              824,
+              0
+            ],
+            [
+              2941,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 31381,
+          "load": 12.5,
+          "reason": null
         }
       ]
     },
@@ -292,6 +361,8 @@
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p3789)",
+      "freezeMs": 29325,
+      "load": 6,
       "runs": [
         {
           "controlMoved": 115.3,
@@ -306,6 +377,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 29325,
+          "load": 6,
           "reason": "a listed part did not move (p3789)"
         },
         {
@@ -321,6 +394,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 14850,
+          "load": 4.9,
           "reason": "a listed part did not move (p3789)"
         }
       ]

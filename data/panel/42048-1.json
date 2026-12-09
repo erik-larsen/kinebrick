@@ -1,24 +1,26 @@
 {
   "set": "42048-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:18:18.474Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T21:35:56.827Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42048-1 Race Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 70,
+      "load": 3.1,
       "runs": [
         {
-          "controlMoved": 37.6,
+          "controlMoved": 36,
           "moves": [
             [
               278,
-              40.2
+              39.4
             ],
             [
               215,
-              27.6
+              28.5
             ],
             [
               67,
@@ -39,38 +41,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 39.4,
-          "moves": [
-            [
-              278,
-              38
-            ],
-            [
-              215,
-              27.4
-            ],
-            [
-              67,
-              10
-            ]
-          ],
-          "stays": [
-            [
-              64,
-              0
-            ],
-            [
-              73,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 70,
+          "load": 3.1,
           "reason": null
         },
         {
@@ -78,11 +50,11 @@
           "moves": [
             [
               278,
-              39.6
+              39.8
             ],
             [
               215,
-              24.9
+              26.7
             ],
             [
               67,
@@ -103,6 +75,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 48,
+          "load": 3,
+          "reason": null
+        },
+        {
+          "controlMoved": 38.4,
+          "moves": [
+            [
+              278,
+              38.9
+            ],
+            [
+              215,
+              28.2
+            ],
+            [
+              67,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              64,
+              0
+            ],
+            [
+              73,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 53,
+          "load": 2.7,
           "reason": null
         }
       ]
@@ -111,29 +119,31 @@
       "function": 3,
       "model": "omr/42048-1 Race Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 57,
+      "load": 2.6,
       "runs": [
         {
-          "controlMoved": 161.5,
+          "controlMoved": 159.8,
           "moves": [
             [
               63,
+              159.8
+            ],
+            [
+              222,
+              170.7
+            ],
+            [
+              246,
+              170.7
+            ],
+            [
+              235,
               161.5
             ],
             [
-              222,
-              173.8
-            ],
-            [
-              246,
-              173.8
-            ],
-            [
-              235,
-              167.7
-            ],
-            [
               233,
-              19.7
+              19.4
             ]
           ],
           "stays": [],
@@ -141,30 +151,32 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 57,
+          "load": 2.6,
           "reason": null
         },
         {
-          "controlMoved": 162.7,
+          "controlMoved": 158.8,
           "moves": [
             [
               63,
-              162.7
+              158.8
             ],
             [
               222,
-              170
+              171.1
             ],
             [
               246,
-              170
+              171.1
             ],
             [
               235,
-              163.8
+              162.2
             ],
             [
               233,
-              19.5
+              19.4
             ]
           ],
           "stays": [],
@@ -172,6 +184,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 2.6,
           "reason": null
         }
       ]
@@ -180,7 +194,21 @@
       "function": 4,
       "model": "omr/42048-1 Race Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 60,
+      "load": 2.4,
       "runs": [
+        {
+          "controlMoved": 179.8,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 53,
+          "load": 2.5,
+          "reason": null
+        },
         {
           "controlMoved": 179.9,
           "moves": [],
@@ -189,26 +217,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 60,
+          "load": 2.4,
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174.1,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 56,
+          "load": 2.4,
           "reason": null
         }
       ]

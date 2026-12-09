@@ -1,52 +1,54 @@
 {
   "set": "42112-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:39:25.902Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:28:00.725Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 1023,
+      "load": 10.7,
       "runs": [
         {
-          "controlMoved": 41.6,
+          "controlMoved": 41.7,
           "moves": [
             [
               147,
-              39.3
+              40.3
             ],
             [
               61,
-              14.6
+              14.5
             ],
             [
               65,
-              14.6
+              14.5
             ],
             [
               69,
-              9.9
+              10.1
             ],
             [
               77,
-              9.8
+              10.2
             ],
             [
               694,
-              20.2
+              18.6
             ],
             [
               702,
-              20.4
+              20.2
             ],
             [
               692,
-              12.6
+              13.1
             ],
             [
               700,
-              13.6
+              13.2
             ]
           ],
           "stays": [
@@ -67,26 +69,28 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 436,
+          "load": 11.3,
           "reason": null
         },
         {
-          "controlMoved": 40.8,
+          "controlMoved": 41.9,
           "moves": [
             [
               147,
-              37.2
+              36.8
             ],
             [
               61,
-              14.1
+              14.2
             ],
             [
               65,
-              14.1
+              14.2
             ],
             [
               69,
-              10
+              9.3
             ],
             [
               77,
@@ -94,19 +98,19 @@
             ],
             [
               694,
-              18.1
+              18.2
             ],
             [
               702,
-              19.6
+              19.7
             ],
             [
               692,
-              11.9
+              12
             ],
             [
               700,
-              12.9
+              13
             ]
           ],
           "stays": [
@@ -127,46 +131,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 327,
+          "load": 11.2,
           "reason": null
         },
         {
-          "controlMoved": 41,
+          "controlMoved": 41.8,
           "moves": [
             [
               147,
-              38.9
+              38.4
             ],
             [
               61,
-              15.4
+              15.5
             ],
             [
               65,
-              14.6
+              15.2
             ],
             [
               69,
-              9.7
+              9.6
             ],
             [
               77,
-              9.7
+              9.6
             ],
             [
               694,
-              18.7
+              18.5
             ],
             [
               702,
-              20.3
+              21.9
             ],
             [
               692,
-              12.5
+              12.9
             ],
             [
               700,
-              13.8
+              10.6
             ]
           ],
           "stays": [
@@ -187,6 +193,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1023,
+          "load": 10.7,
           "reason": null
         }
       ]
@@ -194,37 +202,34 @@
     {
       "function": 2,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
-      "verdict": "plays",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "freezeMs": 224,
+      "load": 11.2,
       "runs": [
         {
-          "controlMoved": 175.6,
+          "controlMoved": 176.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 224,
+          "load": 11.2,
           "reason": null
         },
         {
-          "controlMoved": 177.6,
+          "controlMoved": 176.5,
           "moves": [],
           "stays": [],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 179.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
+          "freezeMs": 183,
+          "load": 11.1,
+          "reason": "it stopped at an end without turning back"
         }
       ]
     },
@@ -232,70 +237,32 @@
       "function": 3,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "reason": "it stopped at an end without turning back",
+      "freezeMs": 2102,
+      "load": 10.6,
       "runs": [
         {
-          "controlMoved": 154.8,
+          "controlMoved": 94.3,
           "moves": [
             [
               249,
-              148.9
+              130.3
             ],
             [
               245,
-              174.5
+              169.8
             ],
             [
               17,
-              178.2
+              162.1
             ],
             [
               160,
-              178.2
+              154.3
             ],
             [
               139,
-              178.2
-            ],
-            [
-              176,
-              10
-            ]
-          ],
-          "stays": [
-            [
-              1006,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 167.8,
-          "moves": [
-            [
-              249,
-              167.8
-            ],
-            [
-              245,
-              177.2
-            ],
-            [
-              17,
-              177.2
-            ],
-            [
-              160,
-              177.2
-            ],
-            [
-              139,
-              174.5
+              154.3
             ],
             [
               176,
@@ -312,6 +279,50 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 177,
+          "load": 10.9,
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 141.5,
+          "moves": [
+            [
+              249,
+              141.5
+            ],
+            [
+              245,
+              169.9
+            ],
+            [
+              17,
+              162.1
+            ],
+            [
+              160,
+              154.8
+            ],
+            [
+              139,
+              146.5
+            ],
+            [
+              176,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              1006,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2102,
+          "load": 10.6,
           "reason": "it stopped at an end without turning back"
         }
       ]
@@ -320,9 +331,11 @@
       "function": 4,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 1831,
+      "load": 10.7,
       "runs": [
         {
-          "controlMoved": 39.1,
+          "controlMoved": 38.8,
           "moves": [
             [
               354,
@@ -334,10 +347,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1831,
+          "load": 10.7,
           "reason": null
         },
         {
-          "controlMoved": 39.6,
+          "controlMoved": 40.2,
           "moves": [
             [
               354,
@@ -349,6 +364,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1001,
+          "load": 10.6,
           "reason": null
         },
         {
@@ -364,6 +381,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1158,
+          "load": 10.1,
           "reason": null
         }
       ]
@@ -372,33 +391,35 @@
       "function": 6,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 2464,
+      "load": 12.5,
       "runs": [
         {
-          "controlMoved": 148.2,
+          "controlMoved": 83.8,
           "moves": [
             [
               347,
-              172.1
+              119.8
             ],
             [
               344,
-              170.7
+              144.2
             ],
             [
               342,
-              170.6
-            ],
-            [
-              352,
               166.3
             ],
             [
+              352,
+              171.4
+            ],
+            [
               361,
-              168.4
+              176.4
             ],
             [
               1118,
-              73
+              73.9
             ]
           ],
           "stays": [
@@ -415,34 +436,36 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1284,
+          "load": 10.7,
           "reason": null
         },
         {
-          "controlMoved": 170.7,
+          "controlMoved": 109.5,
           "moves": [
             [
               347,
-              173.9
+              145.5
             ],
             [
               344,
-              176.1
-            ],
-            [
-              342,
-              168.6
-            ],
-            [
-              352,
               170.3
             ],
             [
+              342,
+              169.4
+            ],
+            [
+              352,
+              171.7
+            ],
+            [
               361,
-              170
+              172.5
             ],
             [
               1118,
-              87.2
+              72.8
             ]
           ],
           "stays": [
@@ -459,6 +482,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2464,
+          "load": 12.5,
           "reason": null
         }
       ]
@@ -467,50 +492,56 @@
       "function": 7,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 2445,
+      "load": 12.3,
       "runs": [
         {
+          "controlMoved": 14.9,
+          "moves": [
+            [
+              589,
+              14.6
+            ],
+            [
+              600,
+              16.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2445,
+          "load": 12.3,
+          "reason": null
+        },
+        {
+          "controlMoved": 13.7,
+          "moves": [
+            [
+              589,
+              16.1
+            ],
+            [
+              600,
+              15
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 215,
+          "load": 13.8,
+          "reason": null
+        },
+        {
           "controlMoved": 16,
           "moves": [
             [
               589,
-              15.5
-            ],
-            [
-              600,
-              17.6
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 16.1,
-          "moves": [
-            [
-              589,
-              15.8
-            ],
-            [
-              600,
-              15.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 16,
-          "moves": [
-            [
-              589,
               17.6
             ],
             [
@@ -523,6 +554,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 929,
+          "load": 13.1,
           "reason": null
         }
       ]
@@ -531,13 +564,15 @@
       "function": 8,
       "model": "omr/42112-1 Concrete Mixer Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 1118,
+      "load": 12.2,
       "runs": [
         {
-          "controlMoved": 48.8,
+          "controlMoved": 47.3,
           "moves": [
             [
               559,
-              45.8
+              46.4
             ]
           ],
           "stays": [
@@ -554,14 +589,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 147,
+          "load": 12.9,
           "reason": null
         },
         {
-          "controlMoved": 47.8,
+          "controlMoved": 45.8,
           "moves": [
             [
               559,
-              46
+              45.5
             ]
           ],
           "stays": [
@@ -578,14 +615,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 224,
+          "load": 12.8,
           "reason": null
         },
         {
-          "controlMoved": 48.3,
+          "controlMoved": 47.9,
           "moves": [
             [
               559,
-              45.2
+              47.8
             ]
           ],
           "stays": [
@@ -602,6 +641,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1118,
+          "load": 12.2,
           "reason": null
         }
       ]

@@ -1,40 +1,42 @@
 {
   "set": "8448-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:10:30.956Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:54:57.797Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
+      "freezeMs": 3297,
+      "load": 8,
       "runs": [
         {
-          "controlMoved": 123,
+          "controlMoved": 122.7,
           "moves": [
             [
               415,
-              122.1
+              108
             ],
             [
               345,
-              17.7
+              18.9
             ],
             [
               365,
-              25.4
+              28
             ],
             [
               381,
-              25.9
+              29.3
             ],
             [
               475,
-              27.3
+              30
             ],
             [
               484,
-              27
+              30.2
             ]
           ],
           "stays": [
@@ -51,6 +53,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 414,
+          "load": 8.6,
+          "reason": null
+        },
+        {
+          "controlMoved": 123,
+          "moves": [
+            [
+              415,
+              104.9
+            ],
+            [
+              345,
+              18.3
+            ],
+            [
+              365,
+              27.4
+            ],
+            [
+              381,
+              27.3
+            ],
+            [
+              475,
+              27.6
+            ],
+            [
+              484,
+              27.5
+            ]
+          ],
+          "stays": [
+            [
+              478,
+              0
+            ],
+            [
+              481,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 3297,
+          "load": 8,
           "reason": null
         },
         {
@@ -58,51 +108,7 @@
           "moves": [
             [
               415,
-              117.4
-            ],
-            [
-              345,
-              21.1
-            ],
-            [
-              365,
-              32
-            ],
-            [
-              381,
-              23.8
-            ],
-            [
-              475,
-              24.5
-            ],
-            [
-              484,
-              24.3
-            ]
-          ],
-          "stays": [
-            [
-              478,
-              0
-            ],
-            [
-              481,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 123.1,
-          "moves": [
-            [
-              415,
-              117
+              122.8
             ],
             [
               345,
@@ -110,19 +116,19 @@
             ],
             [
               365,
-              32.1
-            ],
-            [
-              381,
               32.7
             ],
             [
+              381,
+              32.1
+            ],
+            [
               475,
-              32.3
+              33
             ],
             [
               484,
-              28.1
+              32.3
             ]
           ],
           "stays": [
@@ -139,6 +145,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1252,
+          "load": 7.7,
           "reason": null
         }
       ]
@@ -147,72 +155,35 @@
       "function": 2,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
+      "freezeMs": 3461,
+      "load": 9.6,
       "runs": [
         {
-          "controlMoved": 171.9,
+          "controlMoved": 151.7,
           "moves": [
             [
               236,
-              167.7
+              172.3
             ],
             [
               31,
-              177.9
+              137.6
             ],
             [
               100,
-              168.8
+              173.6
             ],
             [
               577,
-              173.8
+              163.9
             ],
             [
               692,
-              173.4
+              163.9
             ],
             [
               594,
-              18.2
-            ],
-            [
-              598,
-              18.4
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 179.8,
-          "moves": [
-            [
-              236,
-              177.1
-            ],
-            [
-              31,
-              178
-            ],
-            [
-              100,
-              179.1
-            ],
-            [
-              577,
-              172
-            ],
-            [
-              692,
-              179.9
-            ],
-            [
-              594,
-              18.8
+              19
             ],
             [
               598,
@@ -224,6 +195,49 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3461,
+          "load": 9.6,
+          "reason": null
+        },
+        {
+          "controlMoved": 172.3,
+          "moves": [
+            [
+              236,
+              172.3
+            ],
+            [
+              31,
+              173.5
+            ],
+            [
+              100,
+              173.5
+            ],
+            [
+              577,
+              163.8
+            ],
+            [
+              692,
+              163.8
+            ],
+            [
+              594,
+              19
+            ],
+            [
+              598,
+              19.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2705,
+          "load": 8,
           "reason": null
         }
       ]
@@ -232,17 +246,19 @@
       "function": 3,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
+      "freezeMs": 2734,
+      "load": 8.4,
       "runs": [
         {
-          "controlMoved": 27.6,
+          "controlMoved": 28,
           "moves": [
             [
               575,
-              9.6
+              10
             ],
             [
               486,
-              27.6
+              28
             ],
             [
               497,
@@ -259,6 +275,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2734,
+          "load": 8.4,
+          "reason": null
+        },
+        {
+          "controlMoved": 27.9,
+          "moves": [
+            [
+              575,
+              9.9
+            ],
+            [
+              486,
+              27.9
+            ],
+            [
+              497,
+              5
+            ]
+          ],
+          "stays": [
+            [
+              577,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 385,
+          "load": 9.2,
           "reason": null
         },
         {
@@ -287,34 +335,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 26,
-          "moves": [
-            [
-              575,
-              10
-            ],
-            [
-              486,
-              26
-            ],
-            [
-              497,
-              5
-            ]
-          ],
-          "stays": [
-            [
-              577,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 405,
+          "load": 9.2,
           "reason": null
         }
       ]
@@ -323,17 +345,19 @@
       "function": 4,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
+      "freezeMs": 1593,
+      "load": 9.8,
       "runs": [
         {
-          "controlMoved": 167.3,
+          "controlMoved": 174,
           "moves": [
             [
               481,
-              167.3
+              168
             ],
             [
               237,
-              167.3
+              168
             ]
           ],
           "stays": [
@@ -350,18 +374,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 372,
+          "load": 9.7,
           "reason": null
         },
         {
-          "controlMoved": 167.8,
+          "controlMoved": 168,
           "moves": [
             [
               481,
-              167.8
+              167.9
             ],
             [
               237,
-              167.8
+              167.9
             ]
           ],
           "stays": [
@@ -378,6 +404,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1593,
+          "load": 9.8,
           "reason": null
         }
       ]
@@ -386,14 +414,16 @@
       "function": 5,
       "model": "models/8448-Super Car.mpd",
       "verdict": "does not play",
-      "reason": "a listed part did not move (p384, p484); then it stopped at an end without turning back",
+      "reason": "a listed part did not move (p384, p484)",
+      "freezeMs": 2576,
+      "load": 9.6,
       "runs": [
         {
-          "controlMoved": 13.2,
+          "controlMoved": 13.9,
           "moves": [
             [
               370,
-              9.2
+              9.6
             ],
             [
               384,
@@ -401,7 +431,7 @@
             ],
             [
               475,
-              25.3
+              26.5
             ],
             [
               484,
@@ -413,14 +443,16 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1575,
+          "load": 9.8,
           "reason": "a listed part did not move (p384, p484)"
         },
         {
-          "controlMoved": 2.5,
+          "controlMoved": 13.1,
           "moves": [
             [
               370,
-              1.7
+              9.1
             ],
             [
               384,
@@ -428,7 +460,7 @@
             ],
             [
               475,
-              4.8
+              25.1
             ],
             [
               484,
@@ -437,10 +469,96 @@
           ],
           "stays": [],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 2576,
+          "load": 9.6,
+          "reason": "a listed part did not move (p384, p484)"
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "models/8448-Super Car.mpd",
+      "verdict": "plays",
+      "freezeMs": 2526,
+      "load": 9.4,
+      "runs": [
+        {
+          "controlMoved": 26.2,
+          "moves": [
+            [
+              1016,
+              14.4
+            ],
+            [
+              1017,
+              11.9
+            ],
+            [
+              1078,
+              17.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2526,
+          "load": 9.4,
+          "reason": null
+        },
+        {
+          "controlMoved": 25.9,
+          "moves": [
+            [
+              1016,
+              15.2
+            ],
+            [
+              1017,
+              12.4
+            ],
+            [
+              1078,
+              18.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 511,
+          "load": 8.3,
+          "reason": null
+        },
+        {
+          "controlMoved": 26,
+          "moves": [
+            [
+              1016,
+              26
+            ],
+            [
+              1017,
+              26
+            ],
+            [
+              1078,
+              38.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 602,
+          "load": 8.1,
+          "reason": null
         }
       ]
     }
