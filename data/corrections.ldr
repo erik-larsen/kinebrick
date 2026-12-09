@@ -700,6 +700,44 @@
 0 // Electric Train Motor 9V Bottom Cover: held fast to its top cover (2894) at its origin
 0 !LDCAD SNAP_CYL [ID=motor9v] [gender=M] [caps=none] [secs=A 6 8] [center=true]
 
+0 // A train layout places the 12V motor as its pieces (see splitMotors12V in scripts/train-layouts.ts): its body without its wheels, and its six wheels (867), each with its tyre (458), so that the wheels turn. The body draws four of the wheels itself (in its subpart s/501s01), so the layout brings a copy of the body without them. Their snap lines below carry the ID motor12v, and the whole motor clears them, so that a motor placed whole (501ac01, 501bc01) is read as before, its wheels part of it.
+0 FILE 501ac01.dat
+0 !LDCAD SNAP_CLEAR [ID=motor12v]
+
+0 FILE 501bc01.dat
+0 !LDCAD SNAP_CLEAR [ID=motor12v]
+
+0 FILE 501c.dat
+0 !LDCAD SNAP_CLEAR [ID=motor12v]
+
+0 FILE 501cc01.dat
+0 !LDCAD SNAP_CLEAR [ID=motor12v]
+
+0 FILE 867.dat
+0 // Wheel Train for 12V Electric Motor: its rim, which its tyre (458) fits on, 12 wide and 16 LDU in from its origin along its axis (z), where the whole motor has the tyre; and its axle stub, round, along z, which turns in the motor's body
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=M] [caps=none] [secs=T 19.8 12] [center=true] [pos=0 0 -16] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=M] [caps=none] [secs=R 2 8] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 501a.dat
+0 // Electric Train Motor 12V body: the holes its six wheels' stubs (867) turn in, along x, 38 LDU either side of its middle, at its middle and 60 LDU either way along z, 40 below its origin; the four wheels its subpart (s/501s01) draws bring their snap lines (867's), cleared first
+0 !LDCAD SNAP_CLEAR [ID=motor12v]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=38 40 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-38 40 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=38 40 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-38 40 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=38 40 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-38 40 -60] [ori=0 1 0 -1 0 0 0 0 1]
+
+0 FILE 501b.dat
+0 // The same body with its contacts pushed in: the same holes as 501a's
+0 !LDCAD SNAP_CLEAR [ID=motor12v]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=38 40 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-38 40 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=38 40 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-38 40 60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=38 40 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 2 20] [center=true] [pos=-38 40 -60] [ori=0 1 0 -1 0 0 0 0 1]
+
 0 FILE 70023.dat
 0 // Magnet Cylindrical: the magnet, 12 LDU in radius and 16 long along z, whose faces couple train cars (see magnetCouplings). Axle-shaped, so that it's fixed in its casing (2959), which has the matching socket
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 12 16] [center=true] [ori=1 0 0 0 0 1 0 -1 0]

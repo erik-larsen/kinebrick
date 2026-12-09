@@ -9,21 +9,22 @@
       },
       {
         "kind": "run",
-        "does": "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole",
-        "control": "p0 501bc01",
+        "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
+        "control": "p177 458",
         "wheelsets": [
-          "p0 501bc01"
-        ],
-        "push": true
+          "p177 458",
+          "p178 458"
+        ]
       }
     ],
     "offLine": 0
   },
   "generated": {
-    "commit": "d72ef752",
+    "commit": "0745bd78",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-08",
-    "seconds": 4,
+    "date": "2026-12-09",
+    "seconds": 10,
     "counts": {
       "works": 2
     },
@@ -44,21 +45,14 @@
       },
       {
         "result": "works",
-        "travelled": 6938,
+        "travelled": 6942,
         "length": 6947,
         "offTrack": 0,
-        "across": [
-          {
-            "wheel": "501bc01",
-            "play": 2,
-            "most": 2.3
-          }
-        ],
         "apart": 0,
-        "rolled": 21.9,
+        "rolled": 22.1,
         "radius": 22.001
       }
     ],
-    "peak": 346
+    "peak": 374
   }
 }

@@ -556,8 +556,10 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
 
   // 1. Connections. First the connection points that fit (fits.ts).
   const connections = findConnections(cyls, frictionRigid, freed);
-  // A train wheel on a wheel pin (a handcar's) rolls freely: the pin's lip doesn't hold it.
-  for (const c of connections) if (c.held && (roles[c.male] === 'train wheel' || roles[c.female] === 'train wheel')) [c.kind, c.held] = ['revolute', false];
+  // A train wheel on a wheel pin (a handcar's) rolls freely: the pin's lip doesn't hold it. (Not
+  // a train wheel's tyre on it, both train wheels: the 12V motor's, see splitMotors12V in
+  // scripts/train-layouts.ts.)
+  for (const c of connections) if (c.held && (roles[c.male] === 'train wheel') !== (roles[c.female] === 'train wheel')) [c.kind, c.held] = ['revolute', false];
   // A monorail car's pin on its wheel chassis lets it turn any way (as a ball joint does): round
   // a curve, and up or down a ramp. At its other end it's clipped to the motor: the clip holds
   // it fast, and swings on the motor (on a ball, see the corrections for 2684).

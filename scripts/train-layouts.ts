@@ -27,9 +27,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Box3, Matrix4, Vector3 } from 'three';
-import { ADDED, parseModel, PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
+import { ADDED, embeddedParts, parseModel, PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
 import { applyErrata } from '../src/errata.ts';
-import { drawnDirectly } from '../src/pack.ts';
+import { drawnDirectly, piecesLines, piecesRole } from '../src/pack.ts';
 import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/track.ts';
 import { ALIGN_TOLERANCE, ANGLE_TOLERANCE } from '../src/inference/shared.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -251,7 +251,27 @@ function mainRange(lines: string[]): [number, number] {
 // How the scripts read a set's parts from the OMR (see readParts in load-model.ts).
 const primitives = new Set<string>(JSON.parse(readFileSync('packed/primitives.json', 'utf-8')));
 const pieceLines: Record<string, string[]> = JSON.parse(readFileSync('packed/pieces.json', 'utf-8'));
-const readText = (text: string) => parseModel(text, (n) => drawnDirectly(n, primitives), (n) => pieceLines[n] ?? null).parts;
+// A part read as its pieces: the library's (packed/pieces.json), or a copy the model file brings
+// that is read so by its role (the 12V motor's, see splitMotors12V).
+const piecesIn = (text: string) => {
+  const embedded = embeddedParts(text);
+  return (n: string): string[] | null => {
+    if (pieceLines[n]) return pieceLines[n];
+    const role = embedded.has(n) ? piecesRole(n, ROLES, embedded) : undefined;
+    return role ? piecesLines(role, embedded.get(n)!) : null;
+  };
+};
+const readText = (text: string) => parseModel(text, (n) => drawnDirectly(n, primitives), piecesIn(text)).parts;
+// The same, with only the first of a part's pieces numbered after the model's other parts or last
+// (PIECES_AFTER, PIECES_LAST): the parts in their own places, numbered in the order of their lines.
+const inPlaceIn = (text: string) => {
+  const piecesOf = piecesIn(text);
+  return (n: string) => {
+    const own = piecesOf(n);
+    if (!own || !own.some((l) => [PIECES_AFTER, PIECES_LAST].includes(l.trim()))) return own;
+    return own.filter((l) => /^\s*1\s/.test(l)).slice(0, 1);
+  };
+};
 
 // For each part the model places (in the order parseModel gives them), the line of the main
 // model it comes from: its own, or the submodel's that places it. A part read as its pieces
@@ -261,13 +281,10 @@ const readText = (text: string) => parseModel(text, (n) => drawnDirectly(n, prim
 // are pieces of (decision 607).
 function lineOfEachPart(lines: string[]): number[] {
   const [start, end] = mainRange(lines);
+  const piecesOf = piecesIn(lines.join('\n'));
   // A part's pieces as they'd be read in place: only the first of those numbered after or last.
-  const inPlace = (n: string) => {
-    const own = pieceLines[n];
-    if (!own || !own.some((l) => [PIECES_AFTER, PIECES_LAST].includes(l.trim()))) return own ?? null;
-    return own.filter((l) => /^\s*1\s/.test(l)).slice(0, 1);
-  };
-  const lastOnes = (n: string) => (pieceLines[n]?.some((l) => l.trim() === PIECES_LAST) ? pieceLines[n] : inPlace(n));
+  const inPlace = inPlaceIn(lines.join('\n'));
+  const lastOnes = (n: string) => (piecesOf(n)?.some((l) => l.trim() === PIECES_LAST) ? piecesOf(n) : inPlace(n));
   const of: number[] = [];
   const after: number[] = [];
   const last: number[] = [];
@@ -734,15 +751,21 @@ function writeChains(lines: string[], lineOf: number[], partMove: Map<number, Ma
   const nameOf = (i: number) => tokensOf(i).slice(14).join(' ');
   const blocks = new Map<string, number[]>();
   lines.forEach((l, i) => /^\s*1\s/.test(l) && blocks.set(fileOf[i], [...(blocks.get(fileOf[i]) ?? []), i]));
-  // How many parts a line places, as the model is read (a shortcut may be several, an embedded
-  // part one): the line read alone as the main model, with every block of the file after it.
+  const partFiles = new Set([...embeddedParts(lines.join('\n')).keys()].map((n) => n.toLowerCase()));
+  // How many parts a line places in its own place, as the model is read (a shortcut may be
+  // several, an embedded part one): the line read alone as the main model, with every block of the
+  // file after it. A part's pieces numbered after the model's other parts aren't counted: they
+  // aren't numbered with its line's (the 12V motor's wheels, see splitMotors12V), and go with it.
   const [mainStart, mainEnd] = mainRange(lines);
   const before = [...lines.slice(0, mainStart), ...(mainStart < mainEnd && /FILE/i.test(lines[mainStart]) ? [lines[mainStart]] : [])];
   const after = lines.slice(mainEnd);
   const counts = new Map<string, number>();
   const countOf = (i: number): number => {
     const name = nameOf(i).toLowerCase();
-    if (!counts.has(name)) counts.set(name, readText([...before, `1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${nameOf(i)}`, ...after].join('\n')).length);
+    if (!counts.has(name)) {
+      const alone = [...before, `1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${nameOf(i)}`, ...after].join('\n');
+      counts.set(name, parseModel(alone, (n) => drawnDirectly(n, primitives), inPlaceIn(alone)).parts.length);
+    }
     return counts.get(name)!;
   };
   const placements = (name: string) => lines.filter((l) => /^\s*1\s/.test(l) && l.trim().split(/\s+/).slice(14).join(' ').toLowerCase() === name).length;
@@ -760,6 +783,10 @@ function writeChains(lines: string[], lineOf: number[], partMove: Map<number, Ma
     if (!same(move, moved)) edits.set(i, partLine(tokensOf(i), frame.clone().invert().multiply(moved.clone().invert()).multiply(move).multiply(frame).multiply(placed)));
     if (tally.size === 1) return true;
     const child = nameOf(i).toLowerCase();
+    // (A part the file brings, read as its pieces, takes one move, its most pieces': its lines
+    // are the part's shape, not a submodel's, and its pieces aren't numbered in their order: the
+    // 12V motor's wheels come after every other part, see splitMotors12V.)
+    if (partFiles.has(child)) return true;
     if (!blocks.has(child) || placements(child) !== 1) return false;
     let at = start;
     for (const k of blocks.get(child)!) {
@@ -777,8 +804,9 @@ function writeChains(lines: string[], lineOf: number[], partMove: Map<number, Ma
     if (!own.some((p) => partMove.has(p))) continue;
     const edits = new Map<number, string>();
     const cars = new Set(own.filter((p) => partMove.has(p)).map(carOf));
-    // (A line read as other than its parts: its cars set as a whole.)
-    if (countOf(line) !== own.length) {
+    // (A line read as other than its parts: its cars set as a whole. Its pieces numbered after
+    // the model's other parts, beyond its own run of numbers, aren't counted, see countOf.)
+    if (own.filter((p) => p < first + countOf(line)).length !== countOf(line)) {
       for (const car of cars) failed.add(car);
       continue;
     }
@@ -956,6 +984,50 @@ function splitMotors(text: string): string {
   });
 }
 
+// A 12V train motor (501ac01, 501bc01) has its six wheels as part of it too: two in the motor
+// itself, four in its body's subpart (s/501s01), so it would slide along the rails with its
+// wheels still. Each is placed as a copy of itself that the model file brings, read as its pieces
+// (role "pieces", so no other part's number moves): a copy of its body without the four wheels,
+// and its six wheels (867), each with its tyre (458) and turning in the body (see
+// data/corrections.ldr), so that the wheels turn as it runs.
+function splitMotors12V(text: string): string {
+  const used = new Set<string>();
+  text = text.replace(/^(\s*1(?:\s+\S+){13}\s+)(501[ab]c01\.dat)\s*$/gim, (_, start: string, name: string) => {
+    const kind = name.toLowerCase()[3];
+    used.add(kind);
+    return `${start}kinebrick - 501${kind}c01.dat`;
+  });
+  const library = (name: string) => readFileSync(join('ldraw', 'parts', name), 'utf-8').split(/\r?\n/);
+  // A file's shape: its drawn lines and their BFC lines (its header, certification and comments
+  // left out: the copy has its own).
+  const shape = (lines: string[]) => lines.filter((line) => /^\s*[1-5]\s/.test(line) || /^\s*0\s+BFC\s+INVERTNEXT/.test(line));
+  const wheel = (line: string) => /^\s*1\s/.test(line) && /\s867\.dat\s*$/i.test(line);
+  const files: string[] = [];
+  for (const kind of [...used].sort()) {
+    const body = shape(library(`501${kind}.dat`)).filter((line) => !/s\\501s01\.dat\s*$/i.test(line));
+    const subpart = shape(library(join('s', '501s01.dat')));
+    const motor = library(`501${kind}c01.dat`).filter((line) => /^\s*1\s/.test(line));
+    files.push(
+      `0 FILE kinebrick - 501${kind}.dat`,
+      `${library(`501${kind}.dat`)[0]} without its four outer wheels (Kinebrick's copy, see scripts/train-layouts.ts)`,
+      `0 Name: kinebrick - 501${kind}.dat`,
+      '0 !LDRAW_ORG Unofficial_Part',
+      '0 BFC CERTIFY CCW',
+      ...body,
+      ...subpart.filter((line) => !wheel(line)),
+      '',
+      `0 FILE kinebrick - 501${kind}c01.dat`,
+      `${library(`501${kind}c01.dat`)[0]}, as its pieces (Kinebrick's copy, see scripts/train-layouts.ts)`,
+      `0 Name: kinebrick - 501${kind}c01.dat`,
+      '0 !LDRAW_ORG Unofficial_Part',
+      ...motor.map((line) => line.replace(/\s501[ab]\.dat\s*$/i, ` kinebrick - 501${kind}.dat`)),
+      ...subpart.filter(wheel),
+      '',
+    );
+  }
+  return files.length ? `${text.replace(/\n*$/, '\n')}\n${files.join('\n')}` : text;
+}
+
 // ---------------------------------------------------------------------------
 
 // Kinebrick's own test layouts, made as a set's are: a set's model with track pieces added, laid
@@ -1021,6 +1093,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
   }
   text = splitBogies(text);
   text = splitMotors(text);
+  text = splitMotors12V(text);
   text = wheelShortcutsAsPieces(text);
   // A coupling's magnet turned up, out of use (4022c02, 4023c02), is turned down, so that the
   // train runs coupled (4022c01, 4023c01).
