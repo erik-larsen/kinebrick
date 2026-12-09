@@ -139,7 +139,8 @@ function numbers(text: string | undefined, fallback: number[]): number[] {
 // A GEAR line from data/corrections.ldr, e.g.
 //   "0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=9.5] [center=true] [ori=...]"
 // as a cylinder with one G section, placed the same way as a SNAP_CYL. Bevel gears add
-// [bevel=+|-|both] [apex=...], and [spur=false] if they have no straight teeth.
+// [bevel=+|-|both] [apex=...], and [spur=false] if they have no straight teeth. A ring whose
+// teeth face inward (a turntable base's) adds [internal=true].
 function gearFromMeta(meta: Meta): WorkingCylinder[] {
   const p = meta.params;
   p.set('secs', `G ${p.get('radius')} ${p.get('width')}`);
@@ -155,6 +156,7 @@ function gearFromMeta(meta: Meta): WorkingCylinder[] {
       sec.apex = Number(p.get('apex'));
     }
     if (p.has('worm')) sec.worm = Number(p.get('worm'));
+    if (p.get('internal') === 'true') sec.internal = true;
     if (p.has('crown')) sec.crown = p.get('crown');
   }
   return cyls;

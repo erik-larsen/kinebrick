@@ -1006,6 +1006,11 @@ async function start() {
       const b = mech.gears[m.gearB];
       const dot = new Mesh(new SphereGeometry(3, 16, 8), meshMaterial);
       if (m.kind === 'rack') dot.position.copy(a.center).addScaledVector(b.face!, -a.radius);
+      // A ring's inward teeth touch its gear beyond the gear, at the ring's pitch radius.
+      else if (m.kind === 'internal') {
+        const out = b.center.clone().sub(a.center);
+        dot.position.copy(a.center).addScaledVector(out.addScaledVector(a.axis, -out.dot(a.axis)).normalize(), a.radius);
+      }
       else dot.position.copy(a.center).lerp(b.center, a.radius / (a.radius + b.radius));
       dot.renderOrder = 10;
       dot.updateMatrix();

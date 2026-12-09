@@ -192,6 +192,7 @@ export interface Gear {
   apex: number; // bevel teeth: distance from center to the tip of the pitch cone
   crown: number; // crown teeth facing +1 (along axis) or -1, their pitch plane through center; 0 for none
   worm: number; // a worm: its thread's advance per turn (right-handed about axis), else 0
+  internal?: boolean; // a ring whose teeth face inward (a turntable base's), radius its pitch radius
   // A rack: the way its teeth face, else null. For a rack, center is the middle of its pitch
   // line, axis the way that line runs, length its length, and radius 0; or for a round rack (its
   // teeth rings round a bar, facing every way, as on the 2790 steering rack), the middle of the
@@ -207,10 +208,14 @@ export interface Gear {
 //   rack   a spur gear (gearA) whose pitch circle touches a rack's pitch line (gearB)
 //   crown  a crown gear (gearA) and a spur gear (gearB) whose axle crosses the crown gear's at
 //          right angles, its pitch circle touching the crown gear's pitch plane
+//   internal  a ring whose teeth face inward (gearA, a turntable base's) and a spur gear inside
+//          it (gearB) on a parallel axle, the ring's pitch radius less the gear's from it: the
+//          teeth touch beyond the gear, at the ring's pitch radius, and both turn the same way
+//          (decision 682)
 export interface Mesh {
   gearA: number; // index into gears
   gearB: number;
-  kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown';
+  kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown' | 'internal';
 }
 
 export interface Mechanism {
