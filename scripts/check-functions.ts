@@ -771,11 +771,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // the push's holds (decision 712): the aim joint (see aimJoint in src/push.ts), or -1 for the
   // control's own joint (it has a motion, or nothing up its chain moves the point, and the push
   // goes nowhere, as the guard in pushMeasuring has it). The holds are chosen as the push chooses
-  // them at the point it is grabbed by, and let go after.
+  // them, at the point it is grabbed by (grabOf's, on its own joint), and let go after: chosen at
+  // the control's origin instead, they locked the 42021 Snowmobile's ski arms, which the push's own
+  // holds leave free, and the push went on another joint.
   const aimFor = (body: number, control: number) => {
     const link = kin.parentLink(body);
     if (!link) return -1;
-    const g = at[control].clone().applyMatrix4(kin.poses[body]);
+    const g = (grabOf(body, control)?.grab ?? at[control]).clone().applyMatrix4(kin.poses[body]);
     let none = kin.jointMotion(link.joint, false) === null;
     if (!none) {
       const directions = pointDirections(kin, body, g);
