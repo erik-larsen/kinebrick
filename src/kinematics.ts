@@ -1907,7 +1907,20 @@ export class Kinematics {
       return false;
     };
     // Nearest the contacts first.
-    return common.find((b) => this.mech.bodies[b].parts.some((p) => this.mech.roles[p] === 'structure') && !reachesWithout(b)) ?? 0;
+    const ground = common.find((b) => this.mech.bodies[b].parts.some((p) => this.mech.roles[p] === 'structure') && !reachesWithout(b)) ?? 0;
+    // Not an articulated machine: one where an upright joint below that body carries two or more of
+    // its contacts (the 42080 Forest Machine's rear unit, on its steering turntable), whose two halves
+    // both stand on the ground; read as standing on its front half, a wheel rolled and back left it
+    // bent. A steering knuckle carries one wheel.
+    const upright = (j: number) => Math.abs(this.mech.joints[j].to.clone().sub(this.mech.joints[j].from).normalize().y) > 0.9;
+    const carries = new Map<number, number>();
+    for (const c of chains) {
+      for (let k = 0; k + 1 < c.length && c[k] !== ground; k++) {
+        const j = this.parentLink(c[k])!.joint;
+        if (this.mech.joints[j].kind === 'revolute' && upright(j)) carries.set(j, (carries.get(j) ?? 0) + 1);
+      }
+    }
+    return [...carries.values()].some((n) => n >= 2) ? 0 : ground;
   }
 
   // What a body's motions are taken against: its model's frame, or for the main model standing on
@@ -3828,17 +3841,16 @@ export class Kinematics {
     // it as freely as roll (the 42021 Snowmobile, on one track wheel, sank 23.6 LDU as it rolled).
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
-    // Parked: the frame kept where it is, and where the model stands on another body (see
-    // groundBody), that body too.
-    const parkedBodies = this.groundBody() > 0 ? [0, this.groundBody()] : [0];
+    // Parked: the frame kept where it is, or where the model stands on a ground body (see
+    // groundBody), that body, since a motion that leaves it where it is moves no tyre: a slew is
+    // parked, and the 8837's superstructure slews (judged as rolling, it found no way to go).
+    const parkedBody = this.groundBody();
     const frameStill = inBasis(
-      parkedBodies.flatMap((b) =>
-        Array.from({ length: 6 }, (_, k) => {
-          const row = new BodyRow(n);
-          row.set(6 * b + k, 1);
-          return row;
-        }),
-      ),
+      Array.from({ length: 6 }, (_, k) => {
+        const row = new BodyRow(n);
+        row.set(6 * parkedBody + k, 1);
+        return row;
+      }),
       basis,
     );
     const springs = grounded ? inBasis(this.springRows(), basis) : [];
@@ -6239,8 +6251,12 @@ export class Kinematics {
     // ground under it, and free-running tracks let the 42006 Excavator's turn on the spot at less
     // cost. Its turning only, not its moving: a drive through the turntable's middle (the 42042
     // Crawler Crane's) rolls the machine, which moves that body without turning it, rather than slew.
+    // Not for a drag of a wheel on the ground itself, whose roll may turn the machine as it always
+    // could: kept from turning, the 42080 Forest Machine, a wheel rolled and back, bent at its middle.
     const ground = this.groundBody();
-    const groundTurning = (z: number[]) => (ground > 0 ? [0, 1, 2].map((k) => dot(basis[6 * ground + k], z)) : []);
+    const { bodyA: dragA, bodyB: dragB } = this.mech.joints[joint];
+    const rolls = this.contactTreads.some((i) => this.mech.treads[i].body === dragA || this.mech.treads[i].body === dragB);
+    const groundTurning = (z: number[]) => (ground > 0 && !rolls ? [0, 1, 2].map((k) => dot(basis[6 * ground + k], z)) : []);
     return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 

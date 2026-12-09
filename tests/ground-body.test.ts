@@ -75,6 +75,11 @@ describe('the ground body', () => {
     kin.letGoAfterDrag();
   });
 
+  it.skipIf(!ready('omr/42080-1 Forest Machine.mpd'))('an articulated machine, both halves on the ground, stands on its frame: the 42080', async () => {
+    const { kin } = await loadModel('omr/42080-1 Forest Machine.mpd', true);
+    expect(kin.groundBody()).toBe(0);
+  });
+
   it.skipIf(!ready('omr/8865-1 Test Car.mpd'))('a car stands on its frame, as before', async () => {
     const { kin } = await loadModel('omr/8865-1 Test Car.mpd', true);
     expect(kin.groundBody()).toBe(0);
