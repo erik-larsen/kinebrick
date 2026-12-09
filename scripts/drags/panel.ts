@@ -1,7 +1,9 @@
 // The Mechanisms card's test (decisions 697, 699 and 704), which writes the panel's records
 // (data/panel/<set>.json; never written by hand): for each model with a panel, every function the
 // card could play in this stage (the viewer opened with option=paneltest, which lists them all),
-// its Play pressed, from the model as loaded (Reset before each), twice. Measured while it plays
+// its Play pressed, from the model as loaded (Reset before each), twice; a stage 1 row in a model
+// with a stage 2 row once more, right after that row's Play with no Reset (decision 716: Play on
+// another row puts back what the earlier row set). Measured while it plays
 // (sampled every SAMPLE_MS for PLAY_S seconds, the largest move kept): the control, and each part
 // the list says moves or stays, against what the list measures it against (the frame unless it
 // names a part), as the sweep measures them. Then Pause: nothing may move over a second. Then the
@@ -29,7 +31,7 @@ const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // two crank angles each time, where its valves could both be shut (the 858's, unsteady).
 const SAMPLE_MS = 370;
 const RPM = 60;
-const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice`;
+const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row`;
 const outDir = process.env.KB_PANEL_OUT || 'data/panel';
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const args = process.argv.slice(3);
@@ -84,13 +86,19 @@ const reasonOf = (r: Omit<RunResult, 'reason'>) =>
   : !r.alone ? 'another row went on playing'
   : null;
 
-async function run(v: Viewer, panel: Panel, i: number): Promise<RunResult> {
+// `before`: a row played first for a moment, with no Reset between (decision 716: Play on another
+// row puts back what a stage 2 row set, so the row must still measure from the model as loaded).
+async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise<RunResult> {
   const row = panel.rows[i];
   await v.page.click('#reset');
   await wait(v, 300);
   const control = await watch(v, row.control, -1);
   const moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
   const stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
+  if (before !== undefined) {
+    await click(v, before);
+    await wait(v, 1500);
+  }
   await click(v, i);
   let controlMoved = 0;
   const moved = row.moves.map(() => 0);
@@ -165,6 +173,17 @@ for (const [set, model, panel] of models) {
       let runs: RunResult[];
       try {
         runs = [await run(v, panel, i), await run(v, panel, i)];
+        // A stage 1 row in a model with a stage 2 row that sets something (first steps, the lift,
+        // held parts; controls worked together set nothing): once more, right after that row
+        // (decision 716).
+        const sets = (r: Panel['rows'][number]) => !!(r.first?.length || r.lifted || r.held?.length);
+        const stage2 = panel.rows.findIndex(sets);
+        const isStage2 = sets(row) || !!row.together?.length;
+        if (stage2 >= 0 && !isStage2 && runs.every((x) => !x.reason)) {
+          const after = await run(v, panel, i, stage2);
+          if (after.reason) after.reason = `after row ${panel.rows[stage2].n}, ${after.reason}`;
+          runs.push(after);
+        }
       } catch (e) {
         // A row that leaves the viewer not answering (the 8110's PF motor: a click on Reset waited
         // over 30 s) does not play; the set's other rows are tried in the model opened afresh.
@@ -174,9 +193,11 @@ for (const [set, model, panel] of models) {
         await v.close().catch(() => {});
         v = null;
       }
-      const passed = runs.filter((r) => !r.reason).length;
-      const reason = runs.length === 1 ? runs[0].reason : passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
-      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: passed === 2, reason };
+      const passed = runs.slice(0, 2).filter((r) => !r.reason).length;
+      const twice = runs.length === 1 ? runs[0].reason : passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.slice(0, 2).find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
+      // The run after a stage 2 row, if any, must pass too.
+      const reason = twice ?? runs[2]?.reason ?? null;
+      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason };
       results.push(r);
       const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
       console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; ${runs.map(show).join(' || ')}`);

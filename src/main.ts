@@ -1374,6 +1374,7 @@ async function start() {
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = () => {};
   let undoCardSettings = () => {}; // puts back what the Mechanisms card set (see cardSet), at Reset
+  let resetModel = () => {}; // the model back as loaded, the camera where it is (see reset)
   // Under it, the Stats card: the model's counts and the readout (see index.html). Both cards
   // start closed.
   const statsCard = new GUI({ title: 'Stats', container: cards });
@@ -1644,14 +1645,19 @@ async function start() {
   // Back to the model as loaded, shifted back too, with nothing turning, and the camera and
   // grid back where they started.
   const reset = () => {
+    resetModel();
+    camera.position.copy(startCamera.position);
+    controls.target.copy(startCamera.target);
+    controls.update();
+  };
+  // The model back as loaded, with nothing turning and what the Mechanisms card set put back; the
+  // camera left where it is (Reset puts it back too).
+  resetModel = () => {
     interaction.stopMotor();
     undoCardSettings();
     clearFocus();
     turns.length = 0;
     showTurns();
-    camera.position.copy(startCamera.position);
-    controls.target.copy(startCamera.target);
-    controls.update();
     grid.position.copy(grid.userData.home);
     partObjects.forEach((obj, i) => {
       obj.matrix.copy(loadedMatrices[i]);
@@ -1708,10 +1714,14 @@ async function start() {
   };
   // What the Mechanisms card's Play sets before the motor (stage 2, decision 699), left so until
   // Reset puts it back: the model lifted, parts frozen, a row's first steps done (once until Reset).
-  const cardSet = { lifted: false, frozen: [] as number[], prepared: new Set<number>() };
+  // `row`: the row that set them (decision 716: Play on another row first puts the model back as
+  // loaded, as each row's record was made from it).
+  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>() };
   // A row's lift and held parts at once; its first steps then, as the sweep does them (see
   // first-steps.ts): a promise where one waits for friction pins, else null.
   const prepareRow = (row: PanelRow): Promise<void> | null => {
+    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel();
+    cardSet.row = row.n;
     if (row.lifted && !lifted) {
       liftedControl.setValue(true);
       cardSet.lifted = true;
@@ -1747,6 +1757,7 @@ async function start() {
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
     for (const part of cardSet.frozen) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
     if (cardSet.frozen.length) showFrozen();
+    cardSet.row = -1;
     cardSet.lifted = false;
     cardSet.frozen = [];
     cardSet.prepared.clear();
