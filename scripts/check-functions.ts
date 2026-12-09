@@ -793,6 +793,31 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     return none ? aimJoint(kin, body, g) : -1;
   };
+  // Whether a control the viewer would push is turned on its own joint instead, as a drag turns
+  // it, with play as the last resort: its joint has no exact motion under the push's holds, no aim
+  // joint moves the point (see aimFor), and a step on play turns it against what its shaft
+  // turns in (see Kinematics.turnsOnPlayInHousing). A push tests its joint as a drag does, so that the check's push and the
+  // hand agree (decisions 710 and 712): pushed, the 8855's control stick stopped at once with "no
+  // motion", where its gimbal's loop, a few thousandths of an LDU a radian off, turns on play.
+  const turnsOnPlay = (body: number, control: number) => {
+    const link = kin.parentLink(body);
+    if (!link || kin.frames.includes(body) || aimFor(body, control) >= 0) return false;
+    // No exact motion under the push's holds, chosen as aimFor chooses them.
+    const g = (grabOf(body, control)?.grab ?? at[control]).clone().applyMatrix4(kin.poses[body]);
+    let none = kin.jointMotion(link.joint, false) === null;
+    if (!none) {
+      const directions = pointDirections(kin, body, g);
+      if (directions === 0) return false;
+      kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, g) === directions);
+      none = kin.jointMotion(link.joint, false) === null;
+      kin.letGoAfterDrag();
+    }
+    if (!none) return false;
+    const before = kin.snapshot();
+    const goes = kin.turnsOnPlayInHousing(body);
+    kin.restore(before);
+    return goes;
+  };
   // The body an aim joint turns, below it in the tree.
   const belowJoint = (j: number) => (kin.parentLink(mech.joints[j].bodyA)?.joint === j ? mech.joints[j].bodyA : mech.joints[j].bodyB);
   // What a control on `body`, pushed on the aim joint `j`, turns against: the body across that joint
@@ -1620,8 +1645,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.frozen = new Set(heldNow.map((r) => mech.bodyOf[part(r)]));
       const start = kin.snapshot();
       const startPoses = kin.poses.map((m) => m.clone());
-      // Worked by a push, as the viewer would (see isPushed), or by a turn on its joint.
-      const pushed = isPushed(b);
+      // Worked by a push, as the viewer would (see isPushed), or by a turn on its joint; a push
+      // whose joint moves only on play is a turn on it (see turnsOnPlay).
+      const pushed = isPushed(b) && !turnsOnPlay(b, control);
       const listed = [...moves, ...stays];
       // What the gears say, for listed parts measured against the frame (not those on the
       // control's own body, which turn with it whatever the gears do).

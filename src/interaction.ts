@@ -1609,6 +1609,20 @@ export function setUpInteraction(s: InteractionSetup) {
         // joint carries it, the nearest pivot above it that moves the point (decision 712; see
         // aimJoint and stillCandidates), as the check pushes it; where the pointer goes another
         // way, or it has none, as before, which may carry the model (see updateArrow).
+        // A push whose hinge is stuck, where no pins would free it and no aim joint moves the
+        // point, but a step on play turns the part in its housing (see
+        // Kinematics.turnsOnPlayInHousing): turned on its hinge as a drag turns it, play
+        // the last resort, as the check works it (see turnsOnPlay there). Pushed, the 8855's
+        // control stick went nowhere, its gimbal's loop a few thousandths of an LDU a radian off.
+        const hinge = hingeStuck && drag === d ? s.kin.parentLink(body) : null;
+        if (hinge && aimJoint(s.kin, body, grabPoint(d)) < 0 && s.kin.turnsOnPlayInHousing(body) && s.kin.dragMoves(body, true, true)) {
+          showingMessage = false;
+          hideLabel();
+          d.joint = hinge.joint;
+          d.startAngle = s.kin.jointAngles[hinge.joint];
+          showArc();
+          return true;
+        }
         if (hingeStuck && drag === d && grabDirections(d) > 0) {
           showingMessage = false;
           hideLabel();

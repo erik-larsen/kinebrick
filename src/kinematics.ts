@@ -1771,6 +1771,37 @@ export class Kinematics {
     return moves;
   }
 
+  // Whether a pushed part whose hinge has no exact motion turns on play as a drag turns it (the
+  // check's turnsOnPlay, and the viewer's stuck-hinge path): a step on play, one way or the other,
+  // turns it against what its shaft turns in (see housing). A play step can turn its joint by moving
+  // what the joint hangs from instead, the rest of the model round the part: the 42006 Excavator's
+  // lever went 3 radians on play, unturned against its housing, and came back 415 LDU out; the
+  // 42083's, 10 radians and 93 LDU. Everything is put back as it was, holds included.
+  turnsOnPlayInHousing(body: number): boolean {
+    const link = this.parentLink(body);
+    if (this.frames.includes(body) || !link) return false;
+    const before = this.snapshot();
+    const [deadPoint, lastStep, onPlay] = [this.deadPoint, this.lastStep, this.onPlay];
+    const housing = this.housing(body);
+    const against = () => this.poses[housing].clone().invert().multiply(this.poses[body]);
+    let turns = false;
+    for (const way of [1, -1]) {
+      this.holdWhatTheDragDoesntNeed(body, () => this.jointMotion(link.joint, false) !== null, link.joint);
+      if (this.jointMotion(link.joint, false) !== null || this.jointMotion(link.joint, true) === null) break;
+      const was = against();
+      this.turnJointPlain(link.joint, way * MAX_TURN_STEP);
+      const q = new Quaternion().setFromRotationMatrix(was.invert().multiply(against()));
+      turns = 2 * Math.acos(Math.min(1, Math.abs(q.w))) > 1e-9;
+      this.letGoAfterDrag();
+      this.restore(before);
+      if (turns) break;
+    }
+    [this.deadPoint, this.lastStep, this.onPlay] = [deadPoint, lastStep, onPlay];
+    this.letGoAfterDrag();
+    this.restore(before);
+    return turns;
+  }
+
   turnsLikeAKnob(body: number): boolean {
     const link = this.parentLink(body);
     if (!link) return false;
