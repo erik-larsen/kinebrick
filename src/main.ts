@@ -1716,10 +1716,13 @@ async function start() {
   // Reset puts it back: the model lifted, parts frozen, a row's first steps done (once until Reset).
   // `row`: the row that set them (decision 716: Play on another row first puts the model back as
   // loaded, as each row's record was made from it).
-  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>() };
+  // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
+  // before the latest stop there, and their row does not start.
+  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), undone: 0 };
   // A row's lift and held parts at once; its first steps then, as the sweep does them (see
-  // first-steps.ts): a promise where one waits for friction pins, else null.
-  const prepareRow = (row: PanelRow): Promise<void> | null => {
+  // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
+  // else null.
+  const prepareRow = (row: PanelRow): Promise<boolean> | null => {
     if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel();
     cardSet.row = row.n;
     if (row.lifted && !lifted) {
@@ -1739,16 +1742,19 @@ async function start() {
     // A frame drawn, and the page free to answer, before each step and before the Play: a step
     // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
     const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-    const step = async (i: number): Promise<void> => {
+    const undone = cardSet.undone;
+    const step = async (i: number): Promise<boolean> => {
       await nextFrame();
+      if (cardSet.undone !== undone) return false;
       const f = row.first![i];
-      if (!f) return;
+      if (!f) return true;
       if (f.slide) {
         if (firstSteps.slideFirst(viewerApi, f.control, f.by ?? 0) !== null) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
       } else {
         // A control friction pins hold, with no joint of its own: a user presses Shift on it first.
         if (firstSteps.heldByPins(viewerApi, f.control)) {
           const { pins } = await pinsToShift(f.control);
+          if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins);
         }
         firstSteps.shiftOrTurnFirst(viewerApi, f.control, f.by ?? 0, f.place ?? null);
@@ -1765,6 +1771,7 @@ async function start() {
     cardSet.lifted = false;
     cardSet.frozen = [];
     cardSet.prepared.clear();
+    cardSet.undone++;
   };
   if (mechanismsCard && mechanisms) {
     showMechanisms = mechanismsPanel(mechanismsCard.$children, mechanisms, {
@@ -1773,7 +1780,8 @@ async function start() {
       start: (row, tell) => {
         const go = () => interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? []);
         const later = (promise: Promise<unknown>, text: string) => {
-          promise.then(() => {
+          promise.then((ready) => {
+            if (ready === false) return;
             const why = go();
             tell(why && !interaction.motorRunning() ? why : '');
           });
