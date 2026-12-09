@@ -330,6 +330,9 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorPace = 1;
   let motorStopping = false;
   let motorPart = -1; // the part kept turning (Ctrl-click), or -1
+  // The bodies turned with the motor's, each about the same axis and as fast (a function whose
+  // controls are worked together, played from the Mechanisms card; see Kinematics.turnTogether).
+  let motorTogether: number[] = [];
   // Which way the part kept turning turns about its joint's axis (jointAxisNow): 1 or -1. It
   // starts counter-clockwise as seen from the camera; a second Ctrl-click reverses it.
   let motorDirection = 1;
@@ -1022,6 +1025,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     if (part < 0) motorPush = null;
+    if (part < 0 || part !== motorPart) motorTogether = [];
     motorPart = part;
     motorPaused = false;
     s.appearance.drivenPart = part;
@@ -1086,7 +1090,8 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // `way` (1 or -1), if given, is the way its joint turns first (the Mechanisms card's, for a
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number): string | null {
+  // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = []): string | null {
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
     part = runBy(part);
@@ -1097,9 +1102,11 @@ export function setUpInteraction(s: InteractionSetup) {
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
+    const togetherBodies = together.map((p) => s.mech.bodyOf[p]).filter((b) => b !== body);
     // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
     possibleWithScrub(
       () => {
+        if (togetherBodies.length) s.kin.turnTogether(body, togetherBodies);
         wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         canTurn = s.kin.jointMotion(link.joint) !== null;
         s.kin.letGoAfterDrag();
@@ -1123,7 +1130,7 @@ export function setUpInteraction(s: InteractionSetup) {
       s.pinsToFree(part).then((pins) => {
         if (!pins.length) return tell?.(why);
         s.freePins(pins);
-        const again = startMotor(part, seenFrom, clockwise, tell, true, way); // `part` is the output now
+        const again = startMotor(part, seenFrom, clockwise, tell, true, way, together); // `part` is the output now
         const name = s.mech.bodies[s.mech.bodyOf[part]].name;
         tell?.(again ?? `${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it freed · Turning ${name} · Ctrl-click again to reverse`);
       });
@@ -1134,6 +1141,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorMoved = false;
     motorPush = null;
     setMotor(part);
+    motorTogether = togetherBodies;
     s.onMotionStarted();
     return null;
   }
@@ -1291,6 +1299,7 @@ export function setUpInteraction(s: InteractionSetup) {
     };
     for (let attempt = 0; attempt < 2 && !blocked && Math.abs(turned - angle) > 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
+        if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         motorHeldIn = s.kin;
       }

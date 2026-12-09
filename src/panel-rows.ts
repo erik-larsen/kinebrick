@@ -11,8 +11,9 @@
 // not listed. One the test found does not play is kept apart with the reason, as are those the
 // check or the sweep can't work. Stage 1 plays a function worked by one control, or by
 // several worked one at a time (not "together"): Play works the first, the others named in its
-// tooltip. A function that needs first steps, a held part, the model lifted, or the air is left out
-// until its stage. The functions Kinebrick can't work (for their result, a hold or the sweep's
+// tooltip. Stage 2 plays, besides, a function that needs first steps, held parts or the model
+// lifted, and one whose controls are worked together; one that needs the air is left out until
+// stage 3. The functions Kinebrick can't work (for their result, a hold or the sweep's
 // verdict) are kept apart, for the panel to list greyed with Warnings on.
 
 export type PanelRow = {
@@ -27,6 +28,15 @@ export type PanelRow = {
   // The parts the list says move and stay, each with the part it is measured against (-1: the frame).
   moves: [number, number][];
   stays: [number, number][];
+  // Stage 2 (decision 699): what Play does before the motor, each as the check and the sweep do it,
+  // and left so until Reset. Its first steps, in order (a part slid along its axle, a ring set by
+  // `by` or to its place against a part, or a joint turned `by`); the parts frozen as Alt-click
+  // freezes them; the model lifted off the ground; the controls worked together, all kept turning
+  // at once (the first is `control`).
+  first?: { control: number; by?: number; place?: number; slide?: boolean }[];
+  held?: number[];
+  lifted?: boolean;
+  together?: number[];
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
@@ -42,8 +52,8 @@ type Fn = {
   control?: string | string[];
   moves?: string[];
   stays?: string[];
-  first?: unknown[];
-  held?: unknown;
+  first?: { control: string; by?: number; place?: string; slide?: boolean }[];
+  held?: string[] | Record<string, string[]>;
   lifted?: boolean;
   air?: string;
   together?: boolean;
@@ -78,15 +88,21 @@ export function functionName(fn: Fn, kinds: Kind[]): string {
   return chosen.detail ? `${kindName}: ${chosen.detail}` : kindName;
 }
 
-// Why the panel can't play a function yet in this stage (null: it can).
+// Why the panel can't play a function yet in this stage (null: it can). Stage 2 plays first steps,
+// held parts, the model lifted and controls worked together; the air waits for stage 3.
 function laterStage(fn: Fn, controls: number[]): string | null {
   if (!controls.length || controls.some((c) => !(c >= 0))) return 'no control';
-  if (fn.first?.length) return 'first steps';
-  if (fn.held) return 'held parts';
-  if (fn.lifted) return 'lifted';
   if (fn.air) return 'air';
-  if (fn.together && controls.length > 1) return 'together';
   return null;
+}
+
+// The parts a function holds still while its first control turns: a list, or by control (the
+// 42000's two rear wheels, each held while the other turns).
+function heldFor(fn: Fn): number[] {
+  if (!fn.held) return [];
+  if (Array.isArray(fn.held)) return fn.held.map(partOf);
+  const first = [fn.control ?? []].flat()[0];
+  return (first !== undefined ? fn.held[first] ?? [] : []).map(partOf);
 }
 
 // The panels of a set's models, by model file (as data/sets has it: "models/956-Auto Chassis.mpd").
@@ -117,6 +133,14 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
     const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
     const row: PanelRow = { n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (fn.moves ?? []).map(measured), stays: (fn.stays ?? []).map(measured) };
+    if (fn.first?.length) row.first = fn.first.map((f) => ({ control: partOf(f.control), ...(f.by !== undefined ? { by: f.by } : {}), ...(f.place !== undefined ? { place: partOf(f.place) } : {}), ...(f.slide ? { slide: true } : {}) }));
+    const frozen = heldFor(fn);
+    if (frozen.length) row.held = frozen;
+    if (fn.lifted) row.lifted = true;
+    if (fn.together && controls.length > 1) {
+      row.together = controls;
+      row.others = [];
+    }
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
