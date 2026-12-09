@@ -1,6 +1,8 @@
 // Pointer interaction in the 3D view (see "Viewer" in the README):
 //   hover    highlight the part under the pointer, tint its body, label it
-//   press    show how the grabbed point can move: an arrow (push) or an arc (turn)
+//            (a link of a track or chain stands for its whole loop: see linkOnWheel)
+//   press    show how the grabbed point can move: an arrow (push) or an arc (turn), with Hints
+//            on (Appearance.hints, decision 695); with Hints off, neither is drawn
 //   drag     move the mechanism so the grabbed point follows the pointer
 //   release  leave the model where it is
 //   Alt-click   freeze a part, or unfreeze it
@@ -17,6 +19,8 @@
 //          to the position nearest the pointer along its slide, and the mechanism is worked
 //          out afresh.
 
+import type { Stepper } from './inference/steppers.ts';
+import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from './steps.ts';
 import {
   Box3,
   Camera,
@@ -40,9 +44,12 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
+import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
+import { cursorFor } from './cursor.ts';
+import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
 const HANDLE_COLOUR = 0x1d6fe0;
 const ARROW_LENGTH = 40; // LDU, each way
@@ -128,6 +135,8 @@ export interface InteractionSetup {
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
+  feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
+  clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
 
 // A part that slides into set positions, as it is now (LDraw coordinates, LDU).
@@ -160,12 +169,103 @@ interface Drag {
   lastY: number;
   owed: number; // how far the joint has still to turn to catch up with the pointer (turn only)
   sideOn: boolean; // its plane of turning is seen edge-on, so it's turned by pushing its near side (turn only)
+  rayShift?: Vector3; // a drag begun on a link of a loop's run: from where the pointer took it to where its run meets the wheel (see linkOnWheel)
   putSlidesBack: () => void; // puts back the friction on the slides the drag let go (see letGoOwnSlides)
+  steps: { steppers: Stepper[]; from: number }; // the steppers whose pawls the drag carries, and its body's joint angle at the start (see src/steps.ts)
+  struck: [number, number] | null; // the two parts that stopped the drag's last step, if a collision did and nothing has moved since (see pawlStrike)
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
+  still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
+  stillMode: boolean | null; // whether this push keeps them still, decided at its first step (push only; see freePushStep)
+  // With the feel on (see src/feel.ts): where the drag has been, for its speed at release: the
+  // joint's angle (turn) or the grabbed point on screen (push), each with its time in seconds.
+  samples: { t: number; at: number; y?: number }[];
+  wormLocked: boolean; // a worm or screw the drag holds locked (no coast on release)
+  lastWork: number; // when the drag was last worked, ms (for the pull's lag)
+  startPoses: Matrix4[] | null; // with the feel on, every body's pose as the drag began, until its first step has told what it carries (see carriedBy)
+}
+
+// Pixels a second below which a pushed part's coast is at rest, whatever it began at (a turn's is
+// REST_SPEED, in radians a second).
+const PUSH_REST_SPEED = 2;
+
+// The push-still rule (decision 505): a free push of a part that hangs on a joint (a part that
+// doesn't turn like a knob, so the hand pushes it rather than turning it; see pushTowards) moves
+// first what that joint's own motion moves, and keeps still, as friction holds them, the joints
+// that motion doesn't need: the pivots the part's arm hangs from, and what they carry. Without it
+// the least squares of a push took, from such a pivot, the part of the pointer's path the part's own
+// joint can't follow: pushed along its travel, the 42004 Wheel Loader's bucket gear turned the
+// loader's turntable 2.67 degrees, and its steering and front wheels with it. On by default;
+// ?pushstill=off in the viewer turns it off.
+const PUSH_STILL = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushstill') !== 'off';
+// The push-ends rule (decisions 517 and 518; see Kinematics.pushStepHoldingEnds): each end of a
+// slide's travel is one-sided for a push step. On unless the address says pushends=off, for comparing.
+const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushends') !== 'off';
+
+// The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): the pivots on its
+// path to the root, past the joint it hangs on, that the exact motion of that joint (jointMotion)
+// leaves still. Only those: a joint off that path may be the push's own way of working (the 42056
+// Porsche's gear lever, pushed, turns its selector's joints a quarter turn, which that exact motion
+// leaves still). None if it hangs on nothing, or that joint has no exact motion. Worked out once a
+// drag, under the drag's holds.
+export function stillCandidates(kin: Kinematics, body: number): number[] {
+  const link = kin.parentLink(body);
+  const turn = link ? kin.jointMotion(link.joint, false) : null;
+  if (!link || !turn) return [];
+  const path: number[] = [];
+  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) path.push(up.joint);
+  return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
+}
+
+// One step of a free push (see pushTowards): of the motions `all` (the part's own, or the whole
+// model's), those that move the point `g` on `body`, mixed by least squares to close `gap` on screen
+// (`screenSpeed`: how fast a velocity of the point moves it on screen). With the push-still rule
+// (`still`, see stillCandidates), the mixes of `all` that keep those joints still are used as
+// `mode` says: 'try' (a drag's first step) uses them where the point then goes the pointer's way,
+// within 60 degrees of `gap` on screen (as a push by the tiers must: see Kinematics.pushStepByTiers),
+// else every motion, so that a crane's boom pushed sideways still slews the crane; 'still' uses them
+// only (the drag began the part's own way: it stays on its arc to the end, as a turn does, and where
+// they no longer move the point it goes no further); 'all' uses every motion, as without the rule.
+// Decided once a drag (see pushTowards): decided at each step, the pivots took the last of every
+// stroke, where what is left of the gap lies across the part's arc. The mixes are taken from `all`,
+// before those that don't move the point are dropped: a joint's own turn is often partly in those (6
+// of 9 pushes on the 8273, 8849 and 8862 found no still mix that moves the point from the filtered ones).
+// Returns the motion vector, the point moved at most MAX_STEP LDU, and whether the still mixes gave
+// it; or null if none moves the point.
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try'): { motion: number[]; still: boolean } | null {
+  const target = gap.toArray();
+  const choose = (motions: number[][]) => {
+    const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
+    if (moving.length === 0) return null;
+    const speeds = moving.map((m) => kin.pointVelocity(m, body, g));
+    const onScreen = speeds.map((v) => screenSpeed(v).toArray());
+    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap);
+    if (!amounts) return null;
+    const move = new Vector3();
+    amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
+    const shown = target.map((_, k) => amounts.reduce((sum, a, i) => sum + a * onScreen[i][k], 0));
+    return { moving, amounts, move, shown };
+  };
+  let chosen: ReturnType<typeof choose> = null;
+  const useStill = still.length > 0 && all.length > 0 && mode !== 'all';
+  if (useStill) {
+    const rows = still.map((j) => all.map((m) => kin.jointRate(m, j)));
+    const held = choose(mixes(all, nullSpace(rows, all.length)));
+    const along = held ? held.shown.reduce((sum, x, k) => sum + x * target[k], 0) : 0;
+    if (held && (mode === 'still' || (along > 0 && along >= 0.5 * Math.hypot(...held.shown) * Math.hypot(...target)))) chosen = held;
+    else if (mode === 'still') return null;
+  }
+  const byStill = chosen !== null;
+  chosen ??= choose(all);
+  if (!chosen || chosen.move.length() < 1e-6) return null;
+  // Limit how far the point moves in one step.
+  const scale = Math.min(1, MAX_STEP / chosen.move.length());
+  const combined = new Array(all[0].length).fill(0);
+  chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
+  return { motion: combined, still: byStill };
 }
 
 export function setUpInteraction(s: InteractionSetup) {
@@ -196,6 +296,38 @@ export function setUpInteraction(s: InteractionSetup) {
 
   let drag: Drag | null = null;
   let shifting: Shift | null = null;
+  // The pointer whose press took a part, while its button is down, and where it is now: the camera
+  // stays off until it is let go, even where the drag ends before then (a press whose friction pins
+  // are freed while the button is down, see freeIfHeld), so the rest of the stroke doesn't turn it.
+  let pressing: number | null = null;
+  const pressAt = new Vector2();
+  // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
+  // ends then. While it coasts `drag` is still that drag, released.
+  let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
+  // With the feel on, what a drag of each body carries (decision 632, the glow): the bodies its
+  // first step moved, kept for each mechanism read, so that a second hover shows it at once. Not
+  // worked out on hover: on a large model that is a full step.
+  const carriedBy = new WeakMap<Mechanism, Map<number, Set<number>>>();
+  const carriedIn = (mech: Mechanism) => {
+    let known = carriedBy.get(mech);
+    if (!known) carriedBy.set(mech, (known = new Map()));
+    return known;
+  };
+  // What a drag of `part` carries, if a drag has shown it: for a link of a loop, a drag of any of
+  // its wheels (a press on a link turns one, see linkOnWheel).
+  function carriedOf(part: number): Set<number> | null {
+    if (part < 0) return null;
+    const known = carriedIn(s.mech);
+    const loop = s.mech.loops[loopOfLink(part)];
+    if (loop) return loop.wheels.map((w) => known.get(w.body)).find((c) => c) ?? null;
+    return known.get(s.mech.bodyOf[part]) ?? null;
+  }
+  // Parts whose friction pins a press freed: their coast is a short one (see coastKind).
+  const freedFor = new Set<number>();
+  // The motor's ramp (see rampSpeed): how much of its speed it runs at, 0 to 1, and whether it's
+  // running down to a stop.
+  let motorPace = 1;
+  let motorStopping = false;
   let motorPart = -1; // the part kept turning (Ctrl-click), or -1
   // Which way the part kept turning turns about its joint's axis (jointAxisNow): 1 or -1. It
   // starts counter-clockwise as seen from the camera; a second Ctrl-click reverses it.
@@ -255,6 +387,49 @@ export function setUpInteraction(s: InteractionSetup) {
   // The grabbed point where it is now.
   function grabPoint(d: Drag): Vector3 {
     return d.grabStart.clone().applyMatrix4(s.kin.poses[d.body]);
+  }
+
+  // The loop (an index into mech.loops) a part is a link of, or -1: a track's or a chain's.
+  function loopOfLink(part: number): number {
+    return s.mech.loops.findIndex((loop) => loop.links.includes(part));
+  }
+
+  // A link of a track or chain stands for its loop: a press on it acts on the loop's wheel
+  // nearest the pointer, so that any link turns, freezes or keeps turning the whole track, and
+  // not the body the link happens to be filed under (the one nearest it: on the 856 Bulldozer
+  // the links of a track's two runs are filed under the chassis, so a drag of one pushed the
+  // model). Returns the part of that wheel to act on, where the wheel is grabbed, and how far that
+  // is from where the pointer is. A link on the wheel is grabbed where it is. A link on a run
+  // between two wheels is grabbed where its run meets the wheel (the point where the straight
+  // line through it touches the wheel's circle, on the side that leads on to the next wheel), and
+  // the drag's pointer is taken as being there (Drag.rayShift): the run moves as fast as the
+  // wheel's rim does at that point, so the link follows the pointer along its run. Null for
+  // any other part, or a loop round no wheel.
+  function linkOnWheel(part: number, point: Vector3): { part: number; grab: Vector3; shift: Vector3 } | null {
+    const loop = s.mech.loops[loopOfLink(part)];
+    if (!loop || loop.wheels.length === 0) return null;
+    // Each wheel's middle, on its axle, level with the pointer along the axle.
+    const wheels = loop.wheels.map((w) => {
+      const { point: on, dir } = s.kin.jointAxisNow(w.joint);
+      const hub = on.clone().addScaledVector(dir, new Vector3().subVectors(point, on).dot(dir));
+      return { w, dir, hub, away: hub.distanceTo(point) };
+    });
+    wheels.sort((a, b) => a.away - b.away);
+    const [near, next] = wheels;
+    const wheelPart = s.mech.bodyOf.findIndex((b, i) => b === near.w.body && s.mech.roles[i] !== 'path');
+    if (wheelPart < 0) return null;
+    const radius = loop.path.points[near.w.point].radius;
+    const out = new Vector3().subVectors(point, near.hub);
+    const grab = point.clone();
+    // Beyond the wheel (a quarter of its radius allows for the links' own depth): on a run.
+    if (next && out.length() > radius * 1.25) {
+      const turn = Math.acos(radius / out.length());
+      const touches = [turn, -turn].map((angle) => near.hub.clone().add(out.clone().setLength(radius).applyAxisAngle(near.dir, angle)));
+      const onward = new Vector3().subVectors(next.hub, near.hub);
+      const lead = (touch: Vector3) => new Vector3().subVectors(point, touch).dot(onward);
+      grab.copy(lead(touches[0]) >= lead(touches[1]) ? touches[0] : touches[1]);
+    }
+    return { part: wheelPart, grab, shift: new Vector3().subVectors(grab, point) };
   }
 
   // Where on screen (pixels) a drag that starts at this pixel turns its part about, if the part
@@ -379,6 +554,7 @@ export function setUpInteraction(s: InteractionSetup) {
   let movingView = false;
   s.controls.addEventListener('start', () => {
     movingView = true;
+    setCursor(-1);
     if (s.appearance.hoveredPart >= 0) {
       s.appearance.hoveredPart = -1;
       s.appearance.update();
@@ -387,12 +563,25 @@ export function setUpInteraction(s: InteractionSetup) {
   });
   s.controls.addEventListener('end', () => (movingView = false));
 
+  // The pointer's look (see src/cursor.ts): the open hand over a part a drag would move, the
+  // closed hand while dragging, else the normal pointer.
+  function setCursor(part: number) {
+    const look = cursorFor((!!drag && !coasting) || !!shifting, s.mech, part, {
+      frameHeld: (body) => (body === 0 ? s.kin.frameFixed() : s.kin.stillFrames.has(body)),
+      frozen: (body) => s.kin.isFrozen(body),
+      clicks: (p) => s.clicks?.(p) ?? false,
+    });
+    if (canvas.style.cursor !== look) canvas.style.cursor = look;
+  }
+
   function hover(clientX: number, clientY: number) {
     if (movingView) return;
     const hit = hitAt(clientX, clientY);
     const part = hit ? hit.part : -1;
+    setCursor(part);
     if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
+      if (s.feel) s.appearance.carried = carriedOf(part);
       s.appearance.update();
     }
     if (showingMessage) {
@@ -408,7 +597,9 @@ export function setUpInteraction(s: InteractionSetup) {
     const name = s.partNames[part];
     const number = name.replace(/\.dat$/, '');
     const role = s.mech.roles[part];
-    const body = s.mech.bodies[s.mech.bodyOf[part]].name;
+    // A link of a track or chain is named by its loop, not by the body it is filed under.
+    const loop = s.mech.loops[loopOfLink(part)];
+    const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
     showLabel(`${number} · ${role} · ${body}`, clientX, clientY);
     s.partTitle(name).then((title) => {
       if (s.appearance.hoveredPart === part && !drag && !showingMessage) showLabel(`${number} ${title} · ${role} · ${body}`, clientX, clientY);
@@ -437,7 +628,7 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     arrow.position.copy(g);
     arrow.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), direction.normalize()); // built along y
-    arrow.visible = true;
+    arrow.visible = s.appearance.hints;
     return true;
   }
 
@@ -446,43 +637,63 @@ export function setUpInteraction(s: InteractionSetup) {
   // point would move on screen, and picks the mix of motions that best closes the gap
   // (least squares). Returns false if it ran out of time (`deadline`, from performance.now())
   // before getting there, else true (there, or as near as it can get).
-  function pushTowards(d: Drag, target: Vector2, deadline: number): boolean {
+  function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false): boolean {
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
       if (performance.now() > deadline) return false;
       const g = grabPoint(d);
       // The part's own motions first (see Kinematics.ownMotions); the whole model only if none.
       const free = s.kin.freeMotions();
       const own = s.kin.ownMotions(free, d.body, g);
-      // Only those that move the grabbed point: one that doesn't has no speed on screen to weigh,
-      // and many of a part's own motions are other parts' (a model's every free hinge).
-      const motions = (own.length ? own : free).filter((m) => s.kin.pointVelocity(m, d.body, g).length() > 1e-9);
-      if (motions.length === 0) return true;
+      // Only those that move the grabbed point count (see freePushStep): one that doesn't has no speed
+      // on screen to weigh, and many of a part's own motions are other parts' (a model's every free hinge).
+      const all = own.length ? own : free;
+      if (!all.some((m) => s.kin.pointVelocity(m, d.body, g).length() > 1e-9)) return true;
       const gScreen = toScreen(g);
       const gap = target.clone().sub(gScreen);
       if (gap.length() < 0.5) return true;
-
-      // For each motion: how fast the point moves in LDU, and in pixels on screen.
-      const speeds: Vector3[] = [];
-      const screenSpeeds: Vector2[] = [];
-      for (const m of motions) {
-        const v = s.kin.pointVelocity(m, d.body, g);
-        speeds.push(v);
-        const h = 1 / Math.max(v.length(), 1e-9); // a nudge that moves the point 1 LDU
-        screenSpeeds.push(toScreen(g.clone().addScaledVector(v, h)).sub(gScreen).divideScalar(h));
+      d.still ??= PUSH_STILL ? stillCandidates(s.kin, d.body) : [];
+      // How fast a velocity of the point moves it on screen, by a nudge that moves it 1 LDU.
+      const screenSpeed = (v: Vector3) => {
+        const h = 1 / Math.max(v.length(), 1e-9);
+        return toScreen(g.clone().addScaledVector(v, h)).sub(gScreen).divideScalar(h);
+      };
+      // The step, with each end of a slide's travel one-sided (decisions 517 and 518): a step refused
+      // for taking a slide past an end is taken again with it held. The motions are
+      // found afresh for each try after the first, as holding a slide changes them.
+      // If no try stands, the first is the answer: its pair is the one shown, and its mode kept.
+      const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';
+      const pairs: ([number, number] | null)[] = [];
+      const stills: boolean[] = [];
+      const take = (allowed: () => boolean) => {
+        let motions = all;
+        if (stills.length > 0) {
+          const freeNow = s.kin.freeMotions();
+          const ownNow = s.kin.ownMotions(freeNow, d.body, g);
+          motions = ownNow.length ? ownNow : freeNow;
+        }
+        const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode);
+        if (!step) return 'none';
+        stills.push(step.still);
+        const before = s.kin.snapshot();
+        s.kin.advance(step.motion, 1);
+        if (allowed()) return 'moved';
+        s.kin.restore(before);
+        return 'blocked';
+      };
+      const allowed = () => {
+        const pair = s.blockedBy();
+        pairs.push(pair);
+        return pair === null;
+      };
+      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
+      if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
+      if (how === 'none') return true;
+      const pair = how === 'moved' ? null : pairs[0];
+      d.struck = pair;
+      if (pair) {
+        if (!quiet) s.appearance.flashBlocked(pair);
+        return true;
       }
-
-      const amounts = leastSquares(screenSpeeds, gap);
-      if (!amounts) return true;
-      // Limit how far the point moves in one step.
-      const move = new Vector3();
-      amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
-      if (move.length() < 1e-6) return true;
-      const scale = Math.min(1, MAX_STEP / move.length());
-      const combined = new Array(motions[0].length).fill(0);
-      motions.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * amounts[i] * scale)));
-      const before = s.kin.snapshot();
-      s.kin.advance(combined, 1);
-      if (stopIfBlocked(before)) return true;
     }
     return true;
   }
@@ -501,7 +712,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const side = new Vector3().crossVectors(dir, outward);
     d.arc.position.copy(hub);
     d.arc.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(outward, side, dir)); // arc built in its x-y plane
-    d.arc.visible = true;
+    d.arc.visible = s.appearance.hints;
   }
 
   // Owes the part a turn about its axle like a knob, by the angle the pointer swept around the
@@ -515,7 +726,13 @@ export function setUpInteraction(s: InteractionSetup) {
     const { hub, dir } = turnAxis(d);
     const outward = new Vector3().subVectors(grabPoint(d), hub);
     const minRadius = Math.max(outward.length() / 2, 1);
-    let angle = d.sideOn ? null : knobTurn({ hub, dir, from: rayAt(d.lastX, d.lastY), to: rayAt(clientX, clientY), minRadius });
+    // A drag begun on a link of a run is turned from where its run meets the wheel (see linkOnWheel).
+    const ray = (x: number, y: number) => {
+      const r = rayAt(x, y);
+      if (d.rayShift) r.origin.add(d.rayShift);
+      return r;
+    };
+    let angle = d.sideOn ? null : knobTurn({ hub, dir, from: ray(d.lastX, d.lastY), to: ray(clientX, clientY), minRadius });
     if (angle === null) {
       d.sideOn = true;
       // The side nearest the camera, and where it would move per radian, turning about a still axle.
@@ -538,12 +755,16 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // Turns the part by what it's owed, a step at a time, until `deadline` (from
   // performance.now()). If it runs into something, it stops there and is owed nothing more.
-  function turnOwed(d: Drag, deadline: number) {
+  // Returns whether a step was cut short. `quiet` (a coast): a stop is not flashed, and no friction
+  // pins are asked for.
+  function turnOwed(d: Drag, deadline: number, quiet = false): boolean {
     let stopped = false;
+    let cut = false;
     const allowed = () => {
       const pair = s.blockedBy();
-      if (pair) s.appearance.flashBlocked(pair);
+      if (pair && !quiet) s.appearance.flashBlocked(pair);
       if (pair) stopped = true;
+      if (pair) d.struck = pair;
       return !pair;
     };
     while (d.owed !== 0 && performance.now() < deadline) {
@@ -551,6 +772,8 @@ export function setUpInteraction(s: InteractionSetup) {
       stopped = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
       const short = Math.abs(turned - step) > 1e-12;
+      if (short) cut = true;
+      if (!short) d.struck = null;
       // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
       if (short && stopped) d.endedWay = Math.sign(step);
       // Stopped short on play, not by a collision: a jam that play only put off is a jam, and the
@@ -564,7 +787,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // to its shock absorber's end of travel, crept back inside it on play, and was taken for
       // jammed: friction pin p2 was freed and the drag put back to its start. Within one drag
       // only, so that a jam met in a later drag is still asked about.
-      if (short && !d.pinsAsked && d.endedWay !== Math.sign(step) && s.kin.lastTurnPlayed && !s.blockedBy()) {
+      if (short && !quiet && !d.pinsAsked && d.endedWay !== Math.sign(step) && s.kin.lastTurnPlayed && !s.blockedBy()) {
         d.pinsAsked = true;
         showMessage('Finding the pins that hold it…', d.lastX, d.lastY);
         waitingForPins = d;
@@ -576,6 +799,7 @@ export function setUpInteraction(s: InteractionSetup) {
       d.owed = short ? 0 : d.owed - step;
       if (Math.abs(d.owed) < 1e-12) d.owed = 0;
     }
+    return cut;
   }
 
   // Works through the drag's pointer movements for up to FRAME_BUDGET, once a frame, as long
@@ -592,26 +816,146 @@ export function setUpInteraction(s: InteractionSetup) {
     });
   }
 
-  function work(d: Drag) {
-    const deadline = performance.now() + FRAME_BUDGET;
+  // `all`: the whole turn owed, with no lag (the last movement, at release).
+  function work(d: Drag, all = false) {
+    const now = performance.now();
+    const deadline = now + FRAME_BUDGET;
     if (d.joint >= 0) {
-      turnOwed(d, deadline);
+      if (s.feel && !all) {
+        // The pull (see pullShare): this frame's share of the turn owed; the rest is owed still,
+        // unless the step was cut short, which ends what's owed as it always has.
+        const share = pullShare(d.owed, Math.min((now - d.lastWork) / 1000, 0.1));
+        const rest = d.owed - share;
+        d.owed = share;
+        const cut = turnOwed(d, deadline);
+        d.owed = cut ? 0 : d.owed + rest;
+        if (Math.abs(d.owed) < 1e-12) d.owed = 0;
+      } else turnOwed(d, deadline);
       updateArc(d);
     } else if (d.target) {
       if (pushTowards(d, d.target, deadline)) d.target = null;
       updateArrow(d);
     }
+    d.lastWork = now;
+    if (s.feel) sample(d, now);
+    if (d.startPoses) learnCarried(d);
     s.onMoved();
   }
 
-  // If the last step made two parts pass through each other, puts everything back where it
-  // was before the step, outlines the two parts in red, and says so.
-  function stopIfBlocked(before: ReturnType<Kinematics['snapshot']>): boolean {
-    const pair = s.blockedBy();
-    if (!pair) return false;
-    s.kin.restore(before);
-    s.appearance.flashBlocked(pair);
+  // Once the drag has moved: the bodies it moved, kept as what a drag of its body carries, and
+  // glowing from now on (see carriedBy).
+  function learnCarried(d: Drag) {
+    const moved = new Set<number>();
+    s.kin.poses.forEach((pose, b) => {
+      const was = d.startPoses![b];
+      if (was && pose.elements.some((x, i) => Math.abs(x - was.elements[i]) > 1e-9)) moved.add(b);
+    });
+    if (!moved.size) return;
+    d.startPoses = null;
+    carriedIn(s.mech).set(d.body, moved);
+    s.appearance.carried = moved;
+    s.appearance.update();
+  }
+
+  // Where the drag is now, kept for its speed at release (see releaseSpeed): the last
+  // RELEASE_WINDOW and a little over.
+  function sample(d: Drag, now: number) {
+    const t = now / 1000;
+    if (d.joint >= 0) d.samples.push({ t, at: s.kin.jointAngles[d.joint] });
+    else {
+      const g = toScreen(grabPoint(d));
+      d.samples.push({ t, at: g.x, y: g.y });
+    }
+    while (d.samples.length && d.samples[0].t < t - 0.3) d.samples.shift();
+  }
+
+  // ---------------------------------------------------------------------------
+  // The coast (see src/feel.ts)
+
+  // Whether a drag let go now coasts on, and if so starts it: not where a release already means
+  // something (a lever with places, a stepper or pawl, a shift, a worm or screw held locked, an end
+  // met that way), nor a drag still waiting to hear about pins, nor one with nothing to show for it.
+  function coastOn(d: Drag): boolean {
+    if (!s.feel || d !== drag || waitingForPins === d) return false;
+    const now = performance.now();
+    sample(d, now);
+    const t = now / 1000;
+    const link = s.kin.parentLink(d.body);
+    let speed: number;
+    let dir: Vector2 | undefined;
+    if (d.joint >= 0) {
+      if (!d.arc) return false;
+      speed = releaseSpeed(d.samples, t);
+    } else {
+      const vx = releaseSpeed(d.samples, t);
+      const vy = releaseSpeed(d.samples.map((p) => ({ t: p.t, at: p.y ?? 0 })), t);
+      speed = Math.hypot(vx, vy);
+      if (speed < PUSH_REST_SPEED) return false;
+      dir = new Vector2(vx, vy).divideScalar(speed);
+    }
+    const floor = d.joint >= 0 ? restFloor(speed) : restFloor(speed, PUSH_REST_SPEED);
+    if (Math.abs(speed) < floor) return false;
+    const release = {
+      places: !!(link && s.mech.joints[link.joint].turnPlaces),
+      steps: d.steps.steppers.length > 0 || d.struck !== null,
+      shifts: s.shiftDue?.() ?? false,
+      locks: d.wormLocked,
+      atEnd: d.endedWay !== 0 && (d.joint < 0 || d.endedWay === Math.sign(speed)),
+    };
+    if (!coasts(release)) return false;
+    // Geared: a joint other than the dragged one turned, or the model moved (a wheel that rolls it).
+    const start = d.startState;
+    const geared = s.kin.jointAngles.some((a, j) => j !== d.joint && Math.abs(a - start.jointAngles[j]) > 1e-6) || [...start.roots].some(([root, pose]) => !pose.equals(s.kin.poses[root]));
+    const endless = s.mech.bodies[d.body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
+    const kind = coastKind({ freed: freedFor.has(d.part), geared, endless });
+    coasting = { speed, restTime: REST_TIME[kind], floor, dir, last: now };
+    // Let go: the pointer, the camera and the handles; the drag's holds stay until it rests.
+    if (canvas.hasPointerCapture(d.pointerId)) canvas.releasePointerCapture(d.pointerId);
+    s.controls.enabled = true;
+    if (d.arc) d.arc.visible = false;
+    arrow.visible = false;
+    d.owed = 0;
+    d.target = null;
+    requestAnimationFrame(coastFrame);
     return true;
+  }
+
+  // One frame of the coast: on by the decayed speed, in the solver's own steps, until it rests,
+  // runs into something (quietly: a soft stop, no flash), or a frame's steps can't keep up.
+  function coastFrame() {
+    const d = drag;
+    const c = coasting;
+    if (!d || !c) return;
+    const now = performance.now();
+    const { turn, speed } = coastStep(c.speed, Math.min((now - c.last) / 1000, 0.1), c.restTime, c.floor);
+    c.speed = speed;
+    c.last = now;
+    if (turn === 0) return endCoast();
+    const deadline = now + FRAME_BUDGET;
+    let goOn: boolean;
+    if (d.joint >= 0) {
+      d.owed = turn;
+      const cut = turnOwed(d, deadline, true);
+      goOn = !cut && d.owed === 0; // a stop, or steps that couldn't keep up, end it
+      d.owed = 0;
+    } else {
+      const from = toScreen(grabPoint(d));
+      const to = from.clone().addScaledVector(c.dir!, turn);
+      d.pushSteps = 0;
+      d.struck = null;
+      const reached = pushTowards(d, to, deadline, true);
+      const went = toScreen(grabPoint(d)).distanceTo(from);
+      goOn = reached && !d.struck && went > 0.25 * Math.abs(turn);
+    }
+    s.onMoved();
+    if (!goOn || speed === 0) return endCoast();
+    requestAnimationFrame(coastFrame);
+  }
+
+  function endCoast() {
+    if (!coasting) return;
+    coasting = null;
+    endDrag();
   }
 
   // ---------------------------------------------------------------------------
@@ -621,7 +965,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function showSlideArrow(slide: Slide) {
     arrow.position.copy(slide.at);
     arrow.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), slide.dir); // built along y
-    arrow.visible = true;
+    arrow.visible = s.appearance.hints;
   }
 
   // Slides the part to the position nearest to where the pointer has dragged it, if that's
@@ -671,6 +1015,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // Motor: a part kept turning
 
   function setMotor(part: number) {
+    // With the feel on, a part set turning comes up to speed (see rampSpeed).
+    motorPace = s.feel && part >= 0 ? 0 : 1;
+    motorStopping = false;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     if (part < 0) motorPush = null;
@@ -698,7 +1045,9 @@ export function setUpInteraction(s: InteractionSetup) {
         reverseMotor();
         showMessage(`${motorPush ? 'Moving' : 'Turning'} ${name} the other way · Ctrl-click again to stop`, clientX, clientY);
       } else {
-        setMotor(-1);
+        // With the feel on, it runs down to a stop (see runMotor).
+        if (s.feel) motorStopping = true;
+        else setMotor(-1);
         showMessage(`Stopped ${name}`, clientX, clientY);
       }
       return;
@@ -717,6 +1066,18 @@ export function setUpInteraction(s: InteractionSetup) {
   // Why a drag of `body` can't drive what it would drive from the wrong end (see lockedBy).
   function lockedWhy(body: number): string {
     return s.kin.lockedBy(body) === 'actuator' ? 'a linear actuator can only be worked from its input' : 'a worm gear can only be turned from the worm';
+  }
+
+  // Why a drag can't move where the air in pneumatic cylinders holds it (see Kinematics.airWhy):
+  // `slides`, the held cylinders' slides, each named by its cylinder's part number and place in the
+  // model's part list (as "2793c03 p232"), or its slide's first body where no cylinder is found.
+  function airHeldWhy(slides: number[]): string {
+    const names = slides.map((j) => {
+      const { bodyA, bodyB } = s.mech.joints[j];
+      const c = (s.mech.airCylinders ?? []).find((a) => [bodyA, bodyB].includes(s.mech.bodyOf[a.cylinder]));
+      return c ? `${s.partNames[c.cylinder].replace(/\.dat$/, '')} p${c.cylinder}` : s.mech.bodies[bodyA].name;
+    });
+    return `the air in ${names.length === 1 ? 'the cylinder' : 'the cylinders'} ${names.join(', ')} holds it: a valve's lever lets ${names.length === 1 ? 'it' : 'them'} move`;
   }
 
   // The part a spin of `part` keeps turning: an electric motor's output (see motorRunPart).
@@ -745,6 +1106,9 @@ export function setUpInteraction(s: InteractionSetup) {
     );
     if (!canTurn) {
       wormLocked &&= s.kin.jointMotion(link.joint) !== null;
+      // Held by the air in a cylinder: the valve frees it, never a friction pin.
+      const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.jointMotion(link.joint) !== null);
+      if (air.length) return `This part can't turn: ${airHeldWhy(air)}`;
       const why = `This part can't turn: ${wormLocked ? lockedWhy(body) : whyStuck()}`;
       // An electric motor's output held still, perhaps by friction pins: the motor's drive forces
       // them as a hand would, so they're freed (see freeIfHeld), once, as the motor starts, and
@@ -792,7 +1156,8 @@ export function setUpInteraction(s: InteractionSetup) {
       at.y,
     ) && directions > 0 && speeds.some((v) => v.length() >= 1e-9);
     if (!canMove) {
-      const why = wormLocked ? lockedWhy(body) : s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck();
+      const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.freeMotions().some((m) => s.kin.pointVelocity(m, body, g).length() >= 1e-9));
+      const why = wormLocked ? lockedWhy(body) : air.length ? airHeldWhy(air) : s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck();
       return `This part can't move: ${why}`;
     }
     const away = g.clone().sub(s.ldrawSpace.worldToLocal(seenFrom.clone())).normalize();
@@ -844,13 +1209,28 @@ export function setUpInteraction(s: InteractionSetup) {
   function turnPart(part: number, angle: number, seenFrom: Vector3): number {
     const body = s.mech.bodyOf[part];
     const link = s.kin.parentLink(body);
-    if (!link || !s.kin.turnsLikeAKnob(body)) return 0;
+    // A stepper's driver (a paddle's lever, in a loop of links) is turned on its joint as the check
+    // turns it, though a drag would push it (decision 449: autospin and the sweep turn it).
+    const steppers = link ? stepsWorked(s.kin, body) : [];
+    if (!link || (!s.kin.turnsLikeAKnob(body) && !steppers.length)) return 0;
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     const way = sign * counterClockwiseFrom(part, seenFrom, true);
+    // A stepper's pawl it carries pushes the wheel round, as a drag's does (see src/steps.ts).
+    const from = s.kin.jointAngles[link.joint];
+    holdPawls(s.kin, steppers);
     s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
-    const allowed = () => s.blockedBy() === null;
+    let struck: [number, number] | null = null;
+    const allowed = () => {
+      const pair = s.blockedBy();
+      if (pair) struck = pair;
+      return pair === null;
+    };
     const turned = s.kin.turnJoint(link.joint, way * angle, allowed);
     s.kin.letGoAfterDrag();
+    const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
+    if (steppers.length) endSteps(s.kin, steppers, body, from);
+    else if (strike) endStrike(s.kin, strike, body, from);
+    else settleKicks(s.kin);
     motorHeldIn = null;
     s.onMoved();
     return turned * way;
@@ -880,6 +1260,12 @@ export function setUpInteraction(s: InteractionSetup) {
   // model), and again if a step fails with them, before giving up.
   function runMotor(seconds: number) {
     if (motorPart < 0 || drag || motorPaused) return;
+    // The ramp (see rampSpeed): up to speed as it starts, down to a stop when Ctrl-clicked to stop.
+    if (s.feel) {
+      motorPace = rampSpeed(motorPace, motorStopping ? 0 : 1, seconds, 1);
+      if (motorStopping && motorPace === 0) return setMotor(-1);
+      seconds *= motorPace;
+    }
     if (motorPush) return runPush(motorPush, seconds);
     const body = s.mech.bodyOf[motorPart];
     const link = s.kin.parentLink(body);
@@ -954,9 +1340,8 @@ export function setUpInteraction(s: InteractionSetup) {
     let ranInto = false;
     for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
-        const g = push.grabStart.clone().applyMatrix4(s.kin.poses[body]);
-        const directions = pointDirections(body, g);
-        if (directions > 0) s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) === directions);
+        // Held afresh where it stands now, the holds it had let go first (see holdForPush).
+        holdForPush(s.kin, body, push.grabStart);
         motorHeldIn = s.kin;
       }
       stuck = false;
@@ -990,12 +1375,12 @@ export function setUpInteraction(s: InteractionSetup) {
         motorReversed = false;
         motorMoved = false;
       } else {
-        // As in runMotor: stopped by scrub, it goes on with more if it can.
+        // As in runMotor: stopped by scrub, it goes on with more if it can. Else it stops, and
+        // says why, whatever stopped it.
         const at = onScreen(motorPart);
         if (ranInto || !raiseScrub(at.x, at.y)) {
-          const scrubbing = !ranInto && s.kin.scrubNeeded !== null;
           setMotor(-1);
-          if (scrubbing) showMessage(`Stopped: ${whyStuck()}`, at.x, at.y);
+          showMessage(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`, at.x, at.y);
         }
       }
     }
@@ -1021,11 +1406,20 @@ export function setUpInteraction(s: InteractionSetup) {
       if (canvas.hasPointerCapture(shifting.pointerId)) canvas.releasePointerCapture(shifting.pointerId);
       shifting = null;
       arrow.visible = false;
-      s.controls.enabled = true;
+      s.controls.enabled = pressing === null;
     }
     if (!drag) return;
     s.kin.letGoAfterDrag();
     drag.putSlidesBack();
+    // The wheels a stepper's pawl pushed go to their nearest step, the control back; or a pin wheel
+    // a pawl struck a step on, the control back; the kicks settled either way (see src/steps.ts).
+    const link = s.kin.parentLink(drag.body);
+    const strike = drag.steps.steppers.length || !link ? null : pawlStrike(s.kin, drag.body, drag.struck, Math.sign(s.kin.jointAngles[link.joint] - drag.steps.from));
+    if (drag.steps.steppers.length) endSteps(s.kin, drag.steps.steppers, drag.body, drag.steps.from);
+    else if (strike) endStrike(s.kin, strike, drag.body, drag.steps.from);
+    else settleKicks(s.kin);
+    // A valve's lever let go clicks into its nearest place (see Kinematics.snapToPlace).
+    if (link && s.mech.joints[link.joint].turnPlaces) s.kin.snapToPlace(link.joint, () => s.blockedBy() === null);
     const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
     if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
     if (drag.arc) {
@@ -1035,7 +1429,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const part = drag.part;
     drag = null;
     arrow.visible = false;
-    s.controls.enabled = true;
+    s.controls.enabled = pressing === null;
     if (Math.abs(turned) > 1e-9) s.onTurned(part, turned);
     s.onDragEnded();
   }
@@ -1052,15 +1446,32 @@ export function setUpInteraction(s: InteractionSetup) {
   // `rewind`, if given, puts the model back before the pins are freed (a drag that went on play
   // leaves its loops open, and the mechanism is worked out afresh from the parts where they are).
   // `exact`: only pins that give the part an exact motion (see pinsForDrag).
-  function freeIfHeld(part: number, x: number, y: number, why: string, otherwise?: () => boolean, search = true, at?: Vector3, rewind?: () => void, exact = false) {
+  // `pointerId`, for a press's own drag (decision 655): if that press is still down when the pins
+  // are freed, the drag goes on in it, the part under the pointer taken again where the pointer
+  // now is (see takePart); only a press already let go is asked to drag again.
+  function freeIfHeld(part: number, x: number, y: number, why: string, otherwise?: () => boolean, search = true, at?: Vector3, rewind?: () => void, exact = false, pointerId?: number) {
     s.pinsToFree(part, search, at, exact).then((pins) => {
       waitingForPins = null;
       if (!pins.length) return otherwise?.() ? undefined : showMessage(why, x, y);
       endDrag();
       rewind?.();
+      freedFor.add(part);
       s.freePins(pins);
+      if (pointerId !== undefined && pressing === pointerId && takeAgain(pointerId)) return;
       showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
     });
+  }
+
+  // Takes the part under a press that is still down again, where the pointer now is, with the
+  // mechanism as it now stands: whether there was a part to take.
+  function takeAgain(pointerId: number) {
+    const pressed = hitAt(pressAt.x, pressAt.y);
+    if (!pressed) return false;
+    showingMessage = false;
+    hideLabel();
+    const onWheel = linkOnWheel(pressed.part, pressed.point);
+    takePart(onWheel ? { part: onWheel.part, point: onWheel.grab } : pressed, onWheel, pressAt.x, pressAt.y, pointerId);
+    return true;
   }
 
   // Where no friction pins hold a part pressed with Shift, it may slide on its axle (a lock bar,
@@ -1071,16 +1482,157 @@ export function setUpInteraction(s: InteractionSetup) {
     return true;
   }
 
+  // Takes the pressed part (`hit`, or the wheel a pressed link stands for, `onWheel`) for a drag
+  // from where the pointer is, (x, y): the camera off, the pointer captured, and the part turned or
+  // pushed as it can be. From a press, or again within it, once the friction pins that held the
+  // part are freed (see freeIfHeld).
+  function takePart(hit: { part: number; point: Vector3 }, onWheel: ReturnType<typeof linkOnWheel>, x: number, y: number, pointerId: number) {
+    pressing = pointerId;
+    pressAt.set(x, y);
+    s.controls.enabled = false;
+    // Keep receiving moves when the pointer leaves the canvas. (Can fail for synthetic events.)
+    try {
+      canvas.setPointerCapture(pointerId);
+    } catch {}
+
+    const stick = s.stickOf(hit.part);
+    if (stick) {
+      shifting = { pointerId, part: hit.part, startX: x, startY: y, startPosition: stick.position, lever: true };
+      setCursor(hit.part);
+      hideLabel();
+      return;
+    }
+    const slide = s.slideOf(hit.part);
+    if (slide) {
+      shifting = { pointerId, part: hit.part, startX: x, startY: y, startPosition: slide.position, lever: false };
+      setCursor(hit.part);
+      hideLabel();
+      showSlideArrow(slide);
+      return;
+    }
+
+    const body = s.mech.bodyOf[hit.part];
+    const grabStart = hit.point.clone().applyMatrix4(s.kin.poses[body].clone().invert());
+    // A part that turns like a knob is turned; anything else (a frame, a piston, a connecting
+    // rod) is pushed.
+    const link = s.kin.parentLink(body);
+    const joint = link && s.kin.turnsLikeAKnob(body) ? link.joint : -1;
+    // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
+    // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
+    // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
+    setCursor(hit.part);
+    // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
+    holdPawls(s.kin, drag.steps.steppers);
+    hideLabel();
+    s.onMotionStarted();
+
+    // Hold still whatever this drag doesn't need to move; a drag the tyres' scrub rules out
+    // gets more (see raiseScrub) if it can.
+    const d = drag;
+    let wormLocked = false;
+    // A part that hangs on a hinge whose hinge has no exact motion can't start a push where it
+    // hangs: it's held, perhaps by friction pins, as the check has it (see Kinematics.hingeStuck).
+    const hingeStuck = d.joint < 0 && s.kin.hingeStuck(body, [grabStart]);
+    // An exact motion only: play is the last resort, after friction pins (see below).
+    const moves = () => (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
+    let canMove = false;
+    // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
+    if (!hingeStuck) possibleWithScrub(
+      () => {
+        if (d.joint >= 0) {
+          wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
+        } else {
+          const directions = grabDirections(d);
+          if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
+        }
+        canMove = moves();
+        return canMove || wormLocked;
+      },
+      x,
+      y,
+    );
+    // Held still by a worm only where, without the drag's holds, it would move: else it may be
+    // friction pins that hold it, asked for below.
+    if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
+    // Held still by a worm or screw it would drive the wrong way: a release means nothing more.
+    // A worm elsewhere that the holds lock (most models with one) is not this drag's.
+    d.wormLocked = !canMove && wormLocked;
+    if (s.feel) sample(d, performance.now());
+    // Held by the air in a cylinder (see Kinematics.airWhy): only its valve frees it, so no
+    // friction pins are asked for (decision 513). Asked as the drag's start asks it: a push of a
+    // part on a hinge that has no exact motion doesn't start (the 8862's boom, whose cylinder
+    // holds it, still moves with the whole arm on its turntable).
+    const starts = () => (d.joint >= 0 || !s.kin.hingeStuck(body, [grabStart])) && (moves() || wormIsWhy(moves));
+    const airHeld = !canMove && !wormLocked ? s.kin.airWhy(starts) : [];
+
+    // The arc a turning drag shows, from the hub to where the part was grabbed.
+    const showArc = () => {
+      const { hub } = turnAxis(d);
+      const radius = Math.max(hit.point.distanceTo(hub), MIN_ARC_RADIUS);
+      d.arc = makeArc(radius);
+      s.ldrawSpace.add(d.arc);
+      updateArc(d);
+    };
+    if (!canMove && wormLocked) {
+      showMessage(`This part can't move: ${lockedWhy(body)}`, x, y);
+    } else if (!canMove && airHeld.length) {
+      showMessage(`This part can't move: ${airHeldWhy(airHeld)}`, x, y);
+    } else if (!canMove) {
+      // Held still, perhaps by friction pins (a door on its hinges): ask which pins to free so
+      // it can move. If none would, a turning drag may still go on play (see Kinematics.loopPlay),
+      // as the check's does: play is the last resort, after the pins. Else it can't move.
+      const why =
+        s.kin.freeMotions().length === 0
+          ? "Can't move: the mechanism is jammed"
+          : `This part can't move: ${s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck()}`;
+      showMessage('Finding the pins that hold it…', x, y);
+      const onPlay = () => d.joint >= 0 && drag === d && s.kin.jointMotion(d.joint) !== null;
+      // The trial search for pins only for a part that can't move even on play: where play moves
+      // it, freeing a pin elsewhere could let a part swing away (decision 139 of 2026-11-17). The
+      // same test as the check's (see Kinematics.dragMoves); the drag keeps its holds.
+      const movesOnPlay = d.joint >= 0 && s.kin.dragMoves(body, true, true);
+      waitingForPins = d;
+      freeIfHeld(hit.part, x, y, why, () => {
+        waitingForPins = null;
+        // A push whose hinge is stuck, where no pins would free it: pushed as before, which may
+        // carry the model (see updateArrow).
+        if (hingeStuck && drag === d && grabDirections(d) > 0) {
+          showingMessage = false;
+          hideLabel();
+          return updateArrow(d);
+        }
+        if (!onPlay()) return false;
+        showingMessage = false;
+        hideLabel();
+        showArc();
+        return true;
+      }, !movesOnPlay, grabStart, undefined, false, pointerId);
+    } else if (s.kin.freeMotions().length === 0) {
+      showMessage("Can't move: the mechanism is jammed", x, y);
+    } else if (drag.joint >= 0) {
+      showArc();
+    } else if (!updateArrow(drag)) {
+      const why = s.kin.frameFixed() ? 'the model has no means of locomotion' : whyStuck();
+      showMessage(`This part can't move: ${why}`, x, y);
+    }
+  }
+
   // Runs before the camera controls see the press (capture phase), so a press on a part
   // can switch the camera off before it starts turning.
   canvas.addEventListener(
     'pointerdown',
     (e) => {
+      if (coasting) endCoast(); // a press stops a part coasting, where it is
       if (drag || shifting) return; // already dragging with another finger or pointer
       ctrlClickHandled = false;
       hover(e.clientX, e.clientY);
-      const hit = hitAt(e.clientX, e.clientY);
-      if (!hit) return; // empty space: let the camera turn
+      const pressed = hitAt(e.clientX, e.clientY);
+      if (!pressed) return; // empty space: let the camera turn
+      // A link of a track or chain stands for its loop's wheel (see linkOnWheel).
+      const onWheel = linkOnWheel(pressed.part, pressed.point);
+      const hit = onWheel ? { part: onWheel.part, point: onWheel.grab } : pressed;
       if (e.altKey) {
         // Alt-click: freeze the part's body, or unfreeze it. Keep the camera from turning.
         e.stopImmediatePropagation();
@@ -1121,121 +1673,13 @@ export function setUpInteraction(s: InteractionSetup) {
         showMessage('Finding the pins that hold it…', x, y);
         s.pinsToShift(hit.part).then(({ pins, why }) => {
           if (!pins.length) return slidesOnAxle(hit.part, x, y) ? undefined : showMessage(why === 'joints' ? 'No friction pins hold this part: drag it' : 'This part is held by more than friction pins', x, y);
+          freedFor.add(hit.part);
           s.freePins(pins);
           showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
         });
         return;
       }
-      s.controls.enabled = false;
-      // Keep receiving moves when the pointer leaves the canvas. (Can fail for synthetic events.)
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
-
-      const stick = s.stickOf(hit.part);
-      if (stick) {
-        shifting = { pointerId: e.pointerId, part: hit.part, startX: e.clientX, startY: e.clientY, startPosition: stick.position, lever: true };
-        hideLabel();
-        return;
-      }
-      const slide = s.slideOf(hit.part);
-      if (slide) {
-        shifting = { pointerId: e.pointerId, part: hit.part, startX: e.clientX, startY: e.clientY, startPosition: slide.position, lever: false };
-        hideLabel();
-        showSlideArrow(slide);
-        return;
-      }
-
-      const body = s.mech.bodyOf[hit.part];
-      const grabStart = hit.point.clone().applyMatrix4(s.kin.poses[body].clone().invert());
-      // A part that turns like a knob is turned; anything else (a frame, a piston, a connecting
-      // rod) is pushed.
-      const link = s.kin.parentLink(body);
-      const joint = link && s.kin.turnsLikeAKnob(body) ? link.joint : -1;
-      // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
-      // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
-      // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-      drag = { pointerId: e.pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: e.clientX, lastY: e.clientY, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body) };
-      hideLabel();
-      s.onMotionStarted();
-
-      // Hold still whatever this drag doesn't need to move; a drag the tyres' scrub rules out
-      // gets more (see raiseScrub) if it can.
-      const d = drag;
-      let wormLocked = false;
-      // A part that hangs on a hinge whose hinge has no exact motion can't start a push where it
-      // hangs: it's held, perhaps by friction pins, as the check has it (see Kinematics.hingeStuck).
-      const hingeStuck = d.joint < 0 && s.kin.hingeStuck(body, [grabStart]);
-      // An exact motion only: play is the last resort, after friction pins (see below).
-      const moves = () => (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
-      let canMove = false;
-      // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
-      if (!hingeStuck) possibleWithScrub(
-        () => {
-          if (d.joint >= 0) {
-            wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
-          } else {
-            const directions = grabDirections(d);
-            if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
-          }
-          canMove = moves();
-          return canMove || wormLocked;
-        },
-        e.clientX,
-        e.clientY,
-      );
-      // Held still by a worm only where, without the drag's holds, it would move: else it may be
-      // friction pins that hold it, asked for below.
-      if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
-
-      // The arc a turning drag shows, from the hub to where the part was grabbed.
-      const showArc = () => {
-        const { hub } = turnAxis(d);
-        const radius = Math.max(hit.point.distanceTo(hub), MIN_ARC_RADIUS);
-        d.arc = makeArc(radius);
-        s.ldrawSpace.add(d.arc);
-        updateArc(d);
-      };
-      if (!canMove && wormLocked) {
-        showMessage(`This part can't move: ${lockedWhy(body)}`, e.clientX, e.clientY);
-      } else if (!canMove) {
-        // Held still, perhaps by friction pins (a door on its hinges): ask which pins to free so
-        // it can move. If none would, a turning drag may still go on play (see Kinematics.loopPlay),
-        // as the check's does: play is the last resort, after the pins. Else it can't move.
-        const why =
-          s.kin.freeMotions().length === 0
-            ? "Can't move: the mechanism is jammed"
-            : `This part can't move: ${s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck()}`;
-        showMessage('Finding the pins that hold it…', e.clientX, e.clientY);
-        const onPlay = () => d.joint >= 0 && drag === d && s.kin.jointMotion(d.joint) !== null;
-        // The trial search for pins only for a part that can't move even on play: where play moves
-        // it, freeing a pin elsewhere could let a part swing away (decision 139 of 2026-11-17). The
-        // same test as the check's (see Kinematics.dragMoves); the drag keeps its holds.
-        const movesOnPlay = d.joint >= 0 && s.kin.dragMoves(body, true, true);
-        waitingForPins = d;
-        freeIfHeld(hit.part, e.clientX, e.clientY, why, () => {
-          waitingForPins = null;
-          // A push whose hinge is stuck, where no pins would free it: pushed as before, which may
-          // carry the model (see updateArrow).
-          if (hingeStuck && drag === d && grabDirections(d) > 0) {
-            showingMessage = false;
-            hideLabel();
-            return updateArrow(d);
-          }
-          if (!onPlay()) return false;
-          showingMessage = false;
-          hideLabel();
-          showArc();
-          return true;
-        }, !movesOnPlay, grabStart);
-      } else if (s.kin.freeMotions().length === 0) {
-        showMessage("Can't move: the mechanism is jammed", e.clientX, e.clientY);
-      } else if (drag.joint >= 0) {
-        showArc();
-      } else if (!updateArrow(drag)) {
-        const why = s.kin.frameFixed() ? 'the model has no means of locomotion' : whyStuck();
-        showMessage(`This part can't move: ${why}`, e.clientX, e.clientY);
-      }
+      takePart(hit, onWheel, e.clientX, e.clientY, e.pointerId);
     },
     { capture: true },
   );
@@ -1262,11 +1706,12 @@ export function setUpInteraction(s: InteractionSetup) {
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId === pressing) pressAt.set(e.clientX, e.clientY);
     if (shifting) {
       if (e.pointerId === shifting.pointerId) (shifting.lever ? leverTowards : shiftTowards)(shifting, e.clientX, e.clientY);
       return;
     }
-    if (!drag) {
+    if (!drag || coasting) {
       hover(e.clientX, e.clientY);
       return;
     }
@@ -1286,15 +1731,36 @@ export function setUpInteraction(s: InteractionSetup) {
   });
 
   canvas.addEventListener('pointerup', (e) => {
+    letGo(e.pointerId);
     // A last movement not yet worked through (let go within a frame of it) is, first.
-    if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag);
-    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) endDrag();
+    if (coasting) return; // a drag already let go
+    if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
+    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
+      if (!(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
+      hover(e.clientX, e.clientY); // the open hand again, or the normal pointer
+    }
   });
   canvas.addEventListener('pointercancel', (e) => {
-    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) endDrag();
+    letGo(e.pointerId);
+    if (coasting) return;
+    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
+      endDrag();
+      setCursor(-1);
+    }
   });
+  // A press let go: the camera is the pointer's again, unless a drag or shift still has it (its end
+  // gives it back).
+  function letGo(pointerId: number) {
+    if (pointerId !== pressing) return;
+    pressing = null;
+    if (!drag && !shifting) s.controls.enabled = true;
+  }
+  // Let go anywhere: a press whose drag ended before it let go has no pointer capture (see endDrag).
+  window.addEventListener('pointerup', (e) => letGo(e.pointerId));
+  window.addEventListener('pointercancel', (e) => letGo(e.pointerId));
   canvas.addEventListener('pointerleave', () => {
-    if (drag || shifting) return;
+    if ((drag && !coasting) || shifting) return;
+    setCursor(-1);
     s.appearance.hoveredPart = -1;
     s.appearance.update();
     hideLabel();
@@ -1323,6 +1789,12 @@ export function setUpInteraction(s: InteractionSetup) {
     },
     motorRunning: () => motorPart >= 0,
     turnCentre, // (clientX, clientY): see turnCentre
+    // Whether a drag has pointer movements not yet worked through (see workSoon): a turn still owed,
+    // or a push's target not reached. The viewer sweep waits on it after each move (decision 506).
+    dragBusy: () => !!drag && (drag.owed !== 0 || !!drag.target || !!coasting),
+    // The drag going on, for measures (scripts/perf/drag-frames.ts): its joint, how far it has still
+    // to turn to catch up with the pointer (the lag, radians), and the joint's angle where it began.
+    dragState: () => (drag ? { joint: drag.joint, owed: drag.owed, startAngle: drag.startAngle, part: drag.part } : null),
     hitAt, // (clientX, clientY): the part under that pixel and the point hit, LDraw coordinates (see hitAt)
   };
 }

@@ -199,12 +199,22 @@
           "pneumatic-cylinder: wheel-lift arm"
         ],
         "source": "book: overview pages 2-3, functions 8 and 10 (the lever pushed left and right, the wheel lift photographed down and up); book 1 steps 8-10 (the cylinder), book 6 step 59 (page 23)",
-        "control": "p1884 47223a-f1",
+        "control": "p2342 4695",
         "moves": [
-          "p51 47224c01-f1",
+          "p51 47224",
           "p2092 32278"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump"
+        "air": "function 11 (the hand pump)",
+        "ways": {
+          "p51 47224": {
+            "source": "no page for the way: book 1 page 3, function 8 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=3), shows the lever pushed right with the lift down and left with it up; which casing place is right is not read"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The wheel-lift arm hinges at the back of the deck, so it swings up and down as the cylinder works it, carrying the grey wheel forks.",
@@ -212,11 +222,22 @@
           "hinge: wheel-lift arm"
         ],
         "source": "book: overview pages 2-3, function 10; book 6 steps 9-16 (pages 17-22) and 59 (page 23)",
-        "control": "p2092 32278",
+        "control": "p2342 4695",
         "moves": [
-          "p51 47224c01-f1",
+          "p51 47224",
           "p1998 3705"
-        ]
+        ],
+        "air": "function 11 (the hand pump)",
+        "ways": {
+          "p51 47224": {
+            "source": "no page for the way: book 1 page 3, function 8 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=3), shows the lever pushed right with the lift down and left with it up; which casing place is right is not read"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back.",
@@ -250,30 +271,39 @@
     ]
   },
   "generated": {
-    "commit": "808891a1",
-    "date": "2026-12-02",
-    "seconds": 149,
+    "commit": "b4aa24a4",
+    "freeParts": "wheels",
+    "date": "2026-12-09",
+    "seconds": 121,
     "counts": {
-      "works": 7,
-      "partly": 2,
-      "skipped": 3,
-      "no": 3
+      "works": 11,
+      "skipped": 2,
+      "no": 2
     },
     "loose": [
       "p563 2780",
       "p564 2780",
       "p884 2569",
       "p887 2569",
-      "p1876 32062",
-      "p1877 70496",
-      "p1878 32123b",
-      "p1879 32123b",
       "p1994 22020-f2",
       "p2272 3960",
       "p2277 3960",
       "p2289 3960",
       "p2294 3960"
     ],
+    "airTraced": [
+      "p51 47224 base port (extend): p1884 47222ac01 outlet 0 (a hose end 0.28 LDU outside its nozzle, joined within the reach)",
+      "p51 47224 rod port (retract): p1884 47222ac01 outlet 1 (a hose end 0.44 LDU outside its nozzle, joined within the reach)"
+    ],
+    "errata": {
+      "applied": [
+        "gear-on-the-worm-axle",
+        "gear-on-the-worm",
+        "gear-on-the-worm-half-bush-1",
+        "gear-on-the-worm-half-bush-2"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -291,15 +321,15 @@
           {
             "p60 6573": [
               1,
-              7.47e-13
+              4.98e-13
             ],
             "p385 50450": [
               2,
-              3.36e-13
+              1.16e-13
             ],
             "p720 3705": [
               2,
-              4.62e-13
+              2.81e-13
             ],
             "p732 2851": [
               0,
@@ -307,21 +337,21 @@
             ],
             "p490 3743": [
               0,
-              4.67e-13
+              8.1e-28
             ]
           },
           {
             "p60 6573": [
               1,
-              6.87e-13
+              4.73e-13
             ],
             "p385 50450": [
               2,
-              2.44e-13
+              1.35e-13
             ],
             "p720 3705": [
               2,
-              3.75e-13
+              1.83e-13
             ],
             "p732 2851": [
               0,
@@ -329,7 +359,7 @@
             ],
             "p490 3743": [
               0,
-              4.45e-13
+              8.36e-28
             ]
           }
         ],
@@ -399,7 +429,7 @@
             "p732 2851"
           ]
         ],
-        "seconds": 32.3
+        "seconds": 19.8
       },
       {
         "result": "works",
@@ -491,7 +521,7 @@
           [],
           []
         ],
-        "seconds": 47.2
+        "seconds": 29
       },
       {
         "result": "works",
@@ -517,7 +547,7 @@
             ],
             "p720 3705": [
               0,
-              0
+              2.1e-30
             ],
             "p60 6573": [
               0,
@@ -549,7 +579,7 @@
             ]
           ]
         ],
-        "seconds": 5.4
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -591,7 +621,7 @@
             ]
           ]
         ],
-        "seconds": 4.6
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -664,21 +694,15 @@
             0
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p611 3648b",
-          "p367 50450",
-          "p1586 40490",
-          "p1603 40490"
         ],
         "rates": [
           {
@@ -687,21 +711,27 @@
               0
             ],
             "p611 3648b": [
-              0,
+              0.0417,
               0
             ],
             "p367 50450": [
-              0,
+              0.0833,
               0
             ],
             "p1586 40490": [
               0,
-              0
+              3.33
             ],
             "p1603 40490": [
               0,
-              0
+              3.33
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p611 3648b": 0.0417,
+            "p367 50450": 0.0833
           }
         ],
         "back": [
@@ -728,33 +758,25 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p611 3648b",
-        "seconds": 5.3
+        "seconds": 3.9
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p1877 70496 against p1733 32278"
-        ],
         "rates": [
           {
             "p1703 32012": [
               0.6,
-              0
+              1.45e-35
             ],
             "p1877 70496 against p1733 32278": [
               0,
-              5.64e-105
+              6
             ],
             "p1733 32278": [
               0,
@@ -762,7 +784,7 @@
             ],
             "p1853 3743 against p1733 32278": [
               0,
-              1.24e-20
+              6.33e-21
             ]
           }
         ],
@@ -790,12 +812,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "loose-part",
-        "detail": "p1877 70496",
-        "seconds": 4.9
+        "seconds": 4.7
       },
       {
         "result": "skipped",
@@ -813,11 +830,11 @@
           {
             "p1646 4716": [
               1,
-              1.89e-14
+              0
             ],
             "p1648 3648b": [
               0.0417,
-              3.79e-14
+              4.72e-36
             ],
             "p1740 32278": [
               0.00259,
@@ -829,7 +846,7 @@
             ],
             "p1703 32012": [
               0,
-              2.46e-44
+              1.1e-36
             ]
           }
         ],
@@ -864,7 +881,7 @@
             "for": "p1719 2654"
           }
         ],
-        "seconds": 9.3
+        "seconds": 8.3
       },
       {
         "result": "works",
@@ -886,7 +903,7 @@
             ],
             "p1733 32278": [
               0,
-              6.38e-13
+              1.28e-12
             ]
           }
         ],
@@ -914,75 +931,87 @@
             ]
           ]
         ],
-        "seconds": 5.9
+        "seconds": 5.3
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "skipped",
-        "seconds": 0
-      },
-      {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p51 47224c01-f1",
-          "p1998 3705"
-        ],
-        "rates": [
+        "air": [
           {
-            "p51 47224c01-f1": [
-              0,
-              0
-            ],
-            "p1998 3705": [
-              0,
-              0
+            "place": "down",
+            "drove": {
+              "p51 47224": 68
+            },
+            "stopped": {
+              "p51 47224": "end"
+            },
+            "movedParts": [
+              "p51 47224",
+              "p2092 32278"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p51 47224": -68
+            },
+            "stopped": {
+              "p51 47224": "end"
+            },
+            "movedParts": [
+              "p51 47224",
+              "p2092 32278"
             ]
           }
         ],
-        "back": [
+        "seconds": 13
+      },
+      {
+        "result": "works",
+        "turned": [
           [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p51 47224": 68
+            },
+            "stopped": {
+              "p51 47224": "end"
+            },
+            "movedParts": [
+              "p51 47224",
+              "p1998 3705"
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p51 47224": -68
+            },
+            "stopped": {
+              "p51 47224": "end"
+            },
+            "movedParts": [
+              "p51 47224",
+              "p1998 3705"
             ]
-          ]
+          }
         ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 6.2
+        "seconds": 13.4
       },
       {
         "result": "no",
@@ -1041,7 +1070,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1993 32183c02 against p1992 32181c05",
-        "seconds": 6.7
+        "seconds": 4.4
       },
       {
         "result": "no",
@@ -1126,16 +1155,16 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 14.7
+        "seconds": 9.8
       }
     ],
-    "peak": 943,
+    "peak": 1742,
     "replay": {
-      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "5b815bc047cf42d5448d7f05e889cb11d9080e7092df28f57144a82d9c1d1533"
+      "readings": "a432adc6b1313b9b7e3e5546022bdbea20a32defad1a1f34be6571c5e3f32e24"
     }
   }
 }

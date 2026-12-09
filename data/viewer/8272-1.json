@@ -1,17 +1,24 @@
 {
   "set": "8272-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:31:25.364Z",
-  "load": 3,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:37:45.696Z",
+  "load": 5.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 313,
-  "seconds": 54,
+  "seconds": 55,
   "functions": [
     {
       "function": 2,
       "does": "The left ski has independent suspension: it rides on two wishbones of thin grey beams, upper and lower, and moves up and down, the yellow shock absorber squeezing.",
       "verdict": "shown",
-      "msOneCall": 30,
+      "msOneCall": 10,
+      "msNextCall": 12,
       "msPerStep": 7,
       "time": {
         "open": 2,
@@ -58,8 +65,9 @@
           },
           "asked": 0.3,
           "went": 0.3,
-          "ms": 63,
-          "msOneCall": 30,
+          "ms": 64,
+          "msOneCall": 10,
+          "msNextCall": 12,
           "stops": [],
           "moved": {
             "p43 32063": [
@@ -120,8 +128,9 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 6,
+          "ms": 11,
           "msOneCall": 6,
+          "msNextCall": 10,
           "stops": [
             "33/648"
           ],
@@ -261,8 +270,9 @@
       "function": 3,
       "does": "The right ski has independent suspension, as the left.",
       "verdict": "shown",
-      "msOneCall": 23,
-      "msPerStep": 7,
+      "msOneCall": 12,
+      "msNextCall": 14,
+      "msPerStep": 8,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -308,8 +318,9 @@
           },
           "asked": 0.3,
           "went": 0.3,
-          "ms": 58,
-          "msOneCall": 23,
+          "ms": 71,
+          "msOneCall": 12,
+          "msNextCall": 13,
           "stops": [],
           "moved": {
             "p42 32063": [
@@ -370,8 +381,9 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 5,
-          "msOneCall": 7,
+          "ms": 15,
+          "msOneCall": 5,
+          "msNextCall": 14,
           "stops": [
             "34/650"
           ],
@@ -505,13 +517,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 5,
       "does": "The track runs round its three black sprockets and the grey wheels beside them as the snowmobile is pushed along; nothing drives it.",
       "verdict": "shown",
-      "msOneCall": 27,
+      "msOneCall": 19,
+      "msNextCall": 4,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -529,8 +542,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 49,
-          "msOneCall": 27,
+          "ms": 62,
+          "msOneCall": 19,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p142 57520": [
@@ -548,8 +562,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 33,
-          "msOneCall": 3,
+          "ms": 37,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p142 57520": [
@@ -581,11 +596,13 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 131.456
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 131.456
             }
           ],
           "controlWent": [
@@ -617,10 +634,11 @@
       "function": 6,
       "does": "Each ski rocks nose up and nose down on the pin that holds it under its spindle, following the ground.",
       "verdict": "shown",
-      "msOneCall": 27,
-      "msPerStep": 3,
+      "msOneCall": 10,
+      "msNextCall": 1,
+      "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -635,8 +653,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 14,
-          "msOneCall": 27,
+          "ms": 17,
+          "msOneCall": 10,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -654,8 +673,9 @@
           "way": -1,
           "asked": 0.3,
           "went": -0.3,
-          "ms": 12,
-          "msOneCall": 5,
+          "ms": 7,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -673,8 +693,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 8,
-          "msOneCall": 6,
+          "ms": 5,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -692,8 +713,9 @@
           "way": -1,
           "asked": 0.3,
           "went": -0.3,
-          "ms": 9,
-          "msOneCall": 4,
+          "ms": 5,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p53 2736": [
@@ -725,16 +747,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 32.977
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 32.977
             }
           ],
           "controlWent": [
-            36.35,
-            29.2
+            22.51,
+            17.96
           ],
           "moved": [],
           "went": {},
@@ -771,16 +795,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 19.921
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 19.921
             }
           ],
           "controlWent": [
-            35.72,
-            28.68
+            22.5,
+            17.95
           ],
           "moved": [],
           "went": {},

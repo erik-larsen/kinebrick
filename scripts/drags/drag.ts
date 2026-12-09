@@ -26,6 +26,15 @@ export type Viewer = {
   // With the pointer pressed: moves it by (dx, dy) pixels, or round `part`'s middle by `turn`
   // radians on the screen, then waits until nothing moves; then lets go.
   push(dx: number, dy: number): Promise<void>;
+  // Where aim() last put the pointer, in pixels: the point a press grabs.
+  pointer(): [number, number];
+  // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
+  // worked it off (interaction.dragBusy, and no search for pins running), at most that long a move (decision 506): how far a stroke
+  // takes the model then turns on the strokes, not on how fast the machine works each move off.
+  // Null (the default): the moves go one after another, as before. movesLimited counts the moves
+  // that met the limit since it was last read and reset.
+  moveSettle: number | null;
+  movesLimited: number;
   turn(part: number, turn: number): Promise<void>;
   // Where the parts are now, to compare with later (see moved).
   where(parts: number[]): Promise<number[][]>;
@@ -52,9 +61,31 @@ export type Viewer = {
 export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
 
 export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw/';
+// More settings put on every viewer address the scripts open (KB_VIEWER_SETTINGS, e.g. freeparts=off to sweep with the free-parts rule off), or none.
+export const VIEWER_SETTINGS = process.env.KB_VIEWER_SETTINGS ? '&' + process.env.KB_VIEWER_SETTINGS : '';
 
 // How often settle() asks whether a part still moves, in ms (decision 389's step 9).
 export const SETTLE_POLL = 250;
+
+// Waits while the page's air drive runs (a valve's lever down or up, a cylinder not yet stopped;
+// see AirPlay in src/airPlay.ts), asked every SETTLE_POLL ms, `most` ms at most. Returns how long
+// it waited, in ms.
+export async function waitAirDrive(page: { evaluate: (f: () => boolean) => Promise<boolean>; waitForTimeout: (ms: number) => Promise<void> }, most: number): Promise<number> {
+  const t = Date.now();
+  // The drive for the levers' places as they stand now (AirPlay.set): asked straight after a drag,
+  // before the page's next frame has read the lever's new place, driving() still said nothing went.
+  const going = () => {
+    const k = (window as any).kinebrick;
+    return !!k?.airPlay && k.airPlay.set(k.kin).length > 0;
+  };
+  while (Date.now() - t < most && (await page.evaluate(going))) await page.waitForTimeout(SETTLE_POLL);
+  return Date.now() - t;
+}
+
+// How long the settle (see Viewer.moveSettle) waits for a search for pins to answer, in ms: as long as
+// press() waits for one (600 polls of 100 ms). Searches beside other runs took over the 10 s a move
+// is given (the 42083's steering, once in each of three runs side by side).
+const PIN_SEARCH_MS = 60_000;
 
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
 // needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
@@ -76,12 +107,28 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = process.argv[2] ?? 'http://localhost:5174';
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
-  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${LIBRARY}${settings ? '&' + settings : ''}`);
+  // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
+  // unless the settings ask for it (scripts/drags/coast.ts).
+  const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
+  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${plain}${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`);
   await page.waitForFunction(() => {
     const k = (window as any).kinebrick;
     return k && k.kin && k.kin.poses.length > 0;
   }, null, { timeout: 300_000 });
   await frames(page);
+  // The viewer's searches for the friction pins that hold a part (setup.pinsToFree, answered by a
+  // worker), counted while they run: one that answers frees pins, works the mechanism out afresh
+  // and ends the drag, at a moment that turns on the machine's load (the 42083's steering: a search
+  // begun on play in one way of part B answered before that way ended, between ways, or in the next
+  // way's first move, and that way's control went 86, 0 or 6 degrees and back). The settle waits for
+  // it as for a move (see caughtUp). As a string, as the page lacks esbuild's __name.
+  await page.evaluate(`(() => {
+    const s = window.kinebrick.setup;
+    if (s.pinSearches !== undefined) return;
+    s.pinSearches = 0;
+    const ask = s.pinsToFree;
+    s.pinsToFree = (...args) => { s.pinSearches++; return ask(...args).finally(() => { s.pinSearches--; }); };
+  })()`);
   // Every stop the viewer makes for a collision, kept for stops().
   await page.evaluate(() => {
     const k = (window as any).kinebrick;
@@ -157,9 +204,32 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return out;
     }, { p: part, grab: GRAB });
 
+  // After a pointer move of a stroke, and after its last before letting go: waits until the viewer
+  // has worked it off, and any search for pins it began has answered (see moveSettle).
+  const caughtUp = async () => {
+    if (viewer.moveSettle === null) return;
+    // As a string: a function here would be given esbuild's __name, which the page lacks.
+    const done = await page.evaluate(`new Promise((resolve) => {
+      const k = window.kinebrick;
+      const until = performance.now() + ${viewer.moveSettle};
+      const pinsUntil = performance.now() + ${PIN_SEARCH_MS};
+      const look = () => {
+        const busy = k.interaction.dragBusy();
+        const searching = k.setup.pinSearches > 0;
+        if (!busy && !searching) resolve(true);
+        else if ((busy && performance.now() > until) || (searching && performance.now() > pinsUntil)) resolve(false);
+        else requestAnimationFrame(look);
+      };
+      look();
+    })`);
+    if (!done) viewer.movesLimited++;
+  };
+
   const viewer: Viewer = {
     page,
     browser,
+    moveSettle: null,
+    movesLimited: 0,
     async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
       // the pointer, appearance.hoveredPart); then the pointer itself goes where it was found.
@@ -220,9 +290,16 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       }
       return { said, freed: await freedNow() };
     },
+    pointer() {
+      return [at[0], at[1]];
+    },
     async push(dx, dy) {
-      for (let i = 1; i <= 20; i++) await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
+      for (let i = 1; i <= 20; i++) {
+        await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
+        await caughtUp();
+      }
       await settle();
+      await caughtUp();
       if (down) await page.mouse.up();
       down = false;
     },
@@ -237,8 +314,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       for (let i = 1; i <= 40; i++) {
         const a = a0 + (turn * i) / 40;
         await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        await caughtUp();
       }
       await settle();
+      await caughtUp();
       if (down) await page.mouse.up();
       down = false;
     },

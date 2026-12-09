@@ -4,7 +4,8 @@
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { findConnections } from './fits.ts';
-import { ANGLE_TOLERANCE, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+import { clipPins } from './pins.ts';
+import { ANGLE_TOLERANCE, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, TOLERANCE_EDGE, type WorldCylinder } from './shared.ts';
 import { anchorsOf } from './trains.ts';
 
 const LINKS = ['steering link', 'connecting rod'];
@@ -27,6 +28,7 @@ export function looseFits(roles: string[], cyls: WorldCylinder[], connections: C
   const settled = (c: Connection) => roles[c.male] === 'universal joint' || roles[c.female] === 'universal joint';
   const links = new Set([...loose].filter((p) => LINKS.includes(roles[p])));
   const found = findConnections(cyls, frictionRigid, freed, LOOSE_ALIGN_TOLERANCE, links).filter((c) => (loose.has(c.male) || loose.has(c.female)) && !known.has(`${c.male},${c.female}`) && !settled(c));
+  clipPins(found, roles, frictionRigid, freed);
   for (const c of found) {
     if (c.kind !== 'revolute' || roles[c.male] !== 'friction pin') continue;
     if (frictionRigid && !freed.has(c.male)) [c.kind, c.held] = ['rigid', true];
@@ -52,7 +54,7 @@ export function onAxleTips(roles: string[], cyls: WorldCylinder[], connections: 
       // Where each of the hole's sections starts and ends, along the axle from its tip.
       let at = new Vector3().subVectors(hole.start, tip).dot(axle.dir);
       const sideways = new Vector3().subVectors(hole.start, tip).addScaledVector(axle.dir, -at).length();
-      if (sideways > LOOSE_ALIGN_TOLERANCE) continue;
+      if (sideways > LOOSE_ALIGN_TOLERANCE + TOLERANCE_EDGE) continue;
       const way = Math.sign(hole.dir.dot(axle.dir));
       for (const sec of hole.secs) {
         const end = at + way * sec.length;

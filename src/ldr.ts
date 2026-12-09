@@ -31,6 +31,7 @@ export interface PlacedPath {
   pitch?: number; // placed by hand: how far apart its links' pins are, in LDU (see BY_HAND_LINKS)
   halfWidth?: number; // a track placed by hand: how far each side of its middle its links reach along their pins, in LDU (see BY_HAND_LINKS)
   ends?: [Vector3, Vector3]; // a chain placed by hand that doesn't close up: its last link's pin and its first link's end, either side of the gap
+  radius?: number; // a rope LDCad draws with round segments: their radius, in LDU (see pathOf)
 }
 
 export interface PathPoint {
@@ -63,7 +64,15 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
         turn: param(line, 'cirDir') === 'xyCCW' ? -1 : 1,
       };
     });
-  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points };
+  // A rope LDCad draws with round segments (its fallback lines, 4-4cyli.dat scaled across by the
+  // rope's radius): its radius, from the first of them.
+  const segment = lines.find((line) => /^\s*1\s.*\s4-4cyli\.dat\s*$/i.test(line));
+  let radius: number | undefined;
+  if (segment) {
+    const e = segment.trim().split(/\s+/).slice(5, 14).map(Number);
+    radius = Math.min(Math.hypot(e[0], e[3], e[6]), Math.hypot(e[2], e[5], e[8]));
+  }
+  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}) };
 }
 
 // The paths LSynth drew: runs of its segments, one after another in a submodel (a crane's rope,
@@ -77,20 +86,66 @@ const LSYNTH_STRING = '60';
 const LSYNTH_GAP = 6; // LDU: segments further apart than this are on different paths
 const MIN_TURN = Math.PI / 6;
 function lsynthPaths(parts: PlacedPart[]) {
+  const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  // The runs: segments of one kind one after another in a submodel, each within LSYNTH_GAP of the
+  // one before.
+  const runs: { kind: string; segments: number[] }[] = [];
   let start = 0;
   while (start < parts.length) {
     const kind = LSYNTH_SEGMENT.exec(parts[start].name)?.[2];
     let end = start + 1;
-    const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
     while (kind && end < parts.length && parts[end].name === parts[start].name && parts[end].submodel === parts[start].submodel && !parts[end].path && at(end).distanceTo(at(end - 1)) < LSYNTH_GAP) end++;
-    if (kind && !parts[start].path && end - start > 1) {
-      const points = parts.slice(start, end).map((p) => new Vector3().setFromMatrixPosition(p.matrix));
-      const looped = points.length > 8 && points[0].distanceTo(points[points.length - 1]) < LSYNTH_GAP;
-      const path: PlacedPath = { looped, skin: parts[start].name, points: kind === LSYNTH_STRING ? stringPoints(points) : points.map(throughPoint) };
-      for (let i = start; i < end; i++) parts[i].path = path;
-    }
+    if (kind && !parts[start].path) runs.push({ kind, segments: Array.from({ length: end - start }, (_, k) => start + k) });
     start = end;
   }
+  for (const segments of joinStringRuns(runs, at)) {
+    if (segments.length < 2) continue;
+    const kind = LSYNTH_SEGMENT.exec(parts[segments[0]].name)![2];
+    const points = segments.map(at);
+    const looped = points.length > 8 && points[0].distanceTo(points[points.length - 1]) < LSYNTH_GAP;
+    const path: PlacedPath = { looped, skin: parts[segments[0]].name, points: kind === LSYNTH_STRING ? stringPoints(points) : points.map(throughPoint) };
+    for (const i of segments) parts[i].path = path;
+  }
+}
+
+// A string's runs joined where they meet end to end (decision 580): a file that places a string's
+// segments one by one breaks its run where other lines come between them (the 7817 Crane Wagon's,
+// at its arm's tip), or goes on in another submodel (its arm's string, on down into the crane's
+// house). Two runs of LS60 join where an end of one lies within LSYNTH_GAP of an end of the other,
+// and of no other run's end; an end that two or more others meet is a branch, and the runs there
+// are left apart, each read on its own. Other kinds (hoses, cables) are left as their runs are.
+export function joinStringRuns(runs: { kind: string; segments: number[] }[], at: (i: number) => Vector3): number[][] {
+  const strings = runs.filter((r) => r.kind === LSYNTH_STRING);
+  const out = runs.filter((r) => r.kind !== LSYNTH_STRING).map((r) => r.segments);
+  // Each run's two ends: 2k its first segment, 2k + 1 its last.
+  const endAt = (e: number) => at(e % 2 ? strings[e >> 1].segments[strings[e >> 1].segments.length - 1] : strings[e >> 1].segments[0]);
+  const ends = strings.flatMap((_, k) => [2 * k, 2 * k + 1]);
+  const meets = ends.map((e) => ends.filter((o) => o >> 1 !== e >> 1 && endAt(o).distanceTo(endAt(e)) < LSYNTH_GAP));
+  // A run of one segment has one place for both its ends: it joins nothing (a stub).
+  const joinOf = (e: number) => (strings[e >> 1].segments.length > 1 && meets[e].length === 1 && meets[meets[e][0]].length === 1 && strings[meets[e][0] >> 1].segments.length > 1 ? meets[e][0] : -1);
+  const used = new Set<number>();
+  strings.forEach((_, k) => {
+    if (used.has(k)) return;
+    // Back to the chain's first run, then along it.
+    let first = 2 * k;
+    const seen = new Set([k]);
+    for (let j = joinOf(first); j >= 0; j = joinOf(first)) {
+      if (seen.has(j >> 1)) break; // round in a loop: started anywhere
+      seen.add(j >> 1);
+      first = j ^ 1;
+    }
+    const segments: number[] = [];
+    for (let e = first; ; ) {
+      const run = strings[e >> 1];
+      used.add(e >> 1);
+      segments.push(...(e % 2 ? [...run.segments].reverse() : run.segments));
+      const j = joinOf(e ^ 1);
+      if (j < 0 || used.has(j >> 1)) break;
+      e = j;
+    }
+    out.push(segments);
+  });
+  return out;
 }
 
 const throughPoint = (center: Vector3): PathPoint => ({ circle: false, center, axis: new Vector3(0, 0, 1), radius: 0, turn: 1 });
@@ -500,6 +555,10 @@ export interface PlacedShape {
 // see parseModel): the first piece takes the part's own place in the order, the rest come after
 // the model's last part, so no part number another part, a function list or a test holds moves.
 export const PIECES_AFTER = '0 !KINEBRICK PIECES AFTER';
+// The same, but numbered after every other part, the pieces numbered after and the parts an erratum
+// adds included (a valve's lever, decision 460): read so, a part newly read as its pieces moves no
+// part number another part holds.
+export const PIECES_LAST = '0 !KINEBRICK PIECES LAST';
 // The line after which the main model's lines are parts an erratum adds (see errata.ts): placed
 // after every other part, the pieces numbered after the model's other parts included, so no part
 // number another part holds moves.
@@ -507,6 +566,22 @@ export const ADDED = '0 !KINEBRICK ADDED';
 // A line an erratum removes (see errata.ts) is commented out behind this, so a drawing program
 // skips it, while the parts it placed keep their numbers here, marked removed.
 export const REMOVED = '0 !KINEBRICK REMOVED';
+
+// A line a drawing program hides ("0 MLCAD HIDE 1 …", or behind "0 GHOST 0"): hidden in the editor
+// only, it places its part or submodel as any other line does (decision 600: the 8258 Crane Truck
+// hides its eight wheels and twelve of its assemblies, its hook's and string's among them, and
+// places them nowhere else). Its parts are numbered after every other part, so no part number
+// another part holds moves. Three things stay out, as the editor's and not the model's:
+//   - an LSynth constraint part (see LSYNTH_CONSTRAINT): a marker LSynth hides, which bends the
+//     band, string or hose it draws (the 8273's 216 LS04s);
+//   - a line inside a "0 SYNTH BEGIN … 0 SYNTH END" block: LSynth's input, the parts it draws a
+//     band round (the 8245's target, its two 3713s and two 2736s);
+//   - a double: a part placed where a part of the same name already is, turned the same way (the
+//     8257's rubber treads, the 8848's 3673s).
+const HIDDEN = /^\s*0\s+(?:GHOST\s+0\s+)?MLCAD\s+HIDE\s+(1\s.*)$/;
+// LSynth's constraint parts (LS01 to LS09, LS100 and up: "LSynth Constraint Part"), as against
+// the segments and cross sections it draws with (LS20 to LS99).
+const LSYNTH_CONSTRAINT = /(^|[ /])ls(0\d|1\d\d)\.dat$/;
 
 export function parseModel(
   text: string,
@@ -521,6 +596,10 @@ export function parseModel(
   const parts: PlacedPart[] = [];
   // The pieces numbered after the model's other parts (see PIECES_AFTER), placed at the end.
   const after: { lines: string[]; matrix: Matrix4; color: number; submodel: string | undefined; depth: number; within: string[]; removed: boolean }[] = [];
+  // Those numbered last (see PIECES_LAST).
+  const last: typeof after = [];
+  // The lines a drawing program hides (see HIDDEN), placed after all of these.
+  const hidden: typeof after = [];
   const shapes: PlacedShape[] = [];
   // A path's caps (a cable's plugs, or the receiver it comes out of) are parts in their own
   // right, not links of it: by path, the parts its submodel names as caps.
@@ -531,7 +610,15 @@ export function parseModel(
     if (depth > 64) throw new Error(`Submodels nested too deep (does one place itself?): ${submodel}`);
     const first = parts.length;
     const caps = (path && capsOf.get(path)) ?? new Set<string>();
+    let synth = 0; // inside how many "0 SYNTH BEGIN" blocks
     for (const line of lines) {
+      if (/^\s*0\s+SYNTH\s+BEGIN\b/.test(line)) synth++;
+      else if (/^\s*0\s+SYNTH\s+END\b/.test(line)) synth = Math.max(0, synth - 1);
+      const shown = HIDDEN.exec(line)?.[1];
+      if (shown !== undefined) {
+        if (!synth && !LSYNTH_CONSTRAINT.test(normalizePartName(shown.trim().split(/\s+/).slice(14).join(' ')))) hidden.push({ lines: [shown], matrix: placement, color, submodel, depth, within, removed });
+        continue;
+      }
       const cut = line.trim().startsWith(REMOVED) ? line.trim().slice(REMOVED.length) : null;
       const gone = removed || cut !== null;
       const tokens = (cut ?? line).trim().split(/\s+/);
@@ -549,10 +636,10 @@ export function parseModel(
       const subPath = sub ? pathOf(sub, matrix) : null;
       if (subPath) capsOf.set(subPath, new Set(sub!.filter((line) => /^\s*0\s+!LDCAD\s+PATH_CAP\b/.test(line)).map((line) => normalizePartName(/\[part=([^\]]*)\]/.exec(line)?.[1] ?? ''))));
       if (sub) place(sub, matrix, partColor, name, depth + 1, false, subPath ?? path, [...within, name], gone);
-      else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER)) {
+      else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER || piece.trim() === PIECES_LAST)) {
         const pieceLines = ownPieces.filter((piece) => /^\s*1\s/.test(piece));
         place(pieceLines.slice(0, 1), matrix, partColor, submodel, depth + 1, true, null, within, gone);
-        after.push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
+        (ownPieces.some((piece) => piece.trim() === PIECES_LAST) ? last : after).push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
       } else if (ownPieces) place(ownPieces, matrix, partColor, submodel, depth + 1, true, null, within, gone);
       else parts.push({ name, color: partColor, matrix, ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
     }
@@ -564,6 +651,22 @@ export function parseModel(
   place(addedAt < 0 ? main : main.slice(0, addedAt), new Matrix4(), INHERIT, undefined, 0);
   for (let i = 0; i < after.length; i++) place(after[i].lines, after[i].matrix, after[i].color, after[i].submodel, after[i].depth, true, null, after[i].within, after[i].removed);
   if (addedAt >= 0) place(main.slice(addedAt + 1), new Matrix4(), INHERIT, undefined, 0);
+  for (let i = 0; i < last.length; i++) place(last[i].lines, last[i].matrix, last[i].color, last[i].submodel, last[i].depth, true, null, last[i].within, last[i].removed);
+  // The hidden lines, each placed as its file places it (a hidden submodel's own hidden lines after).
+  const shownFrom = parts.length;
+  for (let i = 0; i < hidden.length; i++) {
+    const h = hidden[i];
+    place(h.lines, h.matrix, h.color, h.submodel, h.depth, false, null, h.within, h.removed);
+  }
+  // A double: a hidden line's part where a shown part of the same name is, turned the same way.
+  if (parts.length > shownFrom) {
+    const same = (a: Matrix4, b: Matrix4) => a.elements.every((x, k) => Math.abs(x - b.elements[k]) < (k >= 12 ? 0.5 : 0.01));
+    const byName = new Map<string, PlacedPart[]>();
+    for (const p of parts.slice(0, shownFrom)) byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
+    const kept = parts.slice(shownFrom).filter((p) => !(byName.get(p.name) ?? []).some((q) => same(p.matrix, q.matrix)));
+    parts.length = shownFrom;
+    parts.push(...kept);
+  }
   // A shape whose submodel places no part (a sticker sheet's stickers, drawn in a file of their
   // own) moves with the part nearest where it's drawn.
   for (const shape of shapes) {

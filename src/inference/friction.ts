@@ -6,6 +6,7 @@
 import type { Vector3 } from 'three';
 import { Kinematics } from '../kinematics.ts';
 import { combine, nullSpace } from '../linalg.ts';
+import { pinOf } from './pins.ts';
 import { type Mechanism, motorOutput } from '../mechanism.ts';
 
 // Whether the check frees the friction pins of controls with no motion (on; off with
@@ -15,6 +16,9 @@ export const FREE_PINS = typeof process === 'undefined' || process.env?.KINEBRIC
 // How much two bodies' speeds may differ in a motion (scaled so its largest speed is 1) and still
 // count as moving together.
 const TOGETHER = 1e-6;
+// How near two friction pins' axes may pass and count as one line, one hinge (see pinsFor), in
+// LDU: a pin's axis as read is its hole's, to well under this.
+const LINE_NEAR = 0.5;
 
 // The friction pins to free so that `part` can move. In `allFree` (the model built with every
 // friction pin free), the motions that move the part against what it turns in are found; then
@@ -100,9 +104,39 @@ function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (
   const away = (pin: number) => Math.min(...pins.get(pin)!.flat().map((b) => hops.get(b) ?? Infinity));
   const order = [...turning].sort((x, y) => away(y) - away(x) || y - x);
 
-  // Hold each pin again (keep only the motions in which it doesn't turn) if the part still moves.
+  // Friction pins on one axis line are one hinge (the two sides of a pivot): they are held again, or
+  // left free, together. One at a time, holding either of two such pins let the slide go on through
+  // the other, so whichever came first was held, and which that was turned on unrelated parts: the
+  // 8258's upper boom pivot (p2193 and p2203, at x -139, y -851) kept p2193 free and held p2203 as
+  // read with its hidden lines, and the other way with any one of them left out; with p2203 held,
+  // the part beside it (p2205) was fused to the boom and its motor's drive jammed.
+  const lineOf = new Map<number, { at: Vector3; way: Vector3 }>();
+  for (const c of allFree.connections) {
+    if (!c.stiff || c.motor || !pins.has(c.male) || lineOf.has(c.male) || c.from.distanceTo(c.to) < 1e-6) continue;
+    // Friction pins only: a valve's lever turns stiffly on its casing too (see holdLevers), on the
+    // line of the valve's rotor, and is not a pin to free with it (the 42080's boom knob).
+    if (allFree.roles[c.male] !== 'friction pin') continue;
+    lineOf.set(c.male, { at: c.from.clone(), way: c.to.clone().sub(c.from).normalize() });
+  }
+  const sameLine = (p: number, q: number) => {
+    const [a, b] = [lineOf.get(p), lineOf.get(q)];
+    if (!a || !b || Math.abs(Math.abs(a.way.dot(b.way)) - 1) > 1e-6) return false;
+    const off = b.at.clone().sub(a.at);
+    return off.addScaledVector(a.way, -off.dot(a.way)).length() < LINE_NEAR;
+  };
+  const grouped = new Set<number>();
+  const groups: number[][] = [];
   for (const pin of order) {
-    const rows = pins.get(pin)!.flatMap(([a, b]) => [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * a + k] - m[6 * b + k])));
+    if (grouped.has(pin)) continue;
+    const group = order.filter((q) => q === pin || (!grouped.has(q) && sameLine(pin, q)));
+    for (const q of group) grouped.add(q);
+    groups.push(group);
+  }
+
+  // Hold each pin again, with those on its line (keep only the motions in which they don't turn),
+  // if the part still moves.
+  for (const group of groups) {
+    const rows = group.flatMap((pin) => pins.get(pin)!.flatMap(([a, b]) => [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * a + k] - m[6 * b + k]))));
     const held = nullSpace(rows, motions.length).map((amounts) => scaled(combine(motions, amounts)));
     if (held.some(movesPart)) motions = held;
   }
@@ -120,7 +154,7 @@ const NEAREST = 64;
 // those that join the part's own body (`own` says how many), then the rest, NEAREST in all; none
 // of those in `freed`.
 export function heldPins(read: Mechanism, part: number, freed: Set<number> = new Set()): { pins: number[]; own: number } {
-  const held = new Set(read.connections.filter((c) => c.held && !freed.has(c.male)).map((c) => c.male));
+  const held = new Set(read.connections.filter((c) => c.held && !freed.has(pinOf(c))).map(pinOf));
   const next = new Map<number, number[]>();
   const link = (a: number, b: number) => next.set(a, [...(next.get(a) ?? []), b]);
   for (const c of read.connections) {
@@ -134,7 +168,7 @@ export function heldPins(read: Mechanism, part: number, freed: Set<number> = new
     front = ahead;
   }
   const body = read.bodyOf[part];
-  const touches = (pin: number) => read.connections.some((c) => c.held && c.male === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
+  const touches = (pin: number) => read.connections.some((c) => c.held && pinOf(c) === pin && (read.bodyOf[c.female] === body || read.bodyOf[c.male] === body));
   const sorted = [...held].sort((x, y) => Number(touches(y)) - Number(touches(x)) || (hops.get(x) ?? Infinity) - (hops.get(y) ?? Infinity) || x - y);
   return { pins: sorted.slice(0, NEAREST), own: Math.min(NEAREST, sorted.filter(touches).length) };
 }

@@ -1,17 +1,24 @@
 {
   "set": "8281-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:42:10.135Z",
-  "load": 2.6,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:45:04.072Z",
+  "load": 4.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 117,
-  "seconds": 31,
+  "seconds": 33,
   "functions": [
     {
       "function": 3,
       "does": "The front wheels roll freely on their axle; nothing steers them.",
       "verdict": "shown",
       "msOneCall": 10,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -19,7 +26,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 82,
+          "ms": 84,
           "msOneCall": 10,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -39,8 +47,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 72,
+          "ms": 68,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -49,8 +58,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
+          "ms": 66,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -59,8 +69,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 68,
+          "ms": 64,
           "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -83,16 +94,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 141.062
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 141.062
             }
           ],
           "controlWent": [
             0,
-            85.36
+            161.88
           ],
           "moved": [],
           "went": {},
@@ -117,16 +130,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 144.42
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 144.42
             }
           ],
           "controlWent": [
             0,
-            84.83
+            141.09
           ],
           "moved": [],
           "went": {},
@@ -141,10 +156,11 @@
       "function": 4,
       "does": "The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 9,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -159,8 +175,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 13,
-          "msOneCall": 11,
+          "ms": 22,
+          "msOneCall": 9,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -169,8 +186,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
-          "msOneCall": 2,
+          "ms": 9,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         }
@@ -193,16 +211,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 159.838
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 159.838
             }
           ],
           "controlWent": [
             0,
-            133.77
+            78.22
           ],
           "moved": [],
           "went": {},

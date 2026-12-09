@@ -7,15 +7,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
 import { ConnectionTable, libraryConnections } from '../src/connections.ts';
 import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
-import { embeddedParts, modelSettings, parseModel, PlacedPart } from '../src/ldr.ts';
-import { collisionKey, keptFileName, keptTouching, type PartMesh, type Touching, touchingFrom } from '../src/collisions.ts';
+import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
+import { collisionKey, keptFileName, keptTouching, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
 import { partShapes } from './part-shapes.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
 import type { Mechanism } from '../src/mechanism.ts';
 import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
-import { drawnDirectly, piecesLines, piecesRole } from '../src/pack.ts';
+import { freedKey, type KeptPress, pinsKey } from '../src/pinsKey.ts';
+import { drawnDirectly, libraryCopy, piecesLines, piecesRole } from '../src/pack.ts';
 
 // The parts' shapes are read with it (see partShapes), for what its loose parts touch (see
 // touchingFrom, decision 259): or given, by a caller that has read them already.
@@ -23,18 +24,22 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   status('reading it');
   const { text, table, parts, paths, errata } = readParts(file, omr);
   status('reading its parts\' shapes');
-  const touching = await touchingFor(file, parts, async () => (shapes ?? (await partShapes(file, text, parts))).map((s) => s.shape));
+  // Read once, whoever asks first: the touches (or a rope drawn with no wind, see touchingFor), or
+  // the loose parts' boxes below.
+  let known = shapes;
+  const readShapes = async () => (known ??= await partShapes(file, text, parts));
+  const touching = await touchingFor(file, parts, async () => (await readShapes()).map((s) => s.shape), paths);
   const name = file.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd)$/i, '');
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
   status('working out its mechanism');
   const kept = keptPivots(file, parts, table, roles);
+  const press = keptPressPins(file, parts, table, roles);
   // The mechanism of the parts placed as given, ready to move: the model's own, or worked out
   // afresh after a shift moved some of them, as the viewer does; with the friction pins `freed`
   // left to turn (see pinsToFree), and the parts `slid` asked to slide on their axles (see
   // slidesAsked).
   // The parts' shapes, where a model has loose parts: their boxes say whether a tread rests on one
   // (see Mechanism.looseBoxes). Read only then, unless the caller gave them.
-  let known = shapes;
   const withMechanism = (placed: PlacedPart[], mech: Mechanism) => {
     if (known && mech.loose.length) mech.looseBoxes = looseBoxes(mech, placed, known);
     const kin = new Kinematics(mech);
@@ -42,11 +47,11 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     return { parts: placed, mech, kin };
   };
   const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) =>
-    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts ? kept : null, slid, touching));
+    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
-  if (asBuilt.loose.length && !known) known = await partShapes(file, text, parts);
+  if (asBuilt.loose.length && !known) await readShapes();
   return { name, text, table, errata, slides: modelSettings(text).slides, ...withMechanism(parts, asBuilt), read, allFree, touching };
 }
 
@@ -69,18 +74,29 @@ export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shap
 // test's answers (a path's parts given no shape in both), where its key matches the parts as read; else worked out from the parts' shapes,
 // read only then (decision 274's open point). KINEBRICK_KEPT_TOUCHES=0 always works it out, for
 // comparing.
-export async function touchingFor(file: string, parts: PlacedPart[], shapes: () => Promise<PartMesh[][]>): Promise<Touching> {
+// With the parts' shapes on it (see shapesFrom), where the model draws a rope with no wind round a
+// drum (decision 466): read only then, if the kept file answers the rest.
+export async function touchingFor(file: string, parts: PlacedPart[], shapes: () => Promise<PartMesh[][]>, paths?: PlacedPath[]): Promise<Touching> {
+  const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  const ropy = (paths ?? []).some((p) => !p.looped && roles[p.skin.replace(/^.* - /, '').toLowerCase()] === 'rope' && !p.points.some((q) => q.circle));
   const kept = `data/collisions/${keptFileName(file)}.json`;
   if (process.env.KINEBRICK_KEPT_TOUCHES !== '0' && existsSync(kept) && existsSync('data/collisions/library.json')) {
     const { key, near } = JSON.parse(readFileSync(kept, 'utf-8'));
     const release = JSON.parse(readFileSync('data/collisions/library.json', 'utf-8')).release;
-    if (key === (await collisionKey(parts, release))) return keptTouching(near);
+    if (key === (await collisionKey(parts, release))) {
+      const touching = keptTouching(near);
+      if (ropy) touching.shapes = shapesFrom((await shapes()).map((s, i) => (parts[i]?.path ? [] : s)));
+      return touching;
+    }
   }
   // A path's parts (a chain's links, a hose's segments) have no shape here, as in the viewer and
   // the collision pass (main.ts): they only show where the path runs. Until 2026-11-21 the scripts
   // gave them their shapes, and the check's mechanism differed from the viewer's in the models with
   // a path a loose part touches.
-  return touchingFrom((await shapes()).map((s, i) => (parts[i]?.path ? [] : s)), parts.map((p) => p.matrix));
+  const meshes = (await shapes()).map((s, i) => (parts[i]?.path ? [] : s));
+  const touching = touchingFrom(meshes, parts.map((p) => p.matrix));
+  if (ropy) touching.shapes = shapesFrom(meshes);
+  return touching;
 }
 
 // The pins the rule for stuck actuators frees in the model, as kept for it (see keptPivots.ts in
@@ -91,6 +107,16 @@ export function keptPivots(file: string, parts: PlacedPart[], table: ConnectionT
   if (process.env.KINEBRICK_KEPT_PIVOTS === '0' || !existsSync(kept)) return null;
   const { key, pins } = JSON.parse(readFileSync(kept, 'utf-8'));
   return key === pivotsKey(parts, table, roles) ? pins : null;
+}
+
+// The pins a press on a part frees in the model, and the rule for stuck actuators' pins with them, as
+// kept for it (see keptPins.ts in src/, and npm run pins), if its kept file's key matches; null if
+// not, and a reading with pins freed works the rule out. KINEBRICK_KEPT_PINS=0 never takes them.
+export function keptPressPins(file: string, parts: PlacedPart[], table: ConnectionTable, roles: Record<string, string>): KeptPress | null {
+  const kept = `data/pins/${keptFileName(file)}.json`;
+  if (process.env.KINEBRICK_KEPT_PINS === '0' || !existsSync(kept)) return null;
+  const read: KeptPress = JSON.parse(readFileSync(kept, 'utf-8'));
+  return read.key === pinsKey(parts, table, roles) ? read : null;
 }
 
 // A model's parts, in the order the scripts number them ("p483 3736"), with its connection table:
@@ -118,8 +144,18 @@ export function readParts(file: string, omr: boolean) {
     const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
     piecesFor = (text) => {
       const embedded = embeddedParts(text);
+      // An embedded copy that comes to the library's pieces is read as the library's (decision 562,
+      // libraryCopy in src/pack.ts).
+      const library = (n: string) => {
+        for (const dir of ['ldraw/parts/', 'ldraw/p/']) if (existsSync(dir + n)) return readFileSync(dir + n, 'utf-8');
+        return null;
+      };
+      const copies = new Map<string, string | undefined>();
       return (n) => {
         if (!embedded.has(n)) return pieces[n] ?? null;
+        if (!copies.has(n)) copies.set(n, libraryCopy(n, embedded, roles, library));
+        const lib = copies.get(n);
+        if (lib) return pieces[lib] ?? null;
         const role = piecesRole(n, roles, embedded);
         return role ? piecesLines(role, embedded.get(n)!) : null;
       };

@@ -9,6 +9,8 @@ export type Vec3 = [number, number, number];
 
 // Cross-section shapes. R, A and S come from the LDCad shadow library; the rest are Kinebrick's own.
 //   R  round (Technic hole, pin, stud)
+//   V  pivot: a door's stud or bore on its hinge axis, which turns in what it fits (from the
+//      corrections only: 3821, 3822, 4181, 4182; see isPivot in inference/fits.ts)
 //   A  axle-shaped (cross)
 //   S  square
 //   T  tyre seat (where a tyre sits on a rim)
@@ -50,6 +52,8 @@ export interface Section {
   //              for a round rack (its teeth rings round a bar, facing every way), the bar's
   //              axis, and the rings' pitch radius about it.
   width?: number; // a rack: how wide its teeth are
+  tube?: boolean; // a pivot (V) that is a tube between four anti-studs, added by the reading (see tubes.ts)
+  clip?: boolean; // a clip (SNAP_CLP): grips a bar of its radius, which turns in it stiffly (see clipPins in pins.ts)
 }
 
 export interface Cylinder {

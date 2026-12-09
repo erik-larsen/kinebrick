@@ -113,26 +113,48 @@ function nearestPart(point: Vector3, parts: PlacedPart[], roles: string[]): numb
 // circle's radius of it) nearest the middle along it. (A drum is often just an axle, its
 // middle well along from where the string is wound.) `forString`, for a string's drum and pulleys:
 // the wheel and its mount don't swap (see below).
-export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], reach = AXIS_TOLERANCE, accept?: (body: number) => boolean, forString = false): LoopWheel | null {
+export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], reach = AXIS_TOLERANCE, accept?: (body: number) => boolean, forString = false, drum = false): LoopWheel | null {
   if (!point.circle) return null;
-  let best: LoopWheel | null = null;
-  let bestDistance = Infinity;
-  joints.forEach((joint, j) => {
-    if (joint.kind !== 'revolute') return;
-    const d = new Vector3().subVectors(joint.to, joint.from).normalize();
-    if (Math.abs(Math.abs(d.dot(point.axis)) - 1) > 0.01) return;
-    const off = new Vector3().subVectors(point.center, joint.from);
-    if (off.addScaledVector(d, -off.dot(d)).length() > reach) return;
-    parts.forEach((part, i) => {
-      if (roles[i] === 'path' || (bodyOf[i] !== joint.bodyA && bodyOf[i] !== joint.bodyB) || (accept && !accept(bodyOf[i]))) return;
-      const offset = new Vector3().setFromMatrixPosition(part.matrix).sub(point.center);
-      const distance = Math.abs(offset.dot(point.axis));
-      if (offset.addScaledVector(point.axis, -offset.dot(point.axis)).length() > point.radius || distance >= bestDistance) return;
-      bestDistance = distance;
-      const mount = bodyOf[i] === joint.bodyA ? joint.bodyB : joint.bodyA;
-      best = { body: bodyOf[i], joint: j, mount, point: index };
+  // The joints along the circle's axis within `within` of its middle, each with a part of its
+  // bodies within the circle's radius of the middle: of those, the one whose part is nearest the
+  // middle along the axis; with `nearestAxis`, the joint whose axis is nearest first.
+  const scan = (within: number, nearestAxis: boolean): LoopWheel | null => {
+    let found: LoopWheel | null = null;
+    let bestAxis = Infinity;
+    let bestDistance = Infinity;
+    joints.forEach((joint, j) => {
+      if (joint.kind !== 'revolute') return;
+      const d = new Vector3().subVectors(joint.to, joint.from).normalize();
+      if (Math.abs(Math.abs(d.dot(point.axis)) - 1) > 0.01) return;
+      const off = new Vector3().subVectors(point.center, joint.from);
+      const axisOff = off.addScaledVector(d, -off.dot(d)).length();
+      if (axisOff > within || (nearestAxis && axisOff > bestAxis)) return;
+      if (nearestAxis && axisOff < bestAxis) bestDistance = Infinity;
+      parts.forEach((part, i) => {
+        if (roles[i] === 'path' || (bodyOf[i] !== joint.bodyA && bodyOf[i] !== joint.bodyB) || (accept && !accept(bodyOf[i]))) return;
+        const offset = new Vector3().setFromMatrixPosition(part.matrix).sub(point.center);
+        const distance = Math.abs(offset.dot(point.axis));
+        if (offset.addScaledVector(point.axis, -offset.dot(point.axis)).length() > point.radius || distance >= bestDistance) return;
+        bestDistance = distance;
+        if (nearestAxis) bestAxis = axisOff;
+        const mount = bodyOf[i] === joint.bodyA ? joint.bodyB : joint.bodyA;
+        found = { body: bodyOf[i], joint: j, mount, point: index };
+      });
     });
-  });
+    return found;
+  };
+  // A string's circle round its drum (`drum`, decision 607): a rope wound on a drum lies round it,
+  // not on its axis, so where no joint's axis runs within `reach` of its middle, a joint's axis
+  // within the circle's own radius does, the nearest axis taken. The 7817 Crane Wagon's rope goes
+  // round its winch's drum 0.9 LDU off the drum's axis (the file's LSynth rope against LDraw's
+  // drum). Only for the drum at a string's start: for its pulleys the same reach put the 42042's
+  // and the 8074's strings over axles they don't run over (the 42042's fn3, works, then didn't).
+  // Chains keep `reach` (see CHAIN_REACH).
+  let best = scan(reach, false);
+  if (!best && forString && drum && point.radius > reach) {
+    best = scan(point.radius, true);
+    if (best) reach = point.radius;
+  }
   if (!best) return null;
   const wheel: LoopWheel = best;
   const steps = stepsFromFrame(joints);

@@ -46,6 +46,19 @@ function servers(): { label: string; url: string }[] {
   return [...found].sort((a, b) => a[0] - b[0]).map(([port, branch]) => ({ label: `Viewer on port ${port} (${branch})`, url: `http://localhost:${port}/` }));
 }
 data.servers = servers();
+// Every numbered decision of docs/plan.md, newest first: the numbers Claude names in the chat
+// ("decision 574"). They are the entries of the plan's last "Decisions, made" section, which
+// runs on from 1; each is its number and its heading sentence.
+function numbered(): { n: number; title: string }[] {
+  const plan = readFileSync(join('docs', 'plan.md'), 'utf-8');
+  const from = plan.lastIndexOf('\n## Decisions, made');
+  const to = plan.indexOf('\n## ', from + 1);
+  const section = plan.slice(from, to < 0 ? undefined : to);
+  const found: { n: number; title: string }[] = [];
+  for (const m of section.matchAll(/^(\d+)\. \*\*(.+?)\*\*/gm)) found.push({ n: Number(m[1]), title: m[2] });
+  return found.reverse();
+}
+const log = numbered();
 // The page says when it was written, in this Mac's time.
 const now = new Date();
 const two = (n: number) => String(n).padStart(2, '0');
@@ -55,4 +68,29 @@ const page = readFileSync(join('scripts', 'decisions-page.html'), 'utf-8');
 const filled = page.replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('</', '<\\/'));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, filled);
+// The decision log, a page of its own beside the decisions page: every numbered decision of the
+// plan, newest first, with the decisions page's own styles. For looking up a number named in the chat.
+const style = page.slice(page.indexOf('<meta name="claude:viewport-fit-sides"'), page.indexOf('</style>') + '</style>'.length);
+const logPage = `<title>Kinebrick Decision Log</title>
+${style}
+<div class="page">
+  <header>
+    <h1>Kinebrick Decision Log</h1>
+    <p class="muted small">Updated ${data.updated}. Every numbered decision of the plan (docs/plan.md), newest first: ${log.length} in all. These are the numbers Claude names in the chat, as in "decision 574".</p>
+    <p class="muted small">Most are Claude's own rulings on design and on the sessions' work, made since you handed design to it on 12 November. Where a decision records your words, its line says so. What waits for you, and what you decided, is on the Decisions page.</p>
+  </header>
+  <section><ul class="plain log" id="log"></ul></section>
+</div>
+<script>
+const LOG = ${JSON.stringify(log).replaceAll('</', '<\\/')};
+const list = document.getElementById('log');
+for (const d of LOG) {
+  const li = document.createElement('li');
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = 'No. ' + d.n;
+  const t = document.createElement('span'); t.textContent = d.title;
+  li.append(n, t); list.appendChild(li);
+}
+</script>
+`;
+writeFileSync(join(dirname(out), 'decision-log.html'), logPage);
 console.log(`${data.waiting.length} waiting, ${data.coming.length} coming, ${data.done.length} decided: written to ${out}`);

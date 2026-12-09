@@ -32,6 +32,10 @@ section { display: flex; flex-direction: column; gap: 12px; }
 .kind { align-self: flex-start; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 9px; border-radius: 999px; background: var(--wait-bg); color: var(--wait); }
 .kind.look { background: var(--look-bg); color: var(--look); }
 .effect b { font-weight: 600; }
+.steps { display: flex; flex-direction: column; gap: 6px; }
+.steps h4 { font-size: 14px; font-weight: 600; margin: 6px 0 0; }
+.steps ol, .steps ul { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 4px; }
+.steps code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .rows { display: flex; flex-direction: column; gap: 10px; padding: 0; margin: 0; list-style: none; }
 .rows li { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
@@ -44,7 +48,8 @@ button.copy:hover { border-color: var(--fg); }
 .plain li { display: flex; flex-direction: column; gap: 2px; }
 .plain .t { font-weight: 600; }
 .log li { flex-direction: row; gap: 12px; align-items: baseline; }
-.log time { flex: none; width: 6.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.log time { flex: none; width: 6.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log .n { flex: none; width: 5.4em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 </style>
 <div class="page">
   <header>
@@ -89,13 +94,29 @@ el('span', '', 'preview: ' + s.preview.works + ' of ' + s.preview.functions.toLo
 document.getElementById('viewer').textContent = s.viewer;
 
 const waiting = document.getElementById('waiting');
-if (!DATA.waiting.length) el('p', 'muted', 'Nothing waits for you.', waiting);
+if (!DATA.waiting.length) el('p', 'muted', 'Not held up by anything currently.', waiting);
 for (const w of DATA.waiting) {
   const item = el('article', 'item', undefined, waiting);
   item.id = w.id;
   el('span', 'kind' + (/look/i.test(w.kind) ? ' look' : ''), w.kind, item);
   el('h3', '', w.title, item);
   el('p', '', w.what, item);
+  if (w.steps) {
+    // A checklist in groups, each with a heading. A numbered group goes on counting from the
+    // numbered group before it. Text between backticks is shown as code.
+    const box = el('div', 'steps', undefined, item);
+    let number = 1;
+    for (const group of w.steps) {
+      el('h4', '', group.title, box);
+      const list = el(group.numbered ? 'ol' : 'ul', '', undefined, box);
+      if (group.numbered) list.start = number;
+      for (const text of group.items) {
+        const li = el('li', '', undefined, list);
+        text.split('`').forEach((part, i) => { if (i % 2) el('code', '', part, li); else li.append(part); });
+        if (group.numbered) number++;
+      }
+    }
+  }
   if (w.effect) { const p = el('p', 'effect', undefined, item); el('b', '', 'Effect: ', p); p.append(w.effect); }
   if (w.confidence) el('p', 'muted small', w.confidence, item);
   if (w.links) links(w.links, item);
@@ -124,5 +145,6 @@ const coming = document.getElementById('coming-list');
 for (const c of DATA.coming) { const li = el('li', '', undefined, coming); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
 document.getElementById('coming').hidden = !DATA.coming.length;
 const done = document.getElementById('done-list');
-for (const d of DATA.done) { const li = el('li', '', undefined, done); el('time', '', d.date, li); el('span', '', d.what, li); }
+// Each decided entry: its date, its decision number in docs/plan.md where it has one (the number Claude names it by in the chat), and what was decided.
+for (const d of DATA.done) { const li = el('li', '', undefined, done); el('time', '', d.date, li); el('span', 'n', d.n ? 'No. ' + d.n : '', li); el('span', '', d.what, li); }
 </script>

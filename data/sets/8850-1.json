@@ -127,9 +127,10 @@
     ]
   },
   "generated": {
-    "commit": "808891a1",
-    "date": "2026-12-02",
-    "seconds": 8,
+    "commit": "b4aa24a4",
+    "freeParts": "wheels",
+    "date": "2026-12-09",
+    "seconds": 5,
     "counts": {
       "works": 5,
       "pivoted": 1,
@@ -140,6 +141,17 @@
       "not checked": 1
     },
     "loose": [],
+    "errata": {
+      "applied": [
+        "v6-piston-onto-its-rod-241",
+        "v6-piston-onto-its-rod-245",
+        "v6-piston-onto-its-rod-246",
+        "v6-piston-onto-its-rod-249",
+        "v6-rod-onto-its-bore-242",
+        "v6-piston-onto-its-rod-242"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -218,7 +230,7 @@
           "rise": 0,
           "tyre": "p349 4267"
         },
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -236,13 +248,13 @@
           {
             "p76 73071 against p0 3702": [
               1,
-              6.75e-13
+              2.78e-13
             ]
           },
           {
             "p76 73071 against p0 3702": [
               1,
-              8.65e-13
+              4.82e-13
             ]
           }
         ],
@@ -301,7 +313,7 @@
             "p76 73071 against p0 3702"
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -320,24 +332,30 @@
           {
             "p21 3708 against p0 3702": [
               2,
-              1.12e-13
+              3.27e-14
             ],
             "p264 4019 against p0 3702": [
               2,
-              2.03e-13
+              3.32e-14
             ],
             "p240 2853 against p0 3702": [
               0,
-              6.35e-14
+              0
             ],
             "p252 2851 against p0 3702": [
               0,
-              1.36e-10
+              9.47e-15
             ],
             "p255 2851 against p0 3702": [
               0,
-              1.36e-10
+              2.37e-15
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p252 2851 against p0 3702": 0,
+            "p255 2851 against p0 3702": 0
           }
         ],
         "back": [
@@ -372,7 +390,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 2853 against p0 3702",
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -386,7 +404,7 @@
           {
             "p94 3737 against p0 3702": [
               6.03,
-              1.39e-13
+              3.39e-14
             ]
           }
         ],
@@ -417,7 +435,7 @@
         "strayed": [
           "p92 3647"
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -486,7 +504,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
         "result": "no",
@@ -594,7 +612,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p139 2825 against p0 3702",
-        "seconds": 1.4
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -638,13 +656,13 @@
         "seconds": 0
       }
     ],
-    "peak": 334,
+    "peak": 452,
     "replay": {
-      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2ac8dc8b08c6fb6b9e434dc5ae029b145b532a2ac15b42777ff6c0963f4f1122"
+      "readings": "eeaa0249c0ac7015232cfc1c979624cd0fd416ec2ebcfdf51c923255fe0d93e3"
     }
   }
 }

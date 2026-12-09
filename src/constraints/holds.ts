@@ -62,7 +62,7 @@ export function holds(solver: Kinematics, eq: Equations) {
   // on its joint, the Ackermann car's differential housing, whose joint is on a rear half
   // shaft, was held to that half shaft, locking the differential.
   const onShaft = (body: number) => body !== solver.fixedBody && solver.parentJoint[body] >= 0 && solver.mech.joints[solver.parentJoint[body]].kind === 'revolute';
-  const fixed = new Set([...[...solver.frozen].filter((b) => !onShaft(b)), ...solver.drag.held]);
+  const fixed = new Set([...[...solver.frozen].filter((b) => !onShaft(b)), ...solver.drag.held, ...solver.stepHeld]);
   const toFrame = new Set([...[...solver.frozen].filter(onShaft), ...solver.drag.heldToFrame]);
   if (solver.fixedBody >= 0) fixed.add(solver.fixedBody);
   for (const f of solver.stillFrames) fixed.add(f);
@@ -88,6 +88,9 @@ export function holds(solver: Kinematics, eq: Equations) {
       add(row, 0, DRIVE_WEIGHT);
     }
   }
+  // The joints the free-parts rule holds for the drag (see Kinematics.chooseHeldJoints).
+  // Not while the loops are closed: the rule's holds bind a step's motion only (see Kinematics.closeLoops).
+  if (!solver.closingLoops) for (const j of solver.drag.heldJoints) if (!solver.heldByColumn(j)) add(solver.heldJointRow(j), 0, DRIVE_WEIGHT);
   // Bodies turned together (see turnTogether): each turns against its housing, about the
   // grabbed body's axis, as fast as the grabbed body does against its own.
   if (solver.drag.together.length > 1) {

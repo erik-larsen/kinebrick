@@ -66,7 +66,7 @@
 // the last time, a function to a process (see main): the whole check then takes about as long as
 // its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
 // "uncommitted": true if src/ or data/ had changes not yet committed, and "holds": true if checked
-// with KINEBRICK_LEAST=0), the date, how many functions came out each way, the model's loose
+// with KINEBRICK_LEAST=0), the free-parts rule's mode (`freeParts`, see Options.freeParts), the date, how many functions came out each way, the model's loose
 // parts, and one entry per function, in the same order as curated.functions: its result, how long
 // it took (`seconds`), how far
 // each control went each way, and the parts that didn't do what they should ("still": in `moves`
@@ -76,18 +76,24 @@ import { execFileSync, execSync, spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.ts';
+import { airHeldAsBuilt } from '../src/airHeld.ts';
+import { airDrive } from '../src/airDrive.ts';
+import { AirPlay } from '../src/airPlay.ts';
+import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
+import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
-import { Catch, catchShifts, findCatches, findSliders, nearestPosition, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
+import { Catch, catchShifts, findCatches, findSliders, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -175,6 +181,8 @@ const stopsReport = process.env.KINEBRICK_CHECK_STOPS === '1';
 // if every listed part moved MOVED and no part to stay did. On by default; KINEBRICK_COLLIDE=0
 // turns it off, for comparing. Each stop is noted in `collisionStops`, as with --stops.
 const collide = process.env.KINEBRICK_COLLIDE !== '0';
+// KINEBRICK_GROUND_COUNT=1: each turn's would-be ground stop (see bothWays), printed for each function.
+const groundCounts: Record<string, unknown>[] = [];
 // Where the friction pins pinsToFree names (from the build with every pin free) don't let a
 // control move, or a listed part held fast come loose, the pins are found by trying them in the
 // build as read (see pinsByTrial; decision 126 of 2026-11-16). On by default;
@@ -228,6 +236,11 @@ const causesOnly = process.env.KINEBRICK_CAUSES === '1';
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
 // 104, 106 and 115). On; off with KINEBRICK_DEAD_POINT_TRAVEL=0, for measuring.
 const DEAD_POINT_TRAVEL = process.env.KINEBRICK_DEAD_POINT_TRAVEL !== '0';
+// The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
+// holds with the valves' levers as built is held so (see airHeldAsBuilt, Kinematics.holdByAir), in
+// every reading of the model, and a function whose control is a valve's lever is worked by its
+// places, the air's drive run at each (see checkByLever). KINEBRICK_AIR_HELD=off turns it off.
+const AIR_HELD = process.env.KINEBRICK_AIR_HELD !== 'off' && process.env.KINEBRICK_AIR_HELD !== '0';
 // Whether a part the function lists to move counts as moved if it got MOVED or more from where
 // it started at any step on the way, not only by where it ends (decision 116): a piston, a crank
 // pin or a rocker that goes round ends near its start when the turn happens to end near a whole
@@ -242,6 +255,7 @@ interface Checked {
   scrub?: number; // the tyres' scrub allowance the function was raised to, percent, where a motion needed more than the model's (see raiseScrub)
   peak?: number; // for a set checked a function to a process: the most memory its process took, in MB (see check-pool.ts)
   turned?: [number, number][]; // each control's turn against what its shaft turns in (or push), each way
+  stepAsked?: [number, number][]; // each control's, each way: what the check asked where the pull ended on a stop that stepped a wheel (a strike, a stepper's end), else 0 (decision 449)
   still?: string[];
   moved?: string[];
   rates?: Record<string, [number, number]>[]; // for each control, in the way taken, each listed part's turning and sliding for each radian it turned
@@ -266,6 +280,7 @@ interface Checked {
   pivoted?: { slide: number; rise: number; tyre: string }; // a steered tyre on the ground pivoted about its steering axis, sliding and rising this much at most (LDU for each radian of the control; see Kinematics.pivoted): used, not needed, so read beside the result
   cause?: Cause; // for a function that doesn't work: why (see causes.ts)
   detail?: string; // the part the cause is about
+  air?: { place: 'down' | 'up'; drove: Record<string, number>; stopped: Record<string, string>; movedParts: string[] }[]; // a function worked by a valve's lever (see checkByLever): for each place, how far each driven cylinder went (LDU, + out, - in), why each stopped, and the listed parts it moved
   way?: WayShare & { why: string[]; freed: number }; // (internal) with --way: that control's share, its notes and freed pins, for the process that put it to work (see combineWays)
 }
 interface Fn {
@@ -274,10 +289,18 @@ interface Fn {
   moves?: string[];
   stays?: string[];
   // Worked before the control, in order: a driving ring slid `by` LDU to its nearest click-in
-  // place; with `slide`, a part slid along its axle `by` LDU, the sign along the part's own axis
-  // that runs that way, as far as it goes before something stops it (see slideFirst); else the
-  // control's joint turned `by`.
-  first?: { control: string; by: number; slide?: boolean }[];
+  // place, or with `place` to the click-in place at which it stands against that part (the clutch
+  // gear it locks: "p2726 18946"; decision 623, a selector set by place, see positionToward); with
+  // `slide`, a part slid along its axle `by` LDU, the sign along the part's own axis that runs that
+  // way, as far as it goes before something stops it (see slideFirst); else the control's joint
+  // turned `by`.
+  first?: { control: string; by?: number; place?: string; slide?: boolean }[];
+  // A pneumatic function, its control a valve's lever (decision 559's form, decision 574): the
+  // function the pump is (it is not asked for: pressure is not modelled), and for each cylinder the
+  // way its place drives it, with the page that says so, "by the valve rule, no page", or "no
+  // page" (then only that the two places drive it opposite ways).
+  air?: string;
+  ways?: Record<string, { down?: 'extend' | 'retract'; up?: 'extend' | 'retract'; source: string }>;
   together?: boolean; // the controls are worked as one, turning together (see turnTogether)
   // Parts whose bodies are frozen while the control is worked, as the viewer's Alt-click freezes
   // them: what the function's text says is held (the 8464's drive, for its differentials). Or,
@@ -297,13 +320,15 @@ interface Fn {
 // Given `only`, just that function (by its place in the list) is checked, and only its model is
 // loaded: the others' entries are left out (null), for a set checked a function to a process
 // (see SPLIT_OVER).
-async function check(set: { curated: { model: string; functions: Fn[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
+async function check(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
   const { model, functions } = set.curated;
   // What each function came to the last time, for --causes: for a held one, what was found (see holds.ts).
   const priors = (set.generated?.functions ?? []).map(foundOf);
   const modelOf = (fn: Fn) => fn.model ?? model;
   const checked: Checked[] = [];
   const loose: string[] = [];
+  const airPast: string[] = [];
+  const airTraced: string[] = [];
   // The errata applied to its models, and those refused (see src/errata.ts).
   const errata = { applied: [] as string[], refused: [] as string[] };
   // Each model's readings, for a later check to tell whether this one can have changed (see Kept).
@@ -312,14 +337,16 @@ async function check(set: { curated: { model: string; functions: Fn[] }; generat
   for (const m of new Set(functions.map(modelOf))) {
     const mine = functions.flatMap((fn, i) => (modelOf(fn) === m && wanted(i) ? [i] : []));
     if (mine.length === 0) continue;
-    const found = await checkModel(m, mine.map((i) => functions[i]), mine.map((i) => priors[i]));
+    const found = await checkModel(m, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? set.curated.airPairings : []);
     mine.forEach((i, at) => (checked[i] = found.checked[at]));
     loose.push(...found.loose.map((p) => (m === model ? p : `${p} in ${m}`)));
+    airPast.push(...found.airPast.map((p) => (m === model ? p : `${p} in ${m}`)));
+    airTraced.push(...found.airTraced.map((p) => (m === model ? p : `${p} in ${m}`)));
     errata.applied.push(...found.errata.applied);
     errata.refused.push(...found.errata.refused);
     readings.push(found.readings);
   }
-  return { counts: countsOf(checked), loose, ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
+  return { counts: countsOf(checked), loose, ...(airPast.length ? { airPast } : {}), ...(airTraced.length ? { airTraced } : {}), ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
 }
 
 // Whether a function that left a part not back came back torn (a part left more than BACK LDU
@@ -395,7 +422,7 @@ function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, 
 }
 
 // Checks functions on one model: each one's result, and the model's loose parts.
-async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[]) {
+async function checkModel(model: string, functions: Fn[], priors: (Checked | undefined)[], pairings: AirPairing[] = []) {
   // A model from the OMR, or a changed copy of one (see invariance.ts), is read with the library's
   // connections.
   const loaded = await loadModel(model, model.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(model));
@@ -424,6 +451,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin = new Kinematics(mech, { lifted });
       kin.scrub = scrub;
     }
+    if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts, pairings));
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
     at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
@@ -469,8 +497,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // against its own model's ground (Kinematics.groundOf, decision 419). A lifted
   // model has no ground (Kinematics' groundY is null), as in the viewer (decision 368: the 42111's
   // wheelie bar turned 0.73 rad in the check and stopped at the floor in the viewer).
+  // The limit that last refused a step (see mayGo): what checkByLever says stopped a drive.
+  let limitBy: [number, number] | null = null;
   const mayGo = () => {
-    if (kin.atLimit() !== null) return false;
+    const limit = kin.atLimit();
+    if (limit !== null) {
+      limitBy = limit;
+      return false;
+    }
     if (!stopping) return true;
     const now = matricesNow();
     const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
@@ -498,6 +532,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     for (const key of c.faceToFace(mech, parts.map((p) => p.matrix)).keys()) connected.add(key);
     return connected;
   };
+  // A pneumatic hose's parts (its tube ends, 71533k01, as a path's pieces already are) are not
+  // tested: a hose bends, and a cylinder the air drives stopped where its hose's end met a liftarm
+  // (the 8868's slew pair after 0.53 LDU, its big arm after 1.81; decision 578).
   const collisionsNow = () => {
     const known = shapesHere();
     if (!known) return null;
@@ -510,12 +547,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (!stopWatch && near) {
       // The pairs that touch as built, from the kept file, as the viewer has them.
       const built = loaded.parts.map((p) => p.matrix);
-      stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, built, true);
+      stopWatch = new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, built, true);
       faceToFace(stopWatch, connected);
       const n = parts.length;
       stopWatch.setNear(stopWatch.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, n))), built, matrices);
     } else if (!stopWatch) {
-      stopWatch = new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connected, matrices);
+      stopWatch = new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, matrices);
       stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     } else stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
@@ -568,6 +605,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return n;
   };
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
+  // An air-held slide (see Kinematics.airWhy) by its cylinder's part.
+  const airCylinderName = (j: number) => {
+    const { bodyA, bodyB } = mech.joints[j];
+    const c = (mech.airCylinders ?? []).find((a) => [bodyA, bodyB].includes(mech.bodyOf[a.cylinder]));
+    return c ? name(c.cylinder) : `slide ${j}`;
+  };
   // "p402 3703 against p315 3029": the part, and the body it's measured against (if none, the
   // frame of the model it is in: a set's second vehicle's own, see Kinematics.frames).
   const against = (ref: string) => {
@@ -658,8 +701,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     while (Math.abs(turned) < Math.abs(amount) - 1e-9) {
       const piece = Math.sign(amount) * Math.min(PIECE, Math.abs(amount) - Math.abs(turned));
+      const gaveWay = kin.stopsGivenWay;
       const step = kin.turnJoint(joint, piece, allowed);
       turned += step;
+      // A stop the free-parts rule's holds gave way to, and the step went its whole way: in the viewer
+      // the drag goes on (it ends only on a short step), so it isn't noted.
+      if (kin.stopsGivenWay > gaveWay && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -1027,13 +1074,197 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // The pins a press with Shift frees for the controls of the function being checked again (see
   // pinsForShift, and shiftPressed in checkOne): freed for each way, besides any it frees itself.
   let shiftFreed = new Set<number>();
+  // A pneumatic function whose control is a valve's lever (decision 559's form, decision 574): its
+  // first steps (a gating valve's lever set, the 8110's p826), then for each of the lever's places,
+  // down and up, from there: the lever turned to it as a hand does, and the air's drive run (see
+  // AirPlay, Kinematics.driveSlides) until every driven cylinder stops, the others held by their
+  // air. Judged as any function by `moves` and `stays` (each listed part moved at one place at
+  // least, none of `stays`), and by the cylinders' ways: each as `ways` gives it for the place where
+  // a page or the valve rule does, and else only that the two places drive it opposite ways. The
+  // lever then goes back to the middle, which holds what the air drove.
+  const checkByLever = (fn: Fn, lever: ValveLever): Checked => {
+    const t0 = Date.now();
+    const why: string[] = [];
+    // From the model as loaded, as a control's way begins (see workWay).
+    use(asLoaded);
+    kin.reset();
+    freed = new Set();
+    slid = new Set();
+    // And left so: reset puts the air back as built too (the solver owner's mend of reset), so the
+    // next function begins with every cylinder held where it stands.
+    const done = (r: Checked): Checked => {
+      use(asLoaded);
+      kin.reset();
+      return r;
+    };
+    for (const f of fn.first ?? []) {
+      const b = worked(part(f.control));
+      const went = kin.parentLink(b) ? turn(b, (f.by ?? 0)) : 0;
+      if (Math.abs(went) < 0.9 * Math.abs((f.by ?? 0))) why.push(`${f.control}, worked first, went ${round(went)} of ${(f.by ?? 0)}`);
+    }
+    // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
+    // fused to the frame by their pins as read): those pins found by trying them, as for a control
+    // (see pinTrial), in the model as it stands after the first steps, for each place.
+    const freedFor: { pin: string; for: string }[] = [];
+    if (FREE_PINS && pinTrial) {
+      const traces = pairTraces(mech.airTraces ?? [], pairings, parts);
+      const drivesAt = (place: Place) => {
+        const places = new AirPlay(mech, parts, pairings).places(kin);
+        places.set(lever.casing, place);
+        const r = airDrive(mech, parts, traces, places);
+        kin.holdByAir(r.held.map((h) => h.joint));
+        return r.drives;
+      };
+      const goes = (place: Place, cylinder: number) => {
+        const d = drivesAt(place).find((x) => x.cylinder === cylinder);
+        return !d || kin.slideDriveMotion([{ joint: d.joint, way: d.way }]) !== null;
+      };
+      for (const place of ['down', 'up'] as const) {
+        for (const d of drivesAt(place)) {
+          if (goes(place, d.cylinder)) continue;
+          const now = readNow();
+          const current = { parts, mech, kin };
+          const pins = pinsByTrial(heldPins(mech, d.cylinder, freed), (more) => {
+            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            const ok = goes(place, d.cylinder);
+            use(current);
+            return ok;
+          });
+          if (!pins.length) continue;
+          freed = new Set([...freed, ...pins]);
+          for (const pin of pins) freedFor.push({ pin: name(pin), for: `${name(d.cylinder)}, driven at ${place}` });
+          use(loaded.read(now, freed, slid));
+        }
+      }
+      // The air held as the lever's middle has it, the pins freed or not.
+      new AirPlay(mech, parts, pairings).set(kin);
+    }
+    const moves = (fn.moves ?? []).map(against);
+    const stays = (fn.stays ?? []).map(against);
+    // The collision test for the model as it now stands, as a way's turn has it (see watching): the
+    // lever's turns and the drive's steps stopped where parts meet. Before, checkByLever drove with
+    // the test the last function left, or none.
+    stopping = collide ? collisionsNow() : null;
+    stoppedBy = null;
+    const lb = mech.bodyOf[lever.lever];
+    if (!kin.parentLink(lb)) return done({ result: 'no', still: moves.map((m) => m.ref), why: [...why, `${name(lever.lever)} has no joint to work`], cause: 'control-fixed' });
+    const angle = () => leverAngleNow(lever, parts, mech, (b) => kin.poses[b]);
+    const cylinderRef = name;
+    const air: NonNullable<Checked['air']> = [];
+    const wrongWay: string[] = [];
+    const strokes = new Map<string, Record<string, 'extend' | 'retract'>>();
+    // The travel rule (decision 584): each driven cylinder goes at least a quarter of its stroke, or
+    // to its end where that is nearer, at one place at least. Else a drive stopped after a hair (the
+    // 8868's slew, 0.53 LDU, where a hose's tube end met a liftarm) passed as a drive. Each driven
+    // cylinder's whole stroke, in LDU, and those that went far enough at some place. Measured at each
+    // place from where the place began: the up place from where the down place left it.
+    const travel = new Map<string, number>();
+    const farEnough = new Set<string>();
+    // As a hand works it (decision 559): to down and back to the middle, then to up and back, the
+    // air holding in the middle what its place drove.
+    const toMiddle = () => {
+      const back = lever.places.middle - angle();
+      if (Math.abs(back) > 1e-6) turn(lb, back);
+      new AirPlay(mech, parts, pairings).set(kin);
+    };
+    for (const place of ['down', 'up'] as const) {
+      // The lever to its place, as a hand turns it (its stops hold it there; see leverStops).
+      const want = lever.places[place] - angle();
+      let went = turn(lb, want);
+      if (placeAt(lever, angle()) !== place) went = turn(lb, -2 * want);
+      if (placeAt(lever, angle()) !== place) {
+        why.push(`${name(lever.lever)} not turned to ${place} (went ${round(went)})`);
+        air.push({ place, drove: {}, stopped: {}, movedParts: [] });
+        toMiddle();
+        continue;
+      }
+      const before = kin.poses.map((m) => m.clone());
+      const play = new AirPlay(mech, parts, pairings);
+      const drives = play.set(kin);
+      const from = new Map(drives.map((d) => [d.joint, kin.slideOffset(d.joint)]));
+      const stopped: Record<string, string> = {};
+      // Run until every driven cylinder stops (each step 10 LDU at most; 200 steps is past any stroke).
+      const going = new Set(drives.map((d) => d.joint));
+      for (let k = 0; k < 200 && going.size; k++) {
+        const active = drives.filter((d) => going.has(d.joint));
+        stoppedBy = null;
+        limitBy = null;
+        const r = kin.driveSlides(active.map((d) => ({ joint: d.joint, way: d.way })), 10, mayGo);
+        for (const st of r.stopped) {
+          going.delete(st.joint);
+          // A drive stopped where parts meet: the pair; at another slide's or joint's limit: that.
+          const met = stoppedBy as [number, number] | null;
+          const by = st.why !== 'blocked' ? '' : met ? (met[0] === met[1] ? `: ${name(met[0])} goes below the ground` : `: ${name(met[0])} meets ${name(met[1])}`) : limitBy !== null ? `: ${name((limitBy as [number, number])[0])} and ${name((limitBy as [number, number])[1])} at the end of their travel` : '';
+          stopped[cylinderRef(active.find((x) => x.joint === st.joint)!.cylinder)] = st.why + by;
+        }
+        if (r.went.every((w) => Math.abs(w) < 1e-6)) break;
+      }
+      const drove: Record<string, number> = {};
+      for (const d of drives) {
+        const ref = cylinderRef(d.cylinder);
+        const out = (kin.slideOffset(d.joint) - from.get(d.joint)!) * d.way * (d.stroke === 'extend' ? 1 : -1);
+        drove[ref] = round(out);
+        const went = Math.abs(kin.slideOffset(d.joint) - from.get(d.joint)!);
+        const range = mech.joints[d.joint].range;
+        if (range) {
+          const room = d.way > 0 ? range[1] - from.get(d.joint)! : from.get(d.joint)! - range[0];
+          travel.set(ref, range[1] - range[0]);
+          // Or held short by another cylinder of the drive that reached its end (the 8868's slew: p1407
+          // at its end after 5 LDU, its partner p1410 stuck there): what the pair's ends allow.
+          const pairEnd = stopped[ref] === 'stuck' && Object.values(stopped).includes('end');
+          if (went >= 1 && (went >= Math.min((range[1] - range[0]) / 4, room) - 0.05 || pairEnd)) farEnough.add(ref);
+        } else if (went >= 1) farEnough.add(ref);
+        strokes.set(ref, { ...(strokes.get(ref) ?? {}), [place]: d.stroke });
+        const expected = fn.ways?.[ref]?.[place];
+        if (expected && expected !== d.stroke) wrongWay.push(`${ref} ${place}: ${d.stroke}, ${expected} expected`);
+      }
+      const movedParts = moves.filter((m) => moved(m, before, new Map())).map((m) => m.ref);
+      const wrong = stays.filter((m) => moved(m, before, new Map())).map((m) => m.ref);
+      if (wrong.length) why.push(`${place}: ${wrong.join(', ')} moved`);
+      air.push({ place, drove, stopped, movedParts, ...(wrong.length ? { wrong } : {}) } as NonNullable<Checked['air']>[number]);
+      toMiddle();
+    }
+    // A cylinder no page gives a way for: the two places drive it opposite ways.
+    for (const [ref, by] of strokes) if (!fn.ways?.[ref]?.down && !fn.ways?.[ref]?.up && by.down && by.up && by.down === by.up) wrongWay.push(`${ref}: ${by.down} both ways`);
+    const movedAny = new Set(air.flatMap((a) => a.movedParts));
+    const still = moves.filter((m) => !movedAny.has(m.ref)).map((m) => m.ref);
+    const wrong = [...new Set(air.flatMap((a) => (a as { wrong?: string[] }).wrong ?? []))];
+    const droveAny = air.some((a) => Object.values(a.drove).some((x) => Math.abs(x) >= 1));
+    const firstShort = why.some((w) => w.includes('worked first'));
+    if (wrongWay.length) why.push(...wrongWay.map((w) => `the way: ${w}`));
+    const short = [...travel.keys()].filter((ref) => !farEnough.has(ref));
+    for (const ref of short) why.push(`${ref} went less than a quarter of its ${round(travel.get(ref)!)} LDU stroke at each place, and stopped short of its end`);
+    const works = !firstShort && droveAny && !still.length && !wrong.length && !wrongWay.length && !short.length;
+    const result: Result = works ? 'works' : movedAny.size || droveAny ? 'partly' : 'no';
+    const cause: Cause | undefined = works ? undefined : firstShort ? 'first-failed' : !droveAny ? (air.some((a) => Object.keys(a.drove).length) ? 'stopped-early' : 'not-driven') : wrong.length ? 'stay-forced' : wrongWay.length ? 'other-motion' : short.length ? 'short-travel' : 'not-driven';
+    return done({
+      result,
+      ...(freedFor.length ? { freed: freedFor.length, freedFor } : {}),
+      turned: [[round(lever.places.down - lever.places.middle), round(lever.places.up - lever.places.middle)]],
+      ...(still.length ? { still } : {}),
+      ...(wrong.length ? { wrong } : {}),
+      air,
+      ...(why.length ? { why } : {}),
+      ...(cause ? { cause, ...(still.length ? { detail: still[0] } : cause === 'short-travel' ? { detail: short[0] } : {}) } : {}),
+      seconds: round((Date.now() - t0) / 1000),
+    });
+  };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
     if (known) return known;
     lifted = fn.lifted === true;
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
+    // A valve's lever as the control, with the air held: worked by its places (see checkByLever).
+    if (AIR_HELD && !causesOnly && typeof fn.control === 'string') {
+      // The lever itself, or a part in its body that turns it (the 42080's knob, a gear on its rotor).
+      const lever = valveLevers(parts).find((v) => mech.bodyOf[v.lever] === mech.bodyOf[part(fn.control as string)]);
+      if (lever) return checkByLever(fn, lever);
+    }
     const why: string[] = [];
+    // What holds each part friction pins seem to hold (see heldWhy), worked out once a function for
+    // each set of pins freed: its ways ask the same.
+    const heldSaid = new Map<string, string>();
     let freedPins = 0;
     // For each friction pin freed, the part it was freed for (decision 304): the control, a part the
     // function lists to move, or the control after its first steps; the first reason kept.
@@ -1082,7 +1313,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         };
         // The pins to free besides those freed already, found by trying them (see pinTrial).
         const byTrial = (forPart: number, ok: () => boolean) => pinsByTrial(heldPins(asLoaded.mech, forPart, freed), (pins) => withFreed(pins, ok));
-        if (!controlGoes()) {
+        // A control the air in a cylinder holds (see Kinematics.airWhy): only a valve frees it, so
+        // no friction pins are tried for it (decision 513).
+        const airStill = controlGoes() ? [] : kin.airWhy(controlGoes);
+        if (airStill.length) why.push(`${ref} is held by the air in ${airStill.map((j) => airCylinderName(j)).join(', ')}`);
+        if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
           const forControl = pinsToFree(allFree, c);
           noteFreed(forControl, ref);
@@ -1113,10 +1348,67 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             kin.restore(before);
             return Math.abs(went) > 1e-6;
           };
+          // What holds such a part, where the control goes and the part stays fast (decision 556):
+          // - With every friction pin free (allFree) it is still in its reference's body: no pin holds
+          //   it. It "is fixed to" the part it joins in that body, by that connection's kind (the 8074's
+          //   plate on its studs, the 8283's links in a loop of revolutes that locks); a part read as
+          //   loose "rides on" it instead. Its cause is part-fixed (a loose part keeps loose-part).
+          // - Else the pins that free it (pinsToFree's, or the trial search's) are named, and the
+          //   control turned a hair with them freed, holding what its drag holds: where the part
+          //   stays still, the control doesn't drive it, and its cause is not-driven (the 42113's
+          //   actuator p882: freed by p881, the motor's output turns and p882 stays).
+          // - Where no pins free it, or the control drives it once they are, the words stay as
+          //   before: held by friction pins the control doesn't reach. So too where the part is one
+          //   of the function's controls (the 42082's fn9, the 42078's fn12): its own joint turns, and
+          //   the drive test would turn the part it measures.
+          // See heldCause, which reads the cause back from these words.
+          const heldWhy = (m: { ref: string; part: number; body: number }): string => {
+            const key = `${m.ref}|${[...freed].sort((x, y) => x - y).join(',')}`;
+            if (!heldSaid.has(key)) heldSaid.set(key, heldWords(m));
+            return heldSaid.get(key)!;
+          };
+          const heldWords = (m: { ref: string; part: number; body: number }): string => {
+            if (controls.some((x) => part(x) === m.part)) return `${m.ref} is held by friction pins the control doesn't reach`;
+            allFree ??= loaded.allFree(asLoaded.parts);
+            const free = allFree;
+            const reference = m.ref.split(' against ')[1];
+            const apart = reference ? free.bodyOf[part(reference)] !== free.bodyOf[m.part] : freeWithEveryPin(free, m.part);
+            if (!apart) {
+              const joins = free.connections.filter((x) => (x.male === m.part || x.female === m.part) && free.bodyOf[x.male] === free.bodyOf[x.female]);
+              const by = joins.find((x) => x.kind !== 'revolute') ?? joins[0];
+              const other = by ? (by.male === m.part ? by.female : by.male) : null;
+              if (mech.loose.includes(m.part)) return other === null ? `${m.ref} is loose` : `${m.ref} is loose and rides on ${name(other)}`;
+              if (other === null) return `${m.ref} is fixed to what it's measured against`;
+              const kind = by.kind === 'stud' ? 'studs' : by.kind === 'revolute' ? 'revolutes that lock in a loop' : `a ${by.kind} connection`;
+              return `${m.ref} is fixed to ${name(other)} by ${kind}`;
+            }
+            const loose = () => {
+              const a = against(m.ref);
+              return mech.bodyOf[a.part] !== a.body;
+            };
+            let pins = pinsToFree(free, m.part).filter((p) => !freed.has(p));
+            if (!(pins.length && withFreed(new Set(pins), loose))) pins = pinTrial ? byTrial(m.part, loose) : [];
+            const words = `${m.ref} is held by friction pins the control doesn't reach`;
+            if (!pins.length) return words;
+            const driven = withFreed(new Set(pins), () => {
+              const link = kin.parentLink(worked(c));
+              if (!link) return false;
+              const a = against(m.ref);
+              const start = kin.poses.map((x) => x.clone());
+              const before = kin.snapshot();
+              kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(link.joint) !== null, link.joint);
+              kin.turnJoint(link.joint, 0.01, () => true);
+              kin.letGoAfterDrag();
+              const went = moved(a, start, new Map(), 1e-3);
+              kin.restore(before);
+              return went;
+            });
+            return driven ? words : `${words}: with ${pins.map(name).join(', ')} freed it is loose, and the control leaves it still`;
+          };
           // Where the control goes only on play (no exact motion as its drag holds it), a part held
           // fast gets its pins all the same (decision 139: the 41999 Crawler's and the 42040 Fire
           // Plane's, whose controls go on play while the parts they should move stay fast).
-          if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(`${m.ref} is held by friction pins the control doesn't reach`);
+          if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(heldWhy(m));
           else {
             allFree ??= loaded.allFree(asLoaded.parts);
             for (const m of held) for (const pin of pinsToFree(allFree, m.part)) {
@@ -1145,22 +1437,54 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       for (const first of fn.first ?? []) {
         const p = part(first.control);
         if (first.slide) {
-          const how = slideFirst(p, first.by);
+          const how = slideFirst(p, (first.by ?? 0));
           if (how) why.push(`${first.control}, slid first, ${how}`);
           continue;
         }
-        // A driving ring is slid by hand, `by` LDU, to the click-in position nearest that.
+        // A driving ring is slid by hand, `by` LDU, to the click-in position nearest that; or, with
+        // `place`, to the click-in place at which it stands against that part.
         const slider = sliders.find((s) => s.part === p);
+        if (first.place !== undefined && !slider) {
+          why.push(`${first.control}, set first to ${first.place}: not a part that slides into places`);
+          continue;
+        }
         if (slider) {
           const from = sliderPosition(placedNow(), table, slider);
-          const to = nearestPosition(slider, from + first.by);
+          const to = first.place !== undefined ? positionToward(placedNow(), table, slider, part(first.place)) : nearestPosition(slider, from + (first.by ?? 0));
+          if (first.place !== undefined) {
+            if (to !== nearestPosition(slider, from)) shiftTo(new Map([[p, to]]));
+            continue;
+          }
           if (to !== nearestPosition(slider, from)) shiftTo(new Map([[p, to]]));
           else why.push(`${first.control}, worked first, didn't shift`);
           continue;
         }
+        // A control worked first that friction pins hold (the 42000's catch p246, held by its lever's
+        // pins): a user's drag of it frees them, as the viewer's pin search for a drag does, so its
+        // pins are found by trying them as the control's own are (decision 565).
+        const turns = () => {
+          const link = kin.parentLink(worked(p));
+          return !!link && !kin.frames.includes(worked(p)) && kin.jointMotion(link.joint, false) !== null;
+        };
+        if (FREE_PINS && pinTrial && !turns()) {
+          const now = readNow();
+          const current = { parts, mech, kin };
+          const pins = pinsByTrial(heldPins(mech, p, freed), (more) => {
+            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            const ok = turns();
+            use(current);
+            return ok;
+          });
+          if (pins.length) {
+            for (const pin of pins) freed.add(pin);
+            noteFreed(pins, `${first.control}, worked first`);
+            use(loaded.read(now, freed, slid));
+            freedPins = Math.max(freedPins, freed.size);
+          }
+        }
         const b = worked(p);
-        const went = kin.parentLink(b) ? turn(b, first.by) : 0;
-        if (Math.abs(went) < 0.9 * Math.abs(first.by)) why.push(`${first.control}, worked first, went ${round(went)} of ${first.by}`);
+        const went = kin.parentLink(b) ? turn(b, (first.by ?? 0)) : 0;
+        if (Math.abs(went) < 0.9 * Math.abs((first.by ?? 0))) why.push(`${first.control}, worked first, went ${round(went)} of ${(first.by ?? 0)}`);
         // A catch it turned shifts its ring.
         const shifts = catchShifts(placedNow(), table, catches);
         if (shifts.size) shiftTo(shifts);
@@ -1177,7 +1501,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const link = kin.parentLink(worked(c));
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null);
         };
-        if (!goes() && !dragGoes(c, true)) {
+        if (!goes() && !dragGoes(c, true) && !kin.airWhy(goes).length) {
           const now = readNow();
           const current = { parts, mech, kin };
           const pins = pinsByTrial(heldPins(mech, c, freed), (more) => {
@@ -1349,7 +1673,22 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const [from, to] = [relative(itself.part, itself.body, startPoses), relative(itself.part, itself.body, kin.poses)];
           return slides ? at[itself.part].clone().applyMatrix4(to).distanceTo(at[itself.part].clone().applyMatrix4(from)) : angle(from, to);
         };
+        // KINEBRICK_GROUND_COUNT=1 (decision 299): where the viewer's ground test (Collisions.belowGround,
+        // as setup.blockedBy asks it) would stop this turn, and how far below the ground that part is at
+        // the turn's end. Counted only: the check has no ground test.
+        const ground: { at: number; part: number } | null = null as { at: number; part: number } | null;
+        const groundSeen = { first: ground };
+        const groundTest = process.env.KINEBRICK_GROUND_COUNT === '1' && watching && kin.groundY !== null ? watching : null;
+        // A control that carries a stepper's pawl pushes its wheel round, and when the turn ends the
+        // wheel goes to its nearest step and the control back (see src/steps.ts).
+        const stepping = slideOf(b) < 0 && ballOf(b) < 0 ? stepsWorked(kin, b) : [];
+        const stepFrom = kin.jointAngles[link.joint];
+        holdPawls(kin, stepping);
         const measured = measure(way * reach, [...listed, itself, ...pistons.map((p) => p.in)], () => {
+          if (groundTest && !groundSeen.first) {
+            const hit = groundTest.belowGround(matricesNow(), (i) => kin.groundOf(mech.bodyOf[i]), startMatrices);
+            if (hit) groundSeen.first = { at: controlNow(), part: hit[0] };
+          }
           // With the stop on, a step that met parts was undone: the pair is noted where the control
           // then stands. Without it (--stops alone), the first overlap is noted as it comes.
           if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
@@ -1368,6 +1707,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const went = measured.went;
         // A stop on the first step, which no step after it notes: where the control stands.
         if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
+        // A stepper's end: the wheel to its step and the control back (see src/steps.ts); or, a
+        // pull that ended with a pawl struck against a pin wheel's lobe, that wheel a step on and
+        // the control back; and the intermittent drives' kicks settled either way.
+        const strike = stepping.length || slideOf(b) >= 0 || ballOf(b) >= 0 ? null : pawlStrike(kin, b, stop.met?.pair ?? null, Math.sign(measured.turned));
+        if (stepping.length) endSteps(kin, stepping, b, stepFrom);
+        else if (strike) endStrike(kin, strike, b, stepFrom);
+        else settleKicks(kin);
         // A guard: a held part doesn't turn against what its shaft turns in, as a frozen part is
         // held (see holds in constraints/holds.ts). It should never be noted.
         for (const r of heldNow) {
@@ -1382,6 +1728,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const joint = measured.turned;
         const turned = slides ? joint : Math.sign(joint) * went[listed.length][0];
         if (stop.met) collisionStops.push([wi, way, stop.met.pair[0], stop.met.pair[1], round(stop.met.at), round(Math.abs(turned))]);
+        if (groundTest) {
+          const g = groundSeen.first;
+          const deepest = g ? groundTest.belowBy(g.part, placedNow()[g.part].matrix, kin.groundY!) : 0;
+          groundCounts.push({ control: wi, way, turned: round(Math.abs(turned)), at: g ? Number(g.at.toFixed(4)) : null, part: g ? `p${g.part} ${parts[g.part].name}` : null, below: Number(deepest.toFixed(2)), tyre: g ? mech.treads.some((t) => t.part === g.part) || mech.roles[g.part] === 'tyre' || mech.roles[g.part] === 'rim' : null });
+        }
         const shifted = catchShifts(placedNow(), table, catches);
         const rates: Record<string, [number, number]> = {};
         listed.forEach((m, k) => (rates[m.ref] = Math.abs(turned) > 1e-6 ? [sig(went[k][0] / Math.abs(turned)), sig(went[k][1] / Math.abs(turned))] : [0, 0]));
@@ -1422,12 +1773,18 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // There and back: worked back as far as it went, as a new drag.
         const there = kin.snapshot();
         if (measured.pushed) {
-          if (measured.pushed.length > 0) pushMeasuring(b, control, { back: measured.pushed }, []);
+          if (measured.pushed.length > 0 && !stepping.length && !strike) {
+            pushMeasuring(b, control, { back: measured.pushed }, []);
+            settleKicks(kin);
+          }
         } else if (slideOf(b) >= 0) {
           if (Math.abs(joint) >= 0.01) slideMeasuring(b, -joint, []);
         } else if (ballOf(b) >= 0) {
           if (Math.abs(joint) >= 0.01) ballMeasuring(b, control, -joint, [], () => {}, true);
-        } else if (Math.abs(joint) >= 0.01) turn(b, -joint);
+        } else if (Math.abs(joint) >= 0.01 && !stepping.length && !strike) {
+          turn(b, -joint);
+          settleKicks(kin);
+        }
         const most = furthest(startPoses);
         const apart = furthest(startPoses, true);
         const free = apart.ldu > BACK && freeBack(startPoses, b);
@@ -1454,7 +1811,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const halt: Halt | null = endOfTravel ? 'end of travel' : measured.halt;
         const farEnough = Math.abs(turned) >= half || endOfTravel || (measured.halt === 'limit' && Math.abs(turned) > 1e-3);
         const share = farEnough && !wrong.length && (!moves.length || still.length < moves.length);
-        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, torn, free, strayed, halt, slow, controlMoved, works: shared ? share : farEnough && !still.length && !wrong.length };
+        // Where this way's pull ended on a stop that stepped a wheel (a pawl's strike, or a stepper's
+        // end), what the check asked of it, so that the viewer's sweep asks the same and lets its own
+        // collision test end the pull (decision 449); 0 for any other way.
+        const stepAsked = stepping.length || strike ? round(reach) : 0;
+        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
       });
       // The better way: one that works, or else the one with fewer wrong parts that went further.
       // Two ways that went the same distance are a tie, and the tie goes to the first way (the sort
@@ -1520,7 +1881,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             // The parts' shapes, if they match the model's parts (but a path's, a chain's links,
             // which only show where it runs, as in the viewer).
             const known = shapesHere();
-            const collisions = known ? new Collisions(parts.map((p, i) => (p.path ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), placedNow().map((p) => p.matrix)) : null;
+            const collisions = known ? new Collisions(parts.map((p, i) => (p.path || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), placedNow().map((p) => p.matrix)) : null;
             if (collisions) collisions.watch(mech.bodyOf, faceToFace(collisions, connectedPairs(mech)), placedNow().map((p) => p.matrix));
             // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
             if (collisions) collisions.ignored = new Set(mech.loose);
@@ -1550,7 +1911,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -1604,7 +1965,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       if ((fn.first ?? []).some((f) => f.slide)) {
         freed = new Set();
         slid = new Set();
-        for (const f of fn.first!) if (f.slide) slideFirst(part(f.control), f.by);
+        for (const f of fn.first!) if (f.slide) slideFirst(part(f.control), (f.by ?? 0));
         pressed = loaded.allFree(readNow());
       }
       const pins = new Set<number>();
@@ -1663,10 +2024,37 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (process.env.KINEBRICK_TIMES === '1') console.error(`function ${i + 1}: ${found.result}, ${seconds} s`);
     // The working set's counts for this function (decision 266), then reset: printed only when
     // KINEBRICK_WORKING_SET=1 asks for them, though the set is on without it.
+    if (process.env.KINEBRICK_GROUND_COUNT === '1') {
+      console.error(`ground-count function ${i + 1}: ${JSON.stringify(groundCounts)}`);
+      groundCounts.length = 0;
+    }
+    if (process.env.KINEBRICK_FREE_COUNT === '1') {
+      console.error(`free-count function ${i + 1}: ${JSON.stringify(Kinematics.freeCounts)}`);
+      Kinematics.freeCounts = [];
+    }
+    if (process.env.KINEBRICK_REUSE_SEARCH === 'check') {
+      console.error(`search-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify(Kinematics.searchShared)}`);
+      Object.assign(Kinematics.searchShared, { reused: 0, worked: 0, differ: 0, played: 0, playedDiffer: 0 });
+    }
     if (process.env.KINEBRICK_WORKING_SET === '1') {
       const st = Kinematics.wsShared;
       const beyond = st.compared.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6);
-      console.error(`ws-stats function ${i + 1}: ${JSON.stringify({ small: st.small, made: st.made, excluded: st.excluded, fallback: st.fallback, compared: st.compared.length, beyond: beyond.length, worstPose: Math.max(0, ...st.compared.map((c) => c.pose)), worstAngle: Math.max(0, ...st.compared.map((c) => c.angle2)), turnedApart: st.compared.filter((c) => Math.abs(c.small - c.full) > 1e-12).length, worst: beyond.sort((x, y) => y.pose - x.pose)[0] ?? null })}`);
+      // Compare mode with kept sets (decision 642, B(i)): the steps worked on a kept set apart.
+      const onKept = st.compared.filter((c) => (c as { kept?: boolean }).kept);
+      const keptPart = { keptCompared: onKept.length, keptBeyond: onKept.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6).length, keptWorstPose: Math.max(0, ...onKept.map((c) => c.pose)), keptWorstAngle: Math.max(0, ...onKept.map((c) => c.angle2)), keptWorst: onKept.sort((x, y) => y.pose - x.pose)[0] ?? null };
+      // Compare mode with hanging sets (decision 642, A): the steps worked on a hanging block's set
+      // apart, by joint: [steps, beyond 1e-6, worst pose, worst angle].
+      const onHanging = st.compared.filter((c) => (c as { lone?: string }).lone === 'hanging');
+      const byJoint: Record<number, number[]> = {};
+      for (const c of onHanging) {
+        const e = (byJoint[c.joint] ??= [0, 0, 0, 0]);
+        e[0]++;
+        if (c.pose > 1e-6 || c.angle2 > 1e-6) e[1]++;
+        e[2] = Math.max(e[2], c.pose);
+        e[3] = Math.max(e[3], c.angle2);
+      }
+      const hangingPart = { hangingCompared: onHanging.length, hangingBeyond: onHanging.filter((c) => c.pose > 1e-6 || c.angle2 > 1e-6).length, hangingJoints: byJoint, hangingWorst: onHanging.sort((x, y) => y.pose - x.pose)[0] ?? null };
+      console.error(`ws-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify({ ...keptPart, ...hangingPart, small: st.small, made: st.made, kept: st.kept, lone: st.lone, hanging: st.hanging, loneLeft: st.loneLeft, excluded: st.excluded, fallback: st.fallback, compared: st.compared.length, beyond: beyond.length, worstPose: Math.max(0, ...st.compared.map((c) => c.pose)), worstAngle: Math.max(0, ...st.compared.map((c) => c.angle2)), turnedApart: st.compared.filter((c) => Math.abs(c.small - c.full) > 1e-12).length, worst: beyond.sort((x, y) => y.pose - x.pose)[0] ?? null })}`);
       if (st.shadow.length) {
         // The shadow: the most the set and the full calculation came apart over the turn, where, and
         // for each drag whether it was still growing at its end; and the calls that turned apart.
@@ -1680,11 +2068,17 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const partsOf = (body: number | undefined) => mech.bodyOf.flatMap((bb: number, pp: number) => (bb === body ? [name(pp)] : [])).slice(0, 6);
         console.error(`ws-shadow function ${i + 1}: ${JSON.stringify({ calls: st.shadow.length, drags: byDrag.size, ldu: most.ldu, rad: mostRad, at: most.at, growingAtEnd: growing, turnedApart: apart.length, firstApart: apart[0] ?? null, parts: partsOf(most.body), radParts: partsOf(st.shadow.reduce((m, s) => (s.rad > m.rad ? s : m), st.shadow[0]).radBody) })}`);
       }
-      Object.assign(st, { small: 0, made: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 }, compared: [], shadow: [] });
+      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, hanging: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 }, compared: [], shadow: [] });
     }
     return { ...found, seconds };
   });
-  return { checked, loose: mech.loose.map(name), errata: loaded.errata, readings: { model, inputs, log } };
+  // A pneumatic piston built past its stroke (decision 514, see airCylinders): listed, an erratum candidate.
+  const airPast = (mech.airCylinders ?? []).flatMap((a: { cylinder: number; piston: number; past?: number }) => (a.past ? [`${name(a.piston)} in ${name(a.cylinder)}: ${Math.round(a.past * 100) / 100} LDU past its stroke`] : []));
+  // Each cylinder port's hose followed back to its valve or pump, or why not (decision 523, see
+  // findAirLines): one line a port, read only.
+  // A port no hose reaches takes its valve from the set's pairing, if it has one (decision 525).
+  const airTraced = pairTraces(mech.airTraces ?? [], pairings, parts).map((t: AirTrace) => `${name(t.cylinder)} ${t.port} port (${t.stroke}): ${t.valve !== undefined ? `${name(t.valve)} ${t.nozzle ?? 'outlet not read'}` : t.pump !== undefined ? `pump ${name(t.pump)}` : `not traced, ${t.why}`}${t.via.length ? ` via ${t.via.map(name).join(', ')}` : ''}${t.offBy ? ` (a hose end ${t.offBy} LDU outside its nozzle, joined within the reach)` : ''}${t.paired ? ` (paired in the set's data, no hose: ${t.paired})` : ''}`);
+  return { checked, loose: mech.loose.map(name), airPast, airTraced, errata: loaded.errata, readings: { model, inputs, log } };
 }
 
 // One control's share of a function's check (see checkModel's workWay), as data: what a process
@@ -1695,6 +2089,7 @@ interface WayShare {
   pushed: boolean;
   judged: number;
   turned: [number, number];
+  stepAsked?: [number, number]; // what a way asked where its pull ended on a stop that stepped a wheel, else 0 (see bothWays)
   still: string[];
   moved: string[];
   something: boolean;
@@ -1726,7 +2121,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
   const found = ways.find((w) => w.explained)?.explained;
   if (!found && shared && still.length && !explainStill) return null;
   const first = found ?? (shared && still.length ? explainStill!(still) : undefined);
-  const explained = first ? { cause: first.cause, ...(first.detail ? { detail: first.detail } : {}) } : {};
+  const explained = first ? { cause: heldCause(why, first), ...(first.detail ? { detail: first.detail } : {}) } : {};
   if (prior) {
     const kept: Checked = { ...prior };
     delete kept.cause;
@@ -1753,6 +2148,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(ways.some((w) => w.lock) ? { lock: ways.map((w) => w.lock ?? []) } : {}),
     ...(why.length ? { why: [...new Set(why)] } : {}),
     ...(ways.some((w) => w.stop.some((h) => h)) ? { stop: ways.map((w) => w.stop) } : {}),
+    ...(ways.some((w) => w.stepAsked?.some((x) => x > 0)) ? { stepAsked: ways.map((w) => w.stepAsked ?? [0, 0]) } : {}),
     ...(ways.some((w) => w.pushed) ? { pushed: ways.map((w) => w.pushed) } : {}),
     ...(freedPins ? { freed: freedPins } : {}),
     ...(shared ? { movedBy: ways.map((w) => w.movedParts) } : {}),
@@ -1760,6 +2156,18 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(result === 'works' ? {} : { judged: ways.map((w) => w.judged) }),
     ...(result === 'works' ? {} : explained),
   };
+}
+
+// A function's cause where it names a part that friction pins seemed to hold (see heldWhy in
+// checkFunction, decision 556): part-fixed where the part is fixed to its reference with every pin
+// free, not-driven where pins free it and the control leaves it still. Only a cause found for that
+// part (part-fixed or not-driven, its detail that part) is replaced; any other stands.
+function heldCause(why: string[], found: Explained): Cause {
+  if (!found.detail || !(found.cause === 'part-fixed' || found.cause === 'not-driven')) return found.cause;
+  const line = why.find((w) => w.startsWith(`${found.detail} is `));
+  if (line?.startsWith(`${found.detail} is fixed to `)) return 'part-fixed';
+  if (line?.endsWith(' the control leaves it still')) return 'not-driven';
+  return found.cause;
 }
 
 // How each result ranks, best first, for telling better from worse.
@@ -2080,13 +2488,14 @@ async function main() {
       if ('functions' in found && data.generated) data.generated = { ...data.generated, causes: commit, functions: found.functions };
     } else {
       if ('functions' in found) for (const line of changes(data.curated.functions, data.generated?.functions ?? [], found.functions)) console.log(`${data.set}: ${proposed ? 'with proposed errata: ' : ''}${line}`);
+      if ('airPast' in found && found.airPast?.length) console.log(`${data.set}: pneumatic pistons built past their stroke (erratum candidates): ${found.airPast.join('; ')}`);
       if ('errata' in found && found.errata) console.log(`${data.set}: errata applied: ${found.errata.applied.join(', ') || 'none'}${found.errata.refused.length ? `; refused: ${found.errata.refused.join('; ')}` : ''}`);
       // A track drawn link by link isn't read as a track: the set's results say so (see unread-tracks.ts).
       const unread = unreadTracks(modelsOf(data.curated));
       // Its readings, for a later check's --skip: only if every process finished with them.
       const { readings: _, ...result } = found as Found & { readings?: unknown };
       const kept: Kept | null = 'functions' in found && processes.length && processes.every((p) => p !== null) ? { code, options, holds: holdsOf(data.set), plan: planOf(s), readings: keepProcesses((processes as Process[]).sort((a, b) => (a.only ?? -1) - (b.only ?? -1) || (a.way ?? -1) - (b.way ?? -1))) } : null;
-      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
+      data.generated = { commit, ...(uncommitted ? { uncommitted } : {}), ...(holds ? { holds } : {}), freeParts: experiments.freeParts, date, seconds, ...result, ...(unread ? { unreadTracks: unread } : {}), ...(kept ? { replay: kept } : {}) };
     }
     if (!proposed) writeFileSync(s.file, JSON.stringify(data, null, 2) + '\n');
     if ('functions' in found) for (const c of found.functions) if (c.cause) caused[c.cause] = (caused[c.cause] ?? 0) + 1;
@@ -2192,12 +2601,16 @@ async function main() {
     let failed: Found | null = null;
     const processes: (Process | null)[] = [];
     const loose = new Map<string, string[]>(); // each model's loose parts
+    const airPast = new Map<string, string[]>(); // each model's pneumatic pistons built past their stroke
+    const airTraced = new Map<string, string[]>(); // each model's cylinder ports followed back to their valves
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
     const functionDone = () => {
       const applied = [...errata.values()].flatMap((e) => e.applied);
       const refused = [...errata.values()].flatMap((e) => e.refused);
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...ofErrata, functions: checked }, total, processes);
+      const past = models.flatMap((m) => airPast.get(m) ?? []);
+      const traced = models.flatMap((m) => airTraced.get(m) ?? []);
+      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
     };
     // Checks function i in a process (its control `way` only, if given): its entry, or null if the
     // process failed.
@@ -2212,6 +2625,8 @@ async function main() {
       }
       processes.push(found.readings ? { only: i, way, readings: found.readings } : null);
       loose.set(modelOf(functions[i]), found.loose);
+      if (found.airPast?.length) airPast.set(modelOf(functions[i]), found.airPast);
+      if (found.airTraced?.length) airTraced.set(modelOf(functions[i]), found.airTraced);
       if (found.errata) errata.set(modelOf(functions[i]), found.errata);
       const peak = (found as { peak?: number }).peak;
       return { ...found.functions[i], ...(peak ? { peak } : {}) };

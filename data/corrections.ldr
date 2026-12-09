@@ -447,6 +447,26 @@
 0 // Technic Gear Rack 1 x 2.4 with Towballs: six teeth along its top, from x = -24 to 24, drawn as 3743's are; the pitch line 3 LDU above their bases
 0 !KINEBRICK RACK [teeth=6] [length=48] [width=20] [pos=-24 -4 0] [dir=1 0 0] [face=0 -1 0]
 
+0 FILE 2795.dat
+0 // Technic Pneumatic Cylinder 2 x 2 x 1 Cap with Port Slot: the shadow library has no data for it, so every one in the sets (8049, 8110, 8854, 8868) was loose. Its underside, a face of radius 16 to 17 at y = 2 (4-4edge -17 and 4-4ring16 at y 2), sits on the top end of the cylinder 2793 (a cylinder of radius 17 ending at y -118, its face the 4-4ring15 there), the sets placing it 120 LDU up the cylinder's axis, unturned, or of the 47224 (ending at y -104, the cap 106 LDU up). It is fixed there (it clicks onto the body), so a keyed seat (K, as a driving ring's in its gear: rigid, and nothing else has one of this radius), 4 LDU long, centred on that face.
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=K 17 4] [center=true] [pos=0 4 0]
+
+0 FILE 2793.dat
+0 // Technic Pneumatic Cylinder 2 x 2 x 5 with 2 Ports: its top end, where the cap 2795 sits (see there): a cylinder of radius 17 ending at y -118. The matching keyed seat, 4 LDU long, centred on that end face. Its other lines as the shadow library gives them.
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=K 17 4] [center=true] [pos=0 -116 0]
+
+0 FILE 47224.dat
+0 // Technic Pneumatic Cylinder 2 x 2 x 5 with Curved Base: its top end, where the cap 2795 sits (see 2795): a cylinder of radius 17 ending at y -104 (4-4cyli 17 and 4-4ring15 there); the sets place the cap 106 LDU up its axis. The matching keyed seat, 4 LDU long, centred on that end face. Its other lines as the shadow library gives them.
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=K 17 4] [center=true] [pos=0 -102 0]
+
+0 FILE 2428.dat
+0 // Rack 1 x 20 (the 8854 Power Crane's telescopic boom): its teeth are drawn as the slots between them (quads), each slot 6 LDU wide at the top face (y = 0) and 2 LDU wide at its root 5 LDU down, 8 LDU apart, with half slots at the ends: so 50 teeth from x = -200 to 200, their tips on the top face, 12 LDU wide (z = -6 to 6). Its pitch line is 2 LDU below the tips, as the other racks': y = 2. The 8854's 14 tooth bevel gear p907 (4143, pitch radius 17.5) turns 16 LDU above the top face, 0.5 LDU off it.
+0 !KINEBRICK RACK [teeth=50] [length=400] [width=12] [pos=-200 2 0] [dir=1 0 0] [face=0 -1 0]
+
+0 FILE 32185.dat
+0 // Technic Gear Rack 1 x 14 with Holes: 26 teeth along its top (toothr.dat, scaled 0.8 in y), drawn 8 LDU apart from x = -100 to 100, their bases on the top face (y = 0) and their tips 4 LDU above it; a peghole at each end, x = -130 and 130. Its pitch line is 2 LDU below the tips, as 3743's, 6574's and 18942's are: 2 LDU above the top face. The 8448 Super Street Sensation's two 8 tooth pinions (3647, pitch radius 10) turn on axles 10 LDU above the top face, at x = -60 and 60: 2 LDU into the rack, as official models set them.
+0 !KINEBRICK RACK [teeth=26] [length=208] [width=20] [pos=-104 -2 0] [dir=1 0 0] [face=0 -1 0]
+
 0 FILE 2790a.dat
 0 // Technic Steering Rack, the 1980s sets' (8832 Roadster, 8024 Universal Set): a round bar along x whose teeth are rings round it, 8 LDU apart, their tips 10 LDU from its axis and their roots 4, from x = -30 to 30. Its bracket (2791a) holds an 8 tooth gear 18 LDU from the bar's axis, so its pitch radius is 8. Its teeth face every way, so a slanted steering column's gear meshes with it from either side.
 0 !KINEBRICK RACK [teeth=8] [length=64] [width=20] [pos=-32 0 0] [dir=1 0 0] [face=0 -1 0] [radius=8]
@@ -849,3 +869,67 @@
 0 FILE 51149.dat
 0 // Technic Transmission Changeover Catch with Two-toothed Axlehole: the newer changeover catch, the 6641's shape with an axle hole along its arm at the end away from its fork (z -11 to 6, its shape's axle hole primitive, which the table had), and the 6641's cross axle hole at z -20 (its shape's axl4hole primitive, from x -10 to 10), which the table lacked. It turns with the axle through that cross hole (the 42112's selector lever, booklet 1 pages 28 and 29), as a 6641 turns on its pin
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 20] [center=true] [slide=true] [pos=0 0 -20] [ori=0 -1 0 -1 0 0 0 0 -1]
+
+0 FILE 4695.dat
+0 // Technic Pneumatic Valve Lever: it turns on its casing about its own x axis through its origin, as the valve's three variants (4694c01-f1, -f2, -f3; 47223a-f1 to -f3) place it, turned 30 degrees about x each way; the valves are read as their pieces (decision 460), so the lever turns on this pin in the casing's hole (see 4694c04, 47222ac01, 47222b)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE u9419.dat
+0 // Technic Pneumatic Valve with Axle Hole Lever: it turns on its casing about its own x axis through its origin, its axle hole's axis, as the valve's variants (19474-f1 to -f3) place it; the pin it turns on in the casing's hole (u9417c01)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 4694c04.dat
+0 // Technic Pneumatic Valve Box: the hole its lever (4695) turns in, along x at the lever's place in 4694c01 (0 26 -9)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [pos=0 26 -9] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 47222ac01.dat
+0 // Technic Pneumatic Valve with Pegholes Box: the hole its lever (4695) turns in, along x at the lever's place in 47223a (0 0 -39)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [pos=0 0 -39] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 47222b.dat
+0 // Technic Pneumatic Valve with Pegholes and Stepped Outlets Casing: the hole its lever (4695) turns in, along x at the lever's place in 47223d (0 0 -39)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [pos=0 0 -39] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE u9417c01.dat
+0 // Technic Pneumatic Valve with Axle Hole Box: the hole its lever (u9419) turns in, along x at the lever's place in 19474 (its origin)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 8] [center=true] [ori=0 -1 0 1 0 0 0 0 1]
+
+0 FILE 2908.dat
+0 // Technic Helicopter Rotor Holder: the socket at its middle that clips over the 2907 Technic Ball with Grooves (its ball, radius 15, centred where the holder's origin sits on it: the 8856's p462 on p461), and the four balls of its arms, radius 8 at 40 LDU out along x and z (its shape's 8-8sphe scaled 8), the towballs its rotor blades clip on; the part had no connection points, so the holder was loose (the 8856's functions 5 and 6, decision 461)
+0 !LDCAD SNAP_GEN [gender=F] [bounding=sph 15]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=40 0 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=-40 0 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=0 0 40]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=0 0 -40]
+
+0 FILE 30516.dat
+0 // Turntable 4 x 4 Locking Grooved Base: the socket for its top's peg (30658), the bore inside its raised hub from y -13 down to 2, as 3403's; the shadow library gives only its six locking pegs, so a top on it was read loose (the 10179's radar dish)
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 10 11   _L 11 4] [pos=0 -13 0] [ori=1 0 0 0 -1 0 0 0 -1]
+
+0 FILE 3821.dat
+0 // Door 1 x 3 x 1 Right: it turns on its hinge axis (decision 446), the stud of the part below in its bore (20 deep, from y 24 up) and its own top stud in the hole above. Both given as pivots (section V, see isPivot in src/inference/fits.ts), the part's other points none; read as plain stud fits they held the door shut (the 6666's and the 8020's doors)
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 20] [pos=0 24 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+
+0 FILE 3822.dat
+0 // Door 1 x 3 x 1 Left: as the 3821, its mirror image
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 20] [pos=0 24 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+
+0 FILE 4181.dat
+0 // Train Door 1 x 4 x 5 Left: it turns on its hinge axis (decision 446), its top stud in the plate above and the anti-stud under its foot on the stud below, given as pivots (section V); its other two points as the library has them, the bar hole in its top stud and the hole under its foot (the 5542's doors)
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 4 4] [pos=0 -4 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=A] [secs=R 6 4] [pos=0 116 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 4] [pos=0 120 0]
+
+0 FILE 4182.dat
+0 // Train Door 1 x 4 x 5 Right: as the 4181, its mirror image
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=V 6 4] [pos=0 0 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 4 4] [pos=0 -4 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=A] [secs=R 6 4] [pos=0 116 0] [ori=1 0 0 0 -1 0 0 0 -1]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 4] [pos=0 120 0]

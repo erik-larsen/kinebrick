@@ -11,13 +11,30 @@ import { Vector3 } from 'three';
 // push, by the point `at` (on it as built), unless its hinge is stuck there (see
 // Kinematics.hingeStuck). With the model lifted off the ground if `lifted` (as the function, or the
 // viewer's option, has it). A motor is taken by its output, as pinsToFree takes it. With `exact`,
-// only an exact motion counts (see pinsForDrag).
-export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = false, exact = false): boolean {
+// only an exact motion counts (see pinsForDrag). `air`, where the page reads the air (see
+// airHeldAsBuilt): the cylinders' slides its air holds in that build, held so (see
+// Kinematics.holdByAir), as the page holds them: a pin that frees a part only where the air would
+// let it go frees nothing (the 8049's arm, two pins freed one by one and still held by its post's
+// cylinder).
+export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = false, exact = false, air?: (mech: Mechanism) => number[]): boolean {
   const kin = new Kinematics(mech, { lifted });
+  if (air) kin.holdByAir(air(mech));
   const body = mech.roles[part] === 'motor' ? motorOutput(mech, part) : mech.bodyOf[part];
   const link = kin.parentLink(body);
-  if (kin.frames.includes(body) || !link || kin.hingeStuck(body, [at])) return false;
+  if (kin.frames.includes(body) || !link || kin.hingeStuck(body, pressPoints(at))) return false;
   return kin.jointMotion(link.joint, false) !== null || kin.dragMoves(body, !exact);
+}
+
+// The points a press may grab the part by: `at`, and 4 LDU from it along each axis. A point the
+// part's motion doesn't move (on the line it turns about) counts its hinge as stuck there, and no
+// pins were found: asked at the part's middle (npm run pins, the Shift press), which on a gear or an
+// axle lies on that line, the 42106's p2085 got none, where a press on its teeth gets p2093, and the
+// 42076's p935, whose line of turning as read (not its own joint's axis: what it turns on moves too)
+// passes through its middle, got none where a press beside it moves it as built (decision 666).
+// Four points not on one line all stand still only if the part doesn't move at all.
+const PRESS_SPREAD = 4;
+function pressPoints(at: Vector3): Vector3[] {
+  return [at, ...[new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((d) => at.clone().addScaledVector(d, PRESS_SPREAD))];
 }
 
 // The pins to free, besides `freed`, so that `part` can move, grabbed at `at` (on it as built): those pinsToFree names in `allFree`
@@ -30,13 +47,13 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
 // `search`: freeing pins after which it still moves only on play gains it nothing, and the drag
 // keeps what it turned (the 8272 Snowmobile's ski arm, turned 0.28 rad on play, its shock near the
 // end of its travel: each drag freed one more pin, went back to its start, and ended there).
-export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, search: boolean, lifted = false, exact = false): number[] {
+export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, search: boolean, lifted = false, exact = false, air?: (mech: Mechanism) => number[]): number[] {
   if (!freeWithEveryPin(allFree, part)) return [];
   const pins = pinsToFree(allFree, part).filter((p) => !freed.has(p));
   if (!search && !exact) return pins;
-  if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact)) return pins;
+  if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact, air)) return pins;
   if (!search) return [];
-  return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact));
+  return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact, air));
 }
 
 // The friction pins a press with Shift frees (decision 173 of 2026-11-17): those that hold `part`

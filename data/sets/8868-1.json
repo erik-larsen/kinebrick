@@ -11,6 +11,22 @@
   },
   "curated": {
     "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+    "airPairings": [
+      {
+        "cylinder": "p3204 2947a",
+        "port": "base",
+        "valve": "p1949 4694c04",
+        "nozzle": "outlet 1",
+        "source": "the file's hose names: \"8868-1 - hose gripper open green.ldr\" starts at p1949's outlet 1 and its last piece (\"... open seg 4 green\") ends on p3204's base port; the pieces between are drawn with gaps of 95 to 160 LDU. The booklet's step 28 (scan omr/instructions/8868-1/030.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8868), inset 1, fits two hoses to the claw cylinder; the step 32 sticker (scan 034.jpg, sheet 059.jpg) shows the lever toward the front opening the claw, which the valve rule gives with this pairing (decision 525)."
+      },
+      {
+        "cylinder": "p3204 2947a",
+        "port": "rod",
+        "valve": "p1949 4694c04",
+        "nozzle": "outlet 0",
+        "source": "the file's hose names: \"8868-1 - hose gripper close blue.ldr\" starts at p1949's outlet 0 and its last piece (\"... close seg 4 blue\") ends on p3204's rod port; as the base port's pairing (decision 525)."
+      }
+    ],
     "instructions": "omr/instructions/8868-1/ (scans; the claw rig is pages 1-34, steps 1-32, the alternate model after)",
     "functions": [
       {
@@ -85,7 +101,7 @@
           "turntable"
         ],
         "source": "book: steps 9 (the cylinders and their T-pieces), 13-14 (turntable) and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1952 4694c01-f1",
+        "control": "p3364 4695",
         "moves": [
           "p2045 2855",
           "p2420 2717",
@@ -95,7 +111,21 @@
         "stays": [
           "p1407 2793",
           "p1410 2793"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p1407 2793": {
+            "source": "no page: the step 32 sticker's slew is not tied to the cylinders' racks (decision 524)"
+          },
+          "p1410 2793": {
+            "source": "no page: as p1407"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The front valve on the cab's left side raises and lowers the big arm: a cylinder from the turntable pushes it up about its foot.",
@@ -103,14 +133,27 @@
           "pneumatic-cylinder: big arm"
         ],
         "source": "book: steps 22-26 and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1951 4694c01-f1",
+        "control": "p3363 4695",
         "moves": [
           "p2459 4519 against p2420 2717",
           "p2185 2796c01 against p2183 2793"
         ],
         "stays": [
           "p2420 2717 against p2045 2855"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p2183 2793": {
+            "down": "extend",
+            "up": "retract",
+            "source": "the step 32 sticker (scan omr/instructions/8868-1/034.jpg, sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): the lever toward the truck's front, the big arm up (decision 524)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The rear valve on the cab's right side raises and lowers the front arm: a cylinder along the top of the big arm tips the front arm about the big arm's top.",
@@ -118,14 +161,27 @@
           "pneumatic-cylinder: front arm"
         ],
         "source": "book: steps 24-28 and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1950 4694c01-f1",
+        "control": "p3362 4695",
         "moves": [
           "p2831 4519 against p2459 4519",
           "p2744 2796c01 against p2742 2793"
         ],
         "stays": [
           "p2459 4519 against p2420 2717"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p2742 2793": {
+            "down": "extend",
+            "up": "retract",
+            "source": "the step 32 sticker (scan omr/instructions/8868-1/034.jpg, sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): the lever toward the rear, the front arm up (decision 524)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The front valve on the cab's right side opens and closes the claw: a small cylinder in the claw head pushes or pulls the inner and outer yellow fingers together or apart.",
@@ -133,7 +189,7 @@
           "pneumatic-cylinder: claw"
         ],
         "source": "book: steps 28 and 32 (sticker); which valve from the model file's hose names",
-        "control": "p1949 4694c01-f1",
+        "control": "p3361 4695",
         "moves": [
           "p3240 2825 against p3207 3704",
           "p3264 2825 against p3207 3704",
@@ -141,7 +197,20 @@
         ],
         "stays": [
           "p3207 3704 against p2831 4519"
-        ]
+        ],
+        "air": "function 1 (the compressor)",
+        "ways": {
+          "p3204 2947a": {
+            "down": "retract",
+            "up": "extend",
+            "source": "the step 32 sticker (scan omr/instructions/8868-1/034.jpg, sheet 059.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8868): the lever toward the front opens the claw; the pairing of decision 525, at the gate"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The claw head hangs on an axle at the tip of the front arm, so it swings to hang straight down as the arms move.",
@@ -171,19 +240,121 @@
     ]
   },
   "generated": {
-    "commit": "808891a1",
-    "date": "2026-12-02",
-    "seconds": 59,
+    "commit": "b4aa24a4",
+    "freeParts": "wheels",
+    "date": "2026-12-09",
+    "seconds": 45,
     "counts": {
-      "works": 4,
-      "no": 4,
+      "works": 8,
       "skipped": 1,
       "not checked": 1
     },
     "loose": [
-      "p1408 2795",
-      "p1411 2795",
-      "p2184 2795",
+      "p1686 71533k01",
+      "p1723 71533k01",
+      "p1761 71533k01",
+      "p1799 71533k01",
+      "p1839 4697a",
+      "p1840 4697a",
+      "p1841 4697a",
+      "p1842 71533k01",
+      "p1843 71533k01",
+      "p1844 71533k03",
+      "p1845 71533k03",
+      "p1846 71533k03",
+      "p1847 71533k03",
+      "p1848 71533k03",
+      "p1849 71533k03",
+      "p1850 71533k03",
+      "p1851 71533k03",
+      "p1852 71533k03",
+      "p1853 71533k03",
+      "p1854 71533k03",
+      "p1855 71533k03",
+      "p1856 71533k01",
+      "p1857 71533k01",
+      "p1858 71533k03",
+      "p1859 71533k03",
+      "p1860 71533k03",
+      "p1861 71533k03",
+      "p1862 71533k03",
+      "p1863 71533k03",
+      "p1864 71533k03",
+      "p1865 71533k03",
+      "p1866 71533k01",
+      "p1868 71533k03",
+      "p1869 71533k03",
+      "p1870 71533k03",
+      "p1871 71533k03",
+      "p1872 71533k03",
+      "p1873 71533k03",
+      "p1874 71533k03",
+      "p1875 71533k03",
+      "p1876 71533k03",
+      "p1877 71533k03",
+      "p1878 71533k03",
+      "p1879 71533k03",
+      "p1880 71533k03",
+      "p1881 71533k03",
+      "p1882 71533k03",
+      "p1883 71533k03",
+      "p1884 71533k03",
+      "p1885 71533k03",
+      "p1886 71533k03",
+      "p1887 71533k03",
+      "p1888 71533k03",
+      "p1889 71533k03",
+      "p1890 71533k03",
+      "p1891 71533k03",
+      "p1892 71533k03",
+      "p1893 71533k03",
+      "p1894 71533k03",
+      "p1895 71533k03",
+      "p1896 71533k03",
+      "p1897 71533k03",
+      "p1898 71533k03",
+      "p1899 71533k03",
+      "p1900 71533k03",
+      "p1901 71533k03",
+      "p1902 71533k03",
+      "p1903 71533k03",
+      "p1904 71533k03",
+      "p1905 71533k03",
+      "p1906 71533k03",
+      "p1907 71533k03",
+      "p1908 71533k03",
+      "p1909 71533k03",
+      "p1910 71533k03",
+      "p1911 71533k03",
+      "p1912 71533k03",
+      "p1913 71533k03",
+      "p1914 71533k03",
+      "p1915 71533k03",
+      "p1916 71533k03",
+      "p1917 71533k03",
+      "p1918 71533k03",
+      "p1919 71533k03",
+      "p1920 71533k03",
+      "p1921 71533k03",
+      "p1922 71533k03",
+      "p1923 71533k03",
+      "p1924 71533k03",
+      "p1925 71533k03",
+      "p1926 71533k03",
+      "p1927 71533k03",
+      "p1928 71533k03",
+      "p1929 71533k03",
+      "p1930 71533k03",
+      "p1931 71533k03",
+      "p1932 71533k03",
+      "p1933 71533k03",
+      "p1934 71533k03",
+      "p1935 71533k03",
+      "p1936 71533k03",
+      "p1937 71533k03",
+      "p1938 71533k03",
+      "p1939 71533k03",
+      "p1940 71533k03",
       "p2271 6625c01",
       "p2272 2727ac01",
       "p2389 993",
@@ -192,7 +363,6 @@
       "p2392 993",
       "p2393 993",
       "p2394 993",
-      "p2743 2795",
       "p2864 2717",
       "p3205 2941",
       "p3230 2849",
@@ -200,6 +370,21 @@
       "p3351 8868-1 - 166285a",
       "p3352 8868-1 - 166285d",
       "p3353 8868-1 - 166285b"
+    ],
+    "airPast": [
+      "p3206 2944c01 in p3204 2947a: 1.46 LDU past its stroke"
+    ],
+    "airTraced": [
+      "p1407 2793 base port (extend): p1952 4694c04 outlet 0 via p1524 4697a",
+      "p1407 2793 rod port (retract): p1952 4694c04 outlet 1 via p1523 4697a",
+      "p1410 2793 base port (extend): p1952 4694c04 outlet 1 via p1523 4697a",
+      "p1410 2793 rod port (retract): p1952 4694c04 outlet 0 via p1524 4697a",
+      "p2183 2793 base port (extend): p1951 4694c04 outlet 0",
+      "p2183 2793 rod port (retract): p1951 4694c04 outlet 1",
+      "p2742 2793 base port (extend): p1950 4694c04 outlet 0",
+      "p2742 2793 rod port (retract): p1950 4694c04 outlet 1",
+      "p3204 2947a base port (extend): p1949 4694c04 outlet 1 (paired in the set's data, no hose: the file's hose names: \"8868-1 - hose gripper open green.ldr\" starts at p1949's outlet 1 and its last piece (\"... open seg 4 green\") ends on p3204's base port; the pieces between are drawn with gaps of 95 to 160 LDU. The booklet's step 28 (scan omr/instructions/8868-1/030.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8868), inset 1, fits two hoses to the claw cylinder; the step 32 sticker (scan 034.jpg, sheet 059.jpg) shows the lever toward the front opening the claw, which the valve rule gives with this pairing (decision 525).)",
+      "p3204 2947a rod port (retract): p1949 4694c04 outlet 0 (paired in the set's data, no hose: the file's hose names: \"8868-1 - hose gripper close blue.ldr\" starts at p1949's outlet 0 and its last piece (\"... close seg 4 blue\") ends on p3204's rod port; as the base port's pairing (decision 525).)"
     ],
     "errata": {
       "applied": [
@@ -231,7 +416,7 @@
             ],
             "p2721 2943ac01": [
               0.0667,
-              3.79e-14
+              0
             ]
           }
         ],
@@ -259,7 +444,7 @@
             ]
           ]
         ],
-        "seconds": 4.8
+        "seconds": 4.5
       },
       {
         "result": "works",
@@ -317,7 +502,7 @@
             ]
           ]
         ],
-        "seconds": 3.4
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -383,7 +568,7 @@
           [],
           []
         ],
-        "seconds": 15
+        "seconds": 10
       },
       {
         "result": "works",
@@ -409,7 +594,7 @@
           {
             "p27 3707": [
               2,
-              2.73e-13
+              2.01e-13
             ],
             "p1975 4185a": [
               2,
@@ -417,17 +602,17 @@
             ],
             "p2898 2853": [
               7.18,
-              3.16e-13
+              1.83e-13
             ],
             "p2910 2851": [
-              2.81e-8,
+              0,
               43.2
             ]
           },
           {
             "p27 3707": [
               2,
-              2.74e-13
+              8.47e-14
             ],
             "p1975 4185a": [
               2,
@@ -435,7 +620,7 @@
             ],
             "p2898 2853": [
               7.18,
-              2.53e-13
+              2.28e-13
             ],
             "p2910 2851": [
               0,
@@ -445,7 +630,7 @@
           {
             "p27 3707": [
               2,
-              3.56e-13
+              1.07e-14
             ],
             "p1975 4185a": [
               2,
@@ -453,7 +638,7 @@
             ],
             "p2898 2853": [
               7.18,
-              3.35e-13
+              2.64e-13
             ],
             "p2910 2851": [
               0,
@@ -463,7 +648,7 @@
           {
             "p27 3707": [
               2,
-              3.53e-13
+              8.94e-14
             ],
             "p1975 4185a": [
               2,
@@ -471,10 +656,10 @@
             ],
             "p2898 2853": [
               7.18,
-              3.43e-13
+              1.83e-13
             ],
             "p2910 2851": [
-              8.43e-8,
+              0,
               43.2
             ]
           }
@@ -603,130 +788,169 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 31
+        "seconds": 18.6
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p2045 2855",
-          "p2420 2717",
-          "p1409 2796c01 against p1407 2793",
-          "p1412 2796c01 against p1410 2793"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p1407 2793": 5,
+              "p1410 2793": -5
+            },
+            "stopped": {
+              "p1407 2793": "end",
+              "p1410 2793": "stuck"
+            },
+            "movedParts": [
+              "p2045 2855",
+              "p2420 2717",
+              "p1409 2796c01 against p1407 2793",
+              "p1412 2796c01 against p1410 2793"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p1407 2793": -67,
+              "p1410 2793": 67
+            },
+            "stopped": {
+              "p1410 2793": "end",
+              "p1407 2793": "stuck"
+            },
+            "movedParts": [
+              "p2045 2855",
+              "p2420 2717",
+              "p1409 2796c01 against p1407 2793",
+              "p1412 2796c01 against p1410 2793"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p1952 4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.6
+        "seconds": 1.4
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p2459 4519 against p2420 2717",
-          "p2185 2796c01 against p2183 2793"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p2183 2793": 13.04
+            },
+            "stopped": {
+              "p2183 2793": "end"
+            },
+            "movedParts": [
+              "p2459 4519 against p2420 2717",
+              "p2185 2796c01 against p2183 2793"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p2183 2793": -68
+            },
+            "stopped": {
+              "p2183 2793": "end"
+            },
+            "movedParts": [
+              "p2459 4519 against p2420 2717",
+              "p2185 2796c01 against p2183 2793"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p1951 4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 2.5
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p2831 4519 against p2459 4519",
-          "p2744 2796c01 against p2742 2793"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p2742 2793": 1.96
+            },
+            "stopped": {
+              "p2742 2793": "end"
+            },
+            "movedParts": [
+              "p2831 4519 against p2459 4519",
+              "p2744 2796c01 against p2742 2793"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p2742 2793": -60.52
+            },
+            "stopped": {
+              "p2742 2793": "blocked: p2551 4275b meets p3240 2825"
+            },
+            "movedParts": [
+              "p2831 4519 against p2459 4519",
+              "p2744 2796c01 against p2742 2793"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p1950 4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 2.3
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p3240 2825 against p3207 3704",
-          "p3264 2825 against p3207 3704",
-          "p3206 2944c01 against p3204 2947a"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p3204 2947a": -13.24
+            },
+            "stopped": {
+              "p3204 2947a": "blocked: p3204 2947a meets p3208 3651"
+            },
+            "movedParts": [
+              "p3240 2825 against p3207 3704",
+              "p3264 2825 against p3207 3704",
+              "p3206 2944c01 against p3204 2947a"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p3204 2947a": 13.24
+            },
+            "stopped": {
+              "p3204 2947a": "end"
+            },
+            "movedParts": [
+              "p3240 2825 against p3207 3704",
+              "p3264 2825 against p3207 3704",
+              "p3206 2944c01 against p3204 2947a"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p1949 4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 1.1
       },
       {
         "result": "skipped",
@@ -737,13 +961,13 @@
         "seconds": 0
       }
     ],
-    "peak": 659,
+    "peak": 881,
     "replay": {
-      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c5cf386b43e66c91d97b89333fc56bd4c3a67f4ad719a882b9b180f54484c511"
+      "readings": "61d57b07376a324e7e4f190af190374081bf36944effec6fa298e247d781aff7"
     }
   }
 }

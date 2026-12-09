@@ -117,7 +117,11 @@
           "hangs-free: hook"
         ],
         "source": "book: chassis step 10",
-        "note": "checked by tests/sets/855-mobile-crane.test.ts"
+        "note": "checked by tests/sets/855-mobile-crane.test.ts",
+        "control": "p272 3736",
+        "moves": [
+          "p497 3651 against p162 3404"
+        ]
       },
       {
         "does": "A ratchet holds the boom up: the yellow lever's pawl rests on the luffing gears, so the boom can be raised, and lifting the lever lets it be lowered.",
@@ -139,12 +143,12 @@
     ]
   },
   "generated": {
-    "commit": "808891a1",
-    "date": "2026-12-02",
-    "seconds": 24,
+    "commit": "b4aa24a4",
+    "freeParts": "wheels",
+    "date": "2026-12-09",
+    "seconds": 12,
     "counts": {
-      "works": 7,
-      "not checked": 1,
+      "works": 8,
       "skipped": 2
     },
     "loose": [],
@@ -164,8 +168,8 @@
               199
             ],
             "p402 3703 against p315 3029": [
-              5.62e-8,
-              2.71e-12
+              2.81e-8,
+              2.22e-12
             ]
           }
         ],
@@ -193,7 +197,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -252,7 +256,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -298,7 +302,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -348,7 +352,7 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1
       },
       {
         "result": "works",
@@ -466,7 +470,7 @@
           [],
           []
         ],
-        "seconds": 2.9
+        "seconds": 2
       },
       {
         "result": "works",
@@ -584,7 +588,7 @@
           [],
           []
         ],
-        "seconds": 3.2
+        "seconds": 2
       },
       {
         "result": "works",
@@ -773,11 +777,49 @@
             "for": "p160 3582"
           }
         ],
-        "seconds": 3
+        "seconds": 2.1
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p497 3651 against p162 3404": [
+              0,
+              6.61
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.1
       },
       {
         "result": "skipped",
@@ -788,13 +830,13 @@
         "seconds": 0
       }
     ],
-    "peak": 517,
+    "peak": 513,
     "replay": {
-      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f14a656ec129443095423a6f34b3dda60d370d9144d243f2a44390cb55e7e1ca"
+      "readings": "3d49a0fff3f09b971f5a60aadd25c646e7ce8925361bc552acf3498f3f192aba"
     }
   }
 }

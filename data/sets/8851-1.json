@@ -11,6 +11,29 @@
   },
   "curated": {
     "model": "models/8851-Excavator.mpd",
+    "airPairings": [
+      {
+        "cylinder": "p264 4701",
+        "port": "only",
+        "valve": "p17 4694c04",
+        "nozzle": null,
+        "source": "function 1's source: the book's cover diagram (magenta arrow) and the step 19 inset, first row (scans omr/instructions/8851-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the left valve works the boom cylinder (its base p264); which outlet is not read (decision 525)."
+      },
+      {
+        "cylinder": "p1050 4701",
+        "port": "only",
+        "valve": "p256 4694c04",
+        "nozzle": null,
+        "source": "function 2's source: the cover diagram (green arrow) and the step 19 inset, second row: the middle valve works the stick cylinder (its base p1050); which outlet is not read (decision 525)."
+      },
+      {
+        "cylinder": "p1055 4701",
+        "port": "only",
+        "valve": "p542 4694c04",
+        "nozzle": null,
+        "source": "function 3's source: the cover diagram (cyan arrow) and the step 19 inset, third row: the right valve works the bucket cylinder (its base p1055, its rod p1058); which outlet is not read (decision 525)."
+      }
+    ],
     "instructions": "omr/instructions/8851-1/ (scans; the excavator is pages 1-15, steps 1-19, the bulldozer after)",
     "functions": [
       {
@@ -19,7 +42,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: cover diagram (magenta arrow), steps 4-7, 14 and the step 19 inset (first row); the hose from this valve runs to the boom cylinder's base in the model",
-        "control": "p17 8851-4694c01-f1",
+        "control": "p1116 4695",
         "moves": [
           "p1038 3703",
           "p261 337",
@@ -31,7 +54,20 @@
           "p1070 4700 against p1034 3703",
           "p852 3738"
         ],
-        "note": "Kinebrick has no pneumatics and the valve is on the frame, so it can't be worked. Dragging the boom p1038 3703 swings the whole arm, but the boom cylinder comes apart: its barrel p263 127 and cap p262 128 are loose parts left on the boom, while its base p264 4701 stays on the cab."
+        "note": "Kinebrick has no pneumatics and the valve is on the frame, so it can't be worked. Dragging the boom p1038 3703 swings the whole arm, but the boom cylinder comes apart: its barrel p263 127 and cap p262 128 are loose parts left on the boom, while its base p264 4701 stays on the cab.",
+        "air": "function 4 (the hand pump)",
+        "ways": {
+          "p264 4701": {
+            "down": "retract",
+            "up": "extend",
+            "source": "page 2, panel 4 (scan omr/instructions/8851-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8851): the lever right (its up place), the rod up; left (down), the rod down, drawn in by the pump's suction; the block's sides not sure (data/air-blocks.json, decision 566)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip.",
@@ -39,7 +75,7 @@
           "pneumatic-cylinder: stick"
         ],
         "source": "book: cover diagram (green arrow), arm steps 3-4 and 14, the step 19 inset (second row); the hose from this valve runs up the boom to the stick cylinder's base in the model",
-        "control": "p256 8851-4694c01-f1",
+        "control": "p1117 4695",
         "moves": [
           "p1034 3703 against p1038 3703",
           "p1047 337 against p1038 3703",
@@ -49,7 +85,20 @@
           "p1038 3703",
           "p1070 4700 against p1034 3703"
         ],
-        "note": "Can't be worked from the valve today. Dragging the stick p1034 3703 swings it with the bucket, but its cylinder doesn't stretch: the rod p1047 337 turns with the stick, the barrel p1049 127 is a loose part left on the boom, and the base p1050 4701 doesn't move."
+        "note": "Can't be worked from the valve today. Dragging the stick p1034 3703 swings it with the bucket, but its cylinder doesn't stretch: the rod p1047 337 turns with the stick, the barrel p1049 127 is a loose part left on the boom, and the base p1050 4701 doesn't move.",
+        "air": "function 4 (the hand pump)",
+        "ways": {
+          "p1050 4701": {
+            "down": "retract",
+            "up": "extend",
+            "source": "page 2, panel 4 (scan omr/instructions/8851-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8851): the lever right (its up place), the rod up; left (down), the rod down, drawn in by the pump's suction; the block's sides not sure (data/air-blocks.json, decision 566)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links.",
@@ -58,7 +107,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: cover diagram (cyan arrow), arm steps 4-6, the step 19 inset (third row); the hose from this valve runs to the bucket cylinder's base in the model",
-        "control": "p542 8851-4694c01-f1",
+        "control": "p1118 4695",
         "moves": [
           "p1070 4700 against p1034 3703",
           "p1058 337 against p1034 3703",
@@ -68,7 +117,20 @@
           "p1034 3703 against p1038 3703",
           "p1038 3703"
         ],
-        "note": "Can't be worked from the valve today. Dragging the bucket p1070 4700 swings it alone on the stick-tip axle p1077 3706; the axle p1071 3705 that should join the links to the bucket isn't joined to it, so the links and the cylinder don't follow, and they flop on their own."
+        "note": "Can't be worked from the valve today. Dragging the bucket p1070 4700 swings it alone on the stick-tip axle p1077 3706; the axle p1071 3705 that should join the links to the bucket isn't joined to it, so the links and the cylinder don't follow, and they flop on their own.",
+        "air": "function 4 (the hand pump)",
+        "ways": {
+          "p1055 4701": {
+            "down": "retract",
+            "up": "extend",
+            "source": "page 2, panel 4 (scan omr/instructions/8851-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8851): the lever right (its up place), the rod up; left (down), the rod down, drawn in by the pump's suction; the block's sides not sure (data/air-blocks.json, decision 566)"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The hand pump: pushing the red plunger down blows air through the valves, and its spring pushes it back up.",
@@ -119,13 +181,13 @@
     ]
   },
   "generated": {
-    "commit": "808891a1",
-    "date": "2026-12-02",
-    "seconds": 4,
+    "commit": "b4aa24a4",
+    "freeParts": "wheels",
+    "date": "2026-12-09",
+    "seconds": 3,
     "counts": {
-      "no": 3,
+      "works": 4,
       "skipped": 1,
-      "works": 1,
       "partly": 1
     },
     "loose": [
@@ -145,100 +207,133 @@
       "p1057 127",
       "p1061 128"
     ],
+    "airTraced": [
+      "p264 4701 only port (both): p17 4694c04 inlet",
+      "p1050 4701 only port (both): p256 4694c04 inlet",
+      "p1055 4701 only port (both): p542 4694c04 inlet"
+    ],
     "functions": [
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p1038 3703",
-          "p261 337",
-          "p1034 3703",
-          "p1070 4700"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p264 4701": -16.28
+            },
+            "stopped": {
+              "p264 4701": "blocked: p1070 4700 goes below the ground"
+            },
+            "movedParts": [
+              "p1038 3703",
+              "p261 337",
+              "p1034 3703",
+              "p1070 4700"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p264 4701": 42.65
+            },
+            "stopped": {
+              "p264 4701": "blocked: p261 337 meets p1045 3713"
+            },
+            "movedParts": [
+              "p1038 3703",
+              "p261 337",
+              "p1034 3703",
+              "p1070 4700"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p17 8851-4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.1
+        "seconds": 0.6
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p1034 3703 against p1038 3703",
-          "p1047 337 against p1038 3703",
-          "p1070 4700 against p1038 3703"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p1050 4701": -5.2
+            },
+            "stopped": {
+              "p1050 4701": "blocked"
+            },
+            "movedParts": [
+              "p1034 3703 against p1038 3703",
+              "p1047 337 against p1038 3703",
+              "p1070 4700 against p1038 3703"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p1050 4701": 62.06
+            },
+            "stopped": {
+              "p1050 4701": "end"
+            },
+            "movedParts": [
+              "p1034 3703 against p1038 3703",
+              "p1047 337 against p1038 3703",
+              "p1070 4700 against p1038 3703"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p256 8851-4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 0.4
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p1070 4700 against p1034 3703",
-          "p1058 337 against p1034 3703",
-          "p1062 4263 against p1034 3703"
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p1055 4701": -15.08
+            },
+            "stopped": {
+              "p1055 4701": "end"
+            },
+            "movedParts": [
+              "p1070 4700 against p1034 3703",
+              "p1058 337 against p1034 3703",
+              "p1062 4263 against p1034 3703"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p1055 4701": 57.95
+            },
+            "stopped": {
+              "p1055 4701": "blocked: p1058 337 meets p1081 3713"
+            },
+            "movedParts": [
+              "p1070 4700 against p1034 3703",
+              "p1058 337 against p1034 3703",
+              "p1062 4263 against p1034 3703"
+            ]
+          }
         ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p542 8851-4694c01-f1 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -296,7 +391,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -500,16 +595,16 @@
             0.1
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       }
     ],
-    "peak": 474,
+    "peak": 437,
     "replay": {
-      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "751d9d66fca1b35569147a3e26de13e444b262a411d30696fee7f01324b14d90"
+      "readings": "123ab1622b98de6d3976b596aad70b45fc3b8e63329e30d7f854d2c57a9e47a4"
     }
   }
 }

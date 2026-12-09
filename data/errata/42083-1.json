@@ -1,15 +1,51 @@
 {
-  "set": "42083-1",
-  "entries": [
-    {
-      "id": "speed-key-in-its-hole",
-      "what": "move",
-      "file": "",
-      "line": "1 272 426 -10 365 0.866 0 -0.5 0 1 0 0.5 0 0.866 42083 - startkey.ldr",
-      "position": [250, -123, 420],
-      "orientation": [0, 0, -1, 0, 1, 0, 1, 0, 0],
-      "evidence": "The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. Book 2 page 310 (42083-1-2.pdf) shows it in place: the axle goes 3 to 4 studs into a hole above and behind the left rear hub, likely the 59443 p2099, into the shaft under the wing (docs/audits, the build-step answers; medium, measured on a perspective picture). Placed with the axle along that hole's line (x, at y -143, z 440), 3.5 studs (70 LDU) in from its outer face at x 210, its tip at x 140; the key's turn about the axle is as built.",
-      "signedOff": null
-    }
-  ]
+ "set": "42083-1",
+ "entries": [
+  {
+   "id": "speed-key-in-its-hole",
+   "what": "move",
+   "file": "",
+   "line": "1 272 426 -10 365 0.866 0 -0.5 0 1 0 0.5 0 0.866 42083 - startkey.ldr",
+   "position": [
+    240,
+    -123,
+    400
+   ],
+   "orientation": [
+    0,
+    0,
+    -1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "evidence": "The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. The second booklet (omr/instructions/42083-1-2.pdf) draws it in place on page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310): behind the left rear wheel, with a two-way turning arrow on it and one at the wing, its inset showing the axle going into the structure there. Steps 504 to 512 (pages 28 to 31: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=28, #page=29, #page=30, #page=31) show the hole: step 504 puts a yellow 7L axle through the wing's cranks, step 506 fits a yellow 2L axle connector on its end, and step 512's picture has that yellow end standing out beside the left rear wheel. In the file these are p1934 4519, p1938 59443 and p1906 59443, all yellow, on the line y -143, z 420 along x. Placed with the key's axle on that line, its tip at x 130 (one stud into p1938) and its outer end at x 350; the key's turn about the axle is as built. On its way the axle passes through the round cross hole of the blue p1768 (15100, in 42083 - chiron.ldr), which runs along the same line from x 150 to 170, its pin down in the frame p1765: a guide for the key, not in its way (by the LDraw shapes; the reading joins them by a revolute).",
+   "signedOff": {
+    "by": "orchestrator (decision 424)",
+    "date": "2026-12-04",
+    "words": "decision 537: the speed key in the yellow connector on the wing's shaft, as page 310 and steps 504 to 512 show it"
+   }
+  },
+  {
+   "id": "ring-p398-in-its-catch",
+   "what": "move",
+   "file": "42083 - gearbox.ldr",
+   "line": "1 72 190 -70 30 -1 0 0 0 1 0 0 0 -1 18947.dat",
+   "part": "p398 18947",
+   "position": [
+    190,
+    -70,
+    40
+   ],
+   "evidence": "The gearbox's rotary catch p410 (35188, at 190 -30 30 in 42083 - gearbox.ldr, the file's step 57) faces its driving ring p398 (18947, on the driving hub 26287 at 190 -70 30) at 90 degrees. The catch's rim is a cam, measured from its shape (s\\35188s01.dat; see camAt in src/shift.ts): from about 50 to 130 degrees it is a slot 5 to 15 LDU along the catch's axis, so a ring it faces there is held 10 LDU along, and can't stand in its middle as the file draws p398. The catch's other ring, p399, faces it at 180 degrees in its middle, as the cam puts it; 15 of the 16 rings round the 10 rotary catches in the sets stand where the cam puts them, and the 42115's four all do. As drawn, no gear is engaged on that catch, which a sequential box at rest should not have. Book 1 steps 90 to 93 (pages 74 and 75, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=75) fit the four rings and then the two orange catches among them; the pictures don't show a half stud's offset either way, so the shape decides: p398 is moved 10 LDU along its axle, the way the cam holds it (its click place -10, z 30 to 40 in the submodel), towards the clutch gear 35185 at z 70, which it then locks.",
+   "signedOff": {
+    "by": "orchestrator (decision 424)",
+    "date": "2026-12-02",
+    "words": "Accepted under decision 424: the catch's cam, measured from the part's shape (src/shift.ts), puts a ring that faces it at 90 degrees 10 LDU along, and the file itself draws the gearbox's other displaced rings where their catches hold them (lines 6393 and 6394, at z 50 and 60) while p398 at line 6391 stands at z 30 in its middle; fifteen of sixteen agree and the sixteenth is a slip. The booklet cannot show half a stud, and the trial shows no function changes, so nothing rests on it but the truth of the file."
+   }
+  }
+ ]
 }

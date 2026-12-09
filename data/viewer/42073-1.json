@@ -1,25 +1,32 @@
 {
   "set": "42073-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:34:17.980Z",
-  "load": 4.5,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:39:33.754Z",
+  "load": 5.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 138,
-  "seconds": 52,
+  "seconds": 53,
   "functions": [
     {
       "function": 1,
       "does": "The rear wheels turn together on the axle through the pull-back motor: pulled back along the ground they wind it up, and let go the motor drives the car forward.",
       "verdict": "shown",
       "msOneCall": 8,
-      "msPerStep": 0,
+      "msNextCall": 2,
+      "msPerStep": 1,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 37,
           "msOneCall": 8,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p61 3708": [
@@ -56,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 21,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p61 3708": [
@@ -83,8 +92,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
+          "ms": 23,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p61 3708": [
@@ -110,8 +120,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 23,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p61 3708": [
@@ -151,16 +162,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 141.49
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 141.49
             }
           ],
           "controlWent": [
             0,
-            96.62
+            64.89
           ],
           "moved": [
             "p61 3708",
@@ -170,15 +183,15 @@
           "went": {
             "p61 3708": [
               0,
-              96.62
+              64.89
             ],
             "p117 54087": [
               0,
-              96.62
+              64.89
             ],
             "p120 54087": [
               0,
-              96.62
+              64.89
             ]
           },
           "staysWent": {
@@ -207,16 +220,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 47.826
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 47.826
             }
           ],
           "controlWent": [
             0,
-            123.68
+            113.4
           ],
           "moved": [
             "p61 3708",
@@ -226,15 +241,15 @@
           "went": {
             "p61 3708": [
               0,
-              123.68
+              113.4
             ],
             "p117 54087": [
               0,
-              123.68
+              113.4
             ],
             "p120 54087": [
               0,
-              123.68
+              113.4
             ]
           },
           "staysWent": {
@@ -253,15 +268,16 @@
       "function": 2,
       "does": "The front wheels roll freely on their axle.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msPerStep": 0,
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 1,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -271,8 +287,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
-          "msOneCall": 8,
+          "ms": 35,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p62 3708": [
@@ -286,8 +303,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
+          "ms": 25,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p62 3708": [
@@ -301,8 +319,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 9,
+          "ms": 23,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p62 3708": [
@@ -316,8 +335,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
+          "ms": 21,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p62 3708": [
@@ -345,16 +365,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 124.115
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 124.115
             }
           ],
           "controlWent": [
             0,
-            115.89
+            63.24
           ],
           "moved": [
             "p62 3708"
@@ -362,7 +384,7 @@
           "went": {
             "p62 3708": [
               0,
-              115.89
+              63.24
             ]
           },
           "staysWent": {},
@@ -372,7 +394,7 @@
         {
           "control": "p124 54087",
           "seen": true,
-          "cameraTurns": 0,
+          "cameraTurns": 1,
           "motor": false,
           "shift": [],
           "drags": [
@@ -386,16 +408,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 84.575
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 84.575
             }
           ],
           "controlWent": [
             0,
-            121.92
+            56.56
           ],
           "moved": [
             "p62 3708"
@@ -403,7 +427,7 @@
           "went": {
             "p62 3708": [
               0,
-              121.92
+              56.56
             ]
           },
           "staysWent": {},
@@ -417,7 +441,8 @@
       "function": 3,
       "does": "When the car runs into a wall, the red lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 6,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 1,
@@ -435,8 +460,9 @@
           "way": 1,
           "asked": 0.2,
           "went": 0.2,
-          "ms": 4,
-          "msOneCall": 7,
+          "ms": 10,
+          "msOneCall": 6,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p41 18654": [
@@ -452,6 +478,7 @@
           "went": -0.07,
           "ms": 1,
           "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p41 18654": [
@@ -479,24 +506,26 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 62.363
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 62.363
             }
           ],
           "controlWent": [
-            11.98,
-            17.22
+            8.73,
+            12.53
           ],
           "moved": [
             "p41 18654"
           ],
           "went": {
             "p41 18654": [
-              5.98,
-              17.22
+              4.36,
+              12.53
             ]
           },
           "staysWent": {},

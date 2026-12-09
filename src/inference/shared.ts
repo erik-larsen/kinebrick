@@ -5,9 +5,18 @@ import { Vector3 } from 'three';
 import { ConnectionTable, Section } from '../connections.ts';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
+import { withTubes } from './tubes.ts';
 
 // How far apart two connection points may be and still count as connected, in LDU.
 export const AXIS_TOLERANCE = 0.5;
+// A margin at the edge of ALIGN_TOLERANCE and LOOSE_ALIGN_TOLERANCE (decision 605), so that a fit
+// built exactly on the edge stays inside whatever the model's turn: a plate 2 LDU off its base's
+// grid (the 7730's) read 2.000000 off as built and fell out, nine parts loose, on a layout that
+// turned the car 1.03 degrees more. Over the Technic sets, the fits just past an edge come in two
+// classes: float noise (0.0000002 to 0.000009 LDU past, a fit built on the edge) and a builder's
+// rounding (0.00018 to 0.00065 past, which no turn moves across the edge); then past 0.001. 0.0001
+// is ten times the first and under the second.
+export const TOLERANCE_EDGE = 1e-4;
 // How far off the axis of the part it sits in a ball may be built, and still be taken to sit on
 // it (see lineUpBalls).
 export const BALL_LINE = 3;
@@ -54,7 +63,8 @@ export function rigidGroups(count: number, connections: Connection[]): number[] 
 export function worldCylinders(parts: PlacedPart[], table: ConnectionTable): WorldCylinder[] {
   const result: WorldCylinder[] = [];
   parts.forEach((part, index) => {
-    for (const cyl of table.parts[part.name] ?? []) {
+    // Its tubes too (see tubes.ts).
+    for (const cyl of withTubes(part.name, table.parts[part.name] ?? [])) {
       const start = new Vector3(...cyl.start).applyMatrix4(part.matrix);
       const dir = new Vector3(...cyl.dir).transformDirection(part.matrix);
       const rack = cyl.secs[0].rack;
@@ -71,16 +81,19 @@ export function closedAtOneEnd(c: WorldCylinder): boolean {
   return c.caps === 'one' || c.caps === 'A' || c.caps === 'B';
 }
 
+// A stud's radius, in LDU, and an anti-stud's.
+export const STUD_RADIUS = 6;
+
 // A stud: a short round peg, closed at one end, on top of a brick or plate.
 export function isStud(c: WorldCylinder): boolean {
-  return c.caps === 'one' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 6) < AXIS_TOLERANCE;
+  return c.caps === 'one' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - STUD_RADIUS) < AXIS_TOLERANCE;
 }
 
 // An anti-stud: the socket for a stud, underneath a brick or plate. A pin's end holds in one as
 // a stud does (a 1 x 1 round tile on a half pin, a plate on a long pin's end).
 export function isAntiStud(c: WorldCylinder): boolean {
   const sec = c.secs[0];
-  return closedAtOneEnd(c) && c.secs.length === 1 && (sec.shape === 'R' || sec.shape === 'S') && Math.abs(sec.radius - 6) < AXIS_TOLERANCE;
+  return closedAtOneEnd(c) && c.secs.length === 1 && (sec.shape === 'R' || sec.shape === 'S') && Math.abs(sec.radius - STUD_RADIUS) < AXIS_TOLERANCE;
 }
 
 // An axle's stops: the stretches of it wider than an axle (an axle with a stop's flange, 8 LDU
@@ -102,7 +115,7 @@ export function axialOverlap(m: WorldCylinder, f: WorldCylinder, align = ALIGN_T
   if (new Vector3().crossVectors(m.dir, f.dir).length() > ANGLE_TOLERANCE) return null;
   const offset = new Vector3().subVectors(f.start, m.start);
   const along = offset.dot(m.dir);
-  if (offset.clone().addScaledVector(m.dir, -along).length() > align) return null;
+  if (offset.clone().addScaledVector(m.dir, -along).length() > align + TOLERANCE_EDGE) return null;
   const mLength = m.secs.reduce((sum, s) => sum + s.length, 0);
   const fEnd = along + Math.sign(f.dir.dot(m.dir)) * f.secs.reduce((sum, s) => sum + s.length, 0);
   const lo = Math.max(0, Math.min(along, fEnd));

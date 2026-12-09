@@ -19,6 +19,20 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
   return basis.length;
 }
 
+// Holds what a push of a body by the point `grab` (in the body's own coordinates) doesn't need,
+// chosen afresh where the model stands now: the holds kept before (another drag's, or the push's
+// own, chosen where it was) are let go first, and the point's ways are counted without them.
+// Counted under them, they may be none: the holds a train's push chose on the straight it started
+// on hold its bogies on the curve it has come to, and leave it no way to go (the 7730's 12V motor,
+// kept moving in the viewer, stopped after 190 LDU with nothing said). Returns the number of ways.
+export function holdForPush(kin: Kinematics, body: number, grab: Vector3): number {
+  kin.letGoAfterDrag();
+  const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+  const directions = pointDirections(kin, body, now());
+  if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  return directions;
+}
+
 // The way the point `g` (where it is now) on a body goes as the body's own joint turns, against
 // the frame, or null if the joint can't turn or the point doesn't move that way. A hand pushing a
 // door follows it round its hinge: the function check aims each step of a push this way, rather
@@ -45,9 +59,26 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3): Vector3 |
 // says no to where the step left the model (it ran into something, or past the end of a slide).
 // A step whose sums meet a value that is not finite is undone, and 'stuck' (see Kinematics.refuseNotFinite).
 export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
+  // The free-parts rule's classification (see Kinematics.classifyDrag), at the push's first step:
+  // against the grabbed point's speed along the push.
+  const at = () => grab.clone().applyMatrix4(kin.poses[body]);
+  if (!kin.drag.free && (kin.options.freeParts === 'all' || (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1'))) {
+    const g = at();
+    kin.classifyDrag((m) => kin.pointVelocity(m, body, g).dot(dir), 'push');
+    if (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1') kin.countFree(g);
+  }
+  try {
+    return pushStepCounted(kin, body, grab, dir, step, allowed);
+  } finally {
+    if (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1') kin.countFree(at());
+  }
+}
+
+function pushStepCounted(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
   const before = kin.snapshot();
   try {
-    return pushStepWhole(kin, body, grab, dir, step, allowed);
+    // Each end of a slide's travel is one-sided for the step (decisions 517 and 518).
+    return kin.pushStepHoldingEnds(body, (ok) => pushStepWhole(kin, body, grab, dir, step, ok), allowed, (how) => how === 'moved');
   } catch (err) {
     if (!(err instanceof NotFinite)) throw err;
     kin.restore(before);
@@ -60,7 +91,9 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   // Least motion, for a part on a turning joint (see Options.leastPush).
   if (kin.pushesByTiers(body)) return kin.pushStepByTiers(body, grab, dir, step, allowed);
   const g = grab.clone().applyMatrix4(kin.poses[body]);
-  const motions = kin.freeMotions();
+  // The free-parts rule (see Options.freeParts): the motions that leave the joints the push doesn't
+  // drive still, where any does.
+  const motions = kin.freeStill(kin.freeMotions());
   const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
   const amounts = motions.length ? leastSquares(speeds, dir) : null;
   const move = new Vector3();

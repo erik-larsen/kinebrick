@@ -1,20 +1,27 @@
 {
   "set": "8464-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:43:42.441Z",
-  "load": 4.3,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:36:53.889Z",
+  "load": 4.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 544,
-  "seconds": 24,
+  "seconds": 49,
   "functions": [
     {
       "function": 4,
       "does": "The rear differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 34,
+      "msOneCall": 20,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 77,
-          "msOneCall": 34,
+          "ms": 106,
+          "msOneCall": 20,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -56,8 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 64,
-          "msOneCall": 4,
+          "ms": 70,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -97,16 +106,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 110.119
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 110.119
             }
           ],
           "controlWent": [
             0,
-            116.97
+            103.46
           ],
           "moved": [
             "p567 2995",
@@ -115,11 +126,11 @@
           "went": {
             "p567 2995": [
               0,
-              16.71
+              14.78
             ],
             "p17 6589": [
               0,
-              16.71
+              14.78
             ]
           },
           "staysWent": {
@@ -142,10 +153,11 @@
       "function": 5,
       "does": "The front differential does the same for the front wheels.",
       "verdict": "shown",
-      "msOneCall": 34,
+      "msOneCall": 19,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -160,8 +172,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 81,
-          "msOneCall": 34,
+          "ms": 106,
+          "msOneCall": 19,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -187,8 +200,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 72,
-          "msOneCall": 5,
+          "ms": 71,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -228,16 +242,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 155.963
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 155.963
             }
           ],
           "controlWent": [
             0,
-            116.04
+            83.08
           ],
           "moved": [
             "p571 2995",
@@ -246,11 +262,11 @@
           "went": {
             "p571 2995": [
               0,
-              116.04
+              83.08
             ],
             "p99 6589": [
               0,
-              116.04
+              83.08
             ]
           },
           "staysWent": {
@@ -268,6 +284,218 @@
         }
       ],
       "seconds": 12
+    },
+    {
+      "function": 7,
+      "does": "One valve raises and lowers the boom: it feeds the two cylinders low down between the front wheels, which push the boom up about its pivot at the top of the black uprights; the bucket rises and falls with it.",
+      "verdict": "shown",
+      "msOneCall": 16,
+      "msPerStep": 87,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 6,
+        "B": 16
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p579 4695",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 201,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": []
+            }
+          ],
+          "asked": 0.52,
+          "went": 0.52,
+          "ms": 1205,
+          "msOneCall": 2,
+          "stops": [],
+          "passed": [
+            "205/578"
+          ],
+          "moved": {
+            "p234 3702": [
+              23.14,
+              21.79
+            ],
+            "p250 3702": [
+              23.14,
+              21.79
+            ],
+            "p201 2793c03": [
+              0.01,
+              1.73
+            ],
+            "p202 2793c03": [
+              0.01,
+              1.73
+            ],
+            "p558 32030": [
+              98.72,
+              21.79
+            ],
+            "p565 2995": [
+              0,
+              0
+            ],
+            "p569 2995": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p579 4695",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 201,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": []
+            }
+          ],
+          "asked": 0.52,
+          "went": -0.52,
+          "ms": 927,
+          "msOneCall": 16,
+          "stops": [],
+          "moved": {
+            "p234 3702": [
+              0,
+              0
+            ],
+            "p250 3702": [
+              0,
+              0
+            ],
+            "p201 2793c03": [
+              0,
+              0
+            ],
+            "p202 2793c03": [
+              0,
+              0
+            ],
+            "p558 32030": [
+              0,
+              0
+            ],
+            "p565 2995": [
+              0,
+              0
+            ],
+            "p569 2995": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p579 4695",
+          "seen": true,
+          "cameraTurns": 1,
+          "motor": false,
+          "shiftOthers": [
+            {
+              "part": 201,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": []
+            }
+          ],
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "strokes": 2
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "fromLast": true
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 56.185
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 56.185
+            }
+          ],
+          "controlWent": [
+            0,
+            60
+          ],
+          "moved": [
+            "p234 3702",
+            "p250 3702",
+            "p201 2793c03",
+            "p202 2793c03",
+            "p558 32030"
+          ],
+          "went": {
+            "p234 3702": [
+              22.33,
+              21.15
+            ],
+            "p250 3702": [
+              22.33,
+              21.15
+            ],
+            "p201 2793c03": [
+              0.01,
+              1.64
+            ],
+            "p202 2793c03": [
+              0.01,
+              1.64
+            ],
+            "p558 32030": [
+              95.28,
+              21.15
+            ]
+          },
+          "staysWent": {
+            "p565 2995": [
+              0,
+              0
+            ],
+            "p569 2995": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "579/394",
+            "205/578"
+          ]
+        }
+      ],
+      "seconds": 26
     }
   ]
 }

@@ -3,7 +3,8 @@
 // check, the viewer and every script that reads a set's model, so they all read the same model.
 // A file you open yourself is never corrected.
 //
-// Each entry changes one type-1 line of the file (a part, or a submodel's placement), named by the
+// Each entry changes one type-1 line of the file (a part, or a submodel's placement), or a point or
+// cap of an LDCad path (a "0 !LDCAD PATH_POINT" or "PATH_CAP" line, moved by its posOri), named by the
 // file it's in (the submodel's name, or "" for the main model) and its full text as the OMR has
 // it, compared with its spaces evened out; and by the part number it gives today ("p1059 15458"),
 // as people read it and as a second check. An entry whose line isn't found exactly once, or whose
@@ -121,16 +122,27 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
       refused.push(`${e.id}: its line is found ${found.length} times in ${e.file || 'the main model'}${e.within ? ` as placed in ${e.within.file || 'the main model'}` : ''}`);
       continue;
     }
-    const number = /^p(\d+)\s+(\S+)/.exec(e.part ?? '');
-    if (number && partAt) {
-      const now = partAt(Number(number[1]));
-      if (!now || now.toLowerCase().replace(/\.dat$/, '') !== number[2].toLowerCase().replace(/\.dat$/, '')) {
-        refused.push(`${e.id}: p${number[1]} is ${now ?? 'no part'}, not ${number[2]}`);
-        continue;
-      }
+    // Each part the field names ("p101 4255 and p105 4255"), each name the rest of its piece: an
+    // embedded copy's name has spaces ("p568 42069 - 32198").
+    const named = (e.part ?? '').split(/\s+and\s+/).map((piece) => /^p(\d+)\s+(.+?)\s*$/.exec(piece)).filter((m): m is RegExpExecArray => !!m);
+    const wrong = partAt ? named.find((m) => (partAt(Number(m[1])) ?? '').toLowerCase().replace(/\.dat$/, '') !== m[2].toLowerCase().replace(/\.dat$/, '')) : undefined;
+    if (wrong) {
+      refused.push(`${e.id}: p${wrong[1]} is ${partAt!(Number(wrong[1])) ?? 'no part'}, not ${wrong[2]}`);
+      continue;
     }
     if (e.what === 'remove') {
       target[found[0]] = `${REMOVED} ${target[found[0]].trim()}`;
+      applied.push(e.id);
+      continue;
+    }
+    // A point or cap of an LDCad path (a hose, a string): its place and orientation are the twelve
+    // numbers of its posOri, moved as a part's are (decision 524: a hose's end moved to its nozzle).
+    const meta = /^(\s*0\s+!LDCAD\s+PATH_(?:POINT|CAP)\b.*\[posOri=)([^\]]*)(\].*)$/.exec(target[found[0]]);
+    if (meta) {
+      const nums = meta[2].trim().split(/\s+/);
+      if (e.position) nums.splice(0, 3, ...e.position.map(String));
+      if (e.orientation) nums.splice(3, 9, ...e.orientation.map(String));
+      target[found[0]] = `${meta[1]}${nums.join(' ')}${meta[3]}`;
       applied.push(e.id);
       continue;
     }

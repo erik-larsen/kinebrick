@@ -1,25 +1,32 @@
 {
   "set": "8217-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:42:41.087Z",
-  "load": 4.3,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:45:24.792Z",
+  "load": 5.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 56,
-  "seconds": 30,
+  "seconds": 31,
   "functions": [
     {
       "function": 1,
       "does": "Pushed along, the two wheels turn together on one long axle, and a 12-tooth bevel gear on that axle turns another on the bottom of the upright rotor mast, so the main rotor spins as fast as the wheels; turning the rotor by hand turns the wheels too.",
       "verdict": "shown",
       "msOneCall": 4,
+      "msNextCall": 0,
       "msPerStep": 0,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 18
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 9,
+          "ms": 14,
           "msOneCall": 4,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -60,8 +68,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5,
-          "msOneCall": 1,
+          "ms": 7,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -93,6 +102,7 @@
           "went": 1.5,
           "ms": 5,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -122,8 +132,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 4,
+          "ms": 5,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -167,16 +178,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 154.545
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 154.545
             }
           ],
           "controlWent": [
             0,
-            122.6
+            83.73
           ],
           "moved": [
             "p17 3706",
@@ -187,19 +200,19 @@
           "went": {
             "p17 3706": [
               0,
-              122.6
+              83.73
             ],
             "p27 4519": [
               0,
-              122.6
+              83.73
             ],
             "p54 3737": [
-              228.06,
-              122.6
+              173.52,
+              83.73
             ],
             "p57 3737": [
-              228.06,
-              122.6
+              173.52,
+              83.73
             ]
           },
           "staysWent": {
@@ -228,16 +241,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 23.456
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 23.456
             }
           ],
           "controlWent": [
             0,
-            122.63
+            82.79
           ],
           "moved": [
             "p17 3706",
@@ -248,19 +263,19 @@
           "went": {
             "p17 3706": [
               0,
-              122.63
+              82.79
             ],
             "p27 4519": [
               0,
-              122.63
+              82.79
             ],
             "p54 3737": [
-              228.09,
-              122.63
+              171.93,
+              82.79
             ],
             "p57 3737": [
-              228.09,
-              122.63
+              171.93,
+              82.79
             ]
           },
           "staysWent": {
@@ -273,13 +288,14 @@
           "stops": []
         }
       ],
-      "seconds": 20
+      "seconds": 21
     },
     {
       "function": 2,
       "does": "The tail rotor, a dark 5-hole beam with yellow round plates at its ends, spins freely on its pin at the end of the tail boom.",
       "verdict": "shown",
-      "msOneCall": 4,
+      "msOneCall": 3,
+      "msNextCall": 0,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -297,8 +313,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 5,
-          "msOneCall": 4,
+          "ms": 9,
+          "msOneCall": 3,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -317,7 +334,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 3,
-          "msOneCall": 1,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p17 3706": [
@@ -349,16 +367,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 54.229
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 54.229
             }
           ],
           "controlWent": [
             0,
-            159.84
+            86.88
           ],
           "moved": [],
           "went": {},

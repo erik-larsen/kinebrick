@@ -1,18 +1,25 @@
 {
   "set": "42105-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:43:09.402Z",
-  "load": 4.2,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:44:44.694Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 404,
-  "seconds": 29,
+  "seconds": 30,
   "functions": [
     {
       "function": 2,
       "does": "The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull.",
       "verdict": "shown",
-      "msOneCall": 51,
-      "msPerStep": 11,
+      "msOneCall": 48,
+      "msNextCall": 15,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 492,
-          "msOneCall": 51,
+          "ms": 611,
+          "msOneCall": 48,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -64,8 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 492,
-          "msOneCall": 14,
+          "ms": 557,
+          "msOneCall": 17,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -113,16 +122,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 12.01
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 12.01
             }
           ],
           "controlWent": [
             0,
-            110.53
+            88.36
           ],
           "moved": [
             "p184 27938",
@@ -133,18 +144,18 @@
           "went": {
             "p184 27938": [
               0,
-              110.53
+              88.36
             ],
             "p155 42105 - 18575": [
               0,
-              5.53
+              4.42
             ],
             "p161 32278": [
-              1.45,
+              1.16,
               0
             ],
             "p213 11946": [
-              1.45,
+              1.16,
               0
             ]
           },
@@ -168,8 +179,9 @@
       "function": 3,
       "does": "The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack.",
       "verdict": "shown",
-      "msOneCall": 54,
-      "msPerStep": 12,
+      "msOneCall": 51,
+      "msNextCall": 15,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -186,8 +198,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 522,
-          "msOneCall": 54,
+          "ms": 597,
+          "msOneCall": 51,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p259 27938": [
@@ -217,8 +230,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 506,
+          "ms": 540,
           "msOneCall": 15,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p259 27938": [
@@ -262,16 +276,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 21.121
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 21.121
             }
           ],
           "controlWent": [
             0,
-            124.35
+            88.46
           ],
           "moved": [
             "p259 27938",
@@ -281,14 +297,14 @@
           "went": {
             "p259 27938": [
               0,
-              124.35
+              88.46
             ],
             "p230 42105 - 18575": [
               0,
-              6.22
+              4.42
             ],
             "p236 32278": [
-              1.63,
+              1.16,
               0
             ]
           },

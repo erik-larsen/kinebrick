@@ -1,25 +1,32 @@
 {
   "set": "42093-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T13:38:38.582Z",
-  "load": 3.2,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:44:05.284Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 565,
-  "seconds": 42,
+  "seconds": 38,
   "functions": [
     {
       "function": 3,
       "does": "The front wheels roll freely and turn with the steering.",
       "verdict": "shown",
-      "msOneCall": 59,
-      "msPerStep": 8,
+      "msOneCall": 60,
+      "msNextCall": 12,
+      "msPerStep": 12,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 1,
-        "B": 23
+        "A": 2,
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 338,
-          "msOneCall": 59,
+          "ms": 580,
+          "msOneCall": 60,
+          "msNextCall": 12,
           "stops": [],
           "moved": {}
         },
@@ -39,8 +47,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 317,
-          "msOneCall": 17,
+          "ms": 259,
+          "msOneCall": 10,
+          "msNextCall": 12,
           "stops": [],
           "moved": {}
         },
@@ -49,8 +58,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 318,
-          "msOneCall": 17,
+          "ms": 505,
+          "msOneCall": 27,
+          "msNextCall": 11,
           "stops": [],
           "moved": {}
         },
@@ -59,8 +69,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 308,
-          "msOneCall": 16,
+          "ms": 243,
+          "msOneCall": 10,
+          "msNextCall": 11,
           "stops": [],
           "moved": {}
         }
@@ -83,16 +94,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 147.778
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 147.778
             }
           ],
           "controlWent": [
             0,
-            81.01
+            124.31
           ],
           "moved": [],
           "went": {},
@@ -117,16 +130,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 39.525
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 39.525
             }
           ],
           "controlWent": [
             0,
-            94.52
+            149.61
           ],
           "moved": [],
           "went": {},
@@ -135,21 +150,22 @@
           "stops": []
         }
       ],
-      "seconds": 30
+      "seconds": 26
     },
     {
       "function": 4,
       "does": "The steering wheel in the cockpit turns on its pin; it isn't linked to the steering.",
       "verdict": "shown",
-      "msOneCall": 49,
-      "msPerStep": 2,
+      "msOneCall": 35,
+      "msNextCall": 12,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -159,8 +175,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 74,
-          "msOneCall": 49,
+          "ms": 219,
+          "msOneCall": 35,
+          "msNextCall": 12,
           "stops": [],
           "moved": {}
         },
@@ -169,8 +186,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 59,
-          "msOneCall": 14,
+          "ms": 169,
+          "msOneCall": 9,
+          "msNextCall": 11,
           "stops": [],
           "moved": {}
         }
@@ -193,16 +211,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 24.992
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 24.992
             }
           ],
           "controlWent": [
             0,
-            131.76
+            95.23
           ],
           "moved": [],
           "went": {},

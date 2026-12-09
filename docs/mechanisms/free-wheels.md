@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) and [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 140 works, 10 partly, 2 skipped, 2 not checked.
+Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 143 works, 8 partly, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -161,7 +161,7 @@ Each detail by the set it first appears in.
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
-- The three landing gear wheels roll freely. (partly)
+- The three landing gear wheels roll freely. (works)
 
 **1992, [8826 ATX Sport Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8826-1)**
 
@@ -282,7 +282,7 @@ Each detail by the set it first appears in.
 
 **2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
 
-- The eight wheels roll; the front four steer. (not checked)
+- The eight wheels roll; the front four steer. (works)
 
 **2009, [8260 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8260-1)**
 
@@ -558,7 +558,7 @@ Each detail by the set it first appears in.
 
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
-- The wheels on the three landing gear legs roll freely. (partly)
+- The wheels on the three landing gear legs roll freely. (works)
 
 **2021, [42116 Skid Steer Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42116-1)**
 

@@ -73,7 +73,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: book 2 page 36 (left column: the valve lever up, the pump pushed, the boom rising), book 2 steps 26-29 (post, cylinder and boom); inferred: which valve is which, read from the drawing",
-        "control": "p422 2796",
+        "control": "p507 4695",
         "moves": [
           "p424 32278 against p417 32009",
           "p455 32278 against p417 32009"
@@ -81,7 +81,20 @@
         "stays": [
           "p417 32009 against p230 32278"
         ],
-        "note": "worked in the set by pumping p220 2797c02 with the valve p290 47223a or p291 47223a set; the cylinder's rod stands in as the control"
+        "note": "worked in the set by pumping p220 2797c02 with the valve p290 47223a or p291 47223a set; the cylinder's rod stands in as the control",
+        "air": "the hand pump on the trailer, which has no function of its own: p220 2797c02",
+        "ways": {
+          "p420 47224": {
+            "down": "extend",
+            "up": "retract",
+            "source": "book 2 page 36 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36), left column: the lever up (its casing's down place: the casing is built turned over), the boom rising"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up.",
@@ -90,7 +103,7 @@
           "pneumatic-cylinder: outer arm"
         ],
         "source": "book: book 2 page 36 (middle and right columns: the other valve lever down or up, the pump pushed, the outer arm swinging down or up), book 2 steps 28-30",
-        "control": "p452 2796",
+        "control": "p506 4695",
         "moves": [
           "p455 32278 against p424 32278",
           "p461 6536 against p424 32278"
@@ -98,7 +111,20 @@
         "stays": [
           "p424 32278 against p417 32009"
         ],
-        "note": "worked in the set by pumping p220 2797c02 with the other valve set; the cylinder's rod stands in as the control"
+        "note": "worked in the set by pumping p220 2797c02 with the other valve set; the cylinder's rod stands in as the control",
+        "air": "the hand pump on the trailer, which has no function of its own: p220 2797c02",
+        "ways": {
+          "p450 47224": {
+            "down": "extend",
+            "up": "retract",
+            "source": "book 2 page 36 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36), middle and right columns: the lever down, the outer arm swinging down; up, up"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-04",
+          "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
       },
       {
         "does": "The black gear on the grab opens and closes its two jaws: it turns a worm, which turns an 8-tooth gear on one jaw's axle, and two 16-tooth gears mesh between the jaws so they swing together.",
@@ -153,17 +179,16 @@
     ]
   },
   "generated": {
-    "commit": "808891a1",
-    "date": "2026-12-02",
-    "seconds": 27,
+    "commit": "b4aa24a4",
+    "freeParts": "wheels",
+    "date": "2026-12-09",
+    "seconds": 19,
     "counts": {
-      "works": 3,
+      "works": 5,
       "pivoted": 1,
       "no": 1,
-      "partly": 3,
-      "skipped": 1,
-      "not back": 1,
-      "torn": 1
+      "partly": 1,
+      "skipped": 1
     },
     "loose": [
       "p119 4274",
@@ -176,8 +201,6 @@
       "p327 165",
       "p330 4697b",
       "p331 165",
-      "p421 2795",
-      "p451 2795",
       "p496 3941",
       "p497 3941",
       "p498 3941",
@@ -189,6 +212,117 @@
       "p504 3941",
       "p505 3941"
     ],
+    "airTraced": [
+      "p420 47224 base port (extend): p291 47222ac01 outlet 0",
+      "p420 47224 rod port (retract): p291 47222ac01 outlet 1",
+      "p450 47224 base port (extend): p290 47222ac01 outlet 0",
+      "p450 47224 rod port (retract): p290 47222ac01 outlet 1"
+    ],
+    "errata": {
+      "applied": [
+        "hose-lq5-valve-end-cap",
+        "hose-lq5-valve-end-point",
+        "hose-lq5-valve-end-cap-meta",
+        "hose-lq5-segment-1-outside",
+        "hose-lq5-segment-1-bore",
+        "hose-lq5-segment-2-outside",
+        "hose-lq5-segment-2-bore",
+        "hose-lq5-segment-3-outside",
+        "hose-lq5-segment-3-bore",
+        "hose-lq5-segment-4-outside",
+        "hose-lq5-segment-4-bore",
+        "hose-lq5-segment-5-outside",
+        "hose-lq5-segment-5-bore",
+        "hose-lq5-segment-6-outside",
+        "hose-lq5-segment-6-bore",
+        "hose-lq5-segment-7-outside",
+        "hose-lq5-segment-7-bore",
+        "hose-lq5-segment-8-outside",
+        "hose-lq5-segment-8-bore",
+        "hose-lq5-segment-9-outside",
+        "hose-lq5-segment-9-bore",
+        "hose-lq5-segment-10-outside",
+        "hose-lq5-segment-10-bore",
+        "hose-lq5-segment-11-outside",
+        "hose-lq5-segment-11-bore",
+        "hose-lq5-segment-12-outside",
+        "hose-lq5-segment-12-bore",
+        "hose-lq5-segment-13-outside",
+        "hose-lq5-segment-13-bore",
+        "hose-lq5-segment-14-outside",
+        "hose-lq5-segment-14-bore",
+        "hose-lq5-segment-15-outside",
+        "hose-lq5-segment-15-bore",
+        "hose-lq5-segment-16-outside",
+        "hose-lq5-segment-16-bore",
+        "hose-lq5-segment-17-outside",
+        "hose-lq5-segment-17-bore",
+        "hose-lq5-segment-18-outside",
+        "hose-lq5-segment-18-bore",
+        "hose-lq5-segment-19-outside",
+        "hose-lq5-segment-19-bore",
+        "hose-lq6-valve-end-cap",
+        "hose-lq6-valve-end-point",
+        "hose-lq6-valve-end-cap-meta",
+        "hose-lq6-segment-1-outside",
+        "hose-lq6-segment-1-bore",
+        "hose-lq6-segment-2-outside",
+        "hose-lq6-segment-2-bore",
+        "hose-lq6-segment-3-outside",
+        "hose-lq6-segment-3-bore",
+        "hose-lq6-segment-4-outside",
+        "hose-lq6-segment-4-bore",
+        "hose-lq6-segment-5-outside",
+        "hose-lq6-segment-5-bore",
+        "hose-lq6-segment-6-outside",
+        "hose-lq6-segment-6-bore",
+        "hose-lq6-segment-7-outside",
+        "hose-lq6-segment-7-bore",
+        "hose-lq6-segment-8-outside",
+        "hose-lq6-segment-8-bore",
+        "hose-lq6-segment-9-outside",
+        "hose-lq6-segment-9-bore",
+        "hose-lq6-segment-10-outside",
+        "hose-lq6-segment-10-bore",
+        "hose-lq6-segment-11-outside",
+        "hose-lq6-segment-11-bore",
+        "hose-lq6-segment-12-outside",
+        "hose-lq6-segment-12-bore",
+        "hose-lq6-segment-13-outside",
+        "hose-lq6-segment-13-bore",
+        "hose-lq6-segment-14-outside",
+        "hose-lq6-segment-14-bore",
+        "hose-lq6-segment-15-outside",
+        "hose-lq6-segment-15-bore",
+        "hose-lq6-segment-16-outside",
+        "hose-lq6-segment-16-bore",
+        "hose-lq6-segment-17-outside",
+        "hose-lq6-segment-17-bore",
+        "hose-lq6-segment-18-outside",
+        "hose-lq6-segment-18-bore",
+        "hose-lq6-segment-19-outside",
+        "hose-lq6-segment-19-bore",
+        "hose-lq6-segment-20-outside",
+        "hose-lq6-segment-20-bore",
+        "hose-lq6-segment-21-outside",
+        "hose-lq6-segment-21-bore",
+        "hose-lq6-segment-22-outside",
+        "hose-lq6-segment-22-bore",
+        "hose-lq6-segment-23-outside",
+        "hose-lq6-segment-23-bore",
+        "hose-lq6-segment-24-outside",
+        "hose-lq6-segment-24-bore",
+        "hose-lq6-segment-25-outside",
+        "hose-lq6-segment-25-bore",
+        "hose-lq6-segment-26-outside",
+        "hose-lq6-segment-26-bore",
+        "hose-lq6-segment-27-outside",
+        "hose-lq6-segment-27-bore",
+        "hose-lq6-segment-28-outside",
+        "hose-lq6-segment-28-bore"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -202,11 +336,11 @@
           {
             "p62 32072": [
               1,
-              2.59e-13
+              2.3e-13
             ],
             "p52 32270": [
               1,
-              3.59e-13
+              3.53e-13
             ],
             "p34 87761": [
               0,
@@ -283,7 +417,7 @@
           "rise": 0.94,
           "tyre": "p207 55976"
         },
-        "seconds": 1.5
+        "seconds": 1.2
       },
       {
         "result": "no",
@@ -339,7 +473,7 @@
         ],
         "cause": "not-driven",
         "detail": "p3 87082 against p230 32278",
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
         "result": "partly",
@@ -360,11 +494,11 @@
             ],
             "p246 32269": [
               0.6,
-              3.79e-14
+              0
             ],
             "p267 10928": [
               0.6,
-              3.79e-14
+              0
             ],
             "p404 48452": [
               0,
@@ -423,173 +557,83 @@
         ],
         "cause": "part-fixed",
         "detail": "p404 48452",
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.07,
-            -0.07
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p424 32278 against p417 32009",
-          "p455 32278 against p417 32009"
-        ],
-        "rates": [
+        "air": [
           {
-            "p424 32278 against p417 32009": [
-              0,
-              0
-            ],
-            "p455 32278 against p417 32009": [
-              0,
-              0
-            ],
-            "p417 32009 against p230 32278": [
-              0,
-              0
+            "place": "down",
+            "drove": {
+              "p420 47224": 19.06
+            },
+            "stopped": {
+              "p420 47224": "end"
+            },
+            "movedParts": [
+              "p424 32278 against p417 32009",
+              "p455 32278 against p417 32009"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p420 47224": -31.09
+            },
+            "stopped": {
+              "p420 47224": "blocked: p375 40490 meets p485 32348"
+            },
+            "movedParts": [
+              "p424 32278 against p417 32009",
+              "p455 32278 against p417 32009"
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p424 32278 against p417 32009",
-        "collisionStops": [
-          [
-            0,
-            1,
-            420,
-            422,
-            0.07,
-            0.07
-          ],
-          [
-            0,
-            -1,
-            420,
-            422,
-            0.07,
-            0.07
-          ]
-        ],
-        "seconds": 0.3
+        "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.07,
-            -0.07
+            0.52,
+            -0.52
           ]
         ],
-        "still": [
-          "p455 32278 against p424 32278",
-          "p461 6536 against p424 32278"
-        ],
-        "rates": [
+        "air": [
           {
-            "p455 32278 against p424 32278": [
-              0,
-              2.41e-12
-            ],
-            "p461 6536 against p424 32278": [
-              0,
-              4.39e-12
-            ],
-            "p424 32278 against p417 32009": [
-              0,
-              1.91e-12
+            "place": "down",
+            "drove": {
+              "p450 47224": 26.71
+            },
+            "stopped": {
+              "p450 47224": "end"
+            },
+            "movedParts": [
+              "p455 32278 against p424 32278",
+              "p461 6536 against p424 32278"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p450 47224": -68
+            },
+            "stopped": {
+              "p450 47224": "end"
+            },
+            "movedParts": [
+              "p455 32278 against p424 32278",
+              "p461 6536 against p424 32278"
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p455 32278 against p424 32278",
-        "collisionStops": [
-          [
-            0,
-            1,
-            450,
-            452,
-            0.07,
-            0.07
-          ],
-          [
-            0,
-            -1,
-            450,
-            452,
-            0.07,
-            0.07
-          ]
-        ],
-        "seconds": 0.2
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -603,31 +647,31 @@
           {
             "p466 4716": [
               1,
-              1.02e-12
+              5.97e-13
             ],
             "p473 10928": [
               0.125,
-              9.65e-13
+              6.07e-13
             ],
             "p482 94925": [
               0.125,
-              9.13e-13
+              6.07e-13
             ],
             "p483 94925": [
               0.125,
-              8.96e-13
+              6.43e-13
             ],
             "p477 32348": [
               0.125,
-              9.66e-13
+              6.05e-13
             ],
             "p479 32348": [
               0.125,
-              9.51e-13
+              6.43e-13
             ],
             "p471 2905": [
               0,
-              9.5e-13
+              5.77e-13
             ]
           }
         ],
@@ -671,7 +715,7 @@
             1.3
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -726,170 +770,166 @@
         "back": [
           [
             [
-              10.62,
-              1.25
+              0,
+              0
             ],
             [
-              2.82,
-              0.67
+              0,
+              0
             ]
           ],
           [
             [
-              2.49,
-              0.34
+              0,
+              0
             ],
             [
-              11.05,
-              2.28
+              0,
+              0
             ]
           ],
           [
             [
-              4.99,
-              0.62
+              0,
+              0
             ],
             [
-              1.71,
-              0.41
+              0,
+              0
             ]
           ],
           [
             [
-              1.51,
-              0.2
+              0,
+              0
             ],
             [
-              5,
-              1.22
+              0,
+              0
             ]
           ],
           [
             [
-              6.55,
-              1.33
+              0,
+              0
             ],
             [
-              1.86,
-              0.32
+              0,
+              0
             ]
           ],
           [
             [
-              6.56,
-              1.33
+              0,
+              0
             ],
             [
-              1.86,
-              0.33
+              0,
+              0
             ]
           ],
           [
             [
-              1.63,
-              0.47
+              0,
+              0
             ],
             [
-              6.5,
-              1.1
+              0,
+              0
             ]
           ],
           [
             [
-              1.63,
-              0.47
+              0,
+              0
             ],
             [
-              6.51,
-              1.1
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              3.9,
-              0.93
+              0,
+              0
             ],
             [
-              1.48,
-              0.67
+              0,
+              0
             ]
           ],
           [
             [
-              1.63,
-              0.25
+              0,
+              0
             ],
             [
-              3.63,
-              2.17
+              0,
+              0
             ]
           ],
           [
             [
-              2.58,
-              0.42
+              0,
+              0
             ],
             [
-              1.05,
-              0.41
+              0,
+              0
             ]
           ],
           [
             [
-              1.14,
-              0.16
+              0,
+              0
             ],
             [
-              2.42,
-              1.18
+              0,
+              0
             ]
           ],
           [
             [
-              3.09,
-              1.12
+              0,
+              0
             ],
             [
-              1.17,
-              0.32
+              0,
+              0
             ]
           ],
           [
             [
-              3.09,
-              1.12
+              0,
+              0
             ],
             [
-              1.17,
-              0.32
+              0,
+              0
             ]
           ],
           [
             [
-              1.3,
-              0.38
+              0,
+              0
             ],
             [
-              2.86,
-              1.03
+              0,
+              0
             ]
           ],
           [
             [
-              1.3,
-              0.37
+              0,
+              0
             ],
             [
-              2.86,
-              1.03
+              0,
+              0
             ]
           ]
-        ],
-        "strayed": [
-          "p115 32009",
-          "p136 32009"
         ],
         "movedBy": [
           [],
@@ -901,16 +941,16 @@
           [],
           []
         ],
-        "seconds": 19.4
+        "seconds": 12.2
       }
     ],
-    "peak": 749,
+    "peak": 737,
     "replay": {
-      "code": "c10b5bf2710d43c5299b09b214c20cc392788f7b1dacb931e0d8aad3a9b94a01",
+      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "34c5f5f60c4a3f9411c8a785633541a6b2de0fab0695a76a4be60225d08bbdc4"
+      "readings": "354621b888cea54368253942d0e05ba267379bec34a444245a92c4e71f621f38"
     }
   }
 }

@@ -10,6 +10,7 @@
     "pack": "tsx scripts/pack-models.ts",
     "collisions": "node --max-old-space-size=12288 --import tsx scripts/collision-pairs.ts",
     "pivots": "tsx scripts/kept-pivots.ts",
+    "pins": "tsx scripts/kept-pins.ts",
     "import": "tsx scripts/import-sets.ts",
     "omr": "tsx scripts/download-omr.ts",
     "instructions": "tsx scripts/download-instructions.ts",
@@ -30,11 +31,12 @@
     "invariance": "tsx scripts/invariance.ts",
     "digest": "tsx scripts/digest.ts",
     "nudge": "tsx scripts/probe-nudge.ts",
-    "data": "npm run import && npm run connections && npm run pack"
+    "data": "npm run import && npm run connections && npm run pack",
+    "air-pairings": "tsx scripts/air-pairings.ts"
   },
   "dependencies": {
     "lil-gui": "^0.20.0",
-    "three": "^0.186.1",
+    "three": "^0.187.0",
     "three-mesh-bvh": "^0.9.16"
   },
   "devDependencies": {

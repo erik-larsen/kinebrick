@@ -450,10 +450,118 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-down) | handwheel-down | moves `3736.dat` to -90 -198 -100 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
+| [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8049-1](#8049-1-hose-lq5-valve-end-cap) | hose-lq5-valve-end-cap | moves `165.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-valve-end-point) | hose-lq5-valve-end-point | moves `-1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-valve-end-cap-meta) | hose-lq5-valve-end-cap-meta | moves `0 -1 0] [part=165.dat] [extraLen=8mm] [inlineRef=false]` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-1-outside) | hose-lq5-segment-1-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -20.589617 0.172092 3.732182, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-1-bore) | hose-lq5-segment-1-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -20.589617 0.172092 3.732182, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-2-outside) | hose-lq5-segment-2-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -19.270778 0.628494 6.929816, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-2-bore) | hose-lq5-segment-2-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -19.270778 0.628494 6.929816, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-3-outside) | hose-lq5-segment-3-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -17.96935 1.322591 9.824322, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-3-bore) | hose-lq5-segment-3-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -17.96935 1.322591 9.824322, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-4-outside) | hose-lq5-segment-4-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -16.593433 2.269812 12.639284, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-4-bore) | hose-lq5-segment-4-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -16.593433 2.269812 12.639284, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-5-outside) | hose-lq5-segment-5-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -15.14959 3.459643 15.352694, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-5-bore) | hose-lq5-segment-5-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -15.14959 3.459643 15.352694, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-6-outside) | hose-lq5-segment-6-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -13.644725 4.883459 17.941272, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-6-bore) | hose-lq5-segment-6-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -13.644725 4.883459 17.941272, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-7-outside) | hose-lq5-segment-7-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -12.086743 6.527353 20.386688, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-7-bore) | hose-lq5-segment-7-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -12.086743 6.527353 20.386688, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-8-outside) | hose-lq5-segment-8-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -10.487876 8.364521 22.681232, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-8-bore) | hose-lq5-segment-8-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -10.487876 8.364521 22.681232, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-9-outside) | hose-lq5-segment-9-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -8.855991 10.385688 24.807016, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-9-bore) | hose-lq5-segment-9-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -8.855991 10.385688 24.807016, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-10-outside) | hose-lq5-segment-10-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -7.201105 12.572237 26.756376, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-10-bore) | hose-lq5-segment-10-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -7.201105 12.572237 26.756376, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-11-outside) | hose-lq5-segment-11-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -5.535116 14.900423 28.529446, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-11-bore) | hose-lq5-segment-11-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -5.535116 14.900423 28.529446, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-12-outside) | hose-lq5-segment-12-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -3.867393 17.35696 30.118923, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-12-bore) | hose-lq5-segment-12-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -3.867393 17.35696 30.118923, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-13-outside) | hose-lq5-segment-13-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -2.208224 19.927359 31.52005, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-13-bore) | hose-lq5-segment-13-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -2.208224 19.927359 31.52005, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-14-outside) | hose-lq5-segment-14-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -0.568364 22.598732 32.726461, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-14-bore) | hose-lq5-segment-14-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -0.568364 22.598732 32.726461, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-15-outside) | hose-lq5-segment-15-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 1.040393 25.359141 33.729297, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-15-bore) | hose-lq5-segment-15-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 1.040393 25.359141 33.729297, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-16-outside) | hose-lq5-segment-16-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 2.60416 28.197167 34.514937, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-16-bore) | hose-lq5-segment-16-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 2.60416 28.197167 34.514937, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-17-outside) | hose-lq5-segment-17-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 4.105939 31.1 35.063858, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-17-bore) | hose-lq5-segment-17-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 4.105939 31.1 35.063858, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-18-outside) | hose-lq5-segment-18-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 5.526745 34.050293 35.35734, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-18-bore) | hose-lq5-segment-18-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 5.526745 34.050293 35.35734, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-19-outside) | hose-lq5-segment-19-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 6.839208 37.025354 35.360281, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq5-segment-19-bore) | hose-lq5-segment-19-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to 6.839208 37.025354 35.360281, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-valve-end-cap) | hose-lq6-valve-end-cap | moves `165.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-valve-end-point) | hose-lq6-valve-end-point | moves `-1 0] [prevCPDist=25] [nextCPDist=60.5] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8049 - pneumaticHoseLQ-6.ldr`) to 22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-valve-end-cap-meta) | hose-lq6-valve-end-cap-meta | moves `0 -1 0] [part=165.dat] [extraLen=8mm] [inlineRef=false]` (in `8049 - pneumaticHoseLQ-6.ldr`) to 22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-1-outside) | hose-lq6-segment-1-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 21.089153 0.035917 3.747353, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-1-bore) | hose-lq6-segment-1-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 21.089153 0.035917 3.747353, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-2-outside) | hose-lq6-segment-2-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 20.349828 0.133767 6.991943, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-2-bore) | hose-lq6-segment-2-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 20.349828 0.133767 6.991943, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-3-outside) | hose-lq6-segment-3-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.713516 0.285856 9.982896, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-3-bore) | hose-lq6-segment-3-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.713516 0.285856 9.982896, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-4-outside) | hose-lq6-segment-4-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.123049 0.499576 12.967923, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-4-bore) | hose-lq6-segment-4-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.123049 0.499576 12.967923, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-5-outside) | hose-lq6-segment-5-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 18.583689 0.782129 15.944067, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-5-bore) | hose-lq6-segment-5-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 18.583689 0.782129 15.944067, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-6-outside) | hose-lq6-segment-6-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 18.099567 1.13924 18.907758, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-6-bore) | hose-lq6-segment-6-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 18.099567 1.13924 18.907758, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-7-outside) | hose-lq6-segment-7-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.676537 1.578991 21.854192, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-7-bore) | hose-lq6-segment-7-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.676537 1.578991 21.854192, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-8-outside) | hose-lq6-segment-8-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.322375 2.112187 24.776754, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-8-bore) | hose-lq6-segment-8-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.322375 2.112187 24.776754, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-9-outside) | hose-lq6-segment-9-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.04599 2.751084 27.666462, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-9-bore) | hose-lq6-segment-9-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.04599 2.751084 27.666462, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-10-outside) | hose-lq6-segment-10-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.850141 3.499933 30.515325, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-10-bore) | hose-lq6-segment-10-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.850141 3.499933 30.515325, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-11-outside) | hose-lq6-segment-11-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.74582 4.374035 33.308497, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-11-bore) | hose-lq6-segment-11-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.74582 4.374035 33.308497, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-12-outside) | hose-lq6-segment-12-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.743782 5.38869 36.028072, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-12-bore) | hose-lq6-segment-12-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.743782 5.38869 36.028072, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-13-outside) | hose-lq6-segment-13-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.847013 6.548716 38.656955, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-13-bore) | hose-lq6-segment-13-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 16.847013 6.548716 38.656955, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-14-outside) | hose-lq6-segment-14-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.06285 7.865119 41.170838, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-14-bore) | hose-lq6-segment-14-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.06285 7.865119 41.170838, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-15-outside) | hose-lq6-segment-15-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.397266 9.34752 43.540093, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-15-bore) | hose-lq6-segment-15-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.397266 9.34752 43.540093, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-16-outside) | hose-lq6-segment-16-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.853541 11.001676 45.730407, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-16-bore) | hose-lq6-segment-16-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 17.853541 11.001676 45.730407, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-17-outside) | hose-lq6-segment-17-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 18.421852 12.816357 47.72104, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-17-bore) | hose-lq6-segment-17-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 18.421852 12.816357 47.72104, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-18-outside) | hose-lq6-segment-18-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.095372 14.784092 49.479879, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-18-bore) | hose-lq6-segment-18-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.095372 14.784092 49.479879, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-19-outside) | hose-lq6-segment-19-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.861962 16.891173 50.983026, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-19-bore) | hose-lq6-segment-19-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 19.861962 16.891173 50.983026, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-20-outside) | hose-lq6-segment-20-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 20.699955 19.109844 52.228395, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-20-bore) | hose-lq6-segment-20-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 20.699955 19.109844 52.228395, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-21-outside) | hose-lq6-segment-21-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 21.588429 21.4139 53.228786, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-21-bore) | hose-lq6-segment-21-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 21.588429 21.4139 53.228786, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-22-outside) | hose-lq6-segment-22-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 22.509191 23.781488 53.998295, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-22-bore) | hose-lq6-segment-22-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 22.509191 23.781488 53.998295, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-23-outside) | hose-lq6-segment-23-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 23.448202 26.197725 54.544963, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-23-bore) | hose-lq6-segment-23-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 23.448202 26.197725 54.544963, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-24-outside) | hose-lq6-segment-24-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 24.390738 28.646532 54.902417, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-24-bore) | hose-lq6-segment-24-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 24.390738 28.646532 54.902417, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-25-outside) | hose-lq6-segment-25-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 25.324986 31.119079 55.09371, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-25-bore) | hose-lq6-segment-25-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 25.324986 31.119079 55.09371, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-26-outside) | hose-lq6-segment-26-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 26.240259 33.611229 55.148274, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-26-bore) | hose-lq6-segment-26-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 26.240259 33.611229 55.148274, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-27-outside) | hose-lq6-segment-27-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.124635 36.123542 55.109817, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-27-bore) | hose-lq6-segment-27-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.124635 36.123542 55.109817, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-28-outside) | hose-lq6-segment-28-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8049-1](#8049-1-hose-lq6-segment-28-bore) | hose-lq6-segment-28-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8110-1](#8110-1-crane-shaft-universal-joint-whole) | crane-shaft-universal-joint-whole | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
+| [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8285-1](#8285-1-gear-on-the-worm-half-bush-2) | gear-on-the-worm-half-bush-2 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 25 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -461,6 +569,19 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.969 -14.73 40 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.087 -14.884 80 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 38.626 -25.355 80 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-249) | v6-piston-onto-its-rod-249 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.985 -25.711 120 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-rod-onto-its-bore-242) | v6-rod-onto-its-bore-242 | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-242) | v6-piston-onto-its-rod-242 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.905 -25.644 40 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8851-1](#8851-1-bucket-link-left-to-lugs) | bucket-link-left-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -18 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-link-right-to-lugs) | bucket-link-right-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -56 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-on-links-axle) | bucket-on-links-axle | moves `4700.dat` (in `8851 - arm.ldr`) to -293.563 -37 -165.563, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-links-axle-to-lugs) | bucket-links-axle-to-lugs | moves `3705.dat` (in `8851 - arm.ldr`) to -377.048885 -36 -168.388523, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-links-axle-bush-a) | bucket-links-axle-bush-a | moves `4265a.dat` (in `8851 - arm.ldr`) to -377.048885 -67 -168.388523, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8851-1](#8851-1-bucket-links-axle-bush-b) | bucket-links-axle-bush-b | moves `4265a.dat` (in `8851 - arm.ldr`) to -377.048885 -7 -168.388523, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [8859-1](#8859-1-top-link-on-both-axles) | top-link-on-both-axles | moves `3702.dat` to -95 -98.999 140.167, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8868-1](#8868-1-rod-line-1368-on-its-piston) | rod-line-1368-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to 10 10 30, turned | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-piston-line-1384-on-its-rod) | piston-line-1384-on-its-rod | moves `2851.dat` (in `8868-1 - Motorblock.ldr`) to -25.908 -7.624 30 | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-rod-line-1372-on-its-piston) | rod-line-1372-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to -10 10 70, turned | Signed off by Erik, 2026-11-18 |
@@ -495,6 +616,18 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42000-1](#42000-1-right-front-rocker-p581) | right-front-rocker-p581 | moves `32523.dat` (in `42000 - 42000.L3B.ldr`) to 40.2408 -100 -256.9058, turned | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-right-front-pushrod-p580) | right-front-pushrod-p580 | moves `32293.dat` (in `42000 - 42000.L3B.ldr`) to 53.8116 -102 -299.5184, turned | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-right-front-shock-cylinder-p582) | right-front-shock-cylinder-p582 | moves `4255.dat` (in `42000 - 42000.L3B.ldr`) to 20.4816 -120 -253.8116, turned | Signed off by Erik, 2026-11-18 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p395) | stick-shaft-driver-into-cup-p395 | moves `32494.dat` (in `42006 - 42006.L3B.ldr`) to -18.879251 -252.74643 -172.701599, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p462) | stick-shaft-driver-into-cup-p462 | moves `3707.dat` (in `42006 - 42006.L3B.ldr`) to -12.035584 -346.72067 -219.036043, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p463) | stick-shaft-driver-into-cup-p463 | moves `59443.dat` (in `42006 - 42006.L3B.ldr`) to -6.821299 -418.32082 -254.337827, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p464) | stick-shaft-driver-into-cup-p464 | moves `32209.dat` (in `42006 - 42006.L3B.ldr`) to -3.106224 -469.336003 -279.490894, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p465) | stick-shaft-driver-into-cup-p465 | moves `62520.dat` (in `42006 - 42006.L3B.ldr`) to 1 -525.721 -307.291, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-stick-shaft-driver-into-cup-p467) | stick-shaft-driver-into-cup-p467 | moves `62519.dat` (in `42006 - 42006.L3B.ldr`) to 1 -525.721 -307.291, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p411) | grab-shaft-driver-into-cup-p411 | moves `32494.dat` (in `42006 - 42006.L3B.ldr`) to 20.831684 -252.187386 -172.803862, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p431) | grab-shaft-driver-into-cup-p431 | moves `59443.dat` (in `42006 - 42006.L3B.ldr`) to 12.608817 -317.089059 -227.0737, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p432) | grab-shaft-driver-into-cup-p432 | moves `4519.dat` (in `42006 - 42006.L3B.ldr`) to 15.510948 -294.182815 -207.918873, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p433) | grab-shaft-driver-into-cup-p433 | moves `32209.dat` (in `42006 - 42006.L3B.ldr`) to 7.094692 -360.611504 -263.465767, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p434) | grab-shaft-driver-into-cup-p434 | moves `62520.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42006-1](#42006-1-grab-shaft-driver-into-cup-p436) | grab-shaft-driver-into-cup-p436 | moves `62519.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42038-1](#42038-1-rear-left-tread-on-its-unit) | rear-left-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to -165 161.666 300.4165 | Signed off by Erik, 2026-11-18 |
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
@@ -503,9 +636,13 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
+| [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-xl-motor-on-its-axle) | xl-motor-on-its-axle | moves `42070 - powerFuncMotorXL-LQ-1.ldr` to 0 -256 -390 | Signed off by Erik, 2026-11-21 |
+| [42076-1](#42076-1-ramp-joint-end-left-on-actuator-input) | ramp-joint-end-left-on-actuator-input | moves `62520.dat` (in `42076 - hover.ldr`) to -20 -140 -240, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42076-1](#42076-1-ramp-joint-end-right-on-actuator-input) | ramp-joint-end-right-on-actuator-input | moves `62520.dat` (in `42076 - hover.ldr`) to 260 -140 -240, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42077-1](#42077-1-rear-half-shaft-inner-ball-level) | rear-half-shaft-inner-ball-level | moves `32494.dat` (in `42077 - rearaxle.ldr`) to -60 0 0, turned | Signed off by Erik, 2026-11-17 |
 | [42078-1](#42078-1-rear-crane-actuator-axle-to-its-connectors) | rear-crane-actuator-axle-to-its-connectors | moves `60485.dat` (in `42078 - craneactu.ldr` as placed in `42078 - crane1.ldr` only) to -0.012 -20 49.983 | Signed off by Erik, 2026-11-17 |
 | [42078-1](#42078-1-door-2-has-no-13L-beam) | door-2-has-no-13L-beam | removes `41239.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
@@ -513,13 +650,15 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-has-no-blue-pin-at-y-minus-400) | door-2-has-no-blue-pin-at-y-minus-400 | removes `6558.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
-| [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 250 -123 420, turned | Proposed, not applied until signed off |
+| [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
 | [42093-1](#42093-1-8-tooth-on-the-engine-shaft) | 8-tooth-on-the-engine-shaft | adds 1 line to the main model | Signed off by Erik, 2026-11-15 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-left) | rear-half-shafts-outer-balls-in-their-hubs-left | moves `32494.dat` (in `42096 - porsche.ldr`) to -155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-right) | rear-half-shafts-outer-balls-in-their-hubs-right | moves `32494.dat` (in `42096 - porsche.ldr`) to 155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42099-1](#42099-1-rear-side-gear-p45-in-line) | rear-side-gear-p45-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to 17 -40 0 | Signed off by Erik, 2026-11-15 |
 | [42099-1](#42099-1-rear-side-gear-p46-in-line) | rear-side-gear-p46-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to -17 -40 0 | Signed off by Erik, 2026-11-15 |
+| [42100-1](#42100-1-stick-shaft-axle-through-toggle) | stick-shaft-axle-through-toggle | moves `3705.dat` (in `42100 - arm3b.ldr`) to 0 29.698 20.402, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42109-1](#42109-1-no-pin-p381) | no-pin-p381 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-pin-p382) | no-pin-p382 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
@@ -569,6 +708,1448 @@ Added to the main model:
 1 0 0 -198 -100 -1 0 0 0 1 0 0 0 -1 3737.dat
 1 7 90 -198 -100 0 0 1 0 1 0 -1 0 0 3647.dat
 ```
+
+### 8001-1: gear-axle-5-over
+
+Signed off by orchestrator (decision 424), 2026-12-03.
+
+The backpack's gear group, the 4L axle 3705 p895, the 20 tooth double bevel gear 32269 p897 (function 5's control) and the 24 tooth gear 3648b p898, is drawn 5 LDU to one side (x 45 in backpack.ldr) of the line it turns on: the round pin hole of the grey 6536 p893 and the bush 3713 p896 are both at x 40 (model x -21 against -16), parallel, so the group is loose and function 5 has no control. Book 1 (8001-1-1.pdf) page 42, step 13: the 4L axle with the 24 tooth gear goes through the grey 6536's round hole, a bush above it, the double bevel gear on top. Moved to x 40 the axle runs in that hole under the bush, and the 24 tooth gear's centre is 40 LDU from the 8 tooth gear 3647 p105's (pitch radii 30 and 10: they mesh); as drawn it is 40.3. Each of the three moved 5 LDU along the backpack's x.
+
+In `8001 - backpack.ldr` (p895 3705), the line
+
+```
+1 0 45 20 10 0 0 1 0 1 0 -1 0 0 3705.dat
+```
+
+is read with its part at 40 20 10.
+
+### 8001-1: bevel-gear-5-over
+
+Signed off by orchestrator (decision 424), 2026-12-03.
+
+As gear-axle-5-over: the same group, moved with it.
+
+In `8001 - backpack.ldr` (p897 32269), the line
+
+```
+1 7 45 20 40 0 1 0 -1 0 0 0 0 1 32269.dat
+```
+
+is read with its part at 40 20 40.
+
+### 8001-1: gear-24-5-over
+
+Signed off by orchestrator (decision 424), 2026-12-03.
+
+As gear-axle-5-over: the same group, moved with it.
+
+In `8001 - backpack.ldr` (p898 3648b), the line
+
+```
+1 19 45 20 -20 0 1 0 -1 0 0 0 0 1 3648b.dat
+```
+
+is read with its part at 40 20 -20.
+
+### 8049-1: hose-lq5-valve-end-cap
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The left valve p291 (47222ac01, in 8049 - pneumaticsPanel.ldr) feeds the post cylinder p420 by two hoses, the light grey LQ-5 (colour 375) and the black LQ-6 (colour 256). The booklet fits black on the valve's upper nozzle and light grey on its lower one: book 1 page 64, step 7 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4585134.pdf#page=64), and book 2 page 36's left column (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36). It fits black on p420's upper port by the rod and grey on its base: book 2 page 16, step 28 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=16). The file has the cylinder ends so, but the valve ends swapped: LQ-5 starts at the upper nozzle (y -299 as placed in 8049 - log_loader.ldr), LQ-6 at the lower (y -277). Both hoses are placed with the same orientation 22 LDU apart, which is the hose's -22 along its own x for LQ-5 (+22 for LQ-6). So each hose's start cap (its tube end, which the reading takes as the hose's end) moves 22 LDU to the other nozzle, and its first segments (two cylinders each, outside and bore), from the valve to the segment nearest the path's second point, are re-placed: each shifted by the 22 LDU times its share of the way left to that point (all of it at the valve, none there), and turned to the new course. The path's own points are left as they are; the segments after that point and the cylinder end are unchanged. With it the post cylinder's rod port is fed from the valve's outlet 1 and its base from outlet 0, and page 36's left column (lever up, the cylinder out) reads as the valve rule of decision 524 has it.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0 0 0 1 0 0 0 0 1 0 -1 0 165.dat
+```
+
+is read with its part at -22 0 0.
+
+### 8049-1: hose-lq5-valve-end-point
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The path's start point moved with the cap hose-lq5-valve-end-cap: see that entry. The reading takes a hose's ends from its path's first and last points.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -22 0 0.
+
+### 8049-1: hose-lq5-valve-end-cap-meta
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The path's start cap moved with the cap hose-lq5-valve-end-cap: see that entry. The reading takes a hose's ends from its path's first and last points.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+0 !LDCAD PATH_CAP [group=start] [color=16] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [part=165.dat] [extraLen=8mm] [inlineRef=false]
+```
+
+is read with its part at -22 0 0.
+
+### 8049-1: hose-lq5-segment-1-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.055834 0.172092 3.732182 4.999467 -0.058268 0.000844 -0.004146 -0.180585 4.994878 -0.072878 -3.986914 -0.226252 4-4cyli.dat
+```
+
+is read with its part at -20.589617 0.172092 3.732182, turned to 4.67833 -1.408521 0.00079 -0.08068 -0.168985 4.994865 -1.762588 -3.730818 -0.226537.
+
+### 8049-1: hose-lq5-segment-1-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.055834 0.172092 3.732182 2.99968 -0.058268 0.000506 -0.002487 -0.180585 2.996927 -0.043727 -3.986914 -0.135751 4-4cyli.dat
+```
+
+is read with its part at -20.589617 0.172092 3.732182, turned to 2.806998 -1.408521 0.000474 -0.048408 -0.168985 2.996919 -1.057553 -3.730818 -0.135922.
+
+### 8049-1: hose-lq5-segment-2-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.202538 0.628494 6.929816 4.995461 -0.170014 -0.002742 -0.025665 -0.531498 4.955406 -0.21144 -3.952226 -0.666289 4-4cyli.dat
+```
+
+is read with its part at -19.270778 0.628494 6.929816, turned to 4.633584 -1.499819 -0.002544 -0.247688 -0.492996 4.955528 -1.862404 -3.665922 -0.665383.
+
+### 8049-1: hose-lq5-segment-2-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.202538 0.628494 6.929816 2.997277 -0.170014 -0.001645 -0.015399 -0.531498 2.973244 -0.126864 -3.952226 -0.399773 4-4cyli.dat
+```
+
+is read with its part at -19.270778 0.628494 6.929816, turned to 2.780151 -1.499819 -0.001526 -0.148613 -0.492996 2.973317 -1.117443 -3.665922 -0.399229.
+
+### 8049-1: hose-lq5-segment-3-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.421998 1.322591 9.824322 4.988095 -0.275191 -0.008704 -0.067078 -0.873144 4.878438 -0.338251 -3.88502 -1.095795 4-4cyli.dat
+```
+
+is read with its part at -17.96935 1.322591 9.824322, turned to 4.589188 -1.584409 -0.008008 -0.426699 -0.803317 4.879066 -1.938372 -3.574328 -1.093003.
+
+### 8049-1: hose-lq5-segment-3-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.421998 1.322591 9.824322 2.992857 -0.275191 -0.005223 -0.040247 -0.873144 2.927063 -0.20295 -3.88502 -0.657477 4-4cyli.dat
+```
+
+is read with its part at -17.96935 1.322591 9.824322, turned to 2.753513 -1.584409 -0.004805 -0.25602 -0.803317 2.92744 -1.163022 -3.574328 -0.655802.
+
+### 8049-1: hose-lq5-segment-4-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.715973 2.269812 12.639284 4.977866 -0.374936 -0.015917 -0.127852 -1.210551 4.762779 -0.45222 -3.784901 -1.521736 4-4cyli.dat
+```
+
+is read with its part at -16.593433 2.269812 12.639284, turned to 4.545058 -1.663469 -0.014533 -0.619569 -1.105298 4.764351 -1.989618 -3.455817 -1.51682.
+
+### 8049-1: hose-lq5-segment-4-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 0.715973 2.269812 12.639284 2.98672 -0.374936 -0.00955 -0.076711 -1.210551 2.857667 -0.271332 -3.784901 -0.913042 4-4cyli.dat
+```
+
+is read with its part at -16.593433 2.269812 12.639284, turned to 2.727035 -1.663469 -0.00872 -0.371741 -1.105298 2.85861 -1.193771 -3.455817 -0.910092.
+
+### 8049-1: hose-lq5-segment-5-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 1.077781 3.459643 15.352694 4.965639 -0.466776 -0.023079 -0.205358 -1.53742 4.609634 -0.547961 -3.653758 -1.936682 4-4cyli.dat
+```
+
+is read with its part at -15.14959 3.459643 15.352694, turned to 4.502692 -1.735299 -0.020927 -0.821655 -1.394086 4.612498 -2.012623 -3.313118 -1.929875.
+
+### 8049-1: hose-lq5-segment-5-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 1.077781 3.459643 15.352694 2.979383 -0.466776 -0.013847 -0.123215 -1.53742 2.765781 -0.328777 -3.653758 -1.162009 4-4cyli.dat
+```
+
+is read with its part at -15.14959 3.459643 15.352694, turned to 2.701615 -1.735299 -0.012556 -0.492993 -1.394086 2.7675 -1.207574 -3.313118 -1.157925.
+
+### 8049-1: hose-lq5-segment-6-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 1.50075 4.883459 17.941272 4.952214 -0.550016 -0.029248 -0.296917 -1.853357 4.418334 -0.622425 -3.491996 -2.340399 4-4cyli.dat
+```
+
+is read with its part at -13.644725 4.883459 17.941272, turned to 4.462862 -1.799627 -0.026358 -1.030759 -1.670218 4.422668 -2.005092 -3.146935 -2.332233.
+
+### 8049-1: hose-lq5-segment-6-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 1.50075 4.883459 17.941272 2.971329 -0.550016 -0.017549 -0.17815 -1.853357 2.651001 -0.373455 -3.491996 -1.404239 4-4cyli.dat
+```
+
+is read with its part at -13.644725 4.883459 17.941272, turned to 2.677718 -1.799627 -0.015815 -0.618456 -1.670218 2.653601 -1.203055 -3.146935 -1.399339.
+
+### 8049-1: hose-lq5-segment-7-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 1.97671 6.527353 20.386688 4.938946 -0.621292 -0.03301 -0.395612 -2.146226 4.197049 -0.671048 -3.307446 -2.717295 4-4cyli.dat
+```
+
+is read with its part at -12.086743 6.527353 20.386688, turned to 4.427688 -1.854137 -0.029593 -1.23626 -1.924058 4.202668 -1.96653 -2.965074 -2.708637.
+
+### 8049-1: hose-lq5-segment-7-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 1.97671 6.527353 20.386688 2.963368 -0.621292 -0.019806 -0.237367 -2.146226 2.518229 -0.402629 -3.307446 -1.630377 4-4cyli.dat
+```
+
+is read with its part at -12.086743 6.527353 20.386688, turned to 2.656613 -1.854137 -0.017756 -0.741756 -1.924058 2.5216 -1.179918 -2.965074 -1.625182.
+
+### 8049-1: hose-lq5-segment-8-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 2.493654 8.364521 22.681232 4.926961 -0.679231 -0.033033 -0.495688 -2.413776 3.951143 -0.692352 -3.10545 -3.063883 4-4cyli.dat
+```
+
+is read with its part at -10.487876 8.364521 22.681232, turned to 4.398382 -1.898068 -0.029489 -1.432662 -2.154819 3.957425 -1.897819 -2.772288 -3.055801.
+
+### 8049-1: hose-lq5-segment-8-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 2.493654 8.364521 22.681232 2.956176 -0.679231 -0.01982 -0.297413 -2.413776 2.370686 -0.415411 -3.10545 -1.83833 4-4cyli.dat
+```
+
+is read with its part at -10.487876 8.364521 22.681232, turned to 2.639029 -1.898068 -0.017694 -0.859598 -2.154819 2.374455 -1.138691 -2.772288 -1.833481.
+
+### 8049-1: hose-lq5-segment-9-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 3.043663 10.385688 24.807016 4.916698 -0.725161 -0.029913 -0.593886 -2.662674 3.677199 -0.688027 -2.883712 -3.387818 4-4cyli.dat
+```
+
+is read with its part at -8.855991 10.385688 24.807016, turned to 4.374701 -1.932656 -0.026616 -1.620005 -2.369151 3.683442 -1.799327 -2.565823 -3.381057.
+
+### 8049-1: hose-lq5-segment-9-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 3.043663 10.385688 24.807016 2.950019 -0.725161 -0.017948 -0.356332 -2.662674 2.20632 -0.412816 -2.883712 -2.032691 4-4cyli.dat
+```
+
+is read with its part at -8.855991 10.385688 24.807016, turned to 2.624821 -1.932656 -0.015969 -0.972003 -2.369151 2.210066 -1.079596 -2.565823 -2.028634.
+
+### 8049-1: hose-lq5-segment-10-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 3.616516 12.572237 26.756376 4.909121 -0.757313 -0.02332 -0.682406 -2.885408 3.386689 -0.659431 -2.651865 -3.678287 4-4cyli.dat
+```
+
+is read with its part at -7.201105 12.572237 26.756376, turned to 4.357896 -1.956746 -0.020702 -1.788656 -2.561417 3.391944 -1.676142 -2.354098 -3.673457.
+
+### 8049-1: hose-lq5-segment-10-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 3.616516 12.572237 26.756376 2.945473 -0.757313 -0.013992 -0.409444 -2.885408 2.032013 -0.395659 -2.651865 -2.206972 4-4cyli.dat
+```
+
+is read with its part at -7.201105 12.572237 26.756376, turned to 2.614738 -1.956746 -0.012421 -1.073194 -2.561417 2.035166 -1.005685 -2.354098 -2.204074.
+
+### 8049-1: hose-lq5-segment-11-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 4.200694 14.900423 28.529446 4.904745 -0.775319 -0.013766 -0.755845 -3.082005 3.085946 -0.610062 -2.414873 -3.93405 4-4cyli.dat
+```
+
+is read with its part at -5.535116 14.900423 28.529446, turned to 4.348411 -1.970192 -0.012205 -1.934045 -2.73242 3.089253 -1.533229 -2.140959 -3.931459.
+
+### 8049-1: hose-lq5-segment-11-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 4.200694 14.900423 28.529446 2.942847 -0.775319 -0.008259 -0.453507 -3.082005 1.851568 -0.366037 -2.414873 -2.36043 4-4cyli.dat
+```
+
+is read with its part at -5.535116 14.900423 28.529446, turned to 2.609047 -1.970192 -0.007322 -1.160427 -2.73242 1.853552 -0.919937 -2.140959 -2.358875.
+
+### 8049-1: hose-lq5-segment-12-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 4.786674 17.35696 30.118923 4.903616 -0.77993 -0.003066 -0.811344 -3.257683 2.772793 -0.54431 -2.170414 -4.160722 4-4cyli.dat
+```
+
+is read with its part at -3.867393 17.35696 30.118923, turned to 4.34598 -1.973631 -0.002717 -2.055777 -2.887221 2.773571 -1.373407 -1.923596 -4.160204.
+
+### 8049-1: hose-lq5-segment-12-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 4.786674 17.35696 30.118923 2.942169 -0.77993 -0.00184 -0.486806 -3.257683 1.663676 -0.326586 -2.170414 -2.496433 4-4cyli.dat
+```
+
+is read with its part at -3.867393 17.35696 30.118923, turned to 2.607587 -1.973631 -0.001631 -1.233466 -2.887221 1.664143 -0.824044 -1.923596 -2.496122.
+
+### 8049-1: hose-lq5-segment-13-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 5.364149 19.927359 31.52005 4.905878 -0.770792 0.007258 -0.84533 -3.413952 2.448685 -0.466662 -1.918932 -4.359345 4-4cyli.dat
+```
+
+is read with its part at -2.208224 19.927359 31.52005, turned to 4.350822 -1.966815 0.006437 -2.151389 -3.027694 2.446753 -1.200778 -1.701822 -4.360431.
+
+### 8049-1: hose-lq5-segment-13-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 5.364149 19.927359 31.52005 2.943527 -0.770792 0.004355 -0.507198 -3.413952 1.469211 -0.279997 -1.918932 -2.615607 4-4cyli.dat
+```
+
+is read with its part at -2.208224 19.927359 31.52005, turned to 2.610493 -1.966815 0.003862 -1.290833 -3.027694 1.468052 -0.720467 -1.701822 -2.616259.
+
+### 8049-1: hose-lq5-segment-14-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 5.922336 22.598732 32.726461 4.911578 -0.74722 0.015679 -0.854876 -3.552647 2.112724 -0.38156 -1.658871 -4.531683 4-4cyli.dat
+```
+
+is read with its part at -0.568364 22.598732 32.726461, turned to 4.36323 -1.949195 0.013929 -2.219162 -3.156015 2.108369 -1.018599 -1.473668 -4.533717.
+
+### 8049-1: hose-lq5-segment-14-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 5.922336 22.598732 32.726461 2.946947 -0.74722 0.009407 -0.512926 -3.552647 1.267634 -0.228936 -1.658871 -2.71901 4-4cyli.dat
+```
+
+is read with its part at -0.568364 22.598732 32.726461, turned to 2.617938 -1.949195 0.008357 -1.331498 -3.156015 1.265021 -0.611159 -1.473668 -2.72023.
+
+### 8049-1: hose-lq5-segment-15-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 6.449413 25.359141 33.729297 4.920697 -0.70787 0.020943 -0.837118 -3.675086 1.762088 -0.293219 -1.387137 -4.679167 4-4cyli.dat
+```
+
+is read with its part at 1.040393 25.359141 33.729297, turned to 4.383712 -1.91966 0.018658 -2.2573 -3.274032 1.756044 -0.829257 -1.235762 -4.681448.
+
+### 8049-1: hose-lq5-segment-15-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 6.449413 25.359141 33.729297 2.952418 -0.70787 0.012566 -0.502271 -3.675086 1.057253 -0.175932 -1.387137 -2.8075 4-4cyli.dat
+```
+
+is read with its part at 1.040393 25.359141 33.729297, turned to 2.630227 -1.91966 0.011195 -1.35438 -3.274032 1.053626 -0.497555 -1.235762 -2.808869.
+
+### 8049-1: hose-lq5-segment-16-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 6.931461 28.197167 34.514937 4.933246 -0.649807 0.022018 -0.788001 -3.78234 1.389119 -0.205285 -1.096879 -4.803109 4-4cyli.dat
+```
+
+is read with its part at 2.60416 28.197167 34.514937, turned to 4.413402 -1.8758 0.019698 -2.262997 -3.383773 1.382536 -0.633034 -0.981295 -4.805018.
+
+### 8049-1: hose-lq5-segment-16-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 6.931461 28.197167 34.514937 2.959947 -0.649807 0.013211 -0.472801 -3.78234 0.833472 -0.123171 -1.096879 -2.881866 4-4cyli.dat
+```
+
+is read with its part at 2.60416 28.197167 34.514937, turned to 2.64804 -1.8758 0.011819 -1.357799 -3.383773 0.829522 -0.37982 -0.981295 -2.883011.
+
+### 8049-1: hose-lq5-segment-17-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 7.351509 31.1 35.063858 4.948679 -0.570211 0.019001 -0.703883 -3.871855 0.989931 -0.122988 -0.784272 -4.900987 4-4cyli.dat
+```
+
+is read with its part at 4.105939 31.1 35.063858, turned to 4.453048 -1.815124 0.017098 -2.232315 -3.484073 0.984062 -0.432583 -0.705724 -4.902176.
+
+### 8049-1: hose-lq5-segment-17-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 7.351509 31.1 35.063858 2.969207 -0.570211 0.011401 -0.42233 -3.871855 0.593959 -0.073793 -0.784272 -2.940592 4-4cyli.dat
+```
+
+is read with its part at 4.105939 31.1 35.063858, turned to 2.671829 -1.815124 0.010259 -1.339389 -3.484073 0.590438 -0.25955 -0.705724 -2.941305.
+
+### 8049-1: hose-lq5-segment-18-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 7.690517 34.050293 35.35734 4.966042 -0.464293 0.01226 -0.579347 -3.939496 0.557365 -0.052734 -0.443049 -4.968822 4-4cyli.dat
+```
+
+is read with its part at 5.526745 34.050293 35.35734, turned to 4.503892 -1.733369 0.011119 -2.159135 -3.572879 0.553465 -0.230402 -0.401818 -4.969261.
+
+### 8049-1: hose-lq5-segment-18-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 7.690517 34.050293 35.35734 2.979625 -0.464293 0.007356 -0.347608 -3.939496 0.334419 -0.03164 -0.443049 -2.981293 4-4cyli.dat
+```
+
+is read with its part at 5.526745 34.050293 35.35734, turned to 2.702335 -1.733369 0.006671 -1.295481 -3.572879 0.332079 -0.138241 -0.401818 -2.981556.
+
+### 8049-1: hose-lq5-segment-19-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 7.921246 37.025354 35.360281 4.983601 -0.323 0.003016 -0.404618 -3.977929 0.071334 -0.002766 -0.056953 -4.99949 4-4cyli.dat
+```
+
+is read with its part at 6.839208 37.025354 35.360281, turned to 4.568294 -1.622442 0.002765 -2.032242 -3.646429 0.070349 -0.026069 -0.052207 -4.999504.
+
+### 8049-1: hose-lq5-segment-19-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq5-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-5.ldr`, the line
+
+```
+1 16 7.921246 37.025354 35.360281 2.99016 -0.323 0.00181 -0.242771 -3.977929 0.0428 -0.00166 -0.056953 -2.999694 4-4cyli.dat
+```
+
+is read with its part at 6.839208 37.025354 35.360281, turned to 2.740976 -1.622442 0.001659 -1.219345 -3.646429 0.042209 -0.015642 -0.052207 -2.999702.
+
+### 8049-1: hose-lq6-valve-end-cap
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The left valve p291 (47222ac01, in 8049 - pneumaticsPanel.ldr) feeds the post cylinder p420 by two hoses, the light grey LQ-5 (colour 375) and the black LQ-6 (colour 256). The booklet fits black on the valve's upper nozzle and light grey on its lower one: book 1 page 64, step 7 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4585134.pdf#page=64), and book 2 page 36's left column (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=36). It fits black on p420's upper port by the rod and grey on its base: book 2 page 16, step 28 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4587524.pdf#page=16). The file has the cylinder ends so, but the valve ends swapped: LQ-5 starts at the upper nozzle (y -299 as placed in 8049 - log_loader.ldr), LQ-6 at the lower (y -277). Both hoses are placed with the same orientation 22 LDU apart, which is the hose's -22 along its own x for LQ-5 (+22 for LQ-6). So each hose's start cap (its tube end, which the reading takes as the hose's end) moves 22 LDU to the other nozzle, and its first segments (two cylinders each, outside and bore), from the valve to the segment nearest the path's second point, are re-placed: each shifted by the 22 LDU times its share of the way left to that point (all of it at the valve, none there), and turned to the new course. The path's own points are left as they are; the segments after that point and the cylinder end are unchanged. With it the post cylinder's rod port is fed from the valve's outlet 1 and its base from outlet 0, and page 36's left column (lever up, the cylinder out) reads as the valve rule of decision 524 has it.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0 0 0 1 0 0 0 0 1 0 -1 0 165.dat
+```
+
+is read with its part at 22 0 0.
+
+### 8049-1: hose-lq6-valve-end-point
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The path's start point moved with the cap hose-lq6-valve-end-cap: see that entry. The reading takes a hose's ends from its path's first and last points.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [prevCPDist=25] [nextCPDist=60.5] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 22 0 0.
+
+### 8049-1: hose-lq6-valve-end-cap-meta
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The path's start cap moved with the cap hose-lq6-valve-end-cap: see that entry. The reading takes a hose's ends from its path's first and last points.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+0 !LDCAD PATH_CAP [group=start] [color=16] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [part=165.dat] [extraLen=8mm] [inlineRef=false]
+```
+
+is read with its part at 22 0 0.
+
+### 8049-1: hose-lq6-segment-1-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.026756 0.035917 3.747353 4.999852 -0.028542 0.014466 -0.014809 -0.038435 4.999747 -0.03555 -3.998143 -0.048167 4-4cyli.dat
+```
+
+is read with its part at 21.089153 0.035917 3.747353, turned to 4.858529 0.944342 0.014057 -0.003114 -0.037349 4.999781 1.180971 -3.885134 -0.044647.
+
+### 8049-1: hose-lq6-segment-1-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.026756 0.035917 3.747353 2.999911 -0.028542 0.00868 -0.008885 -0.038435 2.999848 -0.02133 -3.998143 -0.0289 4-4cyli.dat
+```
+
+is read with its part at 21.089153 0.035917 3.747353, turned to 2.915117 0.944342 0.008435 -0.001868 -0.037349 2.999868 0.708582 -3.885134 -0.026788.
+
+### 8049-1: hose-lq6-segment-2-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.099757 0.133767 6.991943 4.998536 -0.085082 0.057636 -0.06067 -0.114397 4.997585 -0.104694 -3.995887 -0.144302 4-4cyli.dat
+```
+
+is read with its part at 20.349828 0.133767 6.991943, turned to 4.873558 0.892386 0.056195 -0.025693 -0.111537 4.997988 1.117039 -3.895978 -0.130215.
+
+### 8049-1: hose-lq6-segment-2-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.099757 0.133767 6.991943 2.999121 -0.085082 0.034582 -0.036402 -0.114397 2.998551 -0.062816 -3.995887 -0.086581 4-4cyli.dat
+```
+
+is read with its part at 20.349828 0.133767 6.991943, turned to 2.924134 0.892386 0.033717 -0.015416 -0.111537 2.998793 0.670224 -3.895978 -0.078129.
+
+### 8049-1: hose-lq6-segment-3-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.213245 0.285856 9.982896 4.995485 -0.142239 0.116156 -0.124601 -0.191124 4.99273 -0.172057 -3.991325 -0.243216 4-4cyli.dat
+```
+
+is read with its part at 19.713516 0.285856 9.982896, turned to 4.887227 0.839517 0.113639 -0.065897 -0.186982 4.994095 1.053883 -3.904828 -0.21471.
+
+### 8049-1: hose-lq6-segment-3-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.213245 0.285856 9.982896 2.997291 -0.142239 0.069693 -0.074761 -0.191124 2.995638 -0.103234 -3.991325 -0.145929 4-4cyli.dat
+```
+
+is read with its part at 19.713516 0.285856 9.982896, turned to 2.932336 0.839517 0.068183 -0.039539 -0.186982 2.996457 0.63233 -3.904828 -0.128826.
+
+### 8049-1: hose-lq6-segment-4-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.372563 0.499576 12.967923 4.990406 -0.203595 0.176159 -0.193411 -0.273674 4.984523 -0.241748 -3.983854 -0.351419 4-4cyli.dat
+```
+
+is read with its part at 19.123049 0.499576 12.967923, turned to 4.900298 0.782371 0.172978 -0.108965 -0.268732 4.987504 0.987529 -3.91192 -0.308026.
+
+### 8049-1: hose-lq6-segment-4-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.372563 0.499576 12.967923 2.994243 -0.203595 0.105696 -0.116046 -0.273674 2.990714 -0.145049 -3.983854 -0.210851 4-4cyli.dat
+```
+
+is read with its part at 19.123049 0.499576 12.967923, turned to 2.940178 0.782371 0.103788 -0.065378 -0.268732 2.992503 0.592517 -3.91192 -0.184815.
+
+### 8049-1: hose-lq6-segment-5-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.582992 0.782129 15.944067 4.982872 -0.27062 0.237637 -0.268034 -0.364016 4.972017 -0.31488 -3.972618 -0.471781 4-4cyli.dat
+```
+
+is read with its part at 18.583689 0.782129 15.944067, turned to 4.912806 0.719471 0.234296 -0.155187 -0.358897 4.977399 0.916655 -3.916758 -0.413048.
+
+### 8049-1: hose-lq6-segment-5-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.582992 0.782129 15.944067 2.989723 -0.27062 0.142582 -0.16082 -0.364016 2.98321 -0.188928 -3.972618 -0.283068 4-4cyli.dat
+```
+
+is read with its part at 18.583689 0.782129 15.944067, turned to 2.947684 0.719471 0.140577 -0.093112 -0.358897 2.986439 0.549993 -3.916758 -0.247828.
+
+### 8049-1: hose-lq6-segment-6-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.84866 1.13924 18.907758 4.972417 -0.343677 0.30062 -0.349521 -0.462709 4.954093 -0.391031 -3.956668 -0.605463 4-4cyli.dat
+```
+
+is read with its part at 18.099567 1.13924 18.907758, turned to 4.924429 0.650338 0.297719 -0.205406 -0.458243 4.962806 0.841312 -3.918483 -0.530959.
+
+### 8049-1: hose-lq6-segment-6-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 0.84866 1.13924 18.907758 2.98345 -0.343677 0.180372 -0.209713 -0.462709 2.972456 -0.234618 -3.956668 -0.363278 4-4cyli.dat
+```
+
+is read with its part at 18.099567 1.13924 18.907758, turned to 2.954657 0.650338 0.178631 -0.123244 -0.458243 2.977684 0.504788 -3.918483 -0.318575.
+
+### 8049-1: hose-lq6-segment-7-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 1.175423 1.578991 21.854192 4.958356 -0.42428 0.364983 -0.439345 -0.57186 4.929057 -0.47083 -3.934514 -0.75577 4-4cyli.dat
+```
+
+is read with its part at 17.676537 1.578991 21.854192, turned to 4.934976 0.573356 0.363262 -0.260392 -0.569163 4.94223 0.760401 -3.915961 -0.665139.
+
+### 8049-1: hose-lq6-segment-7-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 1.175423 1.578991 21.854192 2.975014 -0.42428 0.21899 -0.263607 -0.57186 2.957434 -0.282498 -3.934514 -0.453462 4-4cyli.dat
+```
+
+is read with its part at 17.676537 1.578991 21.854192, turned to 2.960986 0.573356 0.217957 -0.156235 -0.569163 2.965338 0.456241 -3.915961 -0.399084.
+
+### 8049-1: hose-lq6-segment-8-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 1.571077 2.112187 24.776754 4.939549 -0.515573 0.430339 -0.53995 -0.695884 4.893997 -0.556155 -3.903507 -0.929299 4-4cyli.dat
+```
+
+is read with its part at 17.322375 2.112187 24.776754, turned to 4.944315 0.485247 0.430754 -0.321132 -0.696555 4.913061 0.671287 -3.907273 -0.822363.
+
+### 8049-1: hose-lq6-segment-8-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 1.571077 2.112187 24.776754 2.963729 -0.515573 0.258203 -0.32397 -0.695884 2.936398 -0.333693 -3.903507 -0.557579 4-4cyli.dat
+```
+
+is read with its part at 17.322375 2.112187 24.776754, turned to 2.966588 0.485247 0.258452 -0.192679 -0.696555 2.947836 0.402772 -3.907273 -0.493417.
+
+### 8049-1: hose-lq6-segment-9-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 2.044532 2.751084 27.666462 4.915397 -0.61573 0.496015 -0.652104 -0.832174 4.84684 -0.643146 -3.862098 -1.123437 4-4cyli.dat
+```
+
+is read with its part at 17.04599 2.751084 27.666462, turned to 4.951327 0.387434 0.499641 -0.389205 -0.838257 4.873369 0.57696 -3.890329 -1.000316.
+
+### 8049-1: hose-lq6-segment-9-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 2.044532 2.751084 27.666462 2.949238 -0.61573 0.297609 -0.391263 -0.832174 2.908104 -0.385888 -3.862098 -0.674062 4-4cyli.dat
+```
+
+is read with its part at 17.04599 2.751084 27.666462, turned to 2.970796 0.387434 0.299784 -0.233524 -0.838257 2.924022 0.346176 -3.890329 -0.600189.
+
+### 8049-1: hose-lq6-segment-10-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 2.598564 3.499933 30.515325 4.885309 -0.723509 0.561426 -0.77673 -0.979451 4.785036 -0.728317 -3.808497 -1.337248 4-4cyli.dat
+```
+
+is read with its part at 16.850141 3.499933 30.515325, turned to 4.955042 0.280795 0.56944 -0.465975 -0.993432 4.820748 0.480024 -3.86286 -1.198384.
+
+### 8049-1: hose-lq6-segment-10-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 2.598564 3.499933 30.515325 2.931185 -0.723509 0.336856 -0.466038 -0.979451 2.871021 -0.43699 -3.808497 -0.802349 4-4cyli.dat
+```
+
+is read with its part at 16.850141 3.499933 30.515325, turned to 2.973025 0.280795 0.341664 -0.279585 -0.993432 2.892448 0.288015 -3.86286 -0.71903.
+
+### 8049-1: hose-lq6-segment-11-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 3.244073 4.374035 33.308497 4.847104 -0.84468 0.624409 -0.917877 -1.145732 4.701574 -0.8143 -3.736476 -1.58282 4-4cyli.dat
+```
+
+is read with its part at 16.74582 4.374035 33.308497, turned to 4.955093 0.15914 0.63832 -0.552896 -1.171258 4.748591 0.37598 -3.819721 -1.429487.
+
+### 8049-1: hose-lq6-segment-11-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 3.244073 4.374035 33.308497 2.908262 -0.84468 0.374645 -0.550726 -1.145732 2.820944 -0.48858 -3.736476 -0.949692 4-4cyli.dat
+```
+
+is read with its part at 16.74582 4.374035 33.308497, turned to 2.973055 0.15914 0.382992 -0.331738 -1.171258 2.849154 0.225588 -3.819721 -0.857692.
+
+### 8049-1: hose-lq6-segment-12-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 3.991966 5.38869 36.028072 4.800158 -0.976998 0.682543 -1.075555 -1.327844 4.591957 -0.895357 -3.642766 -1.856899 4-4cyli.dat
+```
+
+is read with its part at 16.743782 5.38869 36.028072, turned to 4.950118 0.024084 0.703866 -0.651103 -1.369327 4.652311 0.269072 -3.756568 -1.691327.
+
+### 8049-1: hose-lq6-segment-12-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 3.991966 5.38869 36.028072 2.880095 -0.976998 0.409526 -0.645333 -1.327844 2.755174 -0.537214 -3.642766 -1.114139 4-4cyli.dat
+```
+
+is read with its part at 16.743782 5.38869 36.028072, turned to 2.970071 0.024084 0.42232 -0.390662 -1.369327 2.791386 0.161444 -3.756568 -1.014796.
+
+### 8049-1: hose-lq6-segment-13-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 4.845112 6.548716 38.656955 4.744566 -1.117064 0.733361 -1.248378 -1.521685 4.452045 -0.964698 -3.524781 -2.154409 4-4cyli.dat
+```
+
+is read with its part at 16.847013 6.548716 38.656955, turned to 4.939039 -0.121496 0.76342 -0.76073 -1.584057 4.52742 0.164874 -3.669256 -1.979813.
+
+### 8049-1: hose-lq6-segment-13-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 4.845112 6.548716 38.656955 2.84674 -1.117064 0.440017 -0.749027 -1.521685 2.671227 -0.578819 -3.524781 -1.292645 4-4cyli.dat
+```
+
+is read with its part at 16.847013 6.548716 38.656955, turned to 2.963424 -0.121496 0.458052 -0.456438 -1.584057 2.716452 0.098924 -3.669256 -1.187887.
+
+### 8049-1: hose-lq6-segment-14-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 5.810892 7.865119 41.170838 4.679551 -1.265781 0.772263 -1.436463 -1.728694 4.273589 -1.019006 -3.375923 -2.477913 4-4cyli.dat
+```
+
+is read with its part at 17.06285 7.865119 41.170838, turned to 4.921237 -0.279137 0.812148 -0.881626 -1.817976 4.365153 0.064522 -3.55028 -2.299099.
+
+### 8049-1: hose-lq6-segment-14-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 5.810892 7.865119 41.170838 2.807731 -1.265781 0.463358 -0.861878 -1.728694 2.564153 -0.611403 -3.375923 -1.486748 4-4cyli.dat
+```
+
+is read with its part at 17.06285 7.865119 41.170838, turned to 2.952742 -0.279137 0.487289 -0.528976 -1.817976 2.619092 0.038714 -3.55028 -1.37946.
+
+### 8049-1: hose-lq6-segment-15-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 6.895319 9.34752 43.540093 4.604721 -1.423348 0.792814 -1.639047 -1.949826 4.045802 -1.053597 -3.187428 -2.828946 4-4cyli.dat
+```
+
+is read with its part at 17.397266 9.34752 43.540093, turned to 4.896224 -0.449774 0.843003 -1.012959 -2.07326 4.153598 -0.030115 -3.389209 -2.652729.
+
+### 8049-1: hose-lq6-segment-15-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 6.895319 9.34752 43.540093 2.762833 -1.423348 0.475689 -0.983428 -1.949826 2.427481 -0.632158 -3.187428 -1.697368 4-4cyli.dat
+```
+
+is read with its part at 17.397266 9.34752 43.540093, turned to 2.937734 -0.449774 0.505803 -0.607775 -2.07326 2.492159 -0.018069 -3.389209 -1.591638.
+
+### 8049-1: hose-lq6-segment-16-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 8.101696 11.001676 45.730407 4.52332 -1.582046 0.791056 -1.847857 -2.173904 3.767688 -1.060661 -2.959512 -3.190417 4-4cyli.dat
+```
+
+is read with its part at 17.853541 11.001676 45.730407, turned to 4.864594 -0.625581 0.850739 -1.150381 -2.33792 3.889665 -0.11113 -3.1828 -3.024359.
+
+### 8049-1: hose-lq6-segment-16-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 8.101696 11.001676 45.730407 2.713992 -1.582046 0.474633 -1.108714 -2.173904 2.260613 -0.636397 -2.959512 -1.91425 4-4cyli.dat
+```
+
+is read with its part at 17.853541 11.001676 45.730407, turned to 2.918757 -0.625581 0.510443 -0.690228 -2.33792 2.333799 -0.066678 -3.1828 -1.814615.
+
+### 8049-1: hose-lq6-segment-17-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 9.420337 12.816357 47.72104 4.44043 -1.733157 0.765116 -2.052079 -2.390102 3.44326 -1.035157 -2.696483 -3.543805 4-4cyli.dat
+```
+
+is read with its part at 18.421852 12.816357 47.72104, turned to 4.828546 -0.796856 0.831991 -1.286726 -2.599009 3.575135 -0.171695 -2.932169 -3.395025.
+
+### 8049-1: hose-lq6-segment-17-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 9.420337 12.816357 47.72104 2.664258 -1.733157 0.45907 -1.231247 -2.390102 2.065956 -0.621094 -2.696483 -2.126283 4-4cyli.dat
+```
+
+is read with its part at 18.421852 12.816357 47.72104, turned to 2.897127 -0.796856 0.499195 -0.772035 -2.599009 2.145081 -0.103017 -2.932169 -2.037015.
+
+### 8049-1: hose-lq6-segment-18-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 10.844108 14.784092 49.479879 4.358802 -1.874914 0.709835 -2.246085 -2.596444 3.068093 -0.977725 -2.39387 -3.883676 4-4cyli.dat
+```
+
+is read with its part at 19.095372 14.784092 49.479879, turned to 4.790291 -0.961137 0.780104 -1.416911 -2.853473 3.203125 -0.213243 -2.630845 -3.759179.
+
+### 8049-1: hose-lq6-segment-18-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 10.844108 14.784092 49.479879 2.615281 -1.874914 0.425901 -1.347651 -2.596444 1.840856 -0.586635 -2.39387 -2.330205 4-4cyli.dat
+```
+
+is read with its part at 19.095372 14.784092 49.479879, turned to 2.874174 -0.961137 0.468062 -0.850147 -2.853473 1.921875 -0.127946 -2.630845 -2.255507.
+
+### 8049-1: hose-lq6-segment-19-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 12.361303 16.891173 50.983026 4.284341 -1.999322 0.627496 -2.418755 -2.781697 2.655137 -0.891092 -2.062114 -4.190047 4-4cyli.dat
+```
+
+is read with its part at 19.861962 16.891173 50.983026, turned to 4.753361 -1.10833 0.69619 -1.533144 -3.086218 2.784846 -0.234575 -2.28786 -4.093892.
+
+### 8049-1: hose-lq6-segment-19-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 12.361303 16.891173 50.983026 2.570605 -1.999322 0.376498 -1.451253 -2.781697 1.593082 -0.534655 -2.062114 -2.514028 4-4cyli.dat
+```
+
+is read with its part at 19.861962 16.891173 50.983026, turned to 2.852017 -1.10833 0.417714 -0.919886 -3.086218 1.670907 -0.140745 -2.28786 -2.456335.
+
+### 8049-1: hose-lq6-segment-20-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 13.949708 19.109844 52.228395 4.223293 -2.098226 0.528589 -2.559372 -2.934803 2.231842 -0.783209 -1.723896 -4.442913 4-4cyli.dat
+```
+
+is read with its part at 20.699955 19.109844 52.228395, turned to 4.721737 -1.227448 0.590975 -1.627737 -3.281176 2.348446 -0.235969 -1.927355 -4.37442.
+
+### 8049-1: hose-lq6-segment-20-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 13.949708 19.109844 52.228395 2.533976 -2.098226 0.317154 -1.535623 -2.934803 1.339105 -0.469925 -1.723896 -2.665748 4-4cyli.dat
+```
+
+is read with its part at 20.699955 19.109844 52.228395, turned to 2.833042 -1.227448 0.354585 -0.976642 -3.281176 1.409067 -0.141581 -1.927355 -2.624652.
+
+### 8049-1: hose-lq6-segment-21-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 15.588542 21.4139 53.228786 4.178127 -2.17011 0.423174 -2.664717 -3.053768 1.821193 -0.665239 -1.397341 -4.63726 4-4cyli.dat
+```
+
+is read with its part at 21.588429 21.4139 53.228786, turned to 4.697726 -1.315231 0.475801 -1.69758 -3.43354 1.919148 -0.222697 -1.571117 -4.592438.
+
+### 8049-1: hose-lq6-segment-21-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 15.588542 21.4139 53.228786 2.506876 -2.17011 0.253904 -1.59883 -3.053768 1.092716 -0.399144 -1.397341 -2.782356 4-4cyli.dat
+```
+
+is read with its part at 21.588429 21.4139 53.228786, turned to 2.818636 -1.315231 0.28548 -1.018548 -3.43354 1.151489 -0.133619 -1.571117 -2.755463.
+
+### 8049-1: hose-lq6-segment-22-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 17.259423 23.781488 53.998295 4.148016 -2.218495 0.312626 -2.737986 -3.145282 1.426109 -0.545344 -1.083013 -4.7821 4-4cyli.dat
+```
+
+is read with its part at 22.509191 23.781488 53.998295, turned to 4.681824 -1.374906 0.352858 -1.743379 -3.550048 1.50107 -0.202872 -1.222386 -4.756289.
+
+### 8049-1: hose-lq6-segment-22-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 17.259423 23.781488 53.998295 2.488809 -2.218495 0.187576 -1.642792 -3.145282 0.855666 -0.327206 -1.083013 -2.86926 4-4cyli.dat
+```
+
+is read with its part at 22.509191 23.781488 53.998295, turned to 2.809094 -1.374906 0.211715 -1.046028 -3.550048 0.900643 -0.121723 -1.222386 -2.853773.
+
+### 8049-1: hose-lq6-segment-23-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 18.94859 26.197725 54.544963 4.131726 -2.245908 0.20307 -2.78268 -3.212584 1.057323 -0.430737 -0.789074 -4.882707 4-4cyli.dat
+```
+
+is read with its part at 23.448202 26.197725 54.544963, turned to 4.673662 -1.408929 0.229706 -1.767481 -3.633961 1.107219 -0.181384 -0.892572 -4.870452.
+
+### 8049-1: hose-lq6-segment-23-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 18.94859 26.197725 54.544963 2.479036 -2.245908 0.121842 -1.669608 -3.212584 0.634394 -0.258442 -0.789074 -2.929624 4-4cyli.dat
+```
+
+is read with its part at 23.448202 26.197725 54.544963, turned to 2.804197 -1.408929 0.137823 -1.060489 -3.633961 0.664332 -0.10883 -0.892572 -2.922271.
+
+### 8049-1: hose-lq6-segment-24-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 20.641248 28.646532 54.902417 4.128453 -2.254083 0.103654 -2.80152 -3.259831 0.731122 -0.327657 -0.529199 -4.945171 4-4cyli.dat
+```
+
+is read with its part at 24.390738 28.646532 54.902417, turned to 4.673019 -1.419105 0.117327 -1.771205 -3.689821 0.75699 -0.160396 -0.599003 -4.940972.
+
+### 8049-1: hose-lq6-segment-24-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 20.641248 28.646532 54.902417 2.477072 -2.254083 0.062193 -1.680912 -3.259831 0.438673 -0.196594 -0.529199 -2.967103 4-4cyli.dat
+```
+
+is read with its part at 24.390738 28.646532 54.902417, turned to 2.803811 -1.419105 0.070397 -1.062723 -3.689821 0.454194 -0.096238 -0.599003 -2.964583.
+
+### 8049-1: hose-lq6-segment-25-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 22.325504 31.119079 55.09371 4.136674 -2.245921 0.015293 -2.798444 -3.294248 0.446122 -0.237988 -0.302003 -4.980034 4-4cyli.dat
+```
+
+is read with its part at 25.324986 31.119079 55.09371, turned to 4.679263 -1.408945 0.017299 -1.75619 -3.72634 0.449975 -0.142439 -0.341615 -4.979681.
+
+### 8049-1: hose-lq6-segment-25-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 22.325504 31.119079 55.09371 2.482004 -2.245921 0.009176 -1.679067 -3.294248 0.267673 -0.142793 -0.302003 -2.98802 4-4cyli.dat
+```
+
+is read with its part at 25.324986 31.119079 55.09371, turned to 2.807558 -1.408945 0.01038 -1.053715 -3.72634 0.269985 -0.085463 -0.341615 -2.987808.
+
+### 8049-1: hose-lq6-segment-26-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 23.990792 33.611229 55.148274 4.15594 -2.222659 -0.054896 -2.775146 -3.321692 0.212036 -0.163472 -0.116573 -4.9952 4-4cyli.dat
+```
+
+is read with its part at 26.240259 33.611229 55.148274, turned to 4.692325 -1.380064 -0.061981 -1.722228 -3.750405 0.198128 -0.12652 -0.131618 -4.995688.
+
+### 8049-1: hose-lq6-segment-26-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 23.990792 33.611229 55.148274 2.493564 -2.222659 -0.032937 -1.665088 -3.321692 0.127222 -0.098083 -0.116573 -2.99712 4-4cyli.dat
+```
+
+is read with its part at 26.240259 33.611229 55.148274, turned to 2.815395 -1.380064 -0.037188 -1.033337 -3.750405 0.118877 -0.075912 -0.131618 -2.997413.
+
+### 8049-1: hose-lq6-segment-27-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 25.625061 36.123542 55.109817 4.187873 -2.183036 -0.09773 -2.72961 -3.349862 0.041715 -0.104653 0.014725 -4.998871 4-4cyli.dat
+```
+
+is read with its part at 27.124635 36.123542 55.109817, turned to 4.713506 -1.331126 -0.109996 -1.664605 -3.770314 0.016862 -0.109334 0.016573 -4.998762.
+
+### 8049-1: hose-lq6-segment-27-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 25.625061 36.123542 55.109817 2.512724 -2.183036 -0.058638 -1.637766 -3.349862 0.025029 -0.062792 0.014725 -2.999323 4-4cyli.dat
+```
+
+is read with its part at 27.124635 36.123542 55.109817, turned to 2.828104 -1.331126 -0.065998 -0.998763 -3.770314 0.010117 -0.065601 0.016573 -2.999257.
+
+### 8049-1: hose-lq6-segment-28-outside
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 27.21084 38.665527 55.032125 4.239113 -2.118826 -0.098397 -2.650711 -3.390126 -0.043401 -0.060428 0.071141 -4.998843 4-4cyli.dat
+```
+
+is read with its part at 27.960589 38.665527 55.032125, turned to 4.747079 -1.252499 -0.110188 -1.567907 -3.796359 -0.068535 -0.08315 0.079666 -4.998316.
+
+### 8049-1: hose-lq6-segment-28-bore
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Re-placed with the cap hose-lq6-valve-end-cap moves: see that entry.
+
+In `8049 - pneumaticHoseLQ-6.ldr`, the line
+
+```
+1 16 27.21084 38.665527 55.032125 2.543468 -2.118826 -0.059038 -1.590427 -3.390126 -0.026041 -0.036257 0.071141 -2.999306 4-4cyli.dat
+```
+
+is read with its part at 27.960589 38.665527 55.032125, turned to 2.848247 -1.252499 -0.066112 -0.940744 -3.796359 -0.041121 -0.04989 0.079666 -2.99899.
 
 ### 8110-1: crane-shaft-universal-joint-whole
 
@@ -624,6 +2205,78 @@ In `8258 - m-1g''''.ldr` (p2103 62520), the line
 ```
 
 is read with its part at 0 0 -50, turned to -1 0 0 0 0.906106 0.42305 0 0.42305 -0.906106.
+
+### 8273-1: slew-gear-train
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+The slew's drive from the rear knob to the turntable is missing. Book 1 step 30's sub-build, page 33 (step 6; https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4515182.pdf#page=33), takes 2 axles 3, a 12 tooth double bevel, an 8 tooth gear and a black connector 32184: an axle 3 through the connector's end (sub-step 1), an axle 3 with the double bevel at its bottom pushed up through the connector's middle pin hole (sub-step 2), the 8 tooth gear on its top (sub-step 3); step 7 puts the second 9 hole beam on, so the connector sits between the frame's two beams; step 32, page 36 (…#page=36), shows the 8 tooth gear at the 56 tooth turntable's rim. The file has none of the five parts: the rear knob's 12 tooth double bevel p136 and the turntable top p212 mesh nothing, and the superstructure slews freely. The parts list (book 2, pages 47 and 48, …4515474.pdf#page=48) counts 9 12 tooth double bevels (4211634), 6 8 tooth gears (4211432) and 29 axles 3 (4211815), and, by my reading of its picture, 14 of the black connector 4121667; the file places 8, 5, 27, and 13 black 32184. Each added part and what holds it, as read with the entry proposed: the connector p4018 (32184) lies between the frame's 9 hole beams p194 and p201 (x 20 and -20, z 211 to 389), its long side along z, its end axle holes at z 340 and 380 and its middle pin hole at z 360; the added horizontal axle 3 p4019 runs along x at (0, -120, 340) through the connector's end axle hole (axle in axle hole, rigid) and the two beams' holes at z 340 (axle in round hole); the file's own axle 7 p206 runs through the connector's other end axle hole at z 380 (rigid) and the beams' end holes. Two parallel axles through the connector and the two beams hold it: the connector, p4019, p206 and the beams read as one body, the frame (body 22), and turn as nothing against it. The upright axle 3 p4020 at x 0, z 360, y -90 to -150, turns in the connector's pin hole (axle in pin hole, revolute), 80 LDU from the turntable's axis at z 280. The double bevel p4021 at y -100 is fixed on it (rigid) and meshes p136 (bevel), as the front knob's p199 meshes p130; the 8 tooth gear p4022 at y -140, the teeth's height, is fixed on it (rigid) and meshes the turntable top p212 (spur, pitch radii 10 and 70, the 80). Their shrunk meshes (the collision test's) pass through nothing but the parts they are fixed to and the gears they mesh. With it, by name (check-functions --one, --proposed): fn4 partly, not-driven → works; fn5 partly, stay-forced (the front knob still carries the superstructure round, now by turning the free rear knob back through the slew drive, as the real one would if the rear knob weren't held; the arm's friction pins p473 and p474 still close its linkage). Direct probe: the rear knob turned 9.42 rad slews the superstructure 1.346 rad, its 7:1, the frame still; the front knob with p473 and p474 free turns the crown 0.389 rad against the superstructure (the worm's 24:1 gives 0.393) and the arm 0.44 rad, the superstructure 0.096. An earlier form of this entry (signed and then withdrawn, decision 684) hung the connector on p206 alone: p206 turns in round holes, so the new axle's assembly swung about it (1.5 rad when the rear knob turned) and the slew fell short; the axle 3 through the connector's other end, the parts list's second missing axle 3, is what fixes it.
+
+Added to the main model:
+
+```
+1 0 0 -120 360 1 0 0 0 0 -1 0 1 0 32184.dat
+1 71 0 -120 340 1 0 0 0 1 0 0 0 1 4519.dat
+1 71 0 -120 360 0 -1 0 1 0 0 0 0 1 4519.dat
+1 71 0 -100 360 -1 0 0 0 0 -1 0 -1 0 32270.dat
+1 71 0 -140 360 -1 0 0 0 0 -1 0 -1 0 3647.dat
+```
+
+### 8285-1: gear-on-the-worm-axle
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p610 3705), the line
+
+```
+1 0 40 40 40 1 0 0 0 1 0 0 0 1 3705.dat
+```
+
+is read with its part at 40 40 20.
+
+### 8285-1: gear-on-the-worm
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p611 3648b), the line
+
+```
+1 71 40 40 40 0 0 -1 0 1 0 1 0 0 3648b.dat
+```
+
+is read with its part at 40 40 20.
+
+### 8285-1: gear-on-the-worm-half-bush-1
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p612 32123b), the line
+
+```
+1 71 55 40 40 0 0 -1 0 1 0 1 0 0 32123b.dat
+```
+
+is read with its part at 55 40 20.
+
+### 8285-1: gear-on-the-worm-half-bush-2
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Book 1 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499315.pdf#page=43): step 5 builds the worm p602 4716 on its upright axle between two red connectors on the grey triangle; step 6 puts the 12 tooth gear on its axle below; step 7 slides the 24 tooth gear on its 4L axle, with its bush and half bush, through the triangle so that it stands against the worm, its teeth drawn on the worm's. In the file (8285 - chassis3.ldr) the 24 tooth gear p611 3648b and its axle p610 3705 stand one hole too far: the worm's axis 60 LDU from the gear's, in its plane, where they mesh at 40. The two triangles p592 and p614 (2905) the axle turns in each have a round hole 20 LDU nearer the worm (world x -40), so the axle, the gear and the two half bushes p612 and p613 32123b move one hole over (the file's own z 40 to 20), staying in both triangles; the 12 tooth gear p607 32270 then stands 44.7 LDU from the 24 tooth gear's axis, where a 12 and a 24 mesh at 45.
+
+In `8285 - chassis3.ldr` (p613 32123b), the line
+
+```
+1 71 25 40 40 0 0 -1 0 1 0 1 0 0 32123b.dat
+```
+
+is read with its part at 25 40 20.
 
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
@@ -720,6 +2373,188 @@ In `8840 - step4b.ldr` (p121 2851), the line
 ```
 
 is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629 0.777 0.
+
+### 8850-1: v6-piston-onto-its-rod-241
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.31 LDU up its bore from its rod's ball (p241 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.31 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.27 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p252 2851), the line
+
+```
+1 8 22.665 -11.957 40 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at 25.969 -14.73 40.
+
+### 8850-1: v6-piston-onto-its-rod-245
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.55 LDU up its bore from its rod's ball (p245 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.55 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.31 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p256 2851), the line
+
+```
+1 8 -21.601 -11.958 80 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at -25.087 -14.884 80.
+
+### 8850-1: v6-piston-onto-its-rod-246
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 5.84 LDU up its bore from its rod's ball (p246 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 5.84 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.01 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p253 2851), the line
+
+```
+1 8 34.155 -21.602 80 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at 38.626 -25.355 80.
+
+### 8850-1: v6-piston-onto-its-rod-249
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.39 LDU up its bore from its rod's ball (p249 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.39 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.88 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+
+In `8850 - Rally Support Truck Engine.ldr` (p255 2851), the line
+
+```
+1 8 -34.623 -22.889 120 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at -37.985 -25.711 120.
+
+### 8850-1: v6-rod-onto-its-bore-242
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file this connecting rod (40 LDU from its crank pin to its ball) is turned so that its ball end is 3.24 LDU to one side of its piston's bore, where the other five rods' balls lie within 1.9 LDU of theirs. Turned 4.69 degrees about its crank pin (its own origin, on the crankshaft's line), so that its ball lies on the bore's axis; its crank end stays where it is. Its piston (p257) then moves with it, in the next entry.
+
+In `8850 - Rally Support Truck Engine.ldr` (p242 2852), the line
+
+```
+1 7 -9.768 2.791 41 -0.766 0.643 0 0.643 0.766 0 0 0 -1 2852.dat
+```
+
+is read with its part at undefined, turned to -0.711 0.703 0 0.703 0.711 0 0 0 -1.
+
+### 8850-1: v6-piston-onto-its-rod-242
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. With its rod (p242) turned onto the bore's axis in the entry before, this piston moves 1.29 LDU down its bore (along its own axis only) so that the rod's ball lies in its socket.
+
+In `8850 - Rally Support Truck Engine.ldr` (p257 2851), the line
+
+```
+1 8 -36.921 -24.818 40 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at -37.905 -25.644 40.
+
+### 8851-1: bucket-link-left-to-lugs
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1062 4263), the line
+
+```
+1 7 -357.582 -18 -145.524 0.694 0 -0.72 0 1 0 0.72 0 0.694 4263.dat
+```
+
+is read with its part at -356.905443 -18 -146.156246, turned to 0.671448 0 -0.741076 0 1 0 0.741076 0 0.671448.
+
+### 8851-1: bucket-link-right-to-lugs
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1064 4263), the line
+
+```
+1 7 -357.582 -56 -145.524 -0.694 0 -0.72 0 -1 0 -0.72 0 0.694 4263.dat
+```
+
+is read with its part at -356.905443 -56 -146.156246, turned to -0.671448 0 -0.741076 0 -1 0 -0.741076 0 0.671448.
+
+### 8851-1: bucket-on-links-axle
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+The bucket p1070 (4700) hangs on the stick-tip axle p1077 by its two lower holes, and its two upper lug holes lie 1.320 LDU off the axle p1071 (3705) that runs through the links p1062 and p1064 (4263), past ALIGN_TOLERANCE, so the reading leaves the bucket unjoined to its links and it swings alone on p1077 (the 8851's functions 1 to 3). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4. The loop of bucket, links and rod misses by 1.3 LDU in the file: the lug hole is 83.544 LDU from p1077's axis, the links' far hole 60.007 from the rod axle p1060's, the two axes 60.007 apart. Turned 0.901 degrees about p1077's axis (the second of two turns; see bucket-links-axle-to-lugs), its lug holes lie on p1071's axis.
+
+In `8851 - arm.ldr` (p1070 4700), the line
+
+```
+1 14 -293.563 -37 -165.563 0 -0.963 0.27 1 0 0 0 0.27 0.963 4700.dat
+```
+
+is read with its part at -293.563 -37 -165.563, turned to 0 -0.967128 0.254819 1 0 0 0 0.254819 0.967128.
+
+### 8851-1: bucket-links-axle-to-lugs
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1071 3705), the line
+
+```
+1 0 -378.402 -36 -167.124 0 0.72 -0.694 1 0 0 0 -0.694 -0.72 3705.dat
+```
+
+is read with its part at -377.048885 -36 -168.388523, turned to 0 0.741076 -0.671448 1 0 0 0 -0.671448 -0.741076.
+
+### 8851-1: bucket-links-axle-bush-a
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1072 4265a), the line
+
+```
+1 7 -378.402 -67 -167.124 0.72 -0.694 0 0 0 1 -0.694 -0.72 0 4265a.dat
+```
+
+is read with its part at -377.048885 -67 -168.388523, turned to 0.741076 -0.671448 0 0 0 1 -0.671448 -0.741076 0.
+
+### 8851-1: bucket-links-axle-bush-b
+
+Signed off by orchestrator (decision 424), 2026-12-05.
+
+With the bucket's links, their axle and its two bushes: turned 1.769 degrees about the rod axle p1060's axis, so that the axle p1071 runs through the bucket's upper lug holes (see bucket-on-links-axle). By the booklet's page 10, arm step 4 (omr/instructions/8851-1/010.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8851): the bucket's two upper lugs are joined to the two links (4263) by an axle 4, and the links' other ends to the bucket cylinder's rod by another axle 4.
+
+In `8851 - arm.ldr` (p1073 4265a), the line
+
+```
+1 7 -378.402 -7 -167.124 0.72 0.694 0 0 0 -1 -0.694 0.72 0 4265a.dat
+```
+
+is read with its part at -377.048885 -7 -168.388523, turned to 0.741076 0.671448 0 0 0 -1 -0.671448 0.741076 0.
+
+### 8859-1: top-link-on-both-axles
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+The hitch's top link, a Technic brick 1 x 8 (3702), is placed at half-LDU coordinates and level, so its far hole lies 2.55 LDU off the axle p189 (3706) that should go through it, while its near hole is on p231 (3706), the far axle being 2 LDU lower. The booklet's scan 016 (omr/instructions/8859-1/016.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8859) shows the grey top link running from the tractor to the implement's yellow upright, joined at both ends, as a three-point hitch's top link is. Turned 0.95 degrees about x, its holes lie on both axles.
+
+In the main model (p116 3702), the line
+
+```
+1 7 -95 -100.5 139.5 0 0 1 0 1 0 -1 0 0 3702.dat
+```
+
+is read with its part at -95 -98.999 140.167, turned to 0 0 1 -0.016664 0.999861 0 -0.999861 -0.016664 0.
 
 ### 8868-1: rod-line-1368-on-its-piston
 
@@ -1210,6 +3045,174 @@ In `42000 - 42000.L3B.ldr` (p582 4255.dat), the line
 
 is read with its part at 20.4816 -120 -253.8116, turned to 1 -0.0051 0 0 0 -1 0.0051 1 0.
 
+### 42006-1: stick-shaft-driver-into-cup-p395
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p395 32494), the line
+
+```
+1 71 -19.0635 -241.5 -198.477 0.888906 -0.453342 0.0657819 -0.107713 -0.346421 -0.931875 0.445246 0.821263 -0.356766 32494.dat
+```
+
+is read with its part at -18.879251 -252.74643 -172.701599, turned to 0.891669 -0.447971 0.065178 -0.146286 -0.421395 -0.895002 0.4284 0.78851 -0.441276.
+
+### 42006-1: stick-shaft-driver-into-cup-p462
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p462 3707), the line
+
+```
+1 0 -12.1564 -339.346 -235.938 -0.0657819 0.0812339 -0.994522 0.931875 0.361355 -0.0321222 0.356766 -0.928883 -0.0994704 3707.dat
+```
+
+is read with its part at -12.035584 -346.72067 -219.036043, turned to -0.065178 0.075216 -0.995035 0.895002 0.445364 -0.02496 0.441276 -0.892184 -0.096346.
+
+### 42006-1: stick-shaft-driver-into-cup-p463
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p463 59443), the line
+
+```
+1 72 -6.89379 -413.896 -264.479 0.994522 0.0812339 -0.0657819 0.0321222 0.361355 0.931875 0.0994704 -0.928883 0.356766 59443.dat
+```
+
+is read with its part at -6.821299 -418.32082 -254.337827, turned to 0.995035 0.075216 -0.065178 0.02496 0.445364 0.895002 0.096346 -0.892184 0.441276.
+
+### 42006-1: stick-shaft-driver-into-cup-p464
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p464 32209), the line
+
+```
+1 72 -3.14428 -467.013 -284.815 0.0657819 0.0812339 0.994522 -0.931875 0.361355 0.0321222 -0.356766 -0.928883 0.0994704 32209.dat
+```
+
+is read with its part at -3.106224 -469.336003 -279.490894, turned to 0.065178 0.075216 0.995035 -0.895002 0.445364 0.02496 -0.441276 -0.892184 0.096346.
+
+### 42006-1: stick-shaft-driver-into-cup-p465
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p465 62520), the line
+
+```
+1 71 1 -525.721 -307.291 0.994522 0.0812339 -0.0657819 0.0321222 0.361355 0.931875 0.0994704 -0.928883 0.356766 62520.dat
+```
+
+is read with its part at 1 -525.721 -307.291, turned to 0.995035 0.075216 -0.065178 0.02496 0.445364 0.895002 0.096346 -0.892184 0.441276.
+
+### 42006-1: stick-shaft-driver-into-cup-p467
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the stick drive's shaft (driver, axles, joiner, up to the universal joint p465 62520) lies with its driver's ball 28.3 LDU from the cup p393 92906's middle, so no ball joint is read and the drive stops at the pivot (function 3). The shaft turned 5.285 degrees about the universal joint p465 62520's centre, which stays where it is, puts the ball 2.06 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p467 62519), the line
+
+```
+1 71 1 -525.721 -307.291 0.994522 0 -0.104529 0.0321222 0.951611 0.305622 0.0994704 -0.307306 0.946398 62519.dat
+```
+
+is read with its part at 1 -525.721 -307.291, turned to 0.995035 -0.003318 -0.099472 0.02496 0.975824 0.217129 0.096346 -0.218534 0.971062.
+
+### 42006-1: grab-shaft-driver-into-cup-p411
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p411 32494), the line
+
+```
+1 71 20.0928 -253.214 -171.477 0.00935558 -0.996341 -0.0931355 -0.648393 0.0648959 -0.758536 0.761247 0.0675263 -0.64494 32494.dat
+```
+
+is read with its part at 20.831684 -252.187386 -172.803862, turned to 0.010128 -0.995989 -0.09674 -0.642198 0.067714 -0.763544 0.766471 0.069903 -0.638468.
+
+### 42006-1: grab-shaft-driver-into-cup-p431
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p431 59443), the line
+
+```
+1 72 12.1763 -317.69 -226.297 -0.994522 -0.0474549 -0.0931355 0.0400013 0.6504 -0.758538 0.0965717 -0.758108 -0.644938 59443.dat
+```
+
+is read with its part at 12.608817 -317.089059 -227.0737, turned to -0.994141 -0.048214 -0.09674 0.043053 0.644317 -0.763546 0.099144 -0.763237 -0.638466.
+
+### 42006-1: grab-shaft-driver-into-cup-p432
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p432 4519), the line
+
+```
+1 71 14.9703 -294.934 -206.948 -0.0931355 -0.0474549 0.994522 -0.758538 0.6504 -0.0400013 -0.644938 -0.758108 -0.0965717 4519.dat
+```
+
+is read with its part at 15.510948 -294.182815 -207.918873, turned to -0.09674 -0.048214 0.994141 -0.763546 0.644317 -0.043053 -0.638466 -0.763237 -0.099144.
+
+### 42006-1: grab-shaft-driver-into-cup-p433
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p433 32209), the line
+
+```
+1 72 6.86762 -360.927 -263.058 -0.0931355 -0.0474549 0.994522 -0.758538 0.6504 -0.0400013 -0.644938 -0.758108 -0.0965717 32209.dat
+```
+
+is read with its part at 7.094692 -360.611504 -263.465767, turned to -0.09674 -0.048214 0.994141 -0.763546 0.644317 -0.043053 -0.638466 -0.763237 -0.099144.
+
+### 42006-1: grab-shaft-driver-into-cup-p434
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p434 62520), the line
+
+```
+1 71 1 -408.715 -303.689 0.994522 -0.0474549 0.0931355 -0.0400013 0.6504 0.758538 -0.0965717 -0.758108 0.644938 62520.dat
+```
+
+is read with its part at 1 -408.715 -303.689, turned to 0.994141 -0.048214 0.09674 -0.043053 0.644317 0.763546 -0.099144 -0.763237 0.638466.
+
+### 42006-1: grab-shaft-driver-into-cup-p436
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet 1, steps 8 to 11, pages 52 and 53 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037216.pdf#page=53): each CV joint's driver (32494) at the boom's base is plugged into its cup (92906), whose 12 tooth bevel the pivot's idler drives. In the file the grab drive's shaft (driver, axles, joiner, up to the universal joint p434 62520) lies with its driver's ball 2.50 LDU from the cup p410 92906's middle, so no ball joint is read and the drive stops at the pivot (function 4). The shaft turned 0.512 degrees about the universal joint p434 62520's centre, which stays where it is, puts the ball 1.67 LDU from the cup's middle, along the shaft (its length as built).
+
+In `42006 - 42006.L3B.ldr` (p436 62519), the line
+
+```
+1 71 1 -408.715 -303.689 0.994522 0 0.104529 -0.0400013 0.923879 0.380587 -0.0965717 -0.382683 0.918818 62519.dat
+```
+
+is read with its part at 1 -408.715 -303.689, turned to 0.994141 0.00096 0.108085 -0.043053 0.920732 0.387811 -0.099144 -0.390192 0.91538.
+
 ### 42038-1: rear-left-tread-on-its-unit
 
 Signed off by Erik, 2026-11-18.
@@ -1324,6 +3327,34 @@ is read with its part at 0 -110 -380.
 
 In the real set the hatch is fixed on its two pins, not hinged; what that means for fn 9 is the audit's table for Erik.
 
+### 42064-1: tail-bevel-onto-its-mate
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Book page 10, step 17, parts 5 and 6 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6195824.pdf#page=10): in the helicopter's tail frame an axle 5 with a 12 tooth bevel gear on its end, then an axle 4 with stop pushed through a second 12 tooth bevel gear, the two gears face to face in mesh, with the tail rotor (6041) on the axle 4's other end. In the file (42064 - helico.ldr) the axle 5's gear (p1324) has its cone tip where the two axes cross, but the axle 4's gear (p1326) is 22 LDU from the crossing where its cone wants 17: 5 LDU out along its axle, so its tip is 5 LDU short and the pair is not read as meshing (decision 630's count). Moved 5 LDU along its axle 4 (x, in the sub-build) towards the other gear; it stays on the axle (from -30 to 50).
+
+In `42064 - helico.ldr` (p1326 6589), the line
+
+```
+1 19 -22 -40 160 0 0 1 0 1 0 -1 0 0 6589.dat
+```
+
+is read with its part at -17 -40 160.
+
+### 42069-1: roof-bevel-inside-the-fork
+
+Signed off by orchestrator (decision 424), 2026-12-04.
+
+Page 100 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=100), step 145: the parts box holds the small linear actuator, the 11L axle and the two tan bevel gears; sub-step 3 at 1:1 draws the 20 tooth bevel on the axle inside the actuator's fork, flat against one prong's inner face, its teeth on the 12 tooth gear at the fork's middle, with nothing between gear and prong. In the file the gear (p568, the embedded copy of 32198) stands at x -22 on the 11L axle p563 23948, its teeth from x -25 to -15, 5 LDU into the left prong of the actuator p564 92693c01 (the prongs, by the LDraw shapes, at x -30 to -20 and 20 to 30). At x -17 its back face lies on the prong's inner face at -20, on the same axle; nothing else holds it.
+
+In the main model (p568 42069 - 32198), the line
+
+```
+1 19 -22 -290 80 0 0 -1 0 1 0 1 0 0 42069 - 32198.dat
+```
+
+is read with its part at -17 -290 80.
+
 ### 42070-1: rear-differential-ring-faces-back
 
 Signed off by Erik, 2026-11-16.
@@ -1365,6 +3396,34 @@ In the main model, the line
 ```
 
 is read with its part at 0 -256 -390.
+
+### 42076-1: ramp-joint-end-left-on-actuator-input
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet step 188, page 122 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6225298.pdf#page=122): each universal joint's end is pushed straight onto its small linear actuator's input, in line with it. In the file the actuator (92693c01) and its input (92695) are turned 156.5 degrees about x, and the joint's end (62520), placed at the same point, 153.1 degrees: 3.36 degrees off, so its axle hole lies across the input's axle end and no connection is read (decision 630's count; the ramp's function 3 is not driven). Given the actuator's own turn, normalized, and kept where it is, the end's hole lies on the input's axis.
+
+In `42076 - hover.ldr` (p569 62520), the line
+
+```
+1 71 -20 -140 -240 1 0 0 0 -0.892 0.451 0 -0.451 -0.892 62520.dat
+```
+
+is read with its part at -20 -140 -240, turned to 1 0 0 0 -0.917324 0.398141 0 -0.398141 -0.917324.
+
+### 42076-1: ramp-joint-end-right-on-actuator-input
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Booklet step 188, page 122 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6225298.pdf#page=122): each universal joint's end is pushed straight onto its small linear actuator's input, in line with it. In the file the actuator (92693c01) and its input (92695) are turned 156.5 degrees about x, and the joint's end (62520), placed at the same point, 153.1 degrees: 3.36 degrees off, so its axle hole lies across the input's axle end and no connection is read (decision 630's count; the ramp's function 3 is not driven). Given the actuator's own turn, normalized, and kept where it is, the end's hole lies on the input's axis.
+
+In `42076 - hover.ldr` (p578 62520), the line
+
+```
+1 71 260 -140 -240 1 0 0 0 -0.892 0.451 0 -0.451 -0.892 62520.dat
+```
+
+is read with its part at 260 -140 -240, turned to 1 0 0 0 -0.917324 0.398141 0 -0.398141 -0.917324.
 
 ### 42077-1: rear-half-shaft-inner-ball-level
 
@@ -1473,9 +3532,9 @@ is read with its part at 0 -80 -80.
 
 ### 42083-1: speed-key-in-its-hole
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-04.
 
-The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. Book 2 page 310 (42083-1-2.pdf) shows it in place: the axle goes 3 to 4 studs into a hole above and behind the left rear hub, likely the 59443 p2099, into the shaft under the wing (docs/audits, the build-step answers; medium, measured on a perspective picture). Placed with the axle along that hole's line (x, at y -143, z 440), 3.5 studs (70 LDU) in from its outer face at x 210, its tip at x 140; the key's turn about the axle is as built.
+The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. The second booklet (omr/instructions/42083-1-2.pdf) draws it in place on page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310): behind the left rear wheel, with a two-way turning arrow on it and one at the wing, its inset showing the axle going into the structure there. Steps 504 to 512 (pages 28 to 31: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=28, #page=29, #page=30, #page=31) show the hole: step 504 puts a yellow 7L axle through the wing's cranks, step 506 fits a yellow 2L axle connector on its end, and step 512's picture has that yellow end standing out beside the left rear wheel. In the file these are p1934 4519, p1938 59443 and p1906 59443, all yellow, on the line y -143, z 420 along x. Placed with the key's axle on that line, its tip at x 130 (one stud into p1938) and its outer end at x 350; the key's turn about the axle is as built. On its way the axle passes through the round cross hole of the blue p1768 (15100, in 42083 - chiron.ldr), which runs along the same line from x 150 to 170, its pin down in the frame p1765: a guide for the key, not in its way (by the LDraw shapes; the reading joins them by a revolute).
 
 In the main model, the line
 
@@ -1483,7 +3542,21 @@ In the main model, the line
 1 272 426 -10 365 0.866 0 -0.5 0 1 0 0.5 0 0.866 42083 - startkey.ldr
 ```
 
-is read with its part at 250 -123 420, turned to 0 0 -1 0 1 0 1 0 0.
+is read with its part at 240 -123 400, turned to 0 0 -1 0 1 0 1 0 0.
+
+### 42083-1: ring-p398-in-its-catch
+
+Signed off by orchestrator (decision 424), 2026-12-02.
+
+The gearbox's rotary catch p410 (35188, at 190 -30 30 in 42083 - gearbox.ldr, the file's step 57) faces its driving ring p398 (18947, on the driving hub 26287 at 190 -70 30) at 90 degrees. The catch's rim is a cam, measured from its shape (s\35188s01.dat; see camAt in src/shift.ts): from about 50 to 130 degrees it is a slot 5 to 15 LDU along the catch's axis, so a ring it faces there is held 10 LDU along, and can't stand in its middle as the file draws p398. The catch's other ring, p399, faces it at 180 degrees in its middle, as the cam puts it; 15 of the 16 rings round the 10 rotary catches in the sets stand where the cam puts them, and the 42115's four all do. As drawn, no gear is engaged on that catch, which a sequential box at rest should not have. Book 1 steps 90 to 93 (pages 74 and 75, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=75) fit the four rings and then the two orange catches among them; the pictures don't show a half stud's offset either way, so the shape decides: p398 is moved 10 LDU along its axle, the way the cam holds it (its click place -10, z 30 to 40 in the submodel), towards the clutch gear 35185 at z 70, which it then locks.
+
+In `42083 - gearbox.ldr` (p398 18947), the line
+
+```
+1 72 190 -70 30 -1 0 0 0 1 0 0 0 -1 18947.dat
+```
+
+is read with its part at 190 -70 40.
 
 ### 42093-1: no-12-tooth-on-the-engine-shaft
 
@@ -1566,6 +3639,20 @@ In `42099 - rearaxle.ldr` (p46 6589), the line
 ```
 
 is read with its part at -17 -40 0.
+
+### 42100-1: stick-shaft-axle-through-toggle
+
+Signed off by orchestrator (decision 424), 2026-12-08.
+
+Book 2, step 577, page 74 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=74): an axle 4 is pushed through the double toggle joint (87408), with the universal joint's end (62520) on one end and a 12 tooth bevel gear (6589) on the other, all in one line. In the file the sub-build (42100 - arm3b.ldr) is turned 36.87 degrees about x throughout (0.8 and 0.6), but its axle 4 is turned 45 degrees (0.707): 8.13 degrees off, so it lies in neither the joint's end nor the bevel (decision 630's count), the bevel is read as fixed to the toggle joint, and the axle and its long pin are loose. Given the sub-build's turn and moved 7.07 LDU onto the line through the toggle joint's hole (which passes through the bevel's middle and the joint end's hole, both found on it to the last digit), with its middle where its old middle falls on that line, it fills the joint's hole and passes through the toggle joint and the bevel.
+
+In `42100 - arm3b.ldr` (p3388 3705), the line
+
+```
+1 0 0 35.355 24.645 0 0 -1 -0.707 0.707 0 0.707 0.707 0 3705.dat
+```
+
+is read with its part at 0 29.698 20.402, turned to 0 0 -1 -0.6 0.8 0 0.8 0.6 0.
 
 ### 42109-1: no-pin-p381
 

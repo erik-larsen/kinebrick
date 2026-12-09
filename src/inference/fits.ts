@@ -4,7 +4,7 @@
 import { Vector3 } from 'three';
 import { Section } from '../connections.ts';
 import type { Connection, ConnectionKind } from '../mechanism.ts';
-import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, axialOverlap, AXIS_TOLERANCE, BORE_OVERLAP, closedAtOneEnd, isAntiStud, isStud, MIN_OVERLAP, SURFACE_OVERLAP, type WorldCylinder } from './shared.ts';
+import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, axialOverlap, AXIS_TOLERANCE, BORE_OVERLAP, closedAtOneEnd, isAntiStud, isStud, MIN_OVERLAP, STUD_RADIUS, SURFACE_OVERLAP, type WorldCylinder } from './shared.ts';
 
 // How far a rim may reach past its tyre's bore, in LDU: its flanges, either side of where the
 // tyre sits (14 LDU on the 8880 Super Car's rim, as measured from its shape).
@@ -53,12 +53,21 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       if (isBall(m) && isBall(f)) c = ballConnect(m, f, links.has(m.part) || links.has(f.part) ? LOOSE_BALL_TOLERANCE : BALL_TOLERANCE);
       else if (goesInForTechnic(m) && opensForTechnic(f)) c = connect(m, f, align);
       else if (goesInForTechnic(m) && hasRound(m, 6) && isAntiStud(f)) c = studConnect(m, f, align);
+      else if (isTube(f) && (isStud(m) || (goesInForTechnic(m) && hasRound(m, 6)))) {
+        // A stud, or a pin's end, in a tube (see tubes.ts): it turns, stiffly, so that the solver
+        // turns it only where a motion needs it (decision 476: never held rigid until freed, as a
+        // friction pin is, which would weld a train's bogie as built).
+        c = studInHole(m, f, align);
+        if (c) c.stiff = true;
+      }
+      else if ((isPivot(m) && (isAntiStud(f) || isPivot(f))) || (isStud(m) && isPivot(f))) c = studInHole(m, f, align);
       else if ((isStud(m) && (isAntiStud(f) || endsInAntiStud(f))) || (isBottomPin(m) && isHollowStud(f))) c = studConnect(m, f, align);
       else if (isStud(m) && isTechnicHole(f)) c = studInHole(m, f, align);
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
       if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
       if (c) connections.push(c);
     }
   }
@@ -190,6 +199,13 @@ function isSwivelPin(c: WorldCylinder): boolean {
   return c.caps === 'one' && first.shape === 'R' && Math.abs(first.radius - 4) < AXIS_TOLERANCE && rest.length > 0 && rest.every((s) => s.shape === 'L');
 }
 
+// A clip (SNAP_CLP) of a bar's radius (decision 455): what a bar (see isBar) turns in under the
+// clip rule. A clip of any other radius (the old piston's wrist-pin clips, radius 6, which a stud
+// turns in) is not the clip rule's, nor is a pin with a shoulder or a stud: they fit as before.
+function isBarClip(c: WorldCylinder): boolean {
+  return c.secs.length === 1 && !!c.secs[0].clip && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
+}
+
 function isSwivelHole(c: WorldCylinder): boolean {
   return c.caps === 'none' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
 }
@@ -211,8 +227,26 @@ function isClickRing(c: WorldCylinder): boolean {
 
 // A round peg or socket closed at one end and wider than a stud, the peg turning in a socket
 // its size: a turntable's two halves, a linear actuator's end in its bracket.
+// Or one of round sections and lips (L), its widest round section wider than a stud's: the
+// turntable top 30658's peg (R 10 with a lip of 11) in its base's socket, the 60474's in the
+// 61485's, the arm piece 795's disc in its holder 792 (decision 446).
 function isRoundSocket(c: WorldCylinder): boolean {
-  return closedAtOneEnd(c) && c.secs.length === 1 && c.secs[0].shape === 'R' && c.secs[0].radius > 10;
+  if (!closedAtOneEnd(c)) return false;
+  if (c.secs.length === 1) return c.secs[0].shape === 'R' && c.secs[0].radius > 10;
+  return c.secs[0].shape === 'R' && c.secs.every((s) => s.shape === 'R' || s.shape === 'L') && Math.max(...c.secs.filter((s) => s.shape === 'R').map((s) => s.radius)) > STUD_RADIUS + AXIS_TOLERANCE;
+}
+
+// A door's pivot (decision 446): the stud and the bore on a door's hinge axis, given the section
+// shape V in the corrections (data/corrections.ldr) for the doors that turn so (3821, 3822, 4181,
+// 4182). A stud fit with a pivot in it turns, top and bottom: that a door's stud is a hinge is a
+// fact about the part.
+function isPivot(c: WorldCylinder): boolean {
+  return closedAtOneEnd(c) && c.secs.length === 1 && c.secs[0].shape === 'V' && Math.abs(c.secs[0].radius - STUD_RADIUS) < AXIS_TOLERANCE;
+}
+
+// A tube between four anti-studs (see tubes.ts): a pivot the reading adds, not a door's.
+function isTube(c: WorldCylinder): boolean {
+  return isPivot(c) && !!c.secs[0].tube;
 }
 
 // A square peg or socket closed at one end and wider than an anti-stud, the peg sliding along

@@ -1,18 +1,25 @@
 {
   "set": "42004-1",
-  "commit": "05641e17",
-  "date": "2026-12-01T12:57:56.643Z",
-  "load": 5.1,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:09:03.900Z",
+  "load": 7.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 244,
-  "seconds": 120,
+  "seconds": 122,
   "functions": [
     {
       "function": 1,
       "does": "The knob on the cab roof steers: its vertical shaft drives a 20-tooth gear that turns the turntable between the front and rear halves, so the machine bends in the middle (articulated steering).",
       "verdict": "shown",
       "msOneCall": 19,
-      "msPerStep": 3,
+      "msNextCall": 3,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -40,8 +47,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.116,
-          "ms": 82,
+          "ms": 109,
           "msOneCall": 19,
+          "msNextCall": 3,
           "stops": [
             "56/81"
           ],
@@ -73,8 +81,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.116,
-          "ms": 63,
-          "msOneCall": 3,
+          "ms": 128,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [
             "59/85"
           ],
@@ -120,16 +129,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 25.036
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 25.036
             }
           ],
           "controlWent": [
             0,
-            85.67
+            64.73
           ],
           "moved": [
             "p5 99010",
@@ -139,15 +150,15 @@
           "went": {
             "p5 99010": [
               0,
-              36.72
+              27.74
             ],
             "p25 40490": [
-              39.84,
-              36.72
+              30.32,
+              27.74
             ],
             "p20 32269": [
               0,
-              51.4
+              38.84
             ]
           },
           "staysWent": {
@@ -178,21 +189,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "Turning the exhaust stack raises and lowers the loader arm: the stack is the top of a vertical shaft with a worm at its foot, which turns an 8-tooth gear on the loader arm's pivot axle.",
       "verdict": "shown",
       "msOneCall": 22,
-      "msPerStep": 3,
+      "msNextCall": 3,
+      "msPerStep": 5,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p40 55013",
@@ -212,8 +224,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 134,
+          "ms": 169,
           "msOneCall": 22,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p50 44294": [
@@ -239,8 +252,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.116,
-          "ms": 87,
-          "msOneCall": 4,
+          "ms": 154,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [
             "29/201"
           ],
@@ -282,16 +296,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 174.344
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 174.344
             }
           ],
           "controlWent": [
             0,
-            117.93
+            88.21
           ],
           "moved": [
             "p50 44294",
@@ -301,14 +317,14 @@
           "went": {
             "p50 44294": [
               0,
-              14.74
+              11.03
             ],
             "p227 32270": [
-              29.92,
-              7.38
+              22.41,
+              4.63
             ],
             "p229 2951": [
-              41.37,
+              30.98,
               0.67
             ]
           },
@@ -335,13 +351,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The black gear on the side of the loader arm's front tilts the loader bucket: it turns a pair of short cranks that push the bucket round its hinge through two half-beam links.",
       "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
         "open": 2,
@@ -361,6 +378,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p229 2951 against p50 44294": [
@@ -384,6 +402,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p229 2951 against p50 44294": [
@@ -411,16 +430,18 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 158.335
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 158.335
             }
           ],
           "controlWent": [
-            9.04,
-            100.09
+            0,
+            64.27
           ],
           "moved": [
             "p229 2951 against p50 44294",
@@ -429,30 +450,25 @@
           "went": {
             "p229 2951 against p50 44294": [
               0,
-              40.32
+              25.54
             ],
             "p207 6632 against p50 44294": [
               0,
-              100.08
+              64.27
             ]
           },
           "staysWent": {
             "p50 44294": [
-              2.8,
-              2.67
+              0,
+              0
             ]
           },
-          "staysMoved": [
-            "p50 44294"
-          ],
+          "staysMoved": [],
           "stops": [
-            "34/210",
-            "ground: p229"
+            "ground: p229",
+            "34/210"
           ]
         }
-      ],
-      "decidedBy": [
-        "tenth: a part listed to stay counts as moved by hand only at a tenth of the least-moved listed part: p50 44294 moved 2.8, the least-moved listed part 40.32"
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
       "seconds": 6
@@ -461,14 +477,15 @@
       "function": 4,
       "does": "The knob on top of the backhoe's upright shaft raises and lowers the backhoe boom: a worm at the shaft's foot turns an 8-tooth gear on the boom's pivot.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msPerStep": 4,
+      "msOneCall": 12,
+      "msNextCall": 3,
+      "msPerStep": 5,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 0,
+        "A": 1,
         "B": 10
       },
       "stop": null,
@@ -482,8 +499,9 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 166,
-          "msOneCall": 16,
+          "ms": 203,
+          "msOneCall": 12,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p159 32525": [
@@ -508,8 +526,9 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 116,
-          "msOneCall": 5,
+          "ms": 93,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p159 32525": [
@@ -548,16 +567,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 14.796
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 14.796
             }
           ],
           "controlWent": [
             0,
-            109.42
+            106.23
           ],
           "moved": [
             "p159 32525",
@@ -565,12 +586,12 @@
           ],
           "went": {
             "p159 32525": [
-              26.23,
-              15.07
+              25.56,
+              14.69
             ],
             "p158 10928": [
               0,
-              13.68
+              13.28
             ]
           },
           "staysWent": {
@@ -583,14 +604,15 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 5,
       "does": "The black gear at the top of the boom swings the backhoe's stick (dipper) in and out; it is a handle on the stick's pivot axle.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msPerStep": 4,
+      "msOneCall": 12,
+      "msNextCall": 4,
+      "msPerStep": 14,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -628,8 +650,9 @@
           },
           "asked": 1.5,
           "went": 1.465,
-          "ms": 108,
-          "msOneCall": 16,
+          "ms": 126,
+          "msOneCall": 12,
+          "msNextCall": 4,
           "stops": [
             "169/172"
           ],
@@ -659,8 +682,9 @@
           },
           "asked": 1.5,
           "went": -0.07,
-          "ms": 8,
-          "msOneCall": 6,
+          "ms": 17,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [
             "159/177"
           ],
@@ -696,24 +720,26 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 44.078
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 44.078
             }
           ],
           "controlWent": [
             0,
-            83.27
+            84.57
           ],
           "moved": [
             "p169 40490 against p159 32525"
           ],
           "went": {
             "p169 40490 against p159 32525": [
-              106.3,
-              83.27
+              107.65,
+              84.57
             ]
           },
           "staysWent": {
@@ -740,13 +766,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 6,
       "does": "The backhoe bucket hangs on a click hinge at the end of the stick and is set by hand.",
       "verdict": "shown",
-      "msOneCall": 13,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -771,8 +798,9 @@
           },
           "asked": 1.27,
           "went": 1.27,
-          "ms": 24,
-          "msOneCall": 13,
+          "ms": 28,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p177 30394 against p169 40490": [
@@ -793,8 +821,9 @@
           },
           "asked": 0.33,
           "went": -0.33,
-          "ms": 12,
-          "msOneCall": 5,
+          "ms": 9,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p177 30394 against p169 40490": [
@@ -822,16 +851,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 177.93
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 177.93
             }
           ],
           "controlWent": [
             0,
-            82.29
+            72.99
           ],
           "moved": [
             "p177 30394 against p169 40490"
@@ -839,7 +870,7 @@
           "went": {
             "p177 30394 against p169 40490": [
               0,
-              82.29
+              72.99
             ]
           },
           "staysWent": {},
@@ -850,21 +881,22 @@
           ]
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 7,
       "does": "The four wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 28,
-      "msPerStep": 4,
+      "msOneCall": 18,
+      "msNextCall": 6,
+      "msPerStep": 3,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -874,8 +906,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 151,
-          "msOneCall": 28,
+          "ms": 124,
+          "msOneCall": 18,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -884,8 +917,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 116,
-          "msOneCall": 6,
+          "ms": 100,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -894,8 +928,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 107,
-          "msOneCall": 5,
+          "ms": 92,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -904,8 +939,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 104,
-          "msOneCall": 5,
+          "ms": 93,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -914,8 +950,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 98,
-          "msOneCall": 4,
+          "ms": 92,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -924,8 +961,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 98,
-          "msOneCall": 4,
+          "ms": 92,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -934,18 +972,20 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
+          "ms": 87,
+          "msOneCall": 3,
+          "msNextCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p240 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
           "ms": 99,
           "msOneCall": 4,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p240 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 104,
-          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         }
@@ -968,16 +1008,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 90.137
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 90.137
             }
           ],
           "controlWent": [
             0,
-            76.39
+            148.24
           ],
           "moved": [],
           "went": {},
@@ -1002,16 +1044,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 146.453
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 146.453
             }
           ],
           "controlWent": [
             0,
-            128.18
+            83.58
           ],
           "moved": [],
           "went": {},
@@ -1036,16 +1080,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 4.763
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 4.763
             }
           ],
           "controlWent": [
             0,
-            98.46
+            87.2
           ],
           "moved": [],
           "went": {},
@@ -1070,16 +1116,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 8.449
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 8.449
             }
           ],
           "controlWent": [
             0,
-            71.87
+            69.08
           ],
           "moved": [],
           "went": {},
@@ -1088,16 +1136,17 @@
           "stops": []
         }
       ],
-      "seconds": 43
+      "seconds": 44
     },
     {
       "function": 8,
       "does": "The steering wheel in the cab turns on its pin; it isn't connected to anything.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 11,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -1112,8 +1161,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 29,
-          "msOneCall": 19,
+          "ms": 36,
+          "msOneCall": 11,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -1122,8 +1172,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 24,
-          "msOneCall": 4,
+          "ms": 20,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -1146,16 +1197,18 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 17.42
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 17.42
             }
           ],
           "controlWent": [
             0,
-            127.32
+            87.51
           ],
           "moved": [],
           "went": {},

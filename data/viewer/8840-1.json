@@ -1,20 +1,27 @@
 {
   "set": "8840-1",
-  "commit": "d27c448a",
-  "date": "2026-12-02T09:08:58.660Z",
-  "load": 19.5,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:46:39.494Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 206,
-  "seconds": 8,
+  "seconds": 6,
   "functions": [
     {
       "function": 3,
       "does": "The rear suspension: the whole rear frame, carrying the rear wheels and the engine, swings up and down on the cross axle under the seat, held by two shock absorbers from the body down to the rear half-shafts.",
       "verdict": "shown",
       "msOneCall": 0,
+      "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -31,6 +38,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p210 4266 against p0 3703": [
@@ -66,6 +74,7 @@
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p210 4266 against p0 3703": [
@@ -105,16 +114,18 @@
           "drags": [
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "wayOff": 1.025
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "wayOff": 1.025
             }
           ],
           "controlWent": [
-            63.61,
-            33.47
+            38.57,
+            20.11
           ],
           "moved": [
             "p210 4266 against p0 3703",
@@ -124,20 +135,20 @@
           ],
           "went": {
             "p210 4266 against p0 3703": [
-              45.96,
-              33.47
+              27.87,
+              20.11
             ],
             "p213 4266 against p0 3703": [
-              46.03,
-              12.1
+              27.9,
+              7.29
             ],
             "p200 4255 against p0 3703": [
-              46.07,
-              23.42
+              27.93,
+              14.43
             ],
             "p202 4255 against p0 3703": [
-              46.07,
-              23.42
+              27.93,
+              14.43
             ]
           },
           "staysWent": {
@@ -157,7 +168,7 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 8
+      "seconds": 6
     }
   ]
 }

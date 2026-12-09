@@ -1,20 +1,27 @@
 {
   "set": "42045-1",
-  "commit": "5314f183",
-  "date": "2026-12-02T04:51:59.963Z",
-  "load": 13.4,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:43:21.923Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
   "parts": 170,
-  "seconds": 46,
+  "seconds": 42,
   "functions": [
     {
       "function": 1,
       "does": "Pushing the hydroplane along on the two small wheels under its nose runs the inline four-cylinder engine: the wheels' axle carries a 20-tooth bevel gear that turns a 12-tooth bevel gear on the front of the crankshaft, so the four pistons go up and down.",
       "verdict": "shown",
-      "msOneCall": 16,
-      "msPerStep": 2,
+      "msOneCall": 13,
+      "msNextCall": 3,
+      "msPerStep": 3,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -29,8 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 105,
-          "msOneCall": 16,
+          "ms": 122,
+          "msOneCall": 13,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p55 32270": [
@@ -64,8 +72,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 87,
-          "msOneCall": 3,
+          "ms": 91,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p55 32270": [
@@ -99,8 +108,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 86,
-          "msOneCall": 4,
+          "ms": 82,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p55 32270": [
@@ -134,8 +144,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 87,
-          "msOneCall": 3,
+          "ms": 82,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p55 32270": [
@@ -183,16 +194,20 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 7.786
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 7.844
             }
           ],
           "controlWent": [
             0,
-            114.83
+            114.93
           ],
           "moved": [
             "p55 32270",
@@ -204,27 +219,27 @@
           ],
           "went": {
             "p55 32270": [
-              0.56,
-              168.49
+              0.57,
+              171.14
             ],
             "p27 2854": [
               0.4,
-              168.49
+              171.14
             ],
             "p26 2851": [
-              15,
+              20.23,
               0
             ],
             "p34 2851": [
-              15.17,
+              19.49,
               0
             ],
             "p36 2851": [
-              15,
+              20.23,
               0
             ],
             "p38 2851": [
-              15.17,
+              19.49,
               0
             ]
           },
@@ -245,20 +260,25 @@
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "fromLast": true
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 82.912
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 40.342
             }
           ],
           "controlWent": [
             0,
-            148.22
+            99.58
           ],
           "moved": [
             "p55 32270",
@@ -299,16 +319,17 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 21
     },
     {
       "function": 2,
       "does": "The engine spins the propeller at the back: an axle in the crankshaft's rear end carries a 24-tooth gear, which turns an 8-tooth gear on the propeller's shaft above it, three times as fast.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "msOneCall": 14,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -323,8 +344,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 106,
-          "msOneCall": 17,
+          "ms": 117,
+          "msOneCall": 14,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p27 2854": [
@@ -350,8 +372,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 104,
-          "msOneCall": 3,
+          "ms": 89,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p27 2854": [
@@ -377,8 +400,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 97,
-          "msOneCall": 3,
+          "ms": 84,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p27 2854": [
@@ -404,8 +428,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 90,
-          "msOneCall": 4,
+          "ms": 82,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p27 2854": [
@@ -445,16 +470,20 @@
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 7.786
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 7.844
             }
           ],
           "controlWent": [
             0,
-            114.83
+            114.93
           ],
           "moved": [
             "p27 2854",
@@ -465,19 +494,19 @@
           "went": {
             "p27 2854": [
               0.4,
-              168.49
+              171.14
             ],
             "p40 3648b": [
               0.34,
-              168.49
+              171.14
             ],
             "p7 10928": [
               0.01,
-              147.36
+              153.31
             ],
             "p174 6041": [
               0.03,
-              147.36
+              153.31
             ]
           },
           "staysWent": {},
@@ -497,20 +526,25 @@
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "fromLast": true
             },
             {
               "kind": "along",
-              "amount": 1
+              "amount": 1,
+              "fromLast": true,
+              "wayOff": 82.912
             },
             {
               "kind": "along",
-              "amount": -1
+              "amount": -1,
+              "fromLast": true,
+              "wayOff": 40.342
             }
           ],
           "controlWent": [
             0,
-            148.22
+            99.58
           ],
           "moved": [
             "p27 2854",
@@ -541,7 +575,7 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 21
     }
   ]
 }
