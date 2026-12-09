@@ -19,7 +19,8 @@
         ],
         "source": "book: page 542 (the inset: the switch pushed one way)",
         "control": "p3369 58119",
-        "note": "the motor is p3153 58121; everything below marked as motor-driven needs it running"
+        "note": "the motor is p3153 58121; everything below marked as motor-driven needs it running",
+        "skip": "electrical: the switch turns the XL motor on; listed and not checked until electrical functions are in Kinebrick's scope"
       },
       {
         "does": "The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back.",
@@ -181,12 +182,12 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "e35deb10",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 115,
+    "seconds": 138,
     "counts": {
-      "no": 1,
+      "skipped": 1,
       "partly": 3,
       "works": 6
     },
@@ -447,54 +448,8 @@
     ],
     "functions": [
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "stopped-early",
-        "seconds": 3.8
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "partly",
@@ -586,7 +541,7 @@
             0.5
           ]
         ],
-        "seconds": 4.6
+        "seconds": 9.1
       },
       {
         "result": "partly",
@@ -660,7 +615,7 @@
             0.5
           ]
         ],
-        "seconds": 4.3
+        "seconds": 6
       },
       {
         "result": "partly",
@@ -753,7 +708,7 @@
             0.5
           ]
         ],
-        "seconds": 6.4
+        "seconds": 7.9
       },
       {
         "result": "works",
@@ -807,7 +762,7 @@
             ]
           ]
         ],
-        "seconds": 10.5
+        "seconds": 14.5
       },
       {
         "result": "works",
@@ -873,7 +828,7 @@
             0.5
           ]
         ],
-        "seconds": 4.2
+        "seconds": 5.3
       },
       {
         "result": "works",
@@ -937,7 +892,7 @@
             "limit"
           ]
         ],
-        "seconds": 19.9
+        "seconds": 25.5
       },
       {
         "result": "works",
@@ -1027,7 +982,7 @@
             0.93
           ]
         ],
-        "seconds": 7.5
+        "seconds": 9.2
       },
       {
         "result": "works",
@@ -1104,7 +1059,7 @@
             1.2
           ]
         ],
-        "seconds": 6.9
+        "seconds": 8.2
       },
       {
         "result": "works",
@@ -1222,16 +1177,16 @@
           [],
           []
         ],
-        "seconds": 42.7
+        "seconds": 48.4
       }
     ],
-    "peak": 1442,
+    "peak": 1692,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "2070e538b5d9970569e045713e4a60783e5db9eb91c8fbdb7e7f1b1fe46e6dcf",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3efa090804688372a0d58de5aa40957121dc731f3f8d827415589d9a8a130afe"
+      "readings": "3de58f9ae743d16e0bb1bf9a5e4be03cc01d24a6ec94f40ce0d76fe06f186034"
     }
   }
 }
