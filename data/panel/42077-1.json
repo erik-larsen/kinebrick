@@ -1,0 +1,163 @@
+{
+  "set": "42077-1",
+  "commit": "ea245efa",
+  "date": "2026-12-09T04:07:24.908Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "functions": [
+    {
+      "function": 1,
+      "model": "omr/42077-1 Rally Car.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 84.6,
+          "moves": [
+            [
+              561,
+              13.1
+            ],
+            [
+              1077,
+              21.9
+            ],
+            [
+              1081,
+              21.9
+            ]
+          ],
+          "stays": [
+            [
+              59,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 84,
+          "moves": [
+            [
+              561,
+              13.2
+            ],
+            [
+              1077,
+              21.8
+            ],
+            [
+              1081,
+              21.9
+            ]
+          ],
+          "stays": [
+            [
+              59,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42077-1 Rally Car.mpd",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "runs": [
+        {
+          "controlMoved": 26.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 6.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0.64,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/42077-1 Rally Car.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              922,
+              0
+            ],
+            [
+              969,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              139,
+              169.2
+            ],
+            [
+              59,
+              170.3
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              922,
+              0
+            ],
+            [
+              969,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              139,
+              167.4
+            ],
+            [
+              59,
+              169.5
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    }
+  ]
+}
