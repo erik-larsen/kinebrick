@@ -1736,7 +1736,11 @@ async function start() {
     if (!row.first?.length || cardSet.prepared.has(row.n)) return null;
     cardSet.prepared.add(row.n);
     const controls = [row.control, ...(row.together ?? [])];
+    // A frame drawn, and the page free to answer, before each step and before the Play: a step
+    // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     const step = async (i: number): Promise<void> => {
+      await nextFrame();
       const f = row.first![i];
       if (!f) return;
       if (f.slide) {

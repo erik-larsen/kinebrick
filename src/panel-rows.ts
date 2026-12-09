@@ -43,7 +43,7 @@ export type PanelGrey = { n: number; name: string; does: string; why: string };
 // record, or "does not play"), listed only for the test itself (option=paneltest).
 export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[] };
 // The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
-export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; runs: unknown[] }[] };
+export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
 
 type Fn = {
   does: string;
