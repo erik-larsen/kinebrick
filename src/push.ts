@@ -40,15 +40,37 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3): numbe
 // other parts (the 42021 Snowmobile's handlebars, which swung its skis round with them).
 // Against the frame, so that a motion that turns the joint by swinging the rest of the model
 // round the part still shows the way the part goes on its joint.
-export function wayOnJoint(kin: Kinematics, body: number, g: Vector3): Vector3 | null {
+// `aim`: another joint to follow round instead of the body's own, for a push that works on the
+// aim joint (see aimJoint).
+export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): Vector3 | null {
   const link = kin.parentLink(body);
   if (!link) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
   // way to aim one, and on a big model each takes seconds to find.
-  const motion = kin.jointMotionForAim(link.joint);
+  const motion = kin.jointMotionForAim(aim ?? link.joint);
   if (!motion) return null;
   const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, 0, g));
   return v.length() < 1e-6 ? null : v.normalize();
+}
+
+// The aim joint (decision 712): for a pushed part whose own joint has no exact motion (the tree
+// made it a pin that a loop locks, or the push's holds do), the nearest joint up its chain whose
+// exact motion moves the point `g` (where it is now) against the model's frame; -1 if none. A
+// hand on such a part moves what the nearest free pivot above it carries: the 852 Helicopter's
+// control stick, on a pin its linkage locks, swings with its cross shaft; the 42108 Mobile
+// Crane's handle, on a crank pin, slews the superstructure on its turntable. Not merely the
+// nearest joint with a motion: often that one turns about an axis through the point and doesn't
+// move it (the 42108's j79, below the turntable). The frame itself is never moved by it, so such
+// a push never carries the whole model.
+export function aimJoint(kin: Kinematics, body: number, g: Vector3): number {
+  const link = kin.parentLink(body);
+  if (!link) return -1;
+  const frame = kin.frameOf[body];
+  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) {
+    const motion = kin.jointMotion(up.joint, false);
+    if (motion && kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, frame, g)).length() > 1e-6) return up.joint;
+  }
+  return -1;
 }
 
 // One step of a push: moves the mechanism so that the point `grab` of a body (given on the body
