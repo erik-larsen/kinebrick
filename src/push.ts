@@ -8,15 +8,17 @@ import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
-// In how many independent directions a point on a body can move. Where the model stands on a ground
-// body (decision 717), by the motions that leave that body where it is, if any moves the point (see
-// Kinematics.ownMotions): counted by every motion, the holds a push chooses by it held a slewing
-// machine's turntable, its free-running tracks giving the point the same directions by carrying the
-// whole machine (the 42006 Excavator's superstructure, pushed, rolled away rather than slewed).
+// In how many independent directions a point on a body can move. For the frame of a model that
+// stands on a ground body (decision 717), by the motions that leave that body where it is, if any
+// moves the point (see Kinematics.ownMotions): counted by every motion, the holds a push chooses by
+// it held a slewing machine's turntable, its free-running tracks giving the point the same
+// directions by carrying the whole machine (the 42006 Excavator's superstructure, pushed, rolled
+// away rather than slewed). Only the frame's: for the 8837's knob, slid up its axle, holds chosen
+// so left the slide stuck.
 export function pointDirections(kin: Kinematics, body: number, g: Vector3): number {
   const basis: Vector3[] = [];
   const all = kin.freeMotions();
-  const own = kin.groundBody() > 0 ? kin.ownMotions(all, body, g) : [];
+  const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(all, body, g) : [];
   for (const m of own.length ? own : all) {
     const v = kin.pointVelocity(m, body, g);
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
