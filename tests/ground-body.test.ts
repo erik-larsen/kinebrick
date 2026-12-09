@@ -3,7 +3,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { aimJoint, jointsToStanding, pointDirections } from '../src/push.ts';
+import { aimJoint, jointsToStanding, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 
 // The ground body (decision 717): a machine whose frame (its body with the most structure parts) is
 // a superstructure slewing over an undercarriage stands on the undercarriage. The undercarriage stays
@@ -85,6 +85,28 @@ describe('the ground body', () => {
     expect(directions).toBe(1);
     kin.holdWhatTheDragDoesntNeed(0, () => pointDirections(kin, 0, g) === directions);
     expect(kin.jointMotion(aim, false)).not.toBeNull();
+    kin.letGoAfterDrag();
+  });
+
+  it.skipIf(!ready('omr/42006-1 Excavator.mpd'))("the 42006's tracks do not run under a push on its superstructure (p316), out and back", async () => {
+    const { kin, parts } = await loadModel('omr/42006-1 Excavator.mpd', true);
+    const at = new Vector3().setFromMatrixPosition(parts[316].matrix);
+    const grab = at.clone().applyMatrix4(kin.poses[0].clone().invert());
+    const now = () => grab.clone().applyMatrix4(kin.poses[0]);
+    const aim = aimJoint(kin, 0, at);
+    const directions = pointDirections(kin, 0, at);
+    kin.holdWhatTheDragDoesntNeed(0, () => pointDirections(kin, 0, now()) === directions);
+    const push = (way: number) => {
+      for (let i = 0; i < 20; i++) {
+        const dir = wayOnJoint(kin, 0, now(), aim)!.multiplyScalar(way);
+        expect(pushStep(kin, 0, grab, dir, 2)).toBe('moved');
+      }
+    };
+    push(1);
+    expect(Math.abs(kin.jointAngles[aim])).toBeGreaterThan(0.1);
+    for (const l of kin.mech.loops.keys()) expect(Math.abs(kin.loopTravel(l))).toBeLessThan(1e-3);
+    push(-1);
+    for (const l of kin.mech.loops.keys()) expect(Math.abs(kin.loopTravel(l))).toBeLessThan(1e-3);
     kin.letGoAfterDrag();
   });
 

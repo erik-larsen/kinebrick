@@ -156,8 +156,14 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   if (kin.pushesByTiers(body)) return kin.pushStepByTiers(body, grab, dir, step, allowed);
   const g = grab.clone().applyMatrix4(kin.poses[body]);
   // The free-parts rule (see Options.freeParts): the motions that leave the joints the push doesn't
-  // drive still, where any does.
-  const motions = kin.freeStill(kin.freeMotions());
+  // drive still, where any does. For the frame of a model that stands on a ground body (decision
+  // 717), of the motions that leave that body where it is, where any moves the point, as the viewer's
+  // drag takes them (see Kinematics.ownMotions): of every motion, a push on the 42006 Excavator's
+  // superstructure mixed the machine's roll on its free-running tracks into its slew, and left the
+  // tracks run when pushed back.
+  const free = kin.freeMotions();
+  const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(free, body, g) : [];
+  const motions = kin.freeStill(own.length ? own : free);
   const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
   const amounts = motions.length ? leastSquares(speeds, dir) : null;
   const move = new Vector3();
