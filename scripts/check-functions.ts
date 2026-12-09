@@ -734,6 +734,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // on a shaft that also slides). Not controls worked together, which turn as one (see
   // turnTogether).
   const isPushed = (body: number) => {
+    if (body === 0 && kin.groundBody() > 0) return !together.length;
     const link = kin.parentLink(body);
     return link !== null && !together.length && mech.joints[link.joint].kind === 'revolute' && !kin.turnsLikeAKnob(body);
   };
@@ -748,7 +749,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const m = parts[control].matrix;
     const points = [at[control].clone()];
     for (const k of [0, 1, 2]) for (const way of [1, -1]) points.push(at[control].clone().addScaledVector(new Vector3().setFromMatrixColumn(m, k).normalize(), way * GRAB));
-    if (aim < 0 && kin.hingeStuck(body, points)) return null;
+    if (aim < 0 && (!kin.parentLink(body) || kin.hingeStuck(body, points))) return null;
     const motion = kin.jointMotion(aim >= 0 ? aim : kin.parentLink(body)!.joint, false);
     if (!motion) return null;
     const speeds = points.map((point) => kin.pointVelocity(motion, body, point.clone().applyMatrix4(kin.poses[body])));
@@ -775,6 +776,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // the control's origin instead, they locked the 42021 Snowmobile's ski arms, which the push's own
   // holds leave free, and the push went on another joint.
   const aimFor = (body: number, control: number) => {
+    // The frame of a model that stands on a ground body (decision 717): pushed by a structure part (a
+    // hand on the superstructure, not a knob read into it), it turns on the joints down to that body
+    // (see aimJoint), as a slewing machine's superstructure slews.
+    if (body === 0 && kin.groundBody() > 0) return mech.roles[control] === 'structure' ? aimJoint(kin, body, at[control].clone().applyMatrix4(kin.poses[body])) : -1;
     const link = kin.parentLink(body);
     if (!link) return -1;
     const g = (grabOf(body, control)?.grab ?? at[control]).clone().applyMatrix4(kin.poses[body]);
@@ -790,6 +795,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   };
   // The body an aim joint turns, below it in the tree.
   const belowJoint = (j: number) => (kin.parentLink(mech.joints[j].bodyA)?.joint === j ? mech.joints[j].bodyA : mech.joints[j].bodyB);
+  // What a control on `body`, pushed on the aim joint `j`, turns against: the body across that joint
+  // from it (the frame's, for a joint below it; see aimFor).
+  const acrossAim = (j: number, body: number) => {
+    const below = belowJoint(j);
+    for (let b: number | undefined = body; b !== undefined; b = kin.parentLink(b)?.parent) if (b === below) return kin.parentLink(below)!.parent;
+    return below;
+  };
   // The slide a control with no turning joint of its own slides on: a body that is the root of a
   // tree of its own, held to the rest by a slide (see buildTree), as an outrigger's beam slides in
   // a chassis. -1 if it has none.
@@ -943,7 +955,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     // The control against what its shaft turns in.
     // On an aim joint, the control against what that joint turns in.
-    const own = aim >= 0 ? { part: mech.bodies[body].parts[0], body: kin.parentLink(belowJoint(aim))!.parent } : { part: mech.bodies[body].parts[0], body: kin.housing(body) };
+    const own = aim >= 0 ? { part: mech.bodies[body].parts[0], body: acrossAim(aim, body) } : { part: mech.bodies[body].parts[0], body: kin.housing(body) };
     let ownWas = relative(own.part, own.body, kin.poses);
     let ownTurned = 0;
     const from = kin.jointAngles[joint];
@@ -1329,6 +1341,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const noGrab = () => !fn.together && isPushed(worked(c)) && grabOf(worked(c), c) === null;
         // Whether the control can move, in the model as it's now worked out.
         const controlGoes = () => {
+          // The frame of a model that stands on a ground body goes on its aim joint (see aimFor).
+          if (worked(c) === 0 && kin.groundBody() > 0) return !fn.together && aimFor(0, c) >= 0;
           const link = kin.parentLink(worked(c));
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null || noGrab());
         };
@@ -1561,7 +1575,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const b = worked(control);
       // Its joint: the one it turns on, or else the slide it slides on (see slideOf), or else the
       // ball it turns on (see ballOf).
-      const link = kin.parentLink(b) ?? (slideOf(b) >= 0 ? { parent: -1, joint: slideOf(b) } : ballOf(b) >= 0 ? { parent: -1, joint: ballOf(b) } : null);
+      // Or, for the frame of a model that stands on a ground body, its aim joint (see aimFor).
+      const standingAim = b === 0 && kin.groundBody() > 0 ? aimFor(b, control) : -1;
+      const link = kin.parentLink(b) ?? (slideOf(b) >= 0 ? { parent: -1, joint: slideOf(b) } : ballOf(b) >= 0 ? { parent: -1, joint: ballOf(b) } : standingAim >= 0 ? { parent: -1, joint: standingAim } : null);
       // Why it doesn't work, if it doesn't (see causes.ts). Told before anything else: a loose
       // part (the control, or one it should move or keep still), or a control worked first that
       // didn't go. A loose part rides along with its nearest neighbour, attached to nothing, so a
@@ -1587,7 +1603,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const early: Explained | null = loosePart !== undefined ? { cause: 'loose-part', detail: name(loosePart) } : firstShort ? { cause: 'first-failed' } : !trackRead ? { cause: 'track-not-read' } : null;
       if (!trackRead) why.push(tracks.length && tracks.every((l) => l.wheels.length > 0) ? 'no track is read round a control or a part the function lists' : tracks.length ? `${tracks.filter((l) => !l.wheels.length).length} of the ${tracks.length} tracks run round no wheel` : 'no track is read');
       const nothing = (explained: Explained) => ({ works: false, pushed: false, judged: 0, turned: [0, 0] as [number, number], still: moves.map((m) => m.ref), moved: [] as string[], something: false, rates: {}, expected: {}, off: [] as string[], back: [] as [number, number][], torn: [] as [number, number][], free: [] as boolean[], strayed: [] as string[], lock: null as [number, number, Stop][] | null, stop: [null, null] as (Halt | null)[], explained: explained as Explained | null, movedParts: [] as string[], explainStill: (() => explained) as (still: string[]) => Explained | null });
-      if (kin.frames.includes(b) || !link) {
+      if ((kin.frames.includes(b) && standingAim < 0) || !link) {
         why.push(`${ref} ${kin.frames.includes(b) ? 'is part of the frame' : 'has no joint to work'}`);
         return nothing(early ?? { cause: 'control-fixed' });
       }
@@ -1620,7 +1636,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const dragOf = (body: number) => {
         const j = mech.joints[link.joint];
         if (j.kind !== 'revolute' || slideOf(body) >= 0 || ballOf(body) >= 0 || (j.bodyA !== body && j.bodyB !== body)) return undefined;
-        return { against: kin.housing(body), axis: j.to.clone().sub(j.from).normalize().transformDirection(kin.poses[j.bodyA]) };
+        return { against: body === 0 ? acrossAim(link.joint, body) : kin.housing(body), axis: j.to.clone().sub(j.from).normalize().transformDirection(kin.poses[j.bodyA]) };
       };
       // A control on a slide or a ball, which has no parent in the tree, against what it slides
       // or turns on: against none, its motion read as nothing, and every such control as jammed.
@@ -1651,7 +1667,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // (A control that slides, against what it slides on: see slideOf; one on a ball, against
       // what it turns on: see ballOf.)
       const slidOn = slideOf(b) >= 0 ? mech.joints[slideOf(b)] : ballOf(b) >= 0 ? mech.joints[ballOf(b)] : null;
-      const housedIn = slidOn ? (slidOn.bodyA === b ? slidOn.bodyB : slidOn.bodyA) : kin.housing(b);
+      const housedIn = slidOn ? (slidOn.bodyA === b ? slidOn.bodyB : slidOn.bodyA) : standingAim >= 0 ? acrossAim(standingAim, b) : kin.housing(b);
       const itself = { part: mech.bodies[b].parts[0], body: housedIn };
       // The pistons in `moves`, each with its slider-crank (see sliderCranks): how far it should
       // slide in its cylinder is set by how far its crank turns, whatever turned the crank.
@@ -1700,7 +1716,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // A pushed control whose joint has no exact motion works on its aim joint, if it has one,
         // and is measured against what that joint turns in (decision 712).
         const aim = pushed ? aimFor(b, control) : -1;
-        itself.body = aim >= 0 ? kin.parentLink(belowJoint(aim))!.parent : housedIn;
+        itself.body = aim >= 0 ? acrossAim(aim, b) : housedIn;
         const measure = (amount: number, parts: { part: number; body: number }[], after = () => {}) => (pushed ? pushMeasuring(b, control, { reach: amount, aim }, parts, after) : slideOf(b) >= 0 ? slideMeasuring(b, amount, parts, after) : ballOf(b) >= 0 ? ballMeasuring(b, control, amount, parts, after) : { ...turnMeasuring(b, amount, parts, after, enough), pushed: null });
         // Which parts to move got MOVED or more from their start at some step (see ON_THE_WAY).
         const gotThere = moves.map(() => false);
