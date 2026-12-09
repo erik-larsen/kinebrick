@@ -1,0 +1,102 @@
+// The Mechanisms panel's rows (decisions 697 and 699; src/panel-rows.ts, src/panels-plugin.ts):
+// which functions are listed, played, or greyed, their names, and the modules the site gets.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { keptFileName } from '../src/collisions.ts';
+import { functionName, panelName, panelsOf, partOf, type SetRecord } from '../src/panel-rows.ts';
+import { panelsPlugin } from '../src/panels-plugin.ts';
+
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+const holds: { set: string; function: number }[] = read('data/holds.json');
+const kinds = read('data/mechanisms.json').kinds;
+const sets = readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, ''));
+const viewerOf = (set: string) => (existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null);
+
+describe('the Mechanisms panel rows', () => {
+  it('lists, for every set, only functions that work, are not held, are shown, and that stage 1 can play', () => {
+    let rows = 0;
+    for (const set of sets) {
+      const record: SetRecord = read(`data/sets/${set}.json`);
+      const viewer = viewerOf(set);
+      for (const panel of panelsOf(set, record, viewer, holds, kinds, 'all').values()) {
+        for (const row of panel.rows) {
+          rows++;
+          const fn = record.curated.functions[row.n - 1];
+          expect(record.generated?.functions?.[row.n - 1]?.result).toBe('works');
+          expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
+          expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
+          expect(fn.first ?? fn.held ?? fn.lifted ?? fn.air ?? null).toBeNull();
+          expect(fn.together && row.others.length > 0).toBeFalsy();
+          expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
+          expect(row.does).toBe(fn.does);
+        }
+        for (const grey of panel.cannot) {
+          const n = grey.n;
+          const works = record.generated?.functions?.[n - 1]?.result === 'works';
+          const held = holds.some((h) => h.set === set && h.function === n);
+          const shown = viewer?.functions.find((f: { function: number }) => f.function === n)?.verdict === 'shown';
+          expect(works && !held && shown).toBe(false);
+        }
+      }
+    }
+    // Stage 1: the plain functions and those with several controls worked one at a time.
+    expect(rows).toBeGreaterThan(500);
+  });
+
+  it('names a function by its first kind and its detail, skipping the kinds that only say how it is driven', () => {
+    expect(functionName({ does: '', mechanisms: ['turntable: superstructure'] }, kinds)).toBe('Turntable: superstructure');
+    expect(functionName({ does: '', mechanisms: ['electric-motor: XL', 'remote-control', 'function-selector', 'differential: centre', 'portal-axle'] }, kinds)).toBe('Differential: centre');
+    expect(functionName({ does: '', mechanisms: ['electric-motor: XL'] }, kinds)).toBe('Electric motor: XL');
+    expect(functionName({ does: '', mechanisms: ['free-wheels'] }, kinds)).toBe('Free wheels');
+    expect(functionName({ does: '', mechanisms: ['hinge: bonnet'], name: 'Bonnet' }, kinds)).toBe('Bonnet');
+  });
+
+  it("gives the 956's rows as its list has them", () => {
+    const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
+    const panel = panels.get('models/956-Auto Chassis.mpd')!;
+    expect(panel.rows.map((r) => [r.n, r.name, r.control])).toEqual([
+      [1, 'Rack and pinion steering', 354],
+      [2, 'Piston engine: 4 cylinders', expect.any(Number)],
+      [3, 'Free wheels', 340],
+      [5, 'Rack and pinion: seat', 168],
+      [6, 'Rack and pinion: seat', 173],
+      [7, 'Hinge: armrest', 425],
+    ]);
+    expect(panel.rows[2].others).toEqual(['p342 3739']);
+  });
+
+  it("lists a function with its button only where the panel's test found it plays (decision 704)", () => {
+    const record = read('data/sets/956-1.json');
+    const tried = (verdicts: [number, string, string?][]) => ({ set: '956-1', commit: '', date: '', mode: '', functions: verdicts.map(([n, verdict, reason]) => ({ function: n, model: 'models/956-Auto Chassis.mpd', verdict: verdict as 'plays', ...(reason ? { reason } : {}), runs: [] })) });
+    const panel = (played: ReturnType<typeof tried> | null) => panelsOf('956-1', record, viewerOf('956-1'), holds, kinds, played).get('models/956-Auto Chassis.mpd')!;
+    // No record: nothing listed to play; every function it could play is a trial row (for the test).
+    expect(panel(null).rows).toEqual([]);
+    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 5, 6, 7]);
+    const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
+    expect(some.rows.map((r) => r.n)).toEqual([1]);
+    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
+    // Greyed with the reason, with Warnings on; one with no record is not.
+    expect(some.cannot.find((g) => g.n === 3)?.why).toBe('it does not play in the viewer yet: the control did not move');
+    expect(some.cannot.some((g) => g.n === 2)).toBe(false);
+  });
+
+  it('names models as the kept files do', () => {
+    for (const set of sets) {
+      const record: SetRecord = read(`data/sets/${set}.json`);
+      for (const model of new Set([record.curated.model, ...record.curated.functions.flatMap((f) => (f.model ? [f.model] : []))])) expect(panelName(model)).toBe(keptFileName(model));
+    }
+  });
+
+  it('makes the modules the page loads: an index of models and a small module for each set', async () => {
+    const plugin = panelsPlugin(process.cwd());
+    const load = plugin.load as (this: unknown, id: string) => string | null;
+    const resolve = plugin.resolveId as (id: string) => string | null;
+    const index = load.call({}, resolve('virtual:panels')!)!;
+    expect(index).toContain('"956-Auto Chassis":"956-1"');
+    expect(index).toContain('"956-1": () => import("virtual:panel/956-1")');
+    const module = load.call({}, resolve('virtual:panel/956-1')!)!;
+    const panels = JSON.parse(module.replace(/^export default /, '').replace(/;\s*$/, ''));
+    expect(Object.keys(panels)).toEqual(['956-Auto Chassis']);
+    expect(module.length).toBeLessThan(10_000);
+  });
+});
