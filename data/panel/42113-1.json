@@ -1,0 +1,64 @@
+{
+  "set": "42113-1",
+  "commit": "ea245efa",
+  "date": "2026-12-09T04:55:10.130Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "functions": [
+    {
+      "function": 1,
+      "model": "omr/42113-1 Bell-Boeing V-22 Osprey.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42113-1 Bell-Boeing V-22 Osprey.mpd",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "runs": [
+        {
+          "controlMoved": 168.2,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 162,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        }
+      ]
+    }
+  ]
+}
