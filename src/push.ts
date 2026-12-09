@@ -13,13 +13,16 @@ import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 // moves the point (see Kinematics.ownMotions): counted by every motion, the holds a push chooses by
 // it held a slewing machine's turntable, its free-running tracks giving the point the same
 // directions by carrying the whole machine (the 42006 Excavator's superstructure, pushed, rolled
-// away rather than slewed). Only the frame's: for the 8837's knob, slid up its axle, holds chosen
-// so left the slide stuck.
+// away rather than slewed). Only those, with no fall-back to every motion where none moves the
+// point: the 8270 Rough Terrain Crane's whole roll gave its frame's point the one direction its slew
+// had, so the holds froze the slew and its push found no motion. Only the frame's: for the 8837's
+// knob, slid up its axle, holds chosen so left the slide stuck.
 export function pointDirections(kin: Kinematics, body: number, g: Vector3): number {
   const basis: Vector3[] = [];
   const all = kin.freeMotions();
-  const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(all, body, g) : [];
-  for (const m of own.length ? own : all) {
+  const standing = body === 0 && kin.groundBody() > 0;
+  const own = standing ? kin.ownMotions(all, body, g) : [];
+  for (const m of standing || own.length ? own : all) {
     const v = kin.pointVelocity(m, body, g);
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
     if (v.length() > 1e-6) basis.push(v.normalize());

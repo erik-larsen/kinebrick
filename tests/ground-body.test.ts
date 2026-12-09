@@ -75,6 +75,19 @@ describe('the ground body', () => {
     kin.letGoAfterDrag();
   });
 
+  it.skipIf(!ready('omr/8270-1 Rough Terrain Crane.mpd'))("the 8270's upper works, pushed by p0, keep their slew free under the push's holds", async () => {
+    const { kin, parts } = await loadModel('omr/8270-1 Rough Terrain Crane.mpd', true);
+    expect(kin.groundBody()).toBeGreaterThan(0);
+    const g = new Vector3().setFromMatrixPosition(parts[0].matrix);
+    const aim = aimJoint(kin, 0, g);
+    expect(aim).toBe(slewOf(kin));
+    const directions = pointDirections(kin, 0, g);
+    expect(directions).toBe(1);
+    kin.holdWhatTheDragDoesntNeed(0, () => pointDirections(kin, 0, g) === directions);
+    expect(kin.jointMotion(aim, false)).not.toBeNull();
+    kin.letGoAfterDrag();
+  });
+
   it.skipIf(!ready('omr/42080-1 Forest Machine.mpd'))('an articulated machine, both halves on the ground, stands on its frame: the 42080', async () => {
     const { kin } = await loadModel('omr/42080-1 Forest Machine.mpd', true);
     expect(kin.groundBody()).toBe(0);
