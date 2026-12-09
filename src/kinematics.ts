@@ -4829,7 +4829,7 @@ export class Kinematics {
   }
 
   // Whether two states are the same to the last bit (see snapshot).
-  private static sameState(a: KinematicsState, b: KinematicsState): boolean {
+  static sameState(a: KinematicsState, b: KinematicsState): boolean {
     return a.jointAngles.length === b.jointAngles.length && a.jointAngles.every((x, i) => x === b.jointAngles[i]) && a.treadTravel.every((x, i) => x === b.treadTravel[i]) && a.treadScrub.every((x, i) => x === b.treadScrub[i]) && a.roots.size === b.roots.size && [...a.roots].every(([root, pose]) => b.roots.get(root)?.equals(pose) === true) && JSON.stringify(a.airHeld ?? []) === JSON.stringify(b.airHeld ?? []);
   }
 
@@ -5059,6 +5059,18 @@ export class Kinematics {
         const next = this.jointMotion(joint, false);
         if (next && wild(next) && most / 2 >= LEAST_TURN_STEP) {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'wild ahead, met' });
+          this.restore(before);
+          ahead = null;
+          most /= 2;
+          if (this.piece) this.piece.most = most;
+          continue;
+        }
+        // A step refused by `allowed` (a collision, an end of travel) is undone and tried again at half
+        // the size, down to LEAST_TURN_STEP, as a step into a jam is: so a part stops at what it meets,
+        // and not up to a step short of it (a door closing onto its frame, a motor turning to its
+        // stop). Only the smallest step refused ends the turn.
+        if (most / 2 >= LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
           ahead = null;
           most /= 2;
