@@ -1083,8 +1083,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // The part a spin of `part` keeps turning: an electric motor's output (see motorRunPart).
   const runBy = (part: number) => motorRunPart(s.mech, part);
 
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false): string | null {
+  // `way` (1 or -1), if given, is the way its joint turns first (the Mechanisms card's, for a
+  // control built at one end of its travel), in place of counter-clockwise or clockwise.
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number): string | null {
     const motor = s.mech.roles[part] === 'motor';
+    if (runBy(part) !== part) way = undefined; // a motor's output: another joint
     part = runBy(part);
     const body = s.mech.bodyOf[part];
     const link = s.kin.parentLink(body);
@@ -1119,13 +1122,13 @@ export function setUpInteraction(s: InteractionSetup) {
       s.pinsToFree(part).then((pins) => {
         if (!pins.length) return tell?.(why);
         s.freePins(pins);
-        const again = startMotor(part, seenFrom, clockwise, tell, true); // `part` is the output now
+        const again = startMotor(part, seenFrom, clockwise, tell, true, way); // `part` is the output now
         const name = s.mech.bodies[s.mech.bodyOf[part]].name;
         tell?.(again ?? `${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it freed · Turning ${name} · Ctrl-click again to reverse`);
       });
       return "Finding the pins that hold the motor's output…";
     }
-    motorDirection = counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1);
+    motorDirection = way ?? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1);
     motorReversed = false;
     motorMoved = false;
     motorPush = null;

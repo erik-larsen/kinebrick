@@ -17,9 +17,13 @@ export type PanelRow = {
   name: string;
   does: string;
   control: number; // the part Play keeps moving
+  // The way its joint turns first (1 or -1), where the check could turn it only that way from the
+  // model as built (it is built at one end of its travel); else none (counter-clockwise as seen).
+  way?: number;
   others: string[]; // the function's other controls, worked one at a time ("p342 3739"), for the tooltip
-  moves: number[];
-  stays: number[];
+  // The parts the list says move and stay, each with the part it is measured against (-1: the frame).
+  moves: [number, number][];
+  stays: [number, number][];
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[] };
@@ -39,7 +43,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -49,6 +53,8 @@ const DRIVE_ONLY = new Set(['electric-motor', 'remote-control', 'function-select
 
 // The part a reference names: "p354 3736" is part 354.
 export const partOf = (ref: string) => Number(/^p(\d+)\b/.exec(ref.trim())?.[1] ?? NaN);
+// A listed part and what it is measured against: "p143 3031 against p148 3031" is [143, 148].
+export const measured = (ref: string): [number, number] => [partOf(ref), Number(/ against p(\d+)\b/.exec(ref)?.[1] ?? -1)];
 
 // A function's short name: a curated "name"; else its first kind's name, skipping the kinds that
 // only say how it is driven where it has another, with the kind's detail after a colon
@@ -99,7 +105,9 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     }
     const controls = (Array.isArray(fn.control) ? fn.control : fn.control ? [fn.control] : []).map(partOf);
     if (laterStage(fn, controls)) return;
-    panel.rows.push({ n, name, does: fn.does, control: controls[0], others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (fn.moves ?? []).map(partOf), stays: (fn.stays ?? []).map(partOf) });
+    const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
+    const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
+    panel.rows.push({ n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (fn.moves ?? []).map(measured), stays: (fn.stays ?? []).map(measured) });
   });
   return panels;
 }

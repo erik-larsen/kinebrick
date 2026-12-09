@@ -1683,7 +1683,17 @@ async function start() {
   };
   if (mechanismsCard && mechanisms) {
     showMechanisms = mechanismsPanel(mechanismsCard.$children, mechanisms, {
-      start: (part) => interaction.startMotor(part, startCamera.position, false),
+      // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
+      // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
+      start: (part, way, tell) => {
+        if (kin.parentLink(mech.bodyOf[part])) return interaction.startMotor(part, startCamera.position, false, tell, false, way);
+        pinsToFree(part).then((pins) => {
+          if (pins.length) freePins(pins);
+          const why = interaction.startMotor(part, startCamera.position, false, tell, false, way);
+          tell(why && !interaction.motorRunning() ? why : '');
+        });
+        return 'Finding the pins that hold it…';
+      },
       pause: (paused) => interaction.pauseMotor(paused),
       running: () => interaction.motorRunning(),
       paused: () => interaction.motorPaused(),

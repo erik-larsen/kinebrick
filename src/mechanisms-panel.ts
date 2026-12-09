@@ -9,7 +9,8 @@
 import type { Panel, PanelRow } from './panel-rows.ts';
 
 export type PanelHooks = {
-  start: (part: number) => string | null; // keep `part` moving (the motor); a reason if it can't
+  // Keep `part` moving (the motor); a reason if it can't, or what it waits for (`tell` says later).
+  start: (part: number, way: number | undefined, tell: (text: string) => void) => string | null;
   pause: (paused: boolean) => void;
   running: () => boolean;
   paused: () => boolean;
@@ -54,7 +55,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
         return;
       }
       asked = row;
-      const why = hooks.start(row.control);
+      const why = hooks.start(row.control, row.way, (text) => tell(row, text));
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless friction pins are being looked for (a motor's output): then it
@@ -69,7 +70,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     name.className = 'name';
     name.textContent = row.name;
     name.title = row.others.length ? `${row.does}\n\nAlso worked by ${row.others.join(', ')}: ▶ works ${`p${row.control}`}.` : row.does;
-    name.onclick = () => hooks.aim([row.control, ...row.moves]);
+    name.onclick = () => hooks.aim([row.control, ...row.moves.map(([part]) => part)]);
     const note = document.createElement('div');
     note.className = 'note';
     note.hidden = true;
