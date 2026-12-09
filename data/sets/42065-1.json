@@ -105,14 +105,13 @@
     ]
   },
   "generated": {
-    "commit": "1d963423",
+    "commit": "383562b2",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 7,
+    "seconds": 17,
     "counts": {
-      "partly": 2,
+      "partly": 3,
       "works": 2,
-      "no": 1,
       "skipped": 1
     },
     "loose": [
@@ -183,7 +182,7 @@
         ],
         "cause": "not-driven",
         "detail": "p651 57518",
-        "seconds": 0.8
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -246,7 +245,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p521 57519",
-        "seconds": 0.7
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -336,7 +335,7 @@
             "p524 57519"
           ]
         ],
-        "seconds": 1.3
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -506,86 +505,102 @@
           [],
           []
         ],
-        "seconds": 3.2
+        "seconds": 7.3
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p529 6558",
-          "p627 15458"
-        ],
-        "rates": [
-          {
-            "p529 6558": [
-              0,
-              0
-            ],
-            "p627 15458": [
-              0,
-              0
-            ],
-            "p400 58119": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "With the aim joint of decision 712 the check pushes the body on its hinge and counts it as working, but it turns only 0.02 rad each way before a collision stops it (parts 400 and 558 one way, 414 and 627 the other). A hinge that opens about one degree is not shown as working. Held until the collision is traced.",
+          "date": "2026-12-09"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.02,
+              -0.02
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p529 6558": [
+                1,
+                111
+              ],
+              "p627 15458": [
+                0.00000179,
+                428
+              ],
+              "p400 58119": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
             [
               0,
-              0
+              1,
+              400,
+              558,
+              0.02,
+              0.02
             ],
             [
               0,
-              0
+              -1,
+              414,
+              627,
+              0.02,
+              0.02
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p529 6558",
-        "seconds": 0.3
+          ],
+          "seconds": 1
+        }
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 443,
+    "peak": 444,
     "replay": {
-      "code": "b4941e2de3d47628645c087ea8d656ee1cea0d1da330d11dad742c137d114857",
+      "code": "236dd4752b140378ca4c28db93c8f2298c80d8ed8f1ef1db28ebd54551adb2af",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "73e5615fbb2eed152d36631067ac5119c35d4fbf12bd02a77cbba29fa287aac3",
       "plan": "one",
       "readings": "7b9785ca959af49150a45c8b1935bd92a89a81ab1f554da751fa392843ccdc77"
     }

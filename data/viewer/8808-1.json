@@ -1,7 +1,7 @@
 {
   "set": "8808-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:20:41.700Z",
+  "commit": "12a49927",
+  "date": "2026-12-09T18:50:14.217Z",
   "load": 6.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
@@ -11,14 +11,14 @@
     "settle": true
   },
   "parts": 92,
-  "seconds": 94,
+  "seconds": 95,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel steers the front wheels: an 8 tooth gear on its column runs in a rack on the tie plate between the two steering arms, so both front wheels swing the same way.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msNextCall": 2,
+      "msOneCall": 9,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 1,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 54,
-          "msOneCall": 7,
-          "msNextCall": 2,
+          "ms": 55,
+          "msOneCall": 9,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p49 4261": [
@@ -64,7 +64,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 33,
+          "ms": 30,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -163,7 +163,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -173,7 +173,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 38,
+          "ms": 45,
           "msOneCall": 9,
           "msNextCall": 2,
           "stops": [],
@@ -189,9 +189,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 26,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p79 2819": [
@@ -205,8 +205,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
-          "msOneCall": 1,
+          "ms": 25,
+          "msOneCall": 2,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -221,7 +221,55 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 19,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p79 2819": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p86 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 24,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p79 2819": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p86 3482",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 22,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p79 2819": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p90 3482",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 19,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -233,60 +281,12 @@
           }
         },
         {
-          "control": "p86 3482",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 19,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {
-            "p79 2819": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p86 3482",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 19,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {
-            "p79 2819": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p90 3482",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 19,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {
-            "p79 2819": [
-              0,
-              0
-            ]
-          }
-        },
-        {
           "control": "p90 3482",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
-          "msOneCall": 1,
+          "ms": 22,
+          "msOneCall": 2,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -469,7 +469,7 @@
       "function": 3,
       "does": "The front wheels, doubled up on a short axle in each steering arm, roll freely.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 8,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
@@ -478,7 +478,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -488,8 +488,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 33,
-          "msOneCall": 7,
+          "ms": 38,
+          "msOneCall": 8,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -504,7 +504,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 26,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -520,7 +520,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
+          "ms": 20,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -552,7 +552,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
+          "ms": 22,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -568,7 +568,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -584,7 +584,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],

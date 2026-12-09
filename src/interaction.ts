@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { holdForPush, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
@@ -211,13 +211,18 @@ const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(locatio
 // leaves still. Only those: a joint off that path may be the push's own way of working (the 42056
 // Porsche's gear lever, pushed, turns its selector's joints a quarter turn, which that exact motion
 // leaves still). None if it hangs on nothing, or that joint has no exact motion. Worked out once a
-// drag, under the drag's holds.
-export function stillCandidates(kin: Kinematics, body: number): number[] {
-  const link = kin.parentLink(body);
-  const turn = link ? kin.jointMotion(link.joint, false) : null;
-  if (!link || !turn) return [];
-  const path: number[] = [];
-  for (let up = kin.parentLink(link.parent); up; up = kin.parentLink(up.parent)) path.push(up.joint);
+// drag, under the drag's holds. With `aim` (see aimJoint in push.ts), for a part whose own joint has
+// no exact motion: the pivots past that joint instead, that its exact motion leaves still, so that
+// the push goes first the way the aim joint carries the part (decision 712).
+export function stillCandidates(kin: Kinematics, body: number, aim = -1): number[] {
+  // The pivots between the joint and what the model stands on (see jointsToStanding): where that is
+  // a ground body (decision 717), down to it, so that a slewing machine's boom pushed along its
+  // travel keeps its turntable still.
+  const joint = aim >= 0 ? aim : (kin.parentLink(body)?.joint ?? -1);
+  const turn = joint >= 0 ? kin.jointMotion(joint, false) : null;
+  if (!turn) return [];
+  const all = jointsToStanding(kin, body);
+  const path = aim >= 0 ? all.slice(all.indexOf(aim) + 1) : all;
   return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
 }
 
@@ -1609,11 +1614,14 @@ export function setUpInteraction(s: InteractionSetup) {
       waitingForPins = d;
       freeIfHeld(hit.part, x, y, why, () => {
         waitingForPins = null;
-        // A push whose hinge is stuck, where no pins would free it: pushed as before, which may
-        // carry the model (see updateArrow).
+        // A push whose hinge is stuck, where no pins would free it: pushed first the way its aim
+        // joint carries it, the nearest pivot above it that moves the point (decision 712; see
+        // aimJoint and stillCandidates), as the check pushes it; where the pointer goes another
+        // way, or it has none, as before, which may carry the model (see updateArrow).
         if (hingeStuck && drag === d && grabDirections(d) > 0) {
           showingMessage = false;
           hideLabel();
+          if (PUSH_STILL) d.still = stillCandidates(s.kin, body, aimJoint(s.kin, body, grabPoint(d)));
           return updateArrow(d);
         }
         if (!onPlay()) return false;

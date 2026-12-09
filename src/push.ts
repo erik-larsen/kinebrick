@@ -8,10 +8,21 @@ import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
-// In how many independent directions a point on a body can move.
+// In how many independent directions a point on a body can move. For the frame of a model that
+// stands on a ground body (decision 717), by the motions that leave that body where it is, if any
+// moves the point (see Kinematics.ownMotions): counted by every motion, the holds a push chooses by
+// it held a slewing machine's turntable, its free-running tracks giving the point the same
+// directions by carrying the whole machine (the 42006 Excavator's superstructure, pushed, rolled
+// away rather than slewed). Only those, with no fall-back to every motion where none moves the
+// point: the 8270 Rough Terrain Crane's whole roll gave its frame's point the one direction its slew
+// had, so the holds froze the slew and its push found no motion. Only the frame's: for the 8837's
+// knob, slid up its axle, holds chosen so left the slide stuck.
 export function pointDirections(kin: Kinematics, body: number, g: Vector3): number {
   const basis: Vector3[] = [];
-  for (const m of kin.freeMotions()) {
+  const all = kin.freeMotions();
+  const standing = body === 0 && kin.groundBody() > 0;
+  const own = standing ? kin.ownMotions(all, body, g) : [];
+  for (const m of standing || own.length ? own : all) {
     const v = kin.pointVelocity(m, body, g);
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
     if (v.length() > 1e-6) basis.push(v.normalize());
@@ -40,15 +51,68 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3): numbe
 // other parts (the 42021 Snowmobile's handlebars, which swung its skis round with them).
 // Against the frame, so that a motion that turns the joint by swinging the rest of the model
 // round the part still shows the way the part goes on its joint.
-export function wayOnJoint(kin: Kinematics, body: number, g: Vector3): Vector3 | null {
-  const link = kin.parentLink(body);
-  if (!link) return null;
+// `aim`: another joint to follow round instead of the body's own, for a push that works on the
+// aim joint (see aimJoint).
+export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): Vector3 | null {
+  const joint = aim ?? kin.parentLink(body)?.joint;
+  if (joint === undefined) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
   // way to aim one, and on a big model each takes seconds to find.
-  const motion = kin.jointMotionForAim(link.joint);
+  const motion = kin.jointMotionForAim(joint);
   if (!motion) return null;
-  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, 0, g));
+  // Against the frame (body 0), or what the main model stands on (decision 717).
+  const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
+  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, against, g));
   return v.length() < 1e-6 ? null : v.normalize();
+}
+
+// The joints between a body and what its model stands on (see Kinematics.standingBody), nearest the
+// body first, but its own joint: up the tree from it to where the standing body's chain meets it,
+// then down that chain. Where the model stands on its frame, the joints up to the frame, as before;
+// where it stands on a ground body (decision 717), past the frame and down to that body: for a
+// slewing machine's superstructure, its turntable first.
+export function jointsToStanding(kin: Kinematics, body: number): number[] {
+  const standing = kin.standingBody(body);
+  // The standing body's chain up to the root: each body, and the joint above each.
+  const chainBodies = [standing];
+  const chainJoints: number[] = [];
+  for (let link = kin.parentLink(standing); link; link = kin.parentLink(link.parent)) {
+    chainJoints.push(link.joint);
+    chainBodies.push(link.parent);
+  }
+  // Up from the body, its own joint left out, to a body on that chain (or to its own root).
+  const up: number[] = [];
+  let at = body;
+  while (!chainBodies.includes(at)) {
+    const link = kin.parentLink(at);
+    if (!link) return up;
+    if (at !== body) up.push(link.joint);
+    at = link.parent;
+  }
+  // Then down the chain from there to the standing body, nearest first.
+  return [...up, ...chainJoints.slice(0, chainBodies.indexOf(at)).reverse()];
+}
+
+// The aim joint (decision 712): for a pushed part whose own joint has no exact motion (the tree
+// made it a pin that a loop locks, or the push's holds do), the nearest joint up its chain whose
+// exact motion moves the point `g` (where it is now) against the model's frame; -1 if none. A
+// hand on such a part moves what the nearest free pivot above it carries: the 852 Helicopter's
+// control stick, on a pin its linkage locks, swings with its cross shaft; the 42108 Mobile
+// Crane's handle, on a crank pin, slews the superstructure on its turntable. Not merely the
+// nearest joint with a motion: often that one turns about an axis through the point and doesn't
+// move it (the 42108's j79, below the turntable). The frame itself is never moved by it, so such
+// a push never carries the whole model.
+// Against what the model stands on (decision 717): where that is a ground body, the joints down
+// to it count too (see jointsToStanding), so that a slewing machine's superstructure, pushed, slews
+// on its turntable over its undercarriage, the frame being the superstructure itself.
+export function aimJoint(kin: Kinematics, body: number, g: Vector3): number {
+  const standing = kin.standingBody(body);
+  if (body === standing) return -1;
+  for (const j of jointsToStanding(kin, body)) {
+    const motion = kin.jointMotion(j, false);
+    if (motion && kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, standing, g)).length() > 1e-6) return j;
+  }
+  return -1;
 }
 
 // One step of a push: moves the mechanism so that the point `grab` of a body (given on the body
@@ -92,8 +156,14 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   if (kin.pushesByTiers(body)) return kin.pushStepByTiers(body, grab, dir, step, allowed);
   const g = grab.clone().applyMatrix4(kin.poses[body]);
   // The free-parts rule (see Options.freeParts): the motions that leave the joints the push doesn't
-  // drive still, where any does.
-  const motions = kin.freeStill(kin.freeMotions());
+  // drive still, where any does. For the frame of a model that stands on a ground body (decision
+  // 717), of the motions that leave that body where it is, where any moves the point, as the viewer's
+  // drag takes them (see Kinematics.ownMotions): of every motion, a push on the 42006 Excavator's
+  // superstructure mixed the machine's roll on its free-running tracks into its slew, and left the
+  // tracks run when pushed back.
+  const free = kin.freeMotions();
+  const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(free, body, g) : [];
+  const motions = kin.freeStill(own.length ? own : free);
   const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
   const amounts = motions.length ? leastSquares(speeds, dir) : null;
   const move = new Vector3();

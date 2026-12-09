@@ -175,14 +175,13 @@
     ]
   },
   "generated": {
-    "commit": "1d963423",
+    "commit": "383562b2",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 41,
+    "seconds": 85,
     "counts": {
       "works": 5,
-      "no": 1,
-      "partly": 1,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [
@@ -458,7 +457,7 @@
             1.2
           ]
         ],
-        "seconds": 4.3
+        "seconds": 9.7
       },
       {
         "result": "works",
@@ -680,7 +679,7 @@
           [],
           []
         ],
-        "seconds": 18.3
+        "seconds": 37.2
       },
       {
         "result": "works",
@@ -990,79 +989,95 @@
             0.17
           ]
         ],
-        "seconds": 4.4
+        "seconds": 9
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p810 11954",
-          "p1182 3648b"
-        ],
-        "rates": [
-          {
-            "p810 11954": [
-              0,
-              0
-            ],
-            "p1182 3648b": [
-              0,
-              0
-            ],
-            "p1265 56145": [
-              0,
-              0
-            ],
-            "p709 2654": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "With the aim joint of decision 712 the check slews the superstructure by hand on its turntable and counts it as working, but it turns only 0.03 rad each way before a collision stops it (parts 685 and 864 one way, 684 and 861 the other); in the viewer a pointer drag turns it 1 to 2 degrees and meets the same stop. A slew of under two degrees is not shown as working. Held until the collision is traced.",
+          "date": "2026-12-09"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.03,
+              -0.03
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p810 11954": [
+                1,
+                85.4
+              ],
+              "p1182 3648b": [
+                1,
+                128
+              ],
+              "p1265 56145": [
+                0,
+                0
+              ],
+              "p709 2654": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
             [
               0,
-              0
+              1,
+              685,
+              864,
+              0.03,
+              0.03
             ],
             [
               0,
-              0
+              -1,
+              684,
+              861,
+              0.03,
+              0.03
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p810 11954",
-        "seconds": 2.7
+          ],
+          "seconds": 6
+        }
       },
       {
         "result": "works",
@@ -1130,7 +1145,7 @@
             null
           ]
         ],
-        "seconds": 5.4
+        "seconds": 10.7
       },
       {
         "result": "works",
@@ -1204,7 +1219,7 @@
             0.8
           ]
         ],
-        "seconds": 3.7
+        "seconds": 7.1
       },
       {
         "result": "partly",
@@ -1301,18 +1316,18 @@
             0.03
           ]
         ],
-        "seconds": 0.6
+        "seconds": 1.1
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 847,
+    "peak": 792,
     "replay": {
-      "code": "b4941e2de3d47628645c087ea8d656ee1cea0d1da330d11dad742c137d114857",
+      "code": "236dd4752b140378ca4c28db93c8f2298c80d8ed8f1ef1db28ebd54551adb2af",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "5ace69e65c100bec0313a929d16f866a486b07f469f3cd005935b3ad8cde461d",
       "plan": "one",
       "readings": "bc8bfeee88e7b5d04de9350d2c0022ca8ef1d2ee9243f82b067e226f4975d394"
     }

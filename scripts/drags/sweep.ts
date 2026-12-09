@@ -732,8 +732,15 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     let shift: string[] = [];
     let pinsAskedB: number[] = [];
     // How far the control and each listed part went in B: the most over B's drags, each measured
-    // from where the drag began (decision 329), as A's are.
-    const watch = [control, ...parts];
+    // from where the drag began (decision 329), as A's are. A control on the frame of a model that
+    // stands on a ground body (decision 717) is measured against a part of that body: against the
+    // frame it is part of, it reads 0, however far the hand slews it (the 8270's fn1, p0).
+    const standingPart: number = await v.page.evaluate((p) => {
+      const k = (window as any).kinebrick;
+      const ground = k.mech.bodyOf[p] === 0 && k.kin.groundBody ? k.kin.groundBody() : 0;
+      return ground > 0 ? k.mech.bodies[ground].parts[0] : -1;
+    }, control);
+    const watch = [control, ...parts, ...(standingPart >= 0 ? [standingPart] : [])];
     const most = new Map<string, [number, number]>();
     const note = (ref: string, ldu: number, degrees: number) => {
       const was = most.get(ref) ?? [0, 0];
@@ -743,7 +750,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][]) => {
-      const [c] = await v.moved([control], [before[0], before[before.length - 1]]);
+      const [c] = standingPart >= 0 ? await v.moved([control, standingPart], await pick(v, before, watch, [control, standingPart]), standingPart) : await v.moved([control], [before[0], before[before.length - 1]]);
       note(ref, c.ldu, c.degrees);
       for (const m of [...moves, ...stays]) {
         const [r] = await v.moved([m.part, ...(m.against >= 0 ? [m.against] : [])], await pick(v, before, watch, [m.part, ...(m.against >= 0 ? [m.against] : [])]), m.against);

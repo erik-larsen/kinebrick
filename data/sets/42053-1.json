@@ -139,7 +139,16 @@
           "p182 43857",
           "p183 43857"
         ],
-        "note": "the grey locking liftarms are p160 6632 and p175 6632 (inferred)"
+        "moves": [
+          "p182 43857 against p0 92907",
+          "p183 43857 against p0 92907"
+        ],
+        "note": "the grey locking liftarms are p160 6632 and p175 6632 (inferred)",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 717: each leg must swing against the chassis, as function E on page 219 draws it; without this a slew of the chassis under the superstructure passed for the legs' motion"
+        }
       },
       {
         "does": "The four wheels roll freely; there is no drive.",
@@ -162,10 +171,10 @@
     ]
   },
   "generated": {
-    "commit": "1d963423",
+    "commit": "d08d622b",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 21,
+    "seconds": 31,
     "counts": {
       "skipped": 4,
       "works": 4,
@@ -313,7 +322,7 @@
             ],
             "p285 42053 - 18938": [
               0,
-              3.74e-125
+              4.59e-40
             ],
             "p756 2730": [
               0,
@@ -362,7 +371,7 @@
             "for": "p2207 32270"
           }
         ],
-        "seconds": 3.6
+        "seconds": 4.4
       },
       {
         "result": "works",
@@ -376,10 +385,10 @@
           {
             "p78 32270": [
               1,
-              8.2e-15
+              0
             ],
             "p66 87761": [
-              9.73e-8,
+              4.86e-8,
               15.3
             ],
             "p55 59426": [
@@ -400,7 +409,7 @@
             ],
             "p284 18939": [
               0,
-              3.41e-31
+              1.12e-31
             ]
           }
         ],
@@ -452,7 +461,7 @@
             0.87
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -502,7 +511,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 3
       },
       {
         "result": "no",
@@ -516,9 +525,31 @@
             0
           ]
         ],
+        "still": [
+          "p182 43857 against p0 92907",
+          "p183 43857 against p0 92907"
+        ],
         "rates": [
-          {},
-          {}
+          {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          },
+          {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -586,8 +617,9 @@
           0,
           0
         ],
-        "cause": "stopped-early",
-        "seconds": 3.4
+        "cause": "part-fixed",
+        "detail": "p182 43857 against p0 92907",
+        "seconds": 5.2
       },
       {
         "result": "works",
@@ -705,16 +737,16 @@
           [],
           []
         ],
-        "seconds": 9
+        "seconds": 14.2
       }
     ],
-    "peak": 854,
+    "peak": 782,
     "replay": {
-      "code": "b4941e2de3d47628645c087ea8d656ee1cea0d1da330d11dad742c137d114857",
+      "code": "1e30f4e5375ba8fa657da5e3d4cc6144bcc4d8468bcb6b14d96750b59db09997",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "95428657164108cb485c02dc7ba65f23a4211054f0aa00ec88695865b1d8c22e"
+      "readings": "f754dc824fd98c87269b14ceb7f9ecdf3dc599a88d8c4e7dd90f6958049d35bb"
     }
   }
 }
