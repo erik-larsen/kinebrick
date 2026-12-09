@@ -1,8 +1,8 @@
 {
   "set": "8464-1",
-  "commit": "3b17a157",
-  "date": "2026-12-05T18:05:04.556Z",
-  "load": 22.2,
+  "commit": "a16cfe67",
+  "date": "2026-12-09T02:36:53.889Z",
+  "load": 4.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 544,
-  "seconds": 61,
+  "seconds": 49,
   "functions": [
     {
       "function": 4,
       "does": "The rear differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 43,
-      "msNextCall": 5,
+      "msOneCall": 20,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 145,
-          "msOneCall": 43,
-          "msNextCall": 5,
+          "ms": 106,
+          "msOneCall": 20,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -64,9 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 86,
-          "msOneCall": 4,
-          "msNextCall": 4,
+          "ms": 70,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -147,22 +147,22 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "The front differential does the same for the front wheels.",
       "verdict": "shown",
-      "msOneCall": 33,
-      "msNextCall": 4,
+      "msOneCall": 19,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -172,9 +172,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 123,
-          "msOneCall": 33,
-          "msNextCall": 4,
+          "ms": 106,
+          "msOneCall": 19,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -200,9 +200,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 79,
-          "msOneCall": 3,
-          "msNextCall": 4,
+          "ms": 71,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -283,25 +283,21 @@
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 7,
       "does": "One valve raises and lowers the boom: it feeds the two cylinders low down between the front wheels, which push the boom up about its pivot at the top of the black uprights; the bucket rises and falls with it.",
-      "held": {
-        "result": "partly",
-        "reason": "The check works the boom by its valve's lever after freeing the friction pins p131 and p143 for the two driven cylinders, and both go 60.05 LDU each way. The viewer frees no pin for a cylinder that a lever drives: in the sweep at the gate of decision 587 the cylinders p201 and p202 and the boom's parts did not move, by the lever or by hand."
-      },
       "verdict": "shown",
-      "msOneCall": 35,
-      "msPerStep": 114,
+      "msOneCall": 16,
+      "msPerStep": 87,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
-        "A": 8,
-        "B": 21
+        "reach": 0,
+        "A": 6,
+        "B": 16
       },
       "stop": null,
       "stops": [],
@@ -321,37 +317,40 @@
           ],
           "asked": 0.52,
           "went": 0.52,
-          "ms": 1587,
-          "msOneCall": 6,
+          "ms": 1205,
+          "msOneCall": 2,
           "stops": [],
+          "passed": [
+            "205/578"
+          ],
           "moved": {
             "p234 3702": [
-              90.3,
-              85.06
+              23.14,
+              21.79
             ],
             "p250 3702": [
-              90.3,
-              85.06
+              23.14,
+              21.79
             ],
             "p201 2793c03": [
-              0.08,
-              16.97
+              0.01,
+              1.73
             ],
             "p202 2793c03": [
-              0.08,
-              16.97
+              0.01,
+              1.73
             ],
             "p558 32030": [
-              385.3,
-              9.22
+              98.72,
+              21.79
             ],
             "p565 2995": [
               0,
-              0.01
+              0
             ],
             "p569 2995": [
               0,
-              0.01
+              0
             ]
           }
         },
@@ -370,8 +369,8 @@
           ],
           "asked": 0.52,
           "went": -0.52,
-          "ms": 1056,
-          "msOneCall": 35,
+          "ms": 927,
+          "msOneCall": 16,
           "stops": [],
           "moved": {
             "p234 3702": [
@@ -437,13 +436,13 @@
               "kind": "along",
               "amount": 1,
               "fromLast": true,
-              "wayOff": 56.186
+              "wayOff": 56.185
             },
             {
               "kind": "along",
               "amount": -1,
               "fromLast": true,
-              "wayOff": 56.186
+              "wayOff": 56.185
             }
           ],
           "controlWent": [
@@ -459,24 +458,24 @@
           ],
           "went": {
             "p234 3702": [
-              82.24,
-              85.06
+              22.33,
+              21.15
             ],
             "p250 3702": [
-              82.24,
-              85.06
+              22.33,
+              21.15
             ],
             "p201 2793c03": [
-              0.08,
-              16.97
+              0.01,
+              1.64
             ],
             "p202 2793c03": [
-              0.08,
-              16.97
+              0.01,
+              1.64
             ],
             "p558 32030": [
-              350.89,
-              9.39
+              95.28,
+              21.15
             ]
           },
           "staysWent": {
@@ -491,11 +490,12 @@
           },
           "staysMoved": [],
           "stops": [
-            "579/394"
+            "579/394",
+            "205/578"
           ]
         }
       ],
-      "seconds": 34
+      "seconds": 26
     }
   ]
 }
