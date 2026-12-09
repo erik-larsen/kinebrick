@@ -53,7 +53,7 @@ import { LoopPath, loopLinks } from './paths.ts';
 import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
-import { mechanismsPanel } from './mechanisms-panel.ts';
+import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { type Panel, panelName } from './panel-rows.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
@@ -1351,7 +1351,8 @@ async function start() {
   gui.close();
   // Under it, for a set's model, the Mechanisms card (see mechanisms-panel.ts), filled once the
   // model can be played with (below); open, but closed where the cards go to the bottom.
-  const mechanismsCard = mechanisms ? new GUI({ title: 'Mechanisms', container: cards }) : null;
+  // (Only where it has a row to play: with option=paneltest, any it could play, for the panel's test.)
+  const mechanismsCard = mechanisms && playable(mechanisms, OPTIONS.includes('paneltest')).length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = () => {};
   // Under it, the Stats card: the model's counts and the readout (see index.html). Both cards
@@ -1700,7 +1701,7 @@ async function start() {
       motorPart: () => interaction.motorPart(),
       aim: aimAt,
       warnings: () => appearance.drawWarnings,
-    });
+    }, OPTIONS.includes('paneltest'));
   }
   showMotor();
   // The parts turned (see TURNS), in the order they were turned, each by how many degrees (one

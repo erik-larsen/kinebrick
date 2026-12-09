@@ -1,4 +1,4 @@
-// The Mechanisms panel's data (see panel-rows.ts), made from the records when the site is built or
+// The Mechanisms panel's data (see panel-rows.ts), made from the records (the panel test's too) when the site is built or
 // served: the module "virtual:panels" gives, by model (its file's name, as panelName gives it),
 // the set it is of, and a loader for that set's panels, each set's in a small file of its own.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -15,8 +15,9 @@ export function panelsPlugin(root: string): Plugin {
   const sets = () => readdirSync(setsDir).filter((f) => /^\d[^/]*-\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, ''));
   const panels = (set: string): Record<string, Panel> => {
     const viewer = existsSync(join(root, `data/viewer/${set}.json`)) ? read(`data/viewer/${set}.json`) : null;
-    const made = panelsOf(set, read(`data/sets/${set}.json`), viewer, read('data/holds.json'), read('data/mechanisms.json').kinds);
-    return Object.fromEntries([...made].filter(([, p]) => p.rows.length || p.cannot.length).map(([model, p]) => [panelName(model), p]));
+    const played = existsSync(join(root, `data/panel/${set}.json`)) ? read(`data/panel/${set}.json`) : null;
+    const made = panelsOf(set, read(`data/sets/${set}.json`), viewer, read('data/holds.json'), read('data/mechanisms.json').kinds, played);
+    return Object.fromEntries([...made].filter(([, p]) => p.rows.length || p.cannot.length || p.trial.length).map(([model, p]) => [panelName(model), p]));
   };
   return {
     name: 'mechanisms-panels',
@@ -24,7 +25,7 @@ export function panelsPlugin(root: string): Plugin {
     // loaded after that gets the new rows).
     configureServer(server) {
       server.watcher.on('change', (file) => {
-        if (!/[\\/]data[\\/](sets[\\/]|viewer[\\/]|holds\.json|mechanisms\.json)/.test(file)) return;
+        if (!/[\\/]data[\\/](sets[\\/]|viewer[\\/]|panel[\\/]|holds\.json|mechanisms\.json)/.test(file)) return;
         for (const id of [...server.moduleGraph.idToModuleMap.keys()]) {
           if (id === '\0' + INDEX || id.startsWith('\0' + SET)) server.moduleGraph.invalidateModule(server.moduleGraph.getModuleById(id)!);
         }

@@ -18,7 +18,7 @@ describe('the Mechanisms panel rows', () => {
     for (const set of sets) {
       const record: SetRecord = read(`data/sets/${set}.json`);
       const viewer = viewerOf(set);
-      for (const panel of panelsOf(set, record, viewer, holds, kinds).values()) {
+      for (const panel of panelsOf(set, record, viewer, holds, kinds, 'all').values()) {
         for (const row of panel.rows) {
           rows++;
           const fn = record.curated.functions[row.n - 1];
@@ -52,7 +52,7 @@ describe('the Mechanisms panel rows', () => {
   });
 
   it("gives the 956's rows as its list has them", () => {
-    const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds);
+    const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
     const panel = panels.get('models/956-Auto Chassis.mpd')!;
     expect(panel.rows.map((r) => [r.n, r.name, r.control])).toEqual([
       [1, 'Rack and pinion steering', 354],
@@ -63,6 +63,21 @@ describe('the Mechanisms panel rows', () => {
       [7, 'Hinge: armrest', 425],
     ]);
     expect(panel.rows[2].others).toEqual(['p342 3739']);
+  });
+
+  it("lists a function with its button only where the panel's test found it plays (decision 704)", () => {
+    const record = read('data/sets/956-1.json');
+    const tried = (verdicts: [number, string, string?][]) => ({ set: '956-1', commit: '', date: '', mode: '', functions: verdicts.map(([n, verdict, reason]) => ({ function: n, model: 'models/956-Auto Chassis.mpd', verdict: verdict as 'plays', ...(reason ? { reason } : {}), runs: [] })) });
+    const panel = (played: ReturnType<typeof tried> | null) => panelsOf('956-1', record, viewerOf('956-1'), holds, kinds, played).get('models/956-Auto Chassis.mpd')!;
+    // No record: nothing listed to play; every function it could play is a trial row (for the test).
+    expect(panel(null).rows).toEqual([]);
+    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 5, 6, 7]);
+    const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
+    expect(some.rows.map((r) => r.n)).toEqual([1]);
+    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
+    // Greyed with the reason, with Warnings on; one with no record is not.
+    expect(some.cannot.find((g) => g.n === 3)?.why).toBe('it does not play in the viewer yet: the control did not move');
+    expect(some.cannot.some((g) => g.n === 2)).toBe(false);
   });
 
   it('names models as the kept files do', () => {

@@ -1,21 +1,37 @@
-// The Mechanisms card's test (decisions 697 and 699): for each model with a panel, each row's Play
-// pressed in the viewer, from the model as loaded (Reset before each). Measured while it plays
-// (sampled every half second for PLAY_S seconds, the largest move kept): the control, and each part
+// The Mechanisms card's test (decisions 697, 699 and 704), which writes the panel's records
+// (data/panel/<set>.json; never written by hand): for each model with a panel, every function the
+// card could play in this stage (the viewer opened with option=paneltest, which lists them all),
+// its Play pressed, from the model as loaded (Reset before each), twice. Measured while it plays
+// (sampled every SAMPLE_MS for PLAY_S seconds, the largest move kept): the control, and each part
 // the list says moves or stays, against what the list measures it against (the frame unless it
 // names a part), as the sweep measures them. Then Pause: nothing may move over a second. Then the
 // one-at-a-time rule: Play on the next row leaves only that row playing.
 //
+// A run passes when the control moved, it was still playing at the end (a motor that stops by
+// itself at an end, without turning back, isn't), every listed moving part moved, no listed staying
+// part moved, Pause held it still, and only one row played at a time. A function "plays" when both
+// runs pass; else "does not play", with the reason both runs share, or "unsteady" where one passed.
+// The card lists a function only where its record says it plays.
+//
 //   npx tsx scripts/drags/panel.ts <viewer> [--site | --all | <set or model file>...] [--out <file.jsonl>]
 //
-// --site: the models packed for the site (models/); --all: every model with a panel. A row is
-// played when the control moved, every listed moving part moved, no listed staying part moved,
-// and Pause held it still. Prints a line for each row and a table at the end.
-import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
-import { panelsOf, type Panel } from '../../src/panel-rows.ts';
+// --site: the models packed for the site (models/); --all: every model with a panel. The record of a
+// set is written once all its models are done, to KB_PANEL_OUT (a folder) or data/panel. Prints a
+// line for each run and a table at the end.
+import { execSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
 import { open, type Viewer } from './drag.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
+// Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
+// two crank angles each time, where its valves could both be shut (the 858's, unsteady).
+const SAMPLE_MS = 370;
+const RPM = 60;
+const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice`;
+const outDir = process.env.KB_PANEL_OUT || 'data/panel';
+const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const args = process.argv.slice(3);
 const outAt = args.indexOf('--out');
 const out = outAt >= 0 ? args[outAt + 1] : null;
@@ -24,16 +40,17 @@ const wanted = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 const holds = read('data/holds.json');
 const kinds = read('data/mechanisms.json').kinds;
-const models: [string, Panel][] = [];
+const models: [string, string, Panel][] = [];
 for (const set of readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, ''))) {
   const viewer = existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null;
-  for (const [model, panel] of panelsOf(set, read(`data/sets/${set}.json`), viewer, holds, kinds)) {
-    if (!panel.rows.length) continue;
-    const take = args.includes('--all') || (args.includes('--site') && model.startsWith('models/')) || wanted.includes(set) || wanted.includes(model);
-    if (take) models.push([model, panel]);
+  const all = [...panelsOf(set, read(`data/sets/${set}.json`), viewer, holds, kinds, 'all')].filter(([, p]) => p.rows.length);
+  // A set's record is written whole: all its models, or none.
+  const take = args.includes('--all') || (args.includes('--site') && all.some(([m]) => m.startsWith('models/'))) || wanted.includes(set) || all.some(([m]) => wanted.includes(m));
+  for (const [model, panel] of take ? all : []) {
+    models.push([set, model, panel]);
   }
 }
-console.log(`${models.length} models, ${models.reduce((n, [, p]) => n + p.rows.length, 0)} rows`);
+console.log(`${models.length} models, ${models.reduce((n, [, , p]) => n + p.rows.length, 0)} rows`);
 
 const wait = (v: Viewer, ms: number) => v.page.waitForTimeout(ms);
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
@@ -53,65 +70,99 @@ const watch = async (v: Viewer, part: number, against: number) => {
   };
 };
 
-type RowResult = { model: string; n: number; name: string; control: number; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; played: boolean };
+type RunResult = { controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; reason: string | null };
+type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null };
 const results: RowResult[] = [];
-for (const [model, panel] of models) {
-  const v = await open(model, 'rpm=60');
+
+// Why a run fails, the first that holds, or null where it passes.
+const reasonOf = (r: Omit<RunResult, 'reason'>) =>
+  r.controlMoved < MOVED ? 'the control did not move'
+  : !r.kept ? 'it stopped at an end without turning back'
+  : r.moves.some(([, m]) => m < MOVED) ? `a listed part did not move (${r.moves.filter(([, m]) => m < MOVED).map(([p]) => `p${p}`).join(', ')})`
+  : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
+  : r.paused >= MOVED ? 'it moved while paused'
+  : !r.alone ? 'another row went on playing'
+  : null;
+
+async function run(v: Viewer, panel: Panel, i: number): Promise<RunResult> {
+  const row = panel.rows[i];
+  await v.page.click('#reset');
+  await wait(v, 300);
+  const control = await watch(v, row.control, -1);
+  const moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
+  const stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
+  await click(v, i);
+  let controlMoved = 0;
+  const moved = row.moves.map(() => 0);
+  const stayed = row.stays.map(() => 0);
+  for (let t = 0; t < (PLAY_S * 1000) / SAMPLE_MS; t++) {
+    await wait(v, SAMPLE_MS);
+    controlMoved = Math.max(controlMoved, await control());
+    for (const [k, f] of moves.entries()) moved[k] = Math.max(moved[k], await f());
+    for (const [k, f] of stays.entries()) stayed[k] = Math.max(stayed[k], await f());
+  }
+  const playing = await state(v);
+  // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
+  const kept = playing.on.length === 1 && playing.on[0] === i;
+  // Pause: still over a second.
+  await click(v, i);
+  await wait(v, 300);
+  const still = await watch(v, row.control, -1);
+  await wait(v, 1000);
+  const paused = await still();
+  // One at a time: Play on another row leaves only it playing.
+  let alone = true;
+  if (panel.rows.length > 1) {
+    const j = (i + 1) % panel.rows.length;
+    await click(v, j);
+    await wait(v, 300);
+    const s = await state(v);
+    alone = s.on.length <= 1 && (s.on.length === 0 || s.on[0] === j);
+  }
+  const r = {
+    controlMoved: Math.round(controlMoved * 10) / 10,
+    moves: row.moves.map(([p], k) => [p, Math.round(moved[k] * 10) / 10] as [number, number]),
+    stays: row.stays.map(([p], k) => [p, Math.round(stayed[k] * 10) / 10] as [number, number]),
+    paused: Math.round(paused * 100) / 100,
+    kept,
+    alone,
+    notes: playing.notes.filter((n): n is string => !!n),
+  };
+  return { ...r, reason: reasonOf(r) };
+}
+
+const writeRecord = (set: string) => {
+  const rows = results.filter((r) => r.set === set);
+  if (!rows.length) return;
+  const record: PanelRecord = {
+    set,
+    commit,
+    date: new Date().toISOString(),
+    mode: MODE,
+    functions: rows.map((r) => ({ function: r.n, model: r.model, verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), runs: r.runs })),
+  };
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
+};
+
+let lastSet: string | null = null;
+for (const [set, model, panel] of models) {
+  if (lastSet !== null && lastSet !== set) writeRecord(lastSet);
+  lastSet = set;
+  const v = await open(model, `rpm=${RPM}&option=paneltest`);
   try {
     await v.page.waitForSelector(buttons, { timeout: 600_000 });
     await v.page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: 600_000 });
+    const listed = await v.page.evaluate((sel) => document.querySelectorAll(sel).length, buttons);
+    if (listed !== panel.rows.length) throw new Error(`the card lists ${listed} rows, the test expects ${panel.rows.length}`);
     for (const [i, row] of panel.rows.entries()) {
-      await v.page.click('#reset');
-      await wait(v, 300);
-      const control = await watch(v, row.control, -1);
-      const moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
-      const stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
-      await click(v, i);
-      let controlMoved = 0;
-      const moved = row.moves.map(() => 0);
-      const stayed = row.stays.map(() => 0);
-      for (let t = 0; t < PLAY_S * 2; t++) {
-        await wait(v, 500);
-        controlMoved = Math.max(controlMoved, await control());
-        for (const [k, f] of moves.entries()) moved[k] = Math.max(moved[k], await f());
-        for (const [k, f] of stays.entries()) stayed[k] = Math.max(stayed[k], await f());
-      }
-      const playing = await state(v);
-      // Pause: still over a second.
-      await click(v, i);
-      await wait(v, 300);
-      const still = await watch(v, row.control, -1);
-      await wait(v, 1000);
-      const paused = await still();
-      // One at a time: Play on another row leaves only it playing.
-      // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
-      const kept = playing.on.length === 1 && playing.on[0] === i;
-      let alone = true;
-      if (panel.rows.length > 1) {
-        const j = (i + 1) % panel.rows.length;
-        await click(v, j);
-        await wait(v, 300);
-        const s = await state(v);
-        alone = s.on.length <= 1 && (s.on.length === 0 || s.on[0] === j);
-      }
-      const r: RowResult = {
-        model,
-        n: row.n,
-        name: row.name,
-        control: row.control,
-        controlMoved: Math.round(controlMoved * 10) / 10,
-        moves: row.moves.map(([p], k) => [p, Math.round(moved[k] * 10) / 10]),
-        stays: row.stays.map(([p], k) => [p, Math.round(stayed[k] * 10) / 10]),
-        paused: Math.round(paused * 100) / 100,
-        kept,
-        alone,
-        notes: playing.notes.filter((n): n is string => !!n),
-        played: false,
-      };
-      r.played = r.controlMoved >= MOVED && r.moves.every(([, m]) => m >= MOVED) && r.stays.every(([, m]) => m < MOVED) && r.paused < MOVED && kept && alone;
+      const runs = [await run(v, panel, i), await run(v, panel, i)];
+      const passed = runs.filter((r) => !r.reason).length;
+      const reason = passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
+      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: passed === 2, reason };
       results.push(r);
-      const flag = r.played ? 'played' : 'NOT';
-      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${flag}; control ${r.controlMoved}, moves ${JSON.stringify(r.moves)}, stays ${JSON.stringify(r.stays)}, paused ${r.paused}, kept ${r.kept}, alone ${r.alone}${r.notes.length ? `, said: ${r.notes.join(' / ')}` : ''}`);
+      const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
+      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; ${runs.map(show).join(' || ')}`);
       if (out) appendFileSync(out, JSON.stringify(r) + '\n');
     }
     await v.page.click('#reset');
@@ -121,12 +172,13 @@ for (const [model, panel] of models) {
     await v.close();
   }
 }
+if (lastSet !== null) writeRecord(lastSet);
 
-const bad = (f: (r: RowResult) => boolean) => results.filter(f).length;
-console.log(`\nrows ${results.length}; played ${bad((r) => r.played)}`);
-console.log(`control did not move: ${bad((r) => r.controlMoved < MOVED)}`);
-console.log(`a listed moving part did not move: ${bad((r) => r.moves.some(([, m]) => m < MOVED))}`);
-console.log(`a listed staying part moved: ${bad((r) => r.stays.some(([, m]) => m >= MOVED))}`);
-console.log(`moved while paused: ${bad((r) => r.paused >= MOVED)}`);
-console.log(`stopped by itself while playing: ${bad((r) => !r.kept)}`);
-console.log(`not alone (one at a time): ${bad((r) => !r.alone)}`);
+const count = (f: (r: RowResult) => boolean) => results.filter(f).length;
+console.log(`\nrows ${results.length}; plays ${count((r) => r.plays)}; does not play ${count((r) => !r.plays)}`);
+const reasons = new Map<string, number>();
+for (const r of results) if (r.reason) {
+  const kind = r.reason.replace(/ \(.*$/, '').replace(/:.*$/, '');
+  reasons.set(kind, (reasons.get(kind) ?? 0) + 1);
+}
+for (const [reason, n] of [...reasons].sort((a, b) => b[1] - a[1])) console.log(`  ${reason}: ${n}`);

@@ -22,8 +22,13 @@ export type PanelHooks = {
 const PLAY = '▶';
 const PAUSE = '⏸';
 
+// The rows the card lists with a play button: those the panel's test found play, and with `trial`
+// (option=paneltest, for the test itself) every one it could play in this stage, in the list's order.
+export const playable = (panel: Panel, trial: boolean) => (trial ? [...panel.rows, ...panel.trial].sort((a, b) => a.n - b.n) : panel.rows);
+
 // Fills `element` with the panel's rows; returns what to call when the motor or Warnings change.
-export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks): () => void {
+export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): () => void {
+  const rows = playable(panel, trial);
   // The row playing (and the part the motor keeps moving for it: a motor's output may be another
   // part than the control), or the row just asked to play, which starts once the motor runs.
   let playing: { row: PanelRow; part: number } | null = null;
@@ -41,7 +46,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     note.hidden = !text;
   };
 
-  for (const row of panel.rows) {
+  for (const row of rows) {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
@@ -49,7 +54,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     button.textContent = PLAY;
     button.title = button.ariaLabel = `Play: ${row.name}`;
     button.onclick = () => {
-      for (const other of panel.rows) tell(other, '');
+      for (const other of rows) tell(other, '');
       if (playing?.row === row) {
         hooks.pause(!hooks.paused());
         return;
@@ -79,7 +84,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     buttons.set(row, button);
     notes.set(row, note);
   }
-  const greyed = panel.cannot.map((grey) => {
+  const greyed = panel.cannot.filter((grey) => !rows.some((row) => row.n === grey.n)).map((grey) => {
     const item = document.createElement('li');
     item.className = 'cannot';
     const name = document.createElement('span');

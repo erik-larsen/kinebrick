@@ -5,8 +5,11 @@
 // (data/mechanisms.json), when the site is built or served (see vite.config.ts), so the page never
 // loads the whole record.
 //
-// A function is listed when its check found it works, it is not held, and the viewer's sweep shows
-// it, and when the panel can play it yet. Stage 1 plays a function worked by one control, or by
+// A function is listed when its check found it works, it is not held, the viewer's sweep shows it,
+// the panel can play it yet, and the panel's own test (scripts/drags/panel.ts, its record in
+// data/panel/<set>.json) found that it plays, twice in a row (decision 704); with no record, it is
+// not listed. One the test found does not play is kept apart with the reason, as are those the
+// check or the sweep can't work. Stage 1 plays a function worked by one control, or by
 // several worked one at a time (not "together"): Play works the first, the others named in its
 // tooltip. A function that needs first steps, a held part, the model lifted, or the air is left out
 // until its stage. The functions Kinebrick can't work (for their result, a hold or the sweep's
@@ -26,7 +29,11 @@ export type PanelRow = {
   stays: [number, number][];
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
-export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[] };
+// `trial`: the functions the panel could play in this stage that its test hasn't found play (no
+// record, or "does not play"), listed only for the test itself (option=paneltest).
+export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[] };
+// The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
+export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; runs: unknown[] }[] };
 
 type Fn = {
   does: string;
@@ -84,14 +91,16 @@ function laterStage(fn: Fn, controls: number[]): string | null {
 
 // The panels of a set's models, by model file (as data/sets has it: "models/956-Auto Chassis.mpd").
 // A set with no function listed or greyed has no panel.
-export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, holds: Hold[], kinds: Kind[]): Map<string, Panel> {
+// `played`: the panel test's record (null: none), or 'all' to list every function the panel can play
+// in this stage, as the test itself does, to make the record.
+export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, holds: Hold[], kinds: Kind[], played: PanelRecord | null | 'all'): Map<string, Panel> {
   const panels = new Map<string, Panel>();
   const results = record.generated?.functions ?? [];
   const verdicts = new Map((viewer?.functions ?? []).map((f) => [f.function, f.verdict]));
   record.curated.functions.forEach((fn, i) => {
     const n = i + 1;
     const model = fn.model ?? record.curated.model;
-    if (!panels.has(model)) panels.set(model, { set, rows: [], cannot: [] });
+    if (!panels.has(model)) panels.set(model, { set, rows: [], cannot: [], trial: [] });
     const panel = panels.get(model)!;
     const name = functionName(fn, kinds);
     const result = results[i]?.result;
@@ -107,7 +116,12 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (laterStage(fn, controls)) return;
     const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
     const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
-    panel.rows.push({ n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (fn.moves ?? []).map(measured), stays: (fn.stays ?? []).map(measured) });
+    const row: PanelRow = { n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (fn.moves ?? []).map(measured), stays: (fn.stays ?? []).map(measured) };
+    if (played === 'all') return void panel.rows.push(row);
+    const tried = played?.functions.find((f) => f.function === n);
+    if (tried?.verdict === 'plays') return void panel.rows.push(row);
+    panel.trial.push(row);
+    if (tried) panel.cannot.push({ n, name, does: fn.does, why: `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` });
   });
   return panels;
 }
