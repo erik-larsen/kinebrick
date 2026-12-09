@@ -801,6 +801,18 @@ async function start() {
     showSlid();
     return true;
   };
+  // Takes a part out of the parts asked to slide and works the mechanism out where it now stands
+  // (decision 709): a first step that slides the function's own control (the 8837's knob, pulled up
+  // and then turned) leaves it to turn on its axle there. Unlike unslideOnAxle, nothing goes back
+  // to where it was built. Used by the sweep's first steps; the pointer's Shift is unchanged.
+  // Whether it was asked.
+  const keepSlidHere = (part: number) => {
+    if (!slid.has(part)) return false;
+    slid.delete(part);
+    readAsBuilt(new Map());
+    showSlid();
+    return true;
+  };
   // After a drag, a part asked to slide that has moved along its slide is read where it now is
   // against the body it slides on (see readAsBuilt), so that an axle it took out of a hole no
   // longer holds what the hole is in (the 42078's door, once its lock bar is lifted).
@@ -1503,6 +1515,7 @@ async function start() {
     freePins,
     slideOnAxle,
     unslideOnAxle,
+    keepSlidHere,
   };
   summary.textContent = 'Setting up… Look round it meanwhile: it can be played with once this goes';
   await shown();
