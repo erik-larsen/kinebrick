@@ -1550,6 +1550,11 @@
       "date": "2026-12-09",
       "n": "709",
       "what": "A knob that is pulled or pushed before it is turned: after a function's first step slides it, it stays where the step left it and turns again there. Until now a slid part could only slide, so the 8837's slew (knob pulled up, then turned) stopped after 2 degrees. With the knob raised, my run of the worker's test shows the upper body slewing at the right 3:1. The worker builds the rule for the check and the sweep."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "710",
+      "what": "Found a difference between the check and the viewer: where the part a hand pushes hangs on a joint that cannot move, the check stops with \"no motion\", but the viewer goes on and uses any motion the model has (a crane pushed at its boom still slews). 43 functions in 35 sets stopped this way, 40 of them among the 76 that do not work at all. The solver owner sorts them and proposes one rule for both."
     }
   ]
 }
