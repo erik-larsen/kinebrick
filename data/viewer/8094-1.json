@@ -1,8 +1,8 @@
 {
   "set": "8094-1",
-  "commit": "5978ac85",
-  "date": "2026-12-09T13:08:58.112Z",
-  "load": 9.6,
+  "commit": "12a49927",
+  "date": "2026-12-09T19:18:36.441Z",
+  "load": 11.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,13 @@
     "settle": true
   },
   "parts": 385,
-  "seconds": 25,
+  "seconds": 24,
   "functions": [
     {
       "function": 1,
       "does": "The base motor slews the robot round on its turntable: a rubber band from the motor turns the belt wheel on the side of the base, whose shaft's 8 tooth gear drives a 24 tooth gear, then two 16 tooth gears, a worm, a crown gear on an upright axle, and that axle's 8 tooth gear on top drives the turntable's teeth.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "msOneCall": 14,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 8.8,
           "went": 8.8,
-          "ms": 342,
-          "msOneCall": 15,
+          "ms": 290,
+          "msOneCall": 14,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -60,9 +60,9 @@
           "way": -1,
           "asked": 8.8,
           "went": -8.8,
-          "ms": 268,
+          "ms": 224,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p161 2855 against p102 3709b": [
@@ -133,14 +133,14 @@
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The same arm motor raises and lowers the arm: once the claws have closed on something, the drive turns the whole arm up on its shoulder pivot, and run the other way the arm comes down before the claws open again.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 3,
+      "msOneCall": 14,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -158,8 +158,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 116,
-          "msOneCall": 15,
+          "ms": 105,
+          "msOneCall": 14,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -178,9 +178,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 75,
-          "msOneCall": 3,
-          "msNextCall": 3,
+          "ms": 70,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p259 3703 against p161 2855": [
@@ -244,7 +244,7 @@
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 12
     }
   ]
 }

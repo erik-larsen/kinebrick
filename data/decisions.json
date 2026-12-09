@@ -5,8 +5,8 @@
       "moved": "2026-12-08"
     },
     "preview": {
-      "works": 770,
-      "partly": 218,
+      "works": 772,
+      "partly": 216,
       "no": 61,
       "functions": 1224
     },
@@ -1595,6 +1595,11 @@
       "date": "2026-12-09",
       "n": "718",
       "what": "The aim joint is in preview: 770 functions work (762 before). A control that cannot move on its own joint is pushed about the nearest joint above it that moves the grabbed point. 8 functions newly work, 6 go from no to partly, none is worse; two more pass but are held as partly until a collision in each is traced (the 42065's function 5, the 42108's function 4). Checked on all 186 sets and by a sweep of 796 functions in the viewer, with no verdict changed."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "719",
+      "what": "The ground body is in preview: 772 functions work (770 before). On 13 sets whose superstructure slews over an undercarriage, the undercarriage now stands still and the superstructure slews, in a turn and under a hand's push. The slews of the 8837 and the 8270 newly work; the 42006's slew comes back exactly; the 42053's rear outriggers now read no where partly, the truer word, since the legs never moved. Three list changes signed by Claude (42006 function 5, 42053 function 8, 42080 function 5). Checked on all 186 sets and by a sweep of 798 functions in the viewer."
     }
   ]
 }
