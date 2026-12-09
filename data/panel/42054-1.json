@@ -1,8 +1,8 @@
 {
   "set": "42054-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:25:59.440Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T12:29:23.086Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -44,22 +44,184 @@
           "moves": [
             [
               457,
-              24
+              0
             ],
             [
               513,
-              26
+              0
             ],
             [
               366,
-              3.4
+              0
             ],
             [
               367,
-              3.6
+              0
             ]
           ],
           "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "Finding the pins that hold it…"
+          ],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              692,
+              4.9
+            ],
+            [
+              1176,
+              11.5
+            ]
+          ],
+          "stays": [
+            [
+              1659,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              692,
+              4.8
+            ],
+            [
+              1176,
+              11.3
+            ]
+          ],
+          "stays": [
+            [
+              1659,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              1820,
+              4.2
+            ],
+            [
+              1841,
+              6
+            ]
+          ],
+          "stays": [
+            [
+              1659,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              1820,
+              4.2
+            ],
+            [
+              1841,
+              6
+            ]
+          ],
+          "stays": [
+            [
+              1659,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              1659,
+              17.7
+            ]
+          ],
+          "stays": [
+            [
+              1841,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              1659,
+              17.7
+            ]
+          ],
+          "stays": [
+            [
+              1841,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
@@ -71,15 +233,14 @@
     {
       "function": 6,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 176.1,
+          "controlMoved": 169.4,
           "moves": [
             [
               1897,
-              74.4
+              74
             ]
           ],
           "stays": [],
@@ -94,41 +255,7 @@
           "moves": [
             [
               1897,
-              81.7
-            ]
-          ],
-          "stays": [],
-          "paused": 15.62,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "reason": "it stopped at an end without turning back"
-        }
-      ]
-    },
-    {
-      "function": 7,
-      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 176.1,
-          "moves": [
-            [
-              1943,
-              176.1
-            ],
-            [
-              1924,
-              66.2
-            ],
-            [
-              1929,
-              66.4
-            ],
-            [
-              1933,
-              66.4
+              76.1
             ]
           ],
           "stays": [],
@@ -139,11 +266,33 @@
           "reason": null
         },
         {
-          "controlMoved": 164,
+          "controlMoved": 165.8,
+          "moves": [
+            [
+              1897,
+              73.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 169.5,
           "moves": [
             [
               1943,
-              164
+              169.5
             ],
             [
               1924,
@@ -156,6 +305,60 @@
             [
               1933,
               66.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 165.4,
+          "moves": [
+            [
+              1943,
+              165.4
+            ],
+            [
+              1924,
+              66.9
+            ],
+            [
+              1929,
+              66.9
+            ],
+            [
+              1933,
+              66.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 175.6,
+          "moves": [
+            [
+              1943,
+              175.6
+            ],
+            [
+              1924,
+              66.1
+            ],
+            [
+              1929,
+              66.1
+            ],
+            [
+              1933,
+              66.1
             ]
           ],
           "stays": [],
@@ -170,9 +373,23 @@
     {
       "function": 8,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "verdict": "plays",
       "runs": [
+        {
+          "controlMoved": 24.5,
+          "moves": [
+            [
+              1924,
+              17
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
         {
           "controlMoved": 24.5,
           "moves": [
@@ -183,17 +400,17 @@
           ],
           "stays": [],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "reason": null
         },
         {
-          "controlMoved": 24.5,
+          "controlMoved": 24.4,
           "moves": [
             [
               1924,
-              16.9
+              11.8
             ]
           ],
           "stays": [],
@@ -211,11 +428,11 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 158,
+          "controlMoved": 153.9,
           "moves": [
             [
               1660,
-              22.3
+              22.2
             ]
           ],
           "stays": [],
@@ -226,11 +443,26 @@
           "reason": null
         },
         {
-          "controlMoved": 155.7,
+          "controlMoved": 154.7,
           "moves": [
             [
               1660,
               22.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 179.4,
+          "moves": [
+            [
+              1660,
+              22.2
             ]
           ],
           "stays": [],
@@ -294,7 +526,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 174.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -305,6 +537,16 @@
         },
         {
           "controlMoved": 180,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 176,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -321,7 +563,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 170,
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -331,7 +573,17 @@
           "reason": null
         },
         {
-          "controlMoved": 177.7,
+          "controlMoved": 171.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 163.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -348,7 +600,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 2.8,
+          "controlMoved": 4.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -358,7 +610,17 @@
           "reason": null
         },
         {
-          "controlMoved": 3.3,
+          "controlMoved": 3.2,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 2.8,
           "moves": [],
           "stays": [],
           "paused": 0,

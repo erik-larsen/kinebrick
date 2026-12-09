@@ -1,8 +1,8 @@
 {
   "set": "42111-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:53:11.162Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T14:35:40.622Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,35 +10,35 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 37.9,
+          "controlMoved": 37.6,
           "moves": [
             [
               131,
-              16.6
+              28.4
             ],
             [
               199,
-              11
+              21.5
             ],
             [
               288,
-              3.1
+              5.9
             ],
             [
               297,
-              11.2
+              12.1
             ],
             [
               298,
-              11.2
+              14.6
             ],
             [
               475,
-              12.5
+              18.3
             ],
             [
               469,
-              12.5
+              18.5
             ]
           ],
           "stays": [
@@ -66,31 +66,83 @@
           "moves": [
             [
               131,
-              10.1
+              14.7
             ],
             [
               199,
-              8.1
-            ],
-            [
-              288,
-              2.9
-            ],
-            [
-              297,
-              9.9
-            ],
-            [
-              298,
               12.1
             ],
             [
+              288,
+              3.9
+            ],
+            [
+              297,
+              14
+            ],
+            [
+              298,
+              15.6
+            ],
+            [
               475,
-              13.2
+              18.6
             ],
             [
               469,
-              15.4
+              18
+            ]
+          ],
+          "stays": [
+            [
+              471,
+              0
+            ],
+            [
+              473,
+              0
+            ],
+            [
+              390,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 37.8,
+          "moves": [
+            [
+              131,
+              34.2
+            ],
+            [
+              199,
+              22.5
+            ],
+            [
+              288,
+              5.8
+            ],
+            [
+              297,
+              13
+            ],
+            [
+              298,
+              15.5
+            ],
+            [
+              475,
+              18.9
+            ],
+            [
+              469,
+              18.9
             ]
           ],
           "stays": [
@@ -121,39 +173,39 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 162.3,
+          "controlMoved": 172.3,
           "moves": [
             [
               8,
-              154.4
-            ],
-            [
-              56,
-              175.1
-            ],
-            [
-              210,
               178.3
             ],
             [
+              56,
+              167.1
+            ],
+            [
+              210,
+              178.6
+            ],
+            [
               217,
-              172.1
+              174.7
             ],
             [
               386,
-              163.1
+              178.2
             ],
             [
               390,
-              154.1
+              178.6
             ],
             [
               402,
-              18
+              17.7
             ],
             [
               443,
-              167.3
+              154.6
             ]
           ],
           "stays": [
@@ -173,31 +225,31 @@
           "reason": null
         },
         {
-          "controlMoved": 174.7,
+          "controlMoved": 170.2,
           "moves": [
             [
               8,
-              168.1
+              179.7
             ],
             [
               56,
-              165
+              170.8
             ],
             [
               210,
-              175.8
+              172.8
             ],
             [
               217,
-              174.4
+              177.8
             ],
             [
               386,
-              177.2
+              169.7
             ],
             [
               390,
-              174.1
+              168.2
             ],
             [
               402,
@@ -205,7 +257,59 @@
             ],
             [
               443,
-              162.2
+              161.1
+            ]
+          ],
+          "stays": [
+            [
+              136,
+              0
+            ],
+            [
+              288,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 169.2,
+          "moves": [
+            [
+              8,
+              178.8
+            ],
+            [
+              56,
+              168.3
+            ],
+            [
+              210,
+              174.2
+            ],
+            [
+              217,
+              174.5
+            ],
+            [
+              386,
+              177.4
+            ],
+            [
+              390,
+              170.4
+            ],
+            [
+              402,
+              18.4
+            ],
+            [
+              443,
+              154.3
             ]
           ],
           "stays": [
@@ -227,16 +331,125 @@
       ]
     },
     {
+      "function": 3,
+      "model": "omr/42111-1 Dom's Dodge Charger.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 174,
+          "moves": [
+            [
+              473,
+              174
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 174,
+          "moves": [
+            [
+              473,
+              174
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42111-1 Dom's Dodge Charger.mpd",
+      "verdict": "does not play",
+      "reason": "a listed part did not move (p298, p319)",
+      "runs": [
+        {
+          "controlMoved": 12.6,
+          "moves": [
+            [
+              297,
+              17.6
+            ],
+            [
+              318,
+              13.2
+            ],
+            [
+              298,
+              0
+            ],
+            [
+              319,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              471,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "a listed part did not move (p298, p319)"
+        },
+        {
+          "controlMoved": 12.9,
+          "moves": [
+            [
+              297,
+              18
+            ],
+            [
+              318,
+              13.5
+            ],
+            [
+              298,
+              0
+            ],
+            [
+              319,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              471,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "a listed part did not move (p298, p319)"
+        }
+      ]
+    },
+    {
       "function": 8,
       "model": "omr/42111-1 Dom's Dodge Charger.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 430.3,
+          "controlMoved": 425.6,
           "moves": [
             [
               721,
-              184.4
+              182.4
             ]
           ],
           "stays": [
@@ -252,11 +465,31 @@
           "reason": null
         },
         {
-          "controlMoved": 428.5,
+          "controlMoved": 425.8,
           "moves": [
             [
               721,
-              183.6
+              182.5
+            ]
+          ],
+          "stays": [
+            [
+              390,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 438.8,
+          "moves": [
+            [
+              721,
+              184.3
             ]
           ],
           "stays": [
@@ -326,6 +559,78 @@
           "stays": [
             [
               471,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 10,
+      "model": "omr/42111-1 Dom's Dodge Charger.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              326,
+              0
+            ],
+            [
+              463,
+              0
+            ],
+            [
+              466,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              471,
+              0
+            ],
+            [
+              475,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              326,
+              0
+            ],
+            [
+              463,
+              0
+            ],
+            [
+              466,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              471,
+              0
+            ],
+            [
+              475,
               0
             ]
           ],

@@ -13,7 +13,7 @@ const sets = readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f
 const viewerOf = (set: string) => (existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null);
 
 describe('the Mechanisms panel rows', () => {
-  it('lists, for every set, only functions that work, are not held, are shown, and that stage 1 can play', () => {
+  it('lists, for every set, only functions that work, are not held, are shown, and that stage 2 can play', () => {
     let rows = 0;
     for (const set of sets) {
       const record: SetRecord = read(`data/sets/${set}.json`);
@@ -25,8 +25,13 @@ describe('the Mechanisms panel rows', () => {
           expect(record.generated?.functions?.[row.n - 1]?.result).toBe('works');
           expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
           expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
-          expect(fn.first ?? fn.held ?? fn.lifted ?? fn.air ?? null).toBeNull();
+          expect(fn.air ?? null).toBeNull();
           expect(fn.together && row.others.length > 0).toBeFalsy();
+          // What Play does first, as the list has it (stage 2).
+          expect(row.first?.length ?? 0).toBe(fn.first?.length ?? 0);
+          expect(row.lifted ?? false).toBe(fn.lifted ?? false);
+          expect(!!row.held).toBe(!!fn.held);
+          expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
           expect(row.does).toBe(fn.does);
         }

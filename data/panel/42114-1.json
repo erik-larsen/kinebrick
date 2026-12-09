@@ -1,9 +1,119 @@
 {
   "set": "42114-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:56:51.203Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T14:44:06.986Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
+    {
+      "function": 1,
+      "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "runs": [
+        {
+          "controlMoved": 0.1,
+          "moves": [
+            [
+              275,
+              111.6
+            ],
+            [
+              84,
+              51.1
+            ],
+            [
+              318,
+              53.9
+            ],
+            [
+              2352,
+              53
+            ],
+            [
+              4615,
+              17.7
+            ],
+            [
+              4616,
+              17.2
+            ],
+            [
+              4617,
+              17.9
+            ],
+            [
+              4621,
+              15
+            ],
+            [
+              4622,
+              13.3
+            ],
+            [
+              4623,
+              12.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0.1,
+          "moves": [
+            [
+              275,
+              120.1
+            ],
+            [
+              84,
+              53.8
+            ],
+            [
+              318,
+              51.2
+            ],
+            [
+              2352,
+              53.8
+            ],
+            [
+              4615,
+              17.4
+            ],
+            [
+              4616,
+              18
+            ],
+            [
+              4617,
+              14.8
+            ],
+            [
+              4621,
+              13.5
+            ],
+            [
+              4622,
+              12.4
+            ],
+            [
+              4623,
+              11.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": "the control did not move"
+        }
+      ]
+    },
     {
       "function": 2,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
@@ -14,7 +124,7 @@
           "moves": [
             [
               129,
-              167.5
+              165
             ],
             [
               120,
@@ -37,11 +147,11 @@
           "reason": null
         },
         {
-          "controlMoved": 20.2,
+          "controlMoved": 20.8,
           "moves": [
             [
               129,
-              168.2
+              174.1
             ],
             [
               120,
@@ -53,7 +163,71 @@
             ],
             [
               122,
+              18.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 20.2,
+          "moves": [
+            [
+              129,
+              173.6
+            ],
+            [
+              120,
+              18.8
+            ],
+            [
+              121,
+              24
+            ],
+            [
+              122,
               18.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 12.8,
+          "moves": [
+            [
+              0,
+              12.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 12.2,
+          "moves": [
+            [
+              0,
+              12.2
             ]
           ],
           "stays": [],
@@ -71,11 +245,11 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 20.5,
+          "controlMoved": 20.3,
           "moves": [
             [
               2471,
-              20.2
+              20.3
             ]
           ],
           "stays": [],
@@ -86,11 +260,26 @@
           "reason": null
         },
         {
-          "controlMoved": 19.2,
+          "controlMoved": 20,
           "moves": [
             [
               2471,
-              20.9
+              19.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 8,
+          "moves": [
+            [
+              2471,
+              20
             ]
           ],
           "stays": [],

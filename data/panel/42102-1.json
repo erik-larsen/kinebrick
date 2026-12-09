@@ -1,8 +1,8 @@
 {
   "set": "42102-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:41:53.185Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T14:20:06.683Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,27 +10,79 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 21.6,
+          "controlMoved": 21.2,
           "moves": [
             [
               13,
-              21.7
+              21.2
             ],
             [
               22,
-              21.7
+              21.2
             ],
             [
               15,
-              21.7
+              21.2
             ],
             [
               0,
-              21.7
+              22.2
             ],
             [
               5,
-              21.7
+              22.2
+            ],
+            [
+              121,
+              32.1
+            ],
+            [
+              123,
+              32.1
+            ]
+          ],
+          "stays": [
+            [
+              125,
+              0
+            ],
+            [
+              127,
+              0
+            ],
+            [
+              103,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 21.9,
+          "moves": [
+            [
+              13,
+              21.9
+            ],
+            [
+              22,
+              21.9
+            ],
+            [
+              15,
+              21.6
+            ],
+            [
+              0,
+              21.6
+            ],
+            [
+              5,
+              21.6
             ],
             [
               121,
@@ -60,48 +112,75 @@
           "alone": true,
           "notes": [],
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42102-1 Mini CLAAS XERION.mpd",
+      "verdict": "plays",
+      "runs": [
         {
-          "controlMoved": 22.3,
+          "controlMoved": 179.4,
           "moves": [
             [
-              13,
-              22.3
+              112,
+              174.6
             ],
             [
-              22,
-              22.3
+              87,
+              171
             ],
             [
-              15,
-              22.3
+              109,
+              171
             ],
             [
-              0,
-              22.3
+              107,
+              173.4
             ],
             [
-              5,
-              22.3
-            ],
-            [
-              121,
-              32.3
-            ],
-            [
-              123,
-              32.3
+              108,
+              173.4
             ]
           ],
           "stays": [
             [
-              125,
+              103,
               0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 174.7,
+          "moves": [
+            [
+              112,
+              174.7
             ],
             [
-              127,
-              0
+              87,
+              171.1
             ],
+            [
+              109,
+              171.1
+            ],
+            [
+              107,
+              173.4
+            ],
+            [
+              108,
+              170
+            ]
+          ],
+          "stays": [
             [
               103,
               0
@@ -201,7 +280,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -211,7 +290,7 @@
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 174.2,
           "moves": [],
           "stays": [],
           "paused": 0,
