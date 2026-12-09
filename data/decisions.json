@@ -1560,6 +1560,26 @@
       "date": "2026-12-09",
       "n": "711",
       "what": "The 8837's knob can now be pulled up and then turned: the upper body slews a third of a turn for each turn of the knob, as its gears give. The function still reads \"partly\", because with the knob raised nothing ties the steering and the solver lets it drift; on the real model the wheels on the ground hold it. It joins the functions that wait for the dynamics phase (now at least 33 in 28 sets)."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "712",
+      "what": "Ruled for building: where the part a hand pushes hangs on a joint that cannot move, the push works on the nearest joint further up that can move it (a crane's superstructure pushed by hand turns on its turntable). The same rule in the check and the viewer. In a trial of the check alone, 12 functions go to \"works\". The viewer keeps its last resort of moving the whole model, so a car can still be rolled by pushing a locked part. Three of the twelve move only 1 to 2 degrees before a collision and will not count until that is traced."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "713",
+      "what": "A rule tried and not built: freeing friction pins for gears that a worm drives. The worker's trial on the 10 sets it reaches changed no function's result, so it is not kept."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "714",
+      "what": "Five function-list changes signed after my look at the booklets: the 42062's twist locks, the 42113's rotor blades and the 42056's suitcase now name the part that must move; the 42055's battery switch is marked electrical; the 42006's slew by hand gets its control. Counts: 762 work, 211 partly, 76 do not, 124 skipped, 51 not checked."
+    },
+    {
+      "date": "2026-12-09",
+      "n": "715",
+      "what": "The Mechanisms card: rows of one model no longer share a name (42 rows in 20 models, for example the 956's right seat and left seat), and on a phone the card's title fits on one line."
     }
   ]
 }

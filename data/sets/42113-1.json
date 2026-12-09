@@ -113,7 +113,20 @@
           "p1760 42113 - 65422",
           "p1794 42113 - 65422"
         ],
-        "note": "unsure whether the blades are meant to fold; the owner should check"
+        "moves": [
+          "p1760 42113 - 65422 against p1742 6536",
+          "p1794 42113 - 65422 against p1776 6536"
+        ],
+        "stays": [
+          "p1729 57585 against p1305 27940",
+          "p1763 57585 against p1439 27940"
+        ],
+        "note": "unsure whether the blades are meant to fold; the owner should check. Each blade turns on its pin against its holder (p1742, p1776); the rotor hubs (p1729, p1763) stay still in their nacelles (p1305, p1439). The scans' page 319 (step 402) fits the blades and page 320 (step 403) draws yellow arrows up under the holders, not a fold (omr/instructions/42113-1/320.jpg and 321.jpg).",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 714: each blade listed as moving against its holder and each rotor hub as staying in its nacelle; the scans' page 319 (step 402) fits the blades; whether the blades fold stays unsure"
+        }
       },
       {
         "does": "The flaps on the wings' trailing edges move with the nacelles.",
@@ -134,10 +147,10 @@
     ]
   },
   "generated": {
-    "commit": "1d963423",
+    "commit": "f571053e",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 47,
+    "seconds": 67,
     "counts": {
       "works": 2,
       "partly": 4,
@@ -186,7 +199,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 5.4
       },
       {
         "result": "partly",
@@ -241,7 +254,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1729 57585",
-        "seconds": 3.1
+        "seconds": 4.9
       },
       {
         "result": "partly",
@@ -306,7 +319,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p1469 99010",
-        "seconds": 2.8
+        "seconds": 4.1
       },
       {
         "result": "partly",
@@ -374,7 +387,7 @@
         ],
         "cause": "not-driven",
         "detail": "p882 92693c01",
-        "seconds": 6.4
+        "seconds": 9.7
       },
       {
         "result": "partly",
@@ -434,7 +447,7 @@
         ],
         "cause": "not-driven",
         "detail": "p974 92693c01",
-        "seconds": 2.8
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -604,7 +617,7 @@
           [],
           []
         ],
-        "seconds": 19.5
+        "seconds": 26
       },
       {
         "result": "no",
@@ -618,9 +631,47 @@
             0
           ]
         ],
+        "still": [
+          "p1760 42113 - 65422 against p1742 6536",
+          "p1794 42113 - 65422 against p1776 6536"
+        ],
         "rates": [
-          {},
-          {}
+          {
+            "p1760 42113 - 65422 against p1742 6536": [
+              0,
+              0
+            ],
+            "p1794 42113 - 65422 against p1776 6536": [
+              0,
+              0
+            ],
+            "p1729 57585 against p1305 27940": [
+              0,
+              0
+            ],
+            "p1763 57585 against p1439 27940": [
+              0,
+              0
+            ]
+          },
+          {
+            "p1760 42113 - 65422 against p1742 6536": [
+              0,
+              0
+            ],
+            "p1794 42113 - 65422 against p1776 6536": [
+              0,
+              0
+            ],
+            "p1729 57585 against p1305 27940": [
+              0,
+              0
+            ],
+            "p1763 57585 against p1439 27940": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -689,7 +740,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 7.1
+        "seconds": 10.1
       },
       {
         "result": "no",
@@ -739,16 +790,16 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 0.4
+        "seconds": 0.6
       }
     ],
-    "peak": 944,
+    "peak": 829,
     "replay": {
-      "code": "b4941e2de3d47628645c087ea8d656ee1cea0d1da330d11dad742c137d114857",
+      "code": "2070e538b5d9970569e045713e4a60783e5db9eb91c8fbdb7e7f1b1fe46e6dcf",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "238eba9d76772b8f21aad200b67ef2d9a84e50fe4ead85224208b6661d9104eb"
+      "readings": "208a84e365297460cbcee9e32c9ca9383fad51df7dc7b7c5dcc4b286d3985dd4"
     }
   }
 }

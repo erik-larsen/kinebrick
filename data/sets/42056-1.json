@@ -167,7 +167,15 @@
           "p2757 24119",
           "p2758 24119"
         ],
-        "note": "unsure whether the suitcase is meant to open"
+        "moves": [
+          "p2757 24119 against p2758 24119"
+        ],
+        "note": "unsure whether the suitcase is meant to open: page 567, steps 852-854 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6207110.pdf#page=567), builds it from the two curved panels on the long pin p2739 and shows no opening. Opened, the two halves part (turning against each other), not the whole case on its pin.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 714: the two halves listed as moving against each other; page 567, steps 852 to 854, builds the case and shows no opening; whether it opens stays unsure"
+        }
       },
       {
         "does": "The rear wing's angle can be adjusted: the wing tilts on its two supports.",
@@ -201,10 +209,10 @@
     ]
   },
   "generated": {
-    "commit": "1d963423",
+    "commit": "f571053e",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 108,
+    "seconds": 145,
     "counts": {
       "works": 8,
       "partly": 2,
@@ -320,7 +328,7 @@
             1.27
           ]
         ],
-        "seconds": 10.1
+        "seconds": 15.9
       },
       {
         "result": "partly",
@@ -415,7 +423,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p917 2851",
-        "seconds": 16.7
+        "seconds": 22.3
       },
       {
         "result": "works",
@@ -613,7 +621,7 @@
             0
           ]
         ],
-        "seconds": 9.9
+        "seconds": 13.3
       },
       {
         "result": "partly",
@@ -684,7 +692,7 @@
             0.07
           ]
         ],
-        "seconds": 2.8
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -800,7 +808,7 @@
             0.27
           ]
         ],
-        "seconds": 5.2
+        "seconds": 7.7
       },
       {
         "result": "works",
@@ -900,7 +908,7 @@
             "p2728 23800"
           ]
         ],
-        "seconds": 12.7
+        "seconds": 15.4
       },
       {
         "result": "skipped",
@@ -1055,7 +1063,7 @@
             "for": "p2437 64394"
           }
         ],
-        "seconds": 13
+        "seconds": 18
       },
       {
         "result": "works",
@@ -1116,7 +1124,7 @@
             0
           ]
         ],
-        "seconds": 7.6
+        "seconds": 9.6
       },
       {
         "result": "no",
@@ -1130,9 +1138,22 @@
             0
           ]
         ],
+        "still": [
+          "p2757 24119 against p2758 24119"
+        ],
         "rates": [
-          {},
-          {}
+          {
+            "p2757 24119 against p2758 24119": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2757 24119 against p2758 24119": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -1201,7 +1222,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 14.6
+        "seconds": 20.4
       },
       {
         "result": "works",
@@ -1262,7 +1283,7 @@
             1.01
           ]
         ],
-        "seconds": 5.1
+        "seconds": 6.7
       },
       {
         "result": "works",
@@ -1328,16 +1349,16 @@
           [],
           []
         ],
-        "seconds": 7.1
+        "seconds": 8.6
       }
     ],
-    "peak": 1683,
+    "peak": 1471,
     "replay": {
-      "code": "b4941e2de3d47628645c087ea8d656ee1cea0d1da330d11dad742c137d114857",
+      "code": "2070e538b5d9970569e045713e4a60783e5db9eb91c8fbdb7e7f1b1fe46e6dcf",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "30e8091ae1a242e4e7b54c0a0e731db13cb3823e74611040d0729ee4a9d2bf97"
+      "readings": "05ea5fb580c1e2c838370552b1763ce3862f98f077331d310333b958f3539bb6"
     }
   }
 }

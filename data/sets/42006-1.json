@@ -107,11 +107,17 @@
         "mechanisms": [
           "turntable"
         ],
-        "source": "book 1: step 38 (the turntable); function page book 2 p28 (360 degree arrow); inferred: unsure whether it's turned by hand or from the gearbox",
+        "source": "book 1: step 38 (the turntable), steps 24-41 (pages 24-49: no gear meets either ring); function page book 2 p28 (360 degree arrow, the superstructure turned on the standing tracks)",
+        "control": "p0 32278",
         "moves": [
           "p0 32278 against p188 64179"
         ],
-        "note": "the book's function page shows only the slewing arrow; nothing in the build shows a gear driving the turntable's teeth"
+        "note": "by hand: nothing in the build drives the turntable's teeth. The control is on the tracks' side (p0, the tracks' frame), as the superstructure is the frame the check holds; book 2 page 28 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6037218.pdf#page=28) shows the body turned on the standing tracks, so not lifted",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 714: the slew is by hand; book 2 page 28's 360 degree inset shows the body turned on the standing tracks and no step of book 1 puts a gear at the turntable; the control is on the tracks' side while the check holds the superstructure as its frame"
+        }
       },
       {
         "does": "The tracks run freely round their sprockets; nothing drives them.",
@@ -134,14 +140,14 @@
     ]
   },
   "generated": {
-    "commit": "1d963423",
+    "commit": "f571053e",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 17,
+    "seconds": 29,
     "counts": {
       "works": 4,
       "partly": 1,
-      "not checked": 1
+      "no": 1
     },
     "loose": [
       "p701 42006 - ls50",
@@ -222,7 +228,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 2
       },
       {
         "result": "works",
@@ -281,7 +287,7 @@
             ]
           ]
         ],
-        "seconds": 3.7
+        "seconds": 5.8
       },
       {
         "result": "works",
@@ -340,7 +346,7 @@
             ]
           ]
         ],
-        "seconds": 3.6
+        "seconds": 5.2
       },
       {
         "result": "partly",
@@ -443,11 +449,66 @@
             1.2
           ]
         ],
-        "seconds": 2.1
+        "seconds": 3
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "no",
+        "turned": [
+          [
+            0,
+            0
+          ]
+        ],
+        "still": [
+          "p0 32278 against p188 64179"
+        ],
+        "rates": [
+          {
+            "p0 32278 against p188 64179": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion",
+            "no motion"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "judged": [
+          0
+        ],
+        "cause": "not-driven",
+        "detail": "p0 32278 against p188 64179",
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -565,16 +626,16 @@
           [],
           []
         ],
-        "seconds": 5.1
+        "seconds": 8.1
       }
     ],
-    "peak": 773,
+    "peak": 750,
     "replay": {
-      "code": "b4941e2de3d47628645c087ea8d656ee1cea0d1da330d11dad742c137d114857",
+      "code": "2070e538b5d9970569e045713e4a60783e5db9eb91c8fbdb7e7f1b1fe46e6dcf",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "fb9ad11f1e7ab1b0ae0151e5113781a30ceea6c5d43b5f52fceb51a0f89663e1"
+      "readings": "cbdb343b3d415855168fb191bd362b743c1a1022bbef392b495219baebbd311e"
     }
   }
 }
