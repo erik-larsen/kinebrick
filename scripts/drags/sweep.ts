@@ -425,7 +425,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const prepare = async (ref: string, noteLimits: boolean) => {
     const v = viewerFor ? await timed('open', viewerFor(file)) : own(await timed('open', open(file, settings)));
     if (!viewerFor) await timed('collisions', collisionsReady(v));
-    const notDone = await timed('first', firstSteps(v, fn.first ?? []));
+    const notDone = await timed('first', firstSteps(v, fn.first ?? [], [fn.control ?? []].flat()));
     // KB_FREE_PINS (decision 304): {"set fn": [pins]}, the pins the viewer's Shift frees on a listed
     // part (setup.pinsToShift on it), freed before the turn, as a user's Shift press on that part.
     const freeAsked = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
@@ -712,7 +712,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const v = own(await timed('open', open(file, settings)));
     v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
     await timed('collisions', collisionsReady(v));
-    await timed('first', firstSteps(v, fn.first ?? []));
+    await timed('first', firstSteps(v, fn.first ?? [], [fn.control ?? []].flat()));
     const freeAskedB = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
     if (freeAskedB?.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), freeAskedB);
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
@@ -961,7 +961,7 @@ async function turnsPlain(v: Viewer, control: number): Promise<boolean> {
   }, control);
 }
 
-async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[]): Promise<string[]> {
+async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[], controls: string[] = []): Promise<string[]> {
   const notDone: string[] = [];
   for (const step of first) {
     const part = refOf(step.control).part;
@@ -1009,6 +1009,18 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       );
       if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
       else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
+      // A part slid on the body of the function's control is read where it now is and no longer
+      // asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
+      const onControl = controls.map((c) => refOf(c).part);
+      if (went !== null) {
+        await v.page.evaluate(
+          ({ part, onControl }) => {
+            const k = (window as any).kinebrick;
+            if (onControl.some((c: number) => k.mech.bodyOf[c] === k.mech.bodyOf[part])) k.setup.keepSlidHere(part);
+          },
+          { part, onControl },
+        );
+      }
       // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
       // collision test ready for it, where a fixed 2 s stood.)
       await frames(v.page);
