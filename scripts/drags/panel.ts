@@ -149,27 +149,43 @@ let lastSet: string | null = null;
 for (const [set, model, panel] of models) {
   if (lastSet !== null && lastSet !== set) writeRecord(lastSet);
   lastSet = set;
-  const v = await open(model, `rpm=${RPM}&option=paneltest`);
-  try {
+  // The model opened and ready, its card listing the rows the test expects.
+  const ready = async () => {
+    const v = await open(model, `rpm=${RPM}&option=paneltest`);
     await v.page.waitForSelector(buttons, { timeout: 600_000 });
     await v.page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: 600_000 });
     const listed = await v.page.evaluate((sel) => document.querySelectorAll(sel).length, buttons);
     if (listed !== panel.rows.length) throw new Error(`the card lists ${listed} rows, the test expects ${panel.rows.length}`);
+    return v;
+  };
+  let v: Viewer | null = null;
+  try {
     for (const [i, row] of panel.rows.entries()) {
-      const runs = [await run(v, panel, i), await run(v, panel, i)];
+      v ??= await ready();
+      let runs: RunResult[];
+      try {
+        runs = [await run(v, panel, i), await run(v, panel, i)];
+      } catch (e) {
+        // A row that leaves the viewer not answering (the 8110's PF motor: a click on Reset waited
+        // over 30 s) does not play; the set's other rows are tried in the model opened afresh.
+        const message = (e as Error).message.split('\n')[0];
+        const failed: RunResult = { controlMoved: 0, moves: [], stays: [], paused: 0, kept: false, alone: false, notes: [message], reason: `the viewer stopped answering (${message})` };
+        runs = [failed];
+        await v.close().catch(() => {});
+        v = null;
+      }
       const passed = runs.filter((r) => !r.reason).length;
-      const reason = passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
+      const reason = runs.length === 1 ? runs[0].reason : passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
       const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: passed === 2, reason };
       results.push(r);
       const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
       console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; ${runs.map(show).join(' || ')}`);
       if (out) appendFileSync(out, JSON.stringify(r) + '\n');
     }
-    await v.page.click('#reset');
   } catch (e) {
     console.log(`${model}: failed: ${(e as Error).message.split('\n')[0]}`);
   } finally {
-    await v.close();
+    await v?.close();
   }
 }
 if (lastSet !== null) writeRecord(lastSet);
