@@ -149,14 +149,14 @@
     ]
   },
   "generated": {
-    "commit": "1609fce2",
+    "commit": "800de2b5",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 24,
+    "seconds": 3,
     "counts": {
-      "no": 2,
+      "works": 3,
       "partly": 3,
-      "works": 2,
+      "no": 1,
       "skipped": 1
     },
     "loose": [
@@ -165,34 +165,57 @@
     ],
     "functions": [
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            1.51,
+            -1.51
           ]
         ],
-        "still": [
-          "p30 57779 against p61 32184",
-          "p60 32498 against p61 32184"
-        ],
         "rates": [
-          {}
+          {
+            "p30 57779 against p61 32184": [
+              1,
+              99.2
+            ],
+            "p60 32498 against p61 32184": [
+              1,
+              1
+            ],
+            "p30 57779 against p0 2905": [
+              2.79e-7,
+              5.69e-13
+            ]
+          }
         ],
         "back": [
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
         "torn": [
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
-        "why": [
-          "p0 2905 is part of the frame"
+        "pushed": [
+          true
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -292,7 +315,7 @@
             1.2
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -306,7 +329,7 @@
           {
             "p34 2585 against p0 2905": [
               1,
-              1.89e-14
+              9.47e-15
             ],
             "p57 30395 against p30 57779": [
               0,
@@ -314,7 +337,7 @@
             ],
             "p30 57779 against p0 2905": [
               0,
-              8.52e-68
+              1.11e-47
             ]
           }
         ],
@@ -363,11 +386,11 @@
           {
             "p55 32278 against p30 57779": [
               3.51e-8,
-              1.06e-13
+              1.81e-13
             ],
             "p50 6632 against p30 57779": [
               3.51e-8,
-              1.95e-13
+              2.93e-13
             ],
             "p30 57779 against p0 2905": [
               1,
@@ -453,38 +476,38 @@
         "rates": [
           {
             "p77 32140 against p61 32184": [
-              1,
-              59.7
+              0,
+              0
             ],
             "p76 32140 against p61 32184": [
-              0.00644,
-              1.15e-7
+              0,
+              0
             ],
             "p64 32523 against p61 32184": [
-              67.1,
-              1340
+              0,
+              0
             ],
             "p65 32523 against p61 32184": [
-              0.00644,
-              2.19e-8
+              0,
+              0
             ]
           },
           {
             "p77 32140 against p61 32184": [
-              0.0101,
-              1.17e-7
+              0,
+              0
             ],
             "p76 32140 against p61 32184": [
-              1,
-              59.7
+              0,
+              0
             ],
             "p64 32523 against p61 32184": [
-              0.0101,
-              2.14e-8
+              0,
+              0
             ],
             "p65 32523 against p61 32184": [
-              67.1,
-              1340
+              0,
+              0
             ]
           }
         ],
@@ -534,40 +557,28 @@
         ],
         "stop": [
           [
-            "stuck",
-            "stuck"
+            "no motion",
+            "no motion"
           ],
           [
-            "stuck",
-            "stuck"
+            "no motion",
+            "no motion"
           ]
         ],
         "pushed": [
           true,
           true
         ],
-        "freed": 1,
         "movedBy": [
           [],
           []
         ],
         "judged": [
           0,
-          1
+          0
         ],
-        "cause": "too-little",
-        "detail": "p76 32140 against p61 32184",
-        "freedFor": [
-          {
-            "pin": "p66 6558",
-            "for": "p75 32140"
-          },
-          {
-            "pin": "p67 6558",
-            "for": "p73 32140"
-          }
-        ],
-        "seconds": 20.6
+        "cause": "control-jammed",
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -685,7 +696,7 @@
           [],
           []
         ],
-        "seconds": 1.3
+        "seconds": 0.9
       },
       {
         "result": "skipped",
@@ -766,13 +777,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 510,
+    "peak": 371,
     "replay": {
-      "code": "09cec45847bb5256ca56a1c8e722fd86d55b8ab053b8812c65328bbd75f766d8",
+      "code": "236dd4752b140378ca4c28db93c8f2298c80d8ed8f1ef1db28ebd54551adb2af",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "80fd33cf79da6c035329a845042c42c3514fc5deefdab48c067d52724f76c5bb"
+      "readings": "3f9097284055d4f0c60595ba2ec6cc74a02257fc3d63fd56ccee5066f4a58c14"
     }
   }
 }

@@ -139,7 +139,16 @@
           "p182 43857",
           "p183 43857"
         ],
-        "note": "the grey locking liftarms are p160 6632 and p175 6632 (inferred)"
+        "moves": [
+          "p182 43857 against p0 92907",
+          "p183 43857 against p0 92907"
+        ],
+        "note": "the grey locking liftarms are p160 6632 and p175 6632 (inferred)",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 717: each leg must swing against the chassis, as function E on page 219 draws it; without this a slew of the chassis under the superstructure passed for the legs' motion"
+        }
       },
       {
         "does": "The four wheels roll freely; there is no drive.",
@@ -162,14 +171,14 @@
     ]
   },
   "generated": {
-    "commit": "1609fce2",
+    "commit": "800de2b5",
     "freeParts": "wheels",
     "date": "2026-12-09",
-    "seconds": 90,
+    "seconds": 23,
     "counts": {
       "skipped": 4,
       "works": 4,
-      "partly": 1
+      "no": 1
     },
     "loose": [
       "p412 42053 - 26288-p2",
@@ -313,7 +322,7 @@
             ],
             "p285 42053 - 18938": [
               0,
-              3.74e-125
+              4.59e-40
             ],
             "p756 2730": [
               0,
@@ -362,7 +371,7 @@
             "for": "p2207 32270"
           }
         ],
-        "seconds": 5.3
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -376,10 +385,10 @@
           {
             "p78 32270": [
               1,
-              8.2e-15
+              0
             ],
             "p66 87761": [
-              9.73e-8,
+              4.86e-8,
               15.3
             ],
             "p55 59426": [
@@ -400,7 +409,7 @@
             ],
             "p284 18939": [
               0,
-              3.41e-31
+              1.12e-31
             ]
           }
         ],
@@ -452,7 +461,7 @@
             0.87
           ]
         ],
-        "seconds": 3
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -502,23 +511,45 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 2.4
       },
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            0.64,
-            -0.64
+            0,
+            0
           ],
           [
-            0.64,
-            -0.64
+            0,
+            0
           ]
         ],
+        "still": [
+          "p182 43857 against p0 92907",
+          "p183 43857 against p0 92907"
+        ],
         "rates": [
-          {},
-          {}
+          {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          },
+          {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -566,12 +597,12 @@
         ],
         "stop": [
           [
-            "stuck",
-            "stuck"
+            "no motion",
+            "no motion"
           ],
           [
-            "stuck",
-            "stuck"
+            "no motion",
+            "no motion"
           ]
         ],
         "pushed": [
@@ -586,8 +617,9 @@
           0,
           0
         ],
-        "cause": "stopped-early",
-        "seconds": 65.6
+        "cause": "part-fixed",
+        "detail": "p182 43857 against p0 92907",
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -705,16 +737,16 @@
           [],
           []
         ],
-        "seconds": 11.9
+        "seconds": 10.1
       }
     ],
-    "peak": 825,
+    "peak": 811,
     "replay": {
-      "code": "09cec45847bb5256ca56a1c8e722fd86d55b8ab053b8812c65328bbd75f766d8",
+      "code": "236dd4752b140378ca4c28db93c8f2298c80d8ed8f1ef1db28ebd54551adb2af",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "95428657164108cb485c02dc7ba65f23a4211054f0aa00ec88695865b1d8c22e"
+      "readings": "f754dc824fd98c87269b14ceb7f9ecdf3dc599a88d8c4e7dd90f6958049d35bb"
     }
   }
 }
