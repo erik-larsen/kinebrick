@@ -19,9 +19,11 @@ const revolute = (bodyA: number, bodyB: number, [from, to]: readonly [Vector3, V
 const gear = (part: number, body: number, x: number, radius: number, teeth: number, internal: boolean): Gear => ({ part, body, center: new Vector3(x, 0, 0), axis: new Vector3(0, -1, 0), radius, width: internal ? 20 : 8, teeth, spur: !internal, bevel: '', apex: 0, crown: 0, worm: 0, face: null, length: 0, internal });
 
 // The frame (body 0); the ring (body 1) turning on it about the y axis through the origin; an 8
-// tooth gear (body 2) turning on it about a parallel axis 20 LDU out, inside the ring.
-function ringAndPinion(): Mechanism {
+// tooth gear (body 2) turning on it about a parallel axis 20 LDU out, inside the ring, `along` LDU
+// from the ring's middle plane (the 8837's p51 sits 6 LDU along the axis from its p40).
+function ringAndPinion(along = 0): Mechanism {
   const gears = [gear(0, 1, 0, 30, 24, true), gear(1, 2, 20, 10, 8, false)];
+  gears[1].center.y = along;
   return {
     roles: ['structure', 'structure', 'structure'],
     bodyOf: [1, 2, 0],
@@ -53,6 +55,17 @@ describe("a turntable base's inner ring and a gear inside it", () => {
   it('turn the same way, the ring one turn for three of the gear (24:8)', () => {
     const kin = new Kinematics(ringAndPinion());
     // The gear's joint is joint 1; both joints run the same way (from y 3 to y -3).
+    for (let i = 0; i < 60; i++) kin.turnJoint(1, (3 * TURN) / 60);
+    expect(kin.jointAngles[1]).toBeCloseTo(3 * TURN, 6);
+    expect(kin.jointAngles[0]).toBeCloseTo(TURN, 4);
+  });
+
+  it('turn the ring one turn for three of the gear with the gear 6 LDU along the axis', () => {
+    // The pitch point lies in the ring's plane at its pitch radius (the solver owner's review):
+    // with the axial offset left in, it fell at 28.7 LDU and the ring turned 1/3.29 of the gear.
+    const mech = ringAndPinion(6);
+    expect(mech.meshes).toEqual([{ gearA: 0, gearB: 1, kind: 'internal' }]);
+    const kin = new Kinematics(mech);
     for (let i = 0; i < 60; i++) kin.turnJoint(1, (3 * TURN) / 60);
     expect(kin.jointAngles[1]).toBeCloseTo(3 * TURN, 6);
     expect(kin.jointAngles[0]).toBeCloseTo(TURN, 4);

@@ -91,8 +91,11 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
     // gear, on the line from the ring's centre through the gear's, at the ring's pitch radius:
     // equal speeds there turn both the same way, the gear R/r times as fast as the ring
     // (decision 685; between the centres, as for spur gears, they would turn opposite ways).
+    // The line taken in the ring's plane: a gear off the ring's middle plane (the 8837's p51, 6 LDU
+    // along the axis) put the point nearer the axis than R, and the ratio 10% out.
     const out = new Vector3().subVectors(cb, ca);
-    const pitchPoint = ca.clone().addScaledVector(out.clone().normalize(), a.radius);
+    out.addScaledVector(axisA, -out.dot(axisA)).normalize();
+    const pitchPoint = ca.clone().addScaledVector(out, a.radius);
     const across = new Vector3().crossVectors(axisA, out).normalize();
     return { a, b, pitchPoint, across };
   }
