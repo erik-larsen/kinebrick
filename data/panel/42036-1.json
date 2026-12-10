@@ -1,8 +1,8 @@
 {
   "set": "42036-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:05:53.631Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T11:38:46.525Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,23 +10,23 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 174.2,
+          "controlMoved": 174.7,
           "moves": [
             [
               130,
-              174.2
+              174.7
             ],
             [
               129,
-              172.3
+              166.7
             ],
             [
               117,
-              172.3
+              166.7
             ],
             [
               107,
-              172.3
+              166.7
             ],
             [
               146,
@@ -42,7 +42,7 @@
             ],
             [
               164,
-              15.2
+              14.9
             ],
             [
               168,
@@ -57,31 +57,31 @@
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 168.3,
           "moves": [
             [
               130,
-              174.1
+              168.3
             ],
             [
               129,
-              172.1
+              162.7
             ],
             [
               117,
-              172.1
+              162.7
             ],
             [
               107,
-              172.1
+              162.7
             ],
             [
               146,
-              176.1
+              128.2
             ],
             [
               149,
-              16.7
+              16.6
             ],
             [
               153,
@@ -89,11 +89,58 @@
             ],
             [
               164,
-              15.3
+              15.2
             ],
             [
               168,
-              15.2
+              15.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 161.8,
+          "moves": [
+            [
+              130,
+              161.9
+            ],
+            [
+              129,
+              158
+            ],
+            [
+              117,
+              158
+            ],
+            [
+              107,
+              158
+            ],
+            [
+              146,
+              168.8
+            ],
+            [
+              149,
+              16.4
+            ],
+            [
+              153,
+              16.7
+            ],
+            [
+              164,
+              15
+            ],
+            [
+              168,
+              15.3
             ]
           ],
           "stays": [],
@@ -106,16 +153,72 @@
       ]
     },
     {
+      "function": 2,
+      "model": "omr/42036-1 Street Motorcycle.mpd",
+      "verdict": "does not play",
+      "reason": "it stopped at an end without turning back",
+      "runs": [
+        {
+          "controlMoved": 16.5,
+          "moves": [
+            [
+              118,
+              32.3
+            ],
+            [
+              455,
+              11.7
+            ]
+          ],
+          "stays": [
+            [
+              146,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 28.8,
+          "moves": [
+            [
+              118,
+              56.1
+            ],
+            [
+              455,
+              20.6
+            ]
+          ],
+          "stays": [
+            [
+              146,
+              0
+            ]
+          ],
+          "paused": 31.14,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        }
+      ]
+    },
+    {
       "function": 6,
       "model": "omr/42036-1 Street Motorcycle.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 66.9,
+          "controlMoved": 64.5,
           "moves": [
             [
               291,
-              97.3
+              94.2
             ]
           ],
           "stays": [],
@@ -126,11 +229,26 @@
           "reason": null
         },
         {
-          "controlMoved": 65.7,
+          "controlMoved": 63.6,
           "moves": [
             [
               291,
-              95.8
+              93.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 66.7,
+          "moves": [
+            [
+              291,
+              97.1
             ]
           ],
           "stays": [],
@@ -148,7 +266,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -158,7 +276,17 @@
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 168.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 168.4,
           "moves": [],
           "stays": [],
           "paused": 0,

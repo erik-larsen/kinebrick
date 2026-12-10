@@ -1,38 +1,16 @@
 {
   "set": "42121-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:15:17.894Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:43:48.898Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 3,
       "model": "omr/42121-1 Heavy Duty Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 136,
+      "load": 10.7,
       "runs": [
-        {
-          "controlMoved": 174,
-          "moves": [
-            [
-              271,
-              174
-            ]
-          ],
-          "stays": [
-            [
-              84,
-              0
-            ],
-            [
-              147,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 168.1,
           "moves": [
@@ -55,6 +33,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 136,
+          "load": 10.7,
+          "reason": null
+        },
+        {
+          "controlMoved": 174,
+          "moves": [
+            [
+              271,
+              174
+            ]
+          ],
+          "stays": [
+            [
+              84,
+              0
+            ],
+            [
+              147,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 103,
+          "load": 10.9,
           "reason": null
         }
       ]
@@ -63,25 +69,31 @@
       "function": 4,
       "model": "omr/42121-1 Heavy Duty Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 101,
+      "load": 10.6,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 179.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 90,
+          "load": 10.7,
           "reason": null
         },
         {
-          "controlMoved": 174.4,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 101,
+          "load": 10.6,
           "reason": null
         }
       ]

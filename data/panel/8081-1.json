@@ -1,8 +1,8 @@
 {
   "set": "8081-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:33:59.939Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T15:14:35.242Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,39 +10,39 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 70.8,
+          "controlMoved": 70.9,
           "moves": [
             [
               48,
-              59
+              52.8
             ],
             [
               52,
-              59
+              52.8
             ],
             [
               219,
-              59
+              52.8
             ],
             [
               216,
-              10.3
+              9.2
             ],
             [
               210,
-              24.4
+              24.1
             ],
             [
               213,
-              27.3
+              21.8
             ],
             [
               582,
-              26.9
+              26.5
             ],
             [
               588,
-              26.9
+              24.1
             ]
           ],
           "stays": [
@@ -70,31 +70,83 @@
             ],
             [
               52,
-              51
+              52.8
             ],
             [
               219,
-              51
+              52.8
             ],
             [
               216,
-              8.9
+              9.2
             ],
             [
               210,
-              22.9
+              24
             ],
             [
               213,
-              23.1
+              22.3
             ],
             [
               582,
-              25.2
+              26.5
             ],
             [
               588,
-              25.5
+              24.6
+            ]
+          ],
+          "stays": [
+            [
+              584,
+              0
+            ],
+            [
+              586,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 59,
+          "moves": [
+            [
+              48,
+              59
+            ],
+            [
+              52,
+              59
+            ],
+            [
+              219,
+              59
+            ],
+            [
+              216,
+              10.3
+            ],
+            [
+              210,
+              24.4
+            ],
+            [
+              213,
+              22.6
+            ],
+            [
+              582,
+              26.8
+            ],
+            [
+              588,
+              24.9
             ]
           ],
           "stays": [
@@ -121,31 +173,79 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 173.6,
           "moves": [
             [
               94,
-              174
+              173.6
             ],
             [
               81,
-              166.8
+              166.2
             ],
             [
               8,
-              166.8
+              166.2
             ],
             [
               60,
-              166.8
+              166.2
             ],
             [
               183,
-              166.8
+              166.2
             ],
             [
               154,
-              166.8
+              166.2
+            ],
+            [
+              161,
+              17.6
+            ],
+            [
+              164,
+              17.5
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 168.1,
+          "moves": [
+            [
+              94,
+              168.1
+            ],
+            [
+              81,
+              159.5
+            ],
+            [
+              8,
+              159.5
+            ],
+            [
+              60,
+              159.5
+            ],
+            [
+              183,
+              159.5
+            ],
+            [
+              154,
+              159.5
             ],
             [
               161,
@@ -169,39 +269,39 @@
           "reason": null
         },
         {
-          "controlMoved": 167.6,
+          "controlMoved": 174.6,
           "moves": [
             [
               94,
-              167.6
+              174.6
             ],
             [
               81,
-              160.1
+              174.4
             ],
             [
               8,
-              160.1
+              174.4
             ],
             [
               60,
-              160.1
+              174.4
             ],
             [
               183,
-              160.1
+              174.4
             ],
             [
               154,
-              160.1
+              174.4
             ],
             [
               161,
-              17.6
+              17.5
             ],
             [
               164,
-              17.5
+              17.4
             ]
           ],
           "stays": [
@@ -210,6 +310,43 @@
               0
             ]
           ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/8081-1 Extreme Cruiser.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 179.9,
+          "moves": [
+            [
+              95,
+              174.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 173.6,
+          "moves": [
+            [
+              95,
+              173.6
+            ]
+          ],
+          "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
@@ -321,12 +458,57 @@
       ]
     },
     {
+      "function": 7,
+      "model": "omr/8081-1 Extreme Cruiser.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 18.6,
+          "moves": [
+            [
+              210,
+              18.8
+            ],
+            [
+              213,
+              22.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 19,
+          "moves": [
+            [
+              210,
+              25
+            ],
+            [
+              213,
+              25.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
       "function": 9,
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 174.4,
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [
             [
@@ -341,7 +523,22 @@
           "reason": null
         },
         {
-          "controlMoved": 174.3,
+          "controlMoved": 180,
+          "moves": [],
+          "stays": [
+            [
+              216,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 168,
           "moves": [],
           "stays": [
             [

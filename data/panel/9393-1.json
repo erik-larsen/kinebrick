@@ -1,8 +1,8 @@
 {
   "set": "9393-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:47:37.688Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T16:29:52.642Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 1,
@@ -10,31 +10,31 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 13.7,
+          "controlMoved": 34.9,
           "moves": [
             [
               8,
-              13.7
+              34.9
             ],
             [
               31,
-              3.6
+              9.2
             ],
             [
               25,
-              5.1
+              13.1
             ],
             [
               26,
-              5.1
+              13.1
             ],
             [
               284,
-              6
+              16.1
             ],
             [
               286,
-              6
+              16.1
             ]
           ],
           "stays": [
@@ -54,31 +54,75 @@
           "reason": null
         },
         {
-          "controlMoved": 14.5,
+          "controlMoved": 17.3,
           "moves": [
             [
               8,
-              14.4
+              17.3
             ],
             [
               31,
-              3.6
+              4.6
             ],
             [
               25,
-              5.2
+              6.6
             ],
             [
               26,
-              5.2
+              6.6
             ],
             [
               284,
-              3.6
+              8.3
             ],
             [
               286,
-              3.6
+              8.3
+            ]
+          ],
+          "stays": [
+            [
+              280,
+              0
+            ],
+            [
+              282,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 8.7,
+          "moves": [
+            [
+              8,
+              10.5
+            ],
+            [
+              31,
+              2.7
+            ],
+            [
+              25,
+              3.9
+            ],
+            [
+              26,
+              3.9
+            ],
+            [
+              284,
+              4.8
+            ],
+            [
+              286,
+              4.8
             ]
           ],
           "stays": [
@@ -105,27 +149,27 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 171.9,
+          "controlMoved": 174.1,
           "moves": [
             [
               130,
-              171.9
+              174.1
             ],
             [
               149,
-              43
-            ],
-            [
-              145,
-              43
-            ],
-            [
-              93,
               43.2
             ],
             [
+              145,
+              43.2
+            ],
+            [
+              93,
+              44.1
+            ],
+            [
               291,
-              150.8
+              153.8
             ]
           ],
           "stays": [
@@ -145,27 +189,67 @@
           "reason": null
         },
         {
-          "controlMoved": 172,
+          "controlMoved": 179.4,
           "moves": [
             [
               130,
-              172
+              179.4
             ],
             [
               149,
-              43
-            ],
-            [
-              145,
-              43
-            ],
-            [
-              93,
               43.2
             ],
             [
+              145,
+              43.2
+            ],
+            [
+              93,
+              43.3
+            ],
+            [
               291,
-              151
+              151.3
+            ]
+          ],
+          "stays": [
+            [
+              280,
+              0
+            ],
+            [
+              282,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 173.9,
+          "moves": [
+            [
+              130,
+              173.9
+            ],
+            [
+              149,
+              42.5
+            ],
+            [
+              145,
+              42.5
+            ],
+            [
+              93,
+              42.8
+            ],
+            [
+              291,
+              149.4
             ]
           ],
           "stays": [
@@ -187,17 +271,54 @@
       ]
     },
     {
+      "function": 4,
+      "model": "omr/9393-1 Tractor.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 179.9,
+          "moves": [],
+          "stays": [
+            [
+              301,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 180,
+          "moves": [],
+          "stays": [
+            [
+              301,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
       "function": 5,
       "model": "omr/9393-1 Tractor.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p311)",
       "runs": [
         {
-          "controlMoved": 36.4,
+          "controlMoved": 36,
           "moves": [
             [
               301,
-              39.5
+              39.1
             ],
             [
               311,
@@ -217,11 +338,11 @@
           "reason": "a listed part did not move (p311)"
         },
         {
-          "controlMoved": 36.8,
+          "controlMoved": 36.6,
           "moves": [
             [
               301,
-              39.8
+              39.7
             ],
             [
               311,
@@ -248,7 +369,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 174.6,
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [
             [
@@ -267,7 +388,26 @@
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 179.7,
+          "moves": [],
+          "stays": [
+            [
+              25,
+              0
+            ],
+            [
+              26,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 168,
           "moves": [],
           "stays": [
             [

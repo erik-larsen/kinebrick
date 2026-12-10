@@ -1,8 +1,8 @@
 {
   "set": "42124-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:17:47.959Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T15:02:49.208Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 2,
@@ -15,19 +15,19 @@
           "moves": [
             [
               889,
-              174
+              168
             ],
             [
               464,
-              175.7
+              174.2
             ],
             [
               972,
-              175.7
+              179.9
             ],
             [
               974,
-              175.7
+              179.9
             ]
           ],
           "stays": [],
@@ -42,19 +42,19 @@
           "moves": [
             [
               889,
-              180
+              173.7
             ],
             [
               464,
-              177.4
+              178.1
             ],
             [
               972,
-              177.4
+              178.1
             ],
             [
               974,
-              177.4
+              178.1
             ]
           ],
           "stays": [],
@@ -67,10 +67,149 @@
       ]
     },
     {
+      "function": 3,
+      "model": "omr/42124-1 Off-Road Buggy.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 173.3,
+          "moves": [
+            [
+              974,
+              173.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 180,
+          "moves": [
+            [
+              974,
+              180
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42124-1 Off-Road Buggy.mpd",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "runs": [
+        {
+          "controlMoved": 38.1,
+          "moves": [
+            [
+              343,
+              1.1
+            ],
+            [
+              345,
+              52.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 36.7,
+          "moves": [
+            [
+              343,
+              1
+            ],
+            [
+              345,
+              42.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42124-1 Off-Road Buggy.mpd",
+      "verdict": "does not play",
+      "reason": "it stopped at an end without turning back",
+      "runs": [
+        {
+          "controlMoved": 16.4,
+          "moves": [
+            [
+              464,
+              21.6
+            ],
+            [
+              501,
+              13.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 17.9,
+          "moves": [
+            [
+              464,
+              22.1
+            ],
+            [
+              501,
+              29.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        }
+      ]
+    },
+    {
       "function": 8,
       "model": "omr/42124-1 Off-Road Buggy.mpd",
       "verdict": "plays",
       "runs": [
+        {
+          "controlMoved": 180,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
         {
           "controlMoved": 174.1,
           "moves": [],
@@ -82,7 +221,7 @@
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 162,
           "moves": [],
           "stays": [],
           "paused": 0,

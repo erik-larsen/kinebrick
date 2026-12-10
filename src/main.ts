@@ -53,8 +53,9 @@ import { LoopPath, loopLinks } from './paths.ts';
 import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
+import * as firstSteps from './first-steps.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
-import { type Panel, panelName } from './panel-rows.ts';
+import { type Panel, type PanelRow, panelName } from './panel-rows.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -1188,6 +1189,16 @@ async function start() {
     return parts.map((p, i) => ({ ...p, matrix: back.clone().multiply(kin.poses[mech.bodyOf[i]]).multiply(p.matrix) }));
   }
 
+  // The point the camera follows while a part is kept turning (see frameMiddleNow), on the body the
+  // model stands on (LDraw coordinates, as built for that body), and where it is now (in the world,
+  // or in LDraw coordinates if not `world`).
+  let followedMiddle = new Vector3();
+  const followedBody = () => kin.standingBody(0);
+  const followedNow = (world: boolean) => {
+    const at = followedMiddle.clone().applyMatrix4(kin.poses[followedBody()]);
+    return world ? ldrawSpace.localToWorld(at) : at;
+  };
+
   // Works the mechanism out afresh from where everything now is, as the frame sees it (parts
   // placed as given, see partsNow), then stands it back where the frame is: so what was worked
   // out as the model stood when it loaded still holds, however far it has moved since (which way
@@ -1195,6 +1206,10 @@ async function start() {
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
+    // The point the camera follows (see followedNow), where it is before the reading: a body the
+    // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
+    // point is found again on it after (the frame's own point carries over as it is).
+    const followed = followedBody() !== 0 ? followedNow(false) : null;
     const frame = kin.poses[0].clone();
     // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
     // it's carried by how far it has moved since it settled, not by its settling over again.
@@ -1204,6 +1219,7 @@ async function start() {
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     read(now);
     kin.carry(moved);
+    if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
   }
 
@@ -1372,6 +1388,8 @@ async function start() {
   const mechanismsCard = mechanisms && playable(mechanisms, OPTIONS.includes('paneltest')).length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = () => {};
+  let undoCardSettings = () => {}; // puts back what the Mechanisms card set (see cardSet), at Reset
+  let resetModel = () => {}; // the model back as loaded, the camera where it is (see reset)
   // Under it, the Stats card: the model's counts and the readout (see index.html). Both cards
   // start closed.
   const statsCard = new GUI({ title: 'Stats', container: cards });
@@ -1543,7 +1561,10 @@ async function start() {
   // Said plainly, for a moment, now that it can be played with (see PLAY_SOON).
   summary.textContent = PLAY_NOW;
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
-  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins() };
+  // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
+  // the page as window.kinebrick with option=debug.
+  const viewerApi = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps };
+  if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
@@ -1578,7 +1599,7 @@ async function start() {
   };
   // The model lifted off the ground, or set down on it again (see LIFTED): the solver is made
   // afresh with it so, posed as the model now is, with the same parts frozen. Kept in the address.
-  gui.add(settings, 'lifted').name('Lift off the ground').onChange((on: boolean) => {
+  const liftedControl = gui.add(settings, 'lifted').name('Lift off the ground').onChange((on: boolean) => {
     lifted = on;
     const was = kin;
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
@@ -1595,9 +1616,14 @@ async function start() {
     history.replaceState(null, '', address());
   });
   // While a part is kept turning, the camera follows the model: it moves by however far the
-  // frame's middle moved, so the model stays in view while you still orbit and zoom around it.
-  const frameMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
-  const frameMiddleNow = () => ldrawSpace.localToWorld(frameMiddle.clone().applyMatrix4(kin.poses[0]));
+  // model's middle moved, carried by the body the model stands on (see Kinematics.standingBody: the
+  // frame, or the ground body where it has one), so the model stays in view while you still orbit
+  // and zoom around it. Not the frame where it stands on a ground body: the frame is then what
+  // slews on it (the 8837's superstructure), and its middle circles the turntable's axis, so the
+  // camera swung round and the standing undercarriage wandered across the screen. A ground body
+  // that drives (the 42100's tracks) is followed as the frame was.
+  followedMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
+  const frameMiddleNow = () => followedNow(true);
   // A cylinder a lever's place drives that friction pins hold still (the 8464's boom cylinders,
   // fused to the frame by p131 and p143): its pins found by trial and freed as its drive starts, as
   // the check frees them for a lever function (see pinsForDrive), once for each cylinder.
@@ -1639,13 +1665,19 @@ async function start() {
   // Back to the model as loaded, shifted back too, with nothing turning, and the camera and
   // grid back where they started.
   const reset = () => {
-    interaction.stopMotor();
-    clearFocus();
-    turns.length = 0;
-    showTurns();
+    resetModel();
     camera.position.copy(startCamera.position);
     controls.target.copy(startCamera.target);
     controls.update();
+  };
+  // The model back as loaded, with nothing turning and what the Mechanisms card set put back; the
+  // camera left where it is (Reset puts it back too).
+  resetModel = () => {
+    interaction.stopMotor();
+    undoCardSettings();
+    clearFocus();
+    turns.length = 0;
+    showTurns();
     grid.position.copy(grid.userData.home);
     partObjects.forEach((obj, i) => {
       obj.matrix.copy(loadedMatrices[i]);
@@ -1700,18 +1732,85 @@ async function start() {
     history.replaceState(null, '', address());
     showMechanisms();
   };
+  // What the Mechanisms card's Play sets before the motor (stage 2, decision 699), left so until
+  // Reset puts it back: the model lifted, parts frozen, a row's first steps done (once until Reset).
+  // `row`: the row that set them (decision 716: Play on another row first puts the model back as
+  // loaded, as each row's record was made from it).
+  // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
+  // before the latest stop there, and their row does not start.
+  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), undone: 0 };
+  // A row's lift and held parts at once; its first steps then, as the sweep does them (see
+  // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
+  // else null.
+  const prepareRow = (row: PanelRow): Promise<boolean> | null => {
+    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel();
+    cardSet.row = row.n;
+    if (row.lifted && !lifted) {
+      liftedControl.setValue(true);
+      cardSet.lifted = true;
+    }
+    for (const part of row.held ?? []) {
+      const body = mech.bodyOf[part];
+      if (kin.isFrozen(body)) continue;
+      kin.toggleFreeze(body);
+      cardSet.frozen.push(part);
+      showFrozen();
+    }
+    if (!row.first?.length || cardSet.prepared.has(row.n)) return null;
+    cardSet.prepared.add(row.n);
+    const controls = [row.control, ...(row.together ?? [])];
+    // A frame drawn, and the page free to answer, before each step and before the Play: a step
+    // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    const undone = cardSet.undone;
+    const step = async (i: number): Promise<boolean> => {
+      await nextFrame();
+      if (cardSet.undone !== undone) return false;
+      const f = row.first![i];
+      if (!f) return true;
+      if (f.slide) {
+        if (firstSteps.slideFirst(viewerApi, f.control, f.by ?? 0) !== null) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
+      } else {
+        // A control friction pins hold, with no joint of its own: a user presses Shift on it first.
+        if (firstSteps.heldByPins(viewerApi, f.control)) {
+          const { pins } = await pinsToShift(f.control);
+          if (cardSet.undone !== undone) return false;
+          if (pins.length) freePins(pins);
+        }
+        firstSteps.shiftOrTurnFirst(viewerApi, f.control, f.by ?? 0, f.place ?? null);
+      }
+      return step(i + 1);
+    };
+    return step(0);
+  };
+  undoCardSettings = () => {
+    if (cardSet.lifted && lifted) liftedControl.setValue(false);
+    for (const part of cardSet.frozen) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
+    if (cardSet.frozen.length) showFrozen();
+    cardSet.row = -1;
+    cardSet.lifted = false;
+    cardSet.frozen = [];
+    cardSet.prepared.clear();
+    cardSet.undone++;
+  };
   if (mechanismsCard && mechanisms) {
     showMechanisms = mechanismsPanel(mechanismsCard.$children, mechanisms, {
       // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
-      start: (part, way, tell) => {
-        if (kin.parentLink(mech.bodyOf[part])) return interaction.startMotor(part, startCamera.position, false, tell, false, way);
-        pinsToFree(part).then((pins) => {
-          if (pins.length) freePins(pins);
-          const why = interaction.startMotor(part, startCamera.position, false, tell, false, way);
-          tell(why && !interaction.motorRunning() ? why : '');
-        });
-        return 'Finding the pins that hold it…';
+      start: (row, tell) => {
+        const go = () => interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? []);
+        const later = (promise: Promise<unknown>, text: string) => {
+          promise.then((ready) => {
+            if (ready === false) return;
+            const why = go();
+            tell(why && !interaction.motorRunning() ? why : '');
+          });
+          return text;
+        };
+        const steps = prepareRow(row);
+        if (steps) return later(steps, 'Doing its first steps…');
+        if (kin.parentLink(mech.bodyOf[row.control])) return go();
+        return later(pinsToFree(row.control).then((pins) => pins.length && freePins(pins)), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       running: () => interaction.motorRunning(),

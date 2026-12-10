@@ -1,32 +1,111 @@
 {
   "set": "9392-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:46:38.453Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T16:28:11.626Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
-      "function": 3,
+      "function": 1,
       "model": "omr/9392-1 Quad Bike.mpd",
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 161.8,
+          "controlMoved": 12.4,
           "moves": [
             [
-              140,
-              19.6
+              121,
+              11.6
+            ],
+            [
+              114,
+              13.7
+            ],
+            [
+              107,
+              37.1
+            ],
+            [
+              109,
+              40.7
+            ]
+          ],
+          "stays": [
+            [
+              182,
+              0
+            ],
+            [
+              183,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 12.4,
+          "moves": [
+            [
+              121,
+              11.6
+            ],
+            [
+              114,
+              13.7
+            ],
+            [
+              107,
+              30
+            ],
+            [
+              109,
+              31.8
+            ]
+          ],
+          "stays": [
+            [
+              182,
+              0
+            ],
+            [
+              183,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/9392-1 Quad Bike.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 173.9,
+          "moves": [
+            [
+              17,
+              173.9
             ],
             [
               146,
-              161.8
+              179.3
             ],
             [
-              17,
-              169.5
+              137,
+              179.3
             ],
             [
-              182,
-              169.5
+              140,
+              20
             ]
           ],
           "stays": [
@@ -42,23 +121,23 @@
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 168.4,
           "moves": [
             [
-              140,
-              19.8
+              17,
+              168.4
             ],
             [
               146,
-              168.1
+              160.3
             ],
             [
-              17,
-              169.5
+              137,
+              166.4
             ],
             [
-              182,
-              169.5
+              140,
+              19.8
             ]
           ],
           "stays": [
@@ -72,6 +151,171 @@
           "alone": true,
           "notes": [],
           "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/9392-1 Quad Bike.mpd",
+      "verdict": "plays",
+      "runs": [
+        {
+          "controlMoved": 174,
+          "moves": [
+            [
+              140,
+              20
+            ],
+            [
+              146,
+              174
+            ],
+            [
+              17,
+              176.3
+            ],
+            [
+              182,
+              176.3
+            ]
+          ],
+          "stays": [
+            [
+              134,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 179.9,
+          "moves": [
+            [
+              140,
+              20
+            ],
+            [
+              146,
+              179.9
+            ],
+            [
+              17,
+              170.1
+            ],
+            [
+              182,
+              170.1
+            ]
+          ],
+          "stays": [
+            [
+              134,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        },
+        {
+          "controlMoved": 165.6,
+          "moves": [
+            [
+              140,
+              19.8
+            ],
+            [
+              146,
+              171.6
+            ],
+            [
+              17,
+              164.1
+            ],
+            [
+              182,
+              164.1
+            ]
+          ],
+          "stays": [
+            [
+              134,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/9392-1 Quad Bike.mpd",
+      "verdict": "does not play",
+      "reason": "it stopped at an end without turning back",
+      "runs": [
+        {
+          "controlMoved": 30.9,
+          "moves": [
+            [
+              106,
+              30.9
+            ],
+            [
+              104,
+              0
+            ],
+            [
+              107,
+              42.7
+            ],
+            [
+              109,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 30.9,
+          "moves": [
+            [
+              106,
+              30.9
+            ],
+            [
+              104,
+              0
+            ],
+            [
+              107,
+              42.6
+            ],
+            [
+              109,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "reason": "it stopped at an end without turning back"
         }
       ]
     }

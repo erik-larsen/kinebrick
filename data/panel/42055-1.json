@@ -1,8 +1,8 @@
 {
   "set": "42055-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:33:30.371Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "ad875033",
+  "date": "2026-12-09T12:39:35.675Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
   "functions": [
     {
       "function": 5,
@@ -10,19 +10,19 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 136.6,
+          "controlMoved": 155.4,
           "moves": [
             [
               1616,
-              14.8
+              15.4
             ],
             [
               1599,
-              88
+              82.6
             ],
             [
               1869,
-              806.8
+              699.2
             ]
           ],
           "stays": [
@@ -38,19 +38,19 @@
           "reason": null
         },
         {
-          "controlMoved": 174.7,
+          "controlMoved": 170.4,
           "moves": [
             [
               1616,
-              14.5
+              15.5
             ],
             [
               1599,
-              86.5
+              82.9
             ],
             [
               1869,
-              795.9
+              701
             ]
           ],
           "stays": [
@@ -73,7 +73,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 28.4,
+          "controlMoved": 11.3,
           "moves": [
             [
               1710,
@@ -88,7 +88,7 @@
           "reason": null
         },
         {
-          "controlMoved": 28.3,
+          "controlMoved": 8,
           "moves": [
             [
               1710,
@@ -107,18 +107,19 @@
     {
       "function": 7,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
-      "verdict": "plays",
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
       "runs": [
         {
-          "controlMoved": 138.8,
+          "controlMoved": 167.4,
           "moves": [
             [
               1510,
-              6
+              5.7
             ],
             [
               1513,
-              6.1
+              5.9
             ],
             [
               2535,
@@ -135,14 +136,14 @@
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
+          "paused": 7.27,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "reason": null
+          "reason": "it stopped at an end without turning back"
         },
         {
-          "controlMoved": 131.2,
+          "controlMoved": 168.1,
           "moves": [
             [
               1510,
@@ -150,11 +151,11 @@
             ],
             [
               1513,
-              6
+              6.1
             ],
             [
               2535,
-              3.6
+              3.5
             ],
             [
               3153,
@@ -181,27 +182,27 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 53.3,
+          "controlMoved": 54.9,
           "moves": [
             [
               13,
-              53.9
+              54
             ],
             [
               51,
-              52.9
+              27.9
             ],
             [
               49,
-              14.5
+              13.7
             ],
             [
               294,
-              25
+              26.4
             ],
             [
               303,
-              26.6
+              26.8
             ]
           ],
           "stays": [
@@ -221,27 +222,27 @@
           "reason": null
         },
         {
-          "controlMoved": 54.2,
+          "controlMoved": 53.8,
           "moves": [
             [
               13,
-              54
+              54.4
             ],
             [
               51,
-              53.6
+              54.3
             ],
             [
               49,
-              9
+              14.4
             ],
             [
               294,
-              24.6
+              26.9
             ],
             [
               303,
-              26.6
+              26.9
             ]
           ],
           "stays": [
@@ -266,55 +267,55 @@
       "function": 9,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p300 by 1198.1); then a part listed to stay moved (p300 by 1197.5)",
+      "reason": "a part listed to stay moved (p300 by 1202.6)",
       "runs": [
         {
-          "controlMoved": 1133.8,
+          "controlMoved": 1138.2,
           "moves": [
             [
               263,
-              1155.2
+              1159.7
             ],
             [
               264,
-              1176.7
+              1181.2
             ]
           ],
           "stays": [
             [
               300,
-              1198.1
+              1202.6
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p300 by 1198.1)"
+          "reason": "a part listed to stay moved (p300 by 1202.6)"
         },
         {
-          "controlMoved": 1133.1,
+          "controlMoved": 1138.2,
           "moves": [
             [
               263,
-              1154.5
+              1159.7
             ],
             [
               264,
-              1176
+              1181.2
             ]
           ],
           "stays": [
             [
               300,
-              1197.5
+              1202.6
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p300 by 1197.5)"
+          "reason": "a part listed to stay moved (p300 by 1202.6)"
         }
       ]
     },
@@ -324,7 +325,7 @@
       "verdict": "plays",
       "runs": [
         {
-          "controlMoved": 2028.7,
+          "controlMoved": 2060.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -334,7 +335,7 @@
           "reason": null
         },
         {
-          "controlMoved": 1993.9,
+          "controlMoved": 2096.5,
           "moves": [],
           "stays": [],
           "paused": 0,

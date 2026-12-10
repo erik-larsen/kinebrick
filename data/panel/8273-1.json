@@ -1,40 +1,42 @@
 {
   "set": "8273-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:04:48.897Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:49:57.886Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8273-1 Off Road Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 309,
+      "load": 9.3,
       "runs": [
         {
-          "controlMoved": 101.6,
+          "controlMoved": 85.1,
           "moves": [
             [
               518,
-              101.6
+              85.1
             ],
             [
               52,
-              101.6
+              78.5
             ],
             [
               51,
-              101.6
+              78.5
             ],
             [
               32,
-              18.2
+              13.8
             ],
             [
               4000,
-              32
+              24.3
             ],
             [
               4002,
-              32
+              24.3
             ]
           ],
           "stays": [
@@ -51,34 +53,36 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 230,
+          "load": 10.6,
           "reason": null
         },
         {
-          "controlMoved": 102.6,
+          "controlMoved": 90.1,
           "moves": [
             [
               518,
-              102.6
+              90.1
             ],
             [
               52,
-              102.6
+              90.1
             ],
             [
               51,
-              102.6
+              90.1
             ],
             [
               32,
-              17.2
+              16.1
             ],
             [
               4000,
-              30.3
+              28.4
             ],
             [
               4002,
-              30.3
+              28.4
             ]
           ],
           "stays": [
@@ -95,6 +99,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 176,
+          "load": 9.9,
+          "reason": null
+        },
+        {
+          "controlMoved": 82,
+          "moves": [
+            [
+              518,
+              82
+            ],
+            [
+              52,
+              82
+            ],
+            [
+              51,
+              82
+            ],
+            [
+              32,
+              14.7
+            ],
+            [
+              4000,
+              25.9
+            ],
+            [
+              4002,
+              25.9
+            ]
+          ],
+          "stays": [
+            [
+              4004,
+              0
+            ],
+            [
+              4006,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 309,
+          "load": 9.3,
           "reason": null
         }
       ]
@@ -103,17 +155,19 @@
       "function": 3,
       "model": "omr/8273-1 Off Road Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 212,
+      "load": 8.8,
       "runs": [
         {
-          "controlMoved": 136.3,
+          "controlMoved": 136,
           "moves": [
             [
               763,
-              124.3
+              134.1
             ],
             [
               3954,
-              32.9
+              35.5
             ]
           ],
           "stays": [],
@@ -121,18 +175,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 185,
+          "load": 9.4,
           "reason": null
         },
         {
-          "controlMoved": 135.4,
+          "controlMoved": 136,
           "moves": [
             [
               763,
-              124
+              134.4
             ],
             [
               3954,
-              32.5
+              35.6
             ]
           ],
           "stays": [],
@@ -140,6 +196,29 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 167,
+          "load": 9.2,
+          "reason": null
+        },
+        {
+          "controlMoved": 136.4,
+          "moves": [
+            [
+              763,
+              135.4
+            ],
+            [
+              3954,
+              35.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 212,
+          "load": 8.8,
           "reason": null
         }
       ]
@@ -148,13 +227,45 @@
       "function": 6,
       "model": "omr/8273-1 Off Road Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 239,
+      "load": 10,
       "runs": [
         {
-          "controlMoved": 156.7,
+          "controlMoved": 161.5,
           "moves": [
             [
               463,
-              156.7
+              161.5
+            ],
+            [
+              470,
+              49.5
+            ],
+            [
+              489,
+              134
+            ]
+          ],
+          "stays": [
+            [
+              455,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 166,
+          "load": 9,
+          "reason": null
+        },
+        {
+          "controlMoved": 173.8,
+          "moves": [
+            [
+              463,
+              173.8
             ],
             [
               470,
@@ -162,7 +273,7 @@
             ],
             [
               489,
-              139.4
+              139.5
             ]
           ],
           "stays": [
@@ -175,22 +286,24 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 192,
+          "load": 8.9,
           "reason": null
         },
         {
-          "controlMoved": 162,
+          "controlMoved": 173.1,
           "moves": [
             [
               463,
-              162
+              173.1
             ],
             [
               470,
-              51
+              50
             ],
             [
               489,
-              137.8
+              135.2
             ]
           ],
           "stays": [
@@ -203,6 +316,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 239,
+          "load": 10,
           "reason": null
         }
       ]
@@ -211,13 +326,83 @@
       "function": 8,
       "model": "omr/8273-1 Off Road Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 217,
+      "load": 9.9,
       "runs": [
         {
-          "controlMoved": 113.5,
+          "controlMoved": 120.7,
           "moves": [
             [
               114,
-              113.5
+              107.4
+            ],
+            [
+              296,
+              85.7
+            ],
+            [
+              370,
+              49
+            ]
+          ],
+          "stays": [
+            [
+              4008,
+              0
+            ],
+            [
+              212,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 217,
+          "load": 9.9,
+          "reason": null
+        },
+        {
+          "controlMoved": 108.1,
+          "moves": [
+            [
+              114,
+              106.4
+            ],
+            [
+              296,
+              86.3
+            ],
+            [
+              370,
+              49.3
+            ]
+          ],
+          "stays": [
+            [
+              4008,
+              0
+            ],
+            [
+              212,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 204,
+          "load": 9.8,
+          "reason": null
+        },
+        {
+          "controlMoved": 113.8,
+          "moves": [
+            [
+              114,
+              113.8
             ],
             [
               296,
@@ -242,31 +427,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 192,
+          "load": 9.7,
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 10,
+      "model": "omr/8273-1 Off Road Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 187,
+      "load": 9.5,
+      "runs": [
         {
-          "controlMoved": 118.4,
+          "controlMoved": 12.4,
           "moves": [
             [
-              114,
-              118.4
+              4004,
+              5
             ],
             [
-              296,
-              86.4
-            ],
-            [
-              370,
-              49.4
+              4008,
+              5
             ]
           ],
           "stays": [
             [
-              4008,
-              0
-            ],
-            [
-              212,
+              4000,
               0
             ]
           ],
@@ -274,6 +462,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 187,
+          "load": 9.5,
+          "reason": null
+        },
+        {
+          "controlMoved": 12.4,
+          "moves": [
+            [
+              4004,
+              17.3
+            ],
+            [
+              4008,
+              4.1
+            ]
+          ],
+          "stays": [
+            [
+              4000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 182,
+          "load": 9.5,
           "reason": null
         }
       ]
@@ -282,6 +498,8 @@
       "function": 11,
       "model": "omr/8273-1 Off Road Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 193,
+      "load": 9.2,
       "runs": [
         {
           "controlMoved": 180,
@@ -291,16 +509,32 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 173,
+          "load": 9.3,
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 168,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 193,
+          "load": 9.2,
+          "reason": null
+        },
+        {
+          "controlMoved": 166.4,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 177,
+          "load": 9,
           "reason": null
         }
       ]

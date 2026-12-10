@@ -1,44 +1,18 @@
 {
   "set": "42116-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:14:17.689Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:43:18.598Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42116-1 Skid Steer Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 77,
+      "load": 6.8,
       "runs": [
         {
-          "controlMoved": 174,
-          "moves": [
-            [
-              63,
-              57.1
-            ],
-            [
-              65,
-              114.6
-            ],
-            [
-              139,
-              229.3
-            ]
-          ],
-          "stays": [
-            [
-              17,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174,
+          "controlMoved": 179.7,
           "moves": [
             [
               63,
@@ -63,6 +37,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 77,
+          "load": 6.8,
+          "reason": null
+        },
+        {
+          "controlMoved": 180,
+          "moves": [
+            [
+              63,
+              56.9
+            ],
+            [
+              65,
+              114.3
+            ],
+            [
+              139,
+              228.6
+            ]
+          ],
+          "stays": [
+            [
+              17,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 50,
+          "load": 7.1,
           "reason": null
         }
       ]
@@ -71,17 +77,19 @@
       "function": 2,
       "model": "omr/42116-1 Skid Steer Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 48,
+      "load": 7.2,
       "runs": [
         {
-          "controlMoved": 63.5,
+          "controlMoved": 62.8,
           "moves": [
             [
               73,
-              41.3
+              41.7
             ],
             [
               139,
-              62.1
+              62.8
             ]
           ],
           "stays": [
@@ -94,18 +102,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 48,
+          "load": 7.2,
           "reason": null
         },
         {
-          "controlMoved": 64,
+          "controlMoved": 63.9,
           "moves": [
             [
               73,
-              38.8
+              42.4
             ],
             [
               139,
-              58
+              63.9
             ]
           ],
           "stays": [
@@ -118,6 +128,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 38,
+          "load": 8.5,
           "reason": null
         }
       ]
@@ -126,7 +138,21 @@
       "function": 3,
       "model": "omr/42116-1 Skid Steer Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 44,
+      "load": 10.6,
       "runs": [
+        {
+          "controlMoved": 179.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 36,
+          "load": 8.8,
+          "reason": null
+        },
         {
           "controlMoved": 180,
           "moves": [],
@@ -135,16 +161,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 179.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 44,
+          "load": 10.6,
           "reason": null
         }
       ]
