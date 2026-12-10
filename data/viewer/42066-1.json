@@ -1,8 +1,8 @@
 {
   "set": "42066-1",
-  "commit": "bd23f96f",
-  "date": "2026-12-09T23:31:19.896Z",
-  "load": 12.5,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:17:23.548Z",
+  "load": 5.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 1140,
-  "seconds": 179,
+  "seconds": 147,
   "functions": [
     {
       "function": 1,
       "does": "The M motor, switched on at the battery box, runs a gearbox with two outputs; the two red levers on top of the fuselage, behind the cockpit, each connect one output forwards, backwards or not at all. Inside, the motor's 8 tooth gear drives a 24 tooth clutch gear, whose 12 tooth gear turns a 20 tooth gear on a long shaft down to two 16 tooth gears on each output axle, one turning each way; a driving ring on each output axle, slid by its lever, picks one.",
       "verdict": "shown",
-      "msOneCall": 124,
-      "msNextCall": 28,
-      "msPerStep": 8,
+      "msOneCall": 103,
+      "msNextCall": 21,
+      "msPerStep": 7,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 23,
+        "reach": 20,
         "A": 1,
-        "B": 12
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 443,
-          "msOneCall": 124,
-          "msNextCall": 23,
+          "ms": 387,
+          "msOneCall": 103,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p135 76019": [
@@ -64,9 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 338,
-          "msOneCall": 34,
-          "msNextCall": 28,
+          "ms": 269,
+          "msOneCall": 27,
+          "msNextCall": 21,
           "stops": [],
           "moved": {
             "p135 76019": [
@@ -148,30 +148,30 @@
           "stops": []
         }
       ],
-      "seconds": 41
+      "seconds": 34
     },
     {
       "function": 2,
       "does": "With the right lever set, the motor raises and lowers the landing gear: a worm on the right output turns a 24 tooth gear whose arms push links that fold the two main legs up into the wings, and a long rod forward folds the nose leg up into the nose.",
       "verdict": "shown",
       "decidedBy": [
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p499 11478 turned 0.28 degrees, 0.248 predicted (rate 0.0073, turn -0.593)"
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p499 11478 turned 0.29 degrees, 0.259 predicted (rate 0.0073, turn -0.619)"
       ],
-      "msOneCall": 131,
-      "msNextCall": 120,
-      "msPerStep": 87,
+      "msOneCall": 98,
+      "msNextCall": 141,
+      "msPerStep": 85,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 1,
         "reach": 1,
-        "A": 6,
-        "B": 29
+        "A": 5,
+        "B": 21
       },
       "stop": {
         "control": "p1116 4716",
         "way": -1,
-        "went": -0.593,
+        "went": -0.619,
         "asked": 1.5,
         "by": [
           "497/507"
@@ -186,9 +186,9 @@
           "way": 1,
           "asked": 3.1,
           "went": 3.1,
-          "ms": 4068,
-          "msOneCall": 131,
-          "msNextCall": 120,
+          "ms": 3613,
+          "msOneCall": 98,
+          "msNextCall": 101,
           "stops": [],
           "moved": {
             "p158 3648b": [
@@ -221,33 +221,33 @@
           "control": "p1116 4716",
           "way": -1,
           "asked": 1.5,
-          "went": -0.593,
-          "ms": 1442,
-          "msOneCall": 58,
-          "msNextCall": 112,
+          "went": -0.619,
+          "ms": 1468,
+          "msOneCall": 45,
+          "msNextCall": 141,
           "stops": [
             "497/507"
           ],
           "moved": {
             "p158 3648b": [
               0,
-              1.42
+              1.48
             ],
             "p244 3706": [
               0,
-              1.65
+              1.72
             ],
             "p400 40490": [
-              0.45,
-              0.32
+              0.47,
+              0.34
             ],
             "p411 40490": [
-              0.45,
-              0.32
+              0.47,
+              0.34
             ],
             "p499 11478": [
-              0.19,
-              0.28
+              0.2,
+              0.29
             ],
             "p1117 4716": [
               0,
@@ -332,34 +332,34 @@
         {
           "control": "p1116 4716",
           "judged": "stands",
-          "why": "stopped at -0.593 rad (497/507); kinds electric-motor: M, function-selector, worm-drive, crank-and-link: landing gear"
+          "why": "stopped at -0.619 rad (497/507); kinds electric-motor: M, function-selector, worm-drive, crank-and-link: landing gear"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 41
+      "seconds": 31
     },
     {
       "function": 4,
       "does": "The black knob on top of the fuselage between the tail fins turns both red rudders together: it turns a cross block whose two steering links push the rudders' arms.",
       "verdict": "shown",
-      "msOneCall": 81,
-      "msNextCall": 11,
-      "msPerStep": 60,
+      "msOneCall": 89,
+      "msNextCall": 9,
+      "msPerStep": 61,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 15
+        "B": 10
       },
       "stop": {
         "control": "p1164 32269",
         "way": 1,
-        "went": 0.244,
+        "went": 0.253,
         "asked": 1.5,
         "by": [
           "1184/1192"
@@ -374,25 +374,25 @@
           "control": "p1164 32269",
           "way": 1,
           "asked": 1.5,
-          "went": 0.244,
-          "ms": 440,
-          "msOneCall": 81,
-          "msNextCall": 11,
+          "went": 0.253,
+          "ms": 467,
+          "msOneCall": 89,
+          "msNextCall": 9,
           "stops": [
             "1184/1192"
           ],
           "moved": {
             "p1157 2739a": [
-              17.78,
-              6.72
+              18.42,
+              7.15
             ],
             "p1193 40490": [
-              9.74,
-              27.89
+              10.16,
+              29.1
             ],
             "p1227 40490": [
-              9.01,
-              25.81
+              9.34,
+              26.76
             ],
             "p1166 32524": [
               0,
@@ -404,25 +404,25 @@
           "control": "p1164 32269",
           "way": -1,
           "asked": 1.5,
-          "went": -0.244,
-          "ms": 310,
+          "went": -0.253,
+          "ms": 363,
           "msOneCall": 10,
-          "msNextCall": 9,
+          "msNextCall": 7,
           "stops": [
             "1218/1226"
           ],
           "moved": {
             "p1157 2739a": [
-              17.78,
-              2.14
+              18.42,
+              2.3
             ],
             "p1193 40490": [
-              9.01,
-              25.81
+              9.34,
+              26.76
             ],
             "p1227 40490": [
-              9.74,
-              27.89
+              10.16,
+              29.1
             ],
             "p1166 32524": [
               0,
@@ -460,7 +460,7 @@
           ],
           "controlWent": [
             0,
-            14.57
+            14.04
           ],
           "moved": [
             "p1157 2739a",
@@ -469,16 +469,16 @@
           ],
           "went": {
             "p1157 2739a": [
-              18.47,
-              7.22
+              17.8,
+              6.76
             ],
             "p1193 40490": [
-              10.12,
-              29.31
+              9.68,
+              28.01
             ],
             "p1227 40490": [
-              10.12,
-              29.31
+              9.68,
+              28.01
             ]
           },
           "staysWent": {
@@ -498,29 +498,29 @@
         {
           "control": "p1164 32269",
           "judged": "stands",
-          "why": "stopped at +0.244 rad (1184/1192); -0.244 rad (1218/1226); kinds control-surfaces: rudders"
+          "why": "stopped at +0.253 rad (1184/1192); -0.253 rad (1218/1226); kinds control-surfaces: rudders"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 19
+      "seconds": 14
     },
     {
       "function": 6,
       "does": "The two main wheels and the twin nose wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 122,
-      "msNextCall": 34,
-      "msPerStep": 8,
+      "msOneCall": 118,
+      "msNextCall": 27,
+      "msPerStep": 6,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
-        "reach": 3,
+        "reach": 2,
         "A": 2,
-        "B": 38
+        "B": 35
       },
       "stop": null,
       "stops": [],
@@ -530,9 +530,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 437,
-          "msOneCall": 122,
-          "msNextCall": 34,
+          "ms": 360,
+          "msOneCall": 118,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -541,9 +541,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 304,
-          "msOneCall": 33,
-          "msNextCall": 33,
+          "ms": 237,
+          "msOneCall": 23,
+          "msNextCall": 25,
           "stops": [],
           "moved": {}
         },
@@ -552,9 +552,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 304,
-          "msOneCall": 30,
-          "msNextCall": 34,
+          "ms": 215,
+          "msOneCall": 22,
+          "msNextCall": 26,
           "stops": [],
           "moved": {}
         },
@@ -563,9 +563,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 295,
+          "ms": 245,
           "msOneCall": 27,
-          "msNextCall": 30,
+          "msNextCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -574,9 +574,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 298,
-          "msOneCall": 28,
-          "msNextCall": 34,
+          "ms": 205,
+          "msOneCall": 21,
+          "msNextCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -585,9 +585,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 295,
-          "msOneCall": 28,
-          "msNextCall": 29,
+          "ms": 198,
+          "msOneCall": 19,
+          "msNextCall": 23,
           "stops": [],
           "moved": {}
         }
@@ -702,7 +702,7 @@
           "stops": []
         }
       ],
-      "seconds": 51
+      "seconds": 45
     },
     {
       "function": 7,
@@ -712,12 +712,12 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 23
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -815,7 +815,7 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 27
+      "seconds": 22
     }
   ]
 }

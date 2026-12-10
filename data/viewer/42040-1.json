@@ -1,8 +1,8 @@
 {
   "set": "42040-1",
-  "commit": "12a49927",
-  "date": "2026-12-09T18:55:07.409Z",
-  "load": 8.9,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:42:20.185Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 567,
-  "seconds": 81,
+  "seconds": 79,
   "functions": [
     {
       "function": 2,
@@ -21,7 +21,7 @@
       "msNextCall": 4,
       "msPerStep": 3,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 150,
+          "ms": 130,
           "msOneCall": 17,
-          "msNextCall": 4,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p75 2853": [
@@ -68,9 +68,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 119,
-          "msOneCall": 4,
-          "msNextCall": 3,
+          "ms": 104,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p75 2853": [
@@ -161,7 +161,7 @@
           "stops": []
         }
       ],
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 3,
@@ -171,8 +171,8 @@
         "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p251 at 0.068 rad (parts 165/254); the hatch should flip forward. Viewer sweep, decision 279."
       },
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 2,
+      "msOneCall": 16,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -180,7 +180,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -188,11 +188,11 @@
         {
           "control": "p251 32140",
           "way": 1,
-          "asked": 0.17,
-          "went": 0.17,
+          "asked": 0.18,
+          "went": 0.18,
           "ms": 24,
-          "msOneCall": 15,
-          "msNextCall": 2,
+          "msOneCall": 16,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -201,8 +201,8 @@
           "way": -1,
           "asked": 0.07,
           "went": -0.07,
-          "ms": 4,
-          "msOneCall": 2,
+          "ms": 3,
+          "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -236,8 +236,8 @@
             }
           ],
           "controlWent": [
-            11.53,
-            10.46
+            11.05,
+            10.03
           ],
           "moved": [],
           "went": {},
@@ -245,12 +245,13 @@
           "staysMoved": [],
           "stops": [
             "165/254",
+            "249/254",
             "251/424",
             "254/422"
           ]
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 7,
@@ -264,7 +265,7 @@
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 1,
+        "A": 0,
         "B": 5
       },
       "stop": null,
@@ -379,14 +380,14 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 9
+      "seconds": 8
     },
     {
       "function": 9,
       "does": "The wheels under the floats roll.",
       "verdict": "shown",
-      "msOneCall": 37,
-      "msNextCall": 12,
+      "msOneCall": 33,
+      "msNextCall": 11,
       "msPerStep": 4,
       "time": {
         "open": 5,
@@ -404,9 +405,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 205,
-          "msOneCall": 37,
-          "msNextCall": 10,
+          "ms": 188,
+          "msOneCall": 33,
+          "msNextCall": 11,
           "stops": [],
           "moved": {}
         },
@@ -415,9 +416,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 154,
+          "ms": 141,
           "msOneCall": 7,
-          "msNextCall": 12,
+          "msNextCall": 10,
           "stops": [],
           "moved": {}
         },
@@ -427,8 +428,8 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 143,
-          "msOneCall": 9,
-          "msNextCall": 9,
+          "msOneCall": 7,
+          "msNextCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -437,8 +438,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 145,
-          "msOneCall": 11,
+          "ms": 136,
+          "msOneCall": 9,
           "msNextCall": 9,
           "stops": [],
           "moved": {}
@@ -448,20 +449,20 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
+          "ms": 127,
+          "msOneCall": 7,
+          "msNextCall": 8,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p169 56903",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
           "ms": 145,
           "msOneCall": 7,
-          "msNextCall": 10,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p169 56903",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 140,
-          "msOneCall": 8,
-          "msNextCall": 9,
+          "msNextCall": 11,
           "stops": [],
           "moved": {}
         },
@@ -470,9 +471,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 148,
-          "msOneCall": 8,
-          "msNextCall": 12,
+          "ms": 139,
+          "msOneCall": 7,
+          "msNextCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -481,9 +482,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 149,
-          "msOneCall": 10,
-          "msNextCall": 11,
+          "ms": 130,
+          "msOneCall": 7,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         }
@@ -634,7 +635,7 @@
           "stops": []
         }
       ],
-      "seconds": 48
+      "seconds": 47
     }
   ]
 }

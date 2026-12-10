@@ -1,8 +1,8 @@
 {
   "set": "42033-1",
-  "commit": "12a49927",
-  "date": "2026-12-09T19:15:31.606Z",
-  "load": 10.3,
+  "commit": "be97f41d",
+  "date": "2026-12-10T05:00:11.602Z",
+  "load": 4.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,15 @@
     "settle": true
   },
   "parts": 122,
-  "seconds": 45,
+  "seconds": 44,
   "functions": [
     {
       "function": 1,
       "does": "The two big rear wheels turn together on their axle, which runs through the pull-back motor in the tail.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 9,
       "msNextCall": 1,
-      "msPerStep": 0,
+      "msPerStep": 1,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 28,
-          "msOneCall": 7,
+          "ms": 31,
+          "msOneCall": 9,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -60,7 +60,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 19,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -84,7 +84,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 16,
+          "ms": 18,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -108,7 +108,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 14,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -243,8 +243,8 @@
       "does": "The clear canopy over the cockpit swings up to open.",
       "verdict": "shown",
       "msOneCall": 3,
-      "msNextCall": 0,
-      "msPerStep": 3,
+      "msNextCall": 1,
+      "msPerStep": 9,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -256,7 +256,7 @@
       "stop": {
         "control": "p110 92279",
         "way": -1,
-        "went": -0.035,
+        "went": -0.066,
         "asked": 0.07,
         "by": [
           "89/110"
@@ -304,17 +304,17 @@
             ]
           },
           "asked": 0.07,
-          "went": -0.035,
-          "ms": 3,
+          "went": -0.066,
+          "ms": 9,
           "msOneCall": 1,
-          "msNextCall": 0,
+          "msNextCall": 1,
           "stops": [
             "89/110"
           ],
           "moved": {
             "p110 92279 against p0 32278": [
-              1.41,
-              2.01
+              2.65,
+              3.76
             ],
             "p93 40001 against p0 32278": [
               0,
@@ -380,7 +380,7 @@
         {
           "control": "p110 92279",
           "judged": "stands",
-          "why": "stopped at -0.035 rad (89/110); kinds hinge: canopy"
+          "why": "stopped at -0.066 rad (89/110); kinds hinge: canopy"
         }
       ],
       "stopVerdict": "shown",
@@ -393,11 +393,11 @@
       "function": 5,
       "does": "The steering wheel in the cockpit turns, but steers nothing: the front wheels are on a fixed axle.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 6,
       "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -412,8 +412,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 26,
-          "msOneCall": 7,
+          "ms": 22,
+          "msOneCall": 6,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -428,9 +428,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 14,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p111 3706 against p0 32278": [

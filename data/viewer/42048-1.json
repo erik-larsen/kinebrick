@@ -1,8 +1,8 @@
 {
   "set": "42048-1",
-  "commit": "bd23f96f",
-  "date": "2026-12-09T23:26:40.048Z",
-  "load": 11.9,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:38:25.652Z",
+  "load": 4.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,42 +11,54 @@
     "settle": true
   },
   "parts": 339,
-  "seconds": 92,
+  "seconds": 81,
   "functions": [
     {
       "function": 2,
       "does": "The red gear lever on the seat's left has three positions, 1, N and 2: it turns a cross shaft under the seat, whose liftarm on the right side pushes a black link back to rock the changeover catch at the back, which slides the driving ring on the rear axle to lock one of the two 16-tooth clutch gears to the axle, or neither.",
       "verdict": "shown",
-      "msOneCall": 25,
-      "msPerStep": 4,
+      "msOneCall": 14,
+      "msPerStep": 9,
       "time": {
-        "open": 5,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 10
+        "A": 1,
+        "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p368 32015",
+        "way": 1,
+        "went": 0.646,
+        "asked": 0.65,
+        "by": [
+          "205/215"
+        ]
+      },
+      "stops": [
+        "205/215"
+      ],
       "A": [
         {
           "control": "p368 32015",
           "way": 1,
           "ringShifted": true,
-          "asked": 0.63,
-          "went": 0.63,
-          "ms": 95,
-          "msOneCall": 25,
-          "stops": [],
+          "asked": 0.65,
+          "went": 0.646,
+          "ms": 162,
+          "msOneCall": 14,
+          "stops": [
+            "205/215"
+          ],
           "moved": {
             "p278 32293": [
-              39.76,
-              5.2
+              40.76,
+              5.47
             ],
             "p215 6641": [
-              9.94,
-              28.48
+              10.19,
+              29.19
             ],
             "p67 18947": [
               10,
@@ -66,19 +78,19 @@
           "control": "p368 32015",
           "way": -1,
           "ringShifted": true,
-          "asked": 0.67,
-          "went": -0.67,
-          "ms": 73,
-          "msOneCall": 16,
+          "asked": 0.68,
+          "went": -0.68,
+          "ms": 46,
+          "msOneCall": 12,
           "stops": [],
           "moved": {
             "p278 32293": [
-              40.24,
-              6.7
+              40.75,
+              6.88
             ],
             "p215 6641": [
-              10.06,
-              28.82
+              10.19,
+              29.19
             ],
             "p67 18947": [
               10,
@@ -165,22 +177,33 @@
           ]
         }
       ],
-      "seconds": 15
+      "stopsJudged": [
+        {
+          "control": "p368 32015",
+          "judged": "stands",
+          "why": "stopped at +0.646 rad (205/215); kinds driving-ring-gearbox: 2 speeds"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "With a gear engaged, pushing the kart along runs its one-cylinder engine: the rear axle turns the engaged clutch gear, which drives a 16-tooth gear on one of two short shafts; one shaft drives the upper shaft through a pair of 16-tooth gears, the other through an 8-tooth gear on the upper shaft's 24-tooth gear, and the 24-tooth gear turns the 12-tooth bevel gear on the crankshaft, so the piston goes up and down. One gear runs the engine three times as fast as the other; in N the engine stays still.",
       "verdict": "shown",
-      "msOneCall": 18,
-      "msNextCall": 8,
-      "msPerStep": 6,
+      "msOneCall": 11,
+      "msNextCall": 6,
+      "msPerStep": 4,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
-        "first": 1,
+        "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 21
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -190,9 +213,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 261,
-          "msOneCall": 18,
-          "msNextCall": 8,
+          "ms": 198,
+          "msOneCall": 11,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p63 44294": [
@@ -222,9 +245,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 237,
-          "msOneCall": 6,
-          "msNextCall": 8,
+          "ms": 173,
+          "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p63 44294": [
@@ -254,9 +277,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 237,
-          "msOneCall": 6,
-          "msNextCall": 7,
+          "ms": 172,
+          "msOneCall": 4,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p63 44294": [
@@ -286,9 +309,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 256,
-          "msOneCall": 6,
-          "msNextCall": 7,
+          "ms": 166,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p63 44294": [
@@ -442,22 +465,22 @@
           "stops": []
         }
       ],
-      "seconds": 27
+      "seconds": 24
     },
     {
       "function": 4,
       "does": "The four wheels roll; the rear wheels share one axle (made of two 7-long axles joined by the driving ring's joiner), and the front wheels turn on their hubs.",
       "verdict": "shown",
-      "msOneCall": 22,
-      "msNextCall": 7,
+      "msOneCall": 20,
+      "msNextCall": 6,
       "msPerStep": 4,
       "time": {
-        "open": 7,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 41
+        "B": 39
       },
       "stop": null,
       "stops": [],
@@ -467,9 +490,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 192,
-          "msOneCall": 22,
-          "msNextCall": 7,
+          "ms": 176,
+          "msOneCall": 20,
+          "msNextCall": 6,
           "stops": [],
           "moved": {}
         },
@@ -478,8 +501,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 151,
-          "msOneCall": 5,
+          "ms": 132,
+          "msOneCall": 3,
           "msNextCall": 6,
           "stops": [],
           "moved": {}
@@ -489,7 +512,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 151,
+          "ms": 138,
           "msOneCall": 4,
           "msNextCall": 5,
           "stops": [],
@@ -500,9 +523,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 158,
-          "msOneCall": 5,
-          "msNextCall": 5,
+          "ms": 132,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -511,9 +534,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 153,
-          "msOneCall": 5,
-          "msNextCall": 6,
+          "ms": 125,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -522,9 +545,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 152,
-          "msOneCall": 5,
-          "msNextCall": 6,
+          "ms": 125,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -533,9 +556,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 148,
-          "msOneCall": 5,
-          "msNextCall": 6,
+          "ms": 115,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -544,8 +567,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 152,
-          "msOneCall": 6,
+          "ms": 118,
+          "msOneCall": 3,
           "msNextCall": 4,
           "stops": [],
           "moved": {}
@@ -697,7 +720,7 @@
           "stops": []
         }
       ],
-      "seconds": 50
+      "seconds": 45
     }
   ]
 }

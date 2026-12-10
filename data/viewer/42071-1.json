@@ -1,8 +1,8 @@
 {
   "set": "42071-1",
-  "commit": "12a49927",
-  "date": "2026-12-09T19:03:56.377Z",
-  "load": 7.4,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:50:35.213Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 170,
-  "seconds": 66,
+  "seconds": 65,
   "functions": [
     {
       "function": 1,
@@ -28,34 +28,47 @@
         "A": 0,
         "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p92 26287",
+        "way": -1,
+        "went": -1.346,
+        "asked": 1.35,
+        "by": [
+          "3/99"
+        ]
+      },
+      "stops": [
+        "4/130",
+        "3/99"
+      ],
       "A": [
         {
           "control": "p92 26287",
           "way": 1,
-          "asked": 1.33,
-          "went": 1.33,
+          "asked": 1.35,
+          "went": 1.315,
           "ms": 44,
           "msOneCall": 9,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "4/130"
+          ],
           "moved": {
             "p20 18575": [
               0,
-              45.72
+              45.22
             ],
             "p22 99010": [
               0,
-              32.66
+              32.3
             ],
             "p145 64782": [
-              120.37,
-              32.66
+              119.04,
+              32.3
             ],
             "p139 57520": [
-              80.61,
-              32.66
+              79.72,
+              32.3
             ],
             "p136 57520": [
               0,
@@ -66,28 +79,30 @@
         {
           "control": "p92 26287",
           "way": -1,
-          "asked": 1.33,
-          "went": -1.33,
-          "ms": 23,
+          "asked": 1.35,
+          "went": -1.346,
+          "ms": 48,
           "msOneCall": 1,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "3/99"
+          ],
           "moved": {
             "p20 18575": [
               0,
-              45.72
+              46.26
             ],
             "p22 99010": [
               0,
-              32.66
+              33.04
             ],
             "p145 64782": [
-              120.37,
-              32.66
+              121.78,
+              33.04
             ],
             "p139 57520": [
-              80.61,
-              32.66
+              81.56,
+              33.04
             ],
             "p136 57520": [
               0,
@@ -164,22 +179,33 @@
           ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p92 26287",
+          "judged": "stands",
+          "why": "stopped at +1.315 rad (4/130); -1.346 rad (3/99); kinds articulated-steering"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 11
     },
     {
       "function": 2,
       "does": "The upright axle in front of the cab raises and lowers the blade: a worm at its foot turns the 20 tooth gear on the blade arms' axle, and links from the front axle keep the blade upright as it rises.",
       "verdict": "shown",
-      "msOneCall": 11,
-      "msNextCall": 2,
+      "msOneCall": 10,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -189,9 +215,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 68,
-          "msOneCall": 11,
-          "msNextCall": 2,
+          "ms": 61,
+          "msOneCall": 10,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 27938": [
@@ -221,7 +247,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 47,
+          "ms": 41,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -320,16 +346,16 @@
       "function": 3,
       "does": "The four spiked compactor wheels roll freely; there is no drive.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "msOneCall": 8,
       "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 0,
-        "B": 38
+        "B": 37
       },
       "stop": null,
       "stops": [],
@@ -339,8 +365,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 23,
-          "msOneCall": 9,
+          "ms": 22,
+          "msOneCall": 8,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -350,7 +376,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 12,
+          "ms": 11,
           "msOneCall": 1,
           "msNextCall": 0,
           "stops": [],
@@ -361,7 +387,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 8,
+          "ms": 10,
           "msOneCall": 1,
           "msNextCall": 0,
           "stops": [],
@@ -383,9 +409,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 22,
+          "msOneCall": 2,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -405,7 +431,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 13,
+          "ms": 15,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -417,8 +443,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 12,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         }
@@ -569,7 +595,7 @@
           "stops": []
         }
       ],
-      "seconds": 44
+      "seconds": 43
     }
   ]
 }
