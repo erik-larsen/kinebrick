@@ -200,6 +200,12 @@ interface Group {
   a: number;
   b: number;
   lastClear: Matrix4 | null;
+  // How many times parts `a` and `b` had moved (see Collisions.moves) when the group was last found
+  // clear, or its relative placement last found unchanged since then.
+  clearA?: number;
+  clearB?: number;
+  // Whether the group's two bodies were last found with their boxes in the world apart (see check).
+  apart?: boolean;
   // Made the first time the group is tested after its bodies moved (see check): the boxes round
   // each side's parts in its own body's frame, and a tree of the larger side's parts' boxes.
   sideA?: Box3;
@@ -631,6 +637,19 @@ export class Collisions {
   // to the first when tested: a pair that hasn't moved against itself needn't be tested again
   // (after a shift, only the parts the shift moved are).
   private known = new Map<number, { near: boolean; relative: Matrix4 }>();
+  // For check: the parts whose placements its groups compare (each group's `a` and `b`), each one's
+  // placement against the frame's first part as check last saw it, and how many times that has
+  // changed since the groups were made. A group whose two parts haven't changed so since it was found
+  // clear is passed over with no matrix work: their relative placement is the one it was found clear
+  // at, but for rounding far inside sameMatrix's tolerance (the orchestrator's order of 2026-12-09: on
+  // the 42082, 156,210 groups, 48 ms a check working out a relative placement for each, whatever had
+  // moved).
+  private marked: number[] = [];
+  // Each body's box in its own frame (the union of its parts' boxes there, see bodyBox), made when
+  // first needed after the groups are made.
+  private framedBodies = new Map<number, Box3>();
+  private seen: (Matrix4 | undefined)[] = [];
+  private moves = new Int32Array(0);
   // Whether the page is waiting for the pairs near at the start, found beside it (see the
   // constructor's `later` and collisionWorker.ts): meanwhile nothing is watched, and `check` finds
   // nothing. `last` is the mechanism to watch for once they come.
@@ -722,6 +741,10 @@ export class Collisions {
     const near = new Set(this.candidates(bodyOf, connected, partMatrices).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
     this.skip = new Set([...near, ...joined]);
     this.groups = groupsOf(bodyOf, this.skip, n);
+    this.marked = [...new Set(this.groups.flatMap((g) => [g.a, g.b]))];
+    this.seen = [];
+    this.moves = new Int32Array(n);
+    this.framedBodies = new Map();
     // Each body's frame for check's search: the placement of its first part, as now.
     this.bodyOf = bodyOf;
     this.frameOf = new Map();
@@ -848,6 +871,17 @@ export class Collisions {
     return box;
   }
 
+  // A body's box in its own frame: the union of its parts' (see bodyBox).
+  private framedBody(body: number): Box3 {
+    let box = this.framedBodies.get(body);
+    if (!box) {
+      box = new Box3();
+      for (let i = 0; i < this.bodyOf.length; i++) if (this.bodyOf[i] === body) box.union(this.bodyBox(i));
+      this.framedBodies.set(body, box);
+    }
+    return box;
+  }
+
   // The first pair of watched parts that now overlap, or null if none do: of the groups in order,
   // the first pair, by its first part and then its second, whose boxes meet and whose meshes
   // overlap. A group whose bodies haven't moved against each other since it was last found clear
@@ -894,9 +928,47 @@ export class Collisions {
     const boxOf = (i: number) => (boxes[i] ??= this.shapes[i].box.clone().applyMatrix4(partMatrices[i]));
     const n = this.shapes.length;
     const found: number[] = [];
+    // Which of the parts the groups compare have moved since check last looked (see moves): each
+    // placed against the frame's first part, so that a model that rolls or settles as a whole, every
+    // part moving in the world, moves none (on the 42082 the motor rolled it, and every part moved).
+    const moves = this.moves;
+    const reference = partMatrices[this.frameOf.get(0) ?? 0];
+    const toReference = reference ? reference.clone().invert() : new Matrix4();
+    const placed = new Matrix4();
+    for (const p of this.marked) {
+      placed.multiplyMatrices(toReference, partMatrices[p]);
+      const last = this.seen[p];
+      if (!last || !sameMatrix(last, placed)) {
+        this.seen[p] = placed.clone();
+        moves[p]++;
+      }
+    }
+    // Each body's box in the world, placed when first needed in this call.
+    const world = new Map<number, Box3>();
+    const worldBox = (body: number) => {
+      let box = world.get(body);
+      if (!box) {
+        box = this.framedBody(body).clone().applyMatrix4(partMatrices[this.frameOf.get(body)!]);
+        world.set(body, box);
+      }
+      return box;
+    };
     for (const group of this.groups) {
+      if ((group.lastClear || group.apart) && group.clearA === moves[group.a] && group.clearB === moves[group.b]) continue;
+      // Two bodies whose boxes in the world are apart have no pair that overlaps: passed over, as the
+      // search below would find nothing in them, by six comparisons (each body's box placed once a
+      // call), and again while neither compared part moves.
+      if (!worldBox(this.bodyOf[group.a]).intersectsBox(worldBox(this.bodyOf[group.b]))) {
+        group.apart = true;
+        [group.clearA, group.clearB] = [moves[group.a], moves[group.b]];
+        continue;
+      }
+      group.apart = false;
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
-      if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
+      if (group.lastClear && sameMatrix(group.lastClear, relative)) {
+        [group.clearA, group.clearB] = [moves[group.a], moves[group.b]];
+        continue;
+      }
       this.sidesOf(group);
       // B's frame -> A's frame, from the two bodies' frames as placed now.
       const frameA = partMatrices[this.frameOf.get(this.bodyOf[group.a])!];
@@ -926,6 +998,7 @@ export class Collisions {
         }
       }
       group.lastClear = relative;
+      [group.clearA, group.clearB] = [moves[group.a], moves[group.b]];
     }
     return null;
   }
