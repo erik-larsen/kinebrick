@@ -1,8 +1,8 @@
 {
   "set": "42099-1",
-  "commit": "12a49927",
-  "date": "2026-12-09T18:42:26.925Z",
-  "load": 10,
+  "commit": "59f19c73",
+  "date": "2026-12-10T01:54:00.173Z",
+  "load": 10.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 931,
-  "seconds": 110,
+  "seconds": 115,
   "functions": [
     {
       "function": 2,
       "does": "The rear XL motor drives the rear wheels the same way: the 20 tooth gear on its shaft drives a 12 tooth gear on a shaft running back to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the rear differential, then constant velocity joints and the planetary reduction hubs.",
       "verdict": "shown",
-      "msOneCall": 153,
-      "msNextCall": 30,
-      "msPerStep": 16,
+      "msOneCall": 148,
+      "msNextCall": 28,
+      "msPerStep": 15,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 2,
-        "B": 22
+        "B": 23
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 811,
-          "msOneCall": 153,
-          "msNextCall": 30,
+          "ms": 790,
+          "msOneCall": 148,
+          "msNextCall": 28,
           "stops": [],
           "moved": {
             "p83 32270": [
@@ -80,9 +80,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 650,
-          "msOneCall": 30,
-          "msNextCall": 28,
+          "ms": 644,
+          "msOneCall": 32,
+          "msNextCall": 26,
           "stops": [],
           "moved": {
             "p83 32270": [
@@ -199,22 +199,22 @@
           "stops": []
         }
       ],
-      "seconds": 29
+      "seconds": 30
     },
     {
       "function": 4,
       "does": "The L motor steers the front wheels: a 12 tooth gear on its shaft drives a toothed rack across the front axle, which pushes the steering links on ball joints to swing both front hubs; a tie rod behind the axle joins the two hubs.",
       "verdict": "shown",
-      "msOneCall": 176,
-      "msNextCall": 62,
-      "msPerStep": 73,
+      "msOneCall": 201,
+      "msNextCall": 64,
+      "msPerStep": 82,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 20
+        "B": 21
       },
       "stop": {
         "control": "p1096 32270",
@@ -235,9 +235,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.488,
-          "ms": 788,
-          "msOneCall": 176,
-          "msNextCall": 54,
+          "ms": 897,
+          "msOneCall": 201,
+          "msNextCall": 64,
           "stops": [
             "453/612"
           ],
@@ -269,9 +269,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.488,
-          "ms": 995,
-          "msOneCall": 53,
-          "msNextCall": 62,
+          "ms": 1125,
+          "msOneCall": 61,
+          "msNextCall": 58,
           "stops": [
             "453/613"
           ],
@@ -377,22 +377,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 26
+      "seconds": 27
     },
     {
       "function": 5,
       "does": "The front axle has an open differential: with the front motor still, turning one front wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 117,
-      "msNextCall": 30,
-      "msPerStep": 15,
+      "msOneCall": 127,
+      "msNextCall": 29,
+      "msPerStep": 17,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 13
+        "B": 14
       },
       "stop": null,
       "stops": [],
@@ -402,9 +402,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 753,
-          "msOneCall": 117,
-          "msNextCall": 30,
+          "ms": 822,
+          "msOneCall": 127,
+          "msNextCall": 29,
           "stops": [],
           "moved": {
             "p1862 23798": [
@@ -426,9 +426,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 620,
-          "msOneCall": 29,
-          "msNextCall": 30,
+          "ms": 672,
+          "msOneCall": 30,
+          "msNextCall": 27,
           "stops": [],
           "moved": {
             "p1862 23798": [
@@ -506,8 +506,8 @@
       "function": 6,
       "does": "The rear axle has an open differential too: with the rear motor still, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 179,
-      "msNextCall": 34,
+      "msOneCall": 161,
+      "msNextCall": 27,
       "msPerStep": 16,
       "time": {
         "open": 4,
@@ -515,7 +515,7 @@
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 13
+        "B": 14
       },
       "stop": null,
       "stops": [],
@@ -525,9 +525,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 832,
-          "msOneCall": 179,
-          "msNextCall": 34,
+          "ms": 815,
+          "msOneCall": 161,
+          "msNextCall": 27,
           "stops": [],
           "moved": {
             "p1864 23798": [
@@ -549,8 +549,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 566,
-          "msOneCall": 27,
+          "ms": 597,
+          "msOneCall": 28,
           "msNextCall": 26,
           "stops": [],
           "moved": {
@@ -623,15 +623,15 @@
           "stops": []
         }
       ],
-      "seconds": 19
+      "seconds": 20
     },
     {
       "function": 9,
       "does": "The small steering wheel on the dashboard turns freely; it isn't joined to the steering.",
       "verdict": "shown",
-      "msOneCall": 81,
-      "msNextCall": 6,
-      "msPerStep": 33,
+      "msOneCall": 88,
+      "msNextCall": 4,
+      "msPerStep": 35,
       "time": {
         "open": 4,
         "collisions": 0,
@@ -658,9 +658,9 @@
           "way": 1,
           "asked": 1.47,
           "went": 1.435,
-          "ms": 1414,
-          "msOneCall": 81,
-          "msNextCall": 6,
+          "ms": 1485,
+          "msOneCall": 88,
+          "msNextCall": 4,
           "stops": [
             "1437/1452"
           ],
@@ -671,8 +671,8 @@
           "way": -1,
           "asked": 0.7,
           "went": -0.7,
-          "ms": 80,
-          "msOneCall": 11,
+          "ms": 75,
+          "msOneCall": 4,
           "msNextCall": 4,
           "stops": [],
           "moved": {}
@@ -730,7 +730,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 19
     }
   ]
 }

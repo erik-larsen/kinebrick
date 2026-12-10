@@ -86,6 +86,22 @@ const MOTOR_MAX_STEP = (15 * Math.PI) / 180;
 // steps, so a motor-driven lever doesn't pass through a thin part in one big step.
 const MOTOR_FRAME_BUDGET = 30; // ms
 const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
+// The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
+// a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
+// does only that, so a turn and the mechanism worked out afresh are never one task; and after a
+// frame that took longer than MOTOR_SLOW_FRAME the motor rests MOTOR_REST, doing nothing, so the
+// page draws and answers a click in between. The time it rests, and a frame that only shifts,
+// is added to its next turn, up to MOTOR_MOST_SECONDS, the most a frame gives it (main.ts's
+// animation loop), so each turn is as large as it would have been without them. On the 42070's selector (function 4) each pass
+// shifted a ring in the frame of its turn: frames of 1.5 to 4.9 s one after another, and a click
+// on Reset waited 30 s for the frames a browser needs to take it. The rest also lets a reading
+// in after a long frame: the 42115's steering (function 4) swings its rack to 9 LDU either way in
+// its long frames and back near 0 in short ones, and with no rest the card test's readings got in
+// only after the short ones and read 0.5 (a listed part did not move); with it they read 9.
+const MOTOR_FRAME_DEADLINE = 100; // ms
+const MOTOR_SLOW_FRAME = 1000; // ms
+const MOTOR_REST = 200; // ms
+const MOTOR_MOST_SECONDS = 0.1;
 
 // A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
 // turns this frame and the largest step it takes. In MOTOR_MAX_STEP steps if they fit in
@@ -355,6 +371,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // timed in (see motorSteps).
   let motorStepTime: number | null = null;
   let motorTimedIn: Kinematics | null = null;
+  // The frame deadline (see MOTOR_FRAME_DEADLINE): until when the motor rests, and whether a shift
+  // waits for the next frame.
+  let motorRestUntil = 0;
+  let motorShiftWaits = false;
+  let motorOwed = 0; // seconds rested or spent shifting, added to the next turn
   let ctrlHeld = false; // the Ctrl key is down (see the contextmenu handler)
   let ctrlClickHandled = false; // a press already handled the Ctrl-click a context menu follows
   // True while the label shows a message (such as "Froze ...") rather than the
@@ -1027,6 +1048,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // With the feel on, a part set turning comes up to speed (see rampSpeed).
     motorPace = s.feel && part >= 0 ? 0 : 1;
     motorStopping = false;
+    motorRestUntil = 0;
+    motorShiftWaits = false;
+    motorOwed = 0;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     if (part < 0) motorPush = null;
@@ -1277,6 +1301,32 @@ export function setUpInteraction(s: InteractionSetup) {
   // model), and again if a step fails with them, before giving up.
   function runMotor(seconds: number) {
     if (motorPart < 0 || drag || motorPaused) return;
+    const begun = performance.now();
+    if (begun < motorRestUntil) {
+      motorOwed += seconds;
+      return;
+    }
+    // A shift left from the frame before (see MOTOR_FRAME_DEADLINE): this frame does only that.
+    if (motorShiftWaits) {
+      motorOwed += seconds;
+      motorShiftWaits = false;
+      if (s.shiftDue?.()) s.onDragEnded();
+      s.onMoved();
+      restIfSlow(begun);
+      return;
+    }
+    runMotorFrame(Math.max(seconds, Math.min(seconds + motorOwed, MOTOR_MOST_SECONDS)), begun);
+    motorOwed = 0;
+    restIfSlow(begun);
+  }
+
+  // After a slow frame, the motor rests (see MOTOR_FRAME_DEADLINE).
+  function restIfSlow(begun: number) {
+    const now = performance.now();
+    if (now - begun > MOTOR_SLOW_FRAME) motorRestUntil = now + MOTOR_REST;
+  }
+
+  function runMotorFrame(seconds: number, begun: number) {
     // The ramp (see rampSpeed): up to speed as it starts, down to a stop when Ctrl-clicked to stop.
     if (s.feel) {
       motorPace = rampSpeed(motorPace, motorStopping ? 0 : 1, seconds, 1);
@@ -1341,7 +1391,11 @@ export function setUpInteraction(s: InteractionSetup) {
     // A catch the motor has turned past its shift angle shifts its ring now, as a drag's end
     // would, and the motor goes on (decision 152): its holds are worked out afresh on the next
     // step, the mechanism having been worked out afresh with the ring slid.
-    if (Math.abs(turned) > 1e-9 && s.shiftDue?.()) s.onDragEnded();
+    // Past the frame deadline, the shift waits for the next frame (see MOTOR_FRAME_DEADLINE).
+    if (Math.abs(turned) > 1e-9 && s.shiftDue?.()) {
+      if (performance.now() - begun > MOTOR_FRAME_DEADLINE) motorShiftWaits = true;
+      else s.onDragEnded();
+    }
     s.onMoved();
   }
 
