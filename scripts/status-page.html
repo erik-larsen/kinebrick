@@ -116,14 +116,28 @@ const VARS = { 4: '--all', 3: '--most', 2: '--half', 1: '--few', 0: '--none', 5:
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const count = (s, r) => s.functions.filter((f) => f[1] === r).length;
 
+// Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
+const BAR = 10, NEAR = 15;
+// A set's frames against the bar: the functions (by number, and "roll" for the model pushed along the
+// ground) below it, near it, and measured under load; each as [what, worst second, press ms].
+function framesBelow(s) {
+  const all = s.functions.flatMap((f, i) => (f[4] && f[4][3] ? [[`fn ${i + 1}`, ...f[4][3]]] : []));
+  if (s.roll) all.push(['roll', ...s.roll]);
+  const pick = (test) => all.filter(test).map(([what, worst, , press]) => [what, worst, press]);
+  return { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => !x[4] && x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
+}
+
 // Each set's counts, its share working, and its colour bucket.
 const sets = (DATA ? DATA.sets : []).map((s) => {
   const works = count(s, 'works'), partly = count(s, 'partly'), no = count(s, 'no');
   const checked = works + partly + no;
   const share = checked ? works / checked : null;
-  // A set whose track isn't read as a track is never green, whatever its functions' results.
-  const bucket = share === null ? 5 : share >= 1 ? (s.unreadTracks ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
-  return { ...s, works, partly, no, checked, share, bucket, number: s.set.replace(/-1$/, '') };
+  // A set whose track isn't read as a track is never green, whatever its functions' results; nor
+  // one below Erik's bar of 10 frames a second (the worst second of a function or of its roll, the
+  // press's freeze counted), nor one whose frames were measured under load.
+  const slow = framesBelow(s);
+  const bucket = share === null ? 5 : share >= 1 ? (s.unreadTracks || slow.below.length || slow.loaded.length ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
+  return { ...s, works, partly, no, checked, share, bucket, slow, number: s.set.replace(/-1$/, '') };
 }).sort((a, b) => b.pieces - a.pieces);
 
 // A squarified treemap: rectangles whose areas are in proportion to each set's pieces.
@@ -178,6 +192,10 @@ function show(s) {
   const pieces = `${s.pieces.toLocaleString('en')} pieces`;
   sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
   d.replaceChildren(title, sub);
+  const said = (xs) => xs.map(([what, worst, press]) => `${what} ${worst} in its worst second` + (press !== null && press !== undefined ? `, ${press.toLocaleString('en')} ms at the press` : '')).join('; ');
+  if (s.slow.below.length) d.append(el('p', 'why', `Not green: below 10 frames a second in the viewer: ${said(s.slow.below)}.`));
+  if (s.slow.loaded.length) d.append(el('p', 'why', `Not green: frames measured under load, to be measured again: ${said(s.slow.loaded)}.`));
+  if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));
   const list = el('ul');
   const order = { no: 0, partly: 1, works: 2 };
@@ -218,7 +236,7 @@ function draw() {
 let timesBy = 2, timesDown = true;
 function times() {
   const rows = [];
-  for (const s of sets) s.functions.forEach((f, i) => { if (f[4]) rows.push({ s, n: i + 1, does: f[0], one: f[4][0], step: f[4][1], verdict: f[4][2] }); });
+  for (const s of sets) s.functions.forEach((f, i) => { if (f[4]) rows.push({ s, n: i + 1, does: f[0], one: f[4][0], step: f[4][1], verdict: f[4][2], worst: f[4][3] ? f[4][3][0] : null, loaded: f[4][3] ? f[4][3][3] : false }); });
   if (!rows.length) return;
   document.getElementById('times').hidden = false;
   const working = sets.reduce((t, s) => t + s.works, 0);
@@ -230,6 +248,7 @@ function times() {
     ['Function', (r) => r.does],
     ['One small turn', (r) => r.one ?? r.step ?? -1],
     ['A step in a long turn', (r) => r.step ?? -1],
+    ['Frames a second, worst second', (r) => r.worst ?? Infinity],
     ['Pieces', (r) => r.s.pieces],
     ['The turn moves it', (r) => r.verdict],
   ];
@@ -243,7 +262,7 @@ function times() {
     const b = el('button', '', label);
     b.type = 'button';
     b.title = 'Sort by this column';
-    b.addEventListener('click', () => { timesDown = timesBy === c ? !timesDown : c >= 2 && c <= 4; timesBy = c; times(); });
+    b.addEventListener('click', () => { timesDown = timesBy === c ? !timesDown : (c >= 2 && c <= 3) || c === 5; timesBy = c; times(); });
     if (timesBy === c) th.setAttribute('aria-sort', timesDown ? 'descending' : 'ascending');
     th.append(b, timesBy === c ? (timesDown ? ' ↓' : ' ↑') : '');
     head.append(th);
@@ -256,7 +275,8 @@ function times() {
     const a = el('a', '', r.s.number); a.href = opens(r.s); a.target = '_blank'; a.rel = 'noopener'; a.title = r.s.name;
     set.append(a, ` fn ${r.n}`);
     const one = el('td', r.one === null ? 'none' : '', ms(r.one));
-    tr.append(set, el('td', '', r.does), one, el('td', r.step === null ? 'none' : '', ms(r.step)), el('td', '', r.s.pieces.toLocaleString('en')), el('td', '', said[r.verdict] ?? r.verdict));
+    const fps = el('td', r.worst === null ? 'none' : '', r.worst === null ? '–' : String(r.worst) + (r.loaded ? ' (under load)' : ''));
+    tr.append(set, el('td', '', r.does), one, el('td', r.step === null ? 'none' : '', ms(r.step)), fps, el('td', '', r.s.pieces.toLocaleString('en')), el('td', '', said[r.verdict] ?? r.verdict));
     table.append(tr);
   }
 }
