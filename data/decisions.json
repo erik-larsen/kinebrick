@@ -1620,6 +1620,16 @@
       "date": "2026-12-10",
       "n": "723",
       "what": "Three changes are in preview: a drag now goes right up to a contact; hanging parts on a carrier count as free (25 sets); the Mechanisms card does first steps in pieces. 771 functions work, 217 partly, 61 do not. The count fell by one because the sweep found a false \"works\": the 42077's doors stop after 4 degrees. Two faults found for the solver owner: seven controls travel less by hand than before, and the sweep sees the stop at the end of a short travel only by the luck of rounding, so about ten functions recorded as shown may not be."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "724",
+      "what": "Found in preview: since last night's merge, a Play row whose motor runs to an end stops there and does not turn back (about a fifth of the rows on the eight sets tested; the 8854's steering, worm and feet in my own test). The cause is the change that lets a drag go right up to a contact. The solver owner mends it first; if the mend is not ready by 18:00 EST today, that change comes out of preview. New rule: such changes get the Mechanisms card's test on every model before they merge. Also ruled: rows that share one control stay separate rows with one shared Play state, not one row with a joined name."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "725",
+      "what": "A flexible hose (Flex-System) that a model file draws as a straight rigid part no longer stops anything: the 8012 droid's right knee and ankle now turn freely, where they stopped after 8 degrees. A general rule for 13 models, not a correction to one file; the hose keeps its connections, because in 7 of those models it is what holds a part. Counts unchanged: 771 work, 217 partly, 61 do not."
     }
   ]
 }

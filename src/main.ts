@@ -40,7 +40,7 @@ import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
-import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
+import { ConnectionTable, libraryConnections, markFlexible, normalizePartName } from './connections.ts';
 import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve } from './interaction.ts';
 import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
@@ -527,6 +527,7 @@ async function start() {
   }
   const primitives = new Set(packed?.primitives ?? []);
   const { parts: startParts, shapes: drawnShapes, paths } = parseModel(modelText, (name) => primitives.has(name), (name) => packed?.pieces[name] ?? null);
+  markFlexible(startParts, table);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
   const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
@@ -616,7 +617,7 @@ async function start() {
   model.updateMatrixWorld(true);
   const shapeLists = new Map<string, PartMesh[]>();
   const shapes: PartMesh[][] = partObjects.map((obj, i) => {
-    if (startParts[i].path) return [];
+    if (startParts[i].path || startParts[i].flexible) return [];
     const meshes: Mesh[] = [];
     obj.traverse((child) => {
       if ((child as Mesh).isMesh) meshes.push(child as Mesh);
