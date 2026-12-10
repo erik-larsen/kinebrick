@@ -165,10 +165,10 @@
     ]
   },
   "generated": {
-    "commit": "383562b2",
+    "commit": "57c2840c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 44,
+    "date": "2026-12-10",
+    "seconds": 18,
     "counts": {
       "partly": 2,
       "works": 5,
@@ -290,130 +290,112 @@
     "functions": [
       {
         "result": "partly",
-        "turned": [
-          [
-            0.03,
-            -0.03
-          ]
-        ],
-        "still": [
-          "p1862 23798",
-          "p1866 23798"
-        ],
-        "rates": [
-          {
-            "p869 32270": [
-              1.67,
-              1.01e-12
-            ],
-            "p514 42099 - 18575": [
-              1.67,
-              8.53e-13
-            ],
-            "p469 32270": [
-              2.78,
-              2.24e-12
-            ],
-            "p490 62821": [
-              1.98,
-              8.53e-13
-            ],
-            "p1862 23798": [
-              0.218,
-              29.2
-            ],
-            "p1866 23798": [
-              0.218,
-              29.2
-            ],
-            "p1864 23798": [
+        "hold": {
+          "reason": "The front motor's gear p878 turns 0.044 rad each way and stops at a collision (parts 605 and 620, 607 and 614 one way, 458 and 604 the other), in the check and in the viewer; the front wheels turn half a degree. A drive that turns its wheels half a degree is not shown as working. With the contact halving of decision 723 the check counts it as working, because the wheels now move just past its least motion. Held until the collision is traced.",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.04,
+              -0.05
+            ]
+          ],
+          "rates": [
+            {
+              "p869 32270": [
+                1.67,
+                8.5e-13
+              ],
+              "p514 42099 - 18575": [
+                1.67,
+                1.09e-12
+              ],
+              "p469 32270": [
+                2.78,
+                2.5e-12
+              ],
+              "p490 62821": [
+                1.98,
+                6.2e-13
+              ],
+              "p1862 23798": [
+                0.218,
+                29.2
+              ],
+              "p1866 23798": [
+                0.218,
+                29.2
+              ],
+              "p1864 23798": [
+                0,
+                0
+              ],
+              "p1868 23798": [
+                0,
+                0
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "p869 32270": 1.67,
+              "p514 42099 - 18575": 1.67,
+              "p469 32270": 2.78,
+              "p490 62821": 1.98
+            }
+          ],
+          "back": [
+            [
+              [
+                0.01,
+                0
+              ],
+              [
+                0.01,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.01,
+                0
+              ],
+              [
+                0.01,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
               0,
-              0
+              1,
+              605,
+              620,
+              0.04,
+              0.04
             ],
-            "p1868 23798": [
+            [
               0,
-              0
+              -1,
+              458,
+              604,
+              0.05,
+              0.05
             ]
-          }
-        ],
-        "expected": [
-          {
-            "p869 32270": 1.67,
-            "p514 42099 - 18575": 1.67,
-            "p469 32270": 2.78,
-            "p490 62821": 1.98
-          }
-        ],
-        "back": [
-          [
-            [
-              0.01,
-              0
-            ],
-            [
-              0.01,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.01,
-              0
-            ],
-            [
-              0.01,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "too-little",
-        "detail": "p1862 23798",
-        "collisionStops": [
-          [
-            0,
-            1,
-            605,
-            620,
-            0.03,
-            0.03
           ],
-          [
-            0,
-            -1,
-            458,
-            604,
-            0.03,
-            0.03
-          ],
-          [
-            0,
-            1,
-            605,
-            620,
-            0.03,
-            0.03
-          ],
-          [
-            0,
-            -1,
-            458,
-            604,
-            0.03,
-            0.03
-          ]
-        ],
-        "seconds": 6.2
+          "seconds": 1.4
+        }
       },
       {
         "result": "works",
@@ -483,14 +465,14 @@
             ]
           ]
         ],
-        "seconds": 7.6
+        "seconds": 3.2
       },
       {
         "result": "partly",
         "turned": [
           [
-            0.03,
-            -0.03
+            0.04,
+            -0.05
           ],
           [
             0,
@@ -498,8 +480,6 @@
           ]
         ],
         "still": [
-          "p1862 23798",
-          "p1866 23798",
           "p1864 23798",
           "p1868 23798"
         ],
@@ -596,31 +576,33 @@
           ]
         ],
         "movedBy": [
-          [],
+          [
+            "p1862 23798",
+            "p1866 23798"
+          ],
           []
         ],
         "judged": [
-          0,
+          1,
           0
         ],
-        "cause": "not-driven",
-        "detail": "p1862 23798",
+        "cause": "stopped-early",
         "collisionStops": [
           [
             0,
             1,
             605,
             620,
-            0.03,
-            0.03
+            0.04,
+            0.04
           ],
           [
             0,
             -1,
             458,
             604,
-            0.03,
-            0.03
+            0.05,
+            0.05
           ],
           [
             1,
@@ -639,14 +621,14 @@
             0
           ]
         ],
-        "seconds": 3.8
+        "seconds": 2
       },
       {
         "result": "works",
         "turned": [
           [
-            0.5,
-            -0.5
+            0.52,
+            -0.52
           ]
         ],
         "rates": [
@@ -709,19 +691,19 @@
             1,
             453,
             612,
-            0.5,
-            0.5
+            0.52,
+            0.52
           ],
           [
             0,
             -1,
             453,
             613,
-            0.5,
-            0.5
+            0.52,
+            0.52
           ]
         ],
-        "seconds": 6.3
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -771,7 +753,7 @@
             ]
           ]
         ],
-        "seconds": 6.8
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -821,7 +803,7 @@
             ]
           ]
         ],
-        "seconds": 7.6
+        "seconds": 2.9
       },
       {
         "result": "not checked",
@@ -890,14 +872,14 @@
             1.47
           ]
         ],
-        "seconds": 3.1
+        "seconds": 1
       }
     ],
-    "peak": 746,
+    "peak": 911,
     "replay": {
-      "code": "236dd4752b140378ca4c28db93c8f2298c80d8ed8f1ef1db28ebd54551adb2af",
+      "code": "93f0d594be43acb4967ed5bdda2aa59b19fc327cec038a36631eeb1069ecbe02",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "3706325e9a3c64ef6037596bb9afac2fb65455f925757cd662537f4e40dadbb5",
       "plan": "one",
       "readings": "3a2303479edff179d341b93ea6e3ddb024ea1b97a7d1f20fd98f2d8a1c97e8ed"
     }

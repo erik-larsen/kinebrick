@@ -1,8 +1,8 @@
 {
   "set": "42080-1",
-  "commit": "12a49927",
-  "date": "2026-12-09T18:11:31.810Z",
-  "load": 11.3,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:07:40.202Z",
+  "load": 6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 1001,
-  "seconds": 271,
+  "seconds": 252,
   "functions": [
     {
       "function": 1,
@@ -23,7 +23,7 @@
       "verdict": "not shown",
       "why": "B: no listed part moved by hand",
       "msOneCall": null,
-      "msPerStep": 20,
+      "msPerStep": 16,
       "time": {
         "open": 4,
         "collisions": 0,
@@ -40,7 +40,7 @@
           "way": 1,
           "asked": 0.1,
           "went": 0,
-          "ms": 331,
+          "ms": 322,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -59,7 +59,7 @@
           "way": -1,
           "asked": 0.1,
           "went": 0.629,
-          "ms": 361,
+          "ms": 291,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -102,22 +102,22 @@
           "stops": []
         }
       ],
-      "seconds": 19
+      "seconds": 18
     },
     {
       "function": 2,
       "does": "The black gear on the machine's left, by the cab, turns a pneumatic valve that sends air to the two big yellow cylinders, raising and lowering the boom.",
       "verdict": "shown",
-      "msOneCall": 55,
+      "msOneCall": 59,
       "msNextCall": 10,
-      "msPerStep": 157,
+      "msPerStep": 176,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 4,
-        "B": 26
+        "B": 23
       },
       "stop": {
         "control": "p1893 42080 - 18575",
@@ -137,9 +137,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.523,
-          "ms": 2238,
-          "msOneCall": 55,
-          "msNextCall": 10,
+          "ms": 2513,
+          "msOneCall": 59,
+          "msNextCall": 8,
           "stops": [
             "2060/385"
           ],
@@ -163,9 +163,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.523,
-          "ms": 1581,
-          "msOneCall": 10,
-          "msNextCall": 8,
+          "ms": 1654,
+          "msOneCall": 3,
+          "msNextCall": 10,
           "stops": [
             "2060/385"
           ],
@@ -253,22 +253,22 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 34
+      "seconds": 31
     },
     {
       "function": 3,
       "does": "The black gear on the machine's right, by the cab, turns the second pneumatic valve, which works the small cylinder in the harvester head, opening and closing its two spiked gripper arms.",
       "verdict": "shown",
-      "msOneCall": 49,
-      "msNextCall": 9,
-      "msPerStep": 76,
+      "msOneCall": 50,
+      "msNextCall": 10,
+      "msPerStep": 77,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
+        "reach": 1,
         "A": 2,
-        "B": 18
+        "B": 14
       },
       "stop": {
         "control": "p1892 42080 - 18575",
@@ -288,8 +288,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.523,
-          "ms": 631,
-          "msOneCall": 49,
+          "ms": 584,
+          "msOneCall": 50,
           "msNextCall": 8,
           "stops": [
             "2061/396"
@@ -314,24 +314,24 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.523,
-          "ms": 1068,
-          "msOneCall": 3,
-          "msNextCall": 9,
+          "ms": 1080,
+          "msOneCall": 2,
+          "msNextCall": 10,
           "stops": [
             "2061/396"
           ],
           "moved": {
             "p1421 2947b": [
               0.03,
-              9.32
+              9.33
             ],
             "p1522 42080 - 27266": [
-              78.27,
-              50.14
+              78.32,
+              50.17
             ],
             "p1529 42080 - 27266": [
-              78.28,
-              50.14
+              78.32,
+              50.17
             ]
           }
         }
@@ -404,14 +404,14 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 25
+      "seconds": 21
     },
     {
       "function": 4,
       "does": "The cab and boom slew round on a turntable on the front unit, about 270 degrees.",
       "verdict": "shown",
-      "msOneCall": 101,
-      "msNextCall": 26,
+      "msOneCall": 89,
+      "msNextCall": 29,
       "msPerStep": 16,
       "time": {
         "open": 3,
@@ -429,9 +429,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 764,
-          "msOneCall": 101,
-          "msNextCall": 24,
+          "ms": 744,
+          "msOneCall": 89,
+          "msNextCall": 29,
           "stops": [],
           "moved": {
             "p385 u9417c01 against p0 64179": [
@@ -445,9 +445,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 404,
-          "msOneCall": 30,
-          "msNextCall": 26,
+          "ms": 395,
+          "msOneCall": 23,
+          "msNextCall": 24,
           "stops": [],
           "moved": {
             "p385 u9417c01 against p0 64179": [
@@ -508,8 +508,8 @@
       "function": 5,
       "does": "The black gear on top of the rear unit, just behind the cab, steers the machine: through a pair of gears it turns the 60 tooth turntable joining the front and rear units, and a lever linkage steers the front wheels with it.",
       "verdict": "shown",
-      "msOneCall": 136,
-      "msNextCall": 36,
+      "msOneCall": 114,
+      "msNextCall": 35,
       "msPerStep": 18,
       "time": {
         "open": 3,
@@ -517,7 +517,7 @@
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 17
+        "B": 14
       },
       "stop": null,
       "stops": [],
@@ -527,9 +527,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 891,
-          "msOneCall": 136,
-          "msNextCall": 36,
+          "ms": 851,
+          "msOneCall": 114,
+          "msNextCall": 35,
           "stops": [],
           "moved": {
             "p586 18938 against p554 40490": [
@@ -551,9 +551,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 654,
-          "msOneCall": 38,
-          "msNextCall": 35,
+          "ms": 619,
+          "msOneCall": 36,
+          "msNextCall": 32,
           "stops": [],
           "moved": {
             "p586 18938 against p554 40490": [
@@ -599,8 +599,8 @@
             }
           ],
           "controlWent": [
-            59.9,
-            86.12
+            58.73,
+            84.43
           ],
           "moved": [
             "p586 18938 against p554 40490",
@@ -610,15 +610,15 @@
           "went": {
             "p586 18938 against p554 40490": [
               0,
-              17.22
+              16.89
             ],
             "p1073 56145 against p0 64179": [
-              25.26,
-              53.44
+              24.49,
+              52.17
             ],
             "p1081 56145 against p0 64179": [
-              25.26,
-              64.17
+              24.49,
+              62.5
             ]
           },
           "staysWent": {},
@@ -629,27 +629,27 @@
           ]
         }
       ],
-      "seconds": 22
+      "seconds": 20
     },
     {
       "function": 6,
       "does": "The black gear on the boom's tip turns the harvester head round on its 28 tooth turntable.",
       "verdict": "shown",
-      "msOneCall": 112,
-      "msNextCall": 24,
-      "msPerStep": 37,
+      "msOneCall": 116,
+      "msNextCall": 21,
+      "msPerStep": 40,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 12
+        "B": 11
       },
       "stop": {
         "control": "p1633 42080 - 18575",
         "way": -1,
-        "went": -1.116,
+        "went": -1.125,
         "asked": 1.5,
         "by": [
           "1553/1629"
@@ -664,9 +664,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 429,
-          "msOneCall": 112,
-          "msNextCall": 23,
+          "ms": 448,
+          "msOneCall": 116,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p1485 99010": [
@@ -683,21 +683,21 @@
           "control": "p1633 42080 - 18575",
           "way": -1,
           "asked": 1.5,
-          "went": -1.116,
-          "ms": 1170,
-          "msOneCall": 24,
-          "msNextCall": 24,
+          "went": -1.125,
+          "ms": 1257,
+          "msOneCall": 23,
+          "msNextCall": 21,
           "stops": [
             "1553/1629"
           ],
           "moved": {
             "p1485 99010": [
-              11.43,
-              14.64
+              11.5,
+              14.73
             ],
             "p1509 61403": [
-              24.93,
-              14.64
+              25.08,
+              14.73
             ]
           }
         }
@@ -758,24 +758,24 @@
         {
           "control": "p1633 42080 - 18575",
           "judged": "stands",
-          "why": "stopped at -1.116 rad (1553/1629); kinds turntable: harvester head"
+          "why": "stopped at -1.125 rad (1553/1629); kinds turntable: harvester head"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 16
     },
     {
       "function": 7,
       "does": "The circular saw blade under the harvester head spins freely.",
       "verdict": "shown",
-      "msOneCall": 52,
+      "msOneCall": 47,
       "msNextCall": 4,
-      "msPerStep": 3,
+      "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -790,8 +790,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 162,
-          "msOneCall": 52,
+          "ms": 143,
+          "msOneCall": 47,
           "msNextCall": 4,
           "stops": [],
           "moved": {}
@@ -801,7 +801,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 91,
+          "ms": 98,
           "msOneCall": 3,
           "msNextCall": 4,
           "stops": [],
@@ -852,16 +852,16 @@
       "function": 8,
       "does": "All eight wheels roll freely; none is driven.",
       "verdict": "shown",
-      "msOneCall": 119,
-      "msNextCall": 37,
-      "msPerStep": 7,
+      "msOneCall": 113,
+      "msNextCall": 33,
+      "msPerStep": 6,
       "time": {
-        "open": 16,
+        "open": 14,
         "collisions": 0,
         "first": 0,
-        "reach": 9,
+        "reach": 8,
         "A": 5,
-        "B": 91
+        "B": 87
       },
       "stop": null,
       "stops": [],
@@ -871,9 +871,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 404,
-          "msOneCall": 119,
-          "msNextCall": 37,
+          "ms": 365,
+          "msOneCall": 113,
+          "msNextCall": 32,
           "stops": [],
           "moved": {}
         },
@@ -882,106 +882,95 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 282,
-          "msOneCall": 34,
-          "msNextCall": 35,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1075 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 282,
-          "msOneCall": 29,
-          "msNextCall": 32,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1075 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 277,
-          "msOneCall": 29,
-          "msNextCall": 29,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1077 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 272,
+          "ms": 288,
           "msOneCall": 33,
-          "msNextCall": 35,
+          "msNextCall": 30,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p1077 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 281,
-          "msOneCall": 28,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1079 56145",
+          "control": "p1075 56145",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 282,
-          "msOneCall": 35,
-          "msNextCall": 33,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1079 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 281,
-          "msOneCall": 28,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1081 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 285,
-          "msOneCall": 29,
+          "ms": 277,
+          "msOneCall": 32,
           "msNextCall": 31,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p1081 56145",
+          "control": "p1075 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 278,
+          "ms": 264,
+          "msOneCall": 23,
+          "msNextCall": 33,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1077 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 264,
           "msOneCall": 28,
+          "msNextCall": 33,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1077 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 251,
+          "msOneCall": 27,
           "msNextCall": 29,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p1083 56145",
+          "control": "p1079 56145",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 283,
+          "ms": 244,
+          "msOneCall": 28,
+          "msNextCall": 30,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1079 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 233,
+          "msOneCall": 27,
+          "msNextCall": 28,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1081 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 233,
+          "msOneCall": 27,
+          "msNextCall": 28,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1081 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 253,
           "msOneCall": 28,
           "msNextCall": 30,
           "stops": [],
@@ -989,12 +978,23 @@
         },
         {
           "control": "p1083 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 263,
+          "msOneCall": 29,
+          "msNextCall": 28,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1083 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 271,
-          "msOneCall": 26,
-          "msNextCall": 34,
+          "ms": 256,
+          "msOneCall": 24,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -1003,41 +1003,41 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 282,
-          "msOneCall": 31,
+          "ms": 234,
+          "msOneCall": 27,
+          "msNextCall": 29,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1085 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 228,
+          "msOneCall": 23,
+          "msNextCall": 28,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p1087 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 256,
+          "msOneCall": 30,
           "msNextCall": 31,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p1085 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 267,
-          "msOneCall": 26,
-          "msNextCall": 33,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p1087 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 281,
-          "msOneCall": 33,
-          "msNextCall": 36,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p1087 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 289,
-          "msOneCall": 28,
+          "ms": 266,
+          "msOneCall": 31,
           "msNextCall": 32,
           "stops": [],
           "moved": {}
@@ -1333,7 +1333,7 @@
           "stops": []
         }
       ],
-      "seconds": 122
+      "seconds": 114
     }
   ]
 }

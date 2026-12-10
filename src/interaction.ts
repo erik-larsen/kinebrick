@@ -214,6 +214,7 @@ interface Drag {
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
+  endState: ReturnType<Kinematics['snapshot']> | null; // where everything stood when a turn of the drag last met something (a stop, a limit), until anything moves (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
   stillMode: boolean | null; // whether this push keeps them still, decided at its first step (push only; see freePushStep)
@@ -824,13 +825,22 @@ export function setUpInteraction(s: InteractionSetup) {
     };
     while (d.owed !== 0 && performance.now() < deadline) {
       const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), TURN_STEP);
+      // An end met in this drag stays an end (decision 420): while nothing has moved since a step
+      // this way was cut there, a further turn that way is owed nothing and tries no step, where a
+      // step would be refused again after halving four times (see Kinematics.turnJoint).
+      if (d.endedWay === Math.sign(step) && d.endState && Kinematics.sameState(d.endState, s.kin.snapshot())) {
+        if (d.struck && !quiet) s.appearance.flashBlocked(d.struck);
+        d.owed = 0;
+        cut = true;
+        break;
+      }
       stopped = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
       const short = Math.abs(turned - step) > 1e-12;
       if (short) cut = true;
       if (!short) d.struck = null;
       // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
-      if (short && stopped) d.endedWay = Math.sign(step);
+      if (short && stopped) [d.endedWay, d.endState] = [Math.sign(step), s.kin.snapshot()];
       // Stopped short on play, not by a collision: a jam that play only put off is a jam, and the
       // friction pins that make it are asked for, as for a drag that can't move at all (decision
       // 331: the 42004's knob, held by a pin in the boom it raises, turned 0.3 rad on play and
@@ -1695,7 +1705,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).

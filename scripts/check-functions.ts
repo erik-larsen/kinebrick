@@ -1827,18 +1827,22 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const slid = went[listed.length + 1 + k][1];
           if (Math.abs(slid - should[k]) > RATE_OFF * should[k] + STROKE_OFF) off.push(p.m.ref);
         });
-        // There and back: worked back as far as it went, as a new drag.
+        // There and back: worked back as far as it went, as a new drag. However little that is: a
+        // way that closes on a contact ends part of a step on (see Kinematics.turnJoint), and what
+        // that moved must come home too. (Worked back only from 0.01 rad on, the 42110's bonnet,
+        // 0.008 rad to its stop, was left there, 2.35 LDU out.)
         const there = kin.snapshot();
+        const away = (x: number) => Math.abs(x) > 1e-9;
         if (measured.pushed) {
           if (measured.pushed.length > 0 && !stepping.length && !strike) {
             pushMeasuring(b, control, { back: measured.pushed }, []);
             settleKicks(kin);
           }
         } else if (slideOf(b) >= 0) {
-          if (Math.abs(joint) >= 0.01) slideMeasuring(b, -joint, []);
+          if (away(joint)) slideMeasuring(b, -joint, []);
         } else if (ballOf(b) >= 0) {
-          if (Math.abs(joint) >= 0.01) ballMeasuring(b, control, -joint, [], () => {}, true);
-        } else if (Math.abs(joint) >= 0.01 && !stepping.length && !strike) {
+          if (away(joint)) ballMeasuring(b, control, -joint, [], () => {}, true);
+        } else if (away(joint) && !stepping.length && !strike) {
           turn(b, -joint);
           settleKicks(kin);
         }

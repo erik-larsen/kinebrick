@@ -1,8 +1,8 @@
 {
   "set": "42115-1",
-  "commit": "59f19c73",
-  "date": "2026-12-10T01:50:11.203Z",
-  "load": 12,
+  "commit": "be97f41d",
+  "date": "2026-12-10T03:35:48.901Z",
+  "load": 7.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,26 +11,26 @@
     "settle": true
   },
   "parts": 3629,
-  "seconds": 541,
+  "seconds": 499,
   "functions": [
     {
       "function": 2,
       "does": "The paddle shifters behind the steering wheel change gear in the eight-speed sequential gearbox: each pull of a paddle turns the selector one step, which turns two changeover rotary catches through knob gears to slide the gearbox's driving rings in turn.",
       "verdict": "shown",
-      "msOneCall": 846,
-      "msPerStep": 2627,
+      "msOneCall": 920,
+      "msPerStep": 2854,
       "time": {
-        "open": 13,
+        "open": 14,
         "collisions": 0,
         "first": 0,
-        "reach": 21,
-        "A": 12,
-        "B": 37
+        "reach": 19,
+        "A": 14,
+        "B": 17
       },
       "stop": {
         "control": "p583 11478",
         "way": 1,
-        "went": 0.035,
+        "went": 0.061,
         "asked": 1.5,
         "by": [
           "576/597"
@@ -46,9 +46,9 @@
           "way": 1,
           "ringShifted": true,
           "asked": 1.5,
-          "went": 0.035,
-          "ms": 2627,
-          "msOneCall": 846,
+          "went": 0.061,
+          "ms": 3032,
+          "msOneCall": 907,
           "stops": [
             "576/597"
           ],
@@ -80,9 +80,9 @@
           "way": -1,
           "ringShifted": true,
           "asked": 1.5,
-          "went": -0.035,
-          "ms": 1913,
-          "msOneCall": 820,
+          "went": -0.061,
+          "ms": 2414,
+          "msOneCall": 920,
           "stops": [
             "577/601"
           ],
@@ -183,7 +183,7 @@
         {
           "control": "p583 11478",
           "judged": "to compare with the booklet",
-          "why": "a travel of 0.2 rad or less each way, stopped at +0.035 rad (576/597); -0.035 rad (577/601)"
+          "why": "a travel of 0.2 rad or less each way, stopped at +0.061 rad (576/597); -0.061 rad (577/601)"
         }
       ],
       "stopVerdict": "shown",
@@ -194,21 +194,21 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 79
+      "seconds": 59
     },
     {
       "function": 3,
       "does": "The lever on the centre console between the seats switches the gearbox between drive and neutral (or reverse): its towball top turns a changeover catch that slides a driving ring on the shaft to the gearbox.",
       "verdict": "shown",
-      "msOneCall": 831,
-      "msPerStep": 25,
+      "msOneCall": 951,
+      "msPerStep": 27,
       "time": {
-        "open": 13,
+        "open": 14,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 10,
-        "B": 16
+        "A": 11,
+        "B": 12
       },
       "stop": null,
       "stops": [],
@@ -219,8 +219,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 1165,
-          "msOneCall": 831,
+          "ms": 1288,
+          "msOneCall": 946,
           "stops": [],
           "moved": {
             "p1081 6641": [
@@ -239,8 +239,8 @@
           "ringShifted": true,
           "asked": 0.5,
           "went": -0.5,
-          "ms": 1072,
-          "msOneCall": 778,
+          "ms": 1306,
+          "msOneCall": 951,
           "stops": [],
           "moved": {
             "p1081 6641": [
@@ -268,8 +268,8 @@
             }
           ],
           "controlWent": [
-            13.64,
-            29.25
+            12.85,
+            27.53
           ],
           "moved": [
             "p1081 6641",
@@ -277,8 +277,8 @@
           ],
           "went": {
             "p1081 6641": [
-              10.1,
-              29.25
+              9.52,
+              27.53
             ],
             "p549 18947": [
               10,
@@ -292,22 +292,22 @@
           ]
         }
       ],
-      "seconds": 36
+      "seconds": 34
     },
     {
       "function": 4,
       "does": "The steering wheel steers the front wheels: its column turns through universal joints and gears down to a pinion on the steering rack.",
       "verdict": "shown",
-      "msOneCall": 1192,
-      "msNextCall": 342,
-      "msPerStep": 474,
+      "msOneCall": 1349,
+      "msNextCall": 381,
+      "msPerStep": 518,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 13,
-        "B": 64
+        "A": 14,
+        "B": 30
       },
       "stop": null,
       "stops": [],
@@ -317,9 +317,9 @@
           "way": 1,
           "asked": 0.6,
           "went": 0.6,
-          "ms": 4464,
-          "msOneCall": 1192,
-          "msNextCall": 342,
+          "ms": 4884,
+          "msOneCall": 1349,
+          "msNextCall": 373,
           "stops": [],
           "moved": {
             "p1017 87761": [
@@ -349,9 +349,9 @@
           "way": -1,
           "asked": 0.6,
           "went": -0.6,
-          "ms": 7920,
-          "msOneCall": 275,
-          "msNextCall": 333,
+          "ms": 8661,
+          "msOneCall": 295,
+          "msNextCall": 381,
           "stops": [],
           "moved": {
             "p1017 87761": [
@@ -406,7 +406,7 @@
           ],
           "controlWent": [
             0,
-            35.73
+            35.15
           ],
           "moved": [
             "p1017 87761",
@@ -415,16 +415,16 @@
           ],
           "went": {
             "p1017 87761": [
-              9.35,
+              9.2,
               0
             ],
             "p886 35189": [
-              7.07,
-              13.92
+              6.95,
+              13.68
             ],
             "p894 35189": [
-              7.07,
-              13.92
+              6.95,
+              13.69
             ]
           },
           "staysWent": {
@@ -444,22 +444,22 @@
           ]
         }
       ],
-      "seconds": 87
+      "seconds": 54
     },
     {
       "function": 5,
       "does": "All four wheels have independent pushrod suspension: each wheel's wishbones push a rocker that compresses a pair of shock absorbers lying across the car.",
       "verdict": "shown",
-      "msOneCall": 1152,
-      "msNextCall": 324,
-      "msPerStep": 121,
+      "msOneCall": 1247,
+      "msNextCall": 343,
+      "msPerStep": 131,
       "time": {
-        "open": 21,
+        "open": 22,
         "collisions": 0,
         "first": 0,
-        "reach": 16,
-        "A": 45,
-        "B": 185
+        "reach": 17,
+        "A": 49,
+        "B": 189
       },
       "stop": null,
       "stops": [],
@@ -469,9 +469,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 6076,
-          "msOneCall": 1152,
-          "msNextCall": 259,
+          "ms": 6528,
+          "msOneCall": 1247,
+          "msNextCall": 268,
           "stops": [],
           "moved": {}
         },
@@ -480,9 +480,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5350,
-          "msOneCall": 268,
-          "msNextCall": 286,
+          "ms": 5803,
+          "msOneCall": 315,
+          "msNextCall": 343,
           "stops": [],
           "moved": {}
         },
@@ -491,9 +491,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 4906,
-          "msOneCall": 241,
-          "msNextCall": 270,
+          "ms": 5683,
+          "msOneCall": 281,
+          "msNextCall": 303,
           "stops": [],
           "moved": {}
         },
@@ -502,20 +502,20 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5104,
-          "msOneCall": 261,
-          "msNextCall": 275,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p886 35189",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 5260,
+          "ms": 5669,
           "msOneCall": 287,
-          "msNextCall": 318,
+          "msNextCall": 310,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p886 35189",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 5413,
+          "msOneCall": 307,
+          "msNextCall": 331,
           "stops": [],
           "moved": {}
         },
@@ -524,9 +524,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 4997,
-          "msOneCall": 288,
-          "msNextCall": 301,
+          "ms": 5567,
+          "msOneCall": 298,
+          "msNextCall": 342,
           "stops": [],
           "moved": {}
         },
@@ -535,9 +535,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 5151,
-          "msOneCall": 301,
-          "msNextCall": 313,
+          "ms": 5518,
+          "msOneCall": 332,
+          "msNextCall": 333,
           "stops": [],
           "moved": {}
         },
@@ -546,9 +546,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5237,
-          "msOneCall": 293,
-          "msNextCall": 324,
+          "ms": 5461,
+          "msOneCall": 326,
+          "msNextCall": 342,
           "stops": [],
           "moved": {}
         }
@@ -699,22 +699,22 @@
           "stops": []
         }
       ],
-      "seconds": 267
+      "seconds": 277
     },
     {
       "function": 9,
       "does": "The front hood lifts, showing the luggage space and the set's bag.",
       "verdict": "shown",
-      "msOneCall": 821,
-      "msNextCall": 220,
-      "msPerStep": 37,
+      "msOneCall": 956,
+      "msNextCall": 267,
+      "msPerStep": 47,
       "time": {
-        "open": 8,
+        "open": 10,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 19,
-        "B": 45
+        "A": 25,
+        "B": 40
       },
       "stop": {
         "control": "p3360 6632",
@@ -744,9 +744,9 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 450,
-          "msOneCall": 383,
-          "msNextCall": 220,
+          "ms": 563,
+          "msOneCall": 492,
+          "msNextCall": 267,
           "stops": [
             "3196/3371"
           ],
@@ -772,9 +772,9 @@
           },
           "asked": 1.5,
           "went": -1.5,
-          "ms": 2375,
-          "msOneCall": 821,
-          "msNextCall": 131,
+          "ms": 2929,
+          "msOneCall": 956,
+          "msNextCall": 168,
           "stops": [],
           "moved": {
             "p3361 6632": [
@@ -844,7 +844,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 72
+      "seconds": 75
     }
   ]
 }

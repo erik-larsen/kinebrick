@@ -1,8 +1,8 @@
 {
   "set": "8844-1",
-  "commit": "12a49927",
-  "date": "2026-12-09T19:04:01.255Z",
-  "load": 7.7,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:52:48.481Z",
+  "load": 2.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,15 @@
     "settle": true
   },
   "parts": 300,
-  "seconds": 64,
+  "seconds": 63,
   "functions": [
     {
       "function": 1,
       "does": "The crank low on the left side beside the seats retracts and lowers the landing gear: its 24 tooth gear turns the 8 tooth gear on the end of the front axle, which swings the two front legs fixed on its ends, and a chain from a 16 tooth gear on that axle turns the rear leg's 24 tooth gear, so all three legs swing up or down together.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 7,
-      "msPerStep": 17,
+      "msOneCall": 14,
+      "msNextCall": 6,
+      "msPerStep": 21,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -31,7 +31,7 @@
       "stop": {
         "control": "p69 3705",
         "way": -1,
-        "went": -0.419,
+        "went": -0.423,
         "asked": 1.5,
         "by": [
           "70/94"
@@ -39,6 +39,7 @@
       },
       "stops": [
         "78/274",
+        "76/265",
         "70/94"
       ],
       "A": [
@@ -47,11 +48,12 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.07,
-          "ms": 31,
-          "msOneCall": 15,
-          "msNextCall": 7,
+          "ms": 35,
+          "msOneCall": 14,
+          "msNextCall": 6,
           "stops": [
-            "78/274"
+            "78/274",
+            "76/265"
           ],
           "moved": {
             "p270 3482 against p0 3034": [
@@ -84,25 +86,25 @@
           "control": "p69 3705",
           "way": -1,
           "asked": 1.5,
-          "went": -0.419,
-          "ms": 53,
+          "went": -0.423,
+          "ms": 48,
           "msOneCall": 4,
-          "msNextCall": 4,
+          "msNextCall": 3,
           "stops": [
             "70/94"
           ],
           "moved": {
             "p270 3482 against p0 3034": [
-              74.27,
-              58.72
+              75.04,
+              59.21
             ],
             "p279 3482 against p0 3034": [
-              74.47,
-              58.5
+              75.25,
+              59
             ],
             "p284 3482 against p0 3034": [
-              112.08,
-              78.25
+              113.25,
+              79.21
             ],
             "p14 3895 against p0 3034": [
               0,
@@ -195,7 +197,7 @@
         {
           "control": "p69 3705",
           "judged": "stands",
-          "why": "stopped at +0.07 rad (78/274); -0.419 rad (70/94); kinds retractable-landing-gear, chain-drive"
+          "why": "stopped at +0.07 rad (78/274, 76/265); -0.423 rad (70/94); kinds retractable-landing-gear, chain-drive"
         }
       ],
       "stopVerdict": "shown",
@@ -212,11 +214,11 @@
       "function": 4,
       "does": "Pushed along, the three wheels roll freely on their axle pins.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "msOneCall": 16,
       "msNextCall": 3,
       "msPerStep": 1,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -231,8 +233,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 61,
-          "msOneCall": 17,
+          "ms": 55,
+          "msOneCall": 16,
           "msNextCall": 3,
           "stops": [],
           "moved": {}
@@ -242,8 +244,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 32,
-          "msOneCall": 3,
+          "ms": 30,
+          "msOneCall": 2,
           "msNextCall": 3,
           "stops": [],
           "moved": {}
@@ -253,9 +255,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 32,
-          "msOneCall": 3,
-          "msNextCall": 2,
+          "ms": 29,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -264,7 +266,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 29,
+          "ms": 30,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -275,9 +277,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 34,
+          "ms": 29,
           "msOneCall": 3,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -286,9 +288,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 29,
-          "msOneCall": 3,
-          "msNextCall": 2,
+          "ms": 28,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         }
@@ -403,13 +405,13 @@
           "stops": []
         }
       ],
-      "seconds": 32
+      "seconds": 31
     },
     {
       "function": 5,
       "does": "The two yellow engines either side of the rotor housing turn freely on their axles.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -428,8 +430,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 32,
-          "msOneCall": 8,
+          "ms": 31,
+          "msOneCall": 7,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -439,7 +441,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -450,7 +452,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 17,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -461,7 +463,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
+          "ms": 18,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
