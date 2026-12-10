@@ -682,16 +682,18 @@ export function setUpInteraction(s: InteractionSetup) {
         if (!step) return 'none';
         stills.push(step.still);
         const before = s.kin.snapshot();
-        // A step refused is tried again at half the size, down to a sixteenth, so the part stops at
-        // what it meets and not up to a step short (as the check's push steps, see pushStepToContact).
-        // Not where the drag already stands at what it met (see endState): an end met stays an end,
-        // and the pointer held on past it pays one try a frame, as before, not five.
+        // A step refused for a collision is tried again at half the size, down to a sixteenth, so the
+        // part stops at what it meets and not up to a step short (as the check's push steps, see
+        // pushStepToContact); not one refused at an end of travel. Nor where the drag already stands
+        // at what it met (see endState): an end met stays an end, and the pointer held on past it pays
+        // one try a frame, as before, not five.
         const atEnd = d.endState !== null && Kinematics.sameState(d.endState, before);
         for (let size = 1; size >= LEAST_PUSH_STEP / MAX_STEP; size /= 2) {
           s.kin.advance(step.motion, size);
           if (allowed()) return 'moved';
+          const limit = s.kin.atLimit() !== null;
           s.kin.restore(before);
-          if (atEnd) break;
+          if (atEnd || limit) break;
         }
         return 'blocked';
       };

@@ -5045,10 +5045,13 @@ export class Kinematics {
       }
       const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (allowed && !allowed()) {
-        // A step refused by `allowed` (a collision, an end of travel) is undone and tried again at
-        // half the size, down to LEAST_TURN_STEP, as a step into a jam is: so a part stops at what it
-        // meets, and not up to a step short of it (a door closing onto its frame, a motor turning to
-        // its stop). Only the smallest step refused ends the turn.
+        // A step refused by `allowed` for a collision is undone and tried again at half the size,
+        // down to LEAST_TURN_STEP, as a step into a jam is: so a part stops at what it meets, and not
+        // up to a step short of it (a door closing onto its frame, a motor turning to its stop). Only
+        // the smallest step refused ends the turn. Not one refused at an end of travel (atLimit): taken
+        // to the very end, the 42037's front suspension stood with its shock absorber at its end, and
+        // the way back's first step, on play, pushed it past, held it there and could not go.
+        const atEnd = this.atLimit() !== null;
         // So too, and first of all, a step after which another joint would turn wild (decision 442),
         // which was halved here before any other was: its motion went where the drag's holds didn't
         // mean it to go, and a smaller step, with the strayed bodies held, may go as the turn meant.
@@ -5060,7 +5063,7 @@ export class Kinematics {
         // cost one solve more for each step refused. And the smaller step is taken by the motion the
         // refused one was: put back where that motion was found, with nothing else changed, the
         // search would find it again (the 8110's steering met its stop in 9 tries of about 1.3 s each).
-        if (most / 2 >= LEAST_TURN_STEP) {
+        if (!atEnd && most / 2 >= LEAST_TURN_STEP) {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
           ahead = motion;

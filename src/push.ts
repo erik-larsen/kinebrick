@@ -142,17 +142,25 @@ export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vect
 // step (1 LDU) halved four times, as a turn's step is down to its least (see Kinematics.turnJoint).
 export const LEAST_PUSH_STEP = 1 / 16;
 
-// One step of a push (see pushStep) that, refused by `allowed` (a collision, an end of travel), is
-// tried again at half the size, down to LEAST_PUSH_STEP: so a part pushed into something stops at
-// it, and not up to a step short of it. Returns how it went and how far the step was (LDU): `step`,
-// or the part of it taken. A smaller step that finds no way to go is refused as the bigger one was.
+// One step of a push (see pushStep) that, refused by `allowed` for a collision, is tried again at
+// half the size, down to LEAST_PUSH_STEP: so a part pushed into something stops at it, and not up to
+// a step short of it. Not one refused at an end of travel (Kinematics.atLimit), which stops a step
+// short as before (see Kinematics.turnJoint). Returns how it went and how far the step was (LDU):
+// `step`, or the part of it taken. A smaller step that finds no way to go is refused as the bigger
+// one was.
 export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): { how: 'moved' | 'stuck' | 'blocked'; step: number } {
-  const first = pushStep(kin, body, grab, dir, step, allowed);
-  if (first !== 'blocked') return { how: first, step };
+  let atEnd = false;
+  const asked = () => {
+    if (allowed()) return true;
+    atEnd = kin.atLimit() !== null;
+    return false;
+  };
+  const first = pushStep(kin, body, grab, dir, step, asked);
+  if (first !== 'blocked' || atEnd) return { how: first, step };
   for (let size = step / 2; size >= LEAST_PUSH_STEP; size /= 2) {
-    const how = pushStep(kin, body, grab, dir, size, allowed);
+    const how = pushStep(kin, body, grab, dir, size, asked);
     if (how === 'moved') return { how, step: size };
-    if (how === 'stuck') break;
+    if (how === 'stuck' || atEnd) break;
   }
   return { how: 'blocked', step };
 }
