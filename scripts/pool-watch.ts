@@ -18,7 +18,7 @@
 //   function 12, with the script waiting for it), so the job is not idle. A page in a loop
 //   without end looks the same, and is found only by the long rule.
 //   A job that writes progress lines (scripts/progress.ts: the sweep, at each set, function and
-//   control) is judged by them instead: idle when its last line is more than PROGRESS_MIN minutes
+//   control; the Mechanisms card's test, scripts/drags/panel.ts, at each row) is judged by them instead: idle when its last line is more than PROGRESS_MIN minutes
 //   old, whatever its processes do. A sweep in its fixed waits (a motor left to run, the drags'
 //   settling) uses almost no processor time and is at work; one stuck on a page that never
 //   answers writes no line.

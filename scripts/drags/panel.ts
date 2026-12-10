@@ -30,6 +30,7 @@ import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
 import { open, type Viewer } from './drag.ts';
+import { progress } from '../progress.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
@@ -190,6 +191,9 @@ for (const [set, model, panel] of models) {
   try {
     for (const [i, row] of panel.rows.entries()) {
       v ??= await ready();
+      // A progress line for the hung-task check at each row (scripts/progress.ts): the driver waits on
+      // the page and uses almost no processor time while it works.
+      progress(`${set} fn${row.n} ${row.name}`);
       let runs: RunResult[];
       try {
         runs = [await run(v, panel, i), await run(v, panel, i)];
