@@ -4,7 +4,8 @@
 // time the push or its arrow takes the kept motions, they are worked out afresh beside them and
 // compared, number by number, with what working them out leaves behind (scrubNeeded and the rest).
 // Prints, for each model, how often the kept motions were taken and worked out, the largest
-// difference (0 where they are the same), and the frames (see FrameFigures).
+// difference (0 where they are the same), the frames (see FrameFigures), how far the grabbed part
+// went (LDU), the time from the press to the viewer caught up (ms), and the pairs that stopped it.
 //
 //   npx tsx scripts/perf/kept-check.ts <viewer> <set> [set …]      (KB_KEPT_CHECK=0: the frames alone)
 import { readFileSync } from 'node:fs';
@@ -69,6 +70,8 @@ for (const set of sets) {
       console.log(JSON.stringify({ set, skipped: 'no tyre on the ground, or no part of its body to grab' }));
       continue;
     }
+    const before = await v.where([grab.part]);
+    const t0 = Date.now();
     await v.page.mouse.move(grab.x, grab.y);
     await v.takeFrames();
     await v.framesOpen();
@@ -80,10 +83,13 @@ for (const set of sets) {
     const until = Date.now() + 60_000;
     while (Date.now() < until && (await v.page.evaluate(() => (window as any).kinebrick.interaction.dragBusy()))) await v.page.waitForTimeout(250);
     await v.framesClose();
+    const ms = Date.now() - t0;
     await v.page.mouse.up();
+    const now = await v.where([grab.part]);
+    const moved = Math.round(Math.hypot(now[0][12] - before[0][12], now[0][13] - before[0][13], now[0][14] - before[0][14]));
     const check = await v.page.evaluate(() => (window as any).keptCheck ?? {});
     const fps = frameFigures(await v.takeFrames(), v.calibMs);
-    console.log(JSON.stringify({ set, part: grab.part, ...check, median: fps?.median, worst: fps?.worst, pressMs: fps?.pressMs, steps: fps?.steps }));
+    console.log(JSON.stringify({ set, part: grab.part, ...check, median: fps?.median, worst: fps?.worst, pressMs: fps?.pressMs, steps: fps?.steps, moved, ms, stops: await v.stops() }));
   } catch (e) {
     console.log(JSON.stringify({ set, error: String(e).slice(0, 200) }));
   } finally {
