@@ -75,6 +75,9 @@ export const DEFAULT_SCRUB = 0.1;
 // model allows (the viewer's Tyre scrub option, and the check, see raiseScrub there); and how far
 // over what the motion needs it's raised.
 export const MAX_SCRUB = 30;
+// chooseHolds' blocks: the first one's length, and the longest (see there).
+const HOLDS_BLOCK = 8;
+const HOLDS_BLOCK_MOST = 256;
 export const SCRUB_MARGIN = 2;
 // How far a tyre may scrub sideways rolling any way but the one that scrubs least, however
 // much more scrub is allowed (see freeMotionsApart): else a steered car could also scrub its
@@ -2389,10 +2392,14 @@ export class Kinematics {
     // body's own questions below (its shaft, then itself, then its shaft again) would all have said
     // yes, and the holds are the same as one by one. The press on the 42129's frame asked about 290
     // bodies one by one, each a search of the whole model's motions: 2.4 of its 2.6 s.
-    const tryBlock = (block: number[]) => {
+    // The blocks are taken in the candidates' order, each twice as long as the last where that held
+    // whole, and half as long where it didn't, down to one: where most candidates can't be held (the
+    // 8110's frame, 669 bodies), halving from long blocks asked more than one by one (1,538 questions
+    // against 887). Returns whether the block was held whole with one question.
+    const tryBlock = (block: number[]): boolean => {
       if (block.length === 1 || !Kinematics.holdsInBlocks) {
         for (const body of block) tryOne(body);
-        return;
+        return false;
       }
       const before = [...this.drag.held];
       const shafts: number[] = [];
@@ -2411,12 +2418,13 @@ export class Kinematics {
       for (const b of extra) this.drag.held.add(b);
       const possible = stillPossible();
       for (const b of extra) this.drag.held.delete(b);
-      if (possible) return;
+      if (possible) return true;
       this.drag.held.clear();
       for (const b of before) this.drag.held.add(b);
       const half = Math.ceil(block.length / 2);
       tryBlock(block.slice(0, half));
       tryBlock(block.slice(half));
+      return false;
     };
     const tryOne = (body: number) => {
       if (this.drag.held.has(body)) return;
@@ -2447,7 +2455,11 @@ export class Kinematics {
       this.drag.held.add(body);
       if (!stillPossible() || (shaftCouldStay && !this.couldStayStill(shaft, stillPossible))) this.drag.held.delete(body);
     };
-    tryBlock(candidates);
+    for (let i = 0, size = HOLDS_BLOCK; i < candidates.length; ) {
+      const block = candidates.slice(i, i + size);
+      i += block.length;
+      size = tryBlock(block) ? Math.min(2 * size, HOLDS_BLOCK_MOST) : Math.max(1, Math.floor(size / 2));
+    }
     return [0, ...this.mounts.keys(), ...candidates];
   }
 
