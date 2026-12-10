@@ -5,8 +5,8 @@
       "moved": "2026-12-08"
     },
     "preview": {
-      "works": 769,
-      "partly": 220,
+      "works": 770,
+      "partly": 219,
       "no": 57,
       "functions": 1225
     },
@@ -1645,6 +1645,11 @@
       "date": "2026-12-10",
       "n": "730",
       "what": "The measure for your bar of 10 frames a second is built: the viewer test now records, for every function worked by hand and for every Play row, the frames in each second and the freeze at the press, and for every set on wheels or tracks one roll of the model by its chassis. The status page shows each function's worst second, and a set below 10 is not green and says why. First result: the 42129, with all 7 functions working, is not green (worst seconds of 5 by hand, 1 to 2 on Play, and a press of 2.6 s for the roll). A function not yet measured does not count against green until all sets have been measured once."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "731",
+      "what": "The 852 helicopter's skids stand fixed, as you reported they should: each skid's diagonal brace missed its pin on the cabin by 1.1 LDU in the model file (a stress fit of the real parts), so it was not joined and the skids could swing. A new general reading rule joins such a brace to its pin; it reaches six models and also makes the 8862's loader arms work. A drag on the skid now moves it 0 LDU. Still open: the viewer says \"the mechanism is jammed\" on that drag, where a rigid part should simply not move; and the pitch stick's difficulty, which could not be reproduced. Counts: 770 work, 219 partly, 57 do not, of 1,225."
     }
   ]
 }
