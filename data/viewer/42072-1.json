@@ -1,8 +1,8 @@
 {
   "set": "42072-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:57:36.558Z",
-  "load": 3.1,
+  "commit": "d0a1eea2",
+  "date": "2026-12-10T09:32:43.751Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -64,7 +64,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -268,7 +268,7 @@
       "function": 2,
       "does": "The front wheels roll freely on their axle.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "msOneCall": 7,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -287,8 +287,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 34,
-          "msOneCall": 8,
+          "ms": 33,
+          "msOneCall": 7,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -303,7 +303,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 22,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -320,7 +320,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 20,
-          "msOneCall": 1,
+          "msOneCall": 0,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -335,8 +335,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 21,
-          "msOneCall": 1,
+          "ms": 20,
+          "msOneCall": 0,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -440,10 +440,10 @@
     {
       "function": 3,
       "does": "When the car runs into a wall, the lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car.",
-      "verdict": "shown",
+      "verdict": "not decided",
       "msOneCall": 6,
       "msNextCall": 1,
-      "msPerStep": 1,
+      "msPerStep": 2,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -452,18 +452,35 @@
         "A": 0,
         "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p49 32140",
+        "way": 1,
+        "went": 0.2,
+        "asked": 0.235,
+        "by": [
+          "49/125"
+        ]
+      },
+      "stops": [
+        "49/125",
+        "48/49"
+      ],
       "A": [
         {
           "control": "p49 32140",
           "way": 1,
-          "asked": 0.2,
+          "asked": 0.235,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": 0.2,
-          "ms": 9,
+          "ms": 11,
           "msOneCall": 6,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "49/125"
+          ],
           "moved": {
             "p52 18654": [
               4,
@@ -474,12 +491,18 @@
         {
           "control": "p49 32140",
           "way": -1,
-          "asked": 0.08,
+          "asked": 0.115,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": -0.08,
-          "ms": 2,
+          "ms": 4,
           "msOneCall": 1,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "48/49"
+          ],
           "moved": {
             "p52 18654": [
               1.6,
@@ -516,16 +539,16 @@
             }
           ],
           "controlWent": [
-            8.38,
-            12.03
+            8.73,
+            12.53
           ],
           "moved": [
             "p52 18654"
           ],
           "went": {
             "p52 18654": [
-              4.19,
-              12.03
+              4.36,
+              12.53
             ]
           },
           "staysWent": {},
@@ -536,6 +559,23 @@
           ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p49 32140",
+          "judged": "to compare with the booklet",
+          "why": "a travel of 0.2 rad or less each way, stopped at +0.2 rad (49/125); -0.08 rad (48/49)"
+        }
+      ],
+      "stopVerdict": "not decided",
+      "byHand": {
+        "stop": "not decided",
+        "why": "the lever knocked back must flip the bonnet off; whether 0.2 rad does it is not seen in the picture",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6220553.pdf#page=49"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "not decided: p49 32140: a travel of 0.2 rad or less each way, stopped at +0.2 rad (49/125); -0.08 rad (48/49)",
       "seconds": 11
     }
   ]
