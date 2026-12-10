@@ -5062,35 +5062,46 @@ export class Kinematics {
       }
       const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (allowed && !allowed()) {
-        // A step refused by `allowed` for a collision is undone and tried again at half the size,
-        // down to LEAST_TURN_STEP, as a step into a jam is: so a part stops at what it meets, and not
-        // up to a step short of it (a door closing onto its frame, a motor turning to its stop). Only
-        // the smallest step refused ends the turn. Not one refused at an end of travel (atLimit): taken
-        // to the very end, the 42037's front suspension stood with its shock absorber at its end, and
-        // the way back's first step, on play, pushed it past, held it there and could not go.
-        // Nor before the drag has moved (the orchestrator's ruling (A) of 2026-12-09): a first step
-        // refused stops at 0 as it did. Halved from 0, five ways crept out by a path the way back,
-        // in whole steps, did not retrace (the 42124's steering, 0.08 rad out and 9.74 LDU off
-        // after the way back).
+        // A step refused by `allowed` for a collision, once the drag has moved, closes on what it met:
+        // undone and tried again at half the size, then half that (see `closing`), down to
+        // LEAST_TURN_STEP, so that a part stops at what it meets and not up to a step short of it (a
+        // door closing onto its frame, a motor turning to its stop). The smallest step refused ends the
+        // turn. Not a step refused at an end of travel (atLimit): taken to the very end, the 42037's
+        // front suspension stood with its shock absorber at its end, and the way back's first step, on
+        // play, pushed it past, held it there and could not go. Nor before the drag has moved (the
+        // orchestrator's ruling (A) of 2026-12-09): halved from 0, five ways crept out by a path the way
+        // back, in whole steps, did not retrace (the 42124's steering, 0.08 rad out and 9.74 LDU off).
+        // The step's own motion takes the smaller step: put back where that motion was found, with
+        // nothing else changed, the search would find it again (the 8110's steering met its stop in
+        // 9 tries of about 1.3 s each).
         const atEnd = this.atLimit() !== null;
         const from = this.drag.turning?.joint === joint ? this.drag.from : null;
         const moved = from !== null ? Math.abs(before.jointAngles[joint] - from) > 1e-12 : Math.abs(turned) > 1e-12;
-        // So too, and first of all, a step after which another joint would turn wild (decision 442),
-        // which was halved here before any other was: its motion went where the drag's holds didn't
-        // mean it to go, and a smaller step, with the strayed bodies held, may go as the turn meant.
-        // On the 42022 Hot Rod, standing on a front tyre since it settles, the first step of each way
-        // swung the knuckle's free arm (j28) and carried the steering link p61 13.65 LDU into p200;
-        // stopped there, the steering turned 0 one way and could not come back the other, where a
-        // smaller step held the arm and steered. Every refused step is halved now, so the motion
-        // that told a wild one (an exact motion found after the step) is no longer worked out: it
-        // cost one solve more for each step refused. And the smaller step is taken by the motion the
-        // refused one was: put back where that motion was found, with nothing else changed, the
-        // search would find it again (the 8110's steering met its stop in 9 tries of about 1.3 s each).
         if (!atEnd && moved && most / 2 >= LEAST_TURN_STEP) {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
           ahead = motion;
           closing = true;
+          most /= 2;
+          if (this.piece) this.piece.most = most;
+          continue;
+        }
+        // Otherwise, as before: a step after which another joint would turn wild is undone and
+        // halved, as below, before a collision may end the turn (decision 442): its motion went where
+        // the drag's holds didn't mean it to go, and a smaller step, with the strayed bodies held, may
+        // go as the turn meant. On the 42022 Hot Rod, standing on a front tyre since it settles, the
+        // first step of each way swung the knuckle's free arm (j28) and carried the steering link p61
+        // 13.65 LDU into p200; stopped there, the steering turned 0 one way and could not come back the
+        // other, where a smaller step held the arm and steered.
+        // An exact motion only: one found on play here is the play's, not the step's (the 8261's
+        // trailing arm, whose motion past its stop is all play, went a hair further on play and
+        // came back 1.34 LDU out).
+        this.gripped = false;
+        const next = this.jointMotion(joint, false);
+        if (next && wild(next) && most / 2 >= LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'undone', joint, turned, why: 'wild ahead, met' });
+          this.restore(before);
+          ahead = null;
           most /= 2;
           if (this.piece) this.piece.most = most;
           continue;
