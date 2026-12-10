@@ -91,13 +91,16 @@ const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
 // does only that, so a turn and the mechanism worked out afresh are never one task; and after a
 // frame that took longer than MOTOR_SLOW_FRAME the motor rests MOTOR_REST, doing nothing, so the
 // page draws and answers a click in between. The time it rests, and a frame that only shifts,
-// is added to its next turn, so it turns as far and in steps as large as it would have without
-// them. On the 42070's selector (function 4) each pass
+// is added to its next turn, up to MOTOR_MOST_SECONDS, the most a frame gives it (main.ts's
+// animation loop), so each turn is as large as it would have been without them: with that time
+// lost, the 42115's steering (function 4) turned 6 degrees a turn after each rest, not 36, and its
+// rack followed where at 36 it doesn't, a verdict changed by the step and not by the deadline. On the 42070's selector (function 4) each pass
 // shifted a ring in the frame of its turn: frames of 1.5 to 4.9 s one after another, and a click
 // on Reset waited 30 s for the frames a browser needs to take it.
 const MOTOR_FRAME_DEADLINE = 100; // ms
 const MOTOR_SLOW_FRAME = 1000; // ms
 const MOTOR_REST = 200; // ms
+const MOTOR_MOST_SECONDS = 0.1;
 
 // A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
 // turns this frame and the largest step it takes. In MOTOR_MAX_STEP steps if they fit in
@@ -1311,7 +1314,7 @@ export function setUpInteraction(s: InteractionSetup) {
       restIfSlow(begun);
       return;
     }
-    runMotorFrame(seconds + motorOwed, begun);
+    runMotorFrame(Math.max(seconds, Math.min(seconds + motorOwed, MOTOR_MOST_SECONDS)), begun);
     motorOwed = 0;
     restIfSlow(begun);
   }
