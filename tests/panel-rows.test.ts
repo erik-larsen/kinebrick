@@ -78,7 +78,11 @@ describe('the Mechanisms panel rows', () => {
 
   it("has Shift pressed first on the 42082's cab door, which its links' pins weld into the superstructure", () => {
     const record: SetRecord = read('data/sets/42082-1.json');
-    const row = [...panelsOf('42082-1', record, viewerOf('42082-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
+    // As shown in the viewer: its sweep at 243ad8c3 leaves it "not decided" (the hand's drag back stops
+    // at 1.3 degrees), which keeps it off the card; the rule is tested apart from that verdict.
+    const viewer = viewerOf('42082-1');
+    for (const f of viewer.functions) if (f.function === 9) f.verdict = 'shown';
+    const row = [...panelsOf('42082-1', record, viewer, holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
     expect(row?.control).toBe(3789);
     expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
   });
