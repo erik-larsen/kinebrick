@@ -2201,6 +2201,10 @@ export class Kinematics {
       // (the 42062's semi-trailer, which hangs on its coupling pin and rolls on its wheels, would have
       // swung round with the pin). A lone part is judged as before.
       if (free && members.size > 1 && [...members].some((m) => treads.has(m))) free = false;
+      // Nor a group on the frame: against the frame is how each of its bodies counts already, but for
+      // one balanced on its own joint (see leastTiers), which it would hold still. A lone part on the
+      // frame is a leaf as before.
+      if (free && members.size > 1 && link.parent === 0) free = false;
       if (free) groups.push({ members: [...members], carrier: link.parent, root: b });
     }
     const out: Pivots = { leaves: new Set(groups.filter((g) => g.members.length === 1).map((g) => g.root)), groups: new Map() };
