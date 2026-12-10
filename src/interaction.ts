@@ -90,7 +90,9 @@ const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
 // a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
 // does only that, so a turn and the mechanism worked out afresh are never one task; and after a
 // frame that took longer than MOTOR_SLOW_FRAME the motor rests MOTOR_REST, doing nothing, so the
-// page draws and answers a click in between. On the 42070's selector (function 4) each pass
+// page draws and answers a click in between. The time it rests, and a frame that only shifts,
+// is added to its next turn, so it turns as far and in steps as large as it would have without
+// them. On the 42070's selector (function 4) each pass
 // shifted a ring in the frame of its turn: frames of 1.5 to 4.9 s one after another, and a click
 // on Reset waited 30 s for the frames a browser needs to take it.
 const MOTOR_FRAME_DEADLINE = 100; // ms
@@ -369,6 +371,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // waits for the next frame.
   let motorRestUntil = 0;
   let motorShiftWaits = false;
+  let motorOwed = 0; // seconds rested or spent shifting, added to the next turn
   let ctrlHeld = false; // the Ctrl key is down (see the contextmenu handler)
   let ctrlClickHandled = false; // a press already handled the Ctrl-click a context menu follows
   // True while the label shows a message (such as "Froze ...") rather than the
@@ -1043,6 +1046,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorStopping = false;
     motorRestUntil = 0;
     motorShiftWaits = false;
+    motorOwed = 0;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     if (part < 0) motorPush = null;
@@ -1294,16 +1298,21 @@ export function setUpInteraction(s: InteractionSetup) {
   function runMotor(seconds: number) {
     if (motorPart < 0 || drag || motorPaused) return;
     const begun = performance.now();
-    if (begun < motorRestUntil) return;
+    if (begun < motorRestUntil) {
+      motorOwed += seconds;
+      return;
+    }
     // A shift left from the frame before (see MOTOR_FRAME_DEADLINE): this frame does only that.
     if (motorShiftWaits) {
+      motorOwed += seconds;
       motorShiftWaits = false;
       if (s.shiftDue?.()) s.onDragEnded();
       s.onMoved();
       restIfSlow(begun);
       return;
     }
-    runMotorFrame(seconds, begun);
+    runMotorFrame(seconds + motorOwed, begun);
+    motorOwed = 0;
     restIfSlow(begun);
   }
 
