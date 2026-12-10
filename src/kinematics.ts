@@ -606,6 +606,11 @@ export class Kinematics {
   private moving: { joint: number; way: number } | null = null;
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
+  // Whether chooseHolds tries its candidates in blocks (see there); off, one by one, as before
+  // (for comparing the two).
+  static holdsInBlocks = true;
+  // The free motions freeMotionsKept last found, and what they were found for (see there).
+  private freeKept: { key: string; state: KinematicsState; drag: Drag; motions: number[][]; found: [number | null, number, number[][]] } | null = null;
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
   private slipRows: number[][] = []; // the tyres' scrubbing and lifting rows, in the tree basis, as freeMotionsApart last found them
   // Universal joints: for each shaft, the joint it turns on (whose axis runs through the joint's
@@ -2372,13 +2377,52 @@ export class Kinematics {
     const free = (body: number) => (driven.has(body) ? 0 : 1);
     candidates.sort((a, b) => steers(b) - steers(a) || stiff(b) - stiff(a) || free(b) - free(a) || depth(b) - depth(a) || a - b);
     const alone = this.standingAlone(grabbed);
-    for (const body of candidates) {
-      if (this.drag.held.has(body)) continue;
-      // A body standing alone on what's still is held without asking: it can't be needed.
+    // A body standing alone on what's still is held without asking: it can't be needed.
+    const aloneOnStill = (body: number) => {
       const parent = this.parentLink(body)!.parent;
-      if (alone.has(body) && (this.parentJoint[parent] < 0 || this.drag.held.has(parent) || this.frozen.has(parent))) {
+      return alone.has(body) && (this.parentJoint[parent] < 0 || this.drag.held.has(parent) || this.frozen.has(parent));
+    };
+    // The candidates in blocks (the orchestrator's mend (2) of 2026-12-10): a block whose bodies can
+    // all be held at once, with the shafts they turn on held too, is held whole with one question;
+    // one that can't is split in halves, down to one body, which is tried as below. Holding more only
+    // rules motions out, so where the drag is possible with the whole block and its shafts held, each
+    // body's own questions below (its shaft, then itself, then its shaft again) would all have said
+    // yes, and the holds are the same as one by one. The press on the 42129's frame asked about 290
+    // bodies one by one, each a search of the whole model's motions: 2.4 of its 2.6 s.
+    const tryBlock = (block: number[]) => {
+      if (block.length === 1 || !Kinematics.holdsInBlocks) {
+        for (const body of block) tryOne(body);
+        return;
+      }
+      const before = [...this.drag.held];
+      const shafts: number[] = [];
+      for (const body of block) {
+        if (this.drag.held.has(body)) continue;
+        if (aloneOnStill(body)) {
+          this.drag.held.add(body);
+          continue;
+        }
+        const link = this.parentLink(body)!;
+        shafts.push(link.parent);
+        if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) continue;
         this.drag.held.add(body);
-        continue;
+      }
+      const extra = shafts.filter((b) => this.parentJoint[b] >= 0 && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b) && !this.frozen.has(b));
+      for (const b of extra) this.drag.held.add(b);
+      const possible = stillPossible();
+      for (const b of extra) this.drag.held.delete(b);
+      if (possible) return;
+      this.drag.held.clear();
+      for (const b of before) this.drag.held.add(b);
+      const half = Math.ceil(block.length / 2);
+      tryBlock(block.slice(0, half));
+      tryBlock(block.slice(half));
+    };
+    const tryOne = (body: number) => {
+      if (this.drag.held.has(body)) return;
+      if (aloneOnStill(body)) {
+        this.drag.held.add(body);
+        return;
       }
       // A hold mustn't carry along what the body turns on, if that could have stayed still:
       // locking a gear that freewheels on a shaft would turn the shaft.
@@ -2390,7 +2434,7 @@ export class Kinematics {
       // allows.
       if (!shaftCouldStay && this.sharesAxisWithShaft(body)) {
         this.drag.heldToFrame.add(body);
-        if (stillPossible()) continue;
+        if (stillPossible()) return;
         this.drag.heldToFrame.delete(body);
       }
       // Parts of a closed loop aren't held: whether one is needed can't be told from this
@@ -2399,10 +2443,11 @@ export class Kinematics {
       // in the motor, and its gearbox holds it (the 42129 Mercedes-Benz Zetros's two motors,
       // their axles through one beam, drive its centre differential's housing, which turns the
       // rear axles against the front ones only with the motors held).
-      if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) continue;
+      if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) return;
       this.drag.held.add(body);
       if (!stillPossible() || (shaftCouldStay && !this.couldStayStill(shaft, stillPossible))) this.drag.held.delete(body);
-    }
+    };
+    tryBlock(candidates);
     return [0, ...this.mounts.keys(), ...candidates];
   }
 
@@ -3831,6 +3876,28 @@ export class Kinematics {
     const rows = [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * frame + k]));
     const own = mixes(motions, nullSpace(rows, motions.length));
     return own.some((m) => this.pointVelocity(m, body, point).length() > 1e-9) ? own : [];
+  }
+
+  // The free motions (see freeMotions), kept for the state they were found in, for the viewer's push:
+  // its arrow is pointed by the free motions where the step left the model, and the push's next step,
+  // a frame later, works them out again for the same state (the push of the 42129's frame: 8 of the
+  // 62 ms of each frame, the orchestrator's mend (1) of 2026-12-10). Kept while the drag, its holds,
+  // the frozen bodies, the fixed body, the scrub, the working set and every joint, root and tread are
+  // as they were (as turnJointPlain keeps its next motion); with them, what working them out leaves
+  // behind (scrubNeeded, leastScrub, the slip rows), put back as it was. Anything else, and they are
+  // worked out afresh. The arrays are shared: not to be changed by the caller.
+  freeMotionsKept(): number[][] {
+    const d = this.drag;
+    const key = [[...this.frozen].join(), this.fixedBody, this.scrub, [...d.held].join(), [...d.heldToFrame].join(), [...d.heldJoints].join(), d.springs, this.wsActive].join('|');
+    const state = this.snapshot();
+    const k = this.freeKept;
+    if (k && k.drag === d && k.key === key && Kinematics.sameState(k.state, state)) {
+      [this.scrubNeeded, this.leastScrub, this.slipRows] = k.found;
+      return k.motions;
+    }
+    const motions = this.freeMotions();
+    this.freeKept = { key, state, drag: d, motions, found: [this.scrubNeeded, this.leastScrub, this.slipRows] };
+    return motions;
   }
 
   freeMotions(): number[][] {
