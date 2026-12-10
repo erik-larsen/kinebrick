@@ -1699,6 +1699,9 @@ async function start() {
     });
     paths.forEach((path, i) => (path.points = startPaths[i].map(copyPoint)));
     freed.clear();
+    // A cylinder's pins, freed as its drive started, are put back with the rest: tried afresh at its next drive
+    // (the 8464's boom, played a second time after Reset, stood still: waits of 17 ms).
+    drivePinsTried.clear();
     showFreed();
     slid.clear();
     slidMoved = false;

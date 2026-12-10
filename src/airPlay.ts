@@ -22,6 +22,10 @@ export const AIR_RATE = 20;
 // measured in the viewer from the lever at its place till the air stopped (2026-12-09): 26.6 s, the
 // 8110's main boom (function 11), whose frames are slow, so that the air goes its 0.1 s a frame
 // (AirPlay.frame) many times slower than AIR_RATE. The other rows waited 0.6 to 5.9 s.
+// Twice the longest wait holds for models whose frames are quick. On the 8110, whose steps cost up
+// to 53 s of freeze, the grab later waited 36.2 s and the outer arm (function 12) ran past this limit:
+// that is the 8110's step cost, not an air fault, and the limit stays (ruled 2026-12-10) till the
+// 8110's speed is worked on, when its air rows are measured again.
 export const AIR_WAIT_MS = 54_000;
 
 export class AirPlay {
