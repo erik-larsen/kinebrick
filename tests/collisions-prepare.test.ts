@@ -40,6 +40,9 @@ describe('Collisions.prepare', () => {
       expect(ahead.check(poses[slices % poses.length])).toEqual(plain.check(poses[slices % poses.length]));
       if (slices > 10) break;
     }
+    // A check builds only what its tests need: a group whose two bodies' boxes are apart in the world
+    // has none built (see Collisions.check), so the slices may not be done yet; given time, they are.
+    expect(ahead.prepare(1000)).toBe(true);
     expect(ahead.prepare(0)).toBe(true);
     for (const p of poses) expect(ahead.check(p)).toEqual(plain.check(p));
   });
