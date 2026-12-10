@@ -1835,7 +1835,14 @@ async function start() {
           return text;
         };
         const steps = prepareRow(row);
-        if (steps) return later(steps, 'Doing its first steps…');
+        // A row whose check pressed Shift on its control has the pins that press freed (`shift`)
+        // freed first, after any first steps, as a user presses Shift on it.
+        const shift = () => {
+          const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
+          if (pins.length) freePins(pins);
+        };
+        if (steps) return later(row.shift ? steps.then((ready) => (ready === false ? false : shift())) : steps, 'Doing its first steps…');
+        if (row.shift) shift();
         if (kin.parentLink(mech.bodyOf[row.control])) return go();
         return later(pinsToFree(row.control).then((pins) => pins.length && freePins(pins)), 'Finding the pins that hold it…');
       },
