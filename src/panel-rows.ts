@@ -48,6 +48,13 @@ export type PanelRow = {
   // its own name and record, sharing one play state on the card (Play on one shows them all
   // playing, Pause on one pauses all, and they count as one row playing).
   group?: number[];
+  // The friction pins Play frees before the motor, as a press with Shift on its control frees them:
+  // the check's `shiftPressed` (the function came out better so than as read). A control welded by
+  // its pins into a body that turns as read is moved by that body's joint: the 42082's cab door
+  // p3789, held to the superstructure by its links' pins, slewed the superstructure and never moved
+  // against the cab. Named, not searched for: the search on a cold helper took the 42082 longer
+  // than the panel test waits, and the door stood still in the first of its two runs.
+  shift?: number[];
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
@@ -71,7 +78,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -152,6 +159,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const frozen = heldFor(fn);
     if (frozen.length) row.held = frozen;
     if (fn.lifted) row.lifted = true;
+    if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];

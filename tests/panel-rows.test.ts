@@ -32,6 +32,8 @@ describe('the Mechanisms panel rows', () => {
           expect(row.lifted ?? false).toBe(fn.lifted ?? false);
           expect(!!row.held).toBe(!!fn.held);
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
+          // Shift pressed on the control first where the check pressed it (its `shiftPressed`).
+          expect(row.shift ?? []).toEqual(record.generated?.functions?.[row.n - 1]?.shiftPressed ?? []);
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
           // Its own row, in a group with the functions of the same control and play.
           expect(row.does).toBe(fn.does);
@@ -72,6 +74,13 @@ describe('the Mechanisms panel rows', () => {
     const rows = [...panels.values()].flatMap((p) => p.rows).filter((r) => r.air);
     expect(rows.filter((r) => r.n === 12 || r.n === 13).map((r) => r.group)).toEqual([[12, 13], [12, 13]]);
     expect(rows.find((r) => r.n === 12)!.name).not.toBe(rows.find((r) => r.n === 13)!.name);
+  });
+
+  it("has Shift pressed first on the 42082's cab door, which its links' pins weld into the superstructure", () => {
+    const record: SetRecord = read('data/sets/42082-1.json');
+    const row = [...panelsOf('42082-1', record, viewerOf('42082-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
+    expect(row?.control).toBe(3789);
+    expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
   });
 
   it("gives the 956's rows as its list has them", () => {
