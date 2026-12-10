@@ -1,8 +1,8 @@
 {
   "set": "9392-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:51:20.237Z",
-  "load": 3.6,
+  "commit": "d0a1eea2",
+  "date": "2026-12-10T09:32:02.887Z",
+  "load": 5.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -16,10 +16,10 @@
     {
       "function": 1,
       "does": "Turning the handlebars steers the front wheels: the steering column turns an arm at its foot, which pushes the two steering links to the front hubs.",
-      "verdict": "shown",
-      "msOneCall": 33,
+      "verdict": "not decided",
+      "msOneCall": 32,
       "msNextCall": 13,
-      "msPerStep": 14,
+      "msPerStep": 19,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -28,18 +28,35 @@
         "A": 0,
         "B": 10
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p194 32016",
+        "way": 1,
+        "went": 0.2,
+        "asked": 0.235,
+        "by": [
+          "96/185"
+        ]
+      },
+      "stops": [
+        "96/185",
+        "100/184"
+      ],
       "A": [
         {
           "control": "p194 32016",
           "way": 1,
-          "asked": 0.2,
+          "asked": 0.235,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": 0.2,
-          "ms": 98,
-          "msOneCall": 33,
+          "ms": 122,
+          "msOneCall": 32,
           "msNextCall": 13,
-          "stops": [],
+          "stops": [
+            "96/185"
+          ],
           "moved": {
             "p121 32209": [
               0,
@@ -70,12 +87,18 @@
         {
           "control": "p194 32016",
           "way": -1,
-          "asked": 0.2,
+          "asked": 0.235,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": -0.2,
-          "ms": 59,
-          "msOneCall": 10,
-          "msNextCall": 13,
-          "stops": [],
+          "ms": 82,
+          "msOneCall": 11,
+          "msNextCall": 12,
+          "stops": [
+            "100/184"
+          ],
           "moved": {
             "p121 32209": [
               0,
@@ -132,8 +155,8 @@
             }
           ],
           "controlWent": [
-            8.74,
-            12.55
+            8.83,
+            12.67
           ],
           "moved": [
             "p121 32209",
@@ -144,19 +167,19 @@
           "went": {
             "p121 32209": [
               0,
-              12.55
+              12.67
             ],
             "p114 2739a": [
-              13.84,
-              8.29
+              13.97,
+              9.45
             ],
             "p107 6571": [
               0,
-              37.27
+              42.1
             ],
             "p109 6571": [
               0,
-              41.52
+              42.17
             ]
           },
           "staysWent": {
@@ -178,7 +201,24 @@
           ]
         }
       ],
-      "seconds": 11
+      "stopsJudged": [
+        {
+          "control": "p194 32016",
+          "judged": "to compare with the booklet",
+          "why": "a travel of 0.2 rad or less each way, stopped at +0.2 rad (96/185); -0.2 rad (100/184)"
+        }
+      ],
+      "stopVerdict": "not decided",
+      "byHand": {
+        "stop": "not decided",
+        "why": "the handlebars steer: 0.2 rad each way; the booklet does not show the lock",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6002926.pdf#page=56"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "not decided: p194 32016: a travel of 0.2 rad or less each way, stopped at +0.2 rad (96/185); -0.2 rad (100/184)",
+      "seconds": 12
     },
     {
       "function": 2,
@@ -203,7 +243,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 337,
+          "ms": 333,
           "msOneCall": 44,
           "msNextCall": 17,
           "stops": [],
@@ -235,7 +275,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 285,
+          "ms": 278,
           "msOneCall": 14,
           "msNextCall": 15,
           "stops": [],
@@ -279,9 +319,9 @@
       "function": 3,
       "does": "The engine can also be turned from its crankshaft, turning the rear wheels through the gears and chain.",
       "verdict": "shown",
-      "msOneCall": 41,
-      "msNextCall": 18,
-      "msPerStep": 11,
+      "msOneCall": 42,
+      "msNextCall": 17,
+      "msPerStep": 10,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -298,9 +338,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 487,
-          "msOneCall": 41,
-          "msNextCall": 18,
+          "ms": 469,
+          "msOneCall": 42,
+          "msNextCall": 17,
           "stops": [],
           "moved": {
             "p140 2851": [
@@ -330,9 +370,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 445,
-          "msOneCall": 16,
-          "msNextCall": 18,
+          "ms": 399,
+          "msOneCall": 14,
+          "msNextCall": 16,
           "stops": [],
           "moved": {
             "p140 2851": [
@@ -554,8 +594,8 @@
       "function": 5,
       "does": "The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm with a shock absorber, and moves up and down, steering as it goes.",
       "verdict": "shown",
-      "msOneCall": 35,
-      "msNextCall": 18,
+      "msOneCall": 33,
+      "msNextCall": 17,
       "msPerStep": 5,
       "time": {
         "open": 2,
@@ -584,9 +624,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 40,
-          "msOneCall": 35,
-          "msNextCall": 15,
+          "ms": 38,
+          "msOneCall": 33,
+          "msNextCall": 14,
           "stops": [
             "102/202"
           ],
@@ -614,9 +654,9 @@
           "way": -1,
           "asked": 0.53,
           "went": -0.53,
-          "ms": 86,
-          "msOneCall": 12,
-          "msNextCall": 6,
+          "ms": 83,
+          "msOneCall": 11,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p106 6572": [
@@ -642,7 +682,7 @@
           "way": 1,
           "asked": 0.53,
           "went": 0.53,
-          "ms": 75,
+          "ms": 70,
           "msOneCall": 10,
           "msNextCall": 5,
           "stops": [],
@@ -670,9 +710,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 20,
+          "ms": 19,
           "msOneCall": 5,
-          "msNextCall": 18,
+          "msNextCall": 17,
           "stops": [
             "101/200"
           ],
