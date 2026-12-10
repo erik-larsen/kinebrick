@@ -111,7 +111,7 @@
     },
     {
       "title": "A bar of 10 frames a second before a set is green (your rule of 10 December)",
-      "what": "You found on 10 December that rolling the 42129 drops the viewer to 3 frames a second or less, and set the bar: a set is marked green only where every function holds at least 10 frames a second in the viewer. What is known now, from the sweep's stored step times: 45 of the 725 shown functions that have a time, in 22 sets, take more than a tenth of a second for one solver step, so they are surely below the bar (the 8110 has 8 of them). The true number is higher: the 42129's roll stores 32 ms a step, and you saw 3 frames a second, so a step time does not tell the frame rate. What comes: the solver owner measures the 42129's roll in the browser and says where the time goes; the sweep then measures the frame rate of every function while it is worked by hand, and the Play test does the same; the status page shows it for each function and marks a set green only above the bar. The mends for the slow functions follow from that list, the largest models first."
+      "what": "You found on 10 December that rolling the 42129 drops the viewer to 3 frames a second or less, and set the bar: a set is marked green only where every function holds at least 10 frames a second in the viewer. What is known now, from the sweep's stored step times: 45 of the 725 shown functions that have a time, in 22 sets, take more than a tenth of a second for one solver step, so they are surely below the bar (the 8110 has 8 of them). The true number is higher: the 42129's roll stores 32 ms a step, and you saw 3 frames a second, so a step time does not tell the frame rate. Done on 10 December (decision 730): the measure is in the viewer test, the Play test and the status page; the 42129 is the first set to lose its green by it (a press of 2.6 s for the roll, then 16 frames a second on an idle machine; worst seconds of 5 for the differential lock and the steering). What comes: the mends for the roll (the press, the push that keeps up with the pointer, the collision test), aimed at 30 frames a second at idle; one sweep of all sets with the measure, for the full list of sets below the bar; then the mends for those, the largest models first."
     }
   ],
   "done": [
@@ -1640,6 +1640,11 @@
       "date": "2026-12-10",
       "n": "729",
       "what": "The Mechanisms panel's motor rows turn back at their ends again (the fault of 10 December is mended), and the viewer test now sees every function that stops after a very short travel. Six functions that the check counted as working but the viewer did not show are now held as partly, so the count of working functions falls from 775 to 769; that is a truer count, not a loss. The 8258 crane's hook winch is listed as the booklet builds it, from the page you sent. Three functions that are only for show (a rudder, two wheel arches, two seats) are listed as such. Your rule of the day is recorded: a set is green only where every function holds 10 frames a second; the measure for it is being built. Counts: 769 work, 220 partly, 57 do not, of 1,225."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "730",
+      "what": "The measure for your bar of 10 frames a second is built: the viewer test now records, for every function worked by hand and for every Play row, the frames in each second and the freeze at the press, and for every set on wheels or tracks one roll of the model by its chassis. The status page shows each function's worst second, and a set below 10 is not green and says why. First result: the 42129, with all 7 functions working, is not green (worst seconds of 5 by hand, 1 to 2 on Play, and a press of 2.6 s for the roll). A function not yet measured does not count against green until all sets have been measured once."
     }
   ]
 }
