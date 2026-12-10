@@ -22,6 +22,7 @@ import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
+import { bracePins } from './inference/bracePins.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
@@ -739,6 +740,12 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   if (rodPinned.length) {
     connections.push(...rodPinned);
     joints.push(...findJoints(rodPinned, bodyOf));
+  }
+  // A brace whose free hole misses its pin by a hair is joined to it (see bracePins).
+  const bracePinned = bracePins(cyls, connections, bodyOf, joints);
+  if (bracePinned.length) {
+    connections.push(...bracePinned);
+    joints.push(...findJoints(bracePinned, bodyOf));
   }
   lineUpAxles(joints);
   lineUpBalls(joints);
