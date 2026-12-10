@@ -121,7 +121,13 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   freeze = 0;
   await timed(v.page.click('#reset', { timeout: ANSWER_MS }));
   await wait(v, 300);
-  const control = await watch(v, row.control, -1);
+  let control = await watch(v, row.control, -1);
+  // A motor's housing does not turn, so a row whose control is a motor (role 'motor') has the part
+  // the motor keeps turning measured in its place: its output, as interaction.motorPart() names it
+  // once the motor runs (34 of the 71 rows that read "the control did not move" on 2026-12-10 were
+  // motors whose output turned, the 8110's fn6 among them: p60's p242).
+  const isMotor = (await timed(v.page.evaluate(`window.kinebrick.mech.roles[${row.control}] === 'motor'`))) as boolean;
+  let measured = isMotor ? -1 : row.control;
   const moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
   const stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   if (before !== undefined) {
@@ -137,7 +143,11 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   let air: AirAccount | null = null;
   for (let t = 0; ; t++) {
     await wait(v, SAMPLE_MS);
-    controlMoved = Math.max(controlMoved, await control());
+    if (measured < 0) {
+      const output = (await timed(v.page.evaluate(`window.kinebrick.interaction.motorPart()`))) as number;
+      if (output >= 0) [measured, control] = [output, await watch(v, output, -1)];
+    }
+    if (measured >= 0) controlMoved = Math.max(controlMoved, await control());
     for (const [k, f] of moves.entries()) moved[k] = Math.max(moved[k], await f());
     for (const [k, f] of stays.entries()) stayed[k] = Math.max(stayed[k], await f());
     if (!row.air) {
@@ -158,7 +168,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // Pause: still over a second.
   await click(v, i);
   await wait(v, 300);
-  const still = await watch(v, row.control, -1);
+  const still = await watch(v, measured >= 0 ? measured : row.control, -1);
   await wait(v, 1000);
   const paused = await still();
   // One at a time: Play on a row of another group leaves only that row's group playing.
