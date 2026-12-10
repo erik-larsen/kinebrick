@@ -46,6 +46,12 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   const males = cyls.filter((c) => c.gender === 'M');
   const females = cyls.filter((c) => c.gender === 'F');
   const near = nearbyFemales(females);
+  // A part with a click rotation ring's female half (the 41680) has a friction pin at its other end
+  // (its LDraw shape's confric2): that pin turns stiffly in its hole, held as a friction pin's
+  // joints are, so a click rotation hinge's two turns, the ring and the pin, both hold where they're
+  // set. Turning freely, the pin gave the 8012's hips, knees and ankles a free twist about the pin,
+  // which a leg's drag took in place of the ring's swing (booklet page 22, step 6).
+  const ringPins = new Set(females.filter(isClickRing).map((c) => c.part));
   for (const m of males) {
     for (const f of near(m)) {
       if (f.part === m.part) continue;
@@ -66,7 +72,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
-      if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m) || (ringPins.has(m.part) && c.kind === 'revolute'))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
       if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
       if (c) connections.push(c);
     }

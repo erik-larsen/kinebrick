@@ -1,8 +1,8 @@
 {
   "set": "8012-1",
-  "commit": "741eee3f",
-  "date": "2026-12-10T10:53:44.390Z",
-  "load": 2.5,
+  "commit": "9bf796d6",
+  "date": "2026-12-10T13:10:41.854Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,55 +11,67 @@
     "settle": true
   },
   "parts": 364,
-  "seconds": 109,
+  "seconds": 145,
   "functions": [
     {
       "function": 1,
       "does": "The black lever at the top of the back swings the right arm up and down: the lever carries a 20-tooth double bevel gear on its pivot axle, which turns the 16-tooth gear on the right arm's shoulder axle.",
       "verdict": "shown",
       "msOneCall": 14,
-      "msNextCall": 2,
-      "msPerStep": 3,
+      "msNextCall": 4,
+      "msPerStep": 2,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
-        "reach": 0,
+        "reach": 1,
         "A": 0,
-        "B": 9
+        "B": 10
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p96 32449",
+        "way": 1,
+        "went": 0,
+        "asked": 1.5,
+        "by": [
+          "3854/3865"
+        ]
+      },
+      "stops": [
+        "3854/3865"
+      ],
       "A": [
         {
           "control": "p96 32449",
           "way": 1,
-          "asked": 0.2,
-          "went": 0.2,
-          "ms": 30,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 17,
           "msOneCall": 14,
-          "msNextCall": 2,
-          "stops": [],
+          "msNextCall": 4,
+          "stops": [
+            "3854/3865"
+          ],
           "moved": {
             "p95 32269": [
               0,
-              11.46
+              0
             ],
             "p90 4019": [
               0,
-              14.32
+              0
             ],
             "p83 6538b": [
               0,
-              14.32
+              0
             ],
             "p3847 41680": [
-              45.02,
-              14.32
+              0,
+              0
             ],
             "p3851 32291": [
-              57.19,
-              14.32
+              0,
+              0
             ],
             "p3456 41680": [
               0,
@@ -80,7 +92,7 @@
           "way": -1,
           "asked": 1.04,
           "went": -1.04,
-          "ms": 41,
+          "ms": 48,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -102,8 +114,8 @@
               74.48
             ],
             "p3851 32291": [
-              297.36,
-              74.48
+              270.89,
+              0
             ],
             "p3456 41680": [
               0,
@@ -176,8 +188,8 @@
               74.35
             ],
             "p3851 32291": [
-              276.46,
-              74.35
+              251.85,
+              0
             ]
           },
           "staysWent": {
@@ -198,11 +210,21 @@
           "stops": [
             "55/98",
             "55/99",
-            "96/127",
-            "75/80"
+            "3854/3865"
           ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p96 32449",
+          "judged": "stands",
+          "why": "stopped at +0 rad (3854/3865); kinds hinge: right arm"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 12
     },
     {
@@ -210,7 +232,7 @@
       "does": "The left arm swings at the shoulder on a long pin.",
       "verdict": "shown",
       "msOneCall": 11,
-      "msNextCall": 2,
+      "msNextCall": 1,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -238,9 +260,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.413,
-          "ms": 83,
+          "ms": 85,
           "msOneCall": 11,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [
             "158/3471"
           ],
@@ -268,7 +290,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
+          "ms": 25,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -364,49 +386,74 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "Each arm bends at the elbow on a click hinge, which holds where it's set.",
       "verdict": "shown",
-      "msOneCall": 11,
-      "msNextCall": 2,
-      "msPerStep": 3,
+      "msOneCall": 35,
+      "msNextCall": 4,
+      "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 0,
-        "B": 19
+        "A": 3,
+        "B": 20
       },
       "stop": {
-        "control": "p3441 3705",
+        "control": "p3833 3705",
         "way": -1,
-        "went": -0.31,
+        "went": 0,
         "asked": 1.5,
         "by": [
-          "2442/3458"
+          "3854/3865"
         ]
       },
       "stops": [
-        "2442/3458"
+        "3854/3865"
       ],
       "A": [
         {
           "control": "p3833 3705",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 3441,
+              "seen": true,
+              "said": [
+                "2 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                3455,
+                3457
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "2 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              3455,
+              3457,
+              3846,
+              3848
+            ]
+          },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 34,
+          "ms": 36,
           "msOneCall": 11,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p3851 32291 against p3869 41681": [
-              115.9,
-              85.94
+              90,
+              0
             ],
             "p3083 6538b against p3462 41681": [
               0,
@@ -417,16 +464,43 @@
         {
           "control": "p3833 3705",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 3441,
+              "seen": true,
+              "said": [
+                "2 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                3455,
+                3457
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "2 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              3455,
+              3457,
+              3846,
+              3848
+            ]
+          },
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 18,
-          "msOneCall": 0,
-          "msNextCall": 1,
-          "stops": [],
+          "went": 0,
+          "ms": 5,
+          "msOneCall": 1,
+          "msNextCall": 4,
+          "stops": [
+            "3854/3865"
+          ],
           "moved": {
             "p3851 32291 against p3869 41681": [
-              115.87,
-              85.94
+              0,
+              0
             ],
             "p3083 6538b against p3462 41681": [
               0,
@@ -437,9 +511,65 @@
         {
           "control": "p3441 3705",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 3833,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                3455,
+                3457,
+                3846,
+                3848
+              ]
+            }
+          ],
+          "pinsAsked": [
+            3439
+          ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
+          "ms": 53,
+          "msOneCall": 35,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {
+            "p3851 32291 against p3869 41681": [
+              0,
+              0
+            ],
+            "p3083 6538b against p3462 41681": [
+              167.7,
+              85.94
+            ]
+          }
+        },
+        {
+          "control": "p3441 3705",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 3833,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                3455,
+                3457,
+                3846,
+                3848
+              ]
+            }
+          ],
+          "pinsAsked": [
+            3439
+          ],
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 17,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -449,30 +579,8 @@
               0
             ],
             "p3083 6538b against p3462 41681": [
-              145.04,
+              167.7,
               85.94
-            ]
-          }
-        },
-        {
-          "control": "p3441 3705",
-          "way": -1,
-          "asked": 1.5,
-          "went": -0.31,
-          "ms": 24,
-          "msOneCall": 0,
-          "msNextCall": 1,
-          "stops": [
-            "2442/3458"
-          ],
-          "moved": {
-            "p3851 32291 against p3869 41681": [
-              0,
-              0
-            ],
-            "p3083 6538b against p3462 41681": [
-              29.94,
-              17.74
             ]
           }
         }
@@ -483,7 +591,22 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
-          "shift": [],
+          "shiftOthers": [
+            {
+              "part": 3441,
+              "seen": true,
+              "said": [
+                "2 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                3455,
+                3457
+              ]
+            }
+          ],
+          "shift": [
+            "2 friction pins that held it can now turn: drag it again"
+          ],
           "drags": [
             {
               "kind": "round",
@@ -496,25 +619,25 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 1.947
+              "wayOff": 1.72
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 1.947
+              "wayOff": 1.72
             }
           ],
           "controlWent": [
-            210.44,
-            131.56
+            172.48,
+            81.89
           ],
           "moved": [
             "p3851 32291 against p3869 41681"
           ],
           "went": {
             "p3851 32291 against p3869 41681": [
-              140.96,
-              131.56
+              78.69,
+              0
             ],
             "p3083 6538b against p3462 41681": [
               0,
@@ -523,14 +646,31 @@
           },
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "3854/3865"
+          ]
         },
         {
           "control": "p3441 3705",
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
-          "shift": [],
+          "shiftOthers": [
+            {
+              "part": 3833,
+              "seen": true,
+              "said": [
+                "2 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                3846,
+                3848
+              ]
+            }
+          ],
+          "shift": [
+            "2 friction pins that held it can now turn: drag it again"
+          ],
           "drags": [
             {
               "kind": "round",
@@ -543,17 +683,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 2.172
+              "wayOff": 0.715
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 2.172
+              "wayOff": 0.715
             }
           ],
           "controlWent": [
-            116.95,
-            97.45
+            182.88,
+            88.06
           ],
           "moved": [
             "p3083 6538b against p3462 41681"
@@ -564,99 +704,261 @@
               0
             ],
             "p3083 6538b against p3462 41681": [
-              145.37,
-              97.45
+              155.45,
+              88.06
             ]
           },
           "staysWent": {},
           "staysMoved": [],
-          "stops": [
-            "2442/3092",
-            "2442/3458"
-          ]
+          "stops": []
         }
       ],
       "stopsJudged": [
         {
-          "control": "p3441 3705",
+          "control": "p3833 3705",
           "judged": "stands",
-          "why": "stopped at -0.31 rad (2442/3458); kinds posable-joint: elbows"
+          "why": "stopped at -0 rad (3854/3865); kinds posable-joint: elbows"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 23
+      "seconds": 30
     },
     {
       "function": 6,
       "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "msOneCall": 37,
       "msNextCall": 2,
-      "msPerStep": 1,
+      "msPerStep": 2,
       "time": {
-        "open": 6,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 0,
-        "B": 56
+        "A": 14,
+        "B": 58
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p2416 41681",
+        "way": 1,
+        "went": 0.702,
+        "asked": 1.5,
+        "by": [
+          "2430/2431"
+        ]
+      },
+      "stops": [
+        "2430/2431"
+      ],
       "A": [
         {
           "control": "p2378 41681",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2440
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              2352,
+              2369,
+              2387,
+              2440
+            ]
+          },
           "asked": 0.7,
           "went": 0.7,
           "ms": 27,
           "msOneCall": 12,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2378 41681",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2440
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              2352,
+              2369,
+              2387,
+              2440
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 27,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2431 41681",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            }
+          ],
+          "pinsAsked": [
+            2439
+          ],
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 66,
+          "msOneCall": 37,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p2378 41681",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 22,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2431 41681",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 30,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p2431 41681",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            }
+          ],
+          "pinsAsked": [
+            2439
+          ],
           "asked": 0.48,
           "went": -0.48,
-          "ms": 8,
-          "msOneCall": 0,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2363 41681",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 18,
+          "ms": 7,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -664,29 +966,112 @@
         },
         {
           "control": "p2363 41681",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 19,
-          "msOneCall": 0,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2416 41681",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
+          "pinsAsked": [
+            2355
+          ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 22,
-          "msOneCall": 1,
+          "ms": 53,
+          "msOneCall": 34,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p2416 41681",
+          "control": "p2363 41681",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
+          "pinsAsked": [
+            2355
+          ],
           "asked": 1.5,
           "went": -1.5,
           "ms": 17,
@@ -696,11 +1081,148 @@
           "moved": {}
         },
         {
-          "control": "p2012 41681",
+          "control": "p2416 41681",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 16,
+          "went": 0.702,
+          "ms": 35,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "2430/2431"
+          ],
+          "moved": {}
+        },
+        {
+          "control": "p2416 41681",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
+          "asked": 0.7,
+          "went": -0.7,
+          "ms": 9,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -708,7 +1230,118 @@
         },
         {
           "control": "p2012 41681",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
+          "pinsAsked": [
+            2353
+          ],
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 50,
+          "msOneCall": 32,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2012 41681",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
+          "pinsAsked": [
+            2353
+          ],
           "asked": 1.5,
           "went": -1.5,
           "ms": 15,
@@ -720,21 +1353,155 @@
         {
           "control": "p2396 41681",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 16,
-          "msOneCall": 0,
+          "went": 0.702,
+          "ms": 34,
+          "msOneCall": 1,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "2430/2431"
+          ],
           "moved": {}
         },
         {
           "control": "p2396 41681",
           "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 17,
-          "msOneCall": 0,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [
+                "This part is held by more than friction pins"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                2352,
+                2353,
+                2355,
+                2369,
+                2387,
+                2439,
+                2440
+              ]
+            }
+          ],
+          "asked": 0.7,
+          "went": -0.7,
+          "ms": 11,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -746,6 +1513,35 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2440
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -784,6 +1580,35 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2387
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -823,6 +1648,35 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2387
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2387,
+                2440
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -836,29 +1690,71 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 34.567
+              "wayOff": 22.025
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 34.567
+              "wayOff": 22.025
             }
           ],
           "controlWent": [
-            0.06,
-            91.22
+            43.75,
+            105.98
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "38/2374"
+          ]
         },
         {
           "control": "p2416 41681",
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2387
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -872,29 +1768,60 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 156.677
+              "wayOff": 7.25
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 156.677
+              "wayOff": 7.25
             }
           ],
           "controlWent": [
-            0.01,
-            86.98
+            222.47,
+            78.51
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "2430/2431"
+          ]
         },
         {
           "control": "p2012 41681",
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2369
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2369,
+                2387
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2369,
+                2387,
+                2440
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -908,17 +1835,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 124.915
+              "wayOff": 26.26
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 124.915
+              "wayOff": 26.26
             }
           ],
           "controlWent": [
-            0,
-            92.66
+            49.7,
+            94.17
           ],
           "moved": [],
           "went": {},
@@ -931,6 +1858,46 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "shiftOthers": [
+            {
+              "part": 2012,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352
+              ]
+            },
+            {
+              "part": 2363,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369
+              ]
+            },
+            {
+              "part": 2378,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2387
+              ]
+            },
+            {
+              "part": 2431,
+              "seen": true,
+              "said": [],
+              "freed": [
+                2352,
+                2369,
+                2387,
+                2440
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -944,26 +1911,44 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 123.381
+              "wayOff": 0.002
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 123.381
+              "wayOff": 0.002
             }
           ],
           "controlWent": [
-            0,
-            88.39
+            408.32,
+            70.72
           ],
           "moved": [],
           "went": {},
           "staysWent": {},
           "staysMoved": [],
-          "stops": []
+          "stops": [
+            "2430/2431"
+          ]
         }
       ],
-      "seconds": 63
+      "stopsJudged": [
+        {
+          "control": "p2416 41681",
+          "judged": "stands",
+          "why": "stopped at +0.702 rad (2430/2431); kinds posable-joint: legs"
+        },
+        {
+          "control": "p2396 41681",
+          "judged": "stands",
+          "why": "stopped at +0.702 rad (2430/2431); kinds posable-joint: legs"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 91
     }
   ]
 }

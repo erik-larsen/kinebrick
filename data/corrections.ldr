@@ -851,7 +851,7 @@
 0 !KINEBRICK SHOCK [rod=80021] [dir=0 1 0] [from=140] [to=160]
 
 0 FILE 41681.dat
-0 // Technic Beam 3.8 x 1 Liftarm with Click Rotation Ring Socket: the shadow library closes its click rotation socket at one end (caps=one) with a pin's bore and the groove its tip clicks into, but no pin hole's collar, so no rule takes a pin in it (the 8012's arms, on 41680). Open here, so the pin of a 41680 turns in it. It turns freely: the click rotation holds in steps in the real part, but read as a friction pin the 8012's legs were held in the frame even with every friction pin freed, so they couldn't be worked. Its other lines as the shadow library has them, and the axle hole its LDraw shape gives it.
+0 // Technic Beam 3.8 x 1 Liftarm with Click Rotation Ring Socket: the shadow library closes its click rotation socket at one end (caps=one) with a pin's bore and the groove its tip clicks into, but no pin hole's collar, so no rule takes a pin in it (the 8012's arms, on 41680). Open here, so the pin of a 41680 turns in it. That pin is a friction pin (its LDraw shape's confric2), so it turns stiffly here, as a friction pin does (ringPins in src/inference/fits.ts), and the click rotation ring at the 41680's other end is the hinge a leg swings on (isClickRing; the 8012's hips, knees and ankles, booklet page 22, step 6). Its other lines as the shadow library has them, and the axle hole its LDraw shape gives it.
 0 !LDCAD SNAP_CLEAR
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 20] [center=true]
 0 !LDCAD SNAP_INCL [ref=connhole.dat] [pos=0 0 -20]
