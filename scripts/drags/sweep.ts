@@ -981,52 +981,21 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       // joint, `by` LDU along the part's own axis that runs along the slide (as the check's
       // slidePart), a step at a time with the viewer's collision stop; the drag's end reads the
       // model where it now is (afterSlide).
-      const went = await v.page.evaluate(
-        ({ part, by }) => {
-          const k = (window as any).kinebrick;
-          if (!k.setup.slideOnAxle?.(part)) return null;
-          // The slide joint asked for, found by its bodies: it need not hang the part's body in
-          // the tree (the 42078's lock bar's closes a loop, and the body has no parent link). A
-          // user's drag of such a part pushes it (the viewer's push: pushStep), as here.
-          const body = k.mech.bodyOf[part];
-          const joint = k.mech.joints.find((j: any) => j.kind === 'slide' && j.asked && (j.bodyA === body || j.bodyB === body));
-          if (!joint) return null;
-          const other = joint.bodyA === body ? joint.bodyB : joint.bodyA;
-          const V = k.setup.camera.position.constructor;
-          const axis = joint.to.clone().sub(joint.from).normalize().transformDirection(k.kin.poses[other]);
-          const m = k.matrices()[part];
-          const own = [0, 1, 2].map((c: number) => new V().setFromMatrixColumn(m, c).normalize());
-          const kAxis = own.reduce((best: number, v: any, i: number) => (Math.abs(v.dot(axis)) > Math.abs(own[best].dot(axis)) ? i : best), 0);
-          const dir = axis.clone().multiplyScalar(Math.sign(own[kAxis].dot(axis)) * Math.sign(by));
-          const start = new V().setFromMatrixPosition(m);
-          const grab = start.clone().applyMatrix4(k.kin.poses[body].clone().invert());
-          const directions = k.pointDirections(k.kin, body, start);
-          if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
-          let moved = 0;
-          while (moved < Math.abs(by) - 1e-9) {
-            const step = Math.min(1, Math.abs(by) - moved);
-            if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') break;
-            moved += step;
-          }
-          k.kin.letGoAfterDrag();
-          k.setup.onDragEnded();
-          return moved;
-        },
-        { part, by: by },
-      );
+      // (src/first-steps.ts: slideFirst, the same for the Mechanisms card's Play.)
+      const went = await v.page.evaluate(({ part, by }) => {
+        const k = (window as any).kinebrick;
+        return k.firstSteps.slideFirst(k, part, by);
+      }, { part, by: by });
       if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
       else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
       // A part slid on the body of the function's control is read where it now is and no longer
       // asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
       const onControl = controls.map((c) => refOf(c).part);
       if (went !== null) {
-        await v.page.evaluate(
-          ({ part, onControl }) => {
-            const k = (window as any).kinebrick;
-            if (onControl.some((c: number) => k.mech.bodyOf[c] === k.mech.bodyOf[part])) k.setup.keepSlidHere(part);
-          },
-          { part, onControl },
-        );
+        await v.page.evaluate(({ part, onControl }) => {
+          const k = (window as any).kinebrick;
+          k.firstSteps.keepIfOnControl(k, part, onControl);
+        }, { part, onControl });
       }
       // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
       // collision test ready for it, where a fixed 2 s stood.)
@@ -1039,73 +1008,14 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
     // shiftOthers does for a part the check freed pins for.
     const held = await v.page.evaluate((part) => {
       const k = (window as any).kinebrick;
-      return !k.setup.slideOf?.(part) && !k.kin.parentLink(k.mech.bodyOf[part]);
+      return k.firstSteps.heldByPins(k, part);
     }, part);
     if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
-    const done = await v.page.evaluate(
-      ({ part, by, target }) => {
-        const k = (window as any).kinebrick;
-        // A driving ring is slid by hand, `by` LDU, to the click-in place nearest that, as a drag
-        // on it does (the viewer's shiftTowards), and as the check does it; with a place, to the
-        // click-in place at which it stands against that part (the viewer's placeToward).
-        const slide = k.setup.slideOf?.(part);
-        if (slide) {
-          const wanted = target !== null ? k.placeToward(part, target) : slide.position + by;
-          const nearest = slide.positions.reduce((best: number, p: number) => (Math.abs(p - wanted) < Math.abs(best - wanted) ? p : best));
-          if (Math.abs(nearest - slide.position) < 1e-6) return false;
-          // A ring a changeover catch holds: slid by hand in the viewer, it goes back where the
-          // catch's fork is when the drag ends (meshAfresh), so a user turns the catch instead,
-          // till the drag's end shifts the ring there (decision 279, item 4). The catch is dragged
-          // round its joint each way in small steps, with the viewer's collision stop, till a shift
-          // to that place is due.
-          const catchPart = k.catchOf?.(part);
-          if (catchPart !== null && catchPart !== undefined) {
-            const body = k.mech.bodyOf[catchPart];
-            const link = k.kin.parentLink(body);
-            if (!link) return false;
-            for (const way of [1, -1]) {
-              const snap = k.kin.snapshot();
-              for (let turned = 0; turned < 1.6; turned += 0.02) {
-                k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-                const went = k.kin.turnJoint(link.joint, way * 0.02, () => k.setup.blockedBy() === null);
-                k.kin.letGoAfterDrag();
-                const due = k.catchShiftsNow().find(([ring]: [number, number]) => ring === slide.part || ring === part);
-                if (due && Math.abs(due[1] - nearest) < 1e-6) {
-                  k.setup.onDragEnded();
-                  return Math.abs((k.setup.slideOf(part)?.position ?? NaN) - nearest) < 1e-6;
-                }
-                if (due || Math.abs(went) < 1e-4) break;
-              }
-              k.kin.restore(snap);
-            }
-            return false;
-          }
-          k.setup.shift(part, nearest);
-          k.setup.onDragEnded();
-          return true;
-        }
-        const body = k.mech.bodyOf[part];
-        const link = k.kin.parentLink(body);
-        if (!link) return false;
-        const a0 = k.kin.jointAngles[link.joint];
-        if (k.kin.turnsLikeAKnob(body)) {
-          k.interaction.turnPart(part, by, k.setup.camera.position);
-          if (Math.sign(k.kin.jointAngles[link.joint] - a0) !== Math.sign(by)) k.interaction.turnPart(part, -2 * by, k.setup.camera.position);
-        } else {
-          // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its
-          // joint in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends
-          // up doing, with the viewer's own collision stop (decision 267's look at the 8110's catches).
-          k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-          k.kin.turnJoint(link.joint, by, () => k.setup.blockedBy() === null);
-          k.kin.letGoAfterDrag();
-        }
-        // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
-        const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
-        k.setup.onDragEnded();
-        return done;
-      },
-      { part, by, target },
-    );
+    // (src/first-steps.ts: shiftOrTurnFirst, the same for the Mechanisms card's Play.)
+    const done = await v.page.evaluate(({ part, by, target }) => {
+      const k = (window as any).kinebrick;
+      return k.firstSteps.shiftOrTurnFirst(k, part, by, target);
+    }, { part, by, target });
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)

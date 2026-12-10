@@ -9,8 +9,10 @@
 import type { Panel, PanelRow } from './panel-rows.ts';
 
 export type PanelHooks = {
-  // Keep `part` moving (the motor); a reason if it can't, or what it waits for (`tell` says later).
-  start: (part: number, way: number | undefined, tell: (text: string) => void) => string | null;
+  // Keep the row's control moving (the motor), after what its stage asks first (its first steps,
+  // held parts, the model lifted; see PanelRow); a reason if it can't, or what it waits for, ending
+  // in "…" (`tell` says later).
+  start: (row: PanelRow, tell: (text: string) => void) => string | null;
   pause: (paused: boolean) => void;
   running: () => boolean;
   paused: () => boolean;
@@ -60,12 +62,12 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
         return;
       }
       asked = row;
-      const why = hooks.start(row.control, row.way, (text) => tell(row, text));
+      const why = hooks.start(row, (text) => tell(row, text));
       if (!hooks.running()) {
         if (why) tell(row, why);
-        // It can't move, unless friction pins are being looked for (a motor's output): then it
-        // starts when they are found.
-        if (!why?.startsWith('Finding the pins')) asked = null;
+        // It can't move, unless it waits for something (friction pins being looked for, its first
+        // steps): then it starts when that is done.
+        if (!why?.endsWith('…')) asked = null;
       } else if (hooks.paused()) {
         hooks.pause(false);
       }

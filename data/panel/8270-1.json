@@ -1,20 +1,84 @@
 {
   "set": "8270-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:02:48.581Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "6c8089e8",
+  "date": "2026-12-09T22:47:39.013Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
+    {
+      "function": 1,
+      "model": "omr/8270-1 Rough Terrain Crane.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "freezeMs": 76,
+      "load": 11.9,
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              30,
+              198.4
+            ],
+            [
+              60,
+              179.5
+            ]
+          ],
+          "stays": [
+            [
+              30,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 76,
+          "load": 11.9,
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              30,
+              198.3
+            ],
+            [
+              60,
+              175.5
+            ]
+          ],
+          "stays": [
+            [
+              30,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 32,
+          "load": 11.6,
+          "reason": "the control did not move"
+        }
+      ]
+    },
     {
       "function": 3,
       "model": "omr/8270-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 38,
+      "load": 11.6,
       "runs": [
         {
-          "controlMoved": 171.4,
+          "controlMoved": 172,
           "moves": [
             [
               34,
-              171.4
+              172
             ],
             [
               57,
@@ -31,18 +95,20 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 38,
+          "load": 11.6,
           "reason": null
         },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 174.6,
           "moves": [
             [
               34,
-              166.6
+              174.6
             ],
             [
               57,
-              72.4
+              70.2
             ]
           ],
           "stays": [
@@ -55,6 +121,8 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 37,
+          "load": 11,
           "reason": null
         }
       ]
@@ -63,25 +131,31 @@
       "function": 6,
       "model": "omr/8270-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
+      "freezeMs": 40,
+      "load": 11,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 174.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 33,
+          "load": 10.9,
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 40,
+          "load": 11,
           "reason": null
         }
       ]

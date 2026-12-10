@@ -78,6 +78,16 @@ describe('the hung-task check', () => {
     expect(findings([], [stuck], [], at, 600)).toHaveLength(1);
   });
 
+  it('passes a card test at work by its row lines, though its processes and browser are quiet', () => {
+    // panel.ts on 2026-12-09: its driver 0.64 s in 600 s and its browser 6 s, at work (an idle
+    // alarm four times that day, before it wrote progress lines).
+    const line = '2026-12-09T20:50:00.000Z 42121-1 fn2 Turntable';
+    const quiet = (p: Seen['progress']): Seen => ({ ...job(20.64, 6), what: 'panel freeze proof', ...(p ? { progress: p } : {}) });
+    expect(findings([job(20, 0)], [quiet(undefined)], [], at, 600)[0]).toMatch(/^idle: panel freeze proof .* used 0\.64 s/);
+    expect(findings([job(20, 0)], [quiet({ at: at - 2 * 60_000, line })], [], at, 600)).toEqual([]);
+    expect(findings([job(20, 0)], [quiet({ at: at - 16 * 60_000, line })], [], at, 600)[0]).toMatch(/^idle: panel freeze proof .* written no progress line for 16 min; its last: 2026-12-09T20:50:00\.000Z 42121-1 fn2 Turntable$/);
+  });
+
   it('leaves out an entry that is allowed', () => {
     expect(findings([job(100)], [job(100)], [], at, 600, ['42071-0.json'])).toEqual([]);
   });
