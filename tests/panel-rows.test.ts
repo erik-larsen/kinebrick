@@ -33,9 +33,9 @@ describe('the Mechanisms panel rows', () => {
           expect(!!row.held).toBe(!!fn.held);
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
-          // A row shared by functions with the same control and play (stage 3: air rows only).
-          expect(row.does.startsWith(fn.does)).toBe(true);
-          for (const n of row.also ?? []) expect([fn.air, record.curated.functions[n - 1].control]).toEqual([expect.any(String), fn.control]);
+          // Its own row, in a group with the functions of the same control and play.
+          expect(row.does).toBe(fn.does);
+          for (const n of row.group ?? []) expect([!!record.curated.functions[n - 1].air, [record.curated.functions[n - 1].control].flat()[0]]).toEqual([!!fn.air, [fn.control].flat()[0]]);
         }
         for (const grey of panel.cannot) {
           const n = grey.n;
@@ -67,13 +67,11 @@ describe('the Mechanisms panel rows', () => {
     }
   });
 
-  it("gives the 8285's two functions on one valve lever one row, named for both (stage 3)", () => {
+  it("gives the 8285's two functions on one valve lever their own rows, in one group (stage 3)", () => {
     const panels = panelsOf('8285-1', read('data/sets/8285-1.json'), viewerOf('8285-1'), holds, kinds, 'all');
     const rows = [...panels.values()].flatMap((p) => p.rows).filter((r) => r.air);
-    const shared = rows.find((r) => r.n === 12)!;
-    expect(shared.also).toEqual([13]);
-    expect(rows.some((r) => r.n === 13)).toBe(false);
-    expect(shared.name).toContain(' and ');
+    expect(rows.filter((r) => r.n === 12 || r.n === 13).map((r) => r.group)).toEqual([[12, 13], [12, 13]]);
+    expect(rows.find((r) => r.n === 12)!.name).not.toBe(rows.find((r) => r.n === 13)!.name);
   });
 
   it("gives the 956's rows as its list has them", () => {

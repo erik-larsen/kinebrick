@@ -151,21 +151,26 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   }
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
-  const kept = playing.on.length === 1 && playing.on[0] === i;
+  // A row's group (PanelRow.group) shares its play state: its rows listed are all marked playing.
+  const group = panel.rows.flatMap((r, k) => (k === i || (row.group?.includes(r.n) ?? false) ? [k] : []));
+  const only = (on: number[], rows: number[]) => on.length > 0 && on.every((k) => rows.includes(k));
+  const kept = only(playing.on, group) && playing.on.includes(i);
   // Pause: still over a second.
   await click(v, i);
   await wait(v, 300);
   const still = await watch(v, row.control, -1);
   await wait(v, 1000);
   const paused = await still();
-  // One at a time: Play on another row leaves only it playing.
+  // One at a time: Play on a row of another group leaves only that row's group playing.
   let alone = true;
-  if (panel.rows.length > 1) {
-    const j = (i + 1) % panel.rows.length;
+  const outside = panel.rows.flatMap((_, k) => (group.includes(k) ? [] : [k]));
+  const j = outside.find((k) => k > i) ?? outside[0] ?? -1;
+  if (j >= 0) {
     await click(v, j);
     await wait(v, 300);
     const s = await state(v);
-    alone = s.on.length <= 1 && (s.on.length === 0 || s.on[0] === j);
+    const theirs = panel.rows.flatMap((r, k) => (k === j || (panel.rows[j].group?.includes(r.n) ?? false) ? [k] : []));
+    alone = s.on.length === 0 || only(s.on, theirs);
   }
   const r = {
     controlMoved: Math.round(controlMoved * 10) / 10,

@@ -43,8 +43,11 @@ export type PanelRow = {
   together?: number[];
   // Stage 3: the function needs the air; Play works its valve (see startAir in interaction.ts).
   air?: boolean;
-  // The other functions this row also plays (same control, same play), by their place in the list.
-  also?: number[];
+  // The functions of its model with the same control and the same play, this one among them, by
+  // their place in the list, where there are two or more (ruled 2026-12-10): each its own row with
+  // its own name and record, sharing one play state on the card (Play on one shows them all
+  // playing, Pause on one pauses all, and they count as one row playing).
+  group?: number[];
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
@@ -120,8 +123,8 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
   const panels = new Map<string, Panel>();
   const results = record.generated?.functions ?? [];
   const verdicts = new Map((viewer?.functions ?? []).map((f) => [f.function, f.verdict]));
-  // The air rows so far, by their control and play, for functions that share a row.
-  const shared = new Map<string, PanelRow>();
+  // The rows of each model by their control and play, for the groups that share a play state.
+  const groups = new Map<string, PanelRow[]>();
   record.curated.functions.forEach((fn, i) => {
     const n = i + 1;
     const model = fn.model ?? record.curated.model;
@@ -153,29 +156,16 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
       row.together = controls;
       row.others = [];
     }
-    if (fn.air) {
-      row.air = true;
-      const key = JSON.stringify([model, row.control, row.way, row.first, row.held, row.lifted, row.together]);
-      const first = shared.get(key);
-      if (first) {
-        first.name = `${first.name} and ${row.name}`;
-        first.does = `${first.does} ${row.does}`;
-        first.also = [...(first.also ?? []), n];
-        const add = (to: [number, number][], from: [number, number][]) => {
-          for (const m of from) if (!to.some((t) => t[0] === m[0] && t[1] === m[1])) to.push(m);
-        };
-        add(first.moves, row.moves);
-        add(first.stays, row.stays);
-        return;
-      }
-      shared.set(key, row);
-    }
+    if (fn.air) row.air = true;
+    const key = JSON.stringify([model, row.control, row.way, row.first, row.held, row.lifted, row.together, row.air]);
+    groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
     panel.trial.push(row);
     if (tried) panel.cannot.push({ n, name, does: fn.does, why: `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` });
   });
+  for (const group of groups.values()) if (group.length > 1) for (const row of group) row.group = group.map((r) => r.n);
   return panels;
 }
 
