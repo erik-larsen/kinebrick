@@ -593,6 +593,10 @@ export class Kinematics {
   // travel (see pushStepHoldingEnds; decisions 517 and 518). Apart from endHeld, which a turn's
   // search sets afresh.
   private pushHeld = new Set<number>();
+  // The joint the last turn turned, and which way, if it went its whole length (see turnJoint): a drag
+  // under way, whose next step, refused at a collision, closes on what it met (ruling (A) of
+  // 2026-12-09). Null once a turn stops short, or the drag is let go.
+  private moving: { joint: number; way: number } | null = null;
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -2630,6 +2634,7 @@ export class Kinematics {
 
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
+    this.moving = null;
     if (FREE_COUNT()) this.countFreeDrag();
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
@@ -4829,7 +4834,7 @@ export class Kinematics {
   }
 
   // Whether two states are the same to the last bit (see snapshot).
-  private static sameState(a: KinematicsState, b: KinematicsState): boolean {
+  static sameState(a: KinematicsState, b: KinematicsState): boolean {
     return a.jointAngles.length === b.jointAngles.length && a.jointAngles.every((x, i) => x === b.jointAngles[i]) && a.treadTravel.every((x, i) => x === b.treadTravel[i]) && a.treadScrub.every((x, i) => x === b.treadScrub[i]) && a.roots.size === b.roots.size && [...a.roots].every(([root, pose]) => b.roots.get(root)?.equals(pose) === true) && JSON.stringify(a.airHeld ?? []) === JSON.stringify(b.airHeld ?? []);
   }
 
@@ -4863,6 +4868,7 @@ export class Kinematics {
       this.endHeld = new Set();
       this.turnHeld = new Set();
     }
+    this.moving = Math.abs(angle - turned) <= 1e-12 ? { joint, way: Math.sign(angle) } : null;
     if (found.ahead && this.options.keepAhead) this.aheadKept = { ...found.ahead, joint, way: Math.sign(angle), state: this.snapshot(), drag: this.drag, frozen: [...this.frozen].join(), fixedBody: this.fixedBody, scrub: this.scrub };
     return turned;
   }
@@ -4889,6 +4895,12 @@ export class Kinematics {
     if (kept) [this.played, this.stepByTiers, this.gripped] = [kept.played, kept.stepByTiers, kept.gripped];
     // How big a step may be: halved for each step undone (see below), down to LEAST_TURN_STEP.
     let most = this.piece ? Math.min(Math.abs(full), this.piece.most) : Math.abs(full);
+    // Closing on what a step met (see the collision's halving below): each step after it is half the
+    // last, so the turn ends inside the step that was refused.
+    let closing = false;
+    // Whether the drag was under way as this turn began (see moving), read here: undoing a step
+    // (restore) clears it.
+    const underWay = this.moving !== null && this.moving.joint === joint && this.moving.way === Math.sign(angle);
     while (Math.abs(angle - turned) > 1e-12) {
       let motion = ahead;
       ahead = null;
@@ -5045,12 +5057,35 @@ export class Kinematics {
       }
       const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (allowed && !allowed()) {
-        // A step after which another joint would turn wild is undone and halved, as below, before
-        // a collision may end the turn (decision 442): its motion went where the drag's holds
-        // didn't mean it to go, and a smaller step, with the strayed bodies held, may go as the
-        // turn meant. On the 42022 Hot Rod, standing on a front tyre since it settles, the first
-        // step of each way swung the knuckle's free arm (j28) and carried the steering link p61 13.65
-        // LDU into p200; stopped there, the steering turned 0 one way and could not come back the
+        // A step refused by `allowed` for a collision, once the drag has moved, closes on what it met:
+        // undone and tried again at half the size, then half that (see `closing`), down to
+        // LEAST_TURN_STEP, so that a part stops at what it meets and not up to a step short of it (a
+        // door closing onto its frame, a motor turning to its stop). The smallest step refused ends the
+        // turn. Not a step refused at an end of travel (atLimit): taken to the very end, the 42037's
+        // front suspension stood with its shock absorber at its end, and the way back's first step, on
+        // play, pushed it past, held it there and could not go. Nor before the drag has moved (the
+        // orchestrator's ruling (A) of 2026-12-09): halved from 0, five ways crept out by a path the way
+        // back, in whole steps, did not retrace (the 42124's steering, 0.08 rad out and 9.74 LDU off).
+        // The step's own motion takes the smaller step: put back where that motion was found, with
+        // nothing else changed, the search would find it again (the 8110's steering met its stop in
+        // 9 tries of about 1.3 s each).
+        const atEnd = this.atLimit() !== null;
+        const moved = Math.abs(turned) > 1e-12 || underWay;
+        if (!atEnd && moved && most / 2 >= LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
+          this.restore(before);
+          ahead = motion;
+          closing = true;
+          most /= 2;
+          if (this.piece) this.piece.most = most;
+          continue;
+        }
+        // Otherwise, as before: a step after which another joint would turn wild is undone and
+        // halved, as below, before a collision may end the turn (decision 442): its motion went where
+        // the drag's holds didn't mean it to go, and a smaller step, with the strayed bodies held, may
+        // go as the turn meant. On the 42022 Hot Rod, standing on a front tyre since it settles, the
+        // first step of each way swung the knuckle's free arm (j28) and carried the steering link p61
+        // 13.65 LDU into p200; stopped there, the steering turned 0 one way and could not come back the
         // other, where a smaller step held the arm and steered.
         // An exact motion only: one found on play here is the play's, not the step's (the 8261's
         // trailing arm, whose motion past its stop is all play, went a hair further on play and
@@ -5107,6 +5142,19 @@ export class Kinematics {
         }
         return stop(turned);
       }
+      // Closing on a contact: a step taken is followed by one half its size, down to the least, and
+      // the turn ends there, inside the step that was refused, at what it met. Not on in steps of
+      // the smaller size: they may pass where the refused step met something by another path, one the
+      // way back in whole steps does not take (as a push did, halved the same way: the 8002's back
+      // leg went on 0.15 rad past its stop, a free axle turned 122 degrees and was left there).
+      if (closing) {
+        if (most / 2 < LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'stopped', joint, turned, why: 'met' });
+          break;
+        }
+        most /= 2;
+        if (this.piece) this.piece.most = most;
+      }
     }
     if (ahead) keep(ahead);
     return turned;
@@ -5131,6 +5179,8 @@ export class Kinematics {
   // it was, closed every later step's loops towards the end (the 8049's lever, turned back after
   // a drive and a restore, turned 0 of -0.52 rad).
   restore(state: KinematicsState) {
+    // Put back, the model is no longer where a turn under way left it (see moving).
+    this.moving = null;
     for (const [root, pose] of state.roots) this.rootPoses.set(root, pose.clone());
     this.jointAngles = state.jointAngles.slice();
     this.treadTravel = state.treadTravel.slice();
