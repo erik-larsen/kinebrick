@@ -22,6 +22,7 @@ import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
+import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
@@ -733,6 +734,12 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
 
   // 4. Joints, then put on one line where built a hair out of it.
   const joints = withoutSlidesOnCouplers(findJoints(connections, bodyOf));
+  // A rod drawn a little short of the pin it pushes is joined to it (see rodPins).
+  const rodPinned = rodPins(cyls, connections, bodyOf, joints);
+  if (rodPinned.length) {
+    connections.push(...rodPinned);
+    joints.push(...findJoints(rodPinned, bodyOf));
+  }
   lineUpAxles(joints);
   lineUpBalls(joints);
 

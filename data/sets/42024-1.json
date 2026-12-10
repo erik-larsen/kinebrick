@@ -62,7 +62,7 @@
         "first": [
           {
             "control": "p50 32039",
-            "by": 0.5
+            "by": -0.5
           }
         ],
         "moves": [
@@ -76,9 +76,15 @@
           "p825 6629 against p0 4519"
         ],
         "stays": [
-          "p669 6629 against p0 4519",
-          "p672 6629 against p0 4519"
-        ]
+          "p308 32524 against p0 4519",
+          "p309 32524 against p0 4519"
+        ],
+        "note": "the selector p50 turned the − way moves the ring p561 onto the arms' clutch gear p547; the legs that keep still are the red 7L beams p308 and p309",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 728: the selector's way for the arms is the − way (the ring moves from z 440 to 435 and locks the arms' clutch gear), and the legs are the 7L beams, not the bent braces"
+        }
       },
       {
         "does": "With the stabilisers chosen, turning the same black gear lowers or raises the two stabiliser legs at the rear: the gearbox's other clutch gear drives a shaft and universal joint to a small linear actuator, which pushes the legs down onto their feet.",
@@ -91,19 +97,25 @@
         "first": [
           {
             "control": "p50 32039",
-            "by": -0.5
+            "by": 0.5
           }
         ],
         "moves": [
           "p546 6542b against p0 4519",
           "p584 94925 against p0 4519",
           "p656 92695 against p654 92693c01",
-          "p669 6629 against p0 4519",
-          "p672 6629 against p0 4519"
+          "p308 32524 against p0 4519",
+          "p309 32524 against p0 4519"
         ],
         "stays": [
           "p815 6629 against p0 4519"
-        ]
+        ],
+        "note": "the selector p50 turned the + way moves the ring p561 onto the legs' clutch gear p546. Each leg is the red 7L beam (p308, p309) of a four-bar: frame, the actuator's crossbar (Sub18), the leg, the link (Sub20), with the foot (Sub22) hanging on its lower end; the bent 6629s p669 and p672 (Sub19a, Sub19b) are braces fixed in the frame",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 728: the legs are the straight red 7L beams, as book 2 step 65 (page 78) builds them and page 79 shows them; the list had named the frame's bent braces. The selector's way for the legs is the + way (the ring locks the legs' clutch gear)"
+        }
       },
       {
         "does": "The front wheels and the four wheels on the two rear axles roll freely; nothing is driven from them.",
@@ -136,13 +148,14 @@
     ]
   },
   "generated": {
-    "commit": "f8f0b546",
+    "commit": "ea4c7712",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 27,
+    "seconds": 14,
     "counts": {
-      "works": 1,
-      "partly": 4,
+      "works": 3,
+      "partly": 2,
       "not checked": 1
     },
     "loose": [
@@ -166,8 +179,8 @@
         "result": "works",
         "turned": [
           [
-            1.26,
-            -1.26
+            1.23,
+            -1.23
           ]
         ],
         "rates": [
@@ -185,16 +198,16 @@
               0
             ],
             "p249 87761 against p0 4519": [
-              6.68e-8,
+              6.83e-8,
               15.6
             ],
             "p223 48989 against p0 4519": [
-              0.39,
-              7.8
+              0.389,
+              7.78
             ],
             "p224 48989 against p0 4519": [
-              0.39,
-              7.8
+              0.389,
+              7.78
             ],
             "p610 62271c01 against p0 4519": [
               0,
@@ -211,11 +224,11 @@
         "back": [
           [
             [
-              0.09,
+              0.08,
               0.09
             ],
             [
-              0.09,
+              0.08,
               0.09
             ]
           ]
@@ -223,11 +236,11 @@
         "torn": [
           [
             [
-              0.09,
+              0.08,
               0.09
             ],
             [
-              0.09,
+              0.08,
               0.09
             ]
           ]
@@ -244,19 +257,19 @@
             1,
             13,
             223,
-            1.26,
-            1.26
+            1.23,
+            1.23
           ],
           [
             0,
             -1,
             1,
             224,
-            1.26,
-            1.26
+            1.23,
+            1.23
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -278,11 +291,11 @@
             ],
             "p561 6539 against p558 3706": [
               0,
-              6.06e-43
+              1.45e-43
             ],
             "p558 3706 against p0 4519": [
               0,
-              2.35e-36
+              5.8e-36
             ]
           }
         ],
@@ -324,62 +337,55 @@
         ],
         "cause": "one-link-too-many",
         "onPlay": 1.07,
-        "seconds": 2.2
+        "seconds": 1.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            1.7,
+            0
           ]
-        ],
-        "still": [
-          "p547 6542b against p0 4519",
-          "p570 3648b against p0 4519",
-          "p611 62274c01 against p610 62271c01",
-          "p815 6629 against p0 4519",
-          "p825 6629 against p0 4519"
         ],
         "rates": [
           {
             "p579 32270 against p0 4519": [
               1,
-              1.89e-14
+              3.34e-14
             ],
             "p555 6589 against p0 4519": [
               1,
-              9.47e-15
+              1.25e-14
             ],
             "p562 32270 against p0 4519": [
               1.67,
-              1.52e-13
+              2.55e-19
             ],
             "p547 6542b against p0 4519": [
-              0,
-              5.65e-14
+              1.67,
+              2e-19
             ],
             "p570 3648b against p0 4519": [
-              0,
-              0
+              1.67,
+              8.36e-15
             ],
             "p611 62274c01 against p610 62271c01": [
-              0,
-              0
+              2.48e-8,
+              0.594
             ],
             "p815 6629 against p0 4519": [
-              0,
-              0
+              0.0238,
+              3.44
             ],
             "p825 6629 against p0 4519": [
+              0.0238,
+              3.44
+            ],
+            "p308 32524 against p0 4519": [
               0,
               0
             ],
-            "p669 6629 against p0 4519": [
-              0,
-              0
-            ],
-            "p672 6629 against p0 4519": [
+            "p309 32524 against p0 4519": [
               0,
               0
             ]
@@ -389,13 +395,15 @@
           {
             "p579 32270 against p0 4519": 1,
             "p555 6589 against p0 4519": 1,
-            "p562 32270 against p0 4519": 1.67
+            "p562 32270 against p0 4519": 1.67,
+            "p547 6542b against p0 4519": 1.67,
+            "p570 3648b against p0 4519": 1.67
           }
         ],
         "back": [
           [
             [
-              0,
+              0.03,
               0
             ],
             [
@@ -407,7 +415,7 @@
         "torn": [
           [
             [
-              0,
+              0.03,
               0
             ],
             [
@@ -417,86 +425,7 @@
           ]
         ],
         "why": [
-          "p50 32039, worked first, went 0.27 of 0.5"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "first-failed",
-        "onPlay": 0.23,
-        "seconds": 4.5
-      },
-      {
-        "result": "partly",
-        "turned": [
-          [
-            1.5,
-            0
-          ]
-        ],
-        "still": [
-          "p546 6542b against p0 4519",
-          "p584 94925 against p0 4519",
-          "p656 92695 against p654 92693c01",
-          "p669 6629 against p0 4519",
-          "p672 6629 against p0 4519"
-        ],
-        "rates": [
-          {
-            "p546 6542b against p0 4519": [
-              0,
-              6.26e-14
-            ],
-            "p584 94925 against p0 4519": [
-              0,
-              0
-            ],
-            "p656 92695 against p654 92693c01": [
-              0,
-              0
-            ],
-            "p669 6629 against p0 4519": [
-              0,
-              0
-            ],
-            "p672 6629 against p0 4519": [
-              0,
-              0
-            ],
-            "p815 6629 against p0 4519": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "why": [
-          "p669 6629 against p0 4519 is held by friction pins the control doesn't reach",
-          "p672 6629 against p0 4519 is held by friction pins the control doesn't reach",
-          "p50 32039, worked first, went -0.3 of -0.5"
+          "p50 32039, worked first, went -0.3 of -0.5; its catch shifted p561 6539.dat"
         ],
         "stop": [
           [
@@ -504,12 +433,78 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
+        "seconds": 3.5
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
         ],
-        "cause": "first-failed",
-        "onPlay": 0.27,
-        "seconds": 9.5
+        "rates": [
+          {
+            "p546 6542b against p0 4519": [
+              1.67,
+              1.42e-14
+            ],
+            "p584 94925 against p0 4519": [
+              1.67,
+              1.07e-18
+            ],
+            "p656 92695 against p654 92693c01": [
+              1.67,
+              1.39e-12
+            ],
+            "p308 32524 against p0 4519": [
+              2.81e-8,
+              1.01
+            ],
+            "p309 32524 against p0 4519": [
+              2.81e-8,
+              1.01
+            ],
+            "p815 6629 against p0 4519": [
+              0,
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "p546 6542b against p0 4519": 1.67,
+            "p584 94925 against p0 4519": 1.67
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p50 32039, worked first, went 0.27 of 0.5; its catch shifted p561 6539.dat"
+        ],
+        "seconds": 3.4
       },
       {
         "result": "partly",
@@ -805,20 +800,21 @@
             0.23
           ]
         ],
-        "seconds": 7.4
+        "onPlay": 0.5,
+        "seconds": 4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 807,
+    "peak": 820,
     "replay": {
-      "code": "93f0d594be43acb4967ed5bdda2aa59b19fc327cec038a36631eeb1069ecbe02",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f28596cfc63fcb55a858e43bca8b1147dbcaaf54b6cd180ac0a51cc95c6d9440"
+      "readings": "792d77acb45c27116c9c1533f10c31eba78d217d79571fefa16579438228879f"
     }
   }
 }

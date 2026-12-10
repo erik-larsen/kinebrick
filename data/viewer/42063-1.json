@@ -1,8 +1,8 @@
 {
   "set": "42063-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:48:22.622Z",
-  "load": 5.6,
+  "commit": "9d743e85",
+  "date": "2026-12-10T16:55:46.346Z",
+  "load": 4.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -164,7 +164,7 @@
           "went": {
             "p386 88517": [
               0,
-              119.54
+              119.53
             ],
             "p345 32278": [
               16.58,
@@ -240,14 +240,32 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "stopsJudged": [
+        {
+          "control": "p418 32016",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 21.37 degrees by hand (178/364, 178/363, ground: p426); kinds fork-steering"
+        },
+        {
+          "control": "p419 32016",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 21.44 degrees by hand (178/363, 178/364); kinds fork-steering"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 26
     },
     {
       "function": 2,
       "does": "Pushing the bike along turns the boxer engine: the rear wheel's 20 tooth bevel gear turns a 12 tooth bevel gear on a drive shaft that runs forward along the swing arm through two universal joints, and a 20 and 12 tooth gear pair turns the crankshaft, so the two pistons slide in and out of their cylinders on either side of the bike.",
       "verdict": "shown",
-      "msOneCall": 37,
-      "msNextCall": 10,
+      "msOneCall": 39,
+      "msNextCall": 12,
       "msPerStep": 6,
       "time": {
         "open": 2,
@@ -265,9 +283,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 305,
-          "msOneCall": 37,
-          "msNextCall": 9,
+          "ms": 297,
+          "msOneCall": 39,
+          "msNextCall": 12,
           "stops": [],
           "moved": {
             "p83 6589": [
@@ -297,7 +315,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 255,
+          "ms": 248,
           "msOneCall": 8,
           "msNextCall": 10,
           "stops": [],
@@ -396,8 +414,8 @@
       "function": 3,
       "does": "The front wheel rolls freely.",
       "verdict": "shown",
-      "msOneCall": 44,
-      "msNextCall": 10,
+      "msOneCall": 41,
+      "msNextCall": 9,
       "msPerStep": 11,
       "time": {
         "open": 2,
@@ -415,9 +433,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 509,
-          "msOneCall": 44,
-          "msNextCall": 10,
+          "ms": 513,
+          "msOneCall": 41,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         },
@@ -426,8 +444,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 229,
-          "msOneCall": 7,
+          "ms": 225,
+          "msOneCall": 8,
           "msNextCall": 9,
           "stops": [],
           "moved": {}
@@ -591,7 +609,7 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "seconds": 7
     },
     {
       "function": 5,
@@ -711,6 +729,23 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "stopsJudged": [
+        {
+          "control": "p72 14720",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 9.69 degrees by hand (119/195, 198/197)"
+        }
+      ],
+      "stopVerdict": "shown",
+      "byHand": {
+        "stop": "shown",
+        "why": "a swing arm on a shock absorber: a short travel is true",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196567.pdf#page=107"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 7
     }
   ]

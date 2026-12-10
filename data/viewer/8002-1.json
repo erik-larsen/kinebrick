@@ -1,8 +1,8 @@
 {
   "set": "8002-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:59:24.231Z",
-  "load": 4.4,
+  "commit": "9d743e85",
+  "date": "2026-12-10T17:13:02.787Z",
+  "load": 10,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,12 +11,12 @@
     "settle": true
   },
   "parts": 535,
-  "seconds": 46,
+  "seconds": 51,
   "functions": [
     {
       "function": 1,
       "does": "The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor.",
-      "verdict": "shown",
+      "verdict": "not shown",
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -105,22 +105,40 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "stopsJudged": [
+        {
+          "control": "p0 32009",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 1.9 degrees by hand (65/98, 204/249)"
+        }
+      ],
+      "stopVerdict": "not shown",
+      "byHand": {
+        "stop": "not shown",
+        "why": "the shell swings forward and down round the body to make the wheel, far past 0.08 rad",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=98"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "a collision stops a control: p0 32009: a travel of 0.2 rad or less each way, stopped at 1.9 degrees by hand (65/98, 204/249) (the shell swings forward and down round the body to make the wheel, far past 0.08 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=98)",
+      "seconds": 7
     },
     {
       "function": 2,
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 2,
-      "msPerStep": 13,
+      "msOneCall": 20,
+      "msNextCall": 3,
+      "msPerStep": 14,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p551 32073",
@@ -140,9 +158,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 70,
-          "msOneCall": 17,
-          "msNextCall": 2,
+          "ms": 85,
+          "msOneCall": 20,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p564 6536 against p305 32016": [
@@ -160,9 +178,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.126,
-          "ms": 35,
+          "ms": 39,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [
             "558/560"
           ],
@@ -206,16 +224,16 @@
             }
           ],
           "controlWent": [
-            56.48,
-            89.89
+            56.88,
+            90.69
           ],
           "moved": [
             "p564 6536 against p305 32016"
           ],
           "went": {
             "p564 6536 against p305 32016": [
-              89.31,
-              89.89
+              89.93,
+              90.69
             ]
           },
           "staysWent": {
@@ -242,7 +260,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 3,
@@ -256,7 +274,7 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -460,7 +478,25 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 11
+      "stopsJudged": [
+        {
+          "control": "p238 6632",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 32.22 degrees by hand (549/609, 204/249); kinds hinge: arms"
+        },
+        {
+          "control": "p250 6632",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 34.37 degrees by hand (540/846, 204/261); kinds hinge: arms"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 12
     },
     {
       "function": 5,
@@ -470,16 +506,16 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 17,
+      "msOneCall": 19,
       "msNextCall": 3,
-      "msPerStep": 42,
+      "msPerStep": 51,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p11 3707",
@@ -500,8 +536,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.065,
-          "ms": 54,
-          "msOneCall": 17,
+          "ms": 63,
+          "msOneCall": 19,
           "msNextCall": 3,
           "stops": [
             "16/45"
@@ -522,9 +558,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.689,
-          "ms": 90,
-          "msOneCall": 2,
-          "msNextCall": 2,
+          "ms": 96,
+          "msOneCall": 1,
+          "msNextCall": 3,
           "stops": [
             "24/118"
           ],
@@ -568,8 +604,8 @@
             }
           ],
           "controlWent": [
-            29.92,
-            39.1
+            30.31,
+            39.64
           ],
           "moved": [
             "p164 32310 against p0 32009",
@@ -577,12 +613,12 @@
           ],
           "went": {
             "p164 32310 against p0 32009": [
-              113.47,
-              39.1
+              114.97,
+              39.64
             ],
             "p182 32310 against p0 32009": [
-              113.47,
-              39.1
+              114.97,
+              39.64
             ]
           },
           "staysWent": {},
@@ -604,12 +640,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 6,
       "does": "The single back leg swings up over the back to close the wheel, and down again to stand on.",
-      "verdict": "shown",
+      "verdict": "not shown",
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -619,7 +655,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 4
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -698,7 +734,25 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "stopsJudged": [
+        {
+          "control": "p197 32310",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 0.36 degrees by hand (65/98, 204/249)"
+        }
+      ],
+      "stopVerdict": "not shown",
+      "byHand": {
+        "stop": "not shown",
+        "why": "the back leg swings up over the back, far past 0.06 rad",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=94"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "a collision stops a control: p197 32310: a travel of 0.2 rad or less each way, stopped at 0.36 degrees by hand (65/98, 204/249) (the back leg swings up over the back, far past 0.06 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=94)",
+      "seconds": 7
     }
   ]
 }

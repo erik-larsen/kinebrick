@@ -102,6 +102,8 @@ const SHORT = 0.2; // radians each way: a travel this short is compared with the
 // picture): data/viewer/judged.json, {"<set> <function>": {stop, why, page}}, stop "shown",
 // "not shown" or "not decided".
 const judged: Record<string, { stop: string; why: string; page?: string }> = existsSync('data/viewer/judged.json') ? JSON.parse(readFileSync('data/viewer/judged.json', 'utf-8')) : {};
+// The check's collision stops by function, as read (see checkStopsOf).
+const checkStopsRead = new Map<string, number[][]>();
 
 type Ref = { ref: string; part: number; against: number };
 const refOf = (ref: string): Ref => {
@@ -508,8 +510,19 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const asked = stepAsked > 0 ? stepAsked : process.env.KB_SWEEP_FULL === '1' || endlessPart(ref.split(' ').slice(1).join(' ')) ? Math.max(1.5, checkTurned) : checkTurned;
         if (!askedA.has(ref)) askedA.set(ref, [NaN, NaN]);
         askedA.get(ref)![wi] = asked;
+        // A step past the check's stop (the orchestrator's order of 2026-12-10, decision 723 (6b)):
+        // where a collision ended this way in the check (its record's collisionStops, by control and
+        // way), a turn that goes the whole of the check's travel is followed by one more call of one
+        // step, so that the viewer shows whether it stops there too. Asked only the check's travel,
+        // rounded to 0.01 rad, the turn met a short travel's stop only where the rounding went up
+        // (the 42077's doors, asked 0.08, went 0.077: stop seen; the 42108's function 7, asked 0.05:
+        // none). A second call, not a longer first one: a first step longer than the free travel is
+        // refused whole and the turn stops at 0 (ruling (A) of 2026-12-09), where the check's own
+        // travel goes. Not where the check's step is asked (stepAsked), which the strike ends.
+        const stopWay = wi === 0 ? 1 : -1;
+        const beyond = stepAsked <= 0 && ((g.collisionStops ?? []) as number[][]).some((c) => c[0] === ci && c[1] === stopWay) ? MAX_STEP : 0;
         const r = (await v.page.evaluate(
-          ({ control, asked, way, step, parts, dragEnd, withIt }) => {
+          ({ control, asked, beyond, way, step, parts, dragEnd, withIt }) => {
             const k = (window as any).kinebrick;
             const airLever = !!k.airPlay?.levers.some((v: any) => k.mech.bodyOf[v.lever] === k.mech.bodyOf[control]);
             const snap = k.kin.snapshot();
@@ -517,6 +530,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             const frame = k.mech.bodyOf.indexOf(0);
             const before = k.matrices().map((m: any) => m.clone());
             let went = 0;
+            let past: number | null = null; // the step past the check's stop, where made (see beyond)
             let how = 'turned';
             // One call of one step from the start pose, as a drag makes them (decision 258): what
             // the user waits for on the first pointer move. The measured turn's own first step, from
@@ -600,6 +614,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             else {
               try {
                 went = turn(way * asked);
+                if (beyond && Math.abs(went) >= asked - 1e-3) {
+                  const more: number = turn(way * beyond);
+                  past = more;
+                  went += more;
+                }
                 // A valve's lever (decision 574): the air's drive its place sets, run as the page's
                 // frames run it (AirPlay), half a second a frame, till every driven cylinder stops.
                 // The pins that hold a driven cylinder freed first, as the page's frame frees them
@@ -648,10 +667,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               nextCall = performance.now() - t1;
               k.kin.restore(snap);
             }
-            return { went, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt, gaveWay: (k.kin.stopsGivenWay ?? 0) - gaveWay, retakes: (k.kin.retakes ?? 0) - retakes, dropped };
+            return { went, past, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt, gaveWay: (k.kin.stopsGivenWay ?? 0) - gaveWay, retakes: (k.kin.retakes ?? 0) - retakes, dropped };
           },
-          { control, asked, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
-        )) as { went: number; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
+          { control, asked, beyond, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
+        )) as { went: number; past: number | null; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
         // The ways where the free-parts rule's holds gave way or it took the drag again (counts the
         // rule keeps; 0 without it), and how many samples of steps put back were dropped (decision
         // 498), on the error output.
@@ -668,7 +687,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // meets one on a long step and gets past it in shorter ones (the 8063's power take-off
         // went its full 1.5 rad, and its 60/106 was judged a stop of a part that turns without end).
         const seen = await v.stops();
-        const fellShort = Math.abs(went) < asked - 1e-3;
+        // Against the step past the check's stop too, where it was made (see beyond): went the whole
+        // of the check's travel and stopped in that step, the turn fell short of what it was asked.
+        const askedAll = asked + (r.past !== null ? beyond : 0);
+        const fellShort = Math.abs(went) < askedAll - 1e-3;
         const stops = fellShort ? seen : [];
         const passed = fellShort ? [] : seen;
         stops.forEach((s) => stopsA.add(s));
@@ -692,7 +714,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (shifted?.seen && (await v.reach(control)) >= 0 && (await v.aim(control))) await v.press({ shift: true, release: true });
           if (askedPins.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), askedPins);
         }
-        A.push({ control: ref, way, ...(shiftedOthers.length ? { shiftOthers: shiftedOthers } : {}), ...(shifted ? { shift: shifted } : {}), ...(askedPins.length ? { pinsAsked: askedPins } : {}), ...(r.shiftedRing ? { ringShifted: true } : {}), asked: round(asked), went: round(went), ms: Math.round(ms), msOneCall: r.oneCall === null ? null : Math.round(r.oneCall), ...(r.nextCall !== null ? { msNextCall: Math.round(r.nextCall) } : {}), stops, ...(passed.length ? { passed } : {}), moved: Object.fromEntries([...moves, ...stays].map((m: Ref, k: number) => [m.ref, moved[k]])) });
+        A.push({ control: ref, way, ...(shiftedOthers.length ? { shiftOthers: shiftedOthers } : {}), ...(shifted ? { shift: shifted } : {}), ...(askedPins.length ? { pinsAsked: askedPins } : {}), ...(r.shiftedRing ? { ringShifted: true } : {}), asked: round(askedAll), ...(r.past !== null ? { past: { asked: beyond, went: round(Math.abs(r.past)) } } : {}), went: round(went), ms: Math.round(ms), msOneCall: r.oneCall === null ? null : Math.round(r.oneCall), ...(r.nextCall !== null ? { msNextCall: Math.round(r.nextCall) } : {}), stops, ...(passed.length ? { passed } : {}), moved: Object.fromEntries([...moves, ...stays].map((m: Ref, k: number) => [m.ref, moved[k]])) });
       }
     }
     time.A += (Date.now() - tA) / 1000;
@@ -1012,11 +1034,42 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
     }, part);
     if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
     // (src/first-steps.ts: shiftOrTurnFirst, the same for the Mechanisms card's Play.)
-    const done = await v.page.evaluate(({ part, by, target }) => {
+    // A turned step (not a ring set by place or slid) is measured too, as the check notes it: how far
+    // its joint went, and the pair the collision stop met, if it went less than 0.9 of `by` (the
+    // 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam p604).
+    const { done, went, met } = await v.page.evaluate(({ part, by, target }) => {
       const k = (window as any).kinebrick;
-      return k.firstSteps.shiftOrTurnFirst(k, part, by, target);
+      const slide = !!k.setup.slideOf?.(part);
+      const link = k.kin.parentLink(k.mech.bodyOf[part]);
+      // The joint's turn; or, where a ring the step shifted worked the mechanism out afresh at the
+      // drag's end (the joint read after it is another joint, at 0), the part's own turn from its
+      // pose before and after (under half a turn, as a catch's lever goes).
+      const m0 = k.matrices()[part].clone();
+      const mech0 = k.mech;
+      const a0 = link ? k.kin.jointAngles[link.joint] : null;
+      const blockedBy = k.setup.blockedBy;
+      let met: number[] | null = null;
+      k.setup.blockedBy = () => {
+        const hit = blockedBy();
+        if (hit && !met) met = hit;
+        return hit;
+      };
+      let done: boolean;
+      try {
+        done = k.firstSteps.shiftOrTurnFirst(k, part, by, target);
+      } finally {
+        k.setup.blockedBy = blockedBy;
+      }
+      const turnOf = (a: any, b: any) => {
+        const e = a.clone().invert().multiply(b).elements;
+        return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
+      };
+      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[part]);
+      const name = (p: number) => `p${p} ${k.parts[p].name}`;
+      return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
     }, { part, by, target });
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
+    else if (went !== null && Math.abs(went) < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} turned ${Math.round(went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}`);
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)
     await frames(v.page);
@@ -1248,24 +1301,47 @@ function judgedByHand(fn: any, line: Record<string, any>): Record<string, any> {
 // part turns without end (then the function is not shown, however far its parts moved first), or
 // has an end with a travel of SHORT or less both ways (then the booklet decides, by hand, in
 // judged.json), or neither (the stop stands).
+// The check's collision stops for a function (its record's collisionStops: control by place, way,
+// the two parts, how far), read from the set's file; [] where it has none.
+function checkStopsOf(key: string): number[][] {
+  if (!checkStopsRead.has(key)) {
+    const [set, n] = key.split(' ');
+    const file = `data/sets/${set}.json`;
+    const stored = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')).generated?.functions?.[Number(n) - 1] : undefined;
+    checkStopsRead.set(key, (stored ? foundOf(stored)?.collisionStops : undefined) ?? []);
+  }
+  return checkStopsRead.get(key)!;
+}
+
 function judge(key: string, fn: any, line: Record<string, any>): Record<string, any> {
   const A = line.A as any[];
-  const stopped = [...new Set(A.filter((a) => a.stops.length).map((a) => a.control as string))];
+  const stoppedA = [...new Set(A.filter((a) => a.stops.length).map((a) => a.control as string))];
+  // A control that A's turn does not turn (0 each way: a part the viewer's turnPart can't take, which
+  // a hand pushes along), whose way a collision ends in the check: the hand's stops judge it (the
+  // orchestrator's order of 2026-12-10, decision 723 (6b)), as the step past the check's stop does
+  // for a control A turns. Its travel is the most the hand turned it (controlWent, degrees). The
+  // 8002's functions 1 and 6 and the 8285's function 5, judged not shown by hand, were recorded as
+  // shown, since A, turning nothing, met no stop.
+  const controls: string[] = [fn.control ?? []].flat();
+  const checkStops = checkStopsOf(key);
+  const byHandStops = ((line.B ?? []) as any[]).filter((b) => typeof b.control === 'string' && b.seen && b.stops?.length && !stoppedA.includes(b.control) && A.some((a) => a.control === b.control) && A.filter((a) => a.control === b.control).every((a) => Math.abs(a.went) < 0.01) && checkStops.some((c) => controls[c[0]] === b.control));
+  const stopped = [...stoppedA, ...byHandStops.map((b) => b.control as string)];
   if (!stopped.length) return line;
   const kinds: string[] = fn.mechanisms ?? [];
   const { kinds: endlessOnes, endless } = endlessKinds(kinds);
   const words = [...new Set(((fn.does as string).match(ENDLESS_WORDS) ?? []).map((w) => w.toLowerCase()))];
   const stopsJudged = stopped.map((control) => {
-    const ways = A.filter((a) => a.control === control);
-    const at = ways.filter((a) => a.stops.length).map((a) => `${a.way > 0 ? '+' : '-'}${Math.abs(a.went)} rad (${a.stops.join(', ')})`).join('; ');
-    const short = ways.every((a) => Math.abs(a.went) <= SHORT);
+    const hand = byHandStops.find((b) => b.control === control);
+    const ways = hand ? [] : A.filter((a) => a.control === control);
+    const at = hand ? `${hand.controlWent[1]} degrees by hand (${hand.stops.join(', ')})` : ways.filter((a) => a.stops.length).map((a) => `${a.way > 0 ? '+' : '-'}${Math.abs(a.went)} rad (${a.stops.join(', ')})`).join('; ');
+    const short = hand ? hand.controlWent[1] <= (SHORT * 180) / Math.PI : ways.every((a) => Math.abs(a.went) <= SHORT);
     // Judged so only where the stopped control is itself a part that turns without end
     // (endlessPart, decision 282): a lever at the end of its travel stands.
     // A ground stop (a part would go below the ground) is named as one, not as two parts that met.
-    const ground = ways.some((a) => a.stops.some((x: string) => x.startsWith('ground')));
-    if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
-    if (short) return { control, judged: 'to compare with the booklet', why: `a travel of ${SHORT} rad or less each way, stopped at ${at}` };
-    return { control, judged: 'stands', why: `stopped at ${at}; kinds ${kinds.join(', ') || 'none'}` };
+    const ground = hand ? hand.stops.some((x: string) => x.startsWith('ground')) : ways.some((a) => a.stops.some((x: string) => x.startsWith('ground')));
+    if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
+    if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${SHORT} rad or less each way, stopped at ${at}` };
+    return { control, judged: 'stands', ...(hand ? { byHand: true } : {}), why: `stopped at ${at}; kinds ${kinds.join(', ') || 'none'}` };
   });
   const byHand = judged[key];
   let stopVerdict = stopsJudged.some((s) => s.judged === 'not shown') ? 'not shown' : stopsJudged.some((s) => s.judged === 'to compare with the booklet') ? 'not decided' : 'shown';

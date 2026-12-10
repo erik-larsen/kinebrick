@@ -105,10 +105,10 @@
     ]
   },
   "generated": {
-    "commit": "9fd595c3",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 9,
+    "seconds": 8,
     "counts": {
       "partly": 3,
       "works": 2,
@@ -182,7 +182,7 @@
         ],
         "cause": "not-driven",
         "detail": "p651 57518",
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -245,7 +245,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p521 57519",
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -335,7 +335,7 @@
             "p524 57519"
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -505,13 +505,13 @@
           [],
           []
         ],
-        "seconds": 4
+        "seconds": 3.3
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "With the aim joint of decision 712 the check pushes the body on its hinge and counts it as working, but it turns only 0.02 rad each way before a collision stops it (parts 400 and 558 one way, 414 and 627 the other). A hinge that opens about one degree is not shown as working. Held until the collision is traced.",
-          "date": "2026-12-09"
+          "reason": "The body turns only 0.02 rad each way before a collision stops it. Traced on 2026-12-10 (decision 727): no part is misplaced. Down, the pin p558 rests on the battery box p400, the true rest. Up, the rear panel p627, which hangs on its own free hinge, rests against the IR receiver p414; in the real model the receiver pushes the panel aside as the body rises, but the solver does not let a contact push a free part. With the panel swung clear first the body tilts up its whole way. A hinge that opens about one degree is not shown as working. Held until a freely hanging part gives way at a contact (the rule kept for the solver owner).",
+          "date": "2026-12-10"
         },
         "found": {
           "result": "works",
@@ -588,7 +588,7 @@
               0.02
             ]
           ],
-          "seconds": 0.6
+          "seconds": 0.5
         }
       },
       {
@@ -596,11 +596,11 @@
         "seconds": 0
       }
     ],
-    "peak": 436,
+    "peak": 449,
     "replay": {
-      "code": "bad85e3cf98afe9769feab363a7ba476a04ce1e9b162ddee7622919f942431ff",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "73e5615fbb2eed152d36631067ac5119c35d4fbf12bd02a77cbba29fa287aac3",
+      "holds": "5924345cc5c33539c8e01e7b718993e72301364cb509e44f0156b0692804a1f9",
       "plan": "one",
       "readings": "0841365cf819d418e244866e6e2baa58350c20df14e00a5fef8df99508a167d4"
     }

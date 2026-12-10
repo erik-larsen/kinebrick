@@ -136,13 +136,14 @@
     ]
   },
   "generated": {
-    "commit": "9fd595c3",
+    "commit": "9d743e85",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-10",
     "seconds": 5,
     "counts": {
-      "works": 3,
-      "partly": 3,
+      "partly": 5,
+      "works": 1,
       "skipped": 3
     },
     "loose": [
@@ -165,73 +166,80 @@
     ],
     "functions": [
       {
-        "result": "works",
-        "turned": [
-          [
-            0.02,
-            -0.08
-          ]
-        ],
-        "rates": [
-          {
-            "p0 32009 against p305 32016": [
-              0.596,
-              154
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0.01,
-              0
-            ],
+        "result": "partly",
+        "hold": {
+          "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. Part 287 is in a body that hangs freely on what moves. A shell that moves two degrees is not shown as working. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
               0.02,
-              0
+              -0.08
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.01,
-              0
-            ],
-            [
-              0.02,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            65,
-            98,
-            0.02,
-            0.02
           ],
-          [
-            0,
-            -1,
-            280,
-            287,
-            0.08,
-            0.08
-          ]
-        ],
-        "seconds": 1
+          "rates": [
+            {
+              "p0 32009 against p305 32016": [
+                0.596,
+                154
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0.01,
+                0
+              ],
+              [
+                0.02,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.01,
+                0
+              ],
+              [
+                0.02,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              65,
+              98,
+              0.02,
+              0.02
+            ],
+            [
+              0,
+              -1,
+              280,
+              287,
+              0.08,
+              0.08
+            ]
+          ],
+          "seconds": 0.9
+        }
       },
       {
         "result": "works",
@@ -293,7 +301,7 @@
             0.1
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -546,7 +554,7 @@
         ],
         "cause": "not-driven",
         "detail": "p619 6536 against p238 6632",
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -622,77 +630,84 @@
               0.07
             ]
           ],
-          "seconds": 0.3
+          "seconds": 0.2
         }
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.01,
-            -0.06
-          ]
-        ],
-        "rates": [
-          {
-            "p197 32310 against p0 32009": [
-              1,
-              202
+        "result": "partly",
+        "hold": {
+          "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Part 287 is in a body that hangs freely on what moves. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.01,
+              -0.06
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0.06,
-              0.01
-            ],
-            [
-              0.2,
-              0.04
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.06,
-              0.01
-            ],
-            [
-              0.2,
-              0.04
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            65,
-            98,
-            0.01,
-            0.01
           ],
-          [
-            0,
-            -1,
-            280,
-            287,
-            0.06,
-            0.06
-          ]
-        ],
-        "seconds": 0.8
+          "rates": [
+            {
+              "p197 32310 against p0 32009": [
+                1,
+                202
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0.06,
+                0.01
+              ],
+              [
+                0.2,
+                0.04
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.06,
+                0.01
+              ],
+              [
+                0.2,
+                0.04
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              65,
+              98,
+              0.01,
+              0.01
+            ],
+            [
+              0,
+              -1,
+              280,
+              287,
+              0.06,
+              0.06
+            ]
+          ],
+          "seconds": 0.8
+        }
       },
       {
         "result": "skipped",
@@ -707,11 +722,11 @@
         "seconds": 0
       }
     ],
-    "peak": 480,
+    "peak": 487,
     "replay": {
-      "code": "bad85e3cf98afe9769feab363a7ba476a04ce1e9b162ddee7622919f942431ff",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "dbd0d7bdf6d1509767315d7977184f3096e7868d80546aed5b539895d6f6cb04",
+      "holds": "b98b1e9d1b71a6ab287800ed57332a14ed8d30ed0b5015d64b88025ffa4eefcd",
       "plan": "one",
       "readings": "edff5a2c1016f90d9c12e242dc3d7ee9f6abee8dc2e479391426617b9ec9debb"
     }

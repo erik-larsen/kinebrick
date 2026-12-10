@@ -658,6 +658,21 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return turned;
   };
   const round = (x: number) => Math.round(x * 100) / 100;
+  // A first step that turns a body's joint `by` (see workWay, checkByLever): turned with the collision
+  // test on, as the viewer takes a first step (k.firstSteps). Without it the 42108's boom knob went
+  // its whole -16 rad and lifted the hook through the bumper beam p604 it is caught on, where the
+  // viewer stops at -3.5 (ruled 2026-12-10). A step that stops short is noted in `why`: how far it
+  // went, of how much, and the pair that stopped it. How far it went.
+  const turnFirst = (ref: string, body: number, by: number, why: string[]) => {
+    stopping = collide ? collisionsNow() : null;
+    stoppedBy = null;
+    const went = kin.parentLink(body) ? turn(body, by) : 0;
+    const met = stoppedBy as [number, number] | null;
+    stopping = null;
+    stoppedBy = null;
+    if (Math.abs(went) < 0.9 * Math.abs(by)) why.push(`${ref}, worked first, went ${round(went)} of ${by}${met ? `, stopped by p${met[0]} ${parts[met[0]].name} against p${met[1]} ${parts[met[1]].name}` : ''}`);
+    return went;
+  };
   // To 3 significant figures.
   const sig = (x: number) => Number(x.toPrecision(3));
   // Where a part is against a body (its place and pose).
@@ -1137,11 +1152,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.reset();
       return r;
     };
-    for (const f of fn.first ?? []) {
-      const b = worked(part(f.control));
-      const went = kin.parentLink(b) ? turn(b, (f.by ?? 0)) : 0;
-      if (Math.abs(went) < 0.9 * Math.abs((f.by ?? 0))) why.push(`${f.control}, worked first, went ${round(went)} of ${(f.by ?? 0)}`);
-    }
+    for (const f of fn.first ?? []) turnFirst(f.control, worked(part(f.control)), f.by ?? 0, why);
     // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
     // fused to the frame by their pins as read): those pins found by trying them, as for a control
     // (see pinTrial), in the model as it stands after the first steps, for each place.
@@ -1476,6 +1487,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         }
       }
       const whyBefore = why.length;
+      // The notes of first steps that stopped short with their catch's ring shifted (see below).
+      const shiftedFirst = new Set<string>();
       for (const first of fn.first ?? []) {
         const p = part(first.control);
         if (first.slide) {
@@ -1532,11 +1545,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             freedPins = Math.max(freedPins, freed.size);
           }
         }
-        const b = worked(p);
-        const went = kin.parentLink(b) ? turn(b, (first.by ?? 0)) : 0;
-        if (Math.abs(went) < 0.9 * Math.abs((first.by ?? 0))) why.push(`${first.control}, worked first, went ${round(went)} of ${(first.by ?? 0)}`);
-        // A catch it turned shifts its ring.
+        const notesBefore = why.length;
+        turnFirst(first.control, worked(p), first.by ?? 0, why);
+        // A catch it turned shifts its ring. A catch lever stopped short at its catch, with its ring
+        // shifted, did what the step is for (the 42082's p3557, -0.51 of -0.6, shifts ring p2495): its
+        // note says so, and it doesn't count as a step that failed.
         const shifts = catchShifts(placedNow(), table, catches);
+        if (shifts.size && why.length > notesBefore) {
+          why[why.length - 1] += `; its catch shifted ${[...shifts.keys()].map((r) => `p${r} ${parts[r].name}`).join(', ')}`;
+          shiftedFirst.add(why[why.length - 1]);
+        }
         if (shifts.size) shiftTo(shifts);
         // Otherwise, if it brought gears together or apart (the 952's harrow lowered onto its
         // power take-off), the mechanism is worked out afresh from where everything now is.
@@ -1599,7 +1617,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // The function can't work then, whatever the drag does: before, the 9395 Pick-Up Tow Truck's
       // winch passed with its selector lever turned 0.07 rad of 0.3, the winch's parts moving
       // without it (2026-11-20).
-      const firstShort = why.length > whyBefore;
+      const firstShort = why.slice(whyBefore).some((w) => !shiftedFirst.has(w));
       const early: Explained | null = loosePart !== undefined ? { cause: 'loose-part', detail: name(loosePart) } : firstShort ? { cause: 'first-failed' } : !trackRead ? { cause: 'track-not-read' } : null;
       if (!trackRead) why.push(tracks.length && tracks.every((l) => l.wheels.length > 0) ? 'no track is read round a control or a part the function lists' : tracks.length ? `${tracks.filter((l) => !l.wheels.length).length} of the ${tracks.length} tracks run round no wheel` : 'no track is read');
       const nothing = (explained: Explained) => ({ works: false, pushed: false, judged: 0, turned: [0, 0] as [number, number], still: moves.map((m) => m.ref), moved: [] as string[], something: false, rates: {}, expected: {}, off: [] as string[], back: [] as [number, number][], torn: [] as [number, number][], free: [] as boolean[], strayed: [] as string[], lock: null as [number, number, Stop][] | null, stop: [null, null] as (Halt | null)[], explained: explained as Explained | null, movedParts: [] as string[], explainStill: (() => explained) as (still: string[]) => Explained | null });
