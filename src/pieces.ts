@@ -11,9 +11,15 @@ import type { Kinematics } from './kinematics.ts';
 // it's turned or a piece falls short, and then the rest in one call. How far it turned.
 export function* turnInPieces(kin: Kinematics, joint: number, angle: number, allowed: () => boolean, slice: number): Generator<void, number> {
   if (!(slice < Math.abs(angle))) return kin.turnJoint(joint, angle, allowed);
+  // The pieces on the whole call's own grid: as many equal pieces as the whole call's steps of
+  // `slice` (angle / ceil(angle / slice)), so each ends where a step of the whole turn ends. Cut at a
+  // fixed `slice`, the last piece was short and the 42070's first steps ended up to 1.2 degrees from
+  // the whole turn; on the grid its fn6 matches it and fn1 is 0.16 degrees off (the solver owner,
+  // 2026-12-09).
+  const size = Math.abs(angle) / Math.ceil(Math.abs(angle) / slice);
   let turned = 0;
   for (;;) {
-    const piece = Math.sign(angle) * Math.min(slice, Math.abs(angle - turned));
+    const piece = Math.sign(angle) * Math.min(size, Math.abs(angle - turned));
     const went = kin.turnJoint(joint, piece, allowed);
     turned += went;
     if (Math.abs(angle - turned) < 1e-12) return turned;
