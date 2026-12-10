@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { aimJoint, holdForPush, jointsToStanding, leastSquares, LEAST_PUSH_STEP, pointDirections as directionsOf, pushStepToContact, wayOnJoint } from './push.ts';
+import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
@@ -178,7 +178,7 @@ interface Drag {
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
-  endState: ReturnType<Kinematics['snapshot']> | null; // where everything stood when the drag last met something (a stop, a limit), until anything moves (see turnOwed, pushTowards)
+  endState: ReturnType<Kinematics['snapshot']> | null; // where everything stood when a turn of the drag last met something (a stop, a limit), until anything moves (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
   stillMode: boolean | null; // whether this push keeps them still, decided at its first step (push only; see freePushStep)
@@ -682,48 +682,23 @@ export function setUpInteraction(s: InteractionSetup) {
         if (!step) return 'none';
         stills.push(step.still);
         const before = s.kin.snapshot();
-        // A step refused for a collision is tried again at half the size, down to a sixteenth, so the
-        // part stops at what it meets and not up to a step short (as the check's push steps, see
-        // pushStepToContact); not one refused at an end of travel. Nor where the drag already stands
-        // at what it met (see endState): an end met stays an end, and the pointer held on past it pays
-        // one try a frame, as before, not five. Nor before the drag has moved: a first step refused
-        // stops it where it began, as a turn's does (see Kinematics.turnJoint).
-        const atEnd = (d.endState !== null && Kinematics.sameState(d.endState, before)) || Kinematics.sameState(d.startState, before);
         s.kin.advance(step.motion, 1);
         if (allowed()) return 'moved';
-        const limit = s.kin.atLimit() !== null;
         s.kin.restore(before);
-        if (atEnd || limit) return 'blocked';
-        // Closing on what it met: half the step, then half that, each taken where it can be, and the
-        // push ends there, inside the refused step (as pushStepToContact).
-        let met = false;
-        for (let size = 1 / 2; size >= LEAST_PUSH_STEP / MAX_STEP; size /= 2) {
-          const here = s.kin.snapshot();
-          s.kin.advance(step.motion, size);
-          if (allowed()) {
-            met = true;
-            continue;
-          }
-          const end = s.kin.atLimit() !== null;
-          s.kin.restore(here);
-          if (end) break;
-        }
-        return met ? 'met' : 'blocked';
+        return 'blocked';
       };
       const allowed = () => {
         const pair = s.blockedBy();
         pairs.push(pair);
         return pair === null;
       };
-      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved' || h === 'met') : take(allowed);
-      if (stills.length) d.stillMode ??= how === 'moved' || how === 'met' ? stills[stills.length - 1] : stills[0];
+      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
+      if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
-      // Refused, or closed on what it met: the pair it met first is shown, and the push ends there.
-      const pair = how === 'moved' ? null : pairs.find((p) => p !== null) ?? null;
+      const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
       if (pair) {
         if (!quiet) s.appearance.flashBlocked(pair);
-        d.endState = s.kin.snapshot();
         return true;
       }
     }
@@ -1396,26 +1371,20 @@ export function setUpInteraction(s: InteractionSetup) {
         const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]));
         if (way) push.dir.copy(way.dot(push.dir) >= 0 ? way : way.negate());
         const step = Math.min(MAX_STEP, distance - moved);
-        // Cut short where it meets something, to stop at it (see pushStepToContact).
-        const { how: went, step: taken } = pushStepToContact(s.kin, body, push.grabStart, push.dir, step, () => {
+        const went = pushStep(s.kin, body, push.grabStart, push.dir, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
           return !pair;
-        }, motorMoved || moved > 1e-9);
-        // Closed on what it met (see pushStepToContact): as far as it went, and there it ran into it.
-        if (went === 'met') {
-          moved += taken;
-          motorMoved = true;
-        }
+        });
         if (went !== 'moved') {
           stuck = true;
-          if (went === 'blocked' || went === 'met') {
+          if (went === 'blocked') {
             ranInto = true;
             attempt = 2; // ran into something: fresh holds won't help
           }
           break;
         }
-        moved += taken;
+        moved += step;
         motorMoved = true;
       }
     }

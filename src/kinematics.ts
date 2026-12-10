@@ -5140,8 +5140,8 @@ export class Kinematics {
       // Closing on a contact: a step taken is followed by one half its size, down to the least, and
       // the turn ends there, inside the step that was refused, at what it met. Not on in steps of
       // the smaller size: they may pass where the refused step met something by another path, one the
-      // way back in whole steps does not take (the 8002's back leg, pushed on 0.15 rad past its stop
-      // that way, a free axle turned 122 degrees and left there).
+      // way back in whole steps does not take (as a push did, halved the same way: the 8002's back
+      // leg went on 0.15 rad past its stop, a free axle turned 122 degrees and was left there).
       if (closing) {
         if (most / 2 < LEAST_TURN_STEP) {
           if (TRACE) trace({ event: 'stopped', joint, turned, why: 'met' });

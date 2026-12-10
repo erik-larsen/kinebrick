@@ -87,7 +87,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, pointDirections, pushStepToContact, wayOnJoint } from '../src/push.ts';
+import { aimJoint, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
@@ -837,12 +837,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const dir = axis.clone().transformDirection(kin.poses[other]).multiplyScalar(Math.sign(amount));
       const step = Math.min(PUSH_STEP, Math.abs(amount) - Math.abs(along() - start));
       const before = along();
-      const { how, step: taken } = pushStepToContact(kin, body, grab, dir, step, mayGo, Math.abs(along() - start) > 1e-9);
+      const how = pushStep(kin, body, grab, dir, step, mayGo);
       if (how === 'stuck' && raiseScrub()) {
         if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
         continue;
       }
-      if (how !== 'moved' && how !== 'met') {
+      if (how !== 'moved') {
         halt = how === 'blocked' ? 'limit' : 'stuck';
         break;
       }
@@ -855,13 +855,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       was = is;
       // A step that moved, but hardly along the slide (the push carries the body and what it
       // slides on along together), would go on for ever: it is stuck.
-      if (Math.abs(along() - before) < 0.01 * taken) {
+      if (Math.abs(along() - before) < 0.01 * step) {
         halt = 'stuck';
-        break;
-      }
-      // Closed on what it met (see pushStepToContact): it ends there.
-      if (how === 'met') {
-        halt = 'limit';
         break;
       }
     }
@@ -926,12 +921,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         break;
       }
       dir.normalize().multiplyScalar(Math.sign(amount));
-      const { how, step } = pushStepToContact(kin, body, grab, dir, PUSH_STEP, mayGo, length > 0);
-      if (how !== 'moved' && how !== 'met') {
+      const how = pushStep(kin, body, grab, dir, PUSH_STEP, mayGo);
+      if (how !== 'moved') {
         halt = how === 'blocked' ? 'limit' : 'stuck';
         break;
       }
-      length += step;
+      length += PUSH_STEP;
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -939,11 +934,6 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         went[k][1] += at[p.part].clone().applyMatrix4(is[k]).distanceTo(at[p.part].clone().applyMatrix4(was[k]));
       });
       was = is;
-      // Closed on what it met (see pushStepToContact): it ends there.
-      if (how === 'met') {
-        halt = 'limit';
-        break;
-      }
     }
     kin.letGoAfterDrag();
     return { turned: turnedNow(), went, halt, pushed: null };
@@ -1009,10 +999,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // wayOnJoint), as a hand follows a door round, and not along the line it first went.
       const way = wayOnJoint(kin, body, grabNow(), aim >= 0 ? aim : undefined);
       if (way) dir.copy(way.dot(dir) >= 0 ? way : way.negate());
-      const asked = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
+      const step = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
       const angleWas = kin.jointAngles[joint];
-      const { how, step } = pushStepToContact(kin, body, grab, dir, asked, mayGo, length > 0);
-      if (how !== 'moved' && how !== 'met') {
+      const how = pushStep(kin, body, grab, dir, step, mayGo);
+      if (how !== 'moved') {
         halt = how === 'blocked' ? 'limit' : kin.jointMotion(joint, false) === null ? 'no motion' : 'stuck';
         break;
       }
@@ -1029,11 +1019,6 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const ownIs = relative(own.part, own.body, kin.poses);
       ownTurned += angle(ownWas, ownIs);
       ownWas = ownIs;
-      // Closed on what it met (see pushStepToContact): it ends there.
-      if (how === 'met') {
-        halt = 'limit';
-        break;
-      }
     }
     // The whole length was pushed, and the control didn't turn as far as it should.
     if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'stuck';
@@ -1843,8 +1828,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (Math.abs(slid - should[k]) > RATE_OFF * should[k] + STROKE_OFF) off.push(p.m.ref);
         });
         // There and back: worked back as far as it went, as a new drag. However little that is: a
-        // way that met a stop at once goes part of a step to it (see Kinematics.turnJoint), and
-        // what that moved must come home too. (Worked back only from 0.01 rad on, the 42110's bonnet,
+        // way that closes on a contact ends part of a step on (see Kinematics.turnJoint), and what
+        // that moved must come home too. (Worked back only from 0.01 rad on, the 42110's bonnet,
         // 0.008 rad to its stop, was left there, 2.35 LDU out.)
         const there = kin.snapshot();
         const away = (x: number) => Math.abs(x) > 1e-9;
