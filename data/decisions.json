@@ -5,9 +5,9 @@
       "moved": "2026-12-08"
     },
     "preview": {
-      "works": 770,
+      "works": 781,
       "partly": 219,
-      "no": 57,
+      "no": 63,
       "functions": 1225
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -1650,6 +1650,11 @@
       "date": "2026-12-10",
       "n": "731",
       "what": "The 852 helicopter's skids stand fixed, as you reported they should: each skid's diagonal brace missed its pin on the cabin by 1.1 LDU in the model file (a stress fit of the real parts), so it was not joined and the skids could swing. A new general reading rule joins such a brace to its pin; it reaches six models and also makes the 8862's loader arms work. A drag on the skid now moves it 0 LDU. Still open: the viewer says \"the mechanism is jammed\" on that drag, where a rigid part should simply not move; and the pitch stick's difficulty, which could not be reproduced. Counts: 770 work, 219 partly, 57 do not, of 1,225."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "732",
+      "what": "A function that says a part stands fixed (a skid, a cab, a frame) is now tested: each such part is pushed and must not move. Before, these 17 functions were never checked, which is how the 852's loose skids passed. 11 of them work and are shown; 6 do not, and each names a part that our reading leaves loose (in the 8062, 8841, 8850, 8859, 8868 and 42021). So the count of working functions rises to 781 and the count of those that do not work to 63; both are functions that were \"not checked\" before."
     }
   ]
 }
