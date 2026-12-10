@@ -3,6 +3,11 @@
 // (decision 699's stage 2) both use these, so that the two do them alike. Moved here from the sweep
 // unchanged. `k` is the viewer as window.kinebrick gives it (mech, kin, setup, interaction,
 // matrices, pushStep, pointDirections, placeToward, catchOf, catchShiftsNow).
+// Each is written as steps (a generator, see src/pieces.ts) that pause between pieces of a turn or
+// a slide: the sweep runs them straight through and whole (`slice` Infinity, the functions below
+// without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
+
+import { runSteps, turnInPieces } from './pieces.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
 // (setup.slideOnAxle), then a drag along it, which pushes its slide joint, `by` LDU along the
@@ -10,6 +15,11 @@
 // viewer's collision stop; the drag's end reads the model where it now is (afterSlide). How far it
 // went, or null if it can't slide.
 export function slideFirst(k: any, part: number, by: number): number | null {
+  return runSteps(slideFirstSteps(k, part, by, false));
+}
+
+// slideFirst, with a pause after each of its 1 LDU steps where `pause`.
+export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, number | null> {
   if (!k.setup.slideOnAxle?.(part)) return null;
   // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree
   // (the 42078's lock bar's closes a loop, and the body has no parent link). A user's drag of such
@@ -29,12 +39,16 @@ export function slideFirst(k: any, part: number, by: number): number | null {
   const directions = k.pointDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
-  while (moved < Math.abs(by) - 1e-9) {
-    const step = Math.min(1, Math.abs(by) - moved);
-    if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') break;
-    moved += step;
+  try {
+    while (moved < Math.abs(by) - 1e-9) {
+      const step = Math.min(1, Math.abs(by) - moved);
+      if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') break;
+      moved += step;
+      if (pause && moved < Math.abs(by) - 1e-9) yield;
+    }
+  } finally {
+    k.kin.letGoAfterDrag();
   }
-  k.kin.letGoAfterDrag();
   k.setup.onDragEnded();
   return moved;
 }
@@ -56,6 +70,12 @@ export function heldByPins(k: any, part: number): boolean {
 // place at which it stands against that part (the viewer's placeToward). Else the part's joint
 // turned `by`. Whether it was done.
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
+  return runSteps(shiftOrTurnFirstSteps(k, part, by, target, Infinity));
+}
+
+// shiftOrTurnFirst, its turns in pieces of `slice` radians with a pause after each (and after each
+// of a catch's small turns, where `slice` is finite).
+export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number): Generator<void, boolean> {
   const slide = k.setup.slideOf?.(part);
   if (slide) {
     const wanted = target !== null ? k.placeToward(part, target) : slide.position + by;
@@ -73,6 +93,7 @@ export function shiftOrTurnFirst(k: any, part: number, by: number, target: numbe
       for (const way of [1, -1]) {
         const snap = k.kin.snapshot();
         for (let turned = 0; turned < 1.6; turned += 0.02) {
+          if (turned > 0 && slice < Infinity) yield;
           k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
           const went = k.kin.turnJoint(link.joint, way * 0.02, () => k.setup.blockedBy() === null);
           k.kin.letGoAfterDrag();
@@ -96,15 +117,18 @@ export function shiftOrTurnFirst(k: any, part: number, by: number, target: numbe
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
   if (k.kin.turnsLikeAKnob(body)) {
-    k.interaction.turnPart(part, by, k.setup.camera.position);
-    if (Math.sign(k.kin.jointAngles[link.joint] - a0) !== Math.sign(by)) k.interaction.turnPart(part, -2 * by, k.setup.camera.position);
+    yield* k.interaction.turnPartSteps(part, by, k.setup.camera.position, slice);
+    if (Math.sign(k.kin.jointAngles[link.joint] - a0) !== Math.sign(by)) yield* k.interaction.turnPartSteps(part, -2 * by, k.setup.camera.position, slice);
   } else {
     // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its joint
     // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,
     // with the viewer's own collision stop (decision 267's look at the 8110's catches).
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-    k.kin.turnJoint(link.joint, by, () => k.setup.blockedBy() === null);
-    k.kin.letGoAfterDrag();
+    try {
+      yield* turnInPieces(k.kin, link.joint, by, () => k.setup.blockedBy() === null, slice);
+    } finally {
+      k.kin.letGoAfterDrag();
+    }
   }
   // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
   const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
