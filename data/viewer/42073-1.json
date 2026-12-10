@@ -1,8 +1,8 @@
 {
   "set": "42073-1",
-  "commit": "d0a1eea2",
-  "date": "2026-12-10T09:32:13.105Z",
-  "load": 4.8,
+  "commit": "9d743e85",
+  "date": "2026-12-10T16:58:57.404Z",
+  "load": 5.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,14 @@
     "settle": true
   },
   "parts": 138,
-  "seconds": 53,
+  "seconds": 54,
   "functions": [
     {
       "function": 1,
       "does": "The rear wheels turn together on the axle through the pull-back motor: pulled back along the ground they wind it up, and let go the motor drives the car forward.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msNextCall": 1,
+      "msOneCall": 10,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
-          "msOneCall": 7,
-          "msNextCall": 1,
+          "ms": 38,
+          "msOneCall": 10,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p61 3708": [
@@ -64,7 +64,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 22,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -92,7 +92,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 19,
+          "ms": 24,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -120,7 +120,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 18,
+          "ms": 20,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -262,13 +262,13 @@
           "stops": []
         }
       ],
-      "seconds": 21
+      "seconds": 22
     },
     {
       "function": 2,
       "does": "The front wheels roll freely on their axle.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "msOneCall": 8,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -287,8 +287,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 33,
-          "msOneCall": 7,
+          "ms": 35,
+          "msOneCall": 8,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -303,7 +303,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -319,7 +319,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 20,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -335,7 +335,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 18,
+          "ms": 21,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -440,8 +440,8 @@
     {
       "function": 3,
       "does": "When the car runs into a wall, the red lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car.",
-      "verdict": "not decided",
-      "msOneCall": 6,
+      "verdict": "not shown",
+      "msOneCall": 7,
       "msNextCall": 1,
       "msPerStep": 2,
       "time": {
@@ -475,8 +475,8 @@
             "went": 0
           },
           "went": 0.2,
-          "ms": 11,
-          "msOneCall": 6,
+          "ms": 14,
+          "msOneCall": 7,
           "msNextCall": 1,
           "stops": [
             "38/129"
@@ -497,7 +497,7 @@
             "went": 0
           },
           "went": -0.08,
-          "ms": 3,
+          "ms": 4,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [
@@ -566,16 +566,16 @@
           "why": "a travel of 0.2 rad or less each way, stopped at +0.2 rad (38/129); -0.08 rad (37/38)"
         }
       ],
-      "stopVerdict": "not decided",
+      "stopVerdict": "not shown",
       "byHand": {
-        "stop": "not decided",
-        "why": "the lever knocked back must flip the bonnet off; whether 0.2 rad does it is not seen in the picture",
+        "stop": "not shown",
+        "why": "knocking the bonnet off its half pins needs force; the lever stops at the bonnet (decision 729)",
         "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6227047.pdf#page=52"
       },
       "moved": {
         "verdict": "shown"
       },
-      "why": "not decided: p38 32140: a travel of 0.2 rad or less each way, stopped at +0.2 rad (38/129); -0.08 rad (37/38)",
+      "why": "a collision stops a control: p38 32140: a travel of 0.2 rad or less each way, stopped at +0.2 rad (38/129); -0.08 rad (37/38) (knocking the bonnet off its half pins needs force; the lever stops at the bonnet (decision 729), https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6227047.pdf#page=52)",
       "seconds": 11
     }
   ]

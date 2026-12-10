@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 57 of the 186 surveyed sets, by 79 functions. Kinebrick: 44 works, 30 partly, 3 no, 1 skipped, 1 not checked.
+Used in 57 of the 186 surveyed sets, by 79 functions. Kinebrick: 42 works, 32 partly, 3 no, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -258,11 +258,11 @@ Each detail by the set it first appears in.
 
 **2018, [42072 WHACK!](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42072-1)**
 
-- *bonnet flick:* When the car runs into a wall, the lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car. (works)
+- *bonnet flick:* When the car runs into a wall, the lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car. (partly)
 
 **2018, [42073 BASH!](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42073-1)**
 
-- *bonnet flick:* When the car runs into a wall, the red lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car. (works)
+- *bonnet flick:* When the car runs into a wall, the red lever sticking out low at the front is knocked back, and its upright arm flicks the loose bonnet block up off the car. (partly)
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 

@@ -4,14 +4,14 @@ A pawl on a gear lets it turn one way only until it's lifted. (Holding.)
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): A ratchet holds the boom up: the yellow lever's pawl rests on the luffing gears, so the boom can be raised, and lifting the lever lets it be lowered.
 
-Used in 6 of the 186 surveyed sets, by 6 functions. Kinebrick: 6 skipped.
+Used in 7 of the 186 surveyed sets, by 7 functions. Kinebrick: 7 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 1 of 9 | 1 of 18 | 2 of 32 | 1 of 23 | 1 of 83 | 0 of 21 |
-| Functions | 1 | 1 | 2 | 1 | 1 | 0 |
+| Sets | 1 of 9 | 1 of 18 | 2 of 32 | 2 of 23 | 1 of 83 | 0 of 21 |
+| Functions | 1 | 1 | 2 | 2 | 1 | 0 |
 
 ## Details
 
@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | boom | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 1 |
-| winch | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 5 |
+| winch | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 6 |
 
 ## Sets
 
@@ -43,6 +43,10 @@ Each detail by the set it first appears in.
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
 - *winch:* A ratchet holds the hook up: the yellow lever over the winch drum carries a pawl, held down by a rubber axle joiner, on the drum's gear; lifting the lever lets the hook be lowered. (skipped)
+
+**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+
+- *winch:* A pawl on a 5-long axle beside the winch axle's 16-tooth gear, held by a rubber axle joiner, keeps the hook from running down by itself. (skipped)
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 

@@ -4,14 +4,14 @@ A drum winds a string or cable, over pulleys, to a hook, a grab or a boom. (Movi
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The crank at the back of the cab's left side winds the winch, raising or lowering the hook, which hangs on its string over a pulley at the boom tip and round its own pulley.
 
-Used in 26 of the 186 surveyed sets, by 29 functions. Kinebrick: 24 works, 5 partly.
+Used in 27 of the 186 surveyed sets, by 30 functions. Kinebrick: 25 works, 5 partly.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 1 of 9 | 1 of 18 | 2 of 32 | 3 of 23 | 17 of 83 | 2 of 21 |
-| Functions | 1 | 1 | 2 | 3 | 20 | 2 |
+| Sets | 1 of 9 | 1 of 18 | 2 of 32 | 4 of 23 | 17 of 83 | 2 of 21 |
+| Functions | 1 | 1 | 2 | 4 | 20 | 2 |
 
 ## Details
 
@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| hook | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 22 |
+| hook | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 23 |
 | front winch | 2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1) | 1 |
 | boom | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | grab | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
@@ -55,6 +55,10 @@ Each detail by the set it first appears in.
 **2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1)**
 
 - *hook:* The gear knob at the front bumper winds the winch, pulling in or paying out the hook on its string. (works)
+
+**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+
+- *hook:* The black gear on the end of the reel's axle, at the foot of the upper boom section, winds the hook up and down: the string is tied to the yellow reel on the same 7-long axle and runs over the upper boom's tip to the hook. (works)
 
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 

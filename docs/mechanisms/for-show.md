@@ -4,14 +4,14 @@ A control or part that looks as if it works something but isn't linked to anythi
 
 First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1): The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing.
 
-Used in 33 of the 186 surveyed sets, by 33 functions. Kinebrick: 26 works, 2 no, 1 skipped, 4 not checked.
+Used in 36 of the 186 surveyed sets, by 36 functions. Kinebrick: 26 works, 2 no, 1 skipped, 7 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 2 of 9 | 0 of 18 | 2 of 32 | 9 of 23 | 17 of 83 | 3 of 21 |
-| Functions | 2 | 0 | 2 | 9 | 17 | 3 |
+| Sets | 2 of 9 | 0 of 18 | 2 of 32 | 9 of 23 | 19 of 83 | 4 of 21 |
+| Functions | 2 | 0 | 2 | 9 | 19 | 4 |
 
 ## Details
 
@@ -24,7 +24,10 @@ Each detail by the set it first appears in.
 | rods | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
 | rams | 2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1) | 1 |
 | handlebars | 2015, [42034 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42034-1) | 1 |
+| rudder | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | joystick | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
+| wheel arches | 2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1) | 1 |
+| seats | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 | cylinder | 2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1) | 1 |
 
 ## Sets
@@ -125,6 +128,10 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cockpit turns. (works)
 
+**2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
+
+- *rudder:* The rudder stands fixed in the tail fin. (not checked)
+
 **2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
 
 - *steering wheel:* The steering wheel in the cab turns freely; it isn't linked to the steering. (no)
@@ -141,6 +148,10 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
+**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+
+- *wheel arches:* The two front wheel arches, with their lights, are fixed to the body. (not checked)
+
 **2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
 
 - *steering wheel:* The steering wheel in the cockpit turns on its pin; it isn't linked to the steering. (works)
@@ -152,6 +163,10 @@ Each detail by the set it first appears in.
 **2020, [42101 Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42101-1)**
 
 - *steering wheel:* The steering wheel in front of the seat spins on its half pin; it isn't joined to the steering. (works)
+
+**2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
+
+- *seats:* The two seats are fixed to the floor; their backs don't tilt. (not checked)
 
 **2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
 

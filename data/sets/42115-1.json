@@ -158,16 +158,16 @@
         ]
       },
       {
-        "does": "The seats' backs tilt.",
+        "does": "The two seats are fixed to the floor; their backs don't tilt.",
         "mechanisms": [
-          "hinge: seat backs"
+          "for-show: seats"
         ],
-        "source": "inferred: the seat submodels (book 1, steps 395-447) are pinned to the floor on axles; the book's arrows weren't checked for them",
-        "control": [
-          "p1528 32073",
-          "p1599 32073"
-        ],
-        "note": "unsure whether the seats move at all: the owner should check"
+        "source": "book 1: steps 411-419 (pages 276-279, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6392465.pdf#page=276) build the seat and fit it to the floor, with no arrow on its back; LEGO's feature list (scissor doors, spoiler, hoods, steering, suspension, 8-speed gearbox, V12) has no seat function",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 729: not a function; pages 278 and 279 build the seat and fit it to the floor and draw no motion. Kept in the list as for-show"
+        }
       }
     ],
     "questions": [
@@ -177,17 +177,19 @@
     ]
   },
   "generated": {
-    "commit": "ebc27e7b",
+    "commit": "9d743e85",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 579,
+    "seconds": 466,
     "counts": {
       "partly": 3,
       "works": 5,
       "not back": 1,
       "free-turned": 1,
       "skipped": 1,
-      "no": 2
+      "no": 1,
+      "not checked": 1
     },
     "loose": [
       "p186 87994",
@@ -319,8 +321,8 @@
         ],
         "cause": "not-driven",
         "detail": "p681 2854",
-        "seconds": 52.8,
-        "peak": 1838
+        "seconds": 50.9,
+        "peak": 1867
       },
       {
         "result": "works",
@@ -413,8 +415,8 @@
             0.06
           ]
         ],
-        "seconds": 23.1,
-        "peak": 1825
+        "seconds": 23.9,
+        "peak": 1851
       },
       {
         "result": "works",
@@ -484,8 +486,8 @@
             0.5
           ]
         ],
-        "seconds": 8.2,
-        "peak": 1527
+        "seconds": 7.2,
+        "peak": 1522
       },
       {
         "result": "works",
@@ -567,8 +569,8 @@
             0.6
           ]
         ],
-        "seconds": 42.2,
-        "peak": 1953
+        "seconds": 40.1,
+        "peak": 1920
       },
       {
         "result": "works",
@@ -686,8 +688,8 @@
           [],
           []
         ],
-        "seconds": 195.1,
-        "peak": 1671
+        "seconds": 164.1,
+        "peak": 1802
       },
       {
         "result": "skipped"
@@ -773,8 +775,8 @@
             0.16
           ]
         ],
-        "seconds": 63.6,
-        "peak": 1981
+        "seconds": 61.9,
+        "peak": 2005
       },
       {
         "result": "partly",
@@ -896,8 +898,8 @@
           ]
         ],
         "onPlay": 0.13,
-        "seconds": 21.5,
-        "peak": 1913
+        "seconds": 19.4,
+        "peak": 2039
       },
       {
         "result": "works",
@@ -966,8 +968,8 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 27.7,
-        "peak": 2086
+        "seconds": 27.9,
+        "peak": 2159
       },
       {
         "result": "no",
@@ -1026,98 +1028,19 @@
         ],
         "cause": "part-fixed",
         "detail": "p2772 32140",
-        "seconds": 24.6,
-        "peak": 1656
+        "seconds": 24.9,
+        "peak": 1591
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ],
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 66.3,
-        "peak": 1794
+        "result": "not checked"
       }
     ],
     "replay": {
-      "code": "4299e1a0e7101278a1448e50b4f614abb3c8cb047b3b84796554008cfbae6556",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "7a5b1f75128a1eae565954789230406e682f862b1d99aae293ca89f617122b07"
+      "readings": "52950832a9d4b67592d5d02b6a75b5d229e178461ac9baede8452c4e086c44a6"
     }
   }
 }
