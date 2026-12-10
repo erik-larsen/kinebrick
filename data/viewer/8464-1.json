@@ -1,8 +1,8 @@
 {
   "set": "8464-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:58:37.682Z",
-  "load": 3.3,
+  "commit": "11985d64",
+  "date": "2026-12-10T16:21:09.844Z",
+  "load": 5.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 544,
-  "seconds": 47,
+  "seconds": 69,
   "functions": [
     {
       "function": 4,
       "does": "The rear differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 2,
+      "msOneCall": 24,
+      "msNextCall": 4,
       "msPerStep": 2,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 95,
-          "msOneCall": 17,
+          "ms": 125,
+          "msOneCall": 24,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -64,9 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 64,
+          "ms": 90,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p567 2995": [
@@ -147,14 +147,14 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 13
     },
     {
       "function": 5,
       "does": "The front differential does the same for the front wheels.",
       "verdict": "shown",
-      "msOneCall": 18,
-      "msNextCall": 2,
+      "msOneCall": 20,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -172,9 +172,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 99,
-          "msOneCall": 18,
-          "msNextCall": 2,
+          "ms": 121,
+          "msOneCall": 20,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p571 2995": [
@@ -200,8 +200,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 69,
-          "msOneCall": 2,
+          "ms": 77,
+          "msOneCall": 3,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -283,21 +283,21 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 7,
       "does": "One valve raises and lowers the boom: it feeds the two cylinders low down between the front wheels, which push the boom up about its pivot at the top of the black uprights; the bucket rises and falls with it.",
       "verdict": "shown",
-      "msOneCall": 14,
-      "msPerStep": 81,
+      "msOneCall": 16,
+      "msPerStep": 117,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 5,
-        "B": 15
+        "A": 6,
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -317,32 +317,29 @@
           ],
           "asked": 0.52,
           "went": 0.52,
-          "ms": 1131,
+          "ms": 1619,
           "msOneCall": 2,
           "stops": [],
-          "passed": [
-            "205/578"
-          ],
           "moved": {
             "p234 3702": [
-              23.14,
-              21.79
+              90.3,
+              85.06
             ],
             "p250 3702": [
-              23.14,
-              21.79
+              90.3,
+              85.06
             ],
             "p201 2793c03": [
-              0.01,
-              1.73
+              0.08,
+              16.97
             ],
             "p202 2793c03": [
-              0.01,
-              1.73
+              0.08,
+              16.97
             ],
             "p558 32030": [
-              98.72,
-              21.79
+              385.3,
+              32.91
             ],
             "p565 2995": [
               0,
@@ -350,7 +347,7 @@
             ],
             "p569 2995": [
               0,
-              0
+              0.01
             ]
           }
         },
@@ -369,8 +366,8 @@
           ],
           "asked": 0.52,
           "went": -0.52,
-          "ms": 829,
-          "msOneCall": 14,
+          "ms": 963,
+          "msOneCall": 16,
           "stops": [],
           "moved": {
             "p234 3702": [
@@ -436,13 +433,13 @@
               "kind": "along",
               "amount": 1,
               "fromLast": true,
-              "wayOff": 56.185
+              "wayOff": 35.75
             },
             {
               "kind": "along",
               "amount": -1,
               "fromLast": true,
-              "wayOff": 56.185
+              "wayOff": 35.75
             }
           ],
           "controlWent": [
@@ -458,24 +455,24 @@
           ],
           "went": {
             "p234 3702": [
-              23,
-              21.79
+              82.24,
+              85.06
             ],
             "p250 3702": [
-              23,
-              21.79
+              82.24,
+              85.06
             ],
             "p201 2793c03": [
-              0.01,
-              1.73
+              0.08,
+              16.97
             ],
             "p202 2793c03": [
-              0.01,
-              1.73
+              0.08,
+              16.97
             ],
             "p558 32030": [
-              98.12,
-              21.79
+              350.89,
+              32.91
             ]
           },
           "staysWent": {
@@ -490,12 +487,153 @@
           },
           "staysMoved": [],
           "stops": [
-            "579/394",
-            "205/578"
+            "579/394"
           ]
         }
       ],
-      "seconds": 24
+      "seconds": 31
+    },
+    {
+      "function": 8,
+      "does": "The other valve tips the bucket: it feeds the cylinder on top of the boom, which turns the bucket on the end of the boom through a lever and two links.",
+      "verdict": "shown",
+      "msOneCall": 18,
+      "msNextCall": 8,
+      "msPerStep": 15,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 11
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p580 4695",
+          "way": 1,
+          "asked": 0.52,
+          "went": 0.52,
+          "ms": 42,
+          "msOneCall": 18,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {
+            "p558 32030 against p234 3702": [
+              0,
+              0
+            ],
+            "p203 2793c03": [
+              0,
+              0
+            ],
+            "p234 3702": [
+              0,
+              0
+            ],
+            "p250 3702": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p580 4695",
+          "way": -1,
+          "asked": 0.52,
+          "went": -0.52,
+          "ms": 211,
+          "msOneCall": 1,
+          "msNextCall": 8,
+          "stops": [],
+          "passed": [
+            "ground: p558"
+          ],
+          "moved": {
+            "p558 32030 against p234 3702": [
+              0,
+              6.88
+            ],
+            "p203 2793c03": [
+              0.17,
+              3.72
+            ],
+            "p234 3702": [
+              0,
+              0
+            ],
+            "p250 3702": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p580 4695",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 141.611
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 141.611
+            }
+          ],
+          "controlWent": [
+            0,
+            30
+          ],
+          "moved": [
+            "p558 32030 against p234 3702",
+            "p203 2793c03"
+          ],
+          "went": {
+            "p558 32030 against p234 3702": [
+              0,
+              6.87
+            ],
+            "p203 2793c03": [
+              0.17,
+              3.72
+            ]
+          },
+          "staysWent": {
+            "p234 3702": [
+              0,
+              0
+            ],
+            "p250 3702": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "580/400",
+            "ground: p558"
+          ]
+        }
+      ],
+      "seconds": 13
     }
   ]
 }

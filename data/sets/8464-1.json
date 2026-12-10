@@ -230,13 +230,13 @@
     ]
   },
   "generated": {
-    "commit": "ebc27e7b",
+    "commit": "11985d64",
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 9,
+    "seconds": 7,
     "counts": {
-      "partly": 4,
-      "works": 3,
+      "partly": 3,
+      "works": 4,
       "skipped": 1
     },
     "loose": [
@@ -319,7 +319,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p268 3647",
-        "seconds": 0.9
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -393,7 +393,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.6
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -412,11 +412,11 @@
           {
             "p569 2995": [
               1,
-              3.79e-13
+              1.98e-13
             ],
             "p8 4019": [
               1,
-              7.58e-14
+              2.65e-13
             ],
             "p31 3650a": [
               0.667,
@@ -424,15 +424,15 @@
             ],
             "p69 3712": [
               0.667,
-              7.58e-14
+              3.79e-14
             ],
             "p132 3650a": [
               0.667,
-              7.58e-14
+              3.79e-14
             ],
             "p126 4019": [
               1,
-              6.44e-13
+              4.67e-13
             ],
             "p427 2854": [
               0,
@@ -440,11 +440,11 @@
             ],
             "p437 2851": [
               0,
-              3.79e-14
+              0
             ],
             "p449 2851": [
               0,
-              3.79e-14
+              0
             ]
           }
         ],
@@ -483,7 +483,7 @@
         ],
         "cause": "not-driven",
         "detail": "p427 2854",
-        "seconds": 1.3
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -537,7 +537,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -591,7 +591,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -620,12 +620,12 @@
           {
             "place": "down",
             "drove": {
-              "p201 2793c03": 22.34,
-              "p202 2793c03": 22.34
+              "p201 2793c03": 68,
+              "p202 2793c03": 68
             },
             "stopped": {
-              "p201 2793c03": "blocked: p205 32002 meets p578 2796c01",
-              "p202 2793c03": "blocked: p205 32002 meets p578 2796c01"
+              "p201 2793c03": "end",
+              "p202 2793c03": "end"
             },
             "movedParts": [
               "p234 3702",
@@ -638,8 +638,8 @@
           {
             "place": "up",
             "drove": {
-              "p201 2793c03": -22.34,
-              "p202 2793c03": -22.34
+              "p201 2793c03": -68,
+              "p202 2793c03": -68
             },
             "stopped": {
               "p201 2793c03": "end",
@@ -654,57 +654,54 @@
             ]
           }
         ],
-        "seconds": 1.9
+        "seconds": 2.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.52,
             -0.52
           ]
         ],
-        "still": [
-          "p558 32030 against p234 3702"
-        ],
         "air": [
           {
             "place": "down",
             "drove": {
-              "p203 2793c03": 2.11
+              "p203 2793c03": 5.04
             },
             "stopped": {
-              "p203 2793c03": "blocked: p203 2793c03 meets p247 4519"
+              "p203 2793c03": "blocked: p558 32030 goes below the ground"
             },
             "movedParts": [
+              "p558 32030 against p234 3702",
               "p203 2793c03"
             ]
           },
           {
             "place": "up",
             "drove": {
-              "p203 2793c03": -2.11
+              "p203 2793c03": -5.04
             },
             "stopped": {
               "p203 2793c03": "end"
             },
             "movedParts": [
+              "p558 32030 against p234 3702",
               "p203 2793c03"
             ]
           }
         ],
-        "cause": "not-driven",
-        "detail": "p558 32030 against p234 3702",
-        "seconds": 0.3
+        "seconds": 0.4
       }
     ],
-    "peak": 632,
+    "peak": 647,
     "replay": {
-      "code": "4299e1a0e7101278a1448e50b4f614abb3c8cb047b3b84796554008cfbae6556",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "99e70bc43a3b9f5b5bc78639f9cb24166ae3c59b60e35cf7e526fb201b0585b5"
+      "readings": "ec0b1588107f0ebbcb1a8c416b262f55ca80de1960d42fe286777676488af5ac"
     }
   }
 }
