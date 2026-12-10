@@ -1,8 +1,8 @@
 {
   "set": "852-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:02:28.748Z",
-  "load": 4.1,
+  "commit": "36cb3788",
+  "date": "2026-12-10T20:27:59.470Z",
+  "load": 5.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,36 @@
     "settle": true
   },
   "parts": 339,
-  "seconds": 31,
+  "seconds": 33,
   "functions": [
     {
       "function": 1,
       "does": "The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "fps": {
+        "median": 60,
+        "worst": 59.3,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 232,
+        "frames": 250,
+        "seconds": 4.2,
+        "calib": 1.03,
+        "load": 5.6,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 13,
       "msNextCall": 2,
-      "msPerStep": 1,
+      "msPerStep": 2,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 71,
-          "msOneCall": 12,
+          "ms": 81,
+          "msOneCall": 13,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -76,8 +90,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 42,
-          "msOneCall": 2,
+          "ms": 50,
+          "msOneCall": 3,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -118,6 +132,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.3,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 232,
+            "frames": 250,
+            "seconds": 4.2,
+            "calib": 1.03,
+            "load": 5.6,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -131,12 +159,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 144.243
+              "wayOff": 23.745
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 144.243
+              "wayOff": 23.745
             }
           ],
           "controlWent": [
@@ -191,6 +219,20 @@
       "function": 2,
       "does": "The two control sticks in front of the seats, on one cross shaft, raise and lower the collar on the rotor mast: two bellcranks under the floor push two rods up behind the seats, and short links from the collar's spinning half twist both rotor blades, changing their pitch together.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 57.5,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 449,
+        "frames": 224,
+        "seconds": 3.8,
+        "calib": 1.01,
+        "load": 5.3,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -388,6 +430,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.4,
+            "worst": 57.7,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 420,
+            "frames": 221,
+            "seconds": 3.8,
+            "calib": 1.05,
+            "load": 5.3,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -465,6 +521,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57.5,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 449,
+            "frames": 224,
+            "seconds": 3.8,
+            "calib": 1.01,
+            "load": 5.3,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -539,7 +609,6 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 20,
       "stopsJudged": [
         {
           "control": "p37 3707",
@@ -557,7 +626,9 @@
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
-      }
+      },
+      "seconds": 21
     }
-  ]
+  ],
+  "roll": null
 }
