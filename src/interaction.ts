@@ -195,6 +195,7 @@ interface Drag {
   pushSteps: number; // steps taken towards the target so far (push only)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
+  most: number; // the largest step a turn of the drag tries now: TURN_STEP, or less while the nudge closes on a contact (see turnOwed)
   endState: ReturnType<Kinematics['snapshot']> | null; // where everything stood when a turn of the drag last met something (a stop, a limit), until anything moves (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
@@ -803,10 +804,8 @@ export function setUpInteraction(s: InteractionSetup) {
       if (pair) atEnd = s.kin.atLimit() !== null;
       return !pair;
     };
-    // The largest step tried, halved by the nudge below.
-    let most = TURN_STEP;
     while (d.owed !== 0 && performance.now() < deadline) {
-      const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), most);
+      const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), d.most);
       // An end met in this drag stays an end (decision 420): while nothing has moved since a step
       // this way was cut there, a further turn that way is owed nothing and tries no step, where a
       // step would be refused again after halving four times (see Kinematics.turnJoint).
@@ -830,12 +829,18 @@ export function setUpInteraction(s: InteractionSetup) {
       // later step refused is closed by halves by the turn, which then is under way, or by this nudge
       // where the turn gave nothing (a turn on the working set that falls back to the full one is
       // not under way there: the 42031's under-way steps of 0.0175 closed to 0.0153 on the set and
-      // gave 0). Not at an end of travel, which the turn doesn't halve either.
+      // gave 0). Not at an end of travel, which the turn doesn't halve either. The size is kept on the
+      // drag, from frame to frame, until a step is cut: a refused turn can take longer than a frame,
+      // and started afresh each frame at TURN_STEP the nudge never ended (the 42000's fn1, each
+      // pointer move of the sweep's hand busy for its whole 10 s).
       if (short && stopped && !atEnd && Math.abs(turned) < 1e-12 && Math.abs(step) / 2 >= LEAST_TURN_STEP) {
-        most = Math.abs(step) / 2;
+        d.most = Math.abs(step) / 2;
         continue;
       }
-      if (short) cut = true;
+      if (short) {
+        cut = true;
+        d.most = TURN_STEP;
+      }
       if (!short) d.struck = null;
       // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
       if (short && stopped) [d.endedWay, d.endState] = [Math.sign(step), s.kin.snapshot()];
@@ -1640,7 +1645,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
