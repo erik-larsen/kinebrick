@@ -147,8 +147,9 @@ export const LEAST_PUSH_STEP = 1 / 16;
 // a step short of it. Not one refused at an end of travel (Kinematics.atLimit), which stops a step
 // short as before (see Kinematics.turnJoint). Returns how it went and how far the step was (LDU):
 // `step`, or the part of it taken. A smaller step that finds no way to go is refused as the bigger
-// one was.
-export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): { how: 'moved' | 'stuck' | 'blocked'; step: number } {
+// one was. Only once the push has `moved`: a first step refused stops at 0, as a turn's does (see
+// Kinematics.turnJoint).
+export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true, moved = true): { how: 'moved' | 'stuck' | 'blocked'; step: number } {
   let atEnd = false;
   const asked = () => {
     if (allowed()) return true;
@@ -156,7 +157,7 @@ export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, 
     return false;
   };
   const first = pushStep(kin, body, grab, dir, step, asked);
-  if (first !== 'blocked' || atEnd) return { how: first, step };
+  if (first !== 'blocked' || atEnd || !moved) return { how: first, step };
   for (let size = step / 2; size >= LEAST_PUSH_STEP; size /= 2) {
     const how = pushStep(kin, body, grab, dir, size, asked);
     if (how === 'moved') return { how, step: size };

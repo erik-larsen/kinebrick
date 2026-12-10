@@ -434,6 +434,10 @@ class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  // Where the joint the drag turns stood as the drag began (see turnJoint: a step refused at a
+  // collision is halved only once the drag has moved). Kept when the holds are chosen afresh during
+  // the drag (see freshDrag), dropped as the drag is let go.
+  from: number | null = null;
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
@@ -1992,13 +1996,23 @@ export class Kinematics {
     return this.holdsToday(grabbed, stillPossible, joint);
   }
 
+  // A drag afresh, for `joint`: with what turns with its part (see turnTogether), and where the joint
+  // stood as the drag began, if the drag before was of this joint and not let go (its holds chosen
+  // afresh as it goes), else where it stands now.
+  private freshDrag(joint: number): Drag {
+    const from = this.drag.turning?.joint === joint ? this.drag.from : null;
+    const drag = new Drag(this.drag.together);
+    drag.from = joint >= 0 ? (from ?? this.jointAngles[joint]) : null;
+    return drag;
+  }
+
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
       const scrub = this.scrub;
       // A drag starts (or starts again, its holds chosen afresh): what it held and found before is
       // dropped, but for what turns with its part (see turnTogether).
-      this.drag = new Drag(this.drag.together);
+      this.drag = this.freshDrag(joint);
       this.drag.choosingHolds = true;
       try {
         return this.chooseDragHolds(grabbed, stillPossible, joint);
@@ -4713,7 +4727,7 @@ export class Kinematics {
     const compare = this.options.workingSetCompare;
     if (compare) wormLocked = this.holdsToday(grabbed, stillPossible, joint);
     else {
-      this.drag = new Drag(this.drag.together);
+      this.drag = this.freshDrag(joint);
       const worms = this.wormsAgainst(grabbed);
       for (const worm of worms) this.drag.held.add(worm);
       wormLocked = worms.length > 0;
@@ -5051,7 +5065,13 @@ export class Kinematics {
         // the smallest step refused ends the turn. Not one refused at an end of travel (atLimit): taken
         // to the very end, the 42037's front suspension stood with its shock absorber at its end, and
         // the way back's first step, on play, pushed it past, held it there and could not go.
+        // Nor before the drag has moved (the orchestrator's ruling (A) of 2026-12-09): a first step
+        // refused stops at 0 as it did. Halved from 0, five ways crept out by a path the way back,
+        // in whole steps, did not retrace (the 42124's steering, 0.08 rad out and 9.74 LDU off
+        // after the way back).
         const atEnd = this.atLimit() !== null;
+        const from = this.drag.turning?.joint === joint ? this.drag.from : null;
+        const moved = from !== null ? Math.abs(before.jointAngles[joint] - from) > 1e-12 : Math.abs(turned) > 1e-12;
         // So too, and first of all, a step after which another joint would turn wild (decision 442),
         // which was halved here before any other was: its motion went where the drag's holds didn't
         // mean it to go, and a smaller step, with the strayed bodies held, may go as the turn meant.
@@ -5063,7 +5083,7 @@ export class Kinematics {
         // cost one solve more for each step refused. And the smaller step is taken by the motion the
         // refused one was: put back where that motion was found, with nothing else changed, the
         // search would find it again (the 8110's steering met its stop in 9 tries of about 1.3 s each).
-        if (!atEnd && most / 2 >= LEAST_TURN_STEP) {
+        if (!atEnd && moved && most / 2 >= LEAST_TURN_STEP) {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
           ahead = motion;

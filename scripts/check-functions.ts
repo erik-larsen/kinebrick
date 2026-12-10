@@ -837,7 +837,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const dir = axis.clone().transformDirection(kin.poses[other]).multiplyScalar(Math.sign(amount));
       const step = Math.min(PUSH_STEP, Math.abs(amount) - Math.abs(along() - start));
       const before = along();
-      const { how, step: taken } = pushStepToContact(kin, body, grab, dir, step, mayGo);
+      const { how, step: taken } = pushStepToContact(kin, body, grab, dir, step, mayGo, Math.abs(along() - start) > 1e-9);
       if (how === 'stuck' && raiseScrub()) {
         if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
         continue;
@@ -921,7 +921,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         break;
       }
       dir.normalize().multiplyScalar(Math.sign(amount));
-      const { how, step } = pushStepToContact(kin, body, grab, dir, PUSH_STEP, mayGo);
+      const { how, step } = pushStepToContact(kin, body, grab, dir, PUSH_STEP, mayGo, length > 0);
       if (how !== 'moved') {
         halt = how === 'blocked' ? 'limit' : 'stuck';
         break;
@@ -1001,7 +1001,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       if (way) dir.copy(way.dot(dir) >= 0 ? way : way.negate());
       const asked = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
       const angleWas = kin.jointAngles[joint];
-      const { how, step } = pushStepToContact(kin, body, grab, dir, asked, mayGo);
+      const { how, step } = pushStepToContact(kin, body, grab, dir, asked, mayGo, length > 0);
       if (how !== 'moved') {
         halt = how === 'blocked' ? 'limit' : kin.jointMotion(joint, false) === null ? 'no motion' : 'stuck';
         break;
