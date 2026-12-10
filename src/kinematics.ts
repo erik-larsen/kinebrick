@@ -434,10 +434,6 @@ class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
-  // Where the joint the drag turns stood as the drag began (see turnJoint: a step refused at a
-  // collision is halved only once the drag has moved). Kept when the holds are chosen afresh during
-  // the drag (see freshDrag), dropped as the drag is let go.
-  from: number | null = null;
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
@@ -597,6 +593,10 @@ export class Kinematics {
   // travel (see pushStepHoldingEnds; decisions 517 and 518). Apart from endHeld, which a turn's
   // search sets afresh.
   private pushHeld = new Set<number>();
+  // The joint the last turn turned, and which way, if it went its whole length (see turnJoint): a drag
+  // under way, whose next step, refused at a collision, closes on what it met (ruling (A) of
+  // 2026-12-09). Null once a turn stops short, or the drag is let go.
+  private moving: { joint: number; way: number } | null = null;
   // The motion the last turn found for the step after its last, kept for the next turn (see
   // turnJoint): in model coordinates, with what it was found with and where everything was.
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -1996,23 +1996,13 @@ export class Kinematics {
     return this.holdsToday(grabbed, stillPossible, joint);
   }
 
-  // A drag afresh, for `joint`: with what turns with its part (see turnTogether), and where the joint
-  // stood as the drag began, if the drag before was of this joint and not let go (its holds chosen
-  // afresh as it goes), else where it stands now.
-  private freshDrag(joint: number): Drag {
-    const from = this.drag.turning?.joint === joint ? this.drag.from : null;
-    const drag = new Drag(this.drag.together);
-    drag.from = joint >= 0 ? (from ?? this.jointAngles[joint]) : null;
-    return drag;
-  }
-
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
       const scrub = this.scrub;
       // A drag starts (or starts again, its holds chosen afresh): what it held and found before is
       // dropped, but for what turns with its part (see turnTogether).
-      this.drag = this.freshDrag(joint);
+      this.drag = new Drag(this.drag.together);
       this.drag.choosingHolds = true;
       try {
         return this.chooseDragHolds(grabbed, stillPossible, joint);
@@ -2644,6 +2634,7 @@ export class Kinematics {
 
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
+    this.moving = null;
     if (FREE_COUNT()) this.countFreeDrag();
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
@@ -4727,7 +4718,7 @@ export class Kinematics {
     const compare = this.options.workingSetCompare;
     if (compare) wormLocked = this.holdsToday(grabbed, stillPossible, joint);
     else {
-      this.drag = this.freshDrag(joint);
+      this.drag = new Drag(this.drag.together);
       const worms = this.wormsAgainst(grabbed);
       for (const worm of worms) this.drag.held.add(worm);
       wormLocked = worms.length > 0;
@@ -4877,6 +4868,7 @@ export class Kinematics {
       this.endHeld = new Set();
       this.turnHeld = new Set();
     }
+    this.moving = Math.abs(angle - turned) <= 1e-12 ? { joint, way: Math.sign(angle) } : null;
     if (found.ahead && this.options.keepAhead) this.aheadKept = { ...found.ahead, joint, way: Math.sign(angle), state: this.snapshot(), drag: this.drag, frozen: [...this.frozen].join(), fixedBody: this.fixedBody, scrub: this.scrub };
     return turned;
   }
@@ -4906,6 +4898,9 @@ export class Kinematics {
     // Closing on what a step met (see the collision's halving below): each step after it is half the
     // last, so the turn ends inside the step that was refused.
     let closing = false;
+    // Whether the drag was under way as this turn began (see moving), read here: undoing a step
+    // (restore) clears it.
+    const underWay = this.moving !== null && this.moving.joint === joint && this.moving.way === Math.sign(angle);
     while (Math.abs(angle - turned) > 1e-12) {
       let motion = ahead;
       ahead = null;
@@ -5075,8 +5070,7 @@ export class Kinematics {
         // nothing else changed, the search would find it again (the 8110's steering met its stop in
         // 9 tries of about 1.3 s each).
         const atEnd = this.atLimit() !== null;
-        const from = this.drag.turning?.joint === joint ? this.drag.from : null;
-        const moved = from !== null ? Math.abs(before.jointAngles[joint] - from) > 1e-12 : Math.abs(turned) > 1e-12;
+        const moved = Math.abs(turned) > 1e-12 || underWay;
         if (!atEnd && moved && most / 2 >= LEAST_TURN_STEP) {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
@@ -5185,6 +5179,8 @@ export class Kinematics {
   // it was, closed every later step's loops towards the end (the 8049's lever, turned back after
   // a drive and a restore, turned 0 of -0.52 rad).
   restore(state: KinematicsState) {
+    // Put back, the model is no longer where a turn under way left it (see moving).
+    this.moving = null;
     for (const [root, pose] of state.roots) this.rootPoses.set(root, pose.clone());
     this.jointAngles = state.jointAngles.slice();
     this.treadTravel = state.treadTravel.slice();
