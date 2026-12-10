@@ -86,14 +86,19 @@
         ],
         "source": "book: legs steps 6, 12 and 18 (pages 22, 24 and 27; the other leg's steps 7, 13 and 19 on pages 30, 32 and 35)",
         "control": [
-          "p2378 41681",
-          "p2431 41681",
-          "p2363 41681",
-          "p2416 41681",
-          "p2012 41681",
-          "p2396 41681"
+          "p2387 41680",
+          "p2440 41680",
+          "p2369 41680",
+          "p2422 41680",
+          "p2352 41680",
+          "p2405 41680"
         ],
-        "note": "the controls are each leg's thigh, shin and foot, left leg first; the hinge pins are p2387, p2369 and p2352 (left) and p2440, p2422 and p2405 (right)"
+        "note": "the controls are each leg's click rotation hinges (the 41680 between two 41679 halves), hip, knee and ankle, left leg first, as the 41680 turns with the part below it; the thigh, shin and foot are p2378, p2363 and p2012 (left) and p2431, p2416 and p2396 (right)",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "fn6's controls name the click rotation hinges, so the check frees the rings (booklet page 22, step 6)"
+        }
       },
       {
         "does": "A grey rod hangs from each hip's round plate down the front of the thigh, sliding through a guide above the knee as the leg bends.",
@@ -111,11 +116,11 @@
     ]
   },
   "generated": {
-    "commit": "9bf796d6",
+    "commit": "10b9b8a7",
     "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 5,
+    "seconds": 4,
     "counts": {
       "works": 4,
       "not checked": 2,
@@ -124,7 +129,6 @@
     "loose": [
       "p139 8012 - 32578-f2",
       "p140 8012 - 32578-f2",
-      "p2428 32062",
       "p3407 77",
       "p3408 77",
       "p3409 77",
@@ -158,6 +162,12 @@
       "p3829 u9053",
       "p3878 8012 - 41663"
     ],
+    "errata": {
+      "applied": [
+        "right-thigh-axle-in-its-hole"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -258,7 +268,7 @@
             0
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -328,7 +338,7 @@
             1.4
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -465,7 +475,7 @@
             "for": "p3833 3705"
           }
         ],
-        "seconds": 1.7
+        "seconds": 1.1
       },
       {
         "result": "not checked",
@@ -479,27 +489,27 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -0.7
-          ],
-          [
-            0.48,
-            -1.5
+            0.19,
+            -0.6
           ],
           [
             1.5,
-            -1.5
+            -0.67
           ],
           [
-            0.7,
-            -1.5
+            0.19,
+            -0.6
+          ],
+          [
+            1.46,
+            -0.77
+          ],
+          [
+            0.6,
+            -0.19
           ],
           [
             1.5,
-            -1.5
-          ],
-          [
-            0.7,
             -1.5
           ]
         ],
@@ -637,31 +647,31 @@
         ],
         "stop": [
           [
+            "limit",
+            "limit"
+          ],
+          [
             null,
             "limit"
           ],
           [
             "limit",
-            null
-          ],
-          [
-            null,
-            null
+            "limit"
           ],
           [
             "limit",
-            null
-          ],
-          [
-            null,
-            null
+            "limit"
           ],
           [
             "limit",
+            "limit"
+          ],
+          [
+            null,
             null
           ]
         ],
-        "freed": 1,
+        "freed": 2,
         "movedBy": [
           [],
           [],
@@ -673,69 +683,141 @@
         "collisionStops": [
           [
             0,
+            1,
+            2012,
+            2016,
+            0.19,
+            0.19
+          ],
+          [
+            0,
             -1,
-            38,
-            2374,
-            0.7,
-            0.7
+            2010,
+            2016,
+            0.6,
+            0.6
           ],
           [
             1,
+            -1,
+            2431,
+            2765,
+            0.67,
+            0.67
+          ],
+          [
+            2,
             1,
-            38,
-            2427,
-            0.48,
-            0.48
+            2012,
+            2016,
+            0.19,
+            0.19
+          ],
+          [
+            2,
+            -1,
+            2010,
+            2016,
+            0.6,
+            0.6
           ],
           [
             3,
             1,
-            2430,
-            2431,
-            0.7,
-            0.7
+            2413,
+            2427,
+            1.46,
+            1.46
           ],
           [
-            5,
+            3,
+            -1,
+            2416,
+            2438,
+            0.77,
+            0.77
+          ],
+          [
+            4,
             1,
-            2430,
-            2431,
-            0.7,
-            0.7
+            2010,
+            2016,
+            0.6,
+            0.6
+          ],
+          [
+            4,
+            -1,
+            2012,
+            2016,
+            0.19,
+            0.19
           ]
         ],
         "freedFor": [
           {
-            "pin": "p2352 41680",
-            "for": "p2012 41681"
+            "pin": "p2353 41679",
+            "for": "p2352 41680"
           },
           {
-            "pin": "p2369 41680",
-            "for": "p2363 41681"
+            "pin": "p2354 41679",
+            "for": "p2352 41680"
           },
           {
-            "pin": "p2387 41680",
-            "for": "p2378 41681"
+            "pin": "p2370 41679",
+            "for": "p2369 41680"
           },
           {
-            "pin": "p2440 41680",
-            "for": "p2431 41681"
+            "pin": "p2371 41679",
+            "for": "p2369 41680"
+          },
+          {
+            "pin": "p2386 41679",
+            "for": "p2387 41680"
+          },
+          {
+            "pin": "p2388 41679",
+            "for": "p2387 41680"
+          },
+          {
+            "pin": "p2406 41679",
+            "for": "p2405 41680"
+          },
+          {
+            "pin": "p2407 41679",
+            "for": "p2405 41680"
+          },
+          {
+            "pin": "p2423 41679",
+            "for": "p2422 41680"
+          },
+          {
+            "pin": "p2424 41679",
+            "for": "p2422 41680"
+          },
+          {
+            "pin": "p2439 41679",
+            "for": "p2440 41680"
+          },
+          {
+            "pin": "p2441 41679",
+            "for": "p2440 41680"
           }
         ],
-        "seconds": 1.8
+        "seconds": 1.4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 405,
+    "peak": 416,
     "replay": {
       "code": "bad85e3cf98afe9769feab363a7ba476a04ce1e9b162ddee7622919f942431ff",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c7ce607adbd8c311c7c88bb5dd50c995e20939c88353e2ff27e7980cdc686170"
+      "readings": "d1f6cc537ea2e5dfca534744aa1ae899b38a44b292c774814d4fa9dd787d5e70"
     }
   }
 }

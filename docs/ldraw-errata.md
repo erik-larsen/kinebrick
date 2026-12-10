@@ -453,6 +453,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8012-1](#8012-1-right-thigh-axle-in-its-hole) | right-thigh-axle-in-its-hole | moves `32062.dat` (in `8012 - rightleg.ldr`) to 0 -395.54 -7.239, turned | Signed off by orchestrator (decision 424), 2026-12-10 |
 | [8049-1](#8049-1-hose-lq5-valve-end-cap) | hose-lq5-valve-end-cap | moves `165.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq5-valve-end-point) | hose-lq5-valve-end-point | moves `-1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq5-valve-end-cap-meta) | hose-lq5-valve-end-cap-meta | moves `0 -1 0] [part=165.dat] [extraLen=8mm] [inlineRef=false]` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -750,6 +751,20 @@ In `8001 - backpack.ldr` (p898 3648b), the line
 ```
 
 is read with its part at 40 20 -20.
+
+### 8012-1: right-thigh-axle-in-its-hole
+
+Signed off by orchestrator (decision 424), 2026-12-10.
+
+Booklet page 30, step 9 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4177117.pdf#page=30): the lower 2L axle goes through the D-liftarm 32250 into the thigh 41681's pin hole, as on page 22, step 8 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4177117.pdf#page=22) for the other leg. In 8012 - rightleg.ldr the two 32250s (lines 2555, 2562) have their origin at (±15, -395.54, -7.239), 20 LDU from the 41681 (line 2560), where its pin hole is; the 32062 of line 2556 stands 7.33 LDU off it at a 20° tilt and 32.7 LDU from the step's other 32062 (line 2557), on no hole. Its twin in leftleg.ldr (line 2487) sits on the 32250s' origin, 20 from its 41681 and 40 from the other 32062. Without it the D-liftarm pair turns freely on axle p2432 at y 71. Placed on the hole, turned as the leg's other 32062s (0.454, 0.891).
+
+In `8012 - rightleg.ldr` (p2428 32062), the line
+
+```
+1 0 0 -392.618 -0.521 1 0 0 0 0.342 -0.94 0 0.94 0.342 32062.dat
+```
+
+is read with its part at 0 -395.54 -7.239, turned to 1 0 0 0 0.454 -0.891 0 0.891 0.454.
 
 ### 8049-1: hose-lq5-valve-end-cap
 
