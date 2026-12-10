@@ -13,7 +13,7 @@ const sets = readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f
 const viewerOf = (set: string) => (existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null);
 
 describe('the Mechanisms panel rows', () => {
-  it('lists, for every set, only functions that work, are not held, are shown, and that stage 2 can play', () => {
+  it('lists, for every set, only functions that work, are not held, are shown, and that stage 3 can play', () => {
     let rows = 0;
     for (const set of sets) {
       const record: SetRecord = read(`data/sets/${set}.json`);
@@ -25,7 +25,7 @@ describe('the Mechanisms panel rows', () => {
           expect(record.generated?.functions?.[row.n - 1]?.result).toBe('works');
           expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
           expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
-          expect(fn.air ?? null).toBeNull();
+          expect(row.air ?? false).toBe(!!fn.air);
           expect(fn.together && row.others.length > 0).toBeFalsy();
           // What Play does first, as the list has it (stage 2).
           expect(row.first?.length ?? 0).toBe(fn.first?.length ?? 0);
@@ -33,7 +33,9 @@ describe('the Mechanisms panel rows', () => {
           expect(!!row.held).toBe(!!fn.held);
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
-          expect(row.does).toBe(fn.does);
+          // A row shared by functions with the same control and play (stage 3: air rows only).
+          expect(row.does.startsWith(fn.does)).toBe(true);
+          for (const n of row.also ?? []) expect([fn.air, record.curated.functions[n - 1].control]).toEqual([expect.any(String), fn.control]);
         }
         for (const grey of panel.cannot) {
           const n = grey.n;
@@ -63,6 +65,15 @@ describe('the Mechanisms panel rows', () => {
         expect([model, names.filter((n, i) => names.indexOf(n) !== i)]).toEqual([model, []]);
       }
     }
+  });
+
+  it("gives the 8285's two functions on one valve lever one row, named for both (stage 3)", () => {
+    const panels = panelsOf('8285-1', read('data/sets/8285-1.json'), viewerOf('8285-1'), holds, kinds, 'all');
+    const rows = [...panels.values()].flatMap((p) => p.rows).filter((r) => r.air);
+    const shared = rows.find((r) => r.n === 12)!;
+    expect(shared.also).toEqual([13]);
+    expect(rows.some((r) => r.n === 13)).toBe(false);
+    expect(shared.name).toContain(' and ');
   });
 
   it("gives the 956's rows as its list has them", () => {

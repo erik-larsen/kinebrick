@@ -15,6 +15,10 @@
 // runs pass; else "does not play", with the reason both runs share, or "unsteady" where one passed.
 // The card lists a function only where its record says it plays.
 //
+// An air row (stage 3, ruled 2026-12-09) plays as long as it takes its valve to `down` and `up`
+// with the air stopped after each (the account of startAir in interaction.ts), up to AIR_PLAY_MS;
+// a run passes besides only where the lever reached both places and the air finished each time.
+//
 // The page is given up to ANSWER_MS to answer each click, so that the machine's load does not
 // decide a verdict (ruled 2026-12-09): the verdict comes from the motion alone. A row's longest freeze
 // (the longest any one call to the page waited for its answer, over its runs) is stored with the
@@ -29,10 +33,13 @@ import { execSync } from 'node:child_process';
 import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
+import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { open, type Viewer } from './drag.ts';
 import { progress } from '../progress.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
+// The most an air row plays: its two waits for the air at their limit, and 30 s for the lever's turns.
+const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
 // two crank angles each time, where its valves could both be shut (the 858's, unsteady).
@@ -90,13 +97,16 @@ const watch = async (v: Viewer, part: number, against: number) => {
   };
 };
 
-type RunResult = { controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; freezeMs?: number; load?: number; reason: string | null };
+type AirAccount = { reached: string[]; strokes: number[]; timedOut: boolean };
+type RunResult = { controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; freezeMs?: number; load?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number };
 const results: RowResult[] = [];
 
 // Why a run fails, the first that holds, or null where it passes.
 const reasonOf = (r: Omit<RunResult, 'reason'>) =>
-  r.controlMoved < MOVED ? 'the control did not move'
+  r.air?.timedOut ? 'the air did not finish'
+  : r.air && !(r.air.reached.includes('down') && r.air.reached.includes('up')) ? `the valve did not reach a place (${['down', 'up'].filter((p) => !r.air!.reached.includes(p)).join(', ')})`
+  : r.controlMoved < MOVED ? 'the control did not move'
   : !r.kept ? 'it stopped at an end without turning back'
   : r.moves.some(([, m]) => m < MOVED) ? `a listed part did not move (${r.moves.filter(([, m]) => m < MOVED).map(([p]) => `p${p}`).join(', ')})`
   : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
@@ -122,11 +132,22 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   let controlMoved = 0;
   const moved = row.moves.map(() => 0);
   const stayed = row.stays.map(() => 0);
-  for (let t = 0; t < (PLAY_S * 1000) / SAMPLE_MS; t++) {
+  const airOf = () => timed(v.page.evaluate(`window.kinebrick.interaction.airAccount()`)) as Promise<AirAccount | null>;
+  const started = Date.now();
+  let air: AirAccount | null = null;
+  for (let t = 0; ; t++) {
     await wait(v, SAMPLE_MS);
     controlMoved = Math.max(controlMoved, await control());
     for (const [k, f] of moves.entries()) moved[k] = Math.max(moved[k], await f());
     for (const [k, f] of stays.entries()) stayed[k] = Math.max(stayed[k], await f());
+    if (!row.air) {
+      if (t + 1 >= (PLAY_S * 1000) / SAMPLE_MS) break;
+      continue;
+    }
+    // An air row: till both its waits for the air are done, it stops, or AIR_PLAY_MS.
+    air = await airOf();
+    const running = (await state(v)).on.includes(i);
+    if (Date.now() - started >= PLAY_S * 1000 && (!running || (air?.strokes.length ?? 0) >= 2 || Date.now() - started >= AIR_PLAY_MS)) break;
   }
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
@@ -154,6 +175,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     kept,
     alone,
     notes: playing.notes.filter((n): n is string => !!n),
+    ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
     freezeMs: freeze,
     load: Math.round(loadavg()[0] * 10) / 10,
   };

@@ -47,6 +47,7 @@ import { Mechanism, motorRunPart } from './mechanism.ts';
 import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
+import { AIR_WAIT_MS } from './airPlay.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
@@ -104,6 +105,23 @@ const MOTOR_SLOW_FRAME = 1000; // ms
 const MOTOR_REST = 200; // ms
 const MOTOR_MOST_SECONDS = 0.1;
 
+// The air on the Mechanisms card (stage 3, ruled 2026-12-09): Play on an air row works its valve
+// as a hand does. It turns the row's control till the valve's lever stands at `down`, waits for the
+// air to stop driving (AirPlay), turns it to `up`, waits again, and so on while it plays: Erik's
+// card cycles the mechanism through its range. The control turns a frame at a time at the motor's
+// speed (with the motor's frame deadline), the lever's angle followed through the control's ratio
+// to it (see Valve). A wait that runs past AIR_WAIT_MS (src/airPlay.ts) stops the row: the air did
+// not finish.
+// Near enough to its place, the lever is at it (radians).
+const AIR_AT = (1 * Math.PI) / 180;
+// A valve a control works (found by main.ts, see airValveOf): the lever's angle now, its places'
+// angles, and how far it turns for each radian of the control's joint.
+export interface Valve {
+  angle: () => number;
+  places: { down: number; middle: number; up: number };
+  ratio: number;
+}
+
 // A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
 // turns this frame and the largest step it takes. In MOTOR_MAX_STEP steps if they fit in
 // MOTOR_FRAME_BUDGET, at `stepTime` ms a step (null: not timed yet); else in as many steps as
@@ -154,6 +172,7 @@ export interface InteractionSetup {
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
+  airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
 
@@ -377,6 +396,11 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorRestUntil = 0;
   let motorShiftWaits = false;
   let motorOwed = 0; // seconds rested or spent shifting, added to the next turn
+  // The air row playing (see AIR_WAIT_MS): its valve, the place it goes to, since when it has waited
+  // for the air, and what it has done; `lastAir` keeps the last one's account after it stops.
+  type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
+  let motorAir: AirRun | null = null;
+  let lastAir: AirRun | null = null;
   let ctrlHeld = false; // the Ctrl key is down (see the contextmenu handler)
   let ctrlClickHandled = false; // a press already handled the Ctrl-click a context menu follows
   // True while the label shows a message (such as "Froze ...") rather than the
@@ -1052,6 +1076,8 @@ export function setUpInteraction(s: InteractionSetup) {
     motorRestUntil = 0;
     motorShiftWaits = false;
     motorOwed = 0;
+    motorAir = null;
+    if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     if (part < 0) motorPush = null;
@@ -1174,6 +1200,71 @@ export function setUpInteraction(s: InteractionSetup) {
     motorTogether = togetherBodies;
     s.onMotionStarted();
     return null;
+  }
+
+  // Plays an air row (see AIR_WAIT_MS): its control `part` works `valve`. Returns why it can't, if
+  // it can't.
+  function startAir(part: number, valve: Valve): string | null {
+    const link = s.kin.parentLink(s.mech.bodyOf[part]);
+    if (!link) return "This valve's control has no joint to turn";
+    setMotor(part);
+    motorAir = lastAir = { valve, target: 'down', waitingSince: null, reached: [], strokes: [], timedOut: false };
+    s.onMotionStarted();
+    return null;
+  }
+
+  // An air row's frame: the control turned towards the lever's place, or, at it, the air waited for.
+  function runAir(air: AirRun, seconds: number) {
+    const now = performance.now();
+    if (air.waitingSince !== null) {
+      if (s.airDriving?.()) {
+        if (now - air.waitingSince <= AIR_WAIT_MS) return;
+        air.timedOut = true;
+        setMotor(-1);
+        return;
+      }
+      air.strokes.push(Math.round(now - air.waitingSince));
+      air.target = air.target === 'down' ? 'up' : 'down';
+      air.waitingSince = null;
+      return;
+    }
+    const body = s.mech.bodyOf[motorPart];
+    const link = s.kin.parentLink(body);
+    if (!link) return setMotor(-1);
+    const off = air.valve.places[air.target] - air.valve.angle();
+    // At its place, or stopped short of it at its casing: the lever's holds let go so the air can
+    // drive what they held, and the air waited for.
+    const atPlace = () => {
+      if (!air.reached.includes(air.target)) air.reached.push(air.target);
+      air.waitingSince = performance.now();
+      if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
+      motorHeldIn = null;
+    };
+    if (Math.abs(off) < AIR_AT) return atPlace();
+    const want = off / air.valve.ratio;
+    const step = Math.sign(want) * Math.min(Math.abs(want), motorSpeed * seconds);
+    if (motorHeldIn !== s.kin) {
+      s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
+      motorHeldIn = s.kin;
+    }
+    const went = s.kin.turnJoint(link.joint, step, () => {
+      const pair = s.blockedBy();
+      if (pair) s.appearance.flashBlocked(pair);
+      return !pair;
+    });
+    s.onMoved();
+    if (Math.abs(went - step) > 1e-9) {
+      // Stopped short: at its place as the valve reads it (its casing stops it), it waits for the air;
+      // else it goes back the other way, as the motor does at an end.
+      if (placeOf(air.valve) === air.target) atPlace();
+      else air.target = air.target === 'down' ? 'up' : 'down';
+    }
+  }
+
+  // The valve's place now: the nearest of its places to the lever's angle.
+  function placeOf(valve: Valve): 'down' | 'middle' | 'up' {
+    const a = valve.angle();
+    return (['down', 'middle', 'up'] as const).reduce((best, p) => (Math.abs(valve.places[p] - a) < Math.abs(valve.places[best] - a) ? p : best), 'middle');
   }
 
   // Keeps a part moving as a push would move its middle: of the ways it can go, the one nearest
@@ -1345,6 +1436,7 @@ export function setUpInteraction(s: InteractionSetup) {
       seconds *= motorPace;
     }
     if (motorPush) return runPush(motorPush, seconds);
+    if (motorAir) return runAir(motorAir, seconds);
     const body = s.mech.bodyOf[motorPart];
     const link = s.kin.parentLink(body);
     if (!link) {
@@ -1854,12 +1946,21 @@ export function setUpInteraction(s: InteractionSetup) {
 
   return {
     runMotor, // call every frame with the seconds since the last
-    stopMotor: () => setMotor(-1),
+    // Reset: the last air row's account goes too (a row stopped by its air keeps it, see runAir).
+    stopMotor: () => {
+      lastAir = null;
+      setMotor(-1);
+    },
     reverseMotor,
     pauseMotor, // (paused): see pauseMotor
     motorPaused: () => motorPaused,
     startMotor, // (part, seenFrom, clockwise): see startMotor
     motorPart: () => motorPart,
+    startAir, // (part, valve): see startAir
+    // Whether the row playing is an air row; and the last air row's account: the places its lever
+    // reached, each wait for the air (ms), and whether a wait ran past AIR_WAIT_MS.
+    airRow: () => motorAir !== null,
+    airAccount: () => (lastAir ? { reached: [...lastAir.reached], strokes: [...lastAir.strokes], timedOut: lastAir.timedOut } : null),
     turnSense, // (part, seenFrom): see turnSense
     turnPart, // (part, angle, seenFrom): see turnPart
     turnPartSteps, // (part, angle, seenFrom, slice): see turnPartSteps

@@ -12,8 +12,12 @@
 // check or the sweep can't work. Stage 1 plays a function worked by one control, or by
 // several worked one at a time (not "together"): Play works the first, the others named in its
 // tooltip. Stage 2 plays, besides, a function that needs first steps, held parts or the model
-// lifted, and one whose controls are worked together; one that needs the air is left out until
-// stage 3. The functions Kinebrick can't work (for their result, a hold or the sweep's
+// lifted, and one whose controls are worked together. Stage 3 (ruled 2026-12-09) plays one that
+// needs the air: Play works its valve to one end, waits for the air, then to the other (see
+// startAir in interaction.ts). Functions with the same control and the same play share one row,
+// named for all of them (the 8285's two functions on one valve lever), as one Play does them all;
+// for now only among the air rows (the orchestrator rules on the stage 1 and 2 rows it would join).
+// The functions Kinebrick can't work (for their result, a hold or the sweep's
 // verdict) are kept apart, for the panel to list greyed with Warnings on.
 
 export type PanelRow = {
@@ -37,6 +41,10 @@ export type PanelRow = {
   held?: number[];
   lifted?: boolean;
   together?: number[];
+  // Stage 3: the function needs the air; Play works its valve (see startAir in interaction.ts).
+  air?: boolean;
+  // The other functions this row also plays (same control, same play), by their place in the list.
+  also?: number[];
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
@@ -89,10 +97,9 @@ export function functionName(fn: Fn, kinds: Kind[]): string {
 }
 
 // Why the panel can't play a function yet in this stage (null: it can). Stage 2 plays first steps,
-// held parts, the model lifted and controls worked together; the air waits for stage 3.
+// held parts, the model lifted and controls worked together; stage 3 the air.
 function laterStage(fn: Fn, controls: number[]): string | null {
   if (!controls.length || controls.some((c) => !(c >= 0))) return 'no control';
-  if (fn.air) return 'air';
   return null;
 }
 
@@ -113,12 +120,17 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
   const panels = new Map<string, Panel>();
   const results = record.generated?.functions ?? [];
   const verdicts = new Map((viewer?.functions ?? []).map((f) => [f.function, f.verdict]));
+  // The air rows so far, by their control and play, for functions that share a row.
+  const shared = new Map<string, PanelRow>();
   record.curated.functions.forEach((fn, i) => {
     const n = i + 1;
     const model = fn.model ?? record.curated.model;
     if (!panels.has(model)) panels.set(model, { set, rows: [], cannot: [], trial: [] });
     const panel = panels.get(model)!;
-    const name = functionName(fn, kinds);
+    // An air row's name skips the pump, which only says where its air comes from (the 8049's two
+    // functions on the trailer's pump were both "Pneumatic pump").
+    const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
+    const name = functionName(pumpless.length ? { ...fn, mechanisms: pumpless } : fn, kinds);
     const result = results[i]?.result;
     if (fn.skip) return; // not checked (an electrical function, a part left out): neither listed nor greyed
     const held = holds.some((h) => h.set === set && h.function === n);
@@ -140,6 +152,23 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];
+    }
+    if (fn.air) {
+      row.air = true;
+      const key = JSON.stringify([model, row.control, row.way, row.first, row.held, row.lifted, row.together]);
+      const first = shared.get(key);
+      if (first) {
+        first.name = `${first.name} and ${row.name}`;
+        first.does = `${first.does} ${row.does}`;
+        first.also = [...(first.also ?? []), n];
+        const add = (to: [number, number][], from: [number, number][]) => {
+          for (const m of from) if (!to.some((t) => t[0] === m[0] && t[1] === m[1])) to.push(m);
+        };
+        add(first.moves, row.moves);
+        add(first.stays, row.stays);
+        return;
+      }
+      shared.set(key, row);
     }
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);

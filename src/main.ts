@@ -41,7 +41,8 @@ import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, normalizePartName } from './connections.ts';
-import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
+import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve } from './interaction.ts';
+import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
@@ -1524,6 +1525,7 @@ async function start() {
       return raised;
     },
     scrubLimit: MAX_SCRUB,
+    airDriving: () => !!airPlay?.driving(),
     blockedBy: () => {
       const now = placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
       return collisions!.check(now) ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
@@ -1650,7 +1652,9 @@ async function start() {
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
-    if (airPlay && !interaction.dragBusy() && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+    // An air row paused on the Mechanisms card stops the air too, where it is (see startAir).
+    const airPaused = interaction.airRow() && interaction.motorPaused();
+    if (airPlay && !interaction.dragBusy() && !airPaused && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
       interaction.motionsChanged();
       showPoses();
     }
@@ -1809,6 +1813,34 @@ async function start() {
     };
     return step(0);
   };
+  // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever
+  // whose angle a small turn of the control's joint changes most, and by how much for each radian
+  // of the control's; the model put back after. The control itself, where it is a lever (its ratio
+  // then 1 or -1), or a part that turns one (the 42080's gears that turn its valves).
+  const airValveOf = (part: number): Valve | null => {
+    const link = kin.parentLink(mech.bodyOf[part]);
+    if (!airPlay || !link) return null;
+    const levers = airPlay.levers;
+    const angleOf = (i: number) => leverAngleNow(levers[i], parts, mech, (b) => kin.poses[b]);
+    const before = levers.map((_, i) => angleOf(i));
+    const snap = kin.snapshot();
+    let found: { i: number; ratio: number } | null = null;
+    for (const way of [1, -1]) {
+      kin.holdWhatTheDragDoesntNeed(mech.bodyOf[part], () => kin.jointMotion(link.joint) !== null, link.joint);
+      const went = kin.turnJoint(link.joint, way * 0.05);
+      kin.letGoAfterDrag();
+      if (Math.abs(went) > 1e-6) {
+        const turned = levers.map((_, i) => angleOf(i) - before[i]);
+        const i = turned.reduce((best, t, k) => (Math.abs(t) > Math.abs(turned[best]) ? k : best), 0);
+        if (Math.abs(turned[i]) > 1e-6) found = { i, ratio: turned[i] / went };
+      }
+      kin.restore(snap);
+      if (found) break;
+    }
+    if (!found) return null;
+    const lever = levers[found.i];
+    return { angle: () => angleOf(found!.i), places: lever.places, ratio: found.ratio };
+  };
   undoCardSettings = () => {
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
     for (const part of cardSet.frozen) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
@@ -1824,7 +1856,11 @@ async function start() {
       // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
-        const go = () => interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? []);
+        const go = () => {
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? []);
+          const valve = airValveOf(row.control);
+          return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
+        };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
             if (ready === false) return;
