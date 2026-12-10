@@ -1189,6 +1189,16 @@ async function start() {
     return parts.map((p, i) => ({ ...p, matrix: back.clone().multiply(kin.poses[mech.bodyOf[i]]).multiply(p.matrix) }));
   }
 
+  // The point the camera follows while a part is kept turning (see frameMiddleNow), on the body the
+  // model stands on (LDraw coordinates, as built for that body), and where it is now (in the world,
+  // or in LDraw coordinates if not `world`).
+  let followedMiddle = new Vector3();
+  const followedBody = () => kin.standingBody(0);
+  const followedNow = (world: boolean) => {
+    const at = followedMiddle.clone().applyMatrix4(kin.poses[followedBody()]);
+    return world ? ldrawSpace.localToWorld(at) : at;
+  };
+
   // Works the mechanism out afresh from where everything now is, as the frame sees it (parts
   // placed as given, see partsNow), then stands it back where the frame is: so what was worked
   // out as the model stood when it loaded still holds, however far it has moved since (which way
@@ -1196,6 +1206,10 @@ async function start() {
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
+    // The point the camera follows (see followedNow), where it is before the reading: a body the
+    // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
+    // point is found again on it after (the frame's own point carries over as it is).
+    const followed = followedBody() !== 0 ? followedNow(false) : null;
     const frame = kin.poses[0].clone();
     // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
     // it's carried by how far it has moved since it settled, not by its settling over again.
@@ -1205,6 +1219,7 @@ async function start() {
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     read(now);
     kin.carry(moved);
+    if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
   }
 
@@ -1601,9 +1616,14 @@ async function start() {
     history.replaceState(null, '', address());
   });
   // While a part is kept turning, the camera follows the model: it moves by however far the
-  // frame's middle moved, so the model stays in view while you still orbit and zoom around it.
-  const frameMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
-  const frameMiddleNow = () => ldrawSpace.localToWorld(frameMiddle.clone().applyMatrix4(kin.poses[0]));
+  // model's middle moved, carried by the body the model stands on (see Kinematics.standingBody: the
+  // frame, or the ground body where it has one), so the model stays in view while you still orbit
+  // and zoom around it. Not the frame where it stands on a ground body: the frame is then what
+  // slews on it (the 8837's superstructure), and its middle circles the turntable's axis, so the
+  // camera swung round and the standing undercarriage wandered across the screen. A ground body
+  // that drives (the 42100's tracks) is followed as the frame was.
+  followedMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
+  const frameMiddleNow = () => followedNow(true);
   // A cylinder a lever's place drives that friction pins hold still (the 8464's boom cylinders,
   // fused to the frame by p131 and p143): its pins found by trial and freed as its drive starts, as
   // the check frees them for a lever function (see pinsForDrive), once for each cylinder.
