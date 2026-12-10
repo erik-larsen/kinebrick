@@ -124,6 +124,9 @@ const refOf = (ref: string): Ref => {
   if (!m) throw new Error(`can't read the reference "${ref}"`);
   return { ref, part: Number(m[1]), against: m[2] === undefined ? -1 : Number(m[2]) };
 };
+// A rigid row and the length of its hand's strokes, in pixels (see sweepRigid).
+const RIGID_STROKE = 120;
+const rigidRow = (fn: any) => !fn.control && Array.isArray(fn.stays) && fn.stays.length > 0 && Array.isArray(fn.mechanisms) && fn.mechanisms.length > 0 && fn.mechanisms.every((m: string) => /^rigid\b/.test(m));
 
 const args = process.argv.slice(2);
 const base = args[0];
@@ -386,7 +389,7 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`)));
+      line = rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`)));
       if (aOnly) {
         const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
@@ -558,6 +561,64 @@ function framesDue(set: string): boolean {
 
 // One function, A and B. `fn` is the list's entry, `g` the check's record of it.
 // With `viewerFor`, part A alone, on a viewer kept open for the set (see --a).
+// A rigid row (as the check has it, see rigidRow in scripts/check-functions.ts): a function whose
+// mechanisms are all "rigid…", with parts that stay and no control. It has no control to turn, so no
+// part A and no stop to judge: it is judged by hand as the check judges it. Each part in its `stays`
+// is reached, pressed and pushed four ways along the screen (right, left, down, up: both ways along
+// each), RIGID_STROKE pixels, the model opened afresh for the row; shown if none moves MOVED LDU or
+// more against what it is measured against (a turn in place not counted, as in the check), else not
+// shown, naming each part that moved and how far, or could not be seen; a stroke that went on play
+// is noted and not counted. Its line has `rigid: true`,
+// its strokes in B, and no frame measure: nothing is meant to move. (RIGID_STROKE and rigidRow are
+// with refOf, above: the sweep's top level uses them.)
+async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
+  const time: Record<string, number> = { open: 0, collisions: 0, reach: 0, B: 0 };
+  const timed = async <T>(key: string, job: Promise<T>): Promise<T> => {
+    const t0 = Date.now();
+    try { return await job; } finally { time[key] += (Date.now() - t0) / 1000; }
+  };
+  const v = own(await timed('open', open(file, listed && fn.lifted ? 'lifted=1' : '')));
+  await timed('collisions', collisionsReady(v));
+  v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
+  const B: { part: string; seen: boolean; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
+  const said: string[] = [];
+  const played: string[] = [];
+  const onPlayNow = () => v.page.evaluate(() => ((window as any).kinebrick.kin.onPlay as number) ?? 0);
+  for (const s of (fn.stays as string[]).map(refOf)) {
+    progress(`${fnKey} rigid ${s.ref}`);
+    const parts = [s.part, ...(s.against >= 0 ? [s.against] : [])];
+    const seen = (await timed('reach', v.reach(s.part))) >= 0;
+    const strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] = [];
+    if (seen) {
+      const tB = Date.now();
+      for (const [dx, dy] of [[RIGID_STROKE, 0], [-RIGID_STROKE, 0], [0, RIGID_STROKE], [0, -RIGID_STROKE]]) {
+        if (!(await v.aim(s.part))) continue;
+        const before = await v.where(parts);
+        const play = await onPlayNow();
+        await v.press();
+        await v.push(dx, dy);
+        const [r] = await v.moved(parts, before, s.against);
+        const onPlay = (await onPlayNow()) - play;
+        strokes.push({ dx, dy, ldu: round(r.ldu), ...(onPlay > 1e-9 ? { onPlay: Math.round(onPlay * 10000) / 10000 } : {}) });
+      }
+      time.B += (Date.now() - tB) / 1000;
+    }
+    B.push({ part: s.ref, seen, strokes });
+    // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
+    // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
+    // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further.
+    const most = Math.max(0, ...strokes.filter((x) => !x.onPlay).map((x) => x.ldu));
+    const onPlayMost = Math.max(0, ...strokes.filter((x) => x.onPlay).map((x) => x.ldu));
+    if (!seen || !strokes.length) said.push(`${s.ref} could not be seen`);
+    else if (most >= MOVED) said.push(`${s.ref} moved ${most} LDU by hand`);
+    if (onPlayMost >= MOVED) played.push(`${s.ref} ${onPlayMost} LDU`);
+  }
+  await v.close();
+  for (const k of Object.keys(time)) time[k] = Math.round(time[k]);
+  const notes = [...(said.length ? [`a rigid row: ${said.join('; ')}`] : []), ...(played.length ? [`moved on play only, not counted: ${played.join('; ')}`] : [])];
+  return { verdict: said.length ? 'not shown' : 'shown', ...(notes.length ? { why: notes.join('; ') } : {}), rigid: true, B, time };
+}
+
 async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: string) => Promise<Viewer>) | null = null, fnKey = ''): Promise<Record<string, any>> {
   const controls: string[] = [fn.control].flat();
   const moves = (fn.moves ?? []).map(refOf);
