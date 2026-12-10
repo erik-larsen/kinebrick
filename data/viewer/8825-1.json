@@ -1,8 +1,8 @@
 {
   "set": "8825-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:17.598Z",
-  "load": 3.9,
+  "commit": "7611c232",
+  "date": "2026-12-10T22:00:11.254Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 105,
-  "seconds": 21,
+  "seconds": 75,
   "functions": [
     {
       "function": 1,
       "does": "The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 222,
+        "frames": 240,
+        "seconds": 4,
+        "calib": 1.08,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 8,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 29,
-          "msOneCall": 7,
+          "ms": 33,
+          "msOneCall": 8,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -64,7 +78,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 19,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -94,6 +108,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 222,
+            "frames": 240,
+            "seconds": 4,
+            "calib": 1.08,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -148,14 +176,28 @@
           "stops": []
         }
       ],
-      "seconds": 10
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The round white light on the nose turns freely on its pin.",
       "verdict": "shown",
-      "msOneCall": 6,
-      "msNextCall": 0,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 218,
+        "frames": 241,
+        "seconds": 4.1,
+        "calib": 1.02,
+        "load": 4,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 5,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -173,9 +215,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
-          "msOneCall": 6,
-          "msNextCall": 0,
+          "ms": 15,
+          "msOneCall": 5,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -197,6 +239,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 218,
+            "frames": 241,
+            "seconds": 4.1,
+            "calib": 1.02,
+            "load": 4,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -229,7 +285,184 @@
           "stops": []
         }
       ],
-      "seconds": 10
+      "seconds": 11
+    },
+    {
+      "function": 4,
+      "does": "The airframe holds its shape: the two skids, their four grey struts and the grey canopy frame of thin liftarms stay fixed to the body whatever is turned.",
+      "verdict": "shown",
+      "why": "moved on play only, not counted: p86 4262 against p0 2825 1.7 LDU",
+      "rigid": true,
+      "B": [
+        {
+          "part": "p96 3895 against p0 2825",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p101 3895 against p0 2825",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p97 2825 against p0 2825",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p70 2825 against p0 2825",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p42 2825 against p0 2825",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p86 4262 against p0 2825",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 1.26,
+              "onPlay": 0.0267
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 1.7,
+              "onPlay": 0.0361
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 1.65,
+              "onPlay": 0.035
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 1.45,
+              "onPlay": 0.035
+            }
+          ]
+        }
+      ],
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "reach": 0,
+        "B": 52
+      },
+      "seconds": 53
     }
-  ]
+  ],
+  "roll": null
 }
