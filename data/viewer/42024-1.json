@@ -1,8 +1,8 @@
 {
   "set": "42024-1",
-  "commit": "11985d64",
-  "date": "2026-12-10T16:21:09.824Z",
-  "load": 5.1,
+  "commit": "ea4c7712",
+  "date": "2026-12-10T16:44:46.734Z",
+  "load": 5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 950,
-  "seconds": 15,
+  "seconds": 46,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on top of the upright axle behind the cab steers the front wheels: knob gears at the axle's foot turn a lengthwise axle whose 12-tooth gear drives the steering rack between the front wheels.",
       "verdict": "shown",
-      "msOneCall": 59,
-      "msNextCall": 17,
-      "msPerStep": 14,
+      "msOneCall": 39,
+      "msNextCall": 13,
+      "msPerStep": 10,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 11
+        "B": 10
       },
       "stop": {
         "control": "p468 32269",
@@ -47,9 +47,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.26,
-          "ms": 389,
-          "msOneCall": 59,
-          "msNextCall": 17,
+          "ms": 302,
+          "msOneCall": 39,
+          "msNextCall": 13,
           "stops": [
             "1/224"
           ],
@@ -89,9 +89,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.26,
-          "ms": 516,
-          "msOneCall": 24,
-          "msNextCall": 16,
+          "ms": 368,
+          "msOneCall": 15,
+          "msNextCall": 11,
           "stops": [
             "13/223"
           ],
@@ -216,7 +216,385 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 15
+      "seconds": 13
+    },
+    {
+      "function": 3,
+      "does": "With the arms chosen, turning the black gear on the right side behind the front wheel swings the big red container arms back over the rear of the truck, lifting the container on its chains and setting it down behind (or picking it up): the gear's turn goes through two 16-tooth gears, bevels and a lengthwise shaft to the gearbox, then through 24-tooth gears, bevels and universal joints to the two big linear actuators that push the arms.",
+      "verdict": "shown",
+      "why": "first step short: p50 32039 turned -0.3 of -0.5",
+      "msOneCall": 26,
+      "msNextCall": 16,
+      "msPerStep": 11,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 1,
+        "reach": 2,
+        "A": 1,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p472 32270",
+          "way": 1,
+          "asked": 1.7,
+          "went": 1.7,
+          "ms": 556,
+          "msOneCall": 26,
+          "msNextCall": 16,
+          "stops": [],
+          "moved": {
+            "p579 32270 against p0 4519": [
+              0,
+              97.4
+            ],
+            "p555 6589 against p0 4519": [
+              0,
+              97.4
+            ],
+            "p562 32270 against p0 4519": [
+              0,
+              162.34
+            ],
+            "p547 6542b against p0 4519": [
+              0,
+              162.34
+            ],
+            "p570 3648b against p0 4519": [
+              0,
+              162.34
+            ],
+            "p611 62274c01 against p610 62271c01": [
+              1.01,
+              0
+            ],
+            "p815 6629 against p0 4519": [
+              5.85,
+              2.32
+            ],
+            "p825 6629 against p0 4519": [
+              5.85,
+              2.32
+            ],
+            "p308 32524 against p0 4519": [
+              0,
+              0
+            ],
+            "p309 32524 against p0 4519": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p472 32270",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 19,
+          "msOneCall": 19,
+          "msNextCall": 14,
+          "stops": [],
+          "moved": {
+            "p579 32270 against p0 4519": [
+              0,
+              0
+            ],
+            "p555 6589 against p0 4519": [
+              0,
+              0
+            ],
+            "p562 32270 against p0 4519": [
+              0,
+              0
+            ],
+            "p547 6542b against p0 4519": [
+              0,
+              0
+            ],
+            "p570 3648b against p0 4519": [
+              0,
+              0
+            ],
+            "p611 62274c01 against p610 62271c01": [
+              0,
+              0
+            ],
+            "p815 6629 against p0 4519": [
+              0,
+              0
+            ],
+            "p825 6629 against p0 4519": [
+              0,
+              0
+            ],
+            "p308 32524 against p0 4519": [
+              0,
+              0
+            ],
+            "p309 32524 against p0 4519": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p472 32270",
+          "seen": true,
+          "cameraTurns": 3,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 159.781
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 159.781
+            }
+          ],
+          "controlWent": [
+            0,
+            86.93
+          ],
+          "moved": [
+            "p579 32270 against p0 4519",
+            "p555 6589 against p0 4519",
+            "p562 32270 against p0 4519",
+            "p547 6542b against p0 4519",
+            "p570 3648b against p0 4519",
+            "p815 6629 against p0 4519",
+            "p825 6629 against p0 4519"
+          ],
+          "went": {
+            "p579 32270 against p0 4519": [
+              0,
+              86.93
+            ],
+            "p555 6589 against p0 4519": [
+              0,
+              86.93
+            ],
+            "p562 32270 against p0 4519": [
+              0,
+              144.89
+            ],
+            "p547 6542b against p0 4519": [
+              0,
+              144.89
+            ],
+            "p570 3648b against p0 4519": [
+              0,
+              144.89
+            ],
+            "p611 62274c01 against p610 62271c01": [
+              0.9,
+              0
+            ],
+            "p815 6629 against p0 4519": [
+              5.25,
+              2.08
+            ],
+            "p825 6629 against p0 4519": [
+              5.25,
+              2.08
+            ]
+          },
+          "staysWent": {
+            "p308 32524 against p0 4519": [
+              0,
+              0
+            ],
+            "p309 32524 against p0 4519": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 16
+    },
+    {
+      "function": 4,
+      "does": "With the stabilisers chosen, turning the same black gear lowers or raises the two stabiliser legs at the rear: the gearbox's other clutch gear drives a shaft and universal joint to a small linear actuator, which pushes the legs down onto their feet.",
+      "verdict": "shown",
+      "why": "first step short: p50 32039 turned 0.27 of 0.5",
+      "msOneCall": 35,
+      "msNextCall": 16,
+      "msPerStep": 13,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 1,
+        "reach": 1,
+        "A": 1,
+        "B": 12
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p472 32270",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 590,
+          "msOneCall": 35,
+          "msNextCall": 16,
+          "stops": [],
+          "moved": {
+            "p546 6542b against p0 4519": [
+              0,
+              143.24
+            ],
+            "p584 94925 against p0 4519": [
+              0,
+              143.24
+            ],
+            "p656 92695 against p654 92693c01": [
+              0,
+              143.24
+            ],
+            "p308 32524 against p0 4519": [
+              1.52,
+              0
+            ],
+            "p309 32524 against p0 4519": [
+              1.52,
+              0
+            ],
+            "p815 6629 against p0 4519": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p472 32270",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 258,
+          "msOneCall": 14,
+          "msNextCall": 15,
+          "stops": [],
+          "moved": {
+            "p546 6542b against p0 4519": [
+              0,
+              143.24
+            ],
+            "p584 94925 against p0 4519": [
+              0,
+              143.24
+            ],
+            "p656 92695 against p654 92693c01": [
+              0,
+              143.24
+            ],
+            "p308 32524 against p0 4519": [
+              1.48,
+              0
+            ],
+            "p309 32524 against p0 4519": [
+              1.48,
+              0
+            ],
+            "p815 6629 against p0 4519": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p472 32270",
+          "seen": true,
+          "cameraTurns": 3,
+          "motor": false,
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 159.781
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 159.781
+            }
+          ],
+          "controlWent": [
+            0,
+            86.93
+          ],
+          "moved": [
+            "p546 6542b against p0 4519",
+            "p584 94925 against p0 4519",
+            "p656 92695 against p654 92693c01",
+            "p308 32524 against p0 4519",
+            "p309 32524 against p0 4519"
+          ],
+          "went": {
+            "p546 6542b against p0 4519": [
+              0,
+              144.89
+            ],
+            "p584 94925 against p0 4519": [
+              0,
+              144.89
+            ],
+            "p656 92695 against p654 92693c01": [
+              0,
+              144.89
+            ],
+            "p308 32524 against p0 4519": [
+              1.54,
+              0
+            ],
+            "p309 32524 against p0 4519": [
+              1.54,
+              0
+            ]
+          },
+          "staysWent": {
+            "p815 6629 against p0 4519": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 17
     }
   ]
 }

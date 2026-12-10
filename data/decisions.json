@@ -5,8 +5,8 @@
       "moved": "2026-12-08"
     },
     "preview": {
-      "works": 772,
-      "partly": 217,
+      "works": 775,
+      "partly": 214,
       "no": 60,
       "functions": 1224
     },
@@ -1640,6 +1640,11 @@
       "date": "2026-12-10",
       "n": "727",
       "what": "The check now takes a function's first steps (for example \"raise the boom first\") with the collision test on, as the viewer does; before, a first step could move a part through another, and 10 functions went further in the check than the viewer can. Found because the viewer sweep refused a change the check had passed. The 8063 tractor's power take-off had a wrong first step in its list (the drive is engaged as built); corrected, it works as before. The 42108 crane's slew and the 42065's tilting body stay held, with their stops now traced: the crane's hook is stowed as built, and the 42065's body needs a contact to push a free panel aside, which waits for a solver rule. Counts unchanged: 772 work, 217 partly, 60 do not."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "728",
+      "what": "A new general reading rule: a rod (a linear actuator's or cylinder's piston) that a model file draws a little short of the pin it pushes is joined to that pin. It reaches three sets. With it the 8464's bucket and the 42024 container truck's arms work. The 42024's support legs work too: its function list had named the frame's braces as the legs and had the selector's two ways swapped; the legs are the straight red 7-hole beams, as the booklet builds them. No model file was changed. Counts: 775 work, 214 partly, 60 do not."
     }
   ]
 }
