@@ -1392,7 +1392,12 @@ export function setUpInteraction(s: InteractionSetup) {
     const allowed = () => {
       const pair = s.blockedBy();
       if (pair) s.appearance.flashBlocked(pair);
-      blocked = pair !== null; // ran into something: fresh holds won't help
+      // Ran into something: fresh holds won't help. Kept once set, for the rest of the frame: a
+      // turn that closes on what it met by halves (see Kinematics.turnJoint) ends on a step that
+      // was allowed, and read from the last call alone, the motor took the end it reached for being
+      // stuck both ways, and stopped where it should have turned back (the 8854's steering, worm
+      // and stabiliser feet, and a fifth of the panel's rows, once contact halving came in).
+      if (pair) blocked = true;
       return !pair;
     };
     for (let attempt = 0; attempt < 2 && !blocked && Math.abs(turned - angle) > 1e-9; attempt++) {
