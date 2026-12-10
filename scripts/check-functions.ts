@@ -658,6 +658,21 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return turned;
   };
   const round = (x: number) => Math.round(x * 100) / 100;
+  // A first step that turns a body's joint `by` (see workWay, checkByLever): turned with the collision
+  // test on, as the viewer takes a first step (k.firstSteps). Without it the 42108's boom knob went
+  // its whole -16 rad and lifted the hook through the bumper beam p604 it is caught on, where the
+  // viewer stops at -3.5 (ruled 2026-12-10). A step that stops short is noted in `why`: how far it
+  // went, of how much, and the pair that stopped it. How far it went.
+  const turnFirst = (ref: string, body: number, by: number, why: string[]) => {
+    stopping = collide ? collisionsNow() : null;
+    stoppedBy = null;
+    const went = kin.parentLink(body) ? turn(body, by) : 0;
+    const met = stoppedBy as [number, number] | null;
+    stopping = null;
+    stoppedBy = null;
+    if (Math.abs(went) < 0.9 * Math.abs(by)) why.push(`${ref}, worked first, went ${round(went)} of ${by}${met ? `, stopped by p${met[0]} ${parts[met[0]].name} against p${met[1]} ${parts[met[1]].name}` : ''}`);
+    return went;
+  };
   // To 3 significant figures.
   const sig = (x: number) => Number(x.toPrecision(3));
   // Where a part is against a body (its place and pose).
@@ -1137,11 +1152,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.reset();
       return r;
     };
-    for (const f of fn.first ?? []) {
-      const b = worked(part(f.control));
-      const went = kin.parentLink(b) ? turn(b, (f.by ?? 0)) : 0;
-      if (Math.abs(went) < 0.9 * Math.abs((f.by ?? 0))) why.push(`${f.control}, worked first, went ${round(went)} of ${(f.by ?? 0)}`);
-    }
+    for (const f of fn.first ?? []) turnFirst(f.control, worked(part(f.control)), f.by ?? 0, why);
     // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
     // fused to the frame by their pins as read): those pins found by trying them, as for a control
     // (see pinTrial), in the model as it stands after the first steps, for each place.
@@ -1532,9 +1543,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             freedPins = Math.max(freedPins, freed.size);
           }
         }
-        const b = worked(p);
-        const went = kin.parentLink(b) ? turn(b, (first.by ?? 0)) : 0;
-        if (Math.abs(went) < 0.9 * Math.abs((first.by ?? 0))) why.push(`${first.control}, worked first, went ${round(went)} of ${(first.by ?? 0)}`);
+        turnFirst(first.control, worked(p), first.by ?? 0, why);
         // A catch it turned shifts its ring.
         const shifts = catchShifts(placedNow(), table, catches);
         if (shifts.size) shiftTo(shifts);

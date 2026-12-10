@@ -1012,11 +1012,33 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
     }, part);
     if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
     // (src/first-steps.ts: shiftOrTurnFirst, the same for the Mechanisms card's Play.)
-    const done = await v.page.evaluate(({ part, by, target }) => {
+    // A turned step (not a ring set by place or slid) is measured too, as the check notes it: how far
+    // its joint went, and the pair the collision stop met, if it went less than 0.9 of `by` (the
+    // 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam p604).
+    const { done, went, met } = await v.page.evaluate(({ part, by, target }) => {
       const k = (window as any).kinebrick;
-      return k.firstSteps.shiftOrTurnFirst(k, part, by, target);
+      const slide = !!k.setup.slideOf?.(part);
+      const link = k.kin.parentLink(k.mech.bodyOf[part]);
+      const a0 = link ? k.kin.jointAngles[link.joint] : null;
+      const blockedBy = k.setup.blockedBy;
+      let met: number[] | null = null;
+      k.setup.blockedBy = () => {
+        const hit = blockedBy();
+        if (hit && !met) met = hit;
+        return hit;
+      };
+      let done: boolean;
+      try {
+        done = k.firstSteps.shiftOrTurnFirst(k, part, by, target);
+      } finally {
+        k.setup.blockedBy = blockedBy;
+      }
+      const went = slide || target !== null || !link || a0 === null ? null : k.kin.jointAngles[link.joint] - a0;
+      const name = (p: number) => `p${p} ${k.parts[p].name}`;
+      return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
     }, { part, by, target });
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
+    else if (went !== null && Math.abs(went) < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} turned ${Math.round(went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}`);
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)
     await frames(v.page);
