@@ -146,6 +146,10 @@ const SUSPENSION_GAIN = 2;
 // A joint whose axis lies this near level (the sine of its angle to the level) rocks or tips
 // what it carries rather than turning it round (see leastTiers' keepSteering).
 const LEVEL_AXIS = 0.1;
+// The bodies hanging free on an upright pivot (see leafBodies): `leaves`, each a lone part joined to
+// what it turns on and nothing else (decision 475); `groups`, each body of a group that hangs free,
+// with the body that carries the group and the group's own part on the pivot (its root).
+type Pivots = { leaves: Set<number>; groups: Map<number, { carrier: number; root: number }> };
 // The most bodies a group hanging free on an upright pivot may have (see leafBodies): a bound on the search, not a
 // rule; the largest found in the stored functions has 35 (the 42062's body 26).
 const HANGING_MOST = 400;
@@ -545,7 +549,7 @@ export class Kinematics {
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
-  private pivotLeaves: Map<number, number> | null = null; // the bodies hanging free on an upright pivot as built, each with the body that carries its group (see leafBodies, leastTiers)
+  private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -2125,7 +2129,7 @@ export class Kinematics {
   // off the upright, counted against their arms while the arms swung out, and against the frame
   // once the pivots had tipped past the bound then taken (25.8 degrees), and the arms' way back
   // turned them into the arms. Upright: see upright.
-  private leafBodies(): Map<number, number> {
+  private leafBodies(): Pivots {
     const now = this.snapshot();
     this.jointAngles = this.mech.joints.map(() => 0);
     for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
@@ -2137,7 +2141,7 @@ export class Kinematics {
     }
   }
 
-  private findLeafBodies(): Map<number, number> {
+  private findLeafBodies(): Pivots {
     // A body with a pneumatic part with a port (a valve, cylinder, pump or junction) is tied by its hoses
     // to the rest of the air system, whatever its joints say. Counted as free, the 42053 Volvo EW160E's
     // T-piece and its hoses on the cab knob's upright shaft turned round with the shaft into the upper
@@ -2169,7 +2173,7 @@ export class Kinematics {
     // heading as the superstructure slewed, swung past its shift angle at each end of travel, and the
     // motor shifted its ring and read the model again, most of a 29 s freeze. Each group with the
     // body that carries it; a body in more than one group goes with the largest.
-    const groups: { members: number[]; carrier: number }[] = [];
+    const groups: { members: number[]; carrier: number; root: number }[] = [];
     for (let b = 1; b < this.bodyCount; b++) {
       const link = this.parentLink(b);
       if (!link) continue;
@@ -2197,10 +2201,10 @@ export class Kinematics {
       // (the 42062's semi-trailer, which hangs on its coupling pin and rolls on its wheels, would have
       // swung round with the pin). A lone part is judged as before.
       if (free && members.size > 1 && [...members].some((m) => treads.has(m))) free = false;
-      if (free) groups.push({ members: [...members], carrier: link.parent });
+      if (free) groups.push({ members: [...members], carrier: link.parent, root: b });
     }
-    const out = new Map<number, number>();
-    for (const g of groups.sort((a, b) => b.members.length - a.members.length)) for (const m of g.members) if (!out.has(m)) out.set(m, g.carrier);
+    const out: Pivots = { leaves: new Set(groups.filter((g) => g.members.length === 1).map((g) => g.root)), groups: new Map() };
+    for (const g of groups.sort((a, b) => b.members.length - a.members.length)) for (const m of g.members) if (!out.groups.has(m)) out.groups.set(m, { carrier: g.carrier, root: g.root });
     return out;
   }
 
@@ -6195,17 +6199,23 @@ export class Kinematics {
     const centers = this.mech.centers;
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
     const leaves = this.pivotLeaves ??= this.leafBodies();
+    const grabbedGroup = leaves.groups.get(grabbed)?.root ?? -1;
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
       // A body of a group hanging free on an upright pivot, against what carries the group (see
-      // leafBodies): the whole group rides round with it, not only the part on the pivot.
-      const carrier = leaves.get(b);
-      if (carrier !== undefined) return carrier;
+      // leafBodies): the whole group rides round with it, not only the part on the pivot. Not where
+      // the drag turns a part of that group: its own joints then move, and counted against the
+      // carrier, the group's other joints turned back against the drag (the 8012's leg, whose ankle
+      // turned 0.4 rad with the knee 0.37 back, and didn't come home); there a lone part on its
+      // pivot counts as it did before groups (see leaves).
+      const group = leaves.groups.get(b);
+      if (group && group.root !== grabbedGroup) return group.carrier;
       const j = this.mech.joints[link.joint];
       if (j.kind !== 'revolute') return 0;
       if (couplings.has(b)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
+      if (leaves.leaves.has(b)) return link.parent;
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
