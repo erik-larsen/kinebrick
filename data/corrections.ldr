@@ -717,6 +717,14 @@
 0 // Wheel Train for 12V Electric Motor: its rim, which its tyre (458) fits on, 12 wide and 16 LDU in from its origin along its axis (z), where the whole motor has the tyre; and its axle stub, round, along z, which turns in the motor's body
 0 !LDCAD SNAP_CYL [ID=motor12v] [gender=M] [caps=none] [secs=T 19.8 12] [center=true] [pos=0 0 -16] [ori=1 0 0 0 0 1 0 -1 0]
 0 !LDCAD SNAP_CYL [ID=motor12v] [gender=M] [caps=none] [secs=R 2 8] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 // and its crank pin, 12 LDU out from its axis, which a connecting rod (502) turns on: drawn as a hollow stud standing 4 LDU out from its face (at 18 LDU along -z), as far as its rim stands, but on the real wheel it goes on through the rod's eye (5 LDU deep, see 502.dat), which rests on the rim: the eye reaches 19.5 LDU out from the wheel's axis, past the rim's inside (16), so it can't sit lower
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=M] [caps=none] [secs=R 6 9] [center=true] [pos=0 12 -22.5] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 502.dat
+0 // Electric Train Motor 12V Connecting Rod: its three eyes, 60 LDU apart along z, each 5 LDU deep along x from 11 LDU, which fit over the crank pins of three wheels (867) on one side of the motor
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 6 5] [center=true] [pos=13.5 3 -60] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 6 5] [center=true] [pos=13.5 3 0] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [ID=motor12v] [gender=F] [caps=none] [secs=R 6 5] [center=true] [pos=13.5 3 60] [ori=0 1 0 -1 0 0 0 0 1]
 
 0 FILE 501a.dat
 0 // Electric Train Motor 12V body: the holes its six wheels' stubs (867) turn in, along x, 38 LDU either side of its middle, at its middle and 60 LDU either way along z, 40 below its origin; the four wheels its subpart (s/501s01) draws bring their snap lines (867's), cleared first
