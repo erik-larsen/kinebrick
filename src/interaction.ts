@@ -92,11 +92,12 @@ const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
 // frame that took longer than MOTOR_SLOW_FRAME the motor rests MOTOR_REST, doing nothing, so the
 // page draws and answers a click in between. The time it rests, and a frame that only shifts,
 // is added to its next turn, up to MOTOR_MOST_SECONDS, the most a frame gives it (main.ts's
-// animation loop), so each turn is as large as it would have been without them: with that time
-// lost, the 42115's steering (function 4) turned 6 degrees a turn after each rest, not 36, and its
-// rack followed where at 36 it doesn't, a verdict changed by the step and not by the deadline. On the 42070's selector (function 4) each pass
+// animation loop), so each turn is as large as it would have been without them. On the 42070's selector (function 4) each pass
 // shifted a ring in the frame of its turn: frames of 1.5 to 4.9 s one after another, and a click
-// on Reset waited 30 s for the frames a browser needs to take it.
+// on Reset waited 30 s for the frames a browser needs to take it. The rest also lets a reading
+// in after a long frame: the 42115's steering (function 4) swings its rack to 9 LDU either way in
+// its long frames and back near 0 in short ones, and with no rest the card test's readings got in
+// only after the short ones and read 0.5 (a listed part did not move); with it they read 9.
 const MOTOR_FRAME_DEADLINE = 100; // ms
 const MOTOR_SLOW_FRAME = 1000; // ms
 const MOTOR_REST = 200; // ms
