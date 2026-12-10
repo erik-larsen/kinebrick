@@ -65,6 +65,10 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // Last, its frames (see framesOf): Erik's bar of 10 frames a second in the worst second.
   const panel = played(set.set);
   const playFrames = new Map((panel?.functions ?? []).map((f) => [f.function, f.fps]));
+  // A rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it says
+  // stay; see rigidRow in check-functions.ts) counts as any function: works, partly or no by the
+  // check, shown or not by the sweep's hand. It has no control to time and no Play row, so its ms and
+  // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
   sets.push({

@@ -65,6 +65,20 @@ describe('the Mechanisms panel rows', () => {
     }
   });
 
+  it("gives a rigid row that works and is shown no row, no trial and no grey entry (the 852's landing skids)", () => {
+    const record: SetRecord = read('data/sets/852-1.json');
+    expect(record.curated.functions[2].control).toBeUndefined();
+    expect(record.curated.functions[2].mechanisms).toEqual(['rigid']);
+    // As the check and the sweep's hand find it once the skids' braces are pinned (decision 731).
+    const works: SetRecord = { ...record, generated: { functions: record.generated!.functions!.map((f, i) => (i === 2 ? { ...f, result: 'works' } : f)) } };
+    const viewer = viewerOf('852-1');
+    viewer.functions = [...viewer.functions.filter((f: { function: number }) => f.function !== 3), { function: 3, verdict: 'shown' }];
+    for (const panel of panelsOf('852-1', works, viewer, holds, kinds, 'all').values()) {
+      expect([...panel.rows, ...panel.trial].some((r) => r.n === 3)).toBe(false);
+      expect(panel.cannot.some((g) => g.n === 3)).toBe(false);
+    }
+  });
+
   it("gives the 956's rows as its list has them", () => {
     const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
     const panel = panels.get('models/956-Auto Chassis.mpd')!;
