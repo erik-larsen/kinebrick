@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
-import { ConnectionTable, libraryConnections } from '../src/connections.ts';
+import { ConnectionTable, libraryConnections, markFlexible } from '../src/connections.ts';
 import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
 import { collisionKey, keptFileName, keptTouching, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
@@ -85,7 +85,7 @@ export async function touchingFor(file: string, parts: PlacedPart[], shapes: () 
     const release = JSON.parse(readFileSync('data/collisions/library.json', 'utf-8')).release;
     if (key === (await collisionKey(parts, release))) {
       const touching = keptTouching(near);
-      if (ropy) touching.shapes = shapesFrom((await shapes()).map((s, i) => (parts[i]?.path ? [] : s)));
+      if (ropy) touching.shapes = shapesFrom((await shapes()).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s)));
       return touching;
     }
   }
@@ -93,7 +93,7 @@ export async function touchingFor(file: string, parts: PlacedPart[], shapes: () 
   // the collision pass (main.ts): they only show where the path runs. Until 2026-11-21 the scripts
   // gave them their shapes, and the check's mechanism differed from the viewer's in the models with
   // a path a loose part touches.
-  const meshes = (await shapes()).map((s, i) => (parts[i]?.path ? [] : s));
+  const meshes = (await shapes()).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s));
   const touching = touchingFrom(meshes, parts.map((p) => p.matrix));
   if (ropy) touching.shapes = shapesFrom(meshes);
   return touching;
@@ -175,6 +175,7 @@ export function readParts(file: string, omr: boolean) {
   const partAt = (n: number) => (asIs ??= parseModel(original, isPrimitive, piecesFor(original)).parts)[n]?.name;
   const { text, applied, refused } = applyErrata(original, errata, process.env.KINEBRICK_PROPOSED === '1', partAt);
   const { parts, paths } = parseModel(text, isPrimitive, piecesFor(text));
+  markFlexible(parts, table);
   return { text, table, parts, paths, errata: { applied, refused } };
 }
 
