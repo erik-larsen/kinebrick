@@ -64,6 +64,9 @@ const MAX_STEP = 1;
 // one step of MAX_STEP a frame, rolled 16 LDU a second and trailed a 2 s stroke by 24 s). A plate's
 // height: no part passes through another between two collision tests. See pushTowards.
 const PUSH_STEP_MOST = 8;
+// How far a longer push step's point may land from where its motion aimed it (LDU; see take in
+// pushTowards).
+const LONG_STEP_OFF = 0.05;
 // Most push steps towards one pointer position.
 const MAX_STEPS = 60;
 // Largest turn a drag makes in one go, in radians (as Kinematics.turnJoint's steps).
@@ -166,6 +169,7 @@ export interface InteractionSetup {
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
   scrubLimit: number; // the most the Tyre scrub option allows, in percent
   blockedBy: () => [number, number] | null; // two parts now passing through each other, or slid to the end of their travel, if any
+  longStep?: boolean; // a push's longer step is being tried (see PUSH_STEP_MOST): what it meets stops nothing, and the sweep counts no stop for it
   slideOf: (part: number) => Slide | null; // how a part slides, if it does
   stickOf: (part: number) => { ends: Vector3[]; position: number } | null; // where a gear lever's stick ends in each of its gate positions (LDraw coordinates), and which it's in, if it's one
   shiftStick: (part: number, position: number) => void; // clicks a gear lever into one of its gate positions
@@ -740,7 +744,16 @@ export function setUpInteraction(s: InteractionSetup) {
         if (!step) return 'none';
         stills.push(step.still);
         const before = s.kin.snapshot();
+        const want = most > MAX_STEP ? g.clone().add(s.kin.pointVelocity(step.motion, d.body, g)) : null;
         s.kin.advance(step.motion, 1);
+        // A longer step whose point lands off where its motion aimed it (a linkage's curve, which
+        // the step, straight, leaves and the loop's closing puts right otherwise) is refused as if
+        // something were in the way: on the curve's 1 LDU steps the push meets its stop where it
+        // always did (the 42094's function 5 and the 42111's 9 ended 3.5 and 7.7 LDU short).
+        if (want && grabPoint(d).distanceTo(want) > LONG_STEP_OFF) {
+          s.kin.restore(before);
+          return 'blocked';
+        }
         if (allowed()) return 'moved';
         s.kin.restore(before);
         return 'blocked';
@@ -756,13 +769,25 @@ export function setUpInteraction(s: InteractionSetup) {
       // way as every push step did before: so a contact, an end or the ground is still met within
       // MAX_STEP, by the same pair. Gone, the next may be twice as long.
       if (d.pushMost > MAX_STEP) {
-        const tried = take(allowed, d.pushMost);
+        s.longStep = true;
+        let tried: ReturnType<typeof take>;
+        try {
+          tried = take(allowed, d.pushMost);
+        } finally {
+          s.longStep = false;
+        }
         if (tried === 'none') return true;
         if (tried === 'moved') {
           if (stills.length) d.stillMode ??= stills[stills.length - 1];
           d.struck = null;
           d.pushMost = Math.min(PUSH_STEP_MOST, 2 * d.pushMost);
-        } else d.pushMost = Math.max(MAX_STEP, d.pushMost / 2);
+        } else {
+          // Not a step towards MAX_STEPS: a stroke's last pointer place has as many steps as before
+          // the longer ones (the 42094's function 5 and the 42111's 9, whose refused tries took half
+          // of them, ended 3.5 and 7.7 LDU short of the stop). Halving ends at MAX_STEP.
+          d.pushMost = Math.max(MAX_STEP, d.pushMost / 2);
+          d.pushSteps--;
+        }
         continue;
       }
       const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
