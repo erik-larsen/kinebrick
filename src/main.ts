@@ -173,6 +173,12 @@ if (params.has('passes')) experiments.oneProblem = false;
 const RPM = whole(params.get('rpm')) ?? DEFAULT_RPM;
 // The fastest the speed's box and buttons set it.
 const MAX_RPM = 300;
+// The Mechanisms card's first steps in pieces (ruled 2026-12-09, see src/pieces.ts): a turn in
+// pieces of FIRST_STEP_SLICE radians (MAX_TURN_STEP, one solver step), a frame drawn once
+// FIRST_STEP_SLICE_MS of them have gone by. Whole, the 42070's steering's first step was one task
+// of 6.9 s, and the 42082's outriggers' one of 12.7 s.
+const FIRST_STEP_SLICE = 0.035;
+const FIRST_STEP_SLICE_MS = 50;
 // What the panel says between the model's first frame and the moment it can be played with (see
 // "Show first, play second" in start), and then for a moment.
 const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
@@ -1763,13 +1769,33 @@ async function start() {
     // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
     const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     const undone = cardSet.undone;
+    // A step's pieces (see src/pieces.ts), a frame apart once FIRST_STEP_SLICE_MS of work has gone
+    // by since the last frame; stopped, its holds let go, where Reset or Play on another row has
+    // put the model back since the steps began (decision 716). Whether it ran to its end.
+    const runInFrames = async (steps: Generator<void, unknown>): Promise<boolean> => {
+      let since = performance.now();
+      for (;;) {
+        if (steps.next().done) return true;
+        if (performance.now() - since < FIRST_STEP_SLICE_MS) continue;
+        await nextFrame();
+        if (cardSet.undone !== undone) {
+          steps.return(undefined);
+          return false;
+        }
+        since = performance.now();
+      }
+    };
     const step = async (i: number): Promise<boolean> => {
       await nextFrame();
       if (cardSet.undone !== undone) return false;
       const f = row.first![i];
       if (!f) return true;
       if (f.slide) {
-        if (firstSteps.slideFirst(viewerApi, f.control, f.by ?? 0) !== null) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
+        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, true);
+        let went: number | null = null;
+        const all = (function* () { went = yield* slid; })();
+        if (!(await runInFrames(all))) return false;
+        if (went !== null) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
       } else {
         // A control friction pins hold, with no joint of its own: a user presses Shift on it first.
         if (firstSteps.heldByPins(viewerApi, f.control)) {
@@ -1777,7 +1803,7 @@ async function start() {
           if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins);
         }
-        firstSteps.shiftOrTurnFirst(viewerApi, f.control, f.by ?? 0, f.place ?? null);
+        if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE)))) return false;
       }
       return step(i + 1);
     };

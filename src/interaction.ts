@@ -46,6 +46,7 @@ import { Kinematics } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
+import { runSteps, turnInPieces } from './pieces.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
@@ -1258,6 +1259,12 @@ export function setUpInteraction(s: InteractionSetup) {
   // that doesn't need, and stopping where parts would run into each other. Returns how far it
   // turned.
   function turnPart(part: number, angle: number, seenFrom: Vector3): number {
+    return runSteps(turnPartSteps(part, angle, seenFrom, Infinity));
+  }
+
+  // turnPart in pieces of at most `slice` radians, pausing (a yield) after each but the last, for
+  // the Mechanisms card's first steps (see src/first-steps.ts); its holds let go however it ends.
+  function* turnPartSteps(part: number, angle: number, seenFrom: Vector3, slice: number): Generator<void, number> {
     const body = s.mech.bodyOf[part];
     const link = s.kin.parentLink(body);
     // A stepper's driver (a paddle's lever, in a loop of links) is turned on its joint as the check
@@ -1276,8 +1283,12 @@ export function setUpInteraction(s: InteractionSetup) {
       if (pair) struck = pair;
       return pair === null;
     };
-    const turned = s.kin.turnJoint(link.joint, way * angle, allowed);
-    s.kin.letGoAfterDrag();
+    let turned: number;
+    try {
+      turned = yield* turnInPieces(s.kin, link.joint, way * angle, allowed, slice);
+    } finally {
+      s.kin.letGoAfterDrag();
+    }
     const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
     if (steppers.length) endSteps(s.kin, steppers, body, from);
     else if (strike) endStrike(s.kin, strike, body, from);
@@ -1861,6 +1872,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorPart: () => motorPart,
     turnSense, // (part, seenFrom): see turnSense
     turnPart, // (part, angle, seenFrom): see turnPart
+    turnPartSteps, // (part, angle, seenFrom, slice): see turnPartSteps
     // Whether the part kept turning turns clockwise as seen from `seenFrom` (world coordinates),
     // with the model as it was when it loaded.
     // A part kept moving, rather than turning: whether it's going the other way from how it started.
