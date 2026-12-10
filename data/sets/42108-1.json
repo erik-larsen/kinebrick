@@ -175,10 +175,11 @@
     ]
   },
   "generated": {
-    "commit": "fb416c63",
+    "commit": "8b2834d8",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 48,
+    "seconds": 37,
     "counts": {
       "works": 5,
       "partly": 2,
@@ -457,7 +458,7 @@
             1.2
           ]
         ],
-        "seconds": 5.3
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -679,7 +680,7 @@
           [],
           []
         ],
-        "seconds": 20.4
+        "seconds": 15.4
       },
       {
         "result": "works",
@@ -989,13 +990,13 @@
             0.18
           ]
         ],
-        "seconds": 5.5
+        "seconds": 4
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "With the aim joint of decision 712 the check slews the superstructure by hand on its turntable and counts it as working, but it turns only 0.03 rad each way before a collision stops it (parts 685 and 864 one way, 684 and 861 the other); in the viewer a pointer drag turns it 1 to 2 degrees and meets the same stop. A slew of under two degrees is not shown as working. Held until the collision is traced.",
-          "date": "2026-12-09"
+          "reason": "The slew turns only 0.03 rad each way before a collision stops it, in the check and by hand in the viewer. Traced on 2026-12-10 (decision 727): both stops are true contacts of the model as built. The boom lies in its rest between two uprights on the chassis (parts 684 and 685 against 861 and 864), and the hook is stowed at the front bumper, caught between the beam p604 and the axle p645. Raising the boom by its knob does not free the hook in the viewer (the knob stops at -3.5 rad, the hook against p604), and no knob lifts the hook off; a user lifts it off by hand. Page 266 draws the slew with the boom raised and the hook hanging free, a state no first step reaches. A slew of under two degrees is not shown as working.",
+          "date": "2026-12-10"
         },
         "found": {
           "result": "works",
@@ -1076,7 +1077,7 @@
               0.03
             ]
           ],
-          "seconds": 3.4
+          "seconds": 3
         }
       },
       {
@@ -1145,7 +1146,7 @@
             null
           ]
         ],
-        "seconds": 6
+        "seconds": 4.8
       },
       {
         "result": "works",
@@ -1219,7 +1220,7 @@
             0.82
           ]
         ],
-        "seconds": 4
+        "seconds": 3.2
       },
       {
         "result": "partly",
@@ -1315,7 +1316,7 @@
               0.04
             ]
           ],
-          "seconds": 1
+          "seconds": 0.8
         }
       },
       {
@@ -1323,11 +1324,11 @@
         "seconds": 0
       }
     ],
-    "peak": 835,
+    "peak": 844,
     "replay": {
       "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "59ae3b6b66e05208f6a39817b02d108dacd00ac52b0add6ffd6cc2900fb6dcac",
+      "holds": "dde3c69efee5fedefaf2cd4b5fc2778e4738af6c6f0c5bb427601ad29d0cfb07",
       "plan": "one",
       "readings": "bc8bfeee88e7b5d04de9350d2c0022ca8ef1d2ee9243f82b067e226f4975d394"
     }

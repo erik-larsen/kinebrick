@@ -171,15 +171,15 @@
     "set": "42065-1",
     "function": 5,
     "result": "partly",
-    "reason": "With the aim joint of decision 712 the check pushes the body on its hinge and counts it as working, but it turns only 0.02 rad each way before a collision stops it (parts 400 and 558 one way, 414 and 627 the other). A hinge that opens about one degree is not shown as working. Held until the collision is traced.",
-    "date": "2026-12-09"
+    "reason": "The body turns only 0.02 rad each way before a collision stops it. Traced on 2026-12-10 (decision 727): no part is misplaced. Down, the pin p558 rests on the battery box p400, the true rest. Up, the rear panel p627, which hangs on its own free hinge, rests against the IR receiver p414; in the real model the receiver pushes the panel aside as the body rises, but the solver does not let a contact push a free part. With the panel swung clear first the body tilts up its whole way. A hinge that opens about one degree is not shown as working. Held until a freely hanging part gives way at a contact (the rule kept for the solver owner).",
+    "date": "2026-12-10"
   },
   {
     "set": "42108-1",
     "function": 4,
     "result": "partly",
-    "reason": "With the aim joint of decision 712 the check slews the superstructure by hand on its turntable and counts it as working, but it turns only 0.03 rad each way before a collision stops it (parts 685 and 864 one way, 684 and 861 the other); in the viewer a pointer drag turns it 1 to 2 degrees and meets the same stop. A slew of under two degrees is not shown as working. Held until the collision is traced.",
-    "date": "2026-12-09"
+    "reason": "The slew turns only 0.03 rad each way before a collision stops it, in the check and by hand in the viewer. Traced on 2026-12-10 (decision 727): both stops are true contacts of the model as built. The boom lies in its rest between two uprights on the chassis (parts 684 and 685 against 861 and 864), and the hook is stowed at the front bumper, caught between the beam p604 and the axle p645. Raising the boom by its knob does not free the hook in the viewer (the knob stops at -3.5 rad, the hook against p604), and no knob lifts the hook off; a user lifts it off by hand. Page 266 draws the slew with the boom raised and the hook hanging free, a state no first step reaches. A slew of under two degrees is not shown as working.",
+    "date": "2026-12-10"
   },
   {
     "set": "42077-1",

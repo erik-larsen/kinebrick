@@ -1635,6 +1635,11 @@
       "date": "2026-12-10",
       "n": "726",
       "what": "The 42053 excavator's two rear support legs now swing down: the function list named the wrong parts as controls (small beams that ride on the legs); with the legs themselves as controls the check and the viewer both show it. No model file was changed. For the 8012 droid, an erratum (a misplaced axle in the right leg) and new controls for the legs are signed but not merged yet: they wait for a solver rule that carries a freely hanging part along when its limb pushes it. Counts: 772 work, 217 partly, 60 do not."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "727",
+      "what": "The check now takes a function's first steps (for example \"raise the boom first\") with the collision test on, as the viewer does; before, a first step could move a part through another, and 10 functions went further in the check than the viewer can. Found because the viewer sweep refused a change the check had passed. The 8063 tractor's power take-off had a wrong first step in its list (the drive is engaged as built); corrected, it works as before. The 42108 crane's slew and the 42065's tilting body stay held, with their stops now traced: the crane's hook is stowed as built, and the 42065's body needs a contact to push a free panel aside, which waits for a solver rule. Counts unchanged: 772 work, 217 partly, 60 do not."
     }
   ]
 }
