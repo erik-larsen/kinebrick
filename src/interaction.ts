@@ -1164,7 +1164,11 @@ export function setUpInteraction(s: InteractionSetup) {
     const body = s.mech.bodyOf[part];
     const link = s.kin.parentLink(body);
     if (s.slideOf(part) || s.stickOf(part)) return "A part that clicks into set positions can't be kept moving: drag it";
-    if (!link || !s.kin.turnsLikeAKnob(body)) return startPush(part, seenFrom, clockwise);
+    // A part that doesn't turn like a knob (a lever: a gear on one body with a leg's arm) is pushed,
+    // as the pointer would push it; but a Mechanisms card row whose check turned this joint one way
+    // (`way`) turns the joint, as the check does (ruled 2026-12-10: the 8110's stabiliser legs,
+    // gear p2102 on the leg's arm, pushed, went 1.4 degrees in 150 s, a push step costing 38 s there).
+    if (!link || (!s.kin.turnsLikeAKnob(body) && way === undefined)) return startPush(part, seenFrom, clockwise);
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
