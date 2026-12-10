@@ -2156,6 +2156,7 @@ export class Kinematics {
     for (const g of this.mech.gears) tied.add(g.body);
     for (const c of this.mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
     for (const r of this.mech.rests ?? []) tied.add(r.body);
+    const treads = new Set(this.mech.treads.map((tr) => tr.body));
     const next = new Map<number, [number, number][]>();
     this.mech.joints.forEach((j, k) => {
       next.set(j.bodyA, [...(next.get(j.bodyA) ?? []), [j.bodyB, k]]);
@@ -2192,6 +2193,10 @@ export class Kinematics {
           }
         }
       }
+      // Not a group that stands on the ground by a tyre of its own: the ground holds it, not its pivot
+      // (the 42062's semi-trailer, which hangs on its coupling pin and rolls on its wheels, would have
+      // swung round with the pin). A lone part is judged as before.
+      if (free && members.size > 1 && [...members].some((m) => treads.has(m))) free = false;
       if (free) groups.push({ members: [...members], carrier: link.parent });
     }
     const out = new Map<number, number>();
