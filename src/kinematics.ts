@@ -4903,6 +4903,9 @@ export class Kinematics {
     if (kept) [this.played, this.stepByTiers, this.gripped] = [kept.played, kept.stepByTiers, kept.gripped];
     // How big a step may be: halved for each step undone (see below), down to LEAST_TURN_STEP.
     let most = this.piece ? Math.min(Math.abs(full), this.piece.most) : Math.abs(full);
+    // Closing on what a step met (see the collision's halving below): each step after it is half the
+    // last, so the turn ends inside the step that was refused.
+    let closing = false;
     while (Math.abs(angle - turned) > 1e-12) {
       let motion = ahead;
       ahead = null;
@@ -5087,6 +5090,7 @@ export class Kinematics {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
           ahead = motion;
+          closing = true;
           most /= 2;
           if (this.piece) this.piece.most = most;
           continue;
@@ -5132,6 +5136,19 @@ export class Kinematics {
           continue;
         }
         return stop(turned);
+      }
+      // Closing on a contact: a step taken is followed by one half its size, down to the least, and
+      // the turn ends there, inside the step that was refused, at what it met. Not on in steps of
+      // the smaller size: they may pass where the refused step met something by another path, one the
+      // way back in whole steps does not take (the 8002's back leg, pushed on 0.15 rad past its stop
+      // that way, a free axle turned 122 degrees and left there).
+      if (closing) {
+        if (most / 2 < LEAST_TURN_STEP) {
+          if (TRACE) trace({ event: 'stopped', joint, turned, why: 'met' });
+          break;
+        }
+        most /= 2;
+        if (this.piece) this.piece.most = most;
       }
     }
     if (ahead) keep(ahead);

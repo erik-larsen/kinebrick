@@ -689,24 +689,37 @@ export function setUpInteraction(s: InteractionSetup) {
         // one try a frame, as before, not five. Nor before the drag has moved: a first step refused
         // stops it where it began, as a turn's does (see Kinematics.turnJoint).
         const atEnd = (d.endState !== null && Kinematics.sameState(d.endState, before)) || Kinematics.sameState(d.startState, before);
-        for (let size = 1; size >= LEAST_PUSH_STEP / MAX_STEP; size /= 2) {
+        s.kin.advance(step.motion, 1);
+        if (allowed()) return 'moved';
+        const limit = s.kin.atLimit() !== null;
+        s.kin.restore(before);
+        if (atEnd || limit) return 'blocked';
+        // Closing on what it met: half the step, then half that, each taken where it can be, and the
+        // push ends there, inside the refused step (as pushStepToContact).
+        let met = false;
+        for (let size = 1 / 2; size >= LEAST_PUSH_STEP / MAX_STEP; size /= 2) {
+          const here = s.kin.snapshot();
           s.kin.advance(step.motion, size);
-          if (allowed()) return 'moved';
-          const limit = s.kin.atLimit() !== null;
-          s.kin.restore(before);
-          if (atEnd || limit) break;
+          if (allowed()) {
+            met = true;
+            continue;
+          }
+          const end = s.kin.atLimit() !== null;
+          s.kin.restore(here);
+          if (end) break;
         }
-        return 'blocked';
+        return met ? 'met' : 'blocked';
       };
       const allowed = () => {
         const pair = s.blockedBy();
         pairs.push(pair);
         return pair === null;
       };
-      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
-      if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
+      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved' || h === 'met') : take(allowed);
+      if (stills.length) d.stillMode ??= how === 'moved' || how === 'met' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
-      const pair = how === 'moved' ? null : pairs[0];
+      // Refused, or closed on what it met: the pair it met first is shown, and the push ends there.
+      const pair = how === 'moved' ? null : pairs.find((p) => p !== null) ?? null;
       d.struck = pair;
       if (pair) {
         if (!quiet) s.appearance.flashBlocked(pair);
@@ -1389,9 +1402,14 @@ export function setUpInteraction(s: InteractionSetup) {
           if (pair) s.appearance.flashBlocked(pair);
           return !pair;
         }, motorMoved || moved > 1e-9);
+        // Closed on what it met (see pushStepToContact): as far as it went, and there it ran into it.
+        if (went === 'met') {
+          moved += taken;
+          motorMoved = true;
+        }
         if (went !== 'moved') {
           stuck = true;
-          if (went === 'blocked') {
+          if (went === 'blocked' || went === 'met') {
             ranInto = true;
             attempt = 2; // ran into something: fresh holds won't help
           }

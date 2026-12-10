@@ -842,7 +842,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
         continue;
       }
-      if (how !== 'moved') {
+      if (how !== 'moved' && how !== 'met') {
         halt = how === 'blocked' ? 'limit' : 'stuck';
         break;
       }
@@ -857,6 +857,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // slides on along together), would go on for ever: it is stuck.
       if (Math.abs(along() - before) < 0.01 * taken) {
         halt = 'stuck';
+        break;
+      }
+      // Closed on what it met (see pushStepToContact): it ends there.
+      if (how === 'met') {
+        halt = 'limit';
         break;
       }
     }
@@ -922,7 +927,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       dir.normalize().multiplyScalar(Math.sign(amount));
       const { how, step } = pushStepToContact(kin, body, grab, dir, PUSH_STEP, mayGo, length > 0);
-      if (how !== 'moved') {
+      if (how !== 'moved' && how !== 'met') {
         halt = how === 'blocked' ? 'limit' : 'stuck';
         break;
       }
@@ -934,6 +939,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         went[k][1] += at[p.part].clone().applyMatrix4(is[k]).distanceTo(at[p.part].clone().applyMatrix4(was[k]));
       });
       was = is;
+      // Closed on what it met (see pushStepToContact): it ends there.
+      if (how === 'met') {
+        halt = 'limit';
+        break;
+      }
     }
     kin.letGoAfterDrag();
     return { turned: turnedNow(), went, halt, pushed: null };
@@ -1002,7 +1012,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const asked = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
       const angleWas = kin.jointAngles[joint];
       const { how, step } = pushStepToContact(kin, body, grab, dir, asked, mayGo, length > 0);
-      if (how !== 'moved') {
+      if (how !== 'moved' && how !== 'met') {
         halt = how === 'blocked' ? 'limit' : kin.jointMotion(joint, false) === null ? 'no motion' : 'stuck';
         break;
       }
@@ -1019,6 +1029,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const ownIs = relative(own.part, own.body, kin.poses);
       ownTurned += angle(ownWas, ownIs);
       ownWas = ownIs;
+      // Closed on what it met (see pushStepToContact): it ends there.
+      if (how === 'met') {
+        halt = 'limit';
+        break;
+      }
     }
     // The whole length was pushed, and the control didn't turn as far as it should.
     if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'stuck';

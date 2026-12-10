@@ -142,14 +142,15 @@ export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vect
 // step (1 LDU) halved four times, as a turn's step is down to its least (see Kinematics.turnJoint).
 export const LEAST_PUSH_STEP = 1 / 16;
 
-// One step of a push (see pushStep) that, refused by `allowed` for a collision, is tried again at
-// half the size, down to LEAST_PUSH_STEP: so a part pushed into something stops at it, and not up to
-// a step short of it. Not one refused at an end of travel (Kinematics.atLimit), which stops a step
-// short as before (see Kinematics.turnJoint). Returns how it went and how far the step was (LDU):
-// `step`, or the part of it taken. A smaller step that finds no way to go is refused as the bigger
-// one was. Only once the push has `moved`: a first step refused stops at 0, as a turn's does (see
-// Kinematics.turnJoint).
-export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true, moved = true): { how: 'moved' | 'stuck' | 'blocked'; step: number } {
+// One step of a push (see pushStep) that, refused by `allowed` for a collision, closes on what it
+// met: steps of half its size, then half that, and so on down to LEAST_PUSH_STEP, each taken where
+// it can be, so that a part pushed into something stops at it, and not up to a step short of it.
+// 'met' if any was taken: the push has reached what it met, and ends there, inside the refused step
+// (as a turn does, see Kinematics.turnJoint). Not a step refused at an end of travel
+// (Kinematics.atLimit), which stops a step short as before; nor before the push has `moved`: a first
+// step refused stops at 0. Returns how it went and how far (LDU): `step` if it moved or was refused
+// whole, else what the halves took. A smaller step that finds no way to go ends the closing.
+export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true, moved = true): { how: 'moved' | 'stuck' | 'blocked' | 'met'; step: number } {
   let atEnd = false;
   const asked = () => {
     if (allowed()) return true;
@@ -158,12 +159,13 @@ export function pushStepToContact(kin: Kinematics, body: number, grab: Vector3, 
   };
   const first = pushStep(kin, body, grab, dir, step, asked);
   if (first !== 'blocked' || atEnd || !moved) return { how: first, step };
+  let went = 0;
   for (let size = step / 2; size >= LEAST_PUSH_STEP; size /= 2) {
     const how = pushStep(kin, body, grab, dir, size, asked);
-    if (how === 'moved') return { how, step: size };
-    if (how === 'stuck' || atEnd) break;
+    if (how === 'moved') went += size;
+    else if (how === 'stuck' || atEnd) break;
   }
-  return { how: 'blocked', step };
+  return went > 0 ? { how: 'met', step: went } : { how: 'blocked', step };
 }
 
 function pushStepCounted(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
