@@ -42,7 +42,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
-import { Kinematics } from './kinematics.ts';
+import { Kinematics, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
@@ -791,16 +791,22 @@ export function setUpInteraction(s: InteractionSetup) {
   // pins are asked for.
   function turnOwed(d: Drag, deadline: number, quiet = false): boolean {
     let stopped = false;
+    let atEnd = false;
     let cut = false;
     const allowed = () => {
       const pair = s.blockedBy();
       if (pair && !quiet) s.appearance.flashBlocked(pair);
       if (pair) stopped = true;
       if (pair) d.struck = pair;
+      // Whether the step refused went past an end of travel (see the nudge below), read as the
+      // turn reads it, before the step is undone.
+      if (pair) atEnd = s.kin.atLimit() !== null;
       return !pair;
     };
+    // The largest step tried, halved by the nudge below.
+    let most = TURN_STEP;
     while (d.owed !== 0 && performance.now() < deadline) {
-      const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), TURN_STEP);
+      const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), most);
       // An end met in this drag stays an end (decision 420): while nothing has moved since a step
       // this way was cut there, a further turn that way is owed nothing and tries no step, where a
       // step would be refused again after halving four times (see Kinematics.turnJoint).
@@ -811,8 +817,24 @@ export function setUpInteraction(s: InteractionSetup) {
         break;
       }
       stopped = false;
+      atEnd = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
       const short = Math.abs(turned - step) > 1e-12;
+      // The nudge: a step refused at a collision with nothing turned is tried again at half the
+      // size, down to LEAST_TURN_STEP, so that a hand brings a part with a free travel shorter than
+      // a step to what it meets. The turn itself halves a refused step only once the drag is under
+      // way (the orchestrator's ruling (A) of 2026-12-09, for the check's turns); a drag's first
+      // step, refused whole, then ended it, and the end was kept (decision 420): the 42031's boom,
+      // free for 1.9 degrees, did not move at all by hand, where before the kept end the drag
+      // reached its contact only on a pointer move that happened to ask less than its travel. A
+      // later step refused is closed by halves by the turn, which then is under way, or by this nudge
+      // where the turn gave nothing (a turn on the working set that falls back to the full one is
+      // not under way there: the 42031's under-way steps of 0.0175 closed to 0.0153 on the set and
+      // gave 0). Not at an end of travel, which the turn doesn't halve either.
+      if (short && stopped && !atEnd && Math.abs(turned) < 1e-12 && Math.abs(step) / 2 >= LEAST_TURN_STEP) {
+        most = Math.abs(step) / 2;
+        continue;
+      }
       if (short) cut = true;
       if (!short) d.struck = null;
       // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
