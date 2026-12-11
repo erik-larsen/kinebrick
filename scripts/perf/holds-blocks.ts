@@ -70,19 +70,28 @@ for (const set of sets) {
           directions = pointDirections(kin, body, g);
         }
         const tHolds = performance.now();
+        const trace: number[][] = [];
+        const keys = new Map<string, number>();
         let asked = 0;
         let askedMs = 0;
-        if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => { asked++; const t0 = performance.now(); const ok = pointDirections(kin, body, g) === directions; askedMs += performance.now() - t0; return ok; });
+        if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => { asked++; const t0 = performance.now(); const ok = pointDirections(kin, body, g) === directions; const dt = performance.now() - t0; askedMs += dt; if (process.env.KB_HOLDS_KEYS) { const dd = (kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } }).drag; const key = [...dd.held].sort((a, b) => a - b).join() + '|' + [...dd.heldToFrame].sort((a, b) => a - b).join(); keys.set(key, (keys.get(key) ?? 0) + 1); } if (process.env.KB_HOLDS_TRACE) trace.push([Math.round(dt), (kin as unknown as { drag: { held: Set<number> } }).drag.held.size, ok ? 1 : 0]); return ok; });
         const ms = performance.now() - t;
         const holdsMs = performance.now() - tHolds;
         const d = (kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } }).drag;
         const holds = { held: [...d.held].sort((a, b) => a - b), toFrame: [...d.heldToFrame].sort((a, b) => a - b), directions };
+        if (process.env.KB_HOLDS_TRACE) console.log(JSON.stringify({ blocks, trace }));
+        if (process.env.KB_HOLDS_KEYS) console.log(JSON.stringify({ blocks, questions: asked, distinct: keys.size, repeated: asked - keys.size, candidates: (kin as unknown as { order: number[] }).order.length }));
         kin.letGoAfterDrag();
         return { ms: Math.round(ms), holdsMs: Math.round(holdsMs), asked, askedMs: Math.round(askedMs), holds: { ...holds, scrub: kin.scrub } };
       };
       try {
-        const one = press(false);
-        const blocks = press(true);
+        // KB_HOLDS_ORDER (blocks or one, comma-separated, e.g. blocks,one,one,blocks): the presses in that
+        // order, each timed; the first of each kind is compared, and every time is printed.
+        const order = (process.env.KB_HOLDS_ORDER ?? 'one,blocks').split(',');
+        const runs = order.map((k) => ({ k, r: press(k === 'blocks') }));
+        if (order.length > 2) console.log(JSON.stringify({ set, body, times: runs.map(({ k, r }) => [k, r.ms, r.asked]) }));
+        const one = runs.find((x) => x.k === 'one')!.r;
+        const blocks = runs.find((x) => x.k === 'blocks')!.r;
         const ok = JSON.stringify(one.holds) === JSON.stringify(blocks.holds);
         if (ok) same++;
         else differ++;
