@@ -35,7 +35,8 @@ describe('the Mechanisms panel rows', () => {
           // Shift pressed on the control first where the check pressed it (its `shiftPressed`).
           expect(row.shift ?? []).toEqual(record.generated?.functions?.[row.n - 1]?.shiftPressed ?? []);
           // Pushed on Play where the check pushed it.
-          expect(row.pushed ?? false).toBe(record.generated?.functions?.[row.n - 1]?.pushed?.[0] === true);
+          const result = record.generated?.functions?.[row.n - 1];
+          expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0));
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
           // Its own row, in a group with the functions of the same control and play.
           expect(row.does).toBe(fn.does);
@@ -87,6 +88,14 @@ describe('the Mechanisms panel rows', () => {
     const row = [...panelsOf('42082-1', record, viewer, holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
     expect(row?.control).toBe(3789);
     expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
+  });
+
+  it("keeps the check's push only where no collision met the control at once (2026-12-11, quiet machine)", () => {
+    const rowOf = (set: string, n: number) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === n);
+    // Played only pushed: no stop at the start.
+    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4]] as const) expect(rowOf(set, n)?.pushed).toBe(true);
+    // Played only with the joint turned: the check's push met a part at once one way.
+    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4]] as const) expect(rowOf(set, n)?.pushed).toBeUndefined();
   });
 
   it("gives a rigid row that works and is shown no row, no trial and no grey entry (the 852's landing skids)", () => {

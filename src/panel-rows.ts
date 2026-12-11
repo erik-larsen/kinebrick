@@ -82,7 +82,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; pushed?: boolean[] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -169,7 +169,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (frozen.length) row.held = frozen;
     if (fn.lifted) row.lifted = true;
     if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
-    if (results[i]?.pushed?.[0]) row.pushed = true;
+    // Pushed only where no collision met the control at once (a collisionStops entry of the first
+    // control turned 0 when its parts met): there the viewer's push drags the wrong bodies or does not
+    // start, and the joint turned plays (2026-12-11, quiet machine: the 42055 fn9, 42062 fn7 and 42106
+    // fn4 play only turned; the 8832 fn2, 42096 fn4 and 9392 fn4 only pushed, with no such stop).
+    if (results[i]?.pushed?.[0] && !results[i].collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0)) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];
