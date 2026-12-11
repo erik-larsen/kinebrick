@@ -1597,14 +1597,18 @@ export function setUpInteraction(s: InteractionSetup) {
     let moved = 0;
     let stuck = false;
     let ranInto = false;
-    for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
+    // As a drag's frame (FRAME_BUDGET): its steps stop once MOTOR_FRAME_BUDGET is spent, at least
+    // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
+    // three or four a frame, at 4 frames a second; decision 738).
+    const started = performance.now();
+    for (let attempt = 0; attempt < 2 && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart);
         motorHeldIn = s.kin;
       }
       stuck = false;
-      while (moved < distance - 1e-9) {
+      while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET)) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
         // the push would keep it to by moving other parts (see wayOnJoint).
