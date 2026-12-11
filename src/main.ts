@@ -69,7 +69,7 @@ import primitivesUrl from '../packed/primitives.json?url';
 import titlesUrl from '../packed/titles.json?url';
 import packedModels from '../packed/models.json';
 import notMovingYet from '../data/not-moving-yet.json';
-import wipModels from '../data/wip-models.json';
+import workingSets from '../data/working-sets.json';
 // Each set's errata (src/errata.ts), by file name.
 const errataFiles = import.meta.glob('../data/errata/*.json', { eager: true, import: 'default' }) as Record<string, Errata>;
 
@@ -1958,10 +1958,10 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
 // (picked, or dropped on the page). The browser keeps the file and the page reloads with it.
 
 // The menu cascades: a button with the open model's name opens a list of Open a model file and
-// three groups, each of which opens its own list beside it. The official sets that work in full
-// are under Working sets; those that don't yet (data/wip-models.json: those marked WIP in the
-// README, and those it doesn't show yet) under Work in progress sets; and Kinebrick's own test
-// models under Test models.
+// three groups, each of which opens its own list beside it. The official sets that are green on
+// the status page (every checked function works, the frame bar met: data/working-sets.json, written
+// with the status page by scripts/green.ts) are under Working sets; the other sets under Work in
+// progress sets; and Kinebrick's own test models under Test models.
 const modelButton = document.getElementById('modelButton') as HTMLButtonElement;
 const modelMenu = document.getElementById('modelMenu') as HTMLDivElement;
 modelButton.textContent = `${FILE || MODELS.find(([file]) => file === MODEL)?.[1] || MODEL} ▾`;
@@ -1992,8 +1992,8 @@ modelMenu.append(menuItem('Open a model file…', () => {
 }));
 const isTest = (file: string) => NAMED_MODELS.some(([named]) => named === file);
 const lists: [string, (file: string) => boolean][] = [
-  ['Working sets', (file) => !isTest(file) && !wipModels.includes(file)],
-  ['Work in progress sets', (file) => !isTest(file) && wipModels.includes(file)],
+  ['Working sets', (file) => !isTest(file) && workingSets.includes(file)],
+  ['Work in progress sets', (file) => !isTest(file) && !workingSets.includes(file)],
   ['Test models', isTest],
 ];
 for (const [label, belongs] of lists) {

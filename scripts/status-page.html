@@ -116,28 +116,14 @@ const VARS = { 4: '--all', 3: '--most', 2: '--half', 1: '--few', 0: '--none', 5:
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const count = (s, r) => s.functions.filter((f) => f[1] === r).length;
 
-// Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
-const BAR = 10, NEAR = 15;
-// A set's frames against the bar: the functions (by number, and "roll" for the model pushed along the
-// ground) below it, near it, and measured under load; each as [what, worst second, press ms].
-function framesBelow(s) {
-  const all = s.functions.flatMap((f, i) => (f[4] && f[4][3] ? [[`fn ${i + 1}`, ...f[4][3]]] : []));
-  if (s.roll) all.push(['roll', ...s.roll]);
-  const pick = (test) => all.filter(test).map(([what, worst, , press]) => [what, worst, press]);
-  return { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => !x[4] && x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
-}
-
-// Each set's counts, its share working, and its colour bucket.
+// Each set's counts and its share working. Its colour bucket and its frames against Erik's bar of
+// 10 frames a second (`slow`: below it, near it, measured under load) come with the data, worked
+// out by scripts/green.ts, as the viewer's Working sets menu is.
 const sets = (DATA ? DATA.sets : []).map((s) => {
   const works = count(s, 'works'), partly = count(s, 'partly'), no = count(s, 'no');
   const checked = works + partly + no;
   const share = checked ? works / checked : null;
-  // A set whose track isn't read as a track is never green, whatever its functions' results; nor
-  // one below Erik's bar of 10 frames a second (the worst second of a function or of its roll, the
-  // press's freeze counted), nor one whose frames were measured under load.
-  const slow = framesBelow(s);
-  const bucket = share === null ? 5 : share >= 1 ? (s.unreadTracks || slow.below.length || slow.loaded.length ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
-  return { ...s, works, partly, no, checked, share, bucket, slow, number: s.set.replace(/-1$/, '') };
+  return { ...s, works, partly, no, checked, share, number: s.set.replace(/-1$/, '') };
 }).sort((a, b) => b.pieces - a.pieces);
 
 // A squarified treemap: rectangles whose areas are in proportion to each set's pieces.

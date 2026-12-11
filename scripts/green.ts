@@ -1,0 +1,94 @@
+// Whether a set is green, and its colour bucket, as the status page shows it (ruled 2026-12-10):
+// every checked function works, its track (if any) is read as a track, and nothing it was seen to
+// do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load.
+// Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
+// menu (data/working-sets.json, see workingSets below), so that the two agree.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
+export const BAR = 10;
+export const NEAR = 15;
+// Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
+// does until the all-set frame sweep is stored. Turn this to false then.
+export const UNMEASURED_COUNTS_GREEN = true;
+
+// The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
+export type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
+export type Played = { functions: { function: number; fps?: Frames }[] };
+
+// A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second,
+// as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
+export const framesOf = (...all: (Frames | undefined)[]): [number, number, number | null, boolean] | null => {
+  const f = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst)[0];
+  return f ? [f.worst, f.median, f.pressMs, f.loaded] : null;
+};
+
+export type Status = {
+  works: number;
+  partly: number;
+  no: number;
+  share: number | null;
+  // 4 all work, 3 75% to 99% (or all work but held back), 2 50% to 74%, 1 1% to 49%, 0 none, 5 nothing checked.
+  bucket: number;
+  // The functions (by number, and "roll" for the model pushed along the ground) below the bar, near
+  // it, and measured under load; each as [what, worst second, press ms].
+  slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
+  // Whether anything of it has frame figures.
+  measured: boolean;
+};
+
+// A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
+// test's (data/panel); the last two may be missing.
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null): Status {
+  const results = record.generated?.functions ?? [];
+  const count = (r: string) => results.filter((f) => f.result === r).length;
+  const [works, partly, no] = [count('works'), count('partly'), count('no')];
+  const checked = works + partly + no;
+  const share = checked ? works / checked : null;
+  const playFrames = new Map((panel?.functions ?? []).map((f) => [f.function, f.fps]));
+  const all: [string, number, number, number | null, boolean][] = [];
+  for (const f of sweep?.functions ?? []) {
+    const x = framesOf(f.fps, playFrames.get(f.function));
+    if (x) all.push([`fn ${f.function}`, ...x]);
+  }
+  const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
+  if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, roll.loaded]);
+  const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
+  const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => !x[4] && x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
+  const measured = all.length > 0;
+  // A set whose track isn't read as a track is never green, whatever its functions' results; nor one
+  // below the bar (the worst second of a function or of its roll, the press's freeze counted), nor
+  // one whose frames were measured under load, nor (once UNMEASURED_COUNTS_GREEN is off) one with no
+  // frame figure.
+  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN);
+  const bucket = share === null ? 5 : share >= 1 ? (heldBack ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
+  return { works, partly, no, share, bucket, slow, measured };
+}
+
+const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
+
+// A set's status from the files on disk (its name as data/sets has it: "852-1").
+export function statusOfSet(set: string): Status {
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)));
+}
+
+// A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
+export const modelName = (file: string | undefined) => (file ?? '').replace(/^.*\//, '').replace(/\.(ldr|mpd)$/i, '');
+
+// The Working sets menu (ruled 2026-12-10): the viewer's packed models (packed/models.json) that are
+// a model of a green set, sorted. Written to data/working-sets.json beside the status page; the
+// viewer reads it, and every other set model goes under Work in progress.
+export function workingSets(): string[] {
+  const packed = new Set(Object.keys(JSON.parse(readFileSync(join('packed', 'models.json'), 'utf-8'))));
+  const out = new Set<string>();
+  for (const file of readdirSync(join('data', 'sets')).filter((f) => /^\d.*\.json$/.test(f))) {
+    const record: SetRecord = read(join('data', 'sets', file));
+    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set).bucket !== 4) continue;
+    for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model && packed.has(modelName(model))) out.add(modelName(model));
+  }
+  return [...out].sort();
+}
