@@ -155,6 +155,36 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
   return panels;
 }
 
+// A train layout's panel (the Run row, ruled 2026-12-10): from its own record (data/trains/<set>.json),
+// whose run function scripts/train-layouts.ts writes with the wheel the lap check turns and the way
+// that runs the train forward, its motor car in front. Play keeps that wheel turning as Ctrl-click
+// does; the rods and wheels that turn with the train are part of the run, no rows of their own. A
+// run is listed when its check found it works, it is not held, and the panel's test for trains
+// (scripts/train-fps.ts, its record in data/panel/trains/<set>.json) found it plays; one that
+// doesn't work, or is held, is greyed with the reason. Switches, the monorail's stop, doors,
+// couplings and hooks are left out for now.
+export type TrainRecord = { curated: { model: string; functions: { kind: string; does: string; control?: string; way?: number; push?: boolean }[] }; generated?: { functions?: { result?: string }[] } };
+export function trainPanel(set: string, record: TrainRecord, holds: Hold[], played: PanelRecord | null | 'all'): Panel {
+  const panel: Panel = { set, rows: [], cannot: [], trial: [] };
+  const results = record.generated?.functions ?? [];
+  record.curated.functions.forEach((fn, i) => {
+    const n = i + 1;
+    if (fn.kind !== 'run' || !fn.control) return;
+    const name = 'Run';
+    const result = results[i]?.result;
+    const held = holds.some((h) => h.set === set && h.function === n);
+    const why = result !== 'works' ? `the check finds it ${result === 'partly' ? 'works only partly' : result === 'no' ? "doesn't work" : 'not checked'}` : held ? 'held: the viewer does not show it yet' : null;
+    if (why) return void panel.cannot.push({ n, name, does: fn.does, why });
+    const row: PanelRow = { n, name, does: fn.does, control: partOf(fn.control), way: fn.way ?? 1, others: [], moves: [], stays: [] };
+    if (played === 'all') return void panel.rows.push(row);
+    const tried = played?.functions.find((f) => f.function === n);
+    if (tried?.verdict === 'plays') return void panel.rows.push(row);
+    panel.trial.push(row);
+    if (tried) panel.cannot.push({ n, name, does: fn.does, why: `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` });
+  });
+  return panel;
+}
+
 // A model's name as the kept files have it (see keptFileName in collisions.ts, kept the same).
 export const panelName = (model: string) =>
   model

@@ -57,6 +57,7 @@ export interface TrainFunction {
   control?: string;
   wheelsets?: string[]; // a run's: the train's wheelsets, each by a part of it, all of which should go along
   push?: boolean; // a run's: its control is pushed along, not turned (see trainFunctions)
+  way?: number; // a run's: the way its control turns to run the train forward, its motor car in front (1 or -1; see forwardWay)
 }
 
 export interface TrainChecked {
@@ -126,8 +127,45 @@ function loopLength(track: Track, line: number, s: number, dir: number): number 
 }
 
 // The functions a set's model calls for: its track joining up, each train running, each switch.
+// The roles of a train's motor: its car is the train's front (see forwardWay).
+const MOTOR_ROLES = new Set(['train motor', 'monorail motor', 'motor']);
+
+// The way a train's wheel turns to run it forward: with its motor car in front (the orchestrator's
+// ruling on the Mechanisms card's Run row, 2026-12-10). A car is bodies joined by joints other than
+// a ball, as in layoutPairs (collisions.ts). One trial step of the wheel, as the run check takes,
+// undone again: the motor car leads where every other wheelset of the train is behind it as it
+// goes. 1, the way the run went before, where the train has no motor car, more than one, or its
+// motor car between others.
+function forwardWay(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], wheel: number, train: Mechanism['riders'] & object): number {
+  const body = mech.bodyOf[wheel];
+  const joint = mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
+  if (joint < 0) return 1;
+  const lead = mech.bodies.map((_, i) => i);
+  const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
+  for (const j of mech.joints) if (j.kind !== 'ball' && j.bodyA !== 0 && j.bodyB !== 0) lead[find(j.bodyA)] = find(j.bodyB);
+  const cars = new Set(train.map((r) => find(r.body)));
+  const motorCars = [...new Set(mech.roles.flatMap((role, p) => (MOTOR_ROLES.has(role) && cars.has(find(mech.bodyOf[p])) ? [find(mech.bodyOf[p])] : [])))];
+  if (motorCars.length !== 1) return 1;
+  const poses = (kin as unknown as { poses: Matrix4[] }).poses;
+  const at = (r: (typeof train)[number]) => r.center.clone().applyMatrix4(poses[r.body]);
+  const inMotor = train.filter((r) => find(r.body) === motorCars[0]);
+  const others = train.filter((r) => find(r.body) !== motorCars[0]);
+  if (!inMotor.length || !others.length) return 1;
+  const middle = () => inMotor.reduce((sum, r) => sum.add(at(r)), new Vector3()).divideScalar(inMotor.length);
+  const from = middle();
+  const behind = others.map((r) => at(r).sub(from));
+  const before = kin.snapshot();
+  kin.turnJoint(joint, STEP);
+  const going = middle().sub(from);
+  kin.restore(before);
+  if (going.lengthSq() === 0) return 1;
+  if (behind.every((v) => v.dot(going) < 0)) return 1;
+  if (behind.every((v) => v.dot(going) > 0)) return -1;
+  return 1;
+}
+
 export async function trainFunctions(file: string): Promise<TrainFunction[]> {
-  const { parts, mech } = await loadModel(file, true);
+  const { parts, mech, kin } = await loadModel(file, true);
   const track = mech.track;
   if (!track) return [];
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
@@ -148,7 +186,8 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
     train.forEach((r) => seen.add(r.body));
     if (rider) {
       const wheel = mech.bodies[rider.body].parts.find((p) => mech.roles[p] === 'train wheel') ?? mech.bodies[rider.body].parts[0];
-      functions.push({ kind: 'run', does: 'Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled', control: name(wheel), wheelsets });
+      const way = forwardWay(mech, kin, wheel, train);
+      functions.push({ kind: 'run', does: 'Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled', control: name(wheel), wheelsets, ...(way !== 1 ? { way } : {}) });
     } else functions.push({ kind: 'run', does: "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole", control: name(motor!), wheelsets, push: true });
   }
   // Every set in the list has a train (see scripts/find-train-sets.ts). If none of its wheels ride
@@ -220,7 +259,7 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
           checked.push(came === null ? { result: 'no', why: ["the train has no wheel to turn, or no motor"] } : came ? { result: 'works' } : { result: 'no', why: ["the train's motor never came to it, either way round"] });
         }
       } else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
-      else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push, flanged, parts));
+      else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push, flanged, parts, fn.way ?? 1));
     } catch (err) {
       checked.push({ result: 'error', why: [(err as Error).message] });
     }
@@ -276,7 +315,7 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
 // Runs a train by turning one of its wheels: a lap of a loop, or to each end of a line.
 // With `push`, the control is the train's motor, rolling whole: pushed along the track a step at a
 // time as the viewer pushes a part (pushStep), rather than turned.
-async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, wheelsets: number[], blockedBy: () => string | null, push = false, flanged: Wheelset[] = [], parts: { name: string }[] = []): Promise<TrainChecked> {
+async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, wheelsets: number[], blockedBy: () => string | null, push = false, flanged: Wheelset[] = [], parts: { name: string }[] = [], forward = 1): Promise<TrainChecked> {
   const body = mech.bodyOf[wheel];
   const joint = push ? -1 : mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
   if (!push && joint < 0) return { result: 'no', why: ['the wheel turns on nothing'] };
@@ -366,11 +405,12 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
   };
   // A lap if the track loops the way the train goes; or, if it leads that way into a siding and
   // the other way round a loop (as 6991's, its points set as built), a lap the other way.
-  let lap = loopLength(track, place.line, place.s, dir);
-  let way = 1;
+  // Forward first (see forwardWay), so the check runs the train as the Mechanisms card's Run does.
+  let lap = loopLength(track, place.line, place.s, forward * dir);
+  let way = forward;
   if (lap === null) {
-    const other = loopLength(track, place.line, place.s, -dir);
-    if (other !== null) [lap, way] = [other, -1];
+    const other = loopLength(track, place.line, place.s, -forward * dir);
+    if (other !== null) [lap, way] = [other, -forward];
   }
   // How far the train goes (LDU, along the way it goes) and how far the wheel turned.
   let travelled = 0;
@@ -430,11 +470,11 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
     // no other vehicle's, whose place would be as it stood: decision 591.)
     const own = riders.flatMap((r, i) => (!wheelsets.length || wheelsets.includes(r.body) ? [i] : []));
     const atEnd = () => bufferNear(track, own.map((i) => track.placeOf(i)!), stopped ? STOPPED_AT_END : AT_END);
-    await go(1, () => false, most);
+    await go(forward, () => false, most);
     const there = travelled;
     const firstEnd = atEnd();
     const firstHit = firstEnd ? null : ranInto;
-    await go(-1, () => false, most);
+    await go(-forward, () => false, most);
     const back = travelled - there;
     const secondEnd = atEnd();
     ranInto = firstHit ?? (secondEnd ? null : ranInto);
