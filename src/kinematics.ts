@@ -2395,11 +2395,27 @@ export class Kinematics {
     // The blocks are taken in the candidates' order, each twice as long as the last where that held
     // whole, and half as long where it didn't, down to one: where most candidates can't be held (the
     // 8110's frame, 669 bodies), halving from long blocks asked more than one by one (1,538 questions
-    // against 887). Returns whether the block was held whole with one question.
+    // against 887). Returns whether the block was held whole with one question, or for a block of
+    // one, whether no question about it said no: counted as not held, a block of one never grew
+    // again, and once the first blocks had failed, the rest were asked one by one, three questions a
+    // body, nearly all yes (the 42110's roll: 57 bodies so, most of a press of 1.9 s).
+    // The shafts found unable to stay still (see couldStayStill), with the holds as they were then:
+    // the holds only grow while they're chosen, and holding more only rules motions out, so such a
+    // shaft can't stay still for the rest of the choice either. Rolled, a car's drive shafts must
+    // turn; each part on one asked it again (the 42069's press, 153 questions, a third of them this),
+    // and a block holding one can only fail. Asked afresh, one by one, without the blocks.
+    const turnsAnyway = new Set<number>();
+    const shaftCouldStayStill = (shaft: number): boolean => {
+      if (Kinematics.holdsInBlocks && turnsAnyway.has(shaft)) return false;
+      const could = this.couldStayStill(shaft, stillPossible);
+      if (!could && Kinematics.holdsInBlocks) turnsAnyway.add(shaft);
+      return could;
+    };
     const tryBlock = (block: number[]): boolean => {
       if (block.length === 1 || !Kinematics.holdsInBlocks) {
-        for (const body of block) tryOne(body);
-        return false;
+        let yes = true;
+        for (const body of block) yes = tryOne(body) && yes;
+        return Kinematics.holdsInBlocks && yes;
       }
       const before = [...this.drag.held];
       const shafts: number[] = [];
@@ -2416,7 +2432,7 @@ export class Kinematics {
       }
       const extra = shafts.filter((b) => this.parentJoint[b] >= 0 && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b) && !this.frozen.has(b));
       for (const b of extra) this.drag.held.add(b);
-      const possible = stillPossible();
+      const possible = !extra.some((b) => turnsAnyway.has(b)) && stillPossible();
       for (const b of extra) this.drag.held.delete(b);
       if (possible) return true;
       this.drag.held.clear();
@@ -2426,23 +2442,24 @@ export class Kinematics {
       tryBlock(block.slice(half));
       return false;
     };
-    const tryOne = (body: number) => {
-      if (this.drag.held.has(body)) return;
+    // Whether no question about the body said no.
+    const tryOne = (body: number): boolean => {
+      if (this.drag.held.has(body)) return true;
       if (aloneOnStill(body)) {
         this.drag.held.add(body);
-        return;
+        return true;
       }
       // A hold mustn't carry along what the body turns on, if that could have stayed still:
       // locking a gear that freewheels on a shaft would turn the shaft.
       const link = this.parentLink(body)!;
       const shaft = link.parent;
-      const shaftCouldStay = this.couldStayStill(shaft, stillPossible);
+      const shaftCouldStay = shaftCouldStayStill(shaft);
       // Nor carry the body round with the shaft it turns on, if that shaft has to turn (an
       // assembly hanging on a driven axle): hold it against the frame instead, if the drag
       // allows.
       if (!shaftCouldStay && this.sharesAxisWithShaft(body)) {
         this.drag.heldToFrame.add(body);
-        if (stillPossible()) return;
+        if (stillPossible()) return false;
         this.drag.heldToFrame.delete(body);
       }
       // Parts of a closed loop aren't held: whether one is needed can't be told from this
@@ -2451,9 +2468,11 @@ export class Kinematics {
       // in the motor, and its gearbox holds it (the 42129 Mercedes-Benz Zetros's two motors,
       // their axles through one beam, drive its centre differential's housing, which turns the
       // rear axles against the front ones only with the motors held).
-      if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) return;
+      if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) return shaftCouldStay;
       this.drag.held.add(body);
-      if (!stillPossible() || (shaftCouldStay && !this.couldStayStill(shaft, stillPossible))) this.drag.held.delete(body);
+      const kept = stillPossible() && (!shaftCouldStay || this.couldStayStill(shaft, stillPossible));
+      if (!kept) this.drag.held.delete(body);
+      return kept && shaftCouldStay;
     };
     for (let i = 0, size = HOLDS_BLOCK; i < candidates.length; ) {
       const block = candidates.slice(i, i + size);
