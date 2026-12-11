@@ -1,8 +1,8 @@
 {
   "set": "8032-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:24.725Z",
-  "load": 3.6,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:26:03.280Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -17,6 +17,20 @@
       "function": 1,
       "does": "The handwheel works the saw: a pin in the 24 tooth gear on the handwheel's axle is a crank that pushes the toothed blade back and forth, and a link from the blade's far end rocks the tilted frame with the crown gear on top.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 161,
+        "frames": 247,
+        "seconds": 4.1,
+        "calib": 0.97,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 6,
       "msNextCall": 1,
       "msPerStep": 1,
@@ -46,7 +60,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.685,
-          "ms": 31,
+          "ms": 30,
           "msOneCall": 6,
           "msNextCall": 1,
           "stops": [
@@ -98,6 +112,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 161,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -130,11 +158,11 @@
           "went": {
             "p37 3743": [
               19.49,
-              3.86
+              3.91
             ],
             "p42 3709b": [
-              12.6,
-              8.9
+              12.75,
+              9.01
             ]
           },
           "staysWent": {
@@ -160,12 +188,26 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 10
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "The crown gear on top of the tilted frame turns freely on its axle, like a saw blade.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 219,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 3.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 4,
       "msNextCall": 0,
       "msPerStep": 0,
@@ -201,7 +243,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 5,
+          "ms": 4,
           "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
@@ -219,6 +261,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 219,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -258,5 +314,6 @@
       ],
       "seconds": 10
     }
-  ]
+  ],
+  "roll": null
 }

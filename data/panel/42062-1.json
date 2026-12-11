@@ -1,28 +1,45 @@
 {
   "set": "42062-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:44:04.725Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:39:34.122Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 6,
       "model": "omr/42062-1 Container Yard.mpd",
       "verdict": "plays",
+      "freezeMs": 174,
+      "load": 1.6,
+      "fps": {
+        "median": 58,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 25,
+        "steps": 324,
+        "frames": 320,
+        "seconds": 5.5,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.3,
+          "controlMoved": 176.8,
           "moves": [
             [
               443,
-              14.1
+              14.4
             ],
             [
               510,
-              32.7
+              33.4
             ],
             [
               547,
-              108
+              108.2
             ]
           ],
           "stays": [
@@ -35,6 +52,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 174,
+          "load": 1.6,
+          "fps": {
+            "median": 58,
+            "worst": 53,
+            "longestMs": 83,
+            "pressMs": 37,
+            "steps": 320,
+            "frames": 316,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -50,7 +83,7 @@
             ],
             [
               547,
-              106.2
+              106.1
             ]
           ],
           "stays": [
@@ -63,6 +96,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 126,
+          "load": 1.7,
+          "fps": {
+            "median": 58,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 25,
+            "steps": 324,
+            "frames": 320,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -70,19 +119,35 @@
     {
       "function": 7,
       "model": "omr/42062-1 Container Yard.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 309,
+      "load": 1.9,
+      "fps": {
+        "median": 45,
+        "worst": 43,
+        "longestMs": 117,
+        "pressMs": 17,
+        "steps": 320,
+        "frames": 307,
+        "seconds": 6.9,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 175.7,
           "moves": [
             [
               511,
-              0
+              160
             ],
             [
               547,
-              0
+              160
             ]
           ],
           "stays": [
@@ -92,21 +157,37 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 113,
+          "load": 1.9,
+          "fps": {
+            "median": 45,
+            "worst": 43,
+            "longestMs": 117,
+            "pressMs": 17,
+            "steps": 320,
+            "frames": 307,
+            "seconds": 6.9,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 175.6,
           "moves": [
             [
               511,
-              0
+              156.5
             ],
             [
               547,
-              0
+              158.1
             ]
           ],
           "stays": [
@@ -116,10 +197,26 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 309,
+          "load": 1.9,
+          "fps": {
+            "median": 43,
+            "worst": 42,
+            "longestMs": 117,
+            "pressMs": 30,
+            "steps": 315,
+            "frames": 302,
+            "seconds": 7,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -127,9 +224,26 @@
       "function": 8,
       "model": "omr/42062-1 Container Yard.mpd",
       "verdict": "plays",
+      "freezeMs": 229,
+      "load": 1.9,
+      "fps": {
+        "median": 56,
+        "worst": 52,
+        "longestMs": 83,
+        "pressMs": 7,
+        "steps": 312,
+        "frames": 296,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 101.2,
+          "controlMoved": 102.3,
           "moves": [],
           "stays": [
             [
@@ -141,10 +255,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 229,
+          "load": 1.9,
+          "fps": {
+            "median": 56,
+            "worst": 52,
+            "longestMs": 83,
+            "pressMs": 7,
+            "steps": 312,
+            "frames": 296,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 102,
+          "controlMoved": 102.3,
           "moves": [],
           "stays": [
             [
@@ -156,6 +286,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 95,
+          "load": 1.7,
+          "fps": {
+            "median": 56,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 11,
+            "steps": 313,
+            "frames": 297,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -164,25 +310,74 @@
       "function": 10,
       "model": "omr/42062-1 Container Yard.mpd",
       "verdict": "plays",
+      "freezeMs": 808,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 28,
+        "longestMs": 967,
+        "pressMs": 33,
+        "steps": 305,
+        "frames": 304,
+        "seconds": 6.1,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 1161.1,
+          "controlMoved": 1165.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 769,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 28,
+            "longestMs": 967,
+            "pressMs": 33,
+            "steps": 305,
+            "frames": 304,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 1162.3,
+          "controlMoved": 1101.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 808,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 26,
+            "longestMs": 1000,
+            "pressMs": 26,
+            "steps": 292,
+            "frames": 304,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

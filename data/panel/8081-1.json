@@ -1,48 +1,65 @@
 {
   "set": "8081-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T15:14:35.242Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:37:33.010Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "plays",
+      "freezeMs": 189,
+      "load": 1.5,
+      "fps": {
+        "median": 51,
+        "worst": 51,
+        "longestMs": 100,
+        "pressMs": 29,
+        "steps": 301,
+        "frames": 287,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
           "controlMoved": 70.9,
           "moves": [
             [
               48,
-              52.8
+              40.9
             ],
             [
               52,
-              52.8
+              40.9
             ],
             [
               219,
-              52.8
+              40.9
             ],
             [
               216,
-              9.2
+              7.1
             ],
             [
               210,
-              24.1
+              18.1
             ],
             [
               213,
-              21.8
+              16.9
             ],
             [
               582,
-              26.5
+              20
             ],
             [
               588,
-              24.1
+              18.6
             ]
           ],
           "stays": [
@@ -59,42 +76,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 189,
+          "load": 1.5,
+          "fps": {
+            "median": 51,
+            "worst": 51,
+            "longestMs": 100,
+            "pressMs": 29,
+            "steps": 301,
+            "frames": 287,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 70.7,
+          "controlMoved": 71,
           "moves": [
             [
               48,
-              55.7
+              41
             ],
             [
               52,
-              52.8
+              41
             ],
             [
               219,
-              52.8
+              41
             ],
             [
               216,
-              9.2
+              7.2
             ],
             [
               210,
-              24
+              18.1
             ],
             [
               213,
-              22.3
+              18.2
             ],
             [
               582,
-              26.5
+              19.9
             ],
             [
               588,
-              24.6
+              20.1
             ]
           ],
           "stays": [
@@ -111,42 +144,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 127,
+          "load": 1.4,
+          "fps": {
+            "median": 52,
+            "worst": 48,
+            "longestMs": 100,
+            "pressMs": 18,
+            "steps": 294,
+            "frames": 280,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 59,
+          "controlMoved": 70.9,
           "moves": [
             [
               48,
-              59
+              35.8
             ],
             [
               52,
-              59
+              34.8
             ],
             [
               219,
-              59
+              34.8
             ],
             [
               216,
-              10.3
+              6.1
             ],
             [
               210,
-              24.4
+              14.4
             ],
             [
               213,
-              22.6
+              15.3
             ],
             [
               582,
-              26.8
+              15.9
             ],
             [
               588,
-              24.9
+              16.8
             ]
           ],
           "stays": [
@@ -163,6 +212,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 102,
+          "load": 1.4,
+          "fps": {
+            "median": 50,
+            "worst": 45,
+            "longestMs": 117,
+            "pressMs": 88,
+            "steps": 284,
+            "frames": 270,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -171,133 +236,54 @@
       "function": 2,
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "plays",
+      "freezeMs": 122,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 20,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 173.6,
+          "controlMoved": 167.7,
           "moves": [
             [
               94,
-              173.6
+              167.7
             ],
             [
               81,
-              166.2
+              159.6
             ],
             [
               8,
-              166.2
+              159.6
             ],
             [
               60,
-              166.2
+              159.6
             ],
             [
               183,
-              166.2
+              159.6
             ],
             [
               154,
-              166.2
+              159.6
             ],
             [
               161,
               17.6
-            ],
-            [
-              164,
-              17.5
-            ]
-          ],
-          "stays": [
-            [
-              0,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 168.1,
-          "moves": [
-            [
-              94,
-              168.1
-            ],
-            [
-              81,
-              159.5
-            ],
-            [
-              8,
-              159.5
-            ],
-            [
-              60,
-              159.5
-            ],
-            [
-              183,
-              159.5
-            ],
-            [
-              154,
-              159.5
-            ],
-            [
-              161,
-              17.5
-            ],
-            [
-              164,
-              17.5
-            ]
-          ],
-          "stays": [
-            [
-              0,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174.6,
-          "moves": [
-            [
-              94,
-              174.6
-            ],
-            [
-              81,
-              174.4
-            ],
-            [
-              8,
-              174.4
-            ],
-            [
-              60,
-              174.4
-            ],
-            [
-              183,
-              174.4
-            ],
-            [
-              154,
-              174.4
-            ],
-            [
-              161,
-              17.5
             ],
             [
               164,
@@ -314,6 +300,150 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 112,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 168,
+          "moves": [
+            [
+              94,
+              168
+            ],
+            [
+              81,
+              158.9
+            ],
+            [
+              8,
+              158.9
+            ],
+            [
+              60,
+              158.9
+            ],
+            [
+              183,
+              158.9
+            ],
+            [
+              154,
+              158.9
+            ],
+            [
+              161,
+              17.4
+            ],
+            [
+              164,
+              17.5
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 122,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 21,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174,
+          "moves": [
+            [
+              94,
+              174
+            ],
+            [
+              81,
+              166.9
+            ],
+            [
+              8,
+              166.9
+            ],
+            [
+              60,
+              166.9
+            ],
+            [
+              183,
+              166.9
+            ],
+            [
+              154,
+              166.9
+            ],
+            [
+              161,
+              17.5
+            ],
+            [
+              164,
+              17.2
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 122,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 86,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -322,13 +452,30 @@
       "function": 3,
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "plays",
+      "freezeMs": 127,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 17,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 174.1,
           "moves": [
             [
               95,
-              174.6
+              174.1
             ]
           ],
           "stays": [],
@@ -336,14 +483,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 127,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 17,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.6,
+          "controlMoved": 174.1,
           "moves": [
             [
               95,
-              173.6
+              174.1
             ]
           ],
           "stays": [],
@@ -351,6 +514,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 119,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -360,6 +539,23 @@
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 888,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 22,
+        "steps": 2,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
           "controlMoved": 0,
@@ -379,6 +575,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 130,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 22,
+            "steps": 2,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -399,6 +611,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 888,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 20,
+            "steps": 2,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -408,6 +636,23 @@
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 1165,
+      "load": 1.7,
+      "fps": {
+        "median": 14,
+        "worst": 10,
+        "longestMs": 117,
+        "pressMs": 21,
+        "steps": 867,
+        "frames": 119,
+        "seconds": 9.2,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
           "controlMoved": 0,
@@ -430,6 +675,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1026,
+          "load": 1.9,
+          "fps": {
+            "median": 13,
+            "worst": 9,
+            "longestMs": 133,
+            "pressMs": 27,
+            "steps": 888,
+            "frames": 115,
+            "seconds": 9.6,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -453,6 +714,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1165,
+          "load": 1.7,
+          "fps": {
+            "median": 14,
+            "worst": 10,
+            "longestMs": 117,
+            "pressMs": 21,
+            "steps": 867,
+            "frames": 119,
+            "seconds": 9.2,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -461,36 +738,34 @@
       "function": 7,
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "plays",
+      "freezeMs": 192,
+      "load": 1.8,
+      "fps": {
+        "median": 10,
+        "worst": 8,
+        "longestMs": 183,
+        "pressMs": 14,
+        "steps": 190,
+        "frames": 106,
+        "seconds": 8.5,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 22,
       "runs": [
-        {
-          "controlMoved": 18.6,
-          "moves": [
-            [
-              210,
-              18.8
-            ],
-            [
-              213,
-              22.4
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 19,
           "moves": [
             [
               210,
-              25
+              26.5
             ],
             [
               213,
-              25.5
+              26.5
             ]
           ],
           "stays": [],
@@ -498,6 +773,57 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 164,
+          "load": 1.6,
+          "fps": {
+            "median": 10,
+            "worst": 8,
+            "longestMs": 183,
+            "pressMs": 14,
+            "steps": 190,
+            "frames": 106,
+            "seconds": 8.5,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 19.1,
+          "moves": [
+            [
+              210,
+              26.5
+            ],
+            [
+              213,
+              26.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 192,
+          "load": 1.8,
+          "fps": {
+            "median": 10,
+            "worst": 8,
+            "longestMs": 200,
+            "pressMs": 14,
+            "steps": 179,
+            "frames": 92,
+            "seconds": 9,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -506,9 +832,26 @@
       "function": 9,
       "model": "omr/8081-1 Extreme Cruiser.mpd",
       "verdict": "plays",
+      "freezeMs": 109,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 4,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 174.1,
           "moves": [],
           "stays": [
             [
@@ -520,10 +863,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 109,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 174.4,
           "moves": [],
           "stays": [
             [
@@ -535,10 +894,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 95,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168,
+          "controlMoved": 167.8,
           "moves": [],
           "stays": [
             [
@@ -550,6 +925,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 94,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 79,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

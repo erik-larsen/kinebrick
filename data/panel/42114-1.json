@@ -1,41 +1,57 @@
 {
   "set": "42114-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:44:06.986Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:03:40.320Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 3932,
+      "load": 2.7,
+      "fps": {
+        "median": 29,
+        "worst": 6,
+        "longestMs": 667,
+        "pressMs": 10,
+        "steps": 366,
+        "frames": 322,
+        "seconds": 12.5,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
-          "controlMoved": 0.1,
+          "controlMoved": 177.4,
           "moves": [
             [
               275,
-              111.6
+              122.7
             ],
             [
               84,
-              51.1
-            ],
-            [
-              318,
               53.9
             ],
             [
+              318,
+              48.8
+            ],
+            [
               2352,
-              53
+              48.7
             ],
             [
               4615,
-              17.7
+              16.7
             ],
             [
               4616,
-              17.2
+              17.4
             ],
             [
               4617,
@@ -43,15 +59,15 @@
             ],
             [
               4621,
-              15
+              18.3
             ],
             [
               4622,
-              13.3
+              16.3
             ],
             [
               4623,
-              12.2
+              15.5
             ]
           ],
           "stays": [],
@@ -59,22 +75,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 548,
+          "load": 2.3,
+          "fps": {
+            "median": 29,
+            "worst": 6,
+            "longestMs": 667,
+            "pressMs": 10,
+            "steps": 366,
+            "frames": 322,
+            "seconds": 12.5,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0.1,
+          "controlMoved": 177.2,
           "moves": [
             [
               275,
-              120.1
+              116.3
             ],
             [
               84,
-              53.8
+              51.4
             ],
             [
               318,
-              51.2
+              53
             ],
             [
               2352,
@@ -82,27 +114,27 @@
             ],
             [
               4615,
-              17.4
+              16.2
             ],
             [
               4616,
-              18
+              16.8
             ],
             [
               4617,
-              14.8
+              17.3
             ],
             [
               4621,
-              13.5
+              18.1
             ],
             [
               4622,
-              12.4
+              18
             ],
             [
               4623,
-              11.4
+              16.3
             ]
           ],
           "stays": [],
@@ -110,7 +142,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 3932,
+          "load": 2.7,
+          "fps": {
+            "median": 30,
+            "worst": 5,
+            "longestMs": 617,
+            "pressMs": 7,
+            "steps": 364,
+            "frames": 318,
+            "seconds": 12.8,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -118,13 +166,30 @@
       "function": 2,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
       "verdict": "plays",
+      "freezeMs": 3905,
+      "load": 2.7,
+      "fps": {
+        "median": 2,
+        "worst": 2,
+        "longestMs": 633,
+        "pressMs": 4,
+        "steps": 86,
+        "frames": 93,
+        "seconds": 33.3,
+        "calib": 0.98,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 122,
       "runs": [
         {
-          "controlMoved": 20.2,
+          "controlMoved": 156.6,
           "moves": [
             [
               129,
-              165
+              170.1
             ],
             [
               120,
@@ -144,14 +209,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3905,
+          "load": 2.7,
+          "fps": {
+            "median": 2,
+            "worst": 2,
+            "longestMs": 633,
+            "pressMs": 4,
+            "steps": 86,
+            "frames": 93,
+            "seconds": 33.3,
+            "calib": 0.98,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 20.8,
+          "controlMoved": 148.5,
           "moves": [
             [
               129,
-              174.1
+              170
             ],
             [
               120,
@@ -163,7 +244,7 @@
             ],
             [
               122,
-              18.4
+              18.1
             ]
           ],
           "stays": [],
@@ -171,14 +252,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2972,
+          "load": 2.8,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 667,
+            "pressMs": 11,
+            "steps": 82,
+            "frames": 89,
+            "seconds": 33.6,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 20.2,
+          "controlMoved": 128.3,
           "moves": [
             [
               129,
-              173.6
+              169.5
             ],
             [
               120,
@@ -190,7 +287,7 @@
             ],
             [
               122,
-              18.1
+              17.9
             ]
           ],
           "stays": [],
@@ -198,6 +295,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2867,
+          "load": 2.4,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 700,
+            "pressMs": 0,
+            "steps": 84,
+            "frames": 90,
+            "seconds": 33.1,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -206,13 +319,30 @@
       "function": 5,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
       "verdict": "plays",
+      "freezeMs": 3136,
+      "load": 2,
+      "fps": {
+        "median": 4,
+        "worst": 4,
+        "longestMs": 317,
+        "pressMs": 16,
+        "steps": 93,
+        "frames": 50,
+        "seconds": 10.4,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
-          "controlMoved": 12.8,
+          "controlMoved": 13.1,
           "moves": [
             [
               0,
-              12.8
+              13.1
             ]
           ],
           "stays": [],
@@ -220,14 +350,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2996,
+          "load": 2.5,
+          "fps": {
+            "median": 4,
+            "worst": 4,
+            "longestMs": 317,
+            "pressMs": 16,
+            "steps": 93,
+            "frames": 50,
+            "seconds": 10.4,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 12.2,
+          "controlMoved": 12.9,
           "moves": [
             [
               0,
-              12.2
+              12.9
             ]
           ],
           "stays": [],
@@ -235,6 +381,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3136,
+          "load": 2,
+          "fps": {
+            "median": 4,
+            "worst": 3,
+            "longestMs": 333,
+            "pressMs": 16,
+            "steps": 87,
+            "frames": 44,
+            "seconds": 12.3,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -243,13 +405,30 @@
       "function": 6,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
       "verdict": "plays",
+      "freezeMs": 3072,
+      "load": 1.8,
+      "fps": {
+        "median": 4,
+        "worst": 4,
+        "longestMs": 267,
+        "pressMs": 3,
+        "steps": 87,
+        "frames": 44,
+        "seconds": 10.7,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 49,
       "runs": [
         {
-          "controlMoved": 20.3,
+          "controlMoved": 21.1,
           "moves": [
             [
               2471,
-              20.3
+              21.1
             ]
           ],
           "stays": [],
@@ -257,14 +436,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3072,
+          "load": 1.8,
+          "fps": {
+            "median": 4,
+            "worst": 4,
+            "longestMs": 267,
+            "pressMs": 3,
+            "steps": 87,
+            "frames": 44,
+            "seconds": 10.7,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 20,
+          "controlMoved": 21,
           "moves": [
             [
               2471,
-              19.2
+              21
             ]
           ],
           "stays": [],
@@ -272,14 +467,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1617,
+          "load": 2.3,
+          "fps": {
+            "median": 4,
+            "worst": 4,
+            "longestMs": 267,
+            "pressMs": 13,
+            "steps": 145,
+            "frames": 98,
+            "seconds": 9.7,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 8,
+          "controlMoved": 21,
           "moves": [
             [
               2471,
-              20
+              21
             ]
           ],
           "stays": [],
@@ -287,6 +498,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1607,
+          "load": 2.5,
+          "fps": {
+            "median": 4,
+            "worst": 2,
+            "longestMs": 817,
+            "pressMs": 0,
+            "steps": 85,
+            "frames": 43,
+            "seconds": 12.1,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

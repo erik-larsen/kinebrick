@@ -1,8 +1,8 @@
 {
   "set": "8261-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:53:23.254Z",
-  "load": 2.6,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:01:36.290Z",
+  "load": 2.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,29 @@
     "settle": true
   },
   "parts": 191,
-  "seconds": 63,
+  "seconds": 68,
   "functions": [
     {
       "function": 1,
       "does": "The 12 tooth gear on the roof steers the front wheels: it turns a vertical shaft down through the cab, whose 12 tooth bevel gear at the foot turns the 20 tooth gear on a shaft running forward under the truck; a knob gear at that shaft's front end turns the knob gear on the front axle's steering post, swinging its steering arm, which pushes the tie rod that turns both front wheels.",
       "verdict": "shown",
-      "msOneCall": 13,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 146,
+        "frames": 247,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 12,
       "msNextCall": 3,
-      "msPerStep": 3,
+      "msPerStep": 2,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -47,8 +61,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.855,
-          "ms": 58,
-          "msOneCall": 13,
+          "ms": 53,
+          "msOneCall": 12,
           "msNextCall": 3,
           "stops": [
             "75/77"
@@ -101,8 +115,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.855,
-          "ms": 65,
-          "msOneCall": 3,
+          "ms": 59,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [
             "75/78"
@@ -157,6 +171,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 146,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -180,7 +208,7 @@
           ],
           "controlWent": [
             0,
-            48
+            49.07
           ],
           "moved": [
             "p33 6589",
@@ -195,35 +223,35 @@
           "went": {
             "p33 6589": [
               0,
-              48
+              49.07
             ],
             "p18 32269": [
               0,
-              28.8
+              29.44
             ],
             "p93 32072": [
               0,
-              28.8
+              29.44
             ],
             "p82 32072": [
               0,
-              28.8
+              29.44
             ],
             "p75 33299": [
               0,
-              28.8
+              29.44
             ],
             "p76 32524": [
-              19.9,
+              20.33,
               0
             ],
             "p66 48989": [
-              9.95,
-              28.8
+              10.16,
+              29.44
             ],
             "p67 48989": [
-              9.95,
-              28.8
+              10.16,
+              29.44
             ]
           },
           "staysWent": {
@@ -260,9 +288,23 @@
       "function": 2,
       "does": "The rear wheels ride on a trailing arm: two bent beams pivot on a 7-long axle under the middle of the truck and carry the rear wheels' stub axles at the back, so the rear wheels rise and fall together, the shock absorber squeezing.",
       "verdict": "shown",
-      "msOneCall": 14,
-      "msNextCall": 5,
-      "msPerStep": 3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 21,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 11,
+      "msNextCall": 4,
+      "msPerStep": 2,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -289,8 +331,8 @@
           "way": 1,
           "asked": 0.27,
           "went": 0.236,
-          "ms": 31,
-          "msOneCall": 14,
+          "ms": 25,
+          "msOneCall": 11,
           "msNextCall": 2,
           "stops": [
             "3/198"
@@ -335,9 +377,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 5,
+          "ms": 4,
           "msOneCall": 2,
-          "msNextCall": 5,
+          "msNextCall": 4,
           "stops": [
             "3/198"
           ],
@@ -383,6 +425,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 21,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -476,7 +532,21 @@
       "function": 4,
       "does": "The four wheels roll freely; there's no drive.",
       "verdict": "shown",
-      "msOneCall": 14,
+      "fps": {
+        "median": 59.9,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 200,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 13,
       "msNextCall": 3,
       "msPerStep": 1,
       "time": {
@@ -495,36 +565,14 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 45,
-          "msOneCall": 14,
-          "msNextCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p190 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 27,
-          "msOneCall": 2,
+          "ms": 42,
+          "msOneCall": 13,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p192 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 26,
-          "msOneCall": 2,
-          "msNextCall": 3,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p192 56145",
+          "control": "p190 56145",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
@@ -535,11 +583,33 @@
           "moved": {}
         },
         {
+          "control": "p192 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 25,
+          "msOneCall": 2,
+          "msNextCall": 3,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p192 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 24,
+          "msOneCall": 2,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
           "control": "p194 56145",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 24,
+          "ms": 22,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -550,8 +620,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 27,
-          "msOneCall": 2,
+          "ms": 22,
+          "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -561,7 +631,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 24,
+          "ms": 21,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -572,8 +642,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
-          "msOneCall": 2,
+          "ms": 20,
+          "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -585,6 +655,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 219,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -621,6 +705,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 162,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -657,6 +755,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 200,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -693,6 +805,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 163,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -727,5 +853,28 @@
       ],
       "seconds": 41
     }
-  ]
+  ],
+  "roll": {
+    "part": 13,
+    "name": "32525.dat",
+    "way": [
+      -0.877,
+      0.481
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 50,
+    "pressMs": 14,
+    "steps": 226,
+    "frames": 241,
+    "seconds": 4.1,
+    "calib": 0.99,
+    "load": 2.2,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 182.952,
+    "caughtUp": true,
+    "ms": 4056
+  }
 }

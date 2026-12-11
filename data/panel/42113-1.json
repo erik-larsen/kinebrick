@@ -1,34 +1,82 @@
 {
   "set": "42113-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:55:10.130Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:59:37.034Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42113-1 Bell-Boeing V-22 Osprey.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 341,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 32,
+        "longestMs": 483,
+        "pressMs": 14,
+        "steps": 161,
+        "frames": 305,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 177.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 341,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 25,
+            "longestMs": 600,
+            "pressMs": 8,
+            "steps": 161,
+            "frames": 301,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 179.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 300,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 32,
+            "longestMs": 483,
+            "pressMs": 14,
+            "steps": 161,
+            "frames": 305,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -37,15 +85,48 @@
       "model": "omr/42113-1 Bell-Boeing V-22 Osprey.mpd",
       "verdict": "does not play",
       "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "freezeMs": 309,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 55,
+        "longestMs": 100,
+        "pressMs": 49,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 168.2,
+          "controlMoved": 162.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 210,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 100,
+            "pressMs": 49,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -56,6 +137,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 309,
+          "load": 1.9,
+          "fps": {
+            "median": 55,
+            "worst": 44,
+            "longestMs": 500,
+            "pressMs": 43,
+            "steps": 302,
+            "frames": 302,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]

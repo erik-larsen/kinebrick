@@ -1,20 +1,37 @@
 {
   "set": "42057-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:39:21.666Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:34:46.321Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
+      "freezeMs": 134,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 174,
           "moves": [
             [
               73,
-              174.1
+              174
             ],
             [
               72,
@@ -26,7 +43,7 @@
             ],
             [
               68,
-              170.1
+              170
             ]
           ],
           "stays": [],
@@ -34,14 +51,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 134,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 174.7,
           "moves": [
             [
               73,
-              179.9
+              174.7
             ],
             [
               72,
@@ -49,11 +82,11 @@
             ],
             [
               76,
-              20
+              19.9
             ],
             [
               68,
-              179.8
+              171.1
             ]
           ],
           "stays": [],
@@ -61,6 +94,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 49,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -69,7 +118,64 @@
       "function": 3,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
+      "freezeMs": 48,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 616,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
+        {
+          "controlMoved": 17.6,
+          "moves": [
+            [
+              154,
+              17.3
+            ],
+            [
+              60,
+              17.3
+            ]
+          ],
+          "stays": [
+            [
+              113,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 48,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 616,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 19.6,
           "moves": [
@@ -92,30 +198,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 22.3,
-          "moves": [
-            [
-              154,
-              22.4
-            ],
-            [
-              60,
-              22.4
-            ]
-          ],
-          "stays": [
-            [
-              113,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 42,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 619,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -124,17 +222,24 @@
       "function": 4,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
+      "freezeMs": 54,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 339,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 69.2,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 74.9,
           "moves": [],
@@ -143,6 +248,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 339,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 75.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 54,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 338,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -151,6 +298,23 @@
       "function": 5,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
+      "freezeMs": 56,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 180,
@@ -160,6 +324,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 56,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -170,6 +350,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

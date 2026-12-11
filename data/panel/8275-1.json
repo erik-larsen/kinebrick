@@ -1,36 +1,34 @@
 {
   "set": "8275-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:06:19.484Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:31:20.724Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 3,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p2613)",
+      "freezeMs": 1321,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 11,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 0.96,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 167.4,
-          "moves": [
-            [
-              2611,
-              168.9
-            ],
-            [
-              2613,
-              0
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "a listed part did not move (p2613)"
-        },
-        {
-          "controlMoved": 167.9,
+          "controlMoved": 168,
           "moves": [
             [
               2611,
@@ -46,6 +44,57 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1232,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 18,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p2613)"
+        },
+        {
+          "controlMoved": 168.1,
+          "moves": [
+            [
+              2611,
+              169.2
+            ],
+            [
+              2613,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1321,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p2613)"
         }
       ]
@@ -54,45 +103,30 @@
       "function": 4,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "plays",
+      "freezeMs": 1274,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 12,
+        "steps": 323,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 0.96,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 168,
           "moves": [
             [
               1397,
-              174
-            ],
-            [
-              1409,
-              17.6
-            ],
-            [
-              1410,
-              18.2
-            ],
-            [
-              1398,
-              22.8
-            ]
-          ],
-          "stays": [
-            [
-              1386,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 167.3,
-          "moves": [
-            [
-              1397,
-              167.3
+              168
             ],
             [
               1409,
@@ -104,7 +138,7 @@
             ],
             [
               1398,
-              22.9
+              22.7
             ]
           ],
           "stays": [
@@ -117,6 +151,70 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1240,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174.1,
+          "moves": [
+            [
+              1397,
+              174.1
+            ],
+            [
+              1409,
+              17.6
+            ],
+            [
+              1410,
+              18.2
+            ],
+            [
+              1398,
+              23
+            ]
+          ],
+          "stays": [
+            [
+              1386,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1274,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 12,
+            "steps": 323,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -125,30 +223,47 @@
       "function": 5,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "does not play",
-      "reason": "a listed part did not move (p2901, p2715, p2731)",
+      "reason": "a listed part did not move (p2805, p2901, p2715, p2731)",
+      "freezeMs": 1237,
+      "load": 1.6,
+      "fps": {
+        "median": 48,
+        "worst": 45,
+        "longestMs": 83,
+        "pressMs": 16,
+        "steps": 401,
+        "frames": 387,
+        "seconds": 8.2,
+        "calib": 0.96,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 104.7,
+          "controlMoved": 104,
           "moves": [
             [
               1449,
-              34.9
+              29.7
             ],
             [
               1465,
-              1.3
-            ],
-            [
-              2780,
-              1.1
-            ],
-            [
-              2805,
               1
             ],
             [
+              2780,
+              1
+            ],
+            [
+              2805,
+              0.9
+            ],
+            [
               2901,
-              0.6
+              0.5
             ],
             [
               2715,
@@ -173,26 +288,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a listed part did not move (p2901, p2715, p2731)"
+          "freezeMs": 1237,
+          "load": 1.6,
+          "fps": {
+            "median": 47,
+            "worst": 44,
+            "longestMs": 83,
+            "pressMs": 19,
+            "steps": 401,
+            "frames": 387,
+            "seconds": 8.2,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p2805, p2901, p2715, p2731)"
         },
         {
           "controlMoved": 104.8,
           "moves": [
             [
               1449,
-              34.6
+              31.6
             ],
             [
               1465,
-              1.3
-            ],
-            [
-              2780,
               1.1
             ],
             [
-              2805,
+              2780,
               1
+            ],
+            [
+              2805,
+              0.9
             ],
             [
               2901,
@@ -221,7 +352,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a listed part did not move (p2901, p2715, p2731)"
+          "freezeMs": 1120,
+          "load": 1.5,
+          "fps": {
+            "median": 48,
+            "worst": 45,
+            "longestMs": 83,
+            "pressMs": 16,
+            "steps": 401,
+            "frames": 387,
+            "seconds": 8.2,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p2805, p2901, p2715, p2731)"
         }
       ]
     }

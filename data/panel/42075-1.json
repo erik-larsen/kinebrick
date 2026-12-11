@@ -1,16 +1,121 @@
 {
   "set": "42075-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T13:30:13.145Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:03:36.502Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
+      "freezeMs": 166,
+      "load": 1.5,
+      "fps": {
+        "median": 57,
+        "worst": 56,
+        "longestMs": 33,
+        "pressMs": 33,
+        "steps": 326,
+        "frames": 303,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 39.5,
+          "controlMoved": 39.9,
+          "moves": [
+            [
+              95,
+              10
+            ],
+            [
+              508,
+              18.5
+            ],
+            [
+              504,
+              18.5
+            ]
+          ],
+          "stays": [
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 166,
+          "load": 1.5,
+          "fps": {
+            "median": 57,
+            "worst": 56,
+            "longestMs": 33,
+            "pressMs": 33,
+            "steps": 326,
+            "frames": 303,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 40.3,
+          "moves": [
+            [
+              95,
+              7.5
+            ],
+            [
+              508,
+              13.8
+            ],
+            [
+              504,
+              13.8
+            ]
+          ],
+          "stays": [
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 117,
+          "load": 1.4,
+          "fps": {
+            "median": 56,
+            "worst": 55,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 326,
+            "frames": 303,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 40.2,
           "moves": [
             [
               95,
@@ -35,62 +140,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 40.2,
-          "moves": [
-            [
-              95,
-              10.3
-            ],
-            [
-              508,
-              18.8
-            ],
-            [
-              504,
-              18.8
-            ]
-          ],
-          "stays": [
-            [
-              174,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 39.7,
-          "moves": [
-            [
-              95,
-              10.4
-            ],
-            [
-              508,
-              19.2
-            ],
-            [
-              504,
-              19.2
-            ]
-          ],
-          "stays": [
-            [
-              174,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 112,
+          "load": 1.5,
+          "fps": {
+            "median": 56,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 71,
+            "steps": 335,
+            "frames": 312,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -99,22 +164,24 @@
       "function": 3,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
+      "freezeMs": 102,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 179.6,
-          "moves": [],
-          "stays": [
-            [
-              349,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 179.9,
           "moves": [],
@@ -128,6 +195,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 102,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.8,
+          "moves": [],
+          "stays": [
+            [
+              349,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 85,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -136,13 +250,30 @@
       "function": 4,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
+      "freezeMs": 115,
+      "load": 1.7,
+      "fps": {
+        "median": 56,
+        "worst": 54,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 323,
+        "frames": 300,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 53.5,
+          "controlMoved": 54.8,
           "moves": [
             [
               324,
-              43.3
+              47.1
             ]
           ],
           "stays": [],
@@ -150,6 +281,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 97,
+          "load": 1.7,
+          "fps": {
+            "median": 56,
+            "worst": 54,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 323,
+            "frames": 300,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 54.9,
+          "moves": [
+            [
+              324,
+              52.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 107,
+          "load": 1.6,
+          "fps": {
+            "median": 55,
+            "worst": 54,
+            "longestMs": 50,
+            "pressMs": 21,
+            "steps": 321,
+            "frames": 298,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -157,7 +335,7 @@
           "moves": [
             [
               324,
-              54
+              43
             ]
           ],
           "stays": [],
@@ -165,22 +343,128 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 115,
+          "load": 1.7,
+          "fps": {
+            "median": 57,
+            "worst": 54,
+            "longestMs": 83,
+            "pressMs": 65,
+            "steps": 325,
+            "frames": 302,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/42075-1 First Responder.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "freezeMs": 106,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 23,
+        "steps": 2,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
         {
-          "controlMoved": 54.2,
+          "controlMoved": 0,
           "moves": [
             [
-              324,
-              42
+              401,
+              0
+            ],
+            [
+              409,
+              0
             ]
           ],
-          "stays": [],
+          "stays": [
+            [
+              349,
+              0
+            ]
+          ],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "reason": null
+          "freezeMs": 106,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 23,
+            "steps": 2,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              401,
+              0
+            ],
+            [
+              409,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              349,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 81,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 21,
+            "steps": 2,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
         }
       ]
     },
@@ -188,7 +472,50 @@
       "function": 8,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
+      "freezeMs": 140,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 9,
+        "steps": 395,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
+        {
+          "controlMoved": 16.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 74,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 9,
+            "steps": 395,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 17.6,
           "moves": [],
@@ -197,26 +524,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 140,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 395,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 16.8,
+          "controlMoved": 17.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 16.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 100,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 64,
+            "steps": 397,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

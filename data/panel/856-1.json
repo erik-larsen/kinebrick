@@ -1,37 +1,54 @@
 {
   "set": "856-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:20:07.211Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:51:31.867Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/856-Bulldozer.mpd",
       "verdict": "does not play",
       "reason": "a part listed to stay moved (p51 by 2.6)",
+      "freezeMs": 123,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.5,
+          "controlMoved": 174.1,
           "moves": [
             [
               56,
-              178
+              177.3
             ],
             [
               60,
-              37.1
+              37.2
             ],
             [
               189,
-              41.5
+              41.8
             ],
             [
               190,
-              41.5
+              41.8
             ],
             [
               202,
-              93.1
+              93.6
             ]
           ],
           "stays": [
@@ -52,30 +69,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 123,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 18,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a part listed to stay moved (p51 by 2.6)"
         },
         {
-          "controlMoved": 173.8,
+          "controlMoved": 174.1,
           "moves": [
             [
               56,
-              178
+              177.3
             ],
             [
               60,
-              37.1
+              37.2
             ],
             [
               189,
-              41.5
+              41.8
             ],
             [
               190,
-              41.5
+              42.1
             ],
             [
               202,
-              93
+              94.2
             ]
           ],
           "stays": [
@@ -96,6 +129,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 114,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a part listed to stay moved (p51 by 2.6)"
         }
       ]
@@ -104,29 +153,46 @@
       "function": 2,
       "model": "models/856-Bulldozer.mpd",
       "verdict": "plays",
+      "freezeMs": 553,
+      "load": 1,
+      "fps": {
+        "median": 48,
+        "worst": 41,
+        "longestMs": 367,
+        "pressMs": 12,
+        "steps": 305,
+        "frames": 298,
+        "seconds": 6.1,
+        "calib": 0.97,
+        "load": 0.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 138.1,
+          "controlMoved": 147.3,
           "moves": [
             [
               115,
-              91.9
+              92
             ],
             [
               140,
-              16.4
+              16.2
             ],
             [
               145,
-              16.5
+              16.2
             ],
             [
               206,
-              62.6
+              62.7
             ],
             [
               202,
-              67.7
+              67.8
             ]
           ],
           "stays": [
@@ -147,10 +213,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 553,
+          "load": 1,
+          "fps": {
+            "median": 45,
+            "worst": 36,
+            "longestMs": 567,
+            "pressMs": 8,
+            "steps": 328,
+            "frames": 321,
+            "seconds": 7,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 135,
+          "controlMoved": 151,
           "moves": [
             [
               115,
@@ -191,6 +273,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 310,
+          "load": 0.9,
+          "fps": {
+            "median": 48,
+            "worst": 41,
+            "longestMs": 367,
+            "pressMs": 12,
+            "steps": 305,
+            "frames": 298,
+            "seconds": 6.1,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -199,17 +297,24 @@
       "function": 3,
       "model": "models/856-Bulldozer.mpd",
       "verdict": "plays",
+      "freezeMs": 122,
+      "load": 0.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 0.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 179.8,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 179.9,
           "moves": [],
@@ -218,6 +323,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 122,
+          "load": 0.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.8,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 106,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

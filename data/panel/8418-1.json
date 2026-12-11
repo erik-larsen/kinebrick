@@ -1,40 +1,57 @@
 {
   "set": "8418-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:12:48.810Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:39:36.461Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8418-1 Mini Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 42,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 10,
+        "steps": 325,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.5,
+          "controlMoved": 179.4,
           "moves": [
             [
               22,
-              179.5
+              179.4
             ],
             [
               39,
-              172.8
+              172.3
             ],
             [
               45,
-              172.8
+              172.3
             ],
             [
               54,
-              172.8
+              172.3
             ],
             [
               47,
-              319.4
+              319.3
             ],
             [
               57,
-              368.1
+              368
             ]
           ],
           "stays": [
@@ -51,14 +68,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 42,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 10,
+            "steps": 325,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 172.3,
+          "controlMoved": 177.7,
           "moves": [
             [
               22,
-              172.3
+              177.7
             ],
             [
               39,
@@ -95,6 +128,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 42,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 326,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -104,6 +153,23 @@
       "model": "omr/8418-1 Mini Loader.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 58,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 0,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -125,6 +191,22 @@
           "notes": [
             "This part can't turn: a worm gear can only be turned from the worm"
           ],
+          "freezeMs": 56,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 0,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -147,6 +229,22 @@
           "notes": [
             "This part can't turn: a worm gear can only be turned from the worm"
           ],
+          "freezeMs": 58,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 0,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -155,15 +253,48 @@
       "function": 3,
       "model": "omr/8418-1 Mini Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 61,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 179.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -174,6 +305,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 43,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,8 +1,8 @@
 {
   "set": "42024-1",
-  "commit": "ea4c7712",
-  "date": "2026-12-10T16:44:46.734Z",
-  "load": 5,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:18:03.678Z",
+  "load": 2.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,28 @@
     "settle": true
   },
   "parts": 950,
-  "seconds": 46,
+  "seconds": 55,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on top of the upright axle behind the cab steers the front wheels: knob gears at the axle's foot turn a lengthwise axle whose 12-tooth gear drives the steering rack between the front wheels.",
       "verdict": "shown",
+      "fps": {
+        "median": 58,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 26,
+        "steps": 193,
+        "frames": 284,
+        "seconds": 4.8,
+        "calib": 0.99,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 39,
-      "msNextCall": 13,
+      "msNextCall": 12,
       "msPerStep": 10,
       "time": {
         "open": 2,
@@ -47,9 +61,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.26,
-          "ms": 302,
+          "ms": 285,
           "msOneCall": 39,
-          "msNextCall": 13,
+          "msNextCall": 12,
           "stops": [
             "1/224"
           ],
@@ -89,8 +103,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.26,
-          "ms": 368,
-          "msOneCall": 15,
+          "ms": 358,
+          "msOneCall": 14,
           "msNextCall": 11,
           "stops": [
             "13/223"
@@ -133,6 +147,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 26,
+            "steps": 193,
+            "frames": 284,
+            "seconds": 4.8,
+            "calib": 0.99,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -222,15 +250,29 @@
       "function": 3,
       "does": "With the arms chosen, turning the black gear on the right side behind the front wheel swings the big red container arms back over the rear of the truck, lifting the container on its chains and setting it down behind (or picking it up): the gear's turn goes through two 16-tooth gears, bevels and a lengthwise shaft to the gearbox, then through 24-tooth gears, bevels and universal joints to the two big linear actuators that push the arms.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 49,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 174,
+        "frames": 295,
+        "seconds": 5.1,
+        "calib": 0.99,
+        "load": 3.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "why": "first step short: p50 32039 turned -0.3 of -0.5",
-      "msOneCall": 26,
+      "msOneCall": 27,
       "msNextCall": 16,
       "msPerStep": 11,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 1,
-        "reach": 2,
+        "reach": 1,
         "A": 1,
         "B": 10
       },
@@ -242,8 +284,8 @@
           "way": 1,
           "asked": 1.7,
           "went": 1.7,
-          "ms": 556,
-          "msOneCall": 26,
+          "ms": 566,
+          "msOneCall": 27,
           "msNextCall": 16,
           "stops": [],
           "moved": {
@@ -294,8 +336,8 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 19,
-          "msOneCall": 19,
+          "ms": 15,
+          "msOneCall": 15,
           "msNextCall": 14,
           "stops": [],
           "moved": {
@@ -348,6 +390,20 @@
           "seen": true,
           "cameraTurns": 3,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 49,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 174,
+            "frames": 295,
+            "seconds": 5.1,
+            "calib": 0.99,
+            "load": 3.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -436,9 +492,23 @@
       "function": 4,
       "does": "With the stabilisers chosen, turning the same black gear lowers or raises the two stabiliser legs at the rear: the gearbox's other clutch gear drives a shaft and universal joint to a small linear actuator, which pushes the legs down onto their feet.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 47,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 228,
+        "frames": 331,
+        "seconds": 6.1,
+        "calib": 0.98,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "why": "first step short: p50 32039 turned 0.27 of 0.5",
       "msOneCall": 35,
-      "msNextCall": 16,
+      "msNextCall": 15,
       "msPerStep": 13,
       "time": {
         "open": 2,
@@ -446,7 +516,7 @@
         "first": 1,
         "reach": 1,
         "A": 1,
-        "B": 12
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -456,9 +526,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 590,
+          "ms": 579,
           "msOneCall": 35,
-          "msNextCall": 16,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p546 6542b against p0 4519": [
@@ -492,7 +562,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 258,
+          "ms": 260,
           "msOneCall": 14,
           "msNextCall": 15,
           "stops": [],
@@ -530,6 +600,20 @@
           "seen": true,
           "cameraTurns": 3,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 47,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 228,
+            "frames": 331,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -596,5 +680,28 @@
       ],
       "seconds": 17
     }
-  ]
+  ],
+  "roll": {
+    "part": 528,
+    "name": "41239.dat",
+    "way": [
+      -0.874,
+      0.486
+    ],
+    "median": 43,
+    "worst": 37,
+    "longestMs": 50,
+    "pressMs": 76,
+    "steps": 413,
+    "frames": 360,
+    "seconds": 8.2,
+    "calib": 0.98,
+    "load": 3.2,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 237.205,
+    "caughtUp": true,
+    "ms": 8173
+  }
 }

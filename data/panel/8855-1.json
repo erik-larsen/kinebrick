@@ -1,32 +1,81 @@
 {
   "set": "8855-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:37:10.003Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T17:13:48.016Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 4,
       "model": "models/8855-Prop Plane.mpd",
       "verdict": "plays",
+      "freezeMs": 234,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 32,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 168.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 234,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 32,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 167.5,
+          "controlMoved": 168.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 162,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 31,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

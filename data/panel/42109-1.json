@@ -1,33 +1,49 @@
 {
   "set": "42109-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:22:51.469Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:44:48.532Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 180,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 5,
+        "steps": 297,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 179.6,
           "moves": [
             [
               351,
-              176.3
+              174.5
             ],
             [
               16,
-              120.8
+              169.7
             ],
             [
               969,
-              120.8
+              169.7
             ],
             [
               971,
-              120.8
+              169.7
             ]
           ],
           "stays": [
@@ -40,26 +56,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 180,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 83,
+            "pressMs": 0,
+            "steps": 289,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 178.3,
           "moves": [
             [
               351,
-              162.1
+              174.5
             ],
             [
               16,
-              146.2
+              174.6
             ],
             [
               969,
-              146.2
+              174.6
             ],
             [
               971,
-              146.2
+              174.6
             ]
           ],
           "stays": [
@@ -72,7 +104,71 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 115,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 5,
+            "steps": 297,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.6,
+          "moves": [
+            [
+              351,
+              174
+            ],
+            [
+              16,
+              174.9
+            ],
+            [
+              969,
+              174.9
+            ],
+            [
+              971,
+              174.9
+            ]
+          ],
+          "stays": [
+            [
+              686,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 118,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 68,
+            "steps": 297,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -80,21 +176,38 @@
       "function": 2,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
+      "freezeMs": 157,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.4,
+          "controlMoved": 174.5,
           "moves": [
             [
               15,
-              179.4
+              174.5
             ],
             [
               27,
-              179.4
+              174.5
             ],
             [
               969,
-              179.4
+              174.5
             ]
           ],
           "stays": [
@@ -111,22 +224,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 127,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 173.5,
           "moves": [
             [
               15,
-              174
+              173.5
             ],
             [
               27,
-              174
+              173.5
             ],
             [
               969,
-              174
+              173.5
             ]
           ],
           "stays": [
@@ -143,6 +272,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 157,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -150,35 +295,51 @@
     {
       "function": 3,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 112,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 5,
+        "steps": 311,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 93.2,
           "moves": [
             [
               692,
-              6
+              63.6
             ],
             [
               686,
-              1.6
+              16.4
             ],
             [
               670,
-              2.3
+              23.9
             ],
             [
               674,
-              2.3
+              24.4
             ],
             [
               965,
-              2.8
+              29.7
             ],
             [
               967,
-              2.9
+              30.2
             ]
           ],
           "stays": [
@@ -195,34 +356,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 112,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 5,
+            "steps": 311,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 90.1,
           "moves": [
             [
               692,
-              56.4
+              63.5
             ],
             [
               686,
-              14.8
+              16.6
             ],
             [
               670,
-              21.8
+              24.8
             ],
             [
               674,
-              21.5
+              24.3
             ],
             [
               965,
-              27.1
+              30.8
             ],
             [
               967,
-              27.4
+              30.2
             ]
           ],
           "stays": [
@@ -239,7 +416,83 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 94,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 7,
+            "steps": 312,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 93.9,
+          "moves": [
+            [
+              692,
+              62.5
+            ],
+            [
+              686,
+              16.4
+            ],
+            [
+              670,
+              24.4
+            ],
+            [
+              674,
+              24.1
+            ],
+            [
+              965,
+              30.3
+            ],
+            [
+              967,
+              29.9
+            ]
+          ],
+          "stays": [
+            [
+              969,
+              0
+            ],
+            [
+              40,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 93,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 67,
+            "pressMs": 66,
+            "steps": 311,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -247,17 +500,24 @@
       "function": 4,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
+      "freezeMs": 114,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.2,
+        "calib": 0.99,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
-        {
-          "controlMoved": 179.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 179.4,
           "moves": [],
@@ -266,16 +526,74 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 99,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 156.7,
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 112,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 156.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 114,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 0,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -285,17 +603,34 @@
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "does not play",
       "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "freezeMs": 104,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 11,
+        "steps": 327,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 130.3,
+          "controlMoved": 130.4,
           "moves": [
             [
               893,
-              130.3
+              130.4
             ],
             [
               890,
-              149.7
+              149.8
             ]
           ],
           "stays": [],
@@ -303,25 +638,57 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 104,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 100,
+            "pressMs": 84,
+            "steps": 335,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 88.6,
+          "controlMoved": 90.4,
           "moves": [
             [
               893,
-              94.4
+              90.4
             ],
             [
               890,
-              121
+              117
             ]
           ],
           "stays": [],
-          "paused": 65.3,
+          "paused": 90.07,
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 92,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 11,
+            "steps": 327,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]

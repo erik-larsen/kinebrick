@@ -1,28 +1,45 @@
 {
   "set": "42110-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:32:15.598Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:52:16.889Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 2821,
+      "load": 1.5,
+      "fps": {
+        "median": 9,
+        "worst": 0,
+        "longestMs": 3100,
+        "pressMs": 0,
+        "steps": 81,
+        "frames": 153,
+        "seconds": 19.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 70,
       "runs": [
         {
-          "controlMoved": 108.9,
+          "controlMoved": 109.1,
           "moves": [
             [
               171,
-              11
+              16.5
             ],
             [
               81,
-              23.3
+              24.3
             ],
             [
               86,
-              24
+              24.4
             ]
           ],
           "stays": [
@@ -39,38 +56,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 108.7,
-          "moves": [
-            [
-              171,
-              11
-            ],
-            [
-              81,
-              23.4
-            ],
-            [
-              86,
-              24.1
-            ]
-          ],
-          "stays": [
-            [
-              509,
-              0
-            ],
-            [
-              516,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 2821,
+          "load": 1.5,
+          "fps": {
+            "median": 9,
+            "worst": 0,
+            "longestMs": 3100,
+            "pressMs": 0,
+            "steps": 81,
+            "frames": 153,
+            "seconds": 19.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -78,15 +79,15 @@
           "moves": [
             [
               171,
-              16.4
+              16.5
             ],
             [
               81,
-              22.9
+              24.4
             ],
             [
               86,
-              24
+              24.4
             ]
           ],
           "stays": [
@@ -103,6 +104,70 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2772,
+          "load": 1.8,
+          "fps": {
+            "median": 9,
+            "worst": 0,
+            "longestMs": 2317,
+            "pressMs": 0,
+            "steps": 78,
+            "frames": 161,
+            "seconds": 16.8,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 109,
+          "moves": [
+            [
+              171,
+              16.4
+            ],
+            [
+              81,
+              24.4
+            ],
+            [
+              86,
+              24.4
+            ]
+          ],
+          "stays": [
+            [
+              509,
+              0
+            ],
+            [
+              516,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2304,
+          "load": 2.1,
+          "fps": {
+            "median": 9,
+            "worst": 0,
+            "longestMs": 2183,
+            "pressMs": 0,
+            "steps": 94,
+            "frames": 150,
+            "seconds": 19.5,
+            "calib": 0.97,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -111,13 +176,61 @@
       "function": 2,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 4069,
+      "load": 1.6,
+      "fps": {
+        "median": 3,
+        "worst": 0,
+        "longestMs": 2383,
+        "pressMs": 94,
+        "steps": 71,
+        "frames": 129,
+        "seconds": 15.2,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 70,
       "runs": [
+        {
+          "controlMoved": 109.1,
+          "moves": [
+            [
+              849,
+              130.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 3926,
+          "load": 2,
+          "fps": {
+            "median": 3,
+            "worst": 0,
+            "longestMs": 2383,
+            "pressMs": 94,
+            "steps": 71,
+            "frames": 129,
+            "seconds": 15.2,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 109,
           "moves": [
             [
               849,
-              130.5
+              130.8
             ]
           ],
           "stays": [],
@@ -125,14 +238,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2769,
+          "load": 2,
+          "fps": {
+            "median": 7,
+            "worst": 0,
+            "longestMs": 2667,
+            "pressMs": 85,
+            "steps": 70,
+            "frames": 141,
+            "seconds": 16.5,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 108.9,
+          "controlMoved": 109.1,
           "moves": [
             [
               849,
-              130.7
+              130.9
             ]
           ],
           "stays": [],
@@ -140,21 +269,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 108.5,
-          "moves": [
-            [
-              849,
-              130
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 4069,
+          "load": 1.6,
+          "fps": {
+            "median": 5,
+            "worst": 0,
+            "longestMs": 2783,
+            "pressMs": 0,
+            "steps": 69,
+            "frames": 128,
+            "seconds": 19.8,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -163,17 +293,34 @@
       "function": 4,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 5855,
+      "load": 1.8,
+      "fps": {
+        "median": 52,
+        "worst": 44,
+        "longestMs": 183,
+        "pressMs": 0,
+        "steps": 317,
+        "frames": 318,
+        "seconds": 6.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 29,
       "runs": [
         {
-          "controlMoved": 177.5,
+          "controlMoved": 167.7,
           "moves": [
             [
               2613,
-              48.8
+              46.6
             ],
             [
               38,
-              175.7
+              173.3
             ]
           ],
           "stays": [
@@ -186,18 +333,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 4611,
+          "load": 1.7,
+          "fps": {
+            "median": 49,
+            "worst": 37,
+            "longestMs": 265,
+            "pressMs": 56,
+            "steps": 296,
+            "frames": 296,
+            "seconds": 6.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.2,
+          "controlMoved": 178.3,
           "moves": [
             [
               2613,
-              48.7
+              47.2
             ],
             [
               38,
-              164.2
+              175.5
             ]
           ],
           "stays": [
@@ -210,6 +373,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 5855,
+          "load": 1.8,
+          "fps": {
+            "median": 52,
+            "worst": 44,
+            "longestMs": 183,
+            "pressMs": 0,
+            "steps": 317,
+            "frames": 318,
+            "seconds": 6.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -218,9 +397,26 @@
       "function": 6,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 6099,
+      "load": 1.5,
+      "fps": {
+        "median": 2,
+        "worst": 1,
+        "longestMs": 733,
+        "pressMs": 11,
+        "steps": 24,
+        "frames": 29,
+        "seconds": 15.9,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 79,
       "runs": [
         {
-          "controlMoved": 10.3,
+          "controlMoved": 29.3,
           "moves": [
             [
               330,
@@ -232,10 +428,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 5794,
+          "load": 1.5,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 733,
+            "pressMs": 11,
+            "steps": 24,
+            "frames": 29,
+            "seconds": 15.9,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 9.5,
+          "controlMoved": 29.3,
           "moves": [
             [
               330,
@@ -247,10 +459,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 6082,
+          "load": 1.6,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 717,
+            "pressMs": 0,
+            "steps": 24,
+            "frames": 30,
+            "seconds": 16,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 28,
+          "controlMoved": 29.3,
           "moves": [
             [
               330,
@@ -262,6 +490,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 6099,
+          "load": 1.5,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 1250,
+            "pressMs": 0,
+            "steps": 24,
+            "frames": 30,
+            "seconds": 16.2,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -270,9 +514,26 @@
       "function": 7,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 6073,
+      "load": 1.6,
+      "fps": {
+        "median": 2,
+        "worst": 1,
+        "longestMs": 717,
+        "pressMs": 11,
+        "steps": 24,
+        "frames": 29,
+        "seconds": 15.8,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 67,
       "runs": [
         {
-          "controlMoved": 24.4,
+          "controlMoved": 29.3,
           "moves": [
             [
               331,
@@ -284,10 +545,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 6073,
+          "load": 1.6,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 717,
+            "pressMs": 11,
+            "steps": 24,
+            "frames": 29,
+            "seconds": 15.8,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 7.3,
+          "controlMoved": 29.3,
           "moves": [
             [
               331,
@@ -299,10 +576,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1133,
+          "load": 1.5,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 733,
+            "pressMs": 13,
+            "steps": 24,
+            "frames": 30,
+            "seconds": 15.4,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 28,
+          "controlMoved": 29.3,
           "moves": [
             [
               331,
@@ -314,6 +607,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 554,
+          "load": 1.6,
+          "fps": {
+            "median": 2,
+            "worst": 1,
+            "longestMs": 1217,
+            "pressMs": 0,
+            "steps": 24,
+            "frames": 30,
+            "seconds": 15.8,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -322,13 +631,30 @@
       "function": 8,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 597,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 42,
+        "longestMs": 317,
+        "pressMs": 70,
+        "steps": 308,
+        "frames": 308,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 27,
       "runs": [
         {
-          "controlMoved": 174.8,
+          "controlMoved": 179.3,
           "moves": [
             [
               958,
-              176.5
+              179.3
             ]
           ],
           "stays": [],
@@ -336,14 +662,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 551,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 42,
+            "longestMs": 317,
+            "pressMs": 70,
+            "steps": 308,
+            "frames": 308,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 170.2,
+          "controlMoved": 170.5,
           "moves": [
             [
               958,
-              169
+              170.5
             ]
           ],
           "stays": [],
@@ -351,14 +693,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 555,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 40,
+            "longestMs": 350,
+            "pressMs": 1,
+            "steps": 309,
+            "frames": 310,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 178.5,
+          "controlMoved": 177.1,
           "moves": [
             [
               958,
-              171.4
+              177.1
             ]
           ],
           "stays": [],
@@ -366,6 +724,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 597,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 1,
+            "longestMs": 1067,
+            "pressMs": 0,
+            "steps": 307,
+            "frames": 307,
+            "seconds": 6.2,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -375,6 +749,23 @@
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 578,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 45,
+        "longestMs": 250,
+        "pressMs": 77,
+        "steps": 2,
+        "frames": 304,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
           "controlMoved": 0,
@@ -384,6 +775,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 551,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 45,
+            "longestMs": 250,
+            "pressMs": 77,
+            "steps": 2,
+            "frames": 304,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -394,6 +801,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 578,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 45,
+            "longestMs": 267,
+            "pressMs": 79,
+            "steps": 2,
+            "frames": 304,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -403,6 +826,23 @@
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 560,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 50,
+        "longestMs": 183,
+        "pressMs": 13,
+        "steps": 2,
+        "frames": 305,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
           "controlMoved": 0,
@@ -412,6 +852,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 545,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 50,
+            "longestMs": 183,
+            "pressMs": 13,
+            "steps": 2,
+            "frames": 305,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -422,6 +878,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 560,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 49,
+            "longestMs": 200,
+            "pressMs": 11,
+            "steps": 2,
+            "frames": 304,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -431,6 +903,23 @@
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 935,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 44,
+        "longestMs": 300,
+        "pressMs": 78,
+        "steps": 1,
+        "frames": 304,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 0,
@@ -445,6 +934,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 578,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 44,
+            "longestMs": 300,
+            "pressMs": 78,
+            "steps": 1,
+            "frames": 304,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -460,6 +965,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 935,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 44,
+            "longestMs": 283,
+            "pressMs": 72,
+            "steps": 1,
+            "frames": 304,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -469,25 +990,74 @@
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "does not play",
       "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "freezeMs": 1463,
+      "load": 1.6,
+      "fps": {
+        "median": 35,
+        "worst": 5,
+        "longestMs": 933,
+        "pressMs": 558,
+        "steps": 190,
+        "frames": 175,
+        "seconds": 6.2,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 20,
       "runs": [
         {
-          "controlMoved": 92.1,
+          "controlMoved": 92.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 819,
+          "load": 1.6,
+          "fps": {
+            "median": 35,
+            "worst": 5,
+            "longestMs": 933,
+            "pressMs": 558,
+            "steps": 190,
+            "frames": 175,
+            "seconds": 6.2,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
           "controlMoved": 36,
           "moves": [],
           "stays": [],
-          "paused": 93.93,
+          "paused": 95.17,
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 1463,
+          "load": 1.6,
+          "fps": {
+            "median": 30,
+            "worst": 0,
+            "longestMs": 1433,
+            "pressMs": 527,
+            "steps": 228,
+            "frames": 211,
+            "seconds": 7.7,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]
@@ -496,35 +1066,100 @@
       "function": 14,
       "model": "omr/42110-1 Land Rover Defender.mpd",
       "verdict": "plays",
+      "freezeMs": 3306,
+      "load": 2,
+      "fps": {
+        "median": 32,
+        "worst": 1,
+        "longestMs": 1167,
+        "pressMs": 533,
+        "steps": 193,
+        "frames": 178,
+        "seconds": 6.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
-          "controlMoved": 93.4,
+          "controlMoved": 93.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 651,
+          "load": 1.6,
+          "fps": {
+            "median": 32,
+            "worst": 1,
+            "longestMs": 1167,
+            "pressMs": 533,
+            "steps": 193,
+            "frames": 178,
+            "seconds": 6.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 93.7,
+          "controlMoved": 93.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3256,
+          "load": 1.9,
+          "fps": {
+            "median": 37,
+            "worst": 1,
+            "longestMs": 1167,
+            "pressMs": 537,
+            "steps": 205,
+            "frames": 189,
+            "seconds": 6.4,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 79.1,
+          "controlMoved": 93.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3306,
+          "load": 2,
+          "fps": {
+            "median": 34,
+            "worst": 1,
+            "longestMs": 1750,
+            "pressMs": 0,
+            "steps": 204,
+            "frames": 188,
+            "seconds": 7.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

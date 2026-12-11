@@ -1,64 +1,37 @@
 {
   "set": "8419-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:13:18.733Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:40:06.552Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8419-1 Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 127,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 9,
+        "steps": 321,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 173.6,
           "moves": [
             [
               180,
-              173.9
-            ],
-            [
-              172,
-              53.4
-            ],
-            [
-              144,
-              62.3
-            ],
-            [
-              148,
-              68.7
-            ],
-            [
-              115,
-              38.2
-            ],
-            [
-              284,
-              219.1
-            ]
-          ],
-          "stays": [
-            [
-              204,
-              0
-            ],
-            [
-              57,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174.1,
-          "moves": [
-            [
-              180,
-              174.1
+              173.6
             ],
             [
               172,
@@ -95,6 +68,82 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 127,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 320,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 168.1,
+          "moves": [
+            [
+              180,
+              168.1
+            ],
+            [
+              172,
+              52.9
+            ],
+            [
+              144,
+              61.7
+            ],
+            [
+              148,
+              68.2
+            ],
+            [
+              115,
+              38
+            ],
+            [
+              284,
+              217.5
+            ]
+          ],
+          "stays": [
+            [
+              204,
+              0
+            ],
+            [
+              57,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 47,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 9,
+            "steps": 321,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -102,39 +151,55 @@
     {
       "function": 3,
       "model": "omr/8419-1 Excavator.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (a listed part did not move (p284))",
+      "verdict": "plays",
+      "freezeMs": 58,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 380,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 14.2,
+          "controlMoved": 14.5,
           "moves": [
             [
               188,
-              14.2
+              14.4
             ],
             [
               176,
-              17.8
+              18
             ],
             [
               98,
-              17.8
+              18
             ],
             [
               102,
-              17.8
+              18
             ],
             [
               129,
-              17.8
+              18
             ],
             [
               135,
-              2.2
+              2.3
             ],
             [
               279,
-              1
+              1.1
             ],
             [
               284,
@@ -155,42 +220,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 50,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 380,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 13,
+          "controlMoved": 14.6,
           "moves": [
             [
               188,
-              13
+              14.6
             ],
             [
               176,
-              16.3
+              18.3
             ],
             [
               98,
-              16.3
+              18.3
             ],
             [
               102,
-              16.3
+              18.3
             ],
             [
               129,
-              16.3
+              18.3
             ],
             [
               135,
-              2
+              2.3
             ],
             [
               279,
-              1
+              1.1
             ],
             [
               284,
-              0.9
+              1
             ]
           ],
           "stays": [
@@ -207,7 +288,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a listed part did not move (p284)"
+          "freezeMs": 58,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 380,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     }

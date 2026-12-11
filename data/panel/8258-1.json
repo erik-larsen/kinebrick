@@ -1,101 +1,65 @@
 {
   "set": "8258-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:01:11.834Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:22:42.146Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8258-1 Crane Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 1545,
+      "load": 1.3,
+      "fps": {
+        "median": 57,
+        "worst": 4,
+        "longestMs": 817,
+        "pressMs": 12,
+        "steps": 438,
+        "frames": 428,
+        "seconds": 8.9,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 174.7,
           "moves": [
             [
               531,
-              17.2
+              17.6
             ],
             [
               557,
-              17.1
-            ],
-            [
-              1203,
-              17
-            ],
-            [
-              1234,
-              16.9
-            ],
-            [
-              524,
-              17
-            ],
-            [
-              550,
-              17.1
-            ],
-            [
-              1196,
-              17.1
-            ],
-            [
-              1227,
-              17.2
-            ]
-          ],
-          "stays": [
-            [
-              0,
-              0
-            ],
-            [
-              2123,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "the control did not move"
-        },
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              531,
               17.4
             ],
             [
-              557,
+              1203,
               17.3
             ],
             [
-              1203,
-              17.2
-            ],
-            [
               1234,
-              17.2
+              17.3
             ],
             [
               524,
-              17.1
+              17.2
             ],
             [
               550,
-              17
+              17.1
             ],
             [
               1196,
-              17
+              17.1
             ],
             [
               1227,
-              16.9
+              17
             ]
           ],
           "stays": [
@@ -112,30 +76,130 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 779,
+          "load": 1.3,
+          "fps": {
+            "median": 57,
+            "worst": 4,
+            "longestMs": 817,
+            "pressMs": 12,
+            "steps": 438,
+            "frames": 428,
+            "seconds": 8.9,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 162.9,
+          "moves": [
+            [
+              531,
+              17.9
+            ],
+            [
+              557,
+              18
+            ],
+            [
+              1203,
+              17.6
+            ],
+            [
+              1234,
+              17.3
+            ],
+            [
+              524,
+              17.3
+            ],
+            [
+              550,
+              17.2
+            ],
+            [
+              1196,
+              17.1
+            ],
+            [
+              1227,
+              17.1
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ],
+            [
+              2123,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1545,
+          "load": 1.3,
+          "fps": {
+            "median": 57,
+            "worst": 4,
+            "longestMs": 817,
+            "pressMs": 10,
+            "steps": 442,
+            "frames": 432,
+            "seconds": 8.9,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 3,
       "model": "omr/8258-1 Crane Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 1524,
+      "load": 1.7,
+      "fps": {
+        "median": 24,
+        "worst": 4,
+        "longestMs": 767,
+        "pressMs": 4,
+        "steps": 212,
+        "frames": 202,
+        "seconds": 10,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 29,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 177.4,
           "moves": [
             [
               2097,
-              25.8
+              25.5
             ],
             [
               2123,
-              25.7
+              25.4
             ],
             [
               2180,
-              175.8
+              173.9
             ]
           ],
           "stays": [
@@ -152,10 +216,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 1524,
+          "load": 1.7,
+          "fps": {
+            "median": 24,
+            "worst": 4,
+            "longestMs": 767,
+            "pressMs": 4,
+            "steps": 212,
+            "frames": 202,
+            "seconds": 10,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 158.2,
           "moves": [
             [
               2097,
@@ -167,7 +247,7 @@
             ],
             [
               2180,
-              169.7
+              169.8
             ]
           ],
           "stays": [
@@ -184,30 +264,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 998,
+          "load": 1.9,
+          "fps": {
+            "median": 23,
+            "worst": 3,
+            "longestMs": 750,
+            "pressMs": 2,
+            "steps": 203,
+            "frames": 193,
+            "seconds": 9.8,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 4,
       "model": "omr/8258-1 Crane Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 1190,
+      "load": 1.8,
+      "fps": {
+        "median": 39,
+        "worst": 4,
+        "longestMs": 783,
+        "pressMs": 14,
+        "steps": 291,
+        "frames": 282,
+        "seconds": 8.5,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 178.1,
           "moves": [
             [
               2027,
-              15.6
+              15.4
             ],
             [
               2046,
-              15.7
+              15.5
             ],
             [
               2123,
-              41.6
+              41.1
             ]
           ],
           "stays": [
@@ -228,22 +340,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 1067,
+          "load": 1.7,
+          "fps": {
+            "median": 39,
+            "worst": 4,
+            "longestMs": 783,
+            "pressMs": 14,
+            "steps": 291,
+            "frames": 282,
+            "seconds": 8.5,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 159.3,
           "moves": [
             [
               2027,
-              15.6
+              15.8
             ],
             [
               2046,
-              15.7
+              15.8
             ],
             [
               2123,
-              41.7
+              42.1
             ]
           ],
           "stays": [
@@ -264,26 +392,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 1190,
+          "load": 1.8,
+          "fps": {
+            "median": 38,
+            "worst": 4,
+            "longestMs": 783,
+            "pressMs": 21,
+            "steps": 294,
+            "frames": 285,
+            "seconds": 8.7,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 5,
       "model": "omr/8258-1 Crane Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 1186,
+      "load": 1.8,
+      "fps": {
+        "median": 27,
+        "worst": 4,
+        "longestMs": 767,
+        "pressMs": 4,
+        "steps": 197,
+        "frames": 188,
+        "seconds": 8.1,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 164.3,
           "moves": [
             [
               2167,
-              8.5
+              8.4
             ],
             [
               2180,
-              12.9
+              12.8
             ]
           ],
           "stays": [
@@ -296,18 +456,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 1186,
+          "load": 1.8,
+          "fps": {
+            "median": 27,
+            "worst": 4,
+            "longestMs": 767,
+            "pressMs": 4,
+            "steps": 197,
+            "frames": 188,
+            "seconds": 8.1,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 157.5,
           "moves": [
             [
               2167,
-              8.5
+              8.4
             ],
             [
               2180,
-              12.9
+              12.8
             ]
           ],
           "stays": [
@@ -320,7 +496,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 524,
+          "load": 2.1,
+          "fps": {
+            "median": 27,
+            "worst": 4,
+            "longestMs": 800,
+            "pressMs": 4,
+            "steps": 200,
+            "frames": 191,
+            "seconds": 8.1,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -328,17 +520,98 @@
       "function": 6,
       "model": "omr/8258-1 Crane Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 697,
+      "load": 2,
+      "fps": {
+        "median": 44,
+        "worst": 36,
+        "longestMs": 217,
+        "pressMs": 47,
+        "steps": 333,
+        "frames": 320,
+        "seconds": 7.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 32,
       "runs": [
         {
-          "controlMoved": 92.2,
+          "controlMoved": 95.3,
           "moves": [
             [
               608,
-              91.5
+              87.3
             ],
             [
               473,
-              91.5
+              87.3
+            ],
+            [
+              418,
+              13.7
+            ],
+            [
+              469,
+              22.8
+            ],
+            [
+              407,
+              19.8
+            ],
+            [
+              412,
+              21
+            ],
+            [
+              458,
+              35.5
+            ],
+            [
+              463,
+              35.5
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 697,
+          "load": 2,
+          "fps": {
+            "median": 42,
+            "worst": 32,
+            "longestMs": 200,
+            "pressMs": 49,
+            "steps": 316,
+            "frames": 303,
+            "seconds": 7.5,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 93.2,
+          "moves": [
+            [
+              608,
+              91.4
+            ],
+            [
+              473,
+              91.4
             ],
             [
               418,
@@ -346,23 +619,23 @@
             ],
             [
               469,
-              25
+              25.1
             ],
             [
               407,
-              20.9
+              21
             ],
             [
               412,
-              20.9
+              21
             ],
             [
               458,
-              36.4
+              36.5
             ],
             [
               463,
-              36.4
+              36.5
             ]
           ],
           "stays": [
@@ -375,58 +648,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 358,
+          "load": 2.1,
+          "fps": {
+            "median": 44,
+            "worst": 36,
+            "longestMs": 217,
+            "pressMs": 47,
+            "steps": 333,
+            "frames": 320,
+            "seconds": 7.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 94.5,
-          "moves": [
-            [
-              608,
-              92.6
-            ],
-            [
-              473,
-              92.6
-            ],
-            [
-              418,
-              14.7
-            ],
-            [
-              469,
-              24.9
-            ],
-            [
-              407,
-              21.1
-            ],
-            [
-              412,
-              21.1
-            ],
-            [
-              458,
-              36.2
-            ],
-            [
-              463,
-              35.7
-            ]
-          ],
-          "stays": [
-            [
-              0,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 94.5,
+          "controlMoved": 94.1,
           "moves": [
             [
               608,
@@ -446,19 +687,19 @@
             ],
             [
               407,
-              21.1
+              21.3
             ],
             [
               412,
-              12.4
+              12.6
             ],
             [
               458,
-              11.8
+              17.7
             ],
             [
               463,
-              9.6
+              17.7
             ]
           ],
           "stays": [
@@ -471,6 +712,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 390,
+          "load": 2,
+          "fps": {
+            "median": 41,
+            "worst": 6,
+            "longestMs": 733,
+            "pressMs": 0,
+            "steps": 350,
+            "frames": 336,
+            "seconds": 8.6,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -479,21 +736,38 @@
       "function": 7,
       "model": "omr/8258-1 Crane Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 720,
+      "load": 1.6,
+      "fps": {
+        "median": 25,
+        "worst": 22,
+        "longestMs": 217,
+        "pressMs": 57,
+        "steps": 236,
+        "frames": 236,
+        "seconds": 9.4,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 166.6,
+          "controlMoved": 138.7,
           "moves": [
             [
               682,
-              177
+              126.2
             ],
             [
               6,
-              162.9
+              176.1
             ],
             [
               1351,
-              177.5
+              165.4
             ],
             [
               1366,
@@ -518,30 +792,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 370,
+          "load": 1.7,
+          "fps": {
+            "median": 25,
+            "worst": 22,
+            "longestMs": 217,
+            "pressMs": 57,
+            "steps": 236,
+            "frames": 236,
+            "seconds": 9.4,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 169.2,
+          "controlMoved": 143,
           "moves": [
             [
               682,
-              173.4
+              131.2
             ],
             [
               6,
-              173.6
+              171.5
             ],
             [
               1351,
-              150.6
+              176.1
             ],
             [
               1366,
-              9.3
+              15
             ],
             [
               1367,
-              12.7
+              15.2
             ]
           ],
           "stays": [
@@ -558,6 +848,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 720,
+          "load": 1.6,
+          "fps": {
+            "median": 26,
+            "worst": 21,
+            "longestMs": 217,
+            "pressMs": 54,
+            "steps": 234,
+            "frames": 234,
+            "seconds": 9.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -566,35 +872,100 @@
       "function": 8,
       "model": "omr/8258-1 Crane Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 733,
+      "load": 1.5,
+      "fps": {
+        "median": 25,
+        "worst": 20,
+        "longestMs": 283,
+        "pressMs": 76,
+        "steps": 134,
+        "frames": 134,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 27,
       "runs": [
         {
-          "controlMoved": 152.1,
+          "controlMoved": 158.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 733,
+          "load": 1.5,
+          "fps": {
+            "median": 25,
+            "worst": 20,
+            "longestMs": 283,
+            "pressMs": 76,
+            "steps": 134,
+            "frames": 134,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 160.9,
+          "controlMoved": 164.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 505,
+          "load": 1.4,
+          "fps": {
+            "median": 25,
+            "worst": 20,
+            "longestMs": 267,
+            "pressMs": 68,
+            "steps": 135,
+            "frames": 135,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 165.5,
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 504,
+          "load": 1.4,
+          "fps": {
+            "median": 24,
+            "worst": 5,
+            "longestMs": 867,
+            "pressMs": 0,
+            "steps": 126,
+            "frames": 126,
+            "seconds": 6,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -603,13 +974,34 @@
       "function": 9,
       "model": "omr/8258-1 Crane Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 1010,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 3,
+        "longestMs": 683,
+        "pressMs": 64,
+        "steps": 293,
+        "frames": 290,
+        "seconds": 6.4,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 32,
       "runs": [
         {
-          "controlMoved": 176.5,
+          "controlMoved": 174.7,
           "moves": [
             [
               3975,
-              70.7
+              187.8
+            ],
+            [
+              3960,
+              174.7
             ]
           ],
           "stays": [],
@@ -617,14 +1009,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1010,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 3,
+            "longestMs": 683,
+            "pressMs": 64,
+            "steps": 293,
+            "frames": 290,
+            "seconds": 6.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 161.6,
+          "controlMoved": 175.3,
           "moves": [
             [
               3975,
-              193.1
+              194.1
+            ],
+            [
+              3960,
+              179
             ]
           ],
           "stays": [],
@@ -632,14 +1044,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 977,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 3,
+            "longestMs": 733,
+            "pressMs": 56,
+            "steps": 303,
+            "frames": 300,
+            "seconds": 6.5,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 155.5,
+          "controlMoved": 169.3,
           "moves": [
             [
               3975,
-              194.2
+              199.1
+            ],
+            [
+              3960,
+              170.6
             ]
           ],
           "stays": [],
@@ -647,6 +1079,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 735,
+          "load": 1.4,
+          "fps": {
+            "median": 55,
+            "worst": 1,
+            "longestMs": 1117,
+            "pressMs": 0,
+            "steps": 290,
+            "frames": 287,
+            "seconds": 7.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

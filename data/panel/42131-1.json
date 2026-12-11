@@ -1,14 +1,31 @@
 {
   "set": "42131-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:24:28.902Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:25:26.192Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42131-1 Cat D11 Bulldozer.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 1117,
+      "load": 2,
+      "fps": {
+        "median": 59,
+        "worst": 54,
+        "longestMs": 33,
+        "pressMs": 9,
+        "steps": 0,
+        "frames": 331,
+        "seconds": 5.7,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
           "controlMoved": 0,
@@ -34,6 +51,22 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
+          "freezeMs": 1117,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 39,
+            "longestMs": 33,
+            "pressMs": 18,
+            "steps": 0,
+            "frames": 308,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -60,6 +93,22 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
+          "freezeMs": 1007,
+          "load": 2.3,
+          "fps": {
+            "median": 59,
+            "worst": 54,
+            "longestMs": 33,
+            "pressMs": 9,
+            "steps": 0,
+            "frames": 331,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -68,7 +117,24 @@
       "function": 2,
       "model": "omr/42131-1 Cat D11 Bulldozer.mpd",
       "verdict": "does not play",
-      "reason": "the control did not move",
+      "reason": "the control did not move; then a listed part did not move (p3613, p6105)",
+      "freezeMs": 5819,
+      "load": 2.5,
+      "fps": {
+        "median": 60,
+        "worst": 50,
+        "longestMs": 180,
+        "pressMs": 0,
+        "steps": 1,
+        "frames": 324,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 48,
       "runs": [
         {
           "controlMoved": 0,
@@ -79,13 +145,53 @@
             ],
             [
               6105,
-              0.3
+              0.1
             ]
           ],
           "stays": [
             [
               3610,
-              78.9
+              20
+            ]
+          ],
+          "paused": 40,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 5819,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 50,
+            "longestMs": 180,
+            "pressMs": 0,
+            "steps": 1,
+            "frames": 324,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 108,
+          "moves": [
+            [
+              3613,
+              0
+            ],
+            [
+              6105,
+              0.2
+            ]
+          ],
+          "stays": [
+            [
+              3610,
+              85.6
             ]
           ],
           "paused": 0,
@@ -94,33 +200,23 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
-          "reason": "the control did not move"
-        },
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              3613,
-              0
-            ],
-            [
-              6105,
-              0
-            ]
-          ],
-          "stays": [
-            [
-              3610,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [
-            "Finding the pins that hold it…"
-          ],
-          "reason": "the control did not move"
+          "freezeMs": 4499,
+          "load": 2.5,
+          "fps": {
+            "median": 4,
+            "worst": 0,
+            "longestMs": 4700,
+            "pressMs": 8,
+            "steps": 45,
+            "frames": 187,
+            "seconds": 21.2,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p3613, p6105)"
         }
       ]
     },
@@ -128,7 +224,24 @@
       "function": 3,
       "model": "omr/42131-1 Cat D11 Bulldozer.mpd",
       "verdict": "does not play",
-      "reason": "the control did not move",
+      "reason": "the control did not move; then a listed part did not move (p3613)",
+      "freezeMs": 4428,
+      "load": 2.8,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 33,
+        "pressMs": 10,
+        "steps": 0,
+        "frames": 329,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 28,
       "runs": [
         {
           "controlMoved": 0,
@@ -149,26 +262,60 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
+          "freezeMs": 2938,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 0,
+            "frames": 329,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 144,
           "moves": [
             [
               3610,
-              79.6
+              61.9
             ],
             [
               3613,
-              101.1
+              0
             ]
           ],
           "stays": [],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
-          "notes": [],
-          "reason": "the control did not move"
+          "notes": [
+            "Finding the pins that hold it…"
+          ],
+          "freezeMs": 4428,
+          "load": 2.8,
+          "fps": {
+            "median": 7,
+            "worst": 0,
+            "longestMs": 4683,
+            "pressMs": 8,
+            "steps": 11,
+            "frames": 268,
+            "seconds": 14.5,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p3613)"
         }
       ]
     },
@@ -177,52 +324,42 @@
       "model": "omr/42131-1 Cat D11 Bulldozer.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 6212,
+      "load": 2.7,
+      "fps": {
+        "median": 59,
+        "worst": 56,
+        "longestMs": 33,
+        "pressMs": 9,
+        "steps": 0,
+        "frames": 336,
+        "seconds": 5.7,
+        "calib": 0.98,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 29,
       "runs": [
         {
           "controlMoved": 0,
           "moves": [
             [
               5,
-              175
+              18
             ],
             [
               3661,
-              174.3
+              42
             ],
             [
               3669,
-              16.4
+              6.4
             ],
             [
               3670,
-              18.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "reason": "the control did not move"
-        },
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              5,
-              165
-            ],
-            [
-              3661,
-              161
-            ],
-            [
-              3669,
-              16.7
-            ],
-            [
-              3670,
-              15.8
+              3.1
             ]
           ],
           "stays": [],
@@ -232,6 +369,67 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
+          "freezeMs": 4280,
+          "load": 2.8,
+          "fps": {
+            "median": 56,
+            "worst": 0,
+            "longestMs": 4617,
+            "pressMs": 0,
+            "steps": 1,
+            "frames": 317,
+            "seconds": 10,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              5,
+              0
+            ],
+            [
+              3661,
+              0
+            ],
+            [
+              3669,
+              0
+            ],
+            [
+              3670,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "Finding the pins that hold it…"
+          ],
+          "freezeMs": 6212,
+          "load": 2.7,
+          "fps": {
+            "median": 59,
+            "worst": 56,
+            "longestMs": 33,
+            "pressMs": 9,
+            "steps": 0,
+            "frames": 336,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]

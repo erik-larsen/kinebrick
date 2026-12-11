@@ -1,8 +1,8 @@
 {
   "set": "42131-1",
-  "commit": "11985d64",
-  "date": "2026-12-10T16:21:09.856Z",
-  "load": 5.1,
+  "commit": "87b948c8",
+  "date": "2026-12-11T09:58:51.993Z",
+  "load": 3.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,21 +11,35 @@
     "settle": true
   },
   "parts": 3842,
-  "seconds": 137,
+  "seconds": 150,
   "functions": [
     {
       "function": 1,
       "does": "The angular motor at the back on the right drives the right track: its shaft turns, through a CV joint and the planetary hub, the big raised sprocket at the back of the right track.",
       "verdict": "shown",
+      "fps": {
+        "median": 3,
+        "worst": 1,
+        "longestMs": 1983,
+        "pressMs": 563,
+        "steps": 12,
+        "frames": 27,
+        "seconds": 5.1,
+        "calib": 1.03,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": null,
-      "msPerStep": 134,
+      "msPerStep": 121,
       "time": {
-        "open": 7,
+        "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 6,
-        "A": 10,
-        "B": 6
+        "A": 9,
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -35,7 +49,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 6014,
+          "ms": 5421,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -58,7 +72,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 3391,
+          "ms": 3145,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -83,6 +97,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": true,
+          "fps": {
+            "median": 3,
+            "worst": 1,
+            "longestMs": 1983,
+            "pressMs": 563,
+            "steps": 12,
+            "frames": 27,
+            "seconds": 5.1,
+            "calib": 1.03,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [],
           "controlWent": [
@@ -113,20 +141,62 @@
           "stops": []
         }
       ],
-      "seconds": 29
+      "seconds": 25,
+      "fpsFirst": {
+        "median": 3,
+        "worst": 1,
+        "longestMs": 1983,
+        "pressMs": 563,
+        "steps": 12,
+        "frames": 27,
+        "seconds": 5.1,
+        "calib": 1.03,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "fpsAgain": {
+        "median": 7,
+        "worst": 1,
+        "longestMs": 1833,
+        "pressMs": 520,
+        "steps": 12,
+        "frames": 25,
+        "seconds": 4.7,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      }
     },
     {
       "function": 2,
       "does": "The angular motor at the back on the left drives the left track the same way, through its own CV joint and planetary hub to the left rear sprocket.",
       "verdict": "shown",
+      "fps": {
+        "median": 5,
+        "worst": 0,
+        "longestMs": 2250,
+        "pressMs": 562,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.8,
+        "calib": 1.02,
+        "load": 3.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": null,
-      "msPerStep": 120,
+      "msPerStep": 112,
       "time": {
         "open": 6,
         "collisions": 0,
         "first": 0,
         "reach": 3,
-        "A": 9,
+        "A": 8,
         "B": 5
       },
       "stop": null,
@@ -137,7 +207,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 5373,
+          "ms": 5041,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -160,7 +230,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 3163,
+          "ms": 3053,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -185,6 +255,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": true,
+          "fps": {
+            "median": 5,
+            "worst": 0,
+            "longestMs": 2250,
+            "pressMs": 562,
+            "steps": 11,
+            "frames": 25,
+            "seconds": 4.8,
+            "calib": 1.02,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [],
           "controlWent": [
@@ -215,20 +299,62 @@
           "stops": []
         }
       ],
-      "seconds": 24
+      "seconds": 22,
+      "fpsFirst": {
+        "median": 5,
+        "worst": 0,
+        "longestMs": 2250,
+        "pressMs": 562,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.8,
+        "calib": 1.02,
+        "load": 3.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "fpsAgain": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 2067,
+        "pressMs": 521,
+        "steps": 11,
+        "frames": 26,
+        "seconds": 4.3,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      }
     },
     {
       "function": 3,
       "does": "With both tracks driven the same way the bulldozer drives straight; driven at different speeds it turns, and driven opposite ways it spins on the spot.",
       "verdict": "shown",
+      "fps": {
+        "median": 5,
+        "worst": 0,
+        "longestMs": 2350,
+        "pressMs": 569,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.8,
+        "calib": 1.03,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": null,
-      "msPerStep": 130,
+      "msPerStep": 121,
       "time": {
         "open": 9,
         "collisions": 0,
         "first": 0,
         "reach": 8,
-        "A": 16,
+        "A": 15,
         "B": 10
       },
       "stop": null,
@@ -239,7 +365,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 5833,
+          "ms": 5421,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -258,7 +384,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 3179,
+          "ms": 3112,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -277,7 +403,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 3398,
+          "ms": 3233,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -296,7 +422,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 3075,
+          "ms": 2934,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -317,6 +443,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": true,
+          "fps": {
+            "median": 3,
+            "worst": 1,
+            "longestMs": 1983,
+            "pressMs": 555,
+            "steps": 12,
+            "frames": 27,
+            "seconds": 5,
+            "calib": 1,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [],
           "controlWent": [
@@ -345,6 +485,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": true,
+          "fps": {
+            "median": 5,
+            "worst": 0,
+            "longestMs": 2350,
+            "pressMs": 569,
+            "steps": 11,
+            "frames": 25,
+            "seconds": 4.8,
+            "calib": 1.03,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [],
           "controlWent": [
@@ -369,14 +523,56 @@
           "stops": []
         }
       ],
-      "seconds": 43
+      "seconds": 42,
+      "fpsFirst": {
+        "median": 5,
+        "worst": 0,
+        "longestMs": 2350,
+        "pressMs": 569,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.8,
+        "calib": 1.03,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "fpsAgain": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 2067,
+        "pressMs": 524,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.3,
+        "calib": 0.99,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      }
     },
     {
       "function": 4,
       "does": "The V12 engine's pistons pump as the bulldozer drives: the two drive motors' inner shafts meet in a differential between them, whose case turns a 20 tooth gear and a shaft running forward under the gearbox, up through an idler to the crankshaft.",
       "verdict": "shown",
+      "fps": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 2217,
+        "pressMs": 553,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.6,
+        "calib": 0.99,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": null,
-      "msPerStep": 123,
+      "msPerStep": 120,
       "time": {
         "open": 8,
         "collisions": 0,
@@ -393,7 +589,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 5528,
+          "ms": 5376,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -420,7 +616,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 3098,
+          "ms": 3111,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -447,7 +643,7 @@
           "way": 1,
           "asked": 1.5,
           "went": -1.571,
-          "ms": 3232,
+          "ms": 3173,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -474,7 +670,7 @@
           "way": -1,
           "asked": 1.5,
           "went": 1.571,
-          "ms": 3125,
+          "ms": 2931,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -503,6 +699,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": true,
+          "fps": {
+            "median": 3,
+            "worst": 1,
+            "longestMs": 1983,
+            "pressMs": 569,
+            "steps": 12,
+            "frames": 26,
+            "seconds": 5,
+            "calib": 1.02,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [],
           "controlWent": [
@@ -542,6 +752,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": true,
+          "fps": {
+            "median": 6,
+            "worst": 0,
+            "longestMs": 2217,
+            "pressMs": 553,
+            "steps": 11,
+            "frames": 25,
+            "seconds": 4.6,
+            "calib": 0.99,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [],
           "controlWent": [
@@ -577,7 +801,104 @@
           "stops": []
         }
       ],
-      "seconds": 42
+      "seconds": 41,
+      "fpsFirst": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 2217,
+        "pressMs": 553,
+        "steps": 11,
+        "frames": 25,
+        "seconds": 4.6,
+        "calib": 0.99,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "fpsAgain": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 2083,
+        "pressMs": 519,
+        "steps": 11,
+        "frames": 26,
+        "seconds": 4.4,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      }
     }
-  ]
+  ],
+  "roll": {
+    "part": 3972,
+    "name": "6632.dat",
+    "way": [
+      0.88,
+      -0.474
+    ],
+    "median": 40,
+    "worst": 1,
+    "longestMs": 1866,
+    "pressMs": 1869,
+    "steps": 121,
+    "frames": 532,
+    "seconds": 16.4,
+    "calib": 1.02,
+    "load": 3.9,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 0.243,
+    "caughtUp": true,
+    "ms": 16358
+  },
+  "rollFirst": {
+    "part": 3972,
+    "name": "6632.dat",
+    "way": [
+      0.88,
+      -0.474
+    ],
+    "median": 40,
+    "worst": 1,
+    "longestMs": 1866,
+    "pressMs": 1869,
+    "steps": 121,
+    "frames": 532,
+    "seconds": 16.4,
+    "calib": 1.02,
+    "load": 3.9,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 0.243,
+    "caughtUp": true,
+    "ms": 16358
+  },
+  "rollAgain": {
+    "part": 3972,
+    "name": "6632.dat",
+    "way": [
+      0.88,
+      -0.474
+    ],
+    "median": 40,
+    "worst": 0,
+    "longestMs": 1733,
+    "pressMs": 1733,
+    "steps": 121,
+    "frames": 484,
+    "seconds": 15.1,
+    "calib": 0.98,
+    "load": 2.1,
+    "cores": 12,
+    "pages": 1,
+    "loaded": false,
+    "moved": 0.243,
+    "caughtUp": true,
+    "ms": 15096
+  }
 }

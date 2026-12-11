@@ -1,16 +1,33 @@
 {
   "set": "8826-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:26:31.693Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:59:04.373Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8826-1 ATX Sport Cycle.mpd",
       "verdict": "plays",
+      "freezeMs": 53,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 0.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 174,
           "moves": [],
           "stays": [
             [
@@ -22,10 +39,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 34,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 173.5,
           "moves": [],
           "stays": [
             [
@@ -37,6 +70,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

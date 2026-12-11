@@ -1,20 +1,37 @@
 {
   "set": "41999-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:25:26.718Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T12:20:52.362Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd",
       "verdict": "plays",
+      "freezeMs": 403,
+      "load": 1.8,
+      "fps": {
+        "median": 12,
+        "worst": 10,
+        "longestMs": 233,
+        "pressMs": 48,
+        "steps": 224,
+        "frames": 168,
+        "seconds": 14.5,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 34,
       "runs": [
         {
-          "controlMoved": 24.5,
+          "controlMoved": 24.6,
           "moves": [
             [
               94,
-              10.5
+              5
             ],
             [
               192,
@@ -26,7 +43,7 @@
             ],
             [
               1541,
-              3.8
+              3.5
             ],
             [
               1543,
@@ -34,7 +51,7 @@
             ],
             [
               1545,
-              3.7
+              3.8
             ]
           ],
           "stays": [],
@@ -42,30 +59,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 403,
+          "load": 1.8,
+          "fps": {
+            "median": 12,
+            "worst": 8,
+            "longestMs": 400,
+            "pressMs": 58,
+            "steps": 223,
+            "frames": 167,
+            "seconds": 14.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 24.5,
+          "controlMoved": 24.7,
           "moves": [
             [
               94,
-              10.1
+              4.9
             ],
             [
               192,
-              10.4
+              9.6
             ],
             [
               1539,
-              3.7
+              3.8
             ],
             [
               1541,
-              3.7
+              1.8
             ],
             [
               1543,
-              3.8
+              3.4
             ],
             [
               1545,
@@ -77,6 +110,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 230,
+          "load": 1.6,
+          "fps": {
+            "median": 12,
+            "worst": 10,
+            "longestMs": 233,
+            "pressMs": 48,
+            "steps": 224,
+            "frames": 168,
+            "seconds": 14.5,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -85,17 +134,34 @@
       "function": 5,
       "model": "omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd",
       "verdict": "plays",
+      "freezeMs": 204,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 56,
+        "longestMs": 67,
+        "pressMs": 37,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 168.1,
           "moves": [
             [
               722,
-              79.5
+              79.2
             ],
             [
               720,
-              79.8
+              79.2
             ]
           ],
           "stays": [],
@@ -103,18 +169,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 204,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 37,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168,
+          "controlMoved": 168.1,
           "moves": [
             [
               722,
-              79.8
+              79.2
             ],
             [
               720,
-              79.8
+              79.2
             ]
           ],
           "stays": [],
@@ -122,6 +204,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 199,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 39,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -131,13 +229,30 @@
       "model": "omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p1216)",
+      "freezeMs": 956,
+      "load": 1.5,
+      "fps": {
+        "median": 47,
+        "worst": 46,
+        "longestMs": 83,
+        "pressMs": 12,
+        "steps": 303,
+        "frames": 276,
+        "seconds": 5.9,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 75.2,
           "moves": [
             [
               1171,
-              110.9
+              100.2
             ],
             [
               1216,
@@ -149,14 +264,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 199,
+          "load": 1.6,
+          "fps": {
+            "median": 46,
+            "worst": 45,
+            "longestMs": 83,
+            "pressMs": 9,
+            "steps": 302,
+            "frames": 275,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p1216)"
         },
         {
-          "controlMoved": 74.7,
+          "controlMoved": 75.2,
           "moves": [
             [
               1171,
-              112.4
+              100.9
             ],
             [
               1216,
@@ -168,6 +299,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 956,
+          "load": 1.5,
+          "fps": {
+            "median": 47,
+            "worst": 46,
+            "longestMs": 83,
+            "pressMs": 12,
+            "steps": 303,
+            "frames": 276,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p1216)"
         }
       ]

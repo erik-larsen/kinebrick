@@ -1,16 +1,33 @@
 {
   "set": "8094-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:34:30.064Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:38:03.254Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8094-1 Control Center.mpd",
       "verdict": "plays",
+      "freezeMs": 117,
+      "load": 2.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 174,
           "moves": [
             [
               161,
@@ -22,7 +39,7 @@
             ],
             [
               281,
-              30.9
+              31
             ]
           ],
           "stays": [],
@@ -30,10 +47,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 117,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 174,
           "moves": [
             [
               161,
@@ -45,7 +78,7 @@
             ],
             [
               281,
-              30.9
+              31.1
             ]
           ],
           "stays": [],
@@ -53,6 +86,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 95,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -61,9 +110,61 @@
       "function": 3,
       "model": "omr/8094-1 Control Center.mpd",
       "verdict": "plays",
+      "freezeMs": 111,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.8,
+          "controlMoved": 174.1,
+          "moves": [
+            [
+              259,
+              7.2
+            ],
+            [
+              281,
+              80.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 111,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174.6,
           "moves": [
             [
               259,
@@ -79,25 +180,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174.3,
-          "moves": [
-            [
-              259,
-              7.2
-            ],
-            [
-              281,
-              80.3
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 110,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

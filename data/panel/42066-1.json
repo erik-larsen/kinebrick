@@ -1,32 +1,49 @@
 {
   "set": "42066-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:56:09.907Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:46:04.882Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42066-1 Air Race Jet.mpd",
       "verdict": "plays",
+      "freezeMs": 455,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 30,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 167.4,
+          "controlMoved": 167.5,
           "moves": [
             [
               135,
-              171.9
+              175.8
             ],
             [
               140,
-              177.5
+              167.9
             ],
             [
               804,
-              177.5
+              167.9
             ],
             [
               800,
-              177.5
+              167.9
             ]
           ],
           "stays": [],
@@ -34,26 +51,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 265,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 100,
+            "pressMs": 47,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.2,
+          "controlMoved": 167.8,
           "moves": [
             [
               135,
-              172.2
+              175.9
             ],
             [
               140,
-              169.2
+              169.3
             ],
             [
               804,
-              169.2
+              169.3
             ],
             [
               800,
-              169.2
+              169.3
             ]
           ],
           "stays": [],
@@ -61,26 +94,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 455,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 30,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.6,
+          "controlMoved": 166.9,
           "moves": [
             [
               135,
-              171.7
+              170.4
             ],
             [
               140,
-              179
+              168.9
             ],
             [
               804,
-              179
+              168.9
             ],
             [
               800,
-              179
+              168.9
             ]
           ],
           "stays": [],
@@ -88,6 +137,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 435,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 250,
+            "pressMs": 0,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -97,29 +162,46 @@
       "model": "omr/42066-1 Air Race Jet.mpd",
       "verdict": "does not play",
       "reason": "it stopped at an end without turning back",
+      "freezeMs": 3920,
+      "load": 0.9,
+      "fps": {
+        "median": 60,
+        "worst": 31,
+        "longestMs": 217,
+        "pressMs": 8,
+        "steps": 58,
+        "frames": 301,
+        "seconds": 5.9,
+        "calib": 0.98,
+        "load": 0.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 124.9,
+          "controlMoved": 128.4,
           "moves": [
             [
               158,
-              13.6
+              11.3
             ],
             [
               244,
-              13.8
+              13.7
             ],
             [
               400,
-              9.8
+              9.7
             ],
             [
               411,
-              9.8
+              9.7
             ],
             [
               499,
-              3.8
+              3.7
             ]
           ],
           "stays": [
@@ -132,14 +214,30 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 436,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 31,
+            "longestMs": 217,
+            "pressMs": 8,
+            "steps": 58,
+            "frames": 301,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         },
         {
-          "controlMoved": 121.6,
+          "controlMoved": 112.5,
           "moves": [
             [
               158,
-              13.6
+              13.7
             ],
             [
               244,
@@ -147,11 +245,11 @@
             ],
             [
               400,
-              9.9
+              9.8
             ],
             [
               411,
-              9.9
+              9.8
             ],
             [
               499,
@@ -168,6 +266,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 3920,
+          "load": 0.9,
+          "fps": {
+            "median": 36,
+            "worst": 26,
+            "longestMs": 283,
+            "pressMs": 5,
+            "steps": 195,
+            "frames": 282,
+            "seconds": 7.2,
+            "calib": 0.98,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]
@@ -176,21 +290,38 @@
       "function": 4,
       "model": "omr/42066-1 Air Race Jet.mpd",
       "verdict": "plays",
+      "freezeMs": 4272,
+      "load": 1.5,
+      "fps": {
+        "median": 3,
+        "worst": 2,
+        "longestMs": 433,
+        "pressMs": 6,
+        "steps": 145,
+        "frames": 73,
+        "seconds": 28.5,
+        "calib": 0.98,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 102,
       "runs": [
         {
-          "controlMoved": 14.4,
+          "controlMoved": 14.5,
           "moves": [
             [
               1157,
-              18.3
+              18.4
             ],
             [
               1193,
-              27
+              29.1
             ],
             [
               1227,
-              28.9
+              29.2
             ]
           ],
           "stays": [
@@ -203,22 +334,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 4272,
+          "load": 1.5,
+          "fps": {
+            "median": 3,
+            "worst": 2,
+            "longestMs": 433,
+            "pressMs": 6,
+            "steps": 145,
+            "frames": 73,
+            "seconds": 28.5,
+            "calib": 0.98,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 13.3,
+          "controlMoved": 14.5,
           "moves": [
             [
               1157,
-              16.8
+              18.4
             ],
             [
               1193,
-              26.2
+              29.2
             ],
             [
               1227,
-              25
+              29.1
             ]
           ],
           "stays": [
@@ -231,22 +378,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 422,
+          "load": 1.9,
+          "fps": {
+            "median": 3,
+            "worst": 2,
+            "longestMs": 433,
+            "pressMs": 10,
+            "steps": 145,
+            "frames": 73,
+            "seconds": 28.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 14,
+          "controlMoved": 14.5,
           "moves": [
             [
               1157,
-              17.8
+              18.4
             ],
             [
               1193,
-              27.9
+              29.1
             ],
             [
               1227,
-              27.9
+              29.1
             ]
           ],
           "stays": [
@@ -259,6 +422,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 436,
+          "load": 2.1,
+          "fps": {
+            "median": 2,
+            "worst": 2,
+            "longestMs": 433,
+            "pressMs": 128,
+            "steps": 144,
+            "frames": 72,
+            "seconds": 29.7,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -267,35 +446,229 @@
       "function": 6,
       "model": "omr/42066-1 Air Race Jet.mpd",
       "verdict": "plays",
+      "freezeMs": 196,
+      "load": 2,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 32,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 168.3,
+          "controlMoved": 168.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 176,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 32,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 168.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 196,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 40,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 165,
+          "controlMoved": 162.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 163,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 233,
+            "pressMs": 0,
+            "steps": 310,
+            "frames": 310,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/42066-1 Air Race Jet.mpd",
+      "verdict": "plays",
+      "freezeMs": 191,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 46,
+        "longestMs": 117,
+        "pressMs": 39,
+        "steps": 945,
+        "frames": 310,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
+      "runs": [
+        {
+          "controlMoved": 395.8,
+          "moves": [
+            [
+              997,
+              393.2
+            ],
+            [
+              998,
+              392.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 191,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 117,
+            "pressMs": 39,
+            "steps": 945,
+            "frames": 310,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 400.7,
+          "moves": [
+            [
+              997,
+              398.1
+            ],
+            [
+              998,
+              397.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 147,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 41,
+            "longestMs": 133,
+            "pressMs": 40,
+            "steps": 958,
+            "frames": 307,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 400.7,
+          "moves": [
+            [
+              997,
+              398.2
+            ],
+            [
+              998,
+              397.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 151,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 29,
+            "longestMs": 300,
+            "pressMs": 0,
+            "steps": 979,
+            "frames": 313,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

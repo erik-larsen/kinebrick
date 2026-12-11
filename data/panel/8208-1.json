@@ -1,22 +1,55 @@
 {
   "set": "8208-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:55:01.603Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:14:08.074Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8208-1 Custom Cruiser.mpd",
       "verdict": "plays",
+      "freezeMs": 51,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 11,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.7,
+          "controlMoved": 174.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 33,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 11,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -27,6 +60,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 51,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

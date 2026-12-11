@@ -1,32 +1,49 @@
 {
   "set": "42035-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:37:19.950Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T12:42:11.654Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42035-1 Mining Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 139,
+      "load": 1.3,
+      "fps": {
+        "median": 58,
+        "worst": 57,
+        "longestMs": 33,
+        "pressMs": 10,
+        "steps": 319,
+        "frames": 305,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 24.8,
+          "controlMoved": 26.5,
           "moves": [
             [
               37,
-              24.8
+              26.5
             ],
             [
               28,
-              6.5
+              6.9
             ],
             [
               22,
-              9.4
+              9.9
             ],
             [
               23,
-              9.4
+              9.9
             ]
           ],
           "stays": [
@@ -43,26 +60,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 139,
+          "load": 1.3,
+          "fps": {
+            "median": 57,
+            "worst": 56,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 317,
+            "frames": 303,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 25.5,
+          "controlMoved": 26.8,
           "moves": [
             [
               37,
-              25.5
+              26.8
             ],
             [
               28,
-              6.7
+              7.1
             ],
             [
               22,
-              9.6
+              10.2
             ],
             [
               23,
-              9.6
+              10.2
             ]
           ],
           "stays": [
@@ -79,26 +112,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 73,
+          "load": 1.8,
+          "fps": {
+            "median": 58,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 319,
+            "frames": 305,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 10.6,
+          "controlMoved": 15.2,
           "moves": [
             [
               37,
-              10.6
+              15.2
             ],
             [
               28,
-              2.9
+              4.2
             ],
             [
               22,
-              4.2
+              6
             ],
             [
               23,
-              4.2
+              6
             ]
           ],
           "stays": [
@@ -115,6 +164,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 80,
+          "load": 1.7,
+          "fps": {
+            "median": 57,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 58,
+            "steps": 321,
+            "frames": 307,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -123,39 +188,24 @@
       "function": 2,
       "model": "omr/42035-1 Mining Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 93,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
-        {
-          "controlMoved": 174.4,
-          "moves": [
-            [
-              49,
-              170.7
-            ],
-            [
-              96,
-              178.1
-            ],
-            [
-              122,
-              175.7
-            ],
-            [
-              105,
-              20
-            ]
-          ],
-          "stays": [
-            [
-              103,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 174,
           "moves": [
@@ -165,43 +215,11 @@
             ],
             [
               96,
-              177.5
+              177.1
             ],
             [
               122,
-              170.6
-            ],
-            [
-              105,
-              19.9
-            ]
-          ],
-          "stays": [
-            [
-              103,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 168,
-          "moves": [
-            [
-              49,
-              160.5
-            ],
-            [
-              96,
-              170.3
-            ],
-            [
-              122,
-              172.8
+              175.8
             ],
             [
               105,
@@ -218,6 +236,118 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 75,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173.8,
+          "moves": [
+            [
+              49,
+              169.7
+            ],
+            [
+              96,
+              176.9
+            ],
+            [
+              122,
+              176.6
+            ],
+            [
+              105,
+              20
+            ]
+          ],
+          "stays": [
+            [
+              103,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 93,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 167.9,
+          "moves": [
+            [
+              49,
+              179.9
+            ],
+            [
+              96,
+              165.6
+            ],
+            [
+              122,
+              176.1
+            ],
+            [
+              105,
+              20
+            ]
+          ],
+          "stays": [
+            [
+              103,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 89,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 53,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -226,9 +356,26 @@
       "function": 3,
       "model": "omr/42035-1 Mining Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 84,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 174,
           "moves": [],
           "stays": [
             [
@@ -240,6 +387,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 84,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -255,6 +418,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 76,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 318,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -263,35 +442,100 @@
       "function": 4,
       "model": "omr/42035-1 Mining Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 76,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 10,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 174.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 76,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 9,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 65,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.7,
+          "controlMoved": 167.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 64,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 50,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -300,37 +544,26 @@
       "function": 5,
       "model": "omr/42035-1 Mining Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 74,
+      "load": 1.3,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 7,
+        "steps": 337,
+        "frames": 312,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 66.1,
-          "moves": [
-            [
-              262,
-              66.1
-            ],
-            [
-              250,
-              78.7
-            ],
-            [
-              227,
-              43.7
-            ]
-          ],
-          "stays": [
-            [
-              275,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 67.8,
+          "controlMoved": 71.8,
           "moves": [
             [
               262,
@@ -338,35 +571,7 @@
             ],
             [
               250,
-              81.4
-            ],
-            [
-              227,
-              43.8
-            ]
-          ],
-          "stays": [
-            [
-              275,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 70.5,
-          "moves": [
-            [
-              262,
-              71.8
-            ],
-            [
-              250,
-              81.8
+              81.5
             ],
             [
               227,
@@ -383,6 +588,110 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 59,
+          "load": 1.6,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 7,
+            "steps": 337,
+            "frames": 312,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 71.9,
+          "moves": [
+            [
+              262,
+              71.6
+            ],
+            [
+              250,
+              81.3
+            ],
+            [
+              227,
+              44.1
+            ]
+          ],
+          "stays": [
+            [
+              275,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 73,
+          "load": 1.5,
+          "fps": {
+            "median": 58,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 9,
+            "steps": 333,
+            "frames": 308,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 71.7,
+          "moves": [
+            [
+              262,
+              66.1
+            ],
+            [
+              250,
+              78.7
+            ],
+            [
+              227,
+              44
+            ]
+          ],
+          "stays": [
+            [
+              275,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 74,
+          "load": 1.3,
+          "fps": {
+            "median": 57,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 52,
+            "steps": 332,
+            "frames": 307,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,13 +1,30 @@
 {
   "set": "8202-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:54:03.276Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:13:09.341Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 4,
       "model": "omr/8202-1 Bungee Chopper.mpd",
       "verdict": "plays",
+      "freezeMs": 69,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
           "controlMoved": 174,
@@ -30,14 +47,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 31,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 174.5,
           "moves": [
             [
               62,
-              174.1
+              174.5
             ],
             [
               63,
@@ -53,6 +86,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 69,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,8 +1,8 @@
 {
   "set": "8259-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:02:15.114Z",
-  "load": 4.1,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:23:43.520Z",
+  "load": 3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 165,
-  "seconds": 32,
+  "seconds": 37,
   "functions": [
     {
       "function": 1,
@@ -21,10 +21,24 @@
         "reason": "The viewer's own turn of the knob goes 1.5 rad the way that raises the blade, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. The check turns them at the same rate and passes the function on its other way, which the floor stops after 0.2 rad with the gears at 0.39 degree. By hand p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376; the ways set right by the worker's trace, decision 415."
       },
       "verdict": "not shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 153,
+        "frames": 247,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "why": "A: none not moved; p75 4019 against p0 32523, p74 4019 against p0 32523 listed to stay moved",
-      "msOneCall": 12,
-      "msNextCall": 5,
-      "msPerStep": 3,
+      "msOneCall": 9,
+      "msNextCall": 4,
+      "msPerStep": 4,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -33,18 +47,34 @@
         "A": 0,
         "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p16 3713",
+        "way": 1,
+        "went": 0.2,
+        "asked": 0.235,
+        "by": [
+          "ground: p142"
+        ]
+      },
+      "stops": [
+        "ground: p142"
+      ],
       "A": [
         {
           "control": "p16 3713",
           "way": 1,
-          "asked": 0.2,
+          "asked": 0.235,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": 0.2,
           "ms": 28,
-          "msOneCall": 12,
-          "msNextCall": 5,
-          "stops": [],
+          "msOneCall": 9,
+          "msNextCall": 4,
+          "stops": [
+            "ground: p142"
+          ],
           "moved": {
             "p56 4716 against p0 32523": [
               0,
@@ -81,9 +111,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 73,
-          "msOneCall": 4,
-          "msNextCall": 3,
+          "ms": 56,
+          "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p56 4716 against p0 32523": [
@@ -123,6 +153,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 153,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -196,14 +240,40 @@
           ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p16 3713",
+          "judged": "stands",
+          "why": "stopped at +0.2 rad (ground: p142); kinds worm-drive"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "not shown",
+        "why": "A: none not moved; p75 4019 against p0 32523, p74 4019 against p0 32523 listed to stay moved"
+      },
       "seconds": 11
     },
     {
       "function": 2,
       "does": "The two tracks roll as the bulldozer is pushed along; nothing drives them. Each track runs round a 16 tooth gear at each end of its side, so its two gears turn together: p75 with p46 on one side, p74 with p55 on the other.",
       "verdict": "shown",
-      "msOneCall": 10,
-      "msNextCall": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.6,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 288,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.97,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 9,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -221,9 +291,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 44,
-          "msOneCall": 10,
-          "msNextCall": 3,
+          "ms": 42,
+          "msOneCall": 9,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -232,7 +302,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 25,
+          "ms": 22,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -243,9 +313,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 22,
+          "ms": 20,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -254,7 +324,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 21,
+          "ms": 18,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -267,6 +337,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 252,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 3.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -303,6 +387,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.6,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 288,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -337,5 +435,28 @@
       ],
       "seconds": 21
     }
-  ]
+  ],
+  "roll": {
+    "part": 161,
+    "name": "6179.dat",
+    "way": [
+      0.834,
+      -0.551
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 17,
+    "steps": 154,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 0.97,
+    "load": 2.8,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 137.097,
+    "caughtUp": true,
+    "ms": 4003
+  }
 }

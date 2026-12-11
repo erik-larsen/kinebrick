@@ -1,92 +1,58 @@
 {
   "set": "42037-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:42:36.221Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T12:47:01.815Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42037-1 Formula Off-Roader.mpd",
       "verdict": "does not play",
       "reason": "it stopped at an end without turning back",
+      "freezeMs": 477,
+      "load": 1.5,
+      "fps": {
+        "median": 4,
+        "worst": 3,
+        "longestMs": 283,
+        "pressMs": 53,
+        "steps": 169,
+        "frames": 300,
+        "seconds": 9.9,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 31,
       "runs": [
         {
-          "controlMoved": 104.7,
+          "controlMoved": 72.4,
           "moves": [
             [
               225,
-              104.7
+              78.1
             ],
             [
               214,
-              146.6
+              117.9
             ],
             [
               136,
-              146.6
+              127.3
             ],
             [
               154,
-              146.6
+              138.1
             ],
             [
               153,
-              146.6
+              148.5
             ],
             [
               113,
-              146.6
-            ],
-            [
-              126,
-              18.7
-            ],
-            [
-              127,
-              18.7
-            ],
-            [
-              128,
-              18
-            ],
-            [
-              129,
-              18
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "reason": "it stopped at an end without turning back"
-        },
-        {
-          "controlMoved": 71.7,
-          "moves": [
-            [
-              225,
-              77.3
-            ],
-            [
-              214,
-              116.8
-            ],
-            [
-              136,
-              126.1
-            ],
-            [
-              154,
-              136.6
-            ],
-            [
-              153,
-              148.3
-            ],
-            [
-              113,
-              134.9
+              135
             ],
             [
               126,
@@ -98,7 +64,7 @@
             ],
             [
               128,
-              11.5
+              11.6
             ],
             [
               129,
@@ -110,6 +76,89 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 477,
+          "load": 1.5,
+          "fps": {
+            "median": 4,
+            "worst": 2,
+            "longestMs": 483,
+            "pressMs": 53,
+            "steps": 372,
+            "frames": 282,
+            "seconds": 16.9,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 104.8,
+          "moves": [
+            [
+              225,
+              104.8
+            ],
+            [
+              214,
+              146.8
+            ],
+            [
+              136,
+              146.8
+            ],
+            [
+              154,
+              146.8
+            ],
+            [
+              153,
+              146.9
+            ],
+            [
+              113,
+              146.9
+            ],
+            [
+              126,
+              18.8
+            ],
+            [
+              127,
+              18.8
+            ],
+            [
+              128,
+              18
+            ],
+            [
+              129,
+              18
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 290,
+          "load": 1.5,
+          "fps": {
+            "median": 4,
+            "worst": 3,
+            "longestMs": 283,
+            "pressMs": 53,
+            "steps": 169,
+            "frames": 300,
+            "seconds": 9.9,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]
@@ -119,6 +168,23 @@
       "model": "omr/42037-1 Formula Off-Roader.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 167,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 23,
+        "steps": 2,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -137,6 +203,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 167,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 24,
+            "steps": 2,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -156,6 +238,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 123,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 23,
+            "steps": 2,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -164,33 +262,50 @@
       "function": 3,
       "model": "omr/42037-1 Formula Off-Roader.mpd",
       "verdict": "plays",
+      "freezeMs": 1017,
+      "load": 1.5,
+      "fps": {
+        "median": 39,
+        "worst": 35,
+        "longestMs": 233,
+        "pressMs": 38,
+        "steps": 249,
+        "frames": 235,
+        "seconds": 6.3,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 44.3,
+          "controlMoved": 67.5,
           "moves": [
             [
               34,
-              44.2
+              31.5
             ],
             [
               54,
-              11.6
+              6.4
             ],
             [
               66,
-              19
+              8.5
             ],
             [
               76,
-              21.8
+              8.7
             ],
             [
               491,
-              23.7
+              8.5
             ],
             [
               495,
-              26.1
+              8.7
             ]
           ],
           "stays": [
@@ -207,6 +322,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 142,
+          "load": 1.4,
+          "fps": {
+            "median": 41,
+            "worst": 34,
+            "longestMs": 233,
+            "pressMs": 27,
+            "steps": 254,
+            "frames": 240,
+            "seconds": 6.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -214,27 +345,27 @@
           "moves": [
             [
               34,
-              57.6
+              31.5
             ],
             [
               54,
-              15.1
+              6
             ],
             [
               66,
-              21.8
+              8.4
             ],
             [
               76,
-              22.4
+              8.6
             ],
             [
               491,
-              21.8
+              8.4
             ],
             [
               495,
-              22.4
+              8.6
             ]
           ],
           "stays": [
@@ -251,6 +382,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1017,
+          "load": 1.5,
+          "fps": {
+            "median": 39,
+            "worst": 35,
+            "longestMs": 233,
+            "pressMs": 38,
+            "steps": 249,
+            "frames": 235,
+            "seconds": 6.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -259,13 +406,30 @@
       "function": 4,
       "model": "omr/42037-1 Formula Off-Roader.mpd",
       "verdict": "plays",
+      "freezeMs": 4233,
+      "load": 1.2,
+      "fps": {
+        "median": 10,
+        "worst": 6,
+        "longestMs": 583,
+        "pressMs": 50,
+        "steps": 177,
+        "frames": 120,
+        "seconds": 11.5,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 33,
       "runs": [
         {
-          "controlMoved": 36,
+          "controlMoved": 36.4,
           "moves": [
             [
               66,
-              62.9
+              61.5
             ],
             [
               76,
@@ -273,7 +437,7 @@
             ],
             [
               96,
-              23.4
+              24.2
             ],
             [
               97,
@@ -285,6 +449,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 857,
+          "load": 1.3,
+          "fps": {
+            "median": 10,
+            "worst": 6,
+            "longestMs": 583,
+            "pressMs": 50,
+            "steps": 177,
+            "frames": 120,
+            "seconds": 11.5,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -292,19 +472,19 @@
           "moves": [
             [
               66,
-              62.9
+              59.2
             ],
             [
               76,
-              9.1
+              9
             ],
             [
               96,
-              25.1
+              25
             ],
             [
               97,
-              3.7
+              3.6
             ]
           ],
           "stays": [],
@@ -312,6 +492,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 4233,
+          "load": 1.2,
+          "fps": {
+            "median": 12,
+            "worst": 6,
+            "longestMs": 533,
+            "pressMs": 49,
+            "steps": 184,
+            "frames": 126,
+            "seconds": 11.1,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -321,13 +517,30 @@
       "model": "omr/42037-1 Formula Off-Roader.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p236, p292)",
+      "freezeMs": 4236,
+      "load": 1.3,
+      "fps": {
+        "median": 2,
+        "worst": 2,
+        "longestMs": 520,
+        "pressMs": 30,
+        "steps": 145,
+        "frames": 73,
+        "seconds": 32.7,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 76,
       "runs": [
         {
-          "controlMoved": 23.7,
+          "controlMoved": 24.7,
           "moves": [
             [
               235,
-              41.1
+              42.8
             ],
             [
               236,
@@ -335,7 +548,7 @@
             ],
             [
               290,
-              16.4
+              17.1
             ],
             [
               292,
@@ -347,14 +560,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 4236,
+          "load": 1.3,
+          "fps": {
+            "median": 2,
+            "worst": 2,
+            "longestMs": 520,
+            "pressMs": 30,
+            "steps": 145,
+            "frames": 73,
+            "seconds": 32.7,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p236, p292)"
         },
         {
-          "controlMoved": 24.8,
+          "controlMoved": 24.5,
           "moves": [
             [
               235,
-              42.9
+              42.4
             ],
             [
               236,
@@ -362,7 +591,7 @@
             ],
             [
               290,
-              17.2
+              17
             ],
             [
               292,
@@ -374,6 +603,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 491,
+          "load": 2.6,
+          "fps": {
+            "median": 2,
+            "worst": 2,
+            "longestMs": 500,
+            "pressMs": 31,
+            "steps": 145,
+            "frames": 73,
+            "seconds": 32.4,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p236, p292)"
         }
       ]
@@ -382,6 +627,23 @@
       "function": 7,
       "model": "omr/42037-1 Formula Off-Roader.mpd",
       "verdict": "plays",
+      "freezeMs": 2749,
+      "load": 2.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 29,
       "runs": [
         {
           "controlMoved": 180,
@@ -391,26 +653,74 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 130,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 174.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2738,
+          "load": 2.3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 7,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 167.9,
+          "controlMoved": 168.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2749,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 111,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

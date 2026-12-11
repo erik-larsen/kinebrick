@@ -1,8 +1,8 @@
 {
   "set": "9392-1",
-  "commit": "9d743e85",
-  "date": "2026-12-10T17:19:43.980Z",
-  "load": 12.3,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:00:31.747Z",
+  "load": 1.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -17,16 +17,30 @@
       "function": 1,
       "does": "Turning the handlebars steers the front wheels: the steering column turns an arm at its foot, which pushes the two steering links to the front hubs.",
       "verdict": "shown",
-      "msOneCall": 37,
-      "msNextCall": 15,
-      "msPerStep": 23,
+      "fps": {
+        "median": 55,
+        "worst": 54,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 52,
+        "frames": 270,
+        "seconds": 4.9,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 30,
+      "msNextCall": 12,
+      "msPerStep": 17,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 11
+        "B": 10
       },
       "stop": {
         "control": "p194 32016",
@@ -51,9 +65,9 @@
             "went": 0
           },
           "went": 0.2,
-          "ms": 146,
-          "msOneCall": 37,
-          "msNextCall": 15,
+          "ms": 112,
+          "msOneCall": 30,
+          "msNextCall": 12,
           "stops": [
             "96/185"
           ],
@@ -93,9 +107,9 @@
             "went": 0
           },
           "went": -0.2,
-          "ms": 95,
-          "msOneCall": 10,
-          "msNextCall": 15,
+          "ms": 75,
+          "msOneCall": 11,
+          "msNextCall": 11,
           "stops": [
             "100/184"
           ],
@@ -133,6 +147,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 55,
+            "worst": 54,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 52,
+            "frames": 270,
+            "seconds": 4.9,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -217,15 +245,15 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "Rolling the quad works the engine: the rear axle's sprocket drives a chain forward to a cross shaft, whose gear turns the crankshaft, and the yellow piston pumps up and down in its cylinder.",
       "verdict": "shown",
-      "msOneCall": 59,
-      "msNextCall": 19,
-      "msPerStep": 9,
+      "msOneCall": 45,
+      "msNextCall": 15,
+      "msPerStep": 6,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -242,9 +270,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 425,
-          "msOneCall": 59,
-          "msNextCall": 19,
+          "ms": 307,
+          "msOneCall": 45,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p17 94925": [
@@ -274,9 +302,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 343,
-          "msOneCall": 17,
-          "msNextCall": 18,
+          "ms": 258,
+          "msOneCall": 15,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p17 94925": [
@@ -312,22 +340,36 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 2
+      "seconds": 1
     },
     {
       "function": 3,
       "does": "The engine can also be turned from its crankshaft, turning the rear wheels through the gears and chain.",
       "verdict": "shown",
-      "msOneCall": 44,
-      "msNextCall": 23,
-      "msPerStep": 13,
+      "fps": {
+        "median": 58,
+        "worst": 51,
+        "longestMs": 33,
+        "pressMs": 24,
+        "steps": 269,
+        "frames": 319,
+        "seconds": 5.7,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 41,
+      "msNextCall": 17,
+      "msPerStep": 10,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
+        "reach": 0,
         "A": 1,
-        "B": 12
+        "B": 11
       },
       "stop": null,
       "stops": [],
@@ -337,9 +379,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 592,
-          "msOneCall": 44,
-          "msNextCall": 23,
+          "ms": 444,
+          "msOneCall": 41,
+          "msNextCall": 17,
           "stops": [],
           "moved": {
             "p140 2851": [
@@ -369,9 +411,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 494,
+          "ms": 385,
           "msOneCall": 19,
-          "msNextCall": 21,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p140 2851": [
@@ -403,6 +445,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 51,
+            "longestMs": 33,
+            "pressMs": 24,
+            "steps": 269,
+            "frames": 319,
+            "seconds": 5.7,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -462,17 +518,31 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 14
     },
     {
       "function": 4,
       "does": "The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm.",
       "verdict": "shown",
+      "fps": {
+        "median": 58.8,
+        "worst": 58.7,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 90,
+        "frames": 209,
+        "seconds": 3.5,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -537,6 +607,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58.8,
+            "worst": 58.7,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 90,
+            "frames": 209,
+            "seconds": 3.5,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -587,22 +671,36 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 11
+      "seconds": 10
     },
     {
       "function": 5,
       "does": "The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm with a shock absorber, and moves up and down, steering as it goes.",
       "verdict": "shown",
-      "msOneCall": 43,
-      "msNextCall": 20,
-      "msPerStep": 7,
+      "fps": {
+        "median": 59.9,
+        "worst": 58.9,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 79,
+        "frames": 253,
+        "seconds": 4.2,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 32,
+      "msNextCall": 16,
+      "msPerStep": 5,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 20
+        "B": 19
       },
       "stop": {
         "control": "p95 6572",
@@ -623,9 +721,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 49,
-          "msOneCall": 43,
-          "msNextCall": 17,
+          "ms": 38,
+          "msOneCall": 32,
+          "msNextCall": 14,
           "stops": [
             "102/202"
           ],
@@ -653,9 +751,9 @@
           "way": -1,
           "asked": 0.53,
           "went": -0.53,
-          "ms": 108,
-          "msOneCall": 15,
-          "msNextCall": 8,
+          "ms": 76,
+          "msOneCall": 11,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p106 6572": [
@@ -681,9 +779,9 @@
           "way": 1,
           "asked": 0.53,
           "went": 0.53,
-          "ms": 92,
-          "msOneCall": 13,
-          "msNextCall": 8,
+          "ms": 68,
+          "msOneCall": 11,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p106 6572": [
@@ -709,9 +807,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 26,
-          "msOneCall": 7,
-          "msNextCall": 20,
+          "ms": 16,
+          "msOneCall": 5,
+          "msNextCall": 16,
           "stops": [
             "101/200"
           ],
@@ -741,6 +839,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58.9,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 79,
+            "frames": 253,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -799,6 +911,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 44,
+            "frames": 253,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -869,7 +995,30 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 23
+      "seconds": 22
     }
-  ]
+  ],
+  "roll": {
+    "part": 78,
+    "name": "32348.dat",
+    "way": [
+      -0.855,
+      0.518
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 50,
+    "pressMs": 43,
+    "steps": 122,
+    "frames": 246,
+    "seconds": 4.1,
+    "calib": 0.97,
+    "load": 2.2,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 1.103,
+    "caughtUp": true,
+    "ms": 4136
+  }
 }

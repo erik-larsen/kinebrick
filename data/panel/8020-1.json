@@ -1,40 +1,57 @@
 {
   "set": "8020-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:28:13.468Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:28:39.526Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/8020-Building Set.mpd",
       "verdict": "plays",
+      "freezeMs": 71,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 331,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 103.6,
+          "controlMoved": 101.6,
           "moves": [
             [
               98,
-              103.6
+              101.6
             ],
             [
               46,
-              34.6
+              33.9
             ],
             [
               32,
-              109.5
+              107.5
             ],
             [
               22,
-              20.8
+              20.4
             ],
             [
               11,
-              30.1
+              29.5
             ],
             [
               13,
-              30.1
+              29.5
             ]
           ],
           "stays": [
@@ -51,34 +68,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 59,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 331,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 102.4,
+          "controlMoved": 101.6,
           "moves": [
             [
               98,
-              102.4
+              101.6
             ],
             [
               46,
-              34.1
+              33.9
             ],
             [
               32,
-              108.2
+              107.5
             ],
             [
               22,
-              20.5
+              20.4
             ],
             [
               11,
-              29.7
+              29.5
             ],
             [
               13,
-              29.7
+              29.5
             ]
           ],
           "stays": [
@@ -95,6 +128,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 71,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 6,
+            "steps": 330,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -103,25 +152,74 @@
       "function": 2,
       "model": "models/8020-Building Set.mpd",
       "verdict": "plays",
+      "freezeMs": 68,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 179.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 68,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 174,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 50,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

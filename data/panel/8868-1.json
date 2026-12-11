@@ -1,20 +1,37 @@
 {
   "set": "8868-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:42:56.077Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T17:21:24.738Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
+      "freezeMs": 370,
+      "load": 2.2,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 20,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.9,
+          "controlMoved": 168,
           "moves": [
             [
               2557,
-              167.9
+              168
             ],
             [
               2721,
@@ -26,14 +43,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 370,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 24,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 174.1,
           "moves": [
             [
               2557,
-              174
+              174.1
             ],
             [
               2721,
@@ -45,6 +78,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 327,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 20,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -53,21 +102,86 @@
       "function": 2,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
+      "freezeMs": 259,
+      "load": 2.1,
+      "fps": {
+        "median": 56,
+        "worst": 55,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 311,
+        "frames": 301,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
+        {
+          "controlMoved": 95.5,
+          "moves": [
+            [
+              75,
+              23.2
+            ],
+            [
+              80,
+              23.2
+            ],
+            [
+              132,
+              16.1
+            ]
+          ],
+          "stays": [
+            [
+              3342,
+              0
+            ],
+            [
+              3348,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 259,
+          "load": 2.1,
+          "fps": {
+            "median": 56,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 311,
+            "frames": 301,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 95.6,
           "moves": [
             [
               75,
-              22.2
+              23.4
             ],
             [
               80,
-              22.2
+              23.4
             ],
             [
               132,
-              15.4
+              16.2
             ]
           ],
           "stays": [
@@ -84,38 +198,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 93.8,
-          "moves": [
-            [
-              75,
-              22.1
-            ],
-            [
-              80,
-              22.1
-            ],
-            [
-              132,
-              15.3
-            ]
-          ],
-          "stays": [
-            [
-              3342,
-              0
-            ],
-            [
-              3348,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 245,
+          "load": 1.9,
+          "fps": {
+            "median": 56,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 21,
+            "steps": 310,
+            "frames": 300,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -124,25 +222,74 @@
       "function": 3,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
+      "freezeMs": 266,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 168,
+          "controlMoved": 162.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 266,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 48,
+            "pressMs": 18,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 167.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 243,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -151,17 +298,34 @@
       "function": 4,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
+      "freezeMs": 291,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 323,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.8,
+          "controlMoved": 174,
           "moves": [
             [
               27,
-              179.3
+              179.8
             ],
             [
               1975,
-              179.3
+              179.8
             ],
             [
               2898,
@@ -169,7 +333,7 @@
             ],
             [
               2910,
-              16.9
+              16.7
             ]
           ],
           "stays": [],
@@ -177,26 +341,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 291,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 323,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.6,
+          "controlMoved": 168.5,
           "moves": [
             [
               27,
-              179.8
+              169.1
             ],
             [
               1975,
-              179.8
+              169.1
             ],
             [
               2898,
-              179.2
+              140.7
             ],
             [
               2910,
-              17.5
+              17.6
             ]
           ],
           "stays": [],
@@ -204,6 +384,566 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 253,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 22,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+      "verdict": "plays",
+      "freezeMs": 451,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 26,
+        "frames": 304,
+        "seconds": 5.1,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2045,
+              177.6
+            ],
+            [
+              2420,
+              187
+            ],
+            [
+              1409,
+              62
+            ],
+            [
+              1412,
+              62
+            ]
+          ],
+          "stays": [
+            [
+              1407,
+              0
+            ],
+            [
+              1410,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              211,
+              3314
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 275,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 26,
+            "frames": 304,
+            "seconds": 5.1,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2045,
+              177.6
+            ],
+            [
+              2420,
+              187
+            ],
+            [
+              1409,
+              62
+            ],
+            [
+              1412,
+              62
+            ]
+          ],
+          "stays": [
+            [
+              1407,
+              0
+            ],
+            [
+              1410,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              204,
+              3313
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 451,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 26,
+            "frames": 303,
+            "seconds": 5.1,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+      "verdict": "plays",
+      "freezeMs": 446,
+      "load": 1.9,
+      "fps": {
+        "median": 56,
+        "worst": 53,
+        "longestMs": 33,
+        "pressMs": 7,
+        "steps": 27,
+        "frames": 293,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2459,
+              30.3
+            ],
+            [
+              2185,
+              53.7
+            ]
+          ],
+          "stays": [
+            [
+              2420,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              599,
+              3355
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 446,
+          "load": 1.9,
+          "fps": {
+            "median": 56,
+            "worst": 53,
+            "longestMs": 33,
+            "pressMs": 7,
+            "steps": 27,
+            "frames": 293,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2459,
+              29.4
+            ],
+            [
+              2185,
+              52.2
+            ]
+          ],
+          "stays": [
+            [
+              2420,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              604,
+              3355
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 414,
+          "load": 1.8,
+          "fps": {
+            "median": 56,
+            "worst": 52,
+            "longestMs": 33,
+            "pressMs": 9,
+            "steps": 27,
+            "frames": 287,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+      "verdict": "plays",
+      "freezeMs": 445,
+      "load": 1.7,
+      "fps": {
+        "median": 54,
+        "worst": 48,
+        "longestMs": 83,
+        "pressMs": 13,
+        "steps": 21,
+        "frames": 282,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2831,
+              62
+            ],
+            [
+              2744,
+              57.6
+            ]
+          ],
+          "stays": [
+            [
+              2459,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              49,
+              3075
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 439,
+          "load": 1.7,
+          "fps": {
+            "median": 53,
+            "worst": 45,
+            "longestMs": 100,
+            "pressMs": 11,
+            "steps": 20,
+            "frames": 287,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2831,
+              60.7
+            ],
+            [
+              2744,
+              56.4
+            ]
+          ],
+          "stays": [
+            [
+              2459,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              52,
+              3057
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 445,
+          "load": 1.7,
+          "fps": {
+            "median": 54,
+            "worst": 48,
+            "longestMs": 83,
+            "pressMs": 13,
+            "steps": 21,
+            "frames": 282,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+      "verdict": "plays",
+      "freezeMs": 426,
+      "load": 1.6,
+      "fps": {
+        "median": 57,
+        "worst": 56,
+        "longestMs": 83,
+        "pressMs": 7,
+        "steps": 55,
+        "frames": 302,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              3240,
+              38.9
+            ],
+            [
+              3264,
+              37.5
+            ],
+            [
+              3206,
+              13.3
+            ]
+          ],
+          "stays": [
+            [
+              3207,
+              0.1
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              676,
+              632,
+              663,
+              622,
+              691,
+              625
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 426,
+          "load": 1.6,
+          "fps": {
+            "median": 57,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 7,
+            "steps": 55,
+            "frames": 302,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              3240,
+              38.9
+            ],
+            [
+              3264,
+              37.5
+            ],
+            [
+              3206,
+              13.3
+            ]
+          ],
+          "stays": [
+            [
+              3207,
+              0.1
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              687,
+              631,
+              661,
+              624,
+              669,
+              624
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 247,
+          "load": 1.5,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 7,
+            "steps": 57,
+            "frames": 303,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

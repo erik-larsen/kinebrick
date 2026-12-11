@@ -11,14 +11,14 @@ import { join } from 'node:path';
 export const BAR = 10;
 export const NEAR = 15;
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
-// does until the all-set frame sweep is stored. Turn this to false then.
-export const UNMEASURED_COUNTS_GREEN = true;
+// did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
+export const UNMEASURED_COUNTS_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
 export type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
-export type Played = { functions: { function: number; fps?: Frames }[] };
+export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second,
 // as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
@@ -49,7 +49,9 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
   const checked = works + partly + no;
   const share = checked ? works / checked : null;
-  const playFrames = new Map((panel?.functions ?? []).map((f) => [f.function, f.fps]));
+  // The card's frames count only for a row that plays: one that does not is not on the card
+  // (src/panel-rows.ts), so nobody sees its frames.
+  const playFrames = new Map((panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays')).map((f) => [f.function, f.fps]));
   const all: [string, number, number, number | null, boolean][] = [];
   for (const f of sweep?.functions ?? []) {
     const x = framesOf(f.fps, playFrames.get(f.function));

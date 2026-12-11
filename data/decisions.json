@@ -111,7 +111,7 @@
     },
     {
       "title": "A bar of 10 frames a second before a set is green (your rule of 10 December)",
-      "what": "You found on 10 December that rolling the 42129 drops the viewer to 3 frames a second or less, and set the bar: a set is marked green only where every function holds at least 10 frames a second in the viewer. What is known now, from the sweep's stored step times: 45 of the 725 shown functions that have a time, in 22 sets, take more than a tenth of a second for one solver step, so they are surely below the bar (the 8110 has 8 of them). The true number is higher: the 42129's roll stores 32 ms a step, and you saw 3 frames a second, so a step time does not tell the frame rate. Done on 10 December (decision 730): the measure is in the viewer test, the Play test and the status page; the 42129 is the first set to lose its green by it (a press of 2.6 s for the roll, then 16 frames a second on an idle machine; worst seconds of 5 for the differential lock and the steering). What comes: the mends for the roll (the press, the push that keeps up with the pointer, the collision test), aimed at 30 frames a second at idle; one sweep of all sets with the measure, for the full list of sets below the bar; then the mends for those, the largest models first."
+      "what": "You found on 10 December that rolling the 42129 drops the viewer to 3 frames a second or less, and set the bar: a set is marked green only where every function holds at least 10 frames a second in the viewer. Done: the measure is in the viewer test, the Play test and the status page (decision 730); the press is shorter (735); and on 11 December the first test of every set with the measure is stored (738). The full list from it: by hand, 56 measures in 20 sets are below the bar. Slow all through: the 8110 (12 functions, and a press of 100 s for its roll), the 42131, the 42082, the 42115, the 9397 and the 42043. One freeze of 0.3 to 1.9 s at the press, then smooth: the roll of fourteen other sets, the 42129 among them (now 22 frames a second after a press of 0.9 s). On Play from the Mechanisms card, 90 rows in 34 sets are below the bar, many on small models, because Play runs 5 to 20 times slower than the hand on the same function. What comes: the trace and mend of the slow Play (the worker), then the roll's press and the large models (the solver owner)."
     },
     {
       "title": "Mechanisms for a model that has no booklet (your idea of 10 December)",
@@ -1684,6 +1684,11 @@
       "date": "2026-12-11",
       "n": "737",
       "what": "The Mechanisms card's stage 3 is in the preview: functions worked by air have Play buttons (in eight sets), rows that share one control show the same Play state, and about 30 motor rows that were wrongly judged as not playing now play. The list of rows the card shows is refreshed from one test of every row, which runs next. Known and open: a few rows are unsteady (they play in one run and stop at an end in the next), and the 8110's rows freeze the page for up to a minute."
+    },
+    {
+      "date": "2026-12-11",
+      "n": "738",
+      "what": "The first test of every set with the frame measure is stored, run overnight on a quiet machine. Of 61 sets whose functions all work, 53 are green by your bar of 10 frames a second (59 before): the 42029, 42037, 42039, 42094, 8258, 9392 and 9397 leave, the 42053 comes back, the 42129 stays out. The Working sets menu has 56 models. The main finding: a function played from the Mechanisms card runs 5 to 20 times slower than the same function moved by hand (the 9392's steering: 55 frames a second by hand, 4 on Play), which is what takes most of these sets below the bar; the cause is being traced. The card's rows: 668 of 766 play (606 of 737 before)."
     }
   ]
 }

@@ -1,55 +1,69 @@
 {
   "set": "42070-1",
-  "commit": "6c8089e8",
-  "date": "2026-12-09T22:00:53.713Z",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:59:25.348Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
-      "freezeMs": 4170,
-      "load": 2.9,
+      "verdict": "plays",
+      "freezeMs": 2930,
+      "load": 1.6,
+      "fps": {
+        "median": 19,
+        "worst": 0,
+        "longestMs": 1900,
+        "pressMs": 3,
+        "steps": 273,
+        "frames": 237,
+        "seconds": 14.8,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 38,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 168.2,
           "moves": [
             [
               405,
-              175.8
+              160.4
             ],
             [
               448,
-              176.8
+              175.6
             ],
             [
               381,
-              171.8
+              165.4
             ],
             [
               471,
-              175.5
+              178.3
             ],
             [
               755,
-              174.9
+              174.1
             ],
             [
               845,
-              160.7
+              170.5
             ],
             [
               2367,
-              168.7
+              166.2
             ],
             [
               2369,
-              163.9
+              161.9
             ],
             [
               2371,
-              166.2
+              157.5
             ]
           ],
           "stays": [],
@@ -57,48 +71,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4048,
-          "load": 2.5,
-          "reason": "the control did not move"
+          "freezeMs": 1907,
+          "load": 1.8,
+          "fps": {
+            "median": 19,
+            "worst": 0,
+            "longestMs": 1900,
+            "pressMs": 3,
+            "steps": 273,
+            "frames": 237,
+            "seconds": 14.8,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 171.6,
           "moves": [
             [
               405,
-              167.2
+              163.8
             ],
             [
               448,
-              172.5
+              177.6
             ],
             [
               381,
-              172.7
+              159.5
             ],
             [
               471,
-              177.5
+              169.9
             ],
             [
               755,
-              176.2
+              174.2
             ],
             [
               845,
-              169.3
+              172.2
             ],
             [
               2367,
-              174
+              163.8
             ],
             [
               2369,
-              178.8
+              160.8
             ],
             [
               2371,
-              176.1
+              165.3
             ]
           ],
           "stays": [],
@@ -106,9 +134,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4170,
-          "load": 2.9,
-          "reason": "the control did not move"
+          "freezeMs": 2930,
+          "load": 1.6,
+          "fps": {
+            "median": 19,
+            "worst": 0,
+            "longestMs": 1817,
+            "pressMs": 3,
+            "steps": 275,
+            "frames": 238,
+            "seconds": 14.7,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -116,39 +158,54 @@
       "function": 3,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 21568,
-      "load": 2.9,
+      "freezeMs": 2721,
+      "load": 1.5,
+      "fps": {
+        "median": 29,
+        "worst": 0,
+        "longestMs": 1667,
+        "pressMs": 12,
+        "steps": 379,
+        "frames": 338,
+        "seconds": 11.1,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 32,
       "runs": [
         {
-          "controlMoved": 154.9,
+          "controlMoved": 124.4,
           "moves": [
             [
               160,
-              160.2
+              157
             ],
             [
               406,
-              162.7
+              152.9
             ],
             [
               390,
-              74.3
+              71.9
             ],
             [
               430,
-              46
+              44.5
             ],
             [
               506,
-              12.5
+              12.1
             ],
             [
               524,
-              19.3
+              18.6
             ],
             [
               542,
-              19.8
+              19.1
             ]
           ],
           "stays": [
@@ -161,40 +218,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3995,
-          "load": 3.4,
+          "freezeMs": 2721,
+          "load": 1.5,
+          "fps": {
+            "median": 29,
+            "worst": 0,
+            "longestMs": 1667,
+            "pressMs": 12,
+            "steps": 379,
+            "frames": 338,
+            "seconds": 11.1,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 172.5,
+          "controlMoved": 126.5,
           "moves": [
             [
               160,
-              178.4
+              161.4
             ],
             [
               406,
-              177.1
+              154.9
             ],
             [
               390,
-              73
+              74.8
             ],
             [
               430,
-              45.2
+              43.5
             ],
             [
               506,
-              12.3
+              11.8
             ],
             [
               524,
-              18.9
+              18.2
             ],
             [
               542,
-              19.5
+              18.7
             ]
           ],
           "stays": [
@@ -207,8 +278,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 21568,
-          "load": 2.9,
+          "freezeMs": 1811,
+          "load": 1.5,
+          "fps": {
+            "median": 41,
+            "worst": 0,
+            "longestMs": 1700,
+            "pressMs": 10,
+            "steps": 386,
+            "frames": 345,
+            "seconds": 10.5,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -217,40 +302,26 @@
       "function": 4,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 21460,
-      "load": 2.6,
+      "freezeMs": 2522,
+      "load": 1.7,
+      "fps": {
+        "median": 2,
+        "worst": 0,
+        "longestMs": 2150,
+        "pressMs": 6,
+        "steps": 29,
+        "frames": 189,
+        "seconds": 38.8,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 135,
       "runs": [
         {
-          "controlMoved": 31.1,
-          "moves": [
-            [
-              1055,
-              28.7
-            ],
-            [
-              1056,
-              28.7
-            ],
-            [
-              403,
-              10
-            ],
-            [
-              404,
-              10
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 21460,
-          "load": 2.6,
-          "reason": null
-        },
-        {
-          "controlMoved": 32,
+          "controlMoved": 31.9,
           "moves": [
             [
               1055,
@@ -274,20 +345,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 14452,
-          "load": 2.4,
+          "freezeMs": 2522,
+          "load": 1.7,
+          "fps": {
+            "median": 2,
+            "worst": 0,
+            "longestMs": 2150,
+            "pressMs": 6,
+            "steps": 29,
+            "frames": 189,
+            "seconds": 38.8,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 30,
+          "controlMoved": 31.9,
           "moves": [
             [
               1055,
-              27.9
+              29.3
             ],
             [
               1056,
-              27.9
+              29.3
             ],
             [
               403,
@@ -303,8 +388,65 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 14490,
-          "load": 2.9,
+          "freezeMs": 2089,
+          "load": 1.8,
+          "fps": {
+            "median": 2,
+            "worst": 0,
+            "longestMs": 2133,
+            "pressMs": 9,
+            "steps": 29,
+            "frames": 186,
+            "seconds": 38.7,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 31.8,
+          "moves": [
+            [
+              1055,
+              29.1
+            ],
+            [
+              1056,
+              29.1
+            ],
+            [
+              403,
+              10
+            ],
+            [
+              404,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2181,
+          "load": 2.3,
+          "fps": {
+            "median": 1,
+            "worst": 0,
+            "longestMs": 2100,
+            "pressMs": 0,
+            "steps": 28,
+            "frames": 188,
+            "seconds": 39,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -313,19 +455,34 @@
       "function": 5,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 15529,
-      "load": 2.2,
+      "freezeMs": 11558,
+      "load": 1.6,
+      "fps": {
+        "median": 1,
+        "worst": 0,
+        "longestMs": 2117,
+        "pressMs": 55,
+        "steps": 28,
+        "frames": 189,
+        "seconds": 37.6,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 147,
       "runs": [
         {
-          "controlMoved": 29.8,
+          "controlMoved": 30,
           "moves": [
             [
               1067,
-              29.1
+              28.1
             ],
             [
               1068,
-              29.1
+              28.1
             ],
             [
               135,
@@ -341,20 +498,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 15529,
+          "freezeMs": 2137,
           "load": 2.2,
+          "fps": {
+            "median": 1,
+            "worst": 0,
+            "longestMs": 2117,
+            "pressMs": 55,
+            "steps": 28,
+            "frames": 189,
+            "seconds": 37.6,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 28.8,
+          "controlMoved": 30,
           "moves": [
             [
               1067,
-              28.1
+              27.9
             ],
             [
               1068,
-              28.1
+              27.9
             ],
             [
               135,
@@ -370,8 +541,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 6038,
+          "freezeMs": 11234,
           "load": 1.7,
+          "fps": {
+            "median": 1,
+            "worst": 0,
+            "longestMs": 2117,
+            "pressMs": 0,
+            "steps": 28,
+            "frames": 193,
+            "seconds": 37.8,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -399,8 +584,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 6047,
-          "load": 4,
+          "freezeMs": 11558,
+          "load": 1.6,
+          "fps": {
+            "median": 1,
+            "worst": 0,
+            "longestMs": 2083,
+            "pressMs": 0,
+            "steps": 28,
+            "frames": 192,
+            "seconds": 38.6,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -408,49 +607,63 @@
     {
       "function": 6,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
-      "freezeMs": 7436,
-      "load": 6,
+      "verdict": "plays",
+      "freezeMs": 11310,
+      "load": 1.9,
+      "fps": {
+        "median": 49,
+        "worst": 0,
+        "longestMs": 2133,
+        "pressMs": 7,
+        "steps": 423,
+        "frames": 376,
+        "seconds": 13,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 46,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 173.1,
           "moves": [
             [
               174,
-              164.7
+              171.9
             ],
             [
               378,
-              155.1
+              164.5
             ],
             [
               124,
-              146.2
+              157.2
             ],
             [
               1108,
-              166.8
+              175.2
             ],
             [
               1088,
-              160.4
+              170.3
             ],
             [
               1096,
-              90.4
+              74.1
             ],
             [
               1336,
-              90.6
+              74.3
             ],
             [
               1320,
-              30.3
+              24.8
             ],
             [
               2086,
-              46.9
+              38.6
             ]
           ],
           "stays": [
@@ -463,48 +676,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7436,
-          "load": 6,
-          "reason": "the control did not move"
+          "freezeMs": 11310,
+          "load": 1.9,
+          "fps": {
+            "median": 49,
+            "worst": 0,
+            "longestMs": 2133,
+            "pressMs": 7,
+            "steps": 423,
+            "frames": 376,
+            "seconds": 13,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 173.4,
           "moves": [
             [
               174,
-              168.4
+              178.8
             ],
             [
               378,
-              174.7
-            ],
-            [
-              124,
-              174.5
-            ],
-            [
-              1108,
-              174.5
-            ],
-            [
-              1088,
               171.6
             ],
             [
+              124,
+              164.6
+            ],
+            [
+              1108,
+              165.7
+            ],
+            [
+              1088,
+              160.8
+            ],
+            [
               1096,
-              94.1
+              76.9
             ],
             [
               1336,
-              94.4
+              77.1
             ],
             [
               1320,
-              31.6
+              25.8
             ],
             [
               2086,
-              48.8
+              40
             ]
           ],
           "stays": [
@@ -517,9 +744,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4638,
-          "load": 9.8,
-          "reason": "the control did not move"
+          "freezeMs": 3366,
+          "load": 2.1,
+          "fps": {
+            "median": 46,
+            "worst": 0,
+            "longestMs": 2150,
+            "pressMs": 11,
+            "steps": 439,
+            "frames": 392,
+            "seconds": 13.3,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -527,31 +768,46 @@
       "function": 8,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 4626,
-      "load": 13.6,
+      "freezeMs": 3398,
+      "load": 2.1,
+      "fps": {
+        "median": 19,
+        "worst": 0,
+        "longestMs": 2133,
+        "pressMs": 8,
+        "steps": 436,
+        "frames": 389,
+        "seconds": 11.9,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
-          "controlMoved": 170.4,
+          "controlMoved": 123.7,
           "moves": [
             [
               161,
-              170
+              166.1
             ],
             [
               107,
-              172.7
+              164.5
             ],
             [
               1003,
-              168.7
+              166.8
             ],
             [
               1304,
-              173.1
+              173.9
             ],
             [
               2113,
-              174.3
+              174.7
             ],
             [
               2134,
@@ -559,7 +815,7 @@
             ],
             [
               2152,
-              175.5
+              146.5
             ]
           ],
           "stays": [
@@ -572,40 +828,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4481,
-          "load": 11.8,
+          "freezeMs": 3265,
+          "load": 2.1,
+          "fps": {
+            "median": 19,
+            "worst": 0,
+            "longestMs": 2133,
+            "pressMs": 8,
+            "steps": 436,
+            "frames": 389,
+            "seconds": 11.9,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 163.6,
+          "controlMoved": 124.5,
           "moves": [
             [
               161,
-              179.2
+              166.9
             ],
             [
               107,
-              178.4
+              164.3
             ],
             [
               1003,
-              175.1
+              166.6
             ],
             [
               1304,
-              168.9
+              172.2
             ],
             [
               2113,
-              170.1
+              173
             ],
             [
               2134,
-              171.2
+              173.8
             ],
             [
               2152,
-              178.5
+              143.7
             ]
           ],
           "stays": [
@@ -618,8 +888,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4626,
-          "load": 13.6,
+          "freezeMs": 3398,
+          "load": 2.1,
+          "fps": {
+            "median": 25,
+            "worst": 0,
+            "longestMs": 2117,
+            "pressMs": 6,
+            "steps": 429,
+            "frames": 382,
+            "seconds": 11.7,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -628,47 +912,62 @@
       "function": 9,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 15536,
-      "load": 12.6,
+      "freezeMs": 3285,
+      "load": 2.3,
+      "fps": {
+        "median": 51,
+        "worst": 0,
+        "longestMs": 2067,
+        "pressMs": 11,
+        "steps": 451,
+        "frames": 404,
+        "seconds": 13,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 36,
       "runs": [
         {
-          "controlMoved": 173.4,
+          "controlMoved": 171.5,
           "moves": [
             [
               161,
-              167.8
+              162.5
             ],
             [
               138,
-              159.5
+              170.2
             ],
             [
               130,
-              163
+              172.9
             ],
             [
               100,
-              173.5
+              177.4
             ],
             [
               2131,
-              171.2
+              179
             ],
             [
               2139,
-              178.5
+              178.9
             ],
             [
               2145,
-              168.1
+              177.3
             ],
             [
               2143,
-              19.6
+              16.6
             ],
             [
               2153,
-              9.7
+              8.2
             ]
           ],
           "stays": [
@@ -681,48 +980,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4138,
-          "load": 13.1,
+          "freezeMs": 3285,
+          "load": 2.3,
+          "fps": {
+            "median": 51,
+            "worst": 0,
+            "longestMs": 2067,
+            "pressMs": 11,
+            "steps": 451,
+            "frames": 404,
+            "seconds": 13,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 176.6,
+          "controlMoved": 178.4,
           "moves": [
             [
               161,
-              167.8
+              162.3
             ],
             [
               138,
-              175.2
+              161.3
             ],
             [
               130,
-              179.3
+              164.1
             ],
             [
               100,
-              178.3
+              172.1
             ],
             [
               2131,
-              176.2
+              173.8
             ],
             [
               2139,
-              174.1
+              176.6
             ],
             [
               2145,
-              176.9
+              172.1
             ],
             [
               2143,
-              20.2
+              16.5
             ],
             [
               2153,
-              10
+              8.2
             ]
           ],
           "stays": [
@@ -735,8 +1048,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 15536,
-          "load": 12.6,
+          "freezeMs": 2048,
+          "load": 2.3,
+          "fps": {
+            "median": 50,
+            "worst": 0,
+            "longestMs": 2050,
+            "pressMs": 8,
+            "steps": 439,
+            "frames": 393,
+            "seconds": 12.9,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -745,31 +1072,74 @@
       "function": 10,
       "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 15373,
-      "load": 14.2,
+      "freezeMs": 3428,
+      "load": 2.8,
+      "fps": {
+        "median": 13,
+        "worst": 0,
+        "longestMs": 1283,
+        "pressMs": 58,
+        "steps": 28,
+        "frames": 168,
+        "seconds": 19.2,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 48,
       "runs": [
         {
-          "controlMoved": 10.4,
+          "controlMoved": 11.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 15373,
-          "load": 14.2,
+          "freezeMs": 1736,
+          "load": 2.3,
+          "fps": {
+            "median": 13,
+            "worst": 0,
+            "longestMs": 1283,
+            "pressMs": 58,
+            "steps": 28,
+            "frames": 168,
+            "seconds": 19.2,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 10.1,
+          "controlMoved": 11.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 5627,
-          "load": 12.4,
+          "freezeMs": 3428,
+          "load": 2.8,
+          "fps": {
+            "median": 12,
+            "worst": 0,
+            "longestMs": 1300,
+            "pressMs": 58,
+            "steps": 28,
+            "frames": 168,
+            "seconds": 19.2,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

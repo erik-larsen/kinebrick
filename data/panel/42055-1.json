@@ -1,28 +1,45 @@
 {
   "set": "42055-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:39:35.675Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:28:25.872Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 5,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 1450,
+      "load": 2.5,
+      "fps": {
+        "median": 25,
+        "worst": 18,
+        "longestMs": 633,
+        "pressMs": 16,
+        "steps": 257,
+        "frames": 254,
+        "seconds": 9.4,
+        "calib": 0.97,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 28,
       "runs": [
         {
-          "controlMoved": 155.4,
+          "controlMoved": 141.8,
           "moves": [
             [
               1616,
-              15.4
+              14.8
             ],
             [
               1599,
-              82.6
+              87.9
             ],
             [
               1869,
-              699.2
+              805.7
             ]
           ],
           "stays": [
@@ -35,22 +52,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1450,
+          "load": 2.5,
+          "fps": {
+            "median": 27,
+            "worst": 7,
+            "longestMs": 683,
+            "pressMs": 17,
+            "steps": 244,
+            "frames": 241,
+            "seconds": 9.5,
+            "calib": 0.97,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 170.4,
+          "controlMoved": 114.4,
           "moves": [
             [
               1616,
-              15.5
+              15.1
             ],
             [
               1599,
-              82.9
+              89.8
             ],
             [
               1869,
-              701
+              808.9
             ]
           ],
           "stays": [
@@ -63,6 +96,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1328,
+          "load": 2.5,
+          "fps": {
+            "median": 25,
+            "worst": 18,
+            "longestMs": 633,
+            "pressMs": 16,
+            "steps": 257,
+            "frames": 254,
+            "seconds": 9.4,
+            "calib": 0.97,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -71,9 +120,26 @@
       "function": 6,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 1534,
+      "load": 2,
+      "fps": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 1267,
+        "pressMs": 16,
+        "steps": 21,
+        "frames": 165,
+        "seconds": 27.2,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 59,
       "runs": [
         {
-          "controlMoved": 11.3,
+          "controlMoved": 29.3,
           "moves": [
             [
               1710,
@@ -85,10 +151,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1274,
+          "load": 2.2,
+          "fps": {
+            "median": 6,
+            "worst": 0,
+            "longestMs": 1267,
+            "pressMs": 16,
+            "steps": 21,
+            "frames": 165,
+            "seconds": 27.2,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 8,
+          "controlMoved": 29.3,
           "moves": [
             [
               1710,
@@ -100,6 +182,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1534,
+          "load": 2,
+          "fps": {
+            "median": 10,
+            "worst": 0,
+            "longestMs": 1233,
+            "pressMs": 4,
+            "steps": 18,
+            "frames": 177,
+            "seconds": 23.3,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -107,19 +205,35 @@
     {
       "function": 7,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "verdict": "plays",
+      "freezeMs": 2021,
+      "load": 2.3,
+      "fps": {
+        "median": 14,
+        "worst": 0,
+        "longestMs": 1889,
+        "pressMs": 9,
+        "steps": 175,
+        "frames": 197,
+        "seconds": 13.4,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
-          "controlMoved": 167.4,
+          "controlMoved": 168.5,
           "moves": [
             [
               1510,
-              5.7
+              6.1
             ],
             [
               1513,
-              5.9
+              6.1
             ],
             [
               2535,
@@ -136,18 +250,34 @@
               0
             ]
           ],
-          "paused": 7.27,
-          "kept": false,
+          "paused": 0,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 1573,
+          "load": 1.9,
+          "fps": {
+            "median": 14,
+            "worst": 0,
+            "longestMs": 1889,
+            "pressMs": 9,
+            "steps": 175,
+            "frames": 197,
+            "seconds": 13.4,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 168.5,
           "moves": [
             [
               1510,
-              5.9
+              6.1
             ],
             [
               1513,
@@ -155,7 +285,7 @@
             ],
             [
               2535,
-              3.5
+              3.6
             ],
             [
               3153,
@@ -172,6 +302,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2021,
+          "load": 2.3,
+          "fps": {
+            "median": 20,
+            "worst": 0,
+            "longestMs": 1867,
+            "pressMs": 84,
+            "steps": 161,
+            "frames": 195,
+            "seconds": 13.6,
+            "calib": 0.97,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -180,29 +326,46 @@
       "function": 8,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 1651,
+      "load": 2.2,
+      "fps": {
+        "median": 13,
+        "worst": 2,
+        "longestMs": 767,
+        "pressMs": 63,
+        "steps": 217,
+        "frames": 189,
+        "seconds": 15.4,
+        "calib": 0.97,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 40,
       "runs": [
         {
-          "controlMoved": 54.9,
+          "controlMoved": 54.7,
           "moves": [
             [
               13,
-              54
+              54.8
             ],
             [
               51,
-              27.9
+              18.8
             ],
             [
               49,
-              13.7
+              4.4
             ],
             [
               294,
-              26.4
+              17.1
             ],
             [
               303,
-              26.8
+              26.6
             ]
           ],
           "stays": [
@@ -219,30 +382,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1651,
+          "load": 2.2,
+          "fps": {
+            "median": 13,
+            "worst": 2,
+            "longestMs": 767,
+            "pressMs": 63,
+            "steps": 217,
+            "frames": 189,
+            "seconds": 15.4,
+            "calib": 0.97,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 53.8,
+          "controlMoved": 55,
           "moves": [
             [
               13,
-              54.4
+              54.6
             ],
             [
               51,
-              54.3
+              18.6
             ],
             [
               49,
-              14.4
+              4
             ],
             [
               294,
-              26.9
+              15.3
             ],
             [
               303,
-              26.9
+              23.4
             ]
           ],
           "stays": [
@@ -259,6 +438,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1285,
+          "load": 1.9,
+          "fps": {
+            "median": 14,
+            "worst": 2,
+            "longestMs": 783,
+            "pressMs": 63,
+            "steps": 219,
+            "frames": 191,
+            "seconds": 14.9,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -266,56 +461,104 @@
     {
       "function": 9,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
-      "verdict": "does not play",
-      "reason": "a part listed to stay moved (p300 by 1202.6)",
+      "verdict": "plays",
+      "freezeMs": 4298,
+      "load": 1.9,
+      "fps": {
+        "median": 0,
+        "worst": 0,
+        "longestMs": 3683,
+        "pressMs": 80,
+        "steps": 46,
+        "frames": 200,
+        "seconds": 58.6,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 125,
       "runs": [
         {
-          "controlMoved": 1138.2,
+          "controlMoved": 71.5,
           "moves": [
             [
               263,
-              1159.7
+              58.2
             ],
             [
               264,
-              1181.2
+              58.2
             ]
           ],
           "stays": [
             [
               300,
-              1202.6
+              0
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p300 by 1202.6)"
+          "freezeMs": 3683,
+          "load": 1.5,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 3683,
+            "pressMs": 80,
+            "steps": 46,
+            "frames": 200,
+            "seconds": 58.6,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 1138.2,
+          "controlMoved": 71.4,
           "moves": [
             [
               263,
-              1159.7
+              59
             ],
             [
               264,
-              1181.2
+              59
             ]
           ],
           "stays": [
             [
               300,
-              1202.6
+              0
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p300 by 1202.6)"
+          "freezeMs": 4298,
+          "load": 1.9,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 4300,
+            "pressMs": 70,
+            "steps": 37,
+            "frames": 189,
+            "seconds": 59.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -323,25 +566,74 @@
       "function": 10,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
+      "freezeMs": 1459,
+      "load": 1.7,
+      "fps": {
+        "median": 46,
+        "worst": 13,
+        "longestMs": 750,
+        "pressMs": 149,
+        "steps": 234,
+        "frames": 234,
+        "seconds": 5.8,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 19,
       "runs": [
         {
-          "controlMoved": 2060.4,
+          "controlMoved": 2030,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1459,
+          "load": 1.7,
+          "fps": {
+            "median": 46,
+            "worst": 13,
+            "longestMs": 750,
+            "pressMs": 149,
+            "steps": 234,
+            "frames": 234,
+            "seconds": 5.8,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 2096.5,
+          "controlMoved": 1997.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1453,
+          "load": 2.3,
+          "fps": {
+            "median": 45,
+            "worst": 10,
+            "longestMs": 783,
+            "pressMs": 148,
+            "steps": 223,
+            "frames": 223,
+            "seconds": 5.8,
+            "calib": 0.97,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

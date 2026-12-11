@@ -1,16 +1,33 @@
 {
   "set": "8289-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:11:19.568Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:38:06.893Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8289-1 Fire Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 213,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 26,
+        "steps": 327,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 103.3,
+          "controlMoved": 103.4,
           "moves": [
             [
               24,
@@ -18,11 +35,11 @@
             ],
             [
               26,
-              32.5
+              29.9
             ],
             [
               30,
-              30.5
+              29.9
             ]
           ],
           "stays": [
@@ -39,22 +56,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 213,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 40,
+            "steps": 327,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 101.9,
+          "controlMoved": 101.5,
           "moves": [
             [
               24,
-              18.2
+              18.1
             ],
             [
               26,
-              32.1
+              31.9
             ],
             [
               30,
-              32.1
+              31.9
             ]
           ],
           "stays": [
@@ -71,6 +104,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 154,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 26,
+            "steps": 327,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -79,9 +128,26 @@
       "function": 2,
       "model": "omr/8289-1 Fire Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 162,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.4,
+          "controlMoved": 174.5,
           "moves": [],
           "stays": [
             [
@@ -93,10 +159,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 162,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 179.5,
           "moves": [],
           "stays": [
             [
@@ -108,6 +190,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 130,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -116,7 +214,50 @@
       "function": 3,
       "model": "omr/8289-1 Fire Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 137,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 30,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
+        {
+          "controlMoved": 174.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 120,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 30,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 168.1,
           "moves": [],
@@ -125,16 +266,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 168.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 137,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 49,
+            "pressMs": 31,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -143,17 +290,24 @@
       "function": 7,
       "model": "omr/8289-1 Fire Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 134,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 5,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 179.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 180,
           "moves": [],
@@ -162,6 +316,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 134,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.8,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 120,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

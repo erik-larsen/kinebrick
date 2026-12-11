@@ -1,20 +1,37 @@
 {
   "set": "8256-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:58:13.524Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:17:34.457Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8256-1 Super Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 70,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 0.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 168.1,
           "moves": [
             [
               16,
-              174
+              168.1
             ],
             [
               12,
@@ -22,11 +39,11 @@
             ],
             [
               14,
-              22.5
+              22.7
             ],
             [
               15,
-              17.6
+              17.8
             ]
           ],
           "stays": [
@@ -39,22 +56,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 48,
+          "load": 0.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 174.4,
           "moves": [
             [
               16,
-              174.1
+              174.4
             ],
             [
               12,
-              174.1
+              174.4
             ],
             [
               14,
-              22.5
+              22.4
             ],
             [
               15,
@@ -71,6 +104,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 70,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -79,25 +128,74 @@
       "function": 3,
       "model": "omr/8256-1 Super Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 66,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 0.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.5,
+          "controlMoved": 174.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.4,
+          "controlMoved": 174,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

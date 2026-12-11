@@ -1,20 +1,37 @@
 {
   "set": "8032-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:29:42.031Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:30:08.469Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8032-1 Universal Set.mpd",
       "verdict": "plays",
+      "freezeMs": 57,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 331,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.2,
+          "controlMoved": 166.4,
           "moves": [
             [
               37,
-              22
+              23.7
             ],
             [
               42,
@@ -31,14 +48,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 35,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 326,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.7,
+          "controlMoved": 178.4,
           "moves": [
             [
               37,
-              25
+              22.3
             ],
             [
               42,
@@ -55,6 +88,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 57,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 331,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -63,9 +112,26 @@
       "function": 2,
       "model": "omr/8032-1 Universal Set.mpd",
       "verdict": "plays",
+      "freezeMs": 63,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 0.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 180,
           "moves": [],
           "stays": [
             [
@@ -77,10 +143,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 60,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.5,
+          "controlMoved": 180,
           "moves": [],
           "stays": [
             [
@@ -92,6 +174,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 63,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

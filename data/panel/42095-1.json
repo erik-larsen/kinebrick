@@ -1,28 +1,45 @@
 {
   "set": "42095-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:37:58.896Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:31:23.487Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42095-1 Remote-Controlled Stunt Racer.mpd",
       "verdict": "plays",
+      "freezeMs": 161,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 174.1,
           "moves": [
             [
               232,
-              168.2
+              174.1
             ],
             [
               335,
-              168.2
+              174.1
             ],
             [
               306,
-              172.8
+              172.5
             ]
           ],
           "stays": [
@@ -39,22 +56,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 161,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.5,
+          "controlMoved": 174.1,
           "moves": [
             [
               232,
-              173.5
+              174.1
             ],
             [
               335,
-              173.5
+              174.1
             ],
             [
               306,
-              171.8
+              172.6
             ]
           ],
           "stays": [
@@ -71,6 +104,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 99,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -79,39 +128,24 @@
       "function": 2,
       "model": "omr/42095-1 Remote-Controlled Stunt Racer.mpd",
       "verdict": "plays",
+      "freezeMs": 93,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 174,
-          "moves": [
-            [
-              272,
-              174
-            ],
-            [
-              334,
-              174
-            ],
-            [
-              287,
-              172.5
-            ]
-          ],
-          "stays": [
-            [
-              335,
-              0
-            ],
-            [
-              306,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 174.1,
           "moves": [
@@ -125,7 +159,7 @@
             ],
             [
               287,
-              172.5
+              172.6
             ]
           ],
           "stays": [
@@ -142,6 +176,70 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 82,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173.8,
+          "moves": [
+            [
+              272,
+              173.8
+            ],
+            [
+              334,
+              173.8
+            ],
+            [
+              287,
+              172.3
+            ]
+          ],
+          "stays": [
+            [
+              335,
+              0
+            ],
+            [
+              306,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 93,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -150,15 +248,48 @@
       "function": 5,
       "model": "omr/42095-1 Remote-Controlled Stunt Racer.mpd",
       "verdict": "plays",
+      "freezeMs": 85,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.4,
+          "controlMoved": 179.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 82,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -169,6 +300,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 85,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

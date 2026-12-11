@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, omrToPack, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, omrToPack, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -38,8 +38,21 @@ describe('the Working sets menu', () => {
     expect(working).toContain('852-Helicopter');
   });
 
-  it('counts a set with no frame figure as green until the all-set frame sweep is stored (decision 730)', () => {
-    expect(UNMEASURED_COUNTS_GREEN).toBe(true);
+  // The all-set frame sweep was stored on 11 December 2026 (decision 738), so the allowance of
+  // decision 730 for a set with no frame figure has ended.
+  const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
+  const frames = (worst: number) => ({ median: 60, worst, pressMs: 5, loaded: false });
+
+  it('no longer counts a set with no frame figure as green (decision 738)', () => {
+    expect(UNMEASURED_COUNTS_GREEN).toBe(false);
+    expect(statusOf(record, null, null).bucket).toBe(3);
+    expect(statusOf(record, { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' }, null).bucket).toBe(4);
+  });
+
+  it("counts the card's frames only for a row that plays: a row that does not play is not on the card", () => {
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).bucket).toBe(4);
+    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
   });
 
   it("packs the OMR's files of the green sets, each with its own corrected file beside it (npm run pack)", () => {

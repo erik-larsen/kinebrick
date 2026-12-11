@@ -1,25 +1,41 @@
 {
   "set": "9397-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:36:47.034Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T17:37:18.651Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/9397-1 Logging Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 2800,
+      "load": 1.7,
+      "fps": {
+        "median": 54,
+        "worst": 38,
+        "longestMs": 333,
+        "pressMs": 119,
+        "steps": 309,
+        "frames": 309,
+        "seconds": 6,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 33,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 179.7,
           "moves": [
             [
               157,
-              174.4
+              160.3
             ],
             [
               160,
-              175.9
+              167.3
             ]
           ],
           "stays": [],
@@ -27,18 +43,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 431,
+          "load": 1.8,
+          "fps": {
+            "median": 54,
+            "worst": 32,
+            "longestMs": 400,
+            "pressMs": 144,
+            "steps": 306,
+            "frames": 306,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 169.1,
           "moves": [
             [
               157,
-              168
+              175.9
             ],
             [
               160,
-              166.9
+              177.2
             ]
           ],
           "stays": [],
@@ -46,37 +78,85 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 2800,
+          "load": 1.7,
+          "fps": {
+            "median": 54,
+            "worst": 38,
+            "longestMs": 333,
+            "pressMs": 119,
+            "steps": 309,
+            "frames": 309,
+            "seconds": 6,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174.3,
+          "moves": [
+            [
+              157,
+              165.7
+            ],
+            [
+              160,
+              168.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2657,
+          "load": 1.7,
+          "fps": {
+            "median": 40,
+            "worst": 11,
+            "longestMs": 717,
+            "pressMs": 0,
+            "steps": 229,
+            "frames": 229,
+            "seconds": 6.5,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 2,
       "model": "omr/9397-1 Logging Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 3727,
+      "load": 1.7,
+      "fps": {
+        "median": 8,
+        "worst": 0,
+        "longestMs": 3800,
+        "pressMs": 12,
+        "steps": 163,
+        "frames": 162,
+        "seconds": 11.7,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 33,
       "runs": [
         {
-          "controlMoved": 0,
-          "moves": [
-            [
-              624,
-              11.7
-            ],
-            [
-              894,
-              8.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "the control did not move"
-        },
-        {
-          "controlMoved": 0,
+          "controlMoved": 176.1,
           "moves": [
             [
               624,
@@ -84,7 +164,7 @@
             ],
             [
               894,
-              8.9
+              9.1
             ]
           ],
           "stays": [],
@@ -92,26 +172,93 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 3727,
+          "load": 1.7,
+          "fps": {
+            "median": 8,
+            "worst": 0,
+            "longestMs": 3800,
+            "pressMs": 12,
+            "steps": 163,
+            "frames": 162,
+            "seconds": 11.7,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 176.5,
+          "moves": [
+            [
+              624,
+              11.9
+            ],
+            [
+              894,
+              9.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 3038,
+          "load": 2.2,
+          "fps": {
+            "median": 17,
+            "worst": 0,
+            "longestMs": 3200,
+            "pressMs": 5,
+            "steps": 162,
+            "frames": 161,
+            "seconds": 11.1,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 3,
       "model": "omr/9397-1 Logging Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 2438,
+      "load": 2,
+      "fps": {
+        "median": 15,
+        "worst": 1,
+        "longestMs": 1050,
+        "pressMs": 4,
+        "steps": 121,
+        "frames": 108,
+        "seconds": 8.9,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 27,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 158.2,
           "moves": [
             [
               464,
-              174.2
+              179.8
             ],
             [
               1340,
-              67.1
+              50
             ]
           ],
           "stays": [],
@@ -119,18 +266,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 2438,
+          "load": 2,
+          "fps": {
+            "median": 15,
+            "worst": 1,
+            "longestMs": 1050,
+            "pressMs": 4,
+            "steps": 121,
+            "frames": 108,
+            "seconds": 8.9,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 178.9,
           "moves": [
             [
               464,
-              165.9
+              167.5
             ],
             [
               1340,
-              65.6
+              51.3
             ]
           ],
           "stays": [],
@@ -138,7 +301,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 1195,
+          "load": 1.9,
+          "fps": {
+            "median": 14,
+            "worst": 1,
+            "longestMs": 1033,
+            "pressMs": 5,
+            "steps": 121,
+            "frames": 108,
+            "seconds": 9,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -146,56 +325,42 @@
       "function": 4,
       "model": "omr/9397-1 Logging Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 1823,
+      "load": 1.8,
+      "fps": {
+        "median": 33,
+        "worst": 7,
+        "longestMs": 500,
+        "pressMs": 119,
+        "steps": 324,
+        "frames": 310,
+        "seconds": 10.6,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 52,
       "runs": [
         {
-          "controlMoved": 92.4,
+          "controlMoved": 93.3,
           "moves": [
             [
               813,
-              79.2
+              57.3
             ],
             [
               510,
-              86.5
+              49.8
             ],
             [
               142,
-              24.8
+              11.3
             ],
             [
               121,
-              21.1
-            ],
-            [
-              125,
-              8.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 91.5,
-          "moves": [
-            [
-              813,
-              85.9
-            ],
-            [
-              510,
-              92.9
-            ],
-            [
-              142,
-              25.1
-            ],
-            [
-              121,
-              21.5
+              17.6
             ],
             [
               125,
@@ -207,30 +372,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1518,
+          "load": 2,
+          "fps": {
+            "median": 33,
+            "worst": 7,
+            "longestMs": 500,
+            "pressMs": 119,
+            "steps": 324,
+            "frames": 310,
+            "seconds": 10.6,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 93.5,
+          "controlMoved": 93.7,
           "moves": [
             [
               813,
-              72
+              57.7
             ],
             [
               510,
-              83.1
+              50.2
             ],
             [
               142,
-              24.9
+              10.2
             ],
             [
               121,
-              21.2
+              15.4
             ],
             [
               125,
-              8.9
+              15.5
             ]
           ],
           "stays": [],
@@ -238,6 +419,69 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1501,
+          "load": 2,
+          "fps": {
+            "median": 26,
+            "worst": 7,
+            "longestMs": 717,
+            "pressMs": 122,
+            "steps": 313,
+            "frames": 299,
+            "seconds": 11.3,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 93.2,
+          "moves": [
+            [
+              813,
+              72
+            ],
+            [
+              510,
+              80.6
+            ],
+            [
+              142,
+              24
+            ],
+            [
+              121,
+              39.6
+            ],
+            [
+              125,
+              21.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1823,
+          "load": 1.8,
+          "fps": {
+            "median": 15,
+            "worst": 5,
+            "longestMs": 783,
+            "pressMs": 0,
+            "steps": 221,
+            "frames": 207,
+            "seconds": 15.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -246,21 +490,38 @@
       "function": 5,
       "model": "omr/9397-1 Logging Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 1037,
+      "load": 1.9,
+      "fps": {
+        "median": 21,
+        "worst": 1,
+        "longestMs": 1450,
+        "pressMs": 131,
+        "steps": 174,
+        "frames": 187,
+        "seconds": 9.8,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 39,
       "runs": [
         {
-          "controlMoved": 152.2,
+          "controlMoved": 178.7,
           "moves": [
             [
               22,
-              171.5
+              172.2
             ],
             [
               778,
-              176.9
+              178.3
             ],
             [
               779,
-              20
+              19.9
             ],
             [
               790,
@@ -277,18 +538,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 968,
+          "load": 1.8,
+          "fps": {
+            "median": 21,
+            "worst": 1,
+            "longestMs": 1450,
+            "pressMs": 131,
+            "steps": 174,
+            "frames": 187,
+            "seconds": 9.8,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 172.7,
+          "controlMoved": 160.2,
           "moves": [
             [
               22,
-              171.7
+              177.1
             ],
             [
               778,
-              178.2
+              163.3
             ],
             [
               779,
@@ -296,7 +573,7 @@
             ],
             [
               790,
-              19.7
+              20
             ]
           ],
           "stays": [
@@ -309,18 +586,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 934,
+          "load": 2,
+          "fps": {
+            "median": 21,
+            "worst": 1,
+            "longestMs": 1417,
+            "pressMs": 133,
+            "steps": 176,
+            "frames": 189,
+            "seconds": 9.8,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 169.1,
+          "controlMoved": 174.2,
           "moves": [
             [
               22,
-              169.7
+              155.2
             ],
             [
               778,
-              172.6
+              178.3
             ],
             [
               779,
@@ -328,7 +621,7 @@
             ],
             [
               790,
-              20
+              19.8
             ]
           ],
           "stays": [
@@ -341,6 +634,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1037,
+          "load": 1.9,
+          "fps": {
+            "median": 18,
+            "worst": 1,
+            "longestMs": 1750,
+            "pressMs": 0,
+            "steps": 155,
+            "frames": 167,
+            "seconds": 10.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -349,35 +658,100 @@
       "function": 6,
       "model": "omr/9397-1 Logging Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 423,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 13,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 168.1,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 302,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.7,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 423,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 13,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.6,
+          "controlMoved": 178.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 419,
+          "load": 1.6,
+          "fps": {
+            "median": 55,
+            "worst": 30,
+            "longestMs": 433,
+            "pressMs": 0,
+            "steps": 285,
+            "frames": 285,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

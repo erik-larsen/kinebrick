@@ -1,24 +1,41 @@
 {
   "set": "8204-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T15:56:21.623Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:13:53.676Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8204-1 Sky Flyer 1.mpd",
       "verdict": "plays",
+      "freezeMs": 88,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 168.4,
           "moves": [
             [
               25,
-              180
+              168.4
             ],
             [
               10,
-              179.9
+              168.4
             ]
           ],
           "stays": [
@@ -31,18 +48,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 88,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 174,
           "moves": [
             [
               25,
-              180
+              168.2
             ],
             [
               10,
-              180
+              168.2
             ]
           ],
           "stays": [
@@ -55,6 +88,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 50,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,8 +1,8 @@
 {
   "set": "8208-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:37.564Z",
-  "load": 3.7,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:26:24.076Z",
+  "load": 3.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 49,
-  "seconds": 20,
+  "seconds": 25,
   "functions": [
     {
       "function": 2,
       "does": "Both wheels roll freely: the front one on an axle between the fork's two toggle joints, the rear one on an axle at the back of the frame; nothing is driven, and the cams of the engine are fixed.",
       "verdict": "shown",
-      "msOneCall": 4,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 229,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.97,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 5,
       "msNextCall": 1,
       "msPerStep": 0,
       "time": {
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 16,
-          "msOneCall": 4,
+          "ms": 17,
+          "msOneCall": 5,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -49,7 +63,7 @@
           "went": -1.5,
           "ms": 8,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -58,7 +72,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 8,
+          "ms": 7,
           "msOneCall": 0,
           "msNextCall": 1,
           "stops": [],
@@ -70,8 +84,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 8,
-          "msOneCall": 0,
-          "msNextCall": 0,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -82,6 +96,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 229,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -118,6 +146,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 189,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -152,5 +194,28 @@
       ],
       "seconds": 20
     }
-  ]
+  ],
+  "roll": {
+    "part": 44,
+    "name": "32039.dat",
+    "way": [
+      0.887,
+      -0.461
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 17,
+    "steps": 211,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 0.98,
+    "load": 3.6,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 173.954,
+    "caughtUp": true,
+    "ms": 4011
+  }
 }

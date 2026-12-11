@@ -1,28 +1,45 @@
 {
   "set": "42072-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:02:08.615Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:00:39.732Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42072-1 WHACK!.mpd",
       "verdict": "plays",
+      "freezeMs": 49,
+      "load": 2.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.5,
+          "controlMoved": 173.4,
           "moves": [
             [
               70,
-              173.5
+              173.4
             ],
             [
               113,
-              173.5
+              167.4
             ],
             [
               114,
-              173.5
+              167.4
             ]
           ],
           "stays": [
@@ -35,22 +52,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 31,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 167.5,
+          "controlMoved": 168.1,
           "moves": [
             [
               70,
-              167.5
+              168.1
             ],
             [
               113,
-              167.5
+              168.1
             ],
             [
               114,
-              167.5
+              168.1
             ]
           ],
           "stays": [
@@ -63,6 +96,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 49,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -71,13 +120,30 @@
       "function": 2,
       "model": "omr/42072-1 WHACK!.mpd",
       "verdict": "plays",
+      "freezeMs": 61,
+      "load": 2.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 180,
           "moves": [
             [
               71,
-              174.1
+              180
             ]
           ],
           "stays": [],
@@ -85,6 +151,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -100,43 +182,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        }
-      ]
-    },
-    {
-      "function": 3,
-      "model": "omr/42072-1 WHACK!.mpd",
-      "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 12.3,
-          "moves": [
-            [
-              52,
-              12.3
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 12.5,
-          "moves": [
-            [
-              52,
-              12.5
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 61,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

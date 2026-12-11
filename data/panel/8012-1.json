@@ -1,36 +1,53 @@
 {
   "set": "8012-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:27:43.724Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:28:09.673Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
+      "freezeMs": 164,
+      "load": 1.5,
+      "fps": {
+        "median": 59,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 10,
+        "steps": 347,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 54.3,
+          "controlMoved": 59.8,
           "moves": [
             [
               95,
-              54.3
+              59.5
             ],
             [
               90,
-              67.9
+              74.3
             ],
             [
               83,
-              67.9
+              74.3
             ],
             [
               3847,
-              201.2
+              217.5
             ],
             [
               3851,
-              232.8
+              276.3
             ]
           ],
           "stays": [
@@ -51,30 +68,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 164,
+          "load": 1.5,
+          "fps": {
+            "median": 59,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 347,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 59.1,
+          "controlMoved": 59.8,
           "moves": [
             [
               95,
-              59.1
+              59.8
             ],
             [
               90,
-              73.8
+              74.7
             ],
             [
               83,
-              73.8
+              74.7
             ],
             [
               3847,
-              216.3
+              218.5
             ],
             [
               3851,
-              250.3
+              277.5
             ]
           ],
           "stays": [
@@ -95,6 +128,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 92,
+          "load": 1.4,
+          "fps": {
+            "median": 59,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 3,
+            "steps": 345,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -103,17 +152,78 @@
       "function": 2,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
+      "freezeMs": 90,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 5,
+        "steps": 329,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
+        {
+          "controlMoved": 101.5,
+          "moves": [
+            [
+              3456,
+              266.5
+            ],
+            [
+              3441,
+              438.9
+            ]
+          ],
+          "stays": [
+            [
+              90,
+              0
+            ],
+            [
+              3847,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 90,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 329,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 101.3,
           "moves": [
             [
               3456,
-              278.4
+              265.9
             ],
             [
               3441,
-              458.7
+              437.9
             ]
           ],
           "stays": [
@@ -130,34 +240,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 99.7,
-          "moves": [
-            [
-              3456,
-              275.2
-            ],
-            [
-              3441,
-              453.4
-            ]
-          ],
-          "stays": [
-            [
-              90,
-              0
-            ],
-            [
-              3847,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 79,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 329,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -167,13 +265,30 @@
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p3083)",
+      "freezeMs": 102,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 12,
+        "steps": 323,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 198.8,
+          "controlMoved": 205.6,
           "moves": [
             [
               3851,
-              133.2
+              137.7
             ],
             [
               3083,
@@ -185,14 +300,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 85,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 12,
+            "steps": 323,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p3083)"
         },
         {
-          "controlMoved": 198.3,
+          "controlMoved": 199.9,
           "moves": [
             [
               3851,
-              132.8
+              133.9
             ],
             [
               3083,
@@ -204,6 +335,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 102,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 324,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p3083)"
         }
       ]
@@ -212,25 +359,74 @@
       "function": 6,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
+      "freezeMs": 99,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 3,
+        "steps": 324,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 126.9,
+          "controlMoved": 167.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 99,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 324,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 125.5,
+          "controlMoved": 173.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 82,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 324,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

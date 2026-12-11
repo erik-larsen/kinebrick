@@ -1,28 +1,105 @@
 {
   "set": "9394-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:48:56.568Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T17:31:34.053Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/9394-1 Jet Plane.mpd",
       "verdict": "plays",
+      "freezeMs": 209,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 52,
+        "longestMs": 100,
+        "pressMs": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 177.2,
+          "controlMoved": 174.7,
           "moves": [
             [
               79,
-              177.2
+              174.7
             ],
             [
               85,
-              168.4
+              164
             ],
             [
               281,
-              174.3
+              174.1
+            ],
+            [
+              157,
+              57.7
+            ],
+            [
+              383,
+              55
+            ],
+            [
+              315,
+              80.9
+            ],
+            [
+              325,
+              80.9
+            ]
+          ],
+          "stays": [
+            [
+              72,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 209,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 100,
+            "pressMs": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 176.5,
+          "moves": [
+            [
+              79,
+              176.5
+            ],
+            [
+              85,
+              169.7
+            ],
+            [
+              281,
+              174.5
             ],
             [
               157,
@@ -30,15 +107,15 @@
             ],
             [
               383,
-              54.9
+              54.7
             ],
             [
               315,
-              80.8
+              80.5
             ],
             [
               325,
-              80.8
+              80.5
             ]
           ],
           "stays": [
@@ -51,50 +128,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 175.9,
-          "moves": [
-            [
-              79,
-              175.9
-            ],
-            [
-              85,
-              167.8
-            ],
-            [
-              281,
-              173.6
-            ],
-            [
-              157,
-              57.8
-            ],
-            [
-              383,
-              55.1
-            ],
-            [
-              315,
-              81.1
-            ],
-            [
-              325,
-              81.1
-            ]
-          ],
-          "stays": [
-            [
-              72,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 118,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 50,
+            "longestMs": 117,
+            "pressMs": 42,
+            "steps": 312,
+            "frames": 311,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -103,13 +152,30 @@
       "function": 2,
       "model": "omr/9394-1 Jet Plane.mpd",
       "verdict": "plays",
+      "freezeMs": 1008,
+      "load": 1.3,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 100,
+        "pressMs": 32,
+        "steps": 313,
+        "frames": 311,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 162.1,
+          "controlMoved": 162.3,
           "moves": [
             [
               28,
-              162.1
+              162.3
             ],
             [
               35,
@@ -150,14 +216,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 139,
+          "load": 1.4,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 100,
+            "pressMs": 32,
+            "steps": 313,
+            "frames": 311,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 171.9,
+          "controlMoved": 162,
           "moves": [
             [
               28,
-              171.9
+              162
             ],
             [
               35,
@@ -173,19 +255,19 @@
             ],
             [
               253,
-              87.5
+              87
             ],
             [
               257,
-              84.5
+              87
             ],
             [
               263,
-              84.2
+              87.1
             ],
             [
               268,
-              83.9
+              87.1
             ]
           ],
           "stays": [
@@ -198,6 +280,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1008,
+          "load": 1.3,
+          "fps": {
+            "median": 57,
+            "worst": 56,
+            "longestMs": 100,
+            "pressMs": 42,
+            "steps": 312,
+            "frames": 310,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -206,13 +304,30 @@
       "function": 4,
       "model": "omr/9394-1 Jet Plane.mpd",
       "verdict": "plays",
+      "freezeMs": 1096,
+      "load": 1.3,
+      "fps": {
+        "median": 14,
+        "worst": 10,
+        "longestMs": 183,
+        "pressMs": 45,
+        "steps": 1850,
+        "frames": 176,
+        "seconds": 13.2,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 32,
       "runs": [
         {
-          "controlMoved": 25.5,
+          "controlMoved": 28.6,
           "moves": [
             [
               196,
-              9.8
+              9.9
             ],
             [
               305,
@@ -220,19 +335,19 @@
             ],
             [
               308,
-              9.6
+              9.7
             ],
             [
               244,
-              28.3
+              27.7
             ],
             [
               541,
-              25.2
+              28.9
             ],
             [
               546,
-              28.5
+              29
             ]
           ],
           "stays": [
@@ -245,14 +360,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1096,
+          "load": 1.3,
+          "fps": {
+            "median": 14,
+            "worst": 10,
+            "longestMs": 183,
+            "pressMs": 45,
+            "steps": 1850,
+            "frames": 176,
+            "seconds": 13.2,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 28.3,
+          "controlMoved": 25.1,
           "moves": [
             [
               196,
-              9.9
+              10
             ],
             [
               305,
@@ -260,15 +391,15 @@
             ],
             [
               308,
-              9.8
+              9.7
             ],
             [
               244,
-              28.6
+              28.3
             ],
             [
               541,
-              28.8
+              28.6
             ],
             [
               546,
@@ -285,6 +416,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 129,
+          "load": 1.2,
+          "fps": {
+            "median": 14,
+            "worst": 9,
+            "longestMs": 200,
+            "pressMs": 47,
+            "steps": 1886,
+            "frames": 175,
+            "seconds": 13.5,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -293,6 +440,23 @@
       "function": 5,
       "model": "omr/9394-1 Jet Plane.mpd",
       "verdict": "plays",
+      "freezeMs": 132,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 36,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 168.1,
@@ -302,16 +466,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 132,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 36,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 167.5,
+          "controlMoved": 167.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 121,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 44,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

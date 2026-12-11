@@ -1,52 +1,69 @@
 {
   "set": "8416-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:12:04.595Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T16:38:52.061Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 3,
       "model": "omr/8416-1 Forklift.mpd",
       "verdict": "plays",
+      "freezeMs": 201,
+      "load": 1.3,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 22,
+        "steps": 323,
+        "frames": 312,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 82,
+          "controlMoved": 80.5,
           "moves": [
             [
               639,
-              82
+              80.4
             ],
             [
               414,
-              82
+              80.4
             ],
             [
               399,
-              136.7
+              134
             ],
             [
               396,
-              136.7
+              134
             ],
             [
               383,
-              24.9
+              24.4
             ],
             [
               366,
-              36.2
+              35.6
             ],
             [
               372,
-              36.2
+              35.6
             ],
             [
               712,
-              41.7
+              40.9
             ],
             [
               708,
-              41.7
+              40.9
             ]
           ],
           "stays": [
@@ -63,46 +80,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 201,
+          "load": 1.3,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 22,
+            "steps": 323,
+            "frames": 312,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 79.8,
+          "controlMoved": 82.3,
           "moves": [
             [
               639,
-              79.8
+              80.7
             ],
             [
               414,
-              79.8
+              80.7
             ],
             [
               399,
-              137.4
+              134.4
             ],
             [
               396,
-              137.4
+              134.4
             ],
             [
               383,
-              25
+              24.5
             ],
             [
               366,
-              36.4
+              35.7
             ],
             [
               372,
-              36.4
+              35.7
             ],
             [
               712,
-              41.9
+              41.1
             ],
             [
               708,
-              41.9
+              41.1
             ]
           ],
           "stays": [
@@ -119,6 +152,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 122,
+          "load": 1.3,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 12,
+            "steps": 324,
+            "frames": 312,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -127,44 +176,24 @@
       "function": 4,
       "model": "omr/8416-1 Forklift.mpd",
       "verdict": "plays",
+      "freezeMs": 118,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 1,
+        "steps": 315,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 174.1,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 173.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        }
-      ]
-    },
-    {
-      "function": 5,
-      "model": "omr/8416-1 Forklift.mpd",
-      "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 179.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 180,
           "moves": [],
@@ -173,6 +202,124 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 110,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 1,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 118,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 13,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/8416-1 Forklift.mpd",
+      "verdict": "plays",
+      "freezeMs": 117,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 179.6,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 117,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 96,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

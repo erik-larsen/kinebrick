@@ -1,36 +1,53 @@
 {
   "set": "42022-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T02:57:38.340Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T12:31:11.894Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42022-1 Hot Rod.mpd",
       "verdict": "plays",
+      "freezeMs": 138,
+      "load": 1.2,
+      "fps": {
+        "median": 50,
+        "worst": 49,
+        "longestMs": 67,
+        "pressMs": 24,
+        "steps": 286,
+        "frames": 267,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 36.7,
+          "controlMoved": 49.7,
           "moves": [
             [
               140,
-              22
+              27.8
             ],
             [
               169,
-              22
+              27.8
             ],
             [
               61,
-              15.5
+              18.9
             ],
             [
               205,
-              21.3
+              26
             ],
             [
               206,
-              21.3
+              26
             ]
           ],
           "stays": [
@@ -47,30 +64,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 138,
+          "load": 1.2,
+          "fps": {
+            "median": 50,
+            "worst": 49,
+            "longestMs": 67,
+            "pressMs": 24,
+            "steps": 286,
+            "frames": 267,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 49,
+          "controlMoved": 49.8,
           "moves": [
             [
               140,
-              21.5
+              27.8
             ],
             [
               169,
-              21.5
+              27.8
             ],
             [
               61,
-              15.1
+              18.9
             ],
             [
               205,
-              20.8
+              25.9
             ],
             [
               206,
-              20.8
+              25.9
             ]
           ],
           "stays": [
@@ -87,6 +120,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 1.1,
+          "fps": {
+            "median": 52,
+            "worst": 49,
+            "longestMs": 67,
+            "pressMs": 14,
+            "steps": 296,
+            "frames": 277,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -95,29 +144,46 @@
       "function": 2,
       "model": "omr/42022-1 Hot Rod.mpd",
       "verdict": "plays",
+      "freezeMs": 77,
+      "load": 0.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.7,
+          "controlMoved": 173.7,
           "moves": [
             [
               231,
-              174.7
+              173.7
             ],
             [
               340,
-              174.7
+              173.7
             ],
             [
               297,
-              174.7
+              173.7
             ],
             [
               299,
-              25.7
+              25.3
             ],
             [
               303,
-              25.7
+              25.3
             ],
             [
               314,
@@ -134,30 +200,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.5,
+          "controlMoved": 179.4,
           "moves": [
             [
               231,
-              173.5
+              179.4
             ],
             [
               340,
-              173.5
+              173.9
             ],
             [
               297,
-              173.5
+              173.9
             ],
             [
               299,
-              25.3
+              25.7
             ],
             [
               303,
-              25.3
+              25.7
             ],
             [
               314,
@@ -174,6 +256,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 77,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -182,25 +280,74 @@
       "function": 3,
       "model": "omr/42022-1 Hot Rod.mpd",
       "verdict": "plays",
+      "freezeMs": 84,
+      "load": 0.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 0.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.3,
+          "controlMoved": 174.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 65,
+          "load": 0.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.3,
+          "controlMoved": 174.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 84,
+          "load": 0.8,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 0.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -209,25 +356,42 @@
       "function": 4,
       "model": "omr/42022-1 Hot Rod.mpd",
       "verdict": "plays",
+      "freezeMs": 79,
+      "load": 1,
+      "fps": {
+        "median": 55,
+        "worst": 54,
+        "longestMs": 67,
+        "pressMs": 5,
+        "steps": 303,
+        "frames": 293,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 176,
+          "controlMoved": 176.8,
           "moves": [
             [
               399,
-              162
+              160.8
             ],
             [
               402,
-              160.4
+              160.8
             ],
             [
               397,
-              45.8
+              45.9
             ],
             [
               368,
-              163
+              160.9
             ]
           ],
           "stays": [],
@@ -235,26 +399,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 79,
+          "load": 1,
+          "fps": {
+            "median": 55,
+            "worst": 54,
+            "longestMs": 67,
+            "pressMs": 5,
+            "steps": 303,
+            "frames": 293,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 175.9,
+          "controlMoved": 176.9,
           "moves": [
             [
               399,
-              162
+              160.8
             ],
             [
               402,
-              162
+              160.8
             ],
             [
               397,
-              46.1
+              45.9
             ],
             [
               368,
-              163
+              160.9
             ]
           ],
           "stays": [],
@@ -262,6 +442,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 1.1,
+          "fps": {
+            "median": 54,
+            "worst": 54,
+            "longestMs": 67,
+            "pressMs": 5,
+            "steps": 301,
+            "frames": 291,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

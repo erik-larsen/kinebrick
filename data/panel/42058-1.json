@@ -1,28 +1,45 @@
 {
   "set": "42058-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:39:51.531Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:35:16.377Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42058-1 Stunt Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 117,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 173.4,
           "moves": [
             [
               18,
-              174
+              167.9
             ],
             [
               21,
-              174
+              167.9
             ],
             [
               17,
-              174
+              167.9
             ]
           ],
           "stays": [],
@@ -30,22 +47,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 117,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.5,
+          "controlMoved": 173.6,
           "moves": [
             [
               18,
-              174.5
+              173.6
             ],
             [
               21,
-              174.5
+              173.6
             ],
             [
               17,
-              174.5
+              173.6
             ]
           ],
           "stays": [],
@@ -53,6 +86,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 86,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -61,6 +110,23 @@
       "function": 3,
       "model": "omr/42058-1 Stunt Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 78,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 179.9,
@@ -70,16 +136,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 78,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 180,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 78,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

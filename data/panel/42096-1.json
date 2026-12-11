@@ -1,40 +1,57 @@
 {
   "set": "42096-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:13:58.679Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:33:01.140Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42096-1 Porsche 911 RSR.mpd",
       "verdict": "plays",
+      "freezeMs": 373,
+      "load": 1.6,
+      "fps": {
+        "median": 48,
+        "worst": 44,
+        "longestMs": 83,
+        "pressMs": 39,
+        "steps": 370,
+        "frames": 370,
+        "seconds": 7.8,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 20,
       "runs": [
         {
-          "controlMoved": 163.7,
+          "controlMoved": 173.5,
           "moves": [
             [
               6,
-              177.2
+              179.6
             ],
             [
               47,
-              174.1
+              173.6
             ],
             [
               404,
-              169.4
+              167.3
             ],
             [
               387,
-              28.8
-            ],
-            [
-              391,
               28.9
             ],
             [
+              391,
+              28.8
+            ],
+            [
               395,
-              28.7
+              28.9
             ]
           ],
           "stays": [
@@ -51,34 +68,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 373,
+          "load": 1.6,
+          "fps": {
+            "median": 48,
+            "worst": 43,
+            "longestMs": 117,
+            "pressMs": 42,
+            "steps": 369,
+            "frames": 369,
+            "seconds": 7.7,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 154.1,
+          "controlMoved": 175.6,
           "moves": [
             [
               6,
-              155.7
+              177.7
             ],
             [
               47,
-              168.7
+              172.4
             ],
             [
               404,
-              161.1
+              177.1
             ],
             [
               387,
-              28.6
+              28.5
             ],
             [
               391,
-              29
+              28.6
             ],
             [
               395,
-              27.9
+              29
             ]
           ],
           "stays": [
@@ -95,6 +128,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 369,
+          "load": 1.7,
+          "fps": {
+            "median": 48,
+            "worst": 44,
+            "longestMs": 83,
+            "pressMs": 39,
+            "steps": 370,
+            "frames": 370,
+            "seconds": 7.8,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -103,29 +152,46 @@
       "function": 2,
       "model": "omr/42096-1 Porsche 911 RSR.mpd",
       "verdict": "plays",
+      "freezeMs": 342,
+      "load": 1.7,
+      "fps": {
+        "median": 40,
+        "worst": 32,
+        "longestMs": 350,
+        "pressMs": 38,
+        "steps": 327,
+        "frames": 313,
+        "seconds": 8.3,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 34,
       "runs": [
         {
-          "controlMoved": 84.7,
+          "controlMoved": 84.8,
           "moves": [
             [
               264,
-              29.2
+              29.3
             ],
             [
               192,
-              17.9
+              25.3
             ],
             [
               182,
-              3.5
+              5.8
             ],
             [
               199,
-              3.5
+              9.8
             ],
             [
               204,
-              1.9
+              9.7
             ]
           ],
           "stays": [
@@ -138,42 +204,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 84.3,
-          "moves": [
-            [
-              264,
-              29
-            ],
-            [
-              192,
-              18.6
-            ],
-            [
-              182,
-              3.9
-            ],
-            [
-              199,
-              4.3
-            ],
-            [
-              204,
-              4.3
-            ]
-          ],
-          "stays": [
-            [
-              404,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 342,
+          "load": 1.7,
+          "fps": {
+            "median": 40,
+            "worst": 32,
+            "longestMs": 350,
+            "pressMs": 38,
+            "steps": 327,
+            "frames": 313,
+            "seconds": 8.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -181,23 +227,23 @@
           "moves": [
             [
               264,
-              50.1
+              29.3
             ],
             [
               192,
-              28.5
+              29.1
             ],
             [
               182,
-              4.2
+              6.6
             ],
             [
               199,
-              4.8
+              9.7
             ],
             [
               204,
-              3.1
+              9.7
             ]
           ],
           "stays": [
@@ -210,6 +256,74 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 285,
+          "load": 1.7,
+          "fps": {
+            "median": 41,
+            "worst": 30,
+            "longestMs": 333,
+            "pressMs": 39,
+            "steps": 330,
+            "frames": 316,
+            "seconds": 8.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 84.8,
+          "moves": [
+            [
+              264,
+              29.3
+            ],
+            [
+              192,
+              24.7
+            ],
+            [
+              182,
+              6.4
+            ],
+            [
+              199,
+              10.8
+            ],
+            [
+              204,
+              9.1
+            ]
+          ],
+          "stays": [
+            [
+              404,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 303,
+          "load": 1.9,
+          "fps": {
+            "median": 34,
+            "worst": 25,
+            "longestMs": 467,
+            "pressMs": 0,
+            "steps": 323,
+            "frames": 308,
+            "seconds": 9.2,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -218,9 +332,26 @@
       "function": 3,
       "model": "omr/42096-1 Porsche 911 RSR.mpd",
       "verdict": "plays",
+      "freezeMs": 448,
+      "load": 1.8,
+      "fps": {
+        "median": 45,
+        "worst": 44,
+        "longestMs": 83,
+        "pressMs": 4,
+        "steps": 272,
+        "frames": 245,
+        "seconds": 5.5,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 67.4,
+          "controlMoved": 67.7,
           "moves": [],
           "stays": [
             [
@@ -232,10 +363,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 295,
+          "load": 1.9,
+          "fps": {
+            "median": 45,
+            "worst": 44,
+            "longestMs": 83,
+            "pressMs": 4,
+            "steps": 272,
+            "frames": 245,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 67,
+          "controlMoved": 67.7,
           "moves": [],
           "stays": [
             [
@@ -247,10 +394,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 448,
+          "load": 1.8,
+          "fps": {
+            "median": 45,
+            "worst": 44,
+            "longestMs": 67,
+            "pressMs": 13,
+            "steps": 275,
+            "frames": 248,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 67.5,
+          "controlMoved": 67.7,
           "moves": [],
           "stays": [
             [
@@ -262,6 +425,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 446,
+          "load": 2,
+          "fps": {
+            "median": 44,
+            "worst": 19,
+            "longestMs": 350,
+            "pressMs": 230,
+            "steps": 259,
+            "frames": 232,
+            "seconds": 5.8,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -270,25 +449,74 @@
       "function": 4,
       "model": "omr/42096-1 Porsche 911 RSR.mpd",
       "verdict": "plays",
+      "freezeMs": 469,
+      "load": 2.1,
+      "fps": {
+        "median": 60,
+        "worst": 51,
+        "longestMs": 100,
+        "pressMs": 20,
+        "steps": 345,
+        "frames": 303,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 8.5,
+          "controlMoved": 8.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 469,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 51,
+            "longestMs": 100,
+            "pressMs": 20,
+            "steps": 345,
+            "frames": 303,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 9,
+          "controlMoved": 8.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 462,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 49,
+            "longestMs": 83,
+            "pressMs": 23,
+            "steps": 343,
+            "frames": 309,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

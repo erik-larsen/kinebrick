@@ -1,32 +1,49 @@
 {
   "set": "42071-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:01:24.393Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T14:00:09.876Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42071-1 Dozer Compactor.mpd",
       "verdict": "plays",
+      "freezeMs": 59,
+      "load": 3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 333,
+        "frames": 321,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 75.7,
+          "controlMoved": 77.1,
           "moves": [
             [
               20,
-              44.3
+              43.3
             ],
             [
               22,
-              31.6
+              31
             ],
             [
               145,
-              115
+              112.7
             ],
             [
               139,
-              77
+              75.5
             ]
           ],
           "stays": [
@@ -39,14 +56,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 39,
+          "load": 2.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 333,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 76.6,
+          "controlMoved": 77.2,
           "moves": [
             [
               20,
-              43.9
+              43.8
             ],
             [
               22,
@@ -54,11 +87,11 @@
             ],
             [
               145,
-              114
+              113.9
             ],
             [
               139,
-              76.4
+              76.3
             ]
           ],
           "stays": [
@@ -71,6 +104,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 59,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 333,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -79,13 +128,30 @@
       "function": 2,
       "model": "omr/42071-1 Dozer Compactor.mpd",
       "verdict": "plays",
+      "freezeMs": 61,
+      "load": 2.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 4,
+        "steps": 320,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 173.7,
           "moves": [
             [
               118,
-              174
+              173.7
             ],
             [
               124,
@@ -110,26 +176,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 54,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 8,
+            "steps": 319,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 174.1,
           "moves": [
             [
               118,
-              174
+              174.1
             ],
             [
               124,
-              50.6
+              50.9
             ],
             [
               122,
-              50.6
+              50.9
             ],
             [
               145,
-              86.4
+              86.9
             ]
           ],
           "stays": [
@@ -142,6 +224,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 2.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 320,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -150,25 +248,74 @@
       "function": 3,
       "model": "omr/42071-1 Dozer Compactor.mpd",
       "verdict": "plays",
+      "freezeMs": 54,
+      "load": 2.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 179.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 54,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.4,
+          "controlMoved": 179.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 48,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

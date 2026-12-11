@@ -1,36 +1,53 @@
 {
   "set": "1972-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T02:49:21.323Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T12:19:45.227Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/1972-Go-Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 125,
+      "load": 2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 339,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 58.1,
+          "controlMoved": 58.5,
           "moves": [
             [
               58,
-              20.9
+              19.9
             ],
             [
               41,
-              30.3
+              28.7
             ],
             [
               42,
-              30.3
+              28.7
             ],
             [
               43,
-              41.9
+              39.8
             ],
             [
               44,
-              41.9
+              39.8
             ]
           ],
           "stays": [
@@ -47,30 +64,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 125,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 339,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 57.3,
+          "controlMoved": 58.6,
           "moves": [
             [
               58,
-              20.9
+              19.6
             ],
             [
               41,
-              30.3
+              28.4
             ],
             [
               42,
-              30.3
+              28.4
             ],
             [
               43,
-              41.9
+              39.3
             ],
             [
               44,
-              42.7
+              39.3
             ]
           ],
           "stays": [
@@ -87,6 +120,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 70,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 339,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -95,25 +144,74 @@
       "function": 2,
       "model": "models/1972-Go-Kart.mpd",
       "verdict": "plays",
+      "freezeMs": 70,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 174.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 63,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 174.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 70,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

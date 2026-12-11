@@ -1,60 +1,33 @@
 {
   "set": "8024-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:29:12.477Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "87b948c8",
+  "date": "2026-12-11T15:29:38.748Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/8024-Universal Set.mpd",
       "verdict": "plays",
+      "freezeMs": 77,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 331,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 90.3,
-          "moves": [
-            [
-              107,
-              89.2
-            ],
-            [
-              98,
-              15.9
-            ],
-            [
-              37,
-              23
-            ],
-            [
-              52,
-              23
-            ],
-            [
-              39,
-              37.3
-            ],
-            [
-              54,
-              37.3
-            ]
-          ],
-          "stays": [
-            [
-              16,
-              0
-            ],
-            [
-              45,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 89.8,
           "moves": [
             [
               107,
@@ -66,19 +39,19 @@
             ],
             [
               37,
-              23.1
+              23
             ],
             [
               52,
-              23.1
+              23
             ],
             [
               39,
-              37.5
+              37.3
             ],
             [
               54,
-              37.5
+              37.3
             ]
           ],
           "stays": [
@@ -95,6 +68,82 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 77,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 9,
+            "steps": 335,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 83.2,
+          "moves": [
+            [
+              107,
+              83.2
+            ],
+            [
+              98,
+              14.8
+            ],
+            [
+              37,
+              21.4
+            ],
+            [
+              52,
+              21.4
+            ],
+            [
+              39,
+              34.7
+            ],
+            [
+              54,
+              34.7
+            ]
+          ],
+          "stays": [
+            [
+              16,
+              0
+            ],
+            [
+              45,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 73,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 331,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -103,13 +152,30 @@
       "function": 2,
       "model": "models/8024-Universal Set.mpd",
       "verdict": "plays",
+      "freezeMs": 86,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 173.6,
           "moves": [
             [
               17,
-              180
+              173.6
             ],
             [
               18,
@@ -125,14 +191,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 86,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.2,
+          "controlMoved": 173.6,
           "moves": [
             [
               17,
-              174.2
+              173.6
             ],
             [
               18,
@@ -148,6 +230,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 72,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -156,17 +254,24 @@
       "function": 3,
       "model": "models/8024-Universal Set.mpd",
       "verdict": "plays",
+      "freezeMs": 87,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 179.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 180,
           "moves": [],
@@ -175,6 +280,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 87,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 83,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

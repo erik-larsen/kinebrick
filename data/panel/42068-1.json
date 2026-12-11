@@ -1,28 +1,45 @@
 {
   "set": "42068-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:57:34.870Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "87b948c8",
+  "date": "2026-12-11T13:47:26.854Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42068-1 Airport Rescue Vehicle.mpd",
       "verdict": "plays",
+      "freezeMs": 256,
+      "load": 2.6,
+      "fps": {
+        "median": 8,
+        "worst": 7,
+        "longestMs": 250,
+        "pressMs": 31,
+        "steps": 171,
+        "frames": 114,
+        "seconds": 15,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
           "controlMoved": 22.1,
           "moves": [
             [
               1065,
-              19.2
+              17.2
             ],
             [
               1071,
-              26.9
+              27.2
             ],
             [
               1069,
-              9.2
+              8.3
             ],
             [
               1075,
@@ -39,22 +56,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 250,
+          "load": 1.5,
+          "fps": {
+            "median": 8,
+            "worst": 7,
+            "longestMs": 250,
+            "pressMs": 31,
+            "steps": 171,
+            "frames": 114,
+            "seconds": 15,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 21.8,
+          "controlMoved": 22.1,
           "moves": [
             [
               1065,
-              19.1
+              17.2
             ],
             [
               1071,
-              26.7
+              27.3
             ],
             [
               1069,
-              9.3
+              8.3
             ],
             [
               1075,
@@ -71,6 +104,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 256,
+          "load": 2.6,
+          "fps": {
+            "median": 8,
+            "worst": 6,
+            "longestMs": 267,
+            "pressMs": 22,
+            "steps": 172,
+            "frames": 115,
+            "seconds": 15,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -79,21 +128,81 @@
       "function": 2,
       "model": "omr/42068-1 Airport Rescue Vehicle.mpd",
       "verdict": "plays",
+      "freezeMs": 169,
+      "load": 2.5,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 22,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.7,
+          "controlMoved": 168.5,
           "moves": [
             [
               52,
-              174.6
+              168.5
             ],
             [
               4,
-              168.3
+              167.1
             ],
             [
               493,
-              172.2
+              167.1
+            ],
+            [
+              496,
+              19.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 169,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 22,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 167.9,
+          "moves": [
+            [
+              52,
+              167.9
+            ],
+            [
+              4,
+              175.1
+            ],
+            [
+              493,
+              175.1
             ],
             [
               496,
@@ -105,33 +214,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174.9,
-          "moves": [
-            [
-              52,
-              174.4
-            ],
-            [
-              4,
-              168
-            ],
-            [
-              493,
-              177.1
-            ],
-            [
-              496,
-              19.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 138,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 21,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -140,21 +238,38 @@
       "function": 4,
       "model": "omr/42068-1 Airport Rescue Vehicle.mpd",
       "verdict": "plays",
+      "freezeMs": 144,
+      "load": 2.2,
+      "fps": {
+        "median": 59,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 21,
+        "steps": 314,
+        "frames": 312,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 169.3,
+          "controlMoved": 174,
           "moves": [
             [
               983,
-              169.3
+              174
             ],
             [
               1000,
-              169.3
+              174
             ],
             [
               1002,
-              75.5
+              77.4
             ]
           ],
           "stays": [
@@ -171,22 +286,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 144,
+          "load": 2.2,
+          "fps": {
+            "median": 59,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 21,
+            "steps": 314,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.3,
+          "controlMoved": 174.7,
           "moves": [
             [
               983,
-              174.3
+              174.7
             ],
             [
               1000,
-              174.3
+              174.7
             ],
             [
               1002,
-              75
+              76.7
             ]
           ],
           "stays": [
@@ -203,6 +334,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 136,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 23,
+            "steps": 315,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -211,25 +358,74 @@
       "function": 8,
       "model": "omr/42068-1 Airport Rescue Vehicle.mpd",
       "verdict": "plays",
+      "freezeMs": 1224,
+      "load": 2.3,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 23,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 168,
+          "controlMoved": 162,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 144,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 23,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 169.4,
+          "controlMoved": 162,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1224,
+          "load": 2.3,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 23,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,8 +1,8 @@
 {
   "set": "8203-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:58:29.814Z",
-  "load": 3.6,
+  "commit": "87b948c8",
+  "date": "2026-12-11T11:14:44.824Z",
+  "load": 2.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 31,
-  "seconds": 50,
+  "seconds": 51,
   "functions": [
     {
       "function": 1,
       "does": "The four wheels roll freely, each on its own pin in the yellow chassis; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 6,
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 202,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 0.95,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 5,
       "msNextCall": 0,
       "msPerStep": 0,
       "time": {
@@ -26,7 +40,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 37
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 13,
-          "msOneCall": 6,
+          "ms": 11,
+          "msOneCall": 5,
           "msNextCall": 0,
           "stops": [],
           "moved": {}
@@ -126,6 +140,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 211,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.96,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -162,6 +190,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 202,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.95,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -198,6 +240,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 220,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -234,6 +290,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 195,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -272,9 +342,23 @@
       "function": 2,
       "does": "The black arm carrying the hose roll cage tilts on the 4-long axle through the middle of the yellow chassis: pressing the cage's nose down lifts the arm's back end, with its yellow hose connectors, off the chassis.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 67,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 0.95,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 6,
       "msNextCall": 1,
-      "msPerStep": 29,
+      "msPerStep": 26,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -285,15 +369,16 @@
       },
       "stop": {
         "control": "p21 6629",
-        "way": 1,
-        "went": 0.047,
-        "asked": 0.05,
+        "way": -1,
+        "went": -0.43,
+        "asked": 0.465,
         "by": [
-          "4/22"
+          "0/21"
         ]
       },
       "stops": [
-        "4/22"
+        "4/22",
+        "0/21"
       ],
       "A": [
         {
@@ -301,8 +386,8 @@
           "way": 1,
           "asked": 0.05,
           "went": 0.047,
-          "ms": 17,
-          "msOneCall": 7,
+          "ms": 15,
+          "msOneCall": 6,
           "msNextCall": 1,
           "stops": [
             "4/22"
@@ -345,12 +430,18 @@
         {
           "control": "p21 6629",
           "way": -1,
-          "asked": 0.43,
+          "asked": 0.465,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": -0.43,
           "ms": 8,
           "msOneCall": 1,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "0/21"
+          ],
           "moved": {
             "p31 32015": [
               44.84,
@@ -393,6 +484,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 67,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.95,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -415,8 +520,8 @@
             }
           ],
           "controlWent": [
-            25.76,
-            24.79
+            25.92,
+            24.95
           ],
           "moved": [
             "p31 32015",
@@ -426,20 +531,20 @@
           ],
           "went": {
             "p31 32015": [
-              44.77,
-              24.79
+              45.05,
+              24.95
             ],
             "p32 32015": [
-              44.77,
-              24.79
+              45.05,
+              24.95
             ],
             "p25 6536": [
-              38.58,
-              24.79
+              38.83,
+              24.95
             ],
             "p26 6536": [
-              38.58,
-              24.79
+              38.83,
+              24.95
             ]
           },
           "staysWent": {
@@ -471,7 +576,7 @@
         {
           "control": "p21 6629",
           "judged": "stands",
-          "why": "stopped at +0.047 rad (4/22); kinds hinge: roll cage"
+          "why": "stopped at +0.047 rad (4/22); -0.43 rad (0/21); kinds hinge: roll cage"
         }
       ],
       "stopVerdict": "shown",
@@ -480,5 +585,6 @@
       },
       "seconds": 10
     }
-  ]
+  ],
+  "roll": null
 }
