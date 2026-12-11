@@ -19,7 +19,13 @@
         ],
         "source": "book: page 542 (the inset: the switch pushed one way)",
         "control": "p3369 58119",
-        "note": "the motor is p3153 58121; everything below marked as motor-driven needs it running"
+        "note": "the motor is p3153 58121; everything below marked as motor-driven needs it running",
+        "skip": "electrical: the switch turns the XL motor on; listed and not checked until electrical functions are in Kinebrick's scope",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 714: the battery switch is electrical; listed with the skip and not checked, by the function-list rule"
+        }
       },
       {
         "does": "The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back.",
@@ -181,12 +187,12 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "8b2834d8",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 178,
+    "date": "2026-12-10",
+    "seconds": 140,
     "counts": {
-      "no": 1,
+      "skipped": 1,
       "partly": 3,
       "works": 6
     },
@@ -447,54 +453,8 @@
     ],
     "functions": [
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "stopped-early",
-        "seconds": 6.5
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "partly",
@@ -521,7 +481,7 @@
             ],
             "p1869 57520": [
               0,
-              3.39e-33
+              0
             ],
             "p418 64178": [
               0,
@@ -586,7 +546,7 @@
             0.5
           ]
         ],
-        "seconds": 8.3
+        "seconds": 7.9
       },
       {
         "result": "partly",
@@ -660,7 +620,7 @@
             0.5
           ]
         ],
-        "seconds": 8
+        "seconds": 5.2
       },
       {
         "result": "partly",
@@ -724,6 +684,9 @@
             ]
           ]
         ],
+        "why": [
+          "p3250 6641, worked first, went -0.51 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat"
+        ],
         "stop": [
           [
             "limit",
@@ -753,7 +716,7 @@
             0.5
           ]
         ],
-        "seconds": 11.3
+        "seconds": 12.7
       },
       {
         "result": "works",
@@ -807,7 +770,7 @@
             ]
           ]
         ],
-        "seconds": 14.6
+        "seconds": 13.8
       },
       {
         "result": "works",
@@ -821,7 +784,7 @@
           {
             "p1710 18947": [
               0,
-              1.61e-53
+              0
             ]
           }
         ],
@@ -873,7 +836,7 @@
             0.5
           ]
         ],
-        "seconds": 8.3
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -903,7 +866,7 @@
             ],
             "p418 64178": [
               0,
-              1.19e-56
+              1.83e-57
             ]
           }
         ],
@@ -937,7 +900,7 @@
             "limit"
           ]
         ],
-        "seconds": 29.4
+        "seconds": 24.3
       },
       {
         "result": "works",
@@ -1027,7 +990,7 @@
             0.93
           ]
         ],
-        "seconds": 12.7
+        "seconds": 8.6
       },
       {
         "result": "works",
@@ -1104,7 +1067,7 @@
             1.2
           ]
         ],
-        "seconds": 12.1
+        "seconds": 8.8
       },
       {
         "result": "works",
@@ -1222,16 +1185,16 @@
           [],
           []
         ],
-        "seconds": 60.2
+        "seconds": 49
       }
     ],
-    "peak": 1656,
+    "peak": 1527,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d07320bd2c44f8dbe5ac939b4f155d6177830c4daf0358cd2462d9785c05a755"
+      "readings": "4b9155c3a3d84a197bce6c33b8b3f76a7e9d1e36eb2c28f8aa3c0d2fb610ced5"
     }
   }
 }

@@ -26,7 +26,18 @@ const trains = process.argv.includes('--trains');
 const SETS_DIR = trains ? join('data', 'trains') : join('data', 'sets');
 const VIEWER_DIR = join('data', 'viewer');
 // The viewer sweep's record of a set, if it has been swept (decisions 257 and 258).
-type Swept = { date: string; commit: string; functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string }[] };
+// The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the page needs them.
+type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
+type Swept = { date: string; commit: string; functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null };
+// The Mechanisms card's test's record of a set (scripts/drags/panel.ts), for its Play rows' frames.
+const PANEL_DIR = join('data', 'panel');
+const played = (set: string): { functions: { function: number; fps?: Frames }[] } | null => (existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null);
+// A function's frames for the page: its slowest measure (the sweep's hand, the card's Play), by the
+// worst second, as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
+const framesOf = (...all: (Frames | undefined)[]) => {
+  const f = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst)[0];
+  return f ? [f.worst, f.median, f.pressMs, f.loaded] : null;
+};
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? join('dist', trains ? 'trains.html' : 'status.html');
 const TRAIN_VIEWER = 'https://erik-larsen.github.io/kinebrick/preview-train/?train=';
@@ -69,7 +80,15 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // Each swept function's times in the viewer, in ms: one small turn of its control as a drag makes
   // it (one call of one solver step), a step in one long turn, and whether the turn moved what the
   // list says it moves. A record made before the sweep timed one call has no first figure.
-  const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '']]));
+  // Last, its frames (see framesOf): Erik's bar of 10 frames a second in the worst second.
+  const panel = played(set.set);
+  const playFrames = new Map((panel?.functions ?? []).map((f) => [f.function, f.fps]));
+  // A rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it says
+  // stay; see rigidRow in check-functions.ts) counts as any function: works, partly or no by the
+  // check, shown or not by the sweep's hand. It has no control to time and no Play row, so its ms and
+  // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
+  const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
+  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
   sets.push({
     set: set.set,
     name: row.name ?? '',
@@ -96,6 +115,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     // (A train function held at a worse result than found, see holds.ts: its hold's reason.)
     functions: results.map((r: { result: string; cause?: string; detail?: string; hold?: { reason: string } }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? (trains && r.hold ? `held: ${r.hold.reason}` : ''), times.get(i + 1) ?? null]),
+    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, under load, part, LDU moved], or null.
+    roll,
     // When the sweep timed it, and at which commit.
     swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,
   });

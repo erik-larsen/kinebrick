@@ -1,8 +1,8 @@
 {
   "set": "8466-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T09:38:41.042Z",
-  "load": 7.6,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:33:05.832Z",
+  "load": 6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,7 +11,7 @@
     "settle": true
   },
   "parts": 1044,
-  "seconds": 121,
+  "seconds": 88,
   "functions": [
     {
       "function": 8,
@@ -21,16 +21,16 @@
         "reason": "An early stop, by the hand judgement of decision 529: page 3 shows the body pressed down between the wheels and the arms turn 0.4 and 0.63 rad to the shock absorbers' ends, but the viewer stops them at 0 to 0.03 rad where they meet the wheel's drive (the axle driver 32494 on axle p641), which is joined to nothing and stays still. The check passes it on its 0.03 rad."
       },
       "verdict": "not shown",
-      "msOneCall": 167,
+      "msOneCall": 114,
       "msNextCall": 51,
-      "msPerStep": 180,
+      "msPerStep": 106,
       "time": {
-        "open": 26,
+        "open": 16,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
+        "reach": 3,
         "A": 1,
-        "B": 48
+        "B": 35
       },
       "stop": {
         "control": "p648 2738",
@@ -51,11 +51,11 @@
         {
           "control": "p648 2738",
           "way": 1,
-          "asked": 0.03,
-          "went": 0.03,
-          "ms": 180,
-          "msOneCall": 167,
-          "msNextCall": 41,
+          "asked": 0.05,
+          "went": 0.05,
+          "ms": 156,
+          "msOneCall": 114,
+          "msNextCall": 26,
           "stops": [],
           "moved": {}
         },
@@ -64,9 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 33,
-          "msOneCall": 26,
-          "msNextCall": 34,
+          "ms": 50,
+          "msOneCall": 18,
+          "msNextCall": 48,
           "stops": [
             "627/1151"
           ],
@@ -77,9 +77,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 32,
-          "msOneCall": 24,
-          "msNextCall": 32,
+          "ms": 35,
+          "msOneCall": 28,
+          "msNextCall": 36,
           "stops": [
             "626/1147"
           ],
@@ -88,22 +88,22 @@
         {
           "control": "p666 2738",
           "way": -1,
-          "asked": 0.03,
-          "went": -0.03,
-          "ms": 36,
-          "msOneCall": 25,
-          "msNextCall": 34,
+          "asked": 0.05,
+          "went": -0.05,
+          "ms": 61,
+          "msOneCall": 27,
+          "msNextCall": 17,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p1039 2738",
           "way": 1,
-          "asked": 0.03,
-          "went": 0.03,
-          "ms": 41,
-          "msOneCall": 34,
-          "msNextCall": 40,
+          "asked": 0.05,
+          "went": 0.05,
+          "ms": 16,
+          "msOneCall": 9,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         },
@@ -112,9 +112,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 36,
-          "msOneCall": 30,
-          "msNextCall": 33,
+          "ms": 57,
+          "msOneCall": 6,
+          "msNextCall": 41,
           "stops": [
             "1048/1134"
           ],
@@ -125,9 +125,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 39,
-          "msOneCall": 34,
-          "msNextCall": 36,
+          "ms": 38,
+          "msOneCall": 32,
+          "msNextCall": 37,
           "stops": [
             "1066/1136"
           ],
@@ -136,10 +136,10 @@
         {
           "control": "p1057 2738",
           "way": -1,
-          "asked": 0.03,
-          "went": -0.03,
-          "ms": 43,
-          "msOneCall": 31,
+          "asked": 0.05,
+          "went": -0.05,
+          "ms": 79,
+          "msOneCall": 34,
           "msNextCall": 51,
           "stops": [],
           "moved": {}
@@ -173,8 +173,8 @@
             }
           ],
           "controlWent": [
-            2.52,
-            2.89
+            2.13,
+            2.44
           ],
           "moved": [],
           "went": {},
@@ -212,8 +212,8 @@
             }
           ],
           "controlWent": [
-            2.46,
-            2.81
+            2.52,
+            2.88
           ],
           "moved": [],
           "went": {},
@@ -251,8 +251,8 @@
             }
           ],
           "controlWent": [
-            2.45,
-            2.81
+            1.75,
+            2.01
           ],
           "moved": [],
           "went": {},
@@ -290,7 +290,8 @@
           "staysMoved": [],
           "stops": [
             "1066/1136",
-            "1066/1125"
+            "1066/1125",
+            "1057/1066"
           ]
         }
       ],
@@ -326,22 +327,22 @@
         "verdict": "shown"
       },
       "why": "a collision stops a control: p648 2738: a travel of 0.2 rad or less each way, stopped at -0 rad (627/1151); p666 2738: a travel of 0.2 rad or less each way, stopped at +0 rad (626/1147); p1039 2738: a travel of 0.2 rad or less each way, stopped at -0 rad (1048/1134); p1057 2738: a travel of 0.2 rad or less each way, stopped at +0 rad (1066/1136) (an early stop (decision 529): the page shows the body pressed down between the wheels by about a beam's height, and the arms turn 0.4 and 0.63 rad to the shock absorbers' ends with no collision test; the sweep stops them at 0 to 0.03 rad where the arms and shock absorbers meet the wheel's drive (the axle driver 32494 on axle p641 with bush p627), which is joined to nothing and stays still, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=3)",
-      "seconds": 77
+      "seconds": 55
     },
     {
       "function": 10,
       "does": "The two doors swing up and out like gull wings: each is a black frame running from the roof edge down to the front fender, with green panels, hinged at the roof.",
       "verdict": "shown",
-      "msOneCall": 193,
-      "msNextCall": 54,
-      "msPerStep": 11,
+      "msOneCall": 113,
+      "msNextCall": 69,
+      "msPerStep": 10,
       "time": {
-        "open": 16,
+        "open": 10,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 26
+        "A": 1,
+        "B": 21
       },
       "stop": {
         "control": "p134 32009",
@@ -362,9 +363,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 650,
-          "msOneCall": 193,
-          "msNextCall": 51,
+          "ms": 529,
+          "msOneCall": 113,
+          "msNextCall": 32,
           "stops": [],
           "moved": {
             "p257 32188": [
@@ -382,9 +383,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 47,
-          "msOneCall": 35,
-          "msNextCall": 49,
+          "ms": 68,
+          "msOneCall": 28,
+          "msNextCall": 69,
           "stops": [
             "251/605"
           ],
@@ -404,9 +405,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 51,
-          "msOneCall": 39,
-          "msNextCall": 51,
+          "ms": 49,
+          "msOneCall": 36,
+          "msNextCall": 48,
           "stops": [
             "268/569"
           ],
@@ -426,9 +427,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 452,
-          "msOneCall": 43,
-          "msNextCall": 54,
+          "ms": 414,
+          "msOneCall": 40,
+          "msNextCall": 29,
           "stops": [],
           "moved": {
             "p257 32188": [
@@ -559,7 +560,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 43
+      "seconds": 32
     }
   ]
 }

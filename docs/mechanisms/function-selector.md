@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 25 of the 186 surveyed sets, by 96 functions. Kinebrick: 53 works, 39 partly, 4 not checked.
+Used in 25 of the 186 surveyed sets, by 96 functions. Kinebrick: 59 works, 33 partly, 4 not checked.
 
 ## By decade
 
@@ -34,7 +34,7 @@ Each detail by the set it first appears in.
 **1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
 
 - *2 functions:* The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack. (works)
-- *2 functions:* The same knob, pulled up and turned, slews the whole upper body with the boom round on the turntable: lifted, its axle's 8-tooth gear leaves the crown gear and meshes with an 8-tooth gear on a pin under the turntable instead. (partly)
+- *2 functions:* The same knob, pulled up and turned, slews the whole upper body with the boom round on the turntable: lifted, its axle's 8-tooth gear leaves the crown gear and meshes with an 8-tooth gear on a pin under the turntable instead. (works)
 
 **2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
 
@@ -80,14 +80,14 @@ Each detail by the set it first appears in.
 
 - *3 functions:* The black knob at the back of the superstructure drives a gearbox; two red change-over levers on the superstructure's side choose which function it works (boom, stick or grab), each by sliding a driving ring between two clutch gears. (works)
 - With the rear lever's ring on its back gear, the knob raises and lowers the boom: a shaft along the middle of the superstructure turns a 20-tooth bevel that spins the big linear actuator under the boom. (works)
-- With the rear lever's ring on its front gear, the knob moves the stick (arm) in and out: one of two upper side shafts takes the drive through a CV joint into the boom pivot and up the boom to the second big linear actuator. (partly)
+- With the rear lever's ring on its front gear, the knob moves the stick (arm) in and out: one of two upper side shafts takes the drive through a CV joint into the boom pivot and up the boom to the second big linear actuator. (works)
 - With the front lever's ring engaged, the knob opens and closes the four-claw grab: the other upper side shaft, through an idler gear, a CV joint, the boom pivot and shafts up the boom and stick, turns the small linear actuator in the grab, which swings the four claws together. (partly)
 
 **2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
 
 - *2 functions:* The yellow handle low on the left side, behind the front wheel, works a gearbox in the middle of the chassis: through a crank and a link it slides the driving ring between two clutch gears, choosing whether the black side gear works the container arms or the rear stabiliser legs. (partly)
-- With the arms chosen, turning the black gear on the right side behind the front wheel swings the big red container arms back over the rear of the truck, lifting the container on its chains and setting it down behind (or picking it up): the gear's turn goes through two 16-tooth gears, bevels and a lengthwise shaft to the gearbox, then through 24-tooth gears, bevels and universal joints to the two big linear actuators that push the arms. (partly)
-- With the stabilisers chosen, turning the same black gear lowers or raises the two stabiliser legs at the rear: the gearbox's other clutch gear drives a shaft and universal joint to a small linear actuator, which pushes the legs down onto their feet. (partly)
+- With the arms chosen, turning the black gear on the right side behind the front wheel swings the big red container arms back over the rear of the truck, lifting the container on its chains and setting it down behind (or picking it up): the gear's turn goes through two 16-tooth gears, bevels and a lengthwise shaft to the gearbox, then through 24-tooth gears, bevels and universal joints to the two big linear actuators that push the arms. (works)
+- With the stabilisers chosen, turning the same black gear lowers or raises the two stabiliser legs at the rear: the gearbox's other clutch gear drives a shaft and universal joint to a small linear actuator, which pushes the legs down onto their feet. (works)
 
 **2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
 
@@ -166,11 +166,11 @@ Each detail by the set it first appears in.
 - In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable. (works)
 - In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (partly)
 - In crane mode, the M motor winds the winch: its crane shaft drives up through the turntable's centre, over bevel gears in the boom's foot, to the winch reel's 24 tooth clutch gear, raising or lowering the hook. (works)
-- In crane mode, the M motor raises and lowers the boom: its crane shaft drives an upright shaft through the turntable's centre to bevel gears that turn the large linear actuator under the boom. (partly)
+- In crane mode, the M motor raises and lowers the boom: its crane shaft drives an upright shaft through the turntable's centre to bevel gears that turn the large linear actuator under the boom. (works)
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
-- The motor lowers and raises the four outriggers: with the red lever on the superstructure set to the chassis functions, the lever on the chassis side away from the cab picks up or down, and the drive goes down through the turntable to the chassis gearbox, which turns a small linear actuator at each outrigger, swinging its leg out and down onto its foot pad, or back up. (partly)
+- The motor lowers and raises the four outriggers: with the red lever on the superstructure set to the chassis functions, the lever on the chassis side away from the cab picks up or down, and the drive goes down through the turntable to the chassis gearbox, which turns a small linear actuator at each outrigger, swinging its leg out and down onto its foot pad, or back up. (works)
 - The motor slews the superstructure round, all the way round: with the red lever on the superstructure set to the chassis functions, the lever on the chassis's cab side picks left or right, and the chassis gearbox turns the turntable. (works)
 - The motor raises and lowers the boom: with the red lever on the superstructure set to the boom functions, the knob in the gate on top of the superstructure is moved into the luffing column and pushed fore or aft for up or down, and two big linear actuators push the boom up or let it down. (partly)
 - The motor extends and retracts the boom: with the red lever on the boom side and the gate knob in the middle (telescoping) column, pushed fore or aft, a shaft runs through the boom's pivot and up the boom to a gear at the outer section's tip, which drives the racks under the grey inner section. (partly)

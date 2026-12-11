@@ -1,8 +1,8 @@
 {
   "set": "42105-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:28:18.029Z",
-  "load": 11.2,
+  "commit": "7611c232",
+  "date": "2026-12-10T22:06:54.941Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,29 @@
     "settle": true
   },
   "parts": 404,
-  "seconds": 34,
+  "seconds": 33,
   "functions": [
     {
       "function": 2,
       "does": "The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull.",
       "verdict": "shown",
-      "msOneCall": 58,
-      "msNextCall": 17,
-      "msPerStep": 14,
+      "fps": {
+        "median": 59,
+        "worst": 47,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 229,
+        "frames": 374,
+        "seconds": 6.7,
+        "calib": 1.09,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 51,
+      "msNextCall": 15,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 649,
-          "msOneCall": 58,
-          "msNextCall": 17,
+          "ms": 608,
+          "msOneCall": 51,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -72,9 +86,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 594,
-          "msOneCall": 17,
-          "msNextCall": 17,
+          "ms": 564,
+          "msOneCall": 15,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -110,6 +124,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 47,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 229,
+            "frames": 374,
+            "seconds": 6.7,
+            "calib": 1.09,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -173,22 +201,36 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 16
     },
     {
       "function": 3,
       "does": "The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack.",
       "verdict": "shown",
-      "msOneCall": 55,
-      "msNextCall": 17,
-      "msPerStep": 13,
+      "fps": {
+        "median": 55,
+        "worst": 49,
+        "longestMs": 67,
+        "pressMs": 15,
+        "steps": 231,
+        "frames": 371,
+        "seconds": 6.7,
+        "calib": 1.15,
+        "load": 4.1,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 53,
+      "msNextCall": 19,
+      "msPerStep": 14,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 13
+        "B": 12
       },
       "stop": null,
       "stops": [],
@@ -198,9 +240,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 619,
-          "msOneCall": 55,
-          "msNextCall": 17,
+          "ms": 629,
+          "msOneCall": 53,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p259 27938": [
@@ -230,9 +272,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 575,
-          "msOneCall": 15,
-          "msNextCall": 15,
+          "ms": 593,
+          "msOneCall": 18,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p259 27938": [
@@ -264,6 +306,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 55,
+            "worst": 49,
+            "longestMs": 67,
+            "pressMs": 15,
+            "steps": 231,
+            "frames": 371,
+            "seconds": 6.7,
+            "calib": 1.15,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -322,7 +378,8 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 16
     }
-  ]
+  ],
+  "roll": null
 }

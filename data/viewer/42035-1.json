@@ -1,8 +1,8 @@
 {
   "set": "42035-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:08:20.633Z",
-  "load": 10.4,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:47:57.944Z",
+  "load": 5.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,30 +11,30 @@
     "settle": true
   },
   "parts": 353,
-  "seconds": 75,
+  "seconds": 69,
   "functions": [
     {
       "function": 1,
       "does": "The black gear on top of the tall yellow column behind the cab steers the front wheels: the column's knob gear turns a knob gear on a lengthwise axle, whose 12-tooth gear at the front drives a steering rack between the front wheels.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 4,
-      "msPerStep": 2,
+      "msOneCall": 13,
+      "msNextCall": 3,
+      "msPerStep": 3,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": {
         "control": "p81 32270",
-        "way": 1,
-        "went": 1.186,
+        "way": -1,
+        "went": -1.199,
         "asked": 1.5,
         "by": [
-          "1/23"
+          "1/22"
         ]
       },
       "stops": [
@@ -47,9 +47,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.186,
-          "ms": 72,
-          "msOneCall": 17,
-          "msNextCall": 4,
+          "ms": 77,
+          "msOneCall": 13,
+          "msNextCall": 3,
           "stops": [
             "1/23"
           ],
@@ -84,29 +84,29 @@
           "control": "p81 32270",
           "way": -1,
           "asked": 1.5,
-          "went": -1.186,
-          "ms": 46,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "went": -1.199,
+          "ms": 118,
+          "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [
             "1/22"
           ],
           "moved": {
             "p37 32270 against p0 32525": [
               0,
-              67.96
+              68.7
             ],
             "p28 87761 against p0 32525": [
-              18.4,
+              18.62,
               0
             ],
             "p22 48989 against p0 32525": [
-              9.2,
-              26.36
+              9.31,
+              26.68
             ],
             "p23 48989 against p0 32525": [
-              9.2,
-              26.36
+              9.31,
+              26.68
             ],
             "p13 42003 against p0 32525": [
               0,
@@ -148,7 +148,7 @@
           ],
           "controlWent": [
             0,
-            68.44
+            68.02
           ],
           "moved": [
             "p37 32270 against p0 32525",
@@ -159,19 +159,19 @@
           "went": {
             "p37 32270 against p0 32525": [
               0,
-              68.44
+              68.02
             ],
             "p28 87761 against p0 32525": [
-              18.38,
+              18.27,
               0
             ],
             "p22 48989 against p0 32525": [
-              9.19,
-              26.57
+              9.13,
+              26.4
             ],
             "p23 48989 against p0 32525": [
-              9.19,
-              26.57
+              9.13,
+              26.4
             ]
           },
           "staysWent": {
@@ -195,29 +195,29 @@
         {
           "control": "p81 32270",
           "judged": "stands",
-          "why": "stopped at +1.186 rad (1/23); -1.186 rad (1/22); kinds rack-steering"
+          "why": "stopped at +1.186 rad (1/23); -1.199 rad (1/22); kinds rack-steering"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "As the truck rolls, the right rear wheel drives the engine: its 20-tooth bevel gear turns a 12-tooth bevel on a long shaft running forward, which turns an 8-tooth sprocket whose chain drives a 16-tooth gear on the crankshaft, pumping the piston up and down in its cylinder under the bonnet.",
       "verdict": "shown",
-      "msOneCall": 26,
-      "msNextCall": 6,
-      "msPerStep": 4,
+      "msOneCall": 18,
+      "msNextCall": 5,
+      "msPerStep": 3,
       "time": {
-        "open": 3,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -227,9 +227,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 179,
-          "msOneCall": 26,
-          "msNextCall": 6,
+          "ms": 144,
+          "msOneCall": 18,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p49 6589 against p0 32525": [
@@ -259,8 +259,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 128,
-          "msOneCall": 5,
+          "ms": 116,
+          "msOneCall": 3,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -352,17 +352,17 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The left rear wheel rolls freely on its own axle.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 3,
-      "msPerStep": 1,
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -377,9 +377,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 53,
-          "msOneCall": 15,
-          "msNextCall": 3,
+          "ms": 27,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p38 60485 against p0 32525": [
@@ -393,9 +393,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 27,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "ms": 15,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p38 60485 against p0 32525": [
@@ -448,17 +448,17 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 4,
       "does": "The two front wheels roll freely on their steering hubs.",
       "verdict": "shown",
-      "msOneCall": 44,
-      "msNextCall": 6,
-      "msPerStep": 7,
+      "msOneCall": 37,
+      "msNextCall": 5,
+      "msPerStep": 6,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -473,9 +473,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 336,
-          "msOneCall": 44,
-          "msNextCall": 6,
+          "ms": 282,
+          "msOneCall": 37,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         },
@@ -484,9 +484,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 133,
-          "msOneCall": 5,
-          "msNextCall": 5,
+          "ms": 116,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -495,8 +495,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 273,
-          "msOneCall": 13,
+          "ms": 226,
+          "msOneCall": 9,
           "msNextCall": 4,
           "stops": [],
           "moved": {}
@@ -506,9 +506,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 135,
-          "msOneCall": 4,
-          "msNextCall": 4,
+          "ms": 118,
+          "msOneCall": 3,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         }
@@ -587,27 +587,27 @@
           "stops": []
         }
       ],
-      "seconds": 25
+      "seconds": 23
     },
     {
       "function": 5,
       "does": "The black gear on the axle sticking out of the left side behind the cab tips the dump body: it turns cranks under the body, which push a link up and tip the body back on its hinge at the rear.",
       "verdict": "shown",
-      "msOneCall": 22,
-      "msNextCall": 6,
-      "msPerStep": 3,
+      "msOneCall": 10,
+      "msNextCall": 5,
+      "msPerStep": 5,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": {
         "control": "p335 32270",
         "way": 1,
-        "went": 1.221,
+        "went": 1.251,
         "asked": 1.5,
         "by": [
           "249/264"
@@ -622,25 +622,25 @@
           "control": "p335 32270",
           "way": 1,
           "asked": 1.5,
-          "went": 1.221,
-          "ms": 109,
-          "msOneCall": 22,
-          "msNextCall": 6,
+          "went": 1.251,
+          "ms": 183,
+          "msOneCall": 10,
+          "msNextCall": 1,
           "stops": [
             "249/264"
           ],
           "moved": {
             "p262 11478 against p0 32525": [
-              48.83,
-              69.95
+              50.06,
+              71.7
             ],
             "p250 32523 against p0 32525": [
-              83.25,
-              89.89
+              84.56,
+              93.64
             ],
             "p227 64782 against p0 32525": [
-              35.01,
-              44.86
+              35.44,
+              45.4
             ],
             "p275 32316 against p227 64782": [
               0,
@@ -653,9 +653,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 5,
-          "msOneCall": 4,
-          "msNextCall": 4,
+          "ms": 4,
+          "msOneCall": 1,
+          "msNextCall": 5,
           "stops": [
             "121/277"
           ],
@@ -725,8 +725,8 @@
               81.87
             ],
             "p227 64782 against p0 32525": [
-              32.53,
-              42.66
+              32.84,
+              43.08
             ]
           },
           "staysWent": {
@@ -747,14 +747,14 @@
         {
           "control": "p335 32270",
           "judged": "stands",
-          "why": "stopped at +1.221 rad (249/264); -0 rad (121/277); kinds crank-and-link: dump body"
+          "why": "stopped at +1.251 rad (249/264); -0 rad (121/277); kinds crank-and-link: dump body"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 11
     }
   ]
 }

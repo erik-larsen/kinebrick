@@ -10,6 +10,11 @@
 //                                           do, and fails (exit 1) if any does
 //   npm run digest -- 8859 956              only sets whose number has one of these in it
 //   npm run digest -- --jobs 4              how many sets to read at once (default: the cores less 2)
+//   npm run digest -- --freed               and for each set of pins a press frees, as kept for the
+//                                           model (data/pins, see npm run pins), the mechanism read
+//                                           with them freed, one fingerprint each: the kept pins of
+//                                           stuck actuators for that set taken, or with
+//                                           KINEBRICK_KEPT_PINS=0 the rule worked out (decision 643)
 //
 // One line for each model (a set's own, and each model a function of its names): the set, the
 // model's file, then a fingerprint for each field of the mechanism (see Mechanism), with tabs
@@ -17,13 +22,14 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { inferMechanism } from '../src/mechanism.ts';
 import { isLayout } from '../src/track.ts';
 import { partShapes } from './part-shapes.ts';
-import { keptPivots, readParts, touchingFor } from './load-model.ts';
+import { keptPivots, keptPressPins, readParts, touchingFor } from './load-model.ts';
+import { keptFileName } from '../src/collisions.ts';
 
 // With --trains, the train sets' models (data/trains), read as the train check reads them: run it
 // with KINEBRICK_AS_OMR=1.
@@ -50,6 +56,16 @@ async function lineFor(set: string, model: string): Promise<string> {
   const fields = Object.keys(mech)
     .sort()
     .map((k) => `${k}=${createHash('sha256').update(text(mech[k]) ?? 'undefined').digest('hex').slice(0, 12)}`);
+  const pinsFile = `data/pins/${keptFileName(model)}.json`;
+  if (args.includes('--freed') && existsSync(pinsFile)) {
+    const kept = keptPressPins(model, parts, table, roles);
+    const listed: Record<string, number[]> = JSON.parse(readFileSync(pinsFile, 'utf-8')).pivots;
+    for (const freed of Object.keys(listed).sort()) {
+      const pins = new Set(freed.split(',').map(Number));
+      const read = inferMechanism(parts, table, roles, paths, pins, false, kept ? kept.pivots[freed] : null, new Set(), touching);
+      fields.push(`freed ${freed}=${createHash('sha256').update(text(read)).digest('hex').slice(0, 12)}`);
+    }
+  }
   return [set, model, ...fields].join('\t');
 }
 
@@ -78,7 +94,7 @@ let next = 0;
 const readOne = (i: number) =>
   new Promise<void>((resolve) => {
     const [set, model] = models[i];
-    const child = spawn(process.execPath, [...process.execArgv, join('scripts', 'digest.ts'), '--one', set, model], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [...process.execArgv, join('scripts', 'digest.ts'), '--one', set, model, ...(args.includes('--freed') ? ['--freed'] : [])], { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     let err = '';
     child.stdout.on('data', (d) => (out += d));

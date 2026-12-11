@@ -101,30 +101,31 @@
         "note": "lifted: a wheel shown rolling freely, not driven, whose list names a part that must stay still: on the floor, turning the wheel rolls the model and the other wheels turn that part, so it is checked with the model off the floor (decision 80, narrowed)"
       },
       {
-        "does": "The two front wheel arches, with the mirrors, swing out.",
+        "does": "The two front wheel arches, with their lights, are fixed to the body.",
         "mechanisms": [
-          "hinge: wheel arches"
+          "for-show: wheel arches"
         ],
-        "source": "inferred: each arch hangs on its own pin (wheelarchfrontleft and right); the book draws no arrow on them",
-        "control": [
-          "p349 42003",
-          "p428 42003"
-        ],
-        "note": "unsure whether the arches are meant to move"
+        "source": "book 1: steps 116-124 (pages 68-70, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245451.pdf#page=68) build one arch and set it on the frame with two blue friction axle pins (step 123), and steps 125-132 (pages 71-73) the other the same way; LEGO's feature list names the forks' lift and tilt, the rear-wheel steering and the engine, and no moving arches",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 729: not a function; pages 69 and 70 set each arch on the frame with two pins and draw no motion. Kept in the list as for-show"
+        }
       }
     ]
   },
   "generated": {
-    "commit": "21ce5603",
+    "commit": "9d743e85",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 22,
+    "date": "2026-12-10",
+    "seconds": 20,
     "counts": {
       "partly": 1,
       "works": 4,
       "not back": 1,
       "torn": 1,
-      "no": 1
+      "not checked": 1
     },
     "loose": [
       "p516 64179",
@@ -255,14 +256,14 @@
         "cause": "loose-part",
         "detail": "p524 32524",
         "onPlay": 5.33,
-        "seconds": 6
+        "seconds": 7.9
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -0.07
+            -0.1
           ]
         ],
         "rates": [
@@ -288,8 +289,8 @@
               57.96
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
@@ -301,7 +302,7 @@
             ],
             [
               0,
-              0
+              0.01
             ]
           ]
         ],
@@ -320,19 +321,19 @@
             -1,
             154,
             181,
-            0.07,
-            0.07
+            0.1,
+            0.1
           ]
         ],
-        "onPlay": 1.99,
-        "seconds": 2.7
+        "onPlay": 2.05,
+        "seconds": 3.5
       },
       {
         "result": "works",
         "turned": [
           [
-            0.43,
-            -0.43
+            0.45,
+            -0.45
           ]
         ],
         "rates": [
@@ -347,7 +348,7 @@
             ],
             "p458 86652": [
               0,
-              2.28e-31
+              2.17e-31
             ]
           }
         ],
@@ -387,16 +388,16 @@
             1,
             68,
             76,
-            0.43,
-            0.43
+            0.45,
+            0.45
           ],
           [
             0,
             -1,
             68,
             77,
-            0.43,
-            0.43
+            0.45,
+            0.45
           ]
         ],
         "seconds": 0.6
@@ -517,7 +518,7 @@
             "p251 2851"
           ]
         ],
-        "seconds": 5.7
+        "seconds": 5.6
       },
       {
         "result": "works",
@@ -593,97 +594,20 @@
           [],
           []
         ],
-        "seconds": 1.5
+        "seconds": 1.2
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ],
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 3
+        "result": "not checked",
+        "seconds": 0
       }
     ],
-    "peak": 720,
+    "peak": 690,
     "replay": {
-      "code": "05d883b119e899e0d83cfdfe054bbb0bd933867571db3a9c7a171de15cd98824",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f71f4cd19b97d0e04158d8b3eb118e87fce936c5390049f5490395e8232616af"
+      "readings": "5021f6e10d67b0fb76e2489b518064d63ccad37136325df19be8f2f77df92288"
     }
   }
 }

@@ -121,13 +121,13 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 17,
+    "date": "2026-12-10",
+    "seconds": 21,
     "counts": {
       "works": 4,
-      "no": 1
+      "partly": 1
     },
     "loose": [
       "p413 14682",
@@ -304,50 +304,45 @@
         "seconds": 1.5
       },
       {
-        "result": "no",
+        "result": "partly",
         "turned": [
           [
-            0,
-            0
+            0.45,
+            -0.45
           ]
         ],
-        "still": [
-          "p329 32316",
-          "p346 32316",
-          "p337 32316",
-          "p351 32316",
-          "p271 44294",
-          "p318 32073"
+        "moved": [
+          "p182 18651"
         ],
         "rates": [
           {
             "p329 32316": [
-              0,
-              0
+              1,
+              265
             ],
             "p346 32316": [
-              0,
-              0
+              1,
+              265
             ],
             "p337 32316": [
-              0,
-              0
+              1,
+              265
             ],
             "p351 32316": [
-              0,
-              0
+              1,
+              265
             ],
             "p271 44294": [
-              0,
-              0
+              1,
+              376
             ],
             "p318 32073": [
-              0,
-              0
+              1,
+              400
             ],
             "p182 18651": [
-              0,
-              0
+              1,
+              56.6
             ]
           }
         ],
@@ -377,8 +372,8 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
@@ -387,9 +382,27 @@
         "judged": [
           0
         ],
-        "cause": "not-driven",
-        "detail": "p329 32316",
-        "seconds": 0.5
+        "cause": "stay-forced",
+        "detail": "p182 18651",
+        "collisionStops": [
+          [
+            0,
+            1,
+            171,
+            238,
+            0.45,
+            0.45
+          ],
+          [
+            0,
+            -1,
+            170,
+            222,
+            0.45,
+            0.45
+          ]
+        ],
+        "seconds": 5.2
       },
       {
         "result": "works",
@@ -544,7 +557,7 @@
             "p143 41530"
           ]
         ],
-        "seconds": 4
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -665,9 +678,9 @@
         "seconds": 7.9
       }
     ],
-    "peak": 603,
+    "peak": 626,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",

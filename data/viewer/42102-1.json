@@ -1,8 +1,8 @@
 {
   "set": "42102-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:16:14.978Z",
-  "load": 6.4,
+  "commit": "9d743e85",
+  "date": "2026-12-10T17:04:09.963Z",
+  "load": 11.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -17,11 +17,11 @@
       "function": 1,
       "does": "The black 12 tooth gear on top of the cab steers the front wheels: its shaft runs down to a 16 tooth gear, which drives a second 16 tooth gear and then a third on the steering post between the front wheels; that post's arm swings the two steering knuckles.",
       "verdict": "shown",
-      "msOneCall": 12,
-      "msNextCall": 2,
-      "msPerStep": 2,
+      "msOneCall": 13,
+      "msNextCall": 3,
+      "msPerStep": 3,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -30,8 +30,8 @@
       },
       "stop": {
         "control": "p120 32270",
-        "way": 1,
-        "went": 0.384,
+        "way": -1,
+        "went": -0.388,
         "asked": 1.5,
         "by": [
           "0/8"
@@ -46,9 +46,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.384,
-          "ms": 36,
-          "msOneCall": 12,
-          "msNextCall": 2,
+          "ms": 42,
+          "msOneCall": 13,
+          "msNextCall": 3,
           "stops": [
             "0/8"
           ],
@@ -99,9 +99,9 @@
           "control": "p120 32270",
           "way": -1,
           "asked": 1.5,
-          "went": -0.384,
-          "ms": 20,
-          "msOneCall": 1,
+          "went": -0.388,
+          "ms": 36,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [
             "0/8"
@@ -109,31 +109,31 @@
           "moved": {
             "p13 94925": [
               0,
-              21.99
+              22.24
             ],
             "p22 94925": [
               0,
-              21.99
+              22.24
             ],
             "p15 94925": [
               0,
-              21.99
+              22.24
             ],
             "p0 48989": [
-              7.67,
-              21.99
+              7.76,
+              22.24
             ],
             "p5 48989": [
-              7.67,
-              21.99
+              7.76,
+              22.24
             ],
             "p121 55982": [
-              15.35,
-              31.92
+              15.52,
+              32.28
             ],
             "p123 55982": [
-              15.35,
-              31.92
+              15.52,
+              32.28
             ],
             "p125 55982": [
               0,
@@ -179,7 +179,7 @@
           ],
           "controlWent": [
             0,
-            22.06
+            22.31
           ],
           "moved": [
             "p13 94925",
@@ -193,31 +193,31 @@
           "went": {
             "p13 94925": [
               0,
-              22.06
+              22.31
             ],
             "p22 94925": [
               0,
-              22.06
+              22.31
             ],
             "p15 94925": [
               0,
-              22.06
+              22.31
             ],
             "p0 48989": [
-              7.65,
-              22.06
+              7.74,
+              22.31
             ],
             "p5 48989": [
-              7.65,
-              22.06
+              7.74,
+              22.31
             ],
             "p121 55982": [
-              15.31,
-              31.92
+              15.48,
+              32.28
             ],
             "p123 55982": [
-              15.31,
-              31.92
+              15.48,
+              32.28
             ]
           },
           "staysWent": {
@@ -244,7 +244,7 @@
         {
           "control": "p120 32270",
           "judged": "stands",
-          "why": "stopped at +0.384 rad (0/8); -0.384 rad (0/8); kinds linkage-steering"
+          "why": "stopped at +0.384 rad (0/8); -0.388 rad (0/8); kinds linkage-steering"
         }
       ],
       "stopVerdict": "shown",
@@ -276,7 +276,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 73,
+          "ms": 75,
           "msOneCall": 13,
           "msNextCall": 2,
           "stops": [],
@@ -312,7 +312,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 50,
+          "ms": 51,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -520,14 +520,30 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 7
+      "stopsJudged": [
+        {
+          "control": "p93 32140",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 4.54 degrees by hand (96/116, 16/87)"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 7,
+      "byHand": {
+        "stop": "shown",
+        "why": "the + way is the arm lowered onto the frame, its bush resting there; the - way is a full lift of 0.69 rad (decision 729)"
+      }
     },
     {
       "function": 4,
       "does": "The four wheels roll freely: each front wheel on its own short axle in its steering knuckle, the two rear wheels together on the 7-long rear axle that drives the rake.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 3,
+      "msOneCall": 11,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 4,
@@ -545,9 +561,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 79,
-          "msOneCall": 17,
-          "msNextCall": 3,
+          "ms": 70,
+          "msOneCall": 11,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -556,9 +572,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 54,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "ms": 52,
+          "msOneCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -568,8 +584,8 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 56,
-          "msOneCall": 3,
-          "msNextCall": 3,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -578,7 +594,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 53,
+          "ms": 51,
           "msOneCall": 3,
           "msNextCall": 2,
           "stops": [],
@@ -589,7 +605,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 48,
+          "ms": 50,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -600,8 +616,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 44,
-          "msOneCall": 1,
+          "ms": 42,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -611,9 +627,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 45,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "ms": 41,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -622,7 +638,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 45,
+          "ms": 46,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],

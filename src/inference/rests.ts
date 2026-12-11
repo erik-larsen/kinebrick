@@ -91,12 +91,22 @@ export function restingParts(parts: PlacedPart[], roles: string[], cyls: WorldCy
   const identity = new Matrix4();
   const clearance = (c: RestContact) => restTouch(c, identity, identity)?.clearance ?? Infinity;
   // The axes a body turns about (in a round hole, on an axle).
-  const axesOf = (body: number) => connections.filter((c) => c.kind === 'revolute' && bodyOf[c.male] !== bodyOf[c.female] && (bodyOf[c.male] === body || bodyOf[c.female] === body)).map((c) => new Vector3().subVectors(c.to, c.from).normalize());
+  // Each body's connections, in the connections' order, found once (they were filtered from every
+  // connection for each body asked about); what each is is read when asked, as before.
+  const ofBody = new Map<number, Connection[]>();
+  for (const c of connections) {
+    for (const b of new Set([bodyOf[c.male], bodyOf[c.female]])) {
+      if (!ofBody.has(b)) ofBody.set(b, []);
+      ofBody.get(b)!.push(c);
+    }
+  }
+  const turnsOn = (body: number) => (ofBody.get(body) ?? []).filter((c) => c.kind === 'revolute' && bodyOf[c.male] !== bodyOf[c.female]);
+  const axesOf = (body: number) => turnsOn(body).map((c) => new Vector3().subVectors(c.to, c.from).normalize());
   const turnsAbout = (body: number, d: Vector3) => axesOf(body).some((a) => a.clone().cross(d).length() < ANGLE_TOLERANCE);
   // A point on the line a body turns about along a direction (where one of its round holes or
   // axles is), or null.
   const axisPointOf = (body: number, d: Vector3): Vector3 | null => {
-    const c = connections.find((c) => c.kind === 'revolute' && bodyOf[c.male] !== bodyOf[c.female] && (bodyOf[c.male] === body || bodyOf[c.female] === body) && new Vector3().subVectors(c.to, c.from).normalize().cross(d).length() < ANGLE_TOLERANCE);
+    const c = turnsOn(body).find((c) => new Vector3().subVectors(c.to, c.from).normalize().cross(d).length() < ANGLE_TOLERANCE);
     return c ? c.from.clone() : null;
   };
   // Each part's underside, facing down: where its anti-studs open, as a face reaching half a stud

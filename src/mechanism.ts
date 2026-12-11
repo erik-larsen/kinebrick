@@ -23,6 +23,8 @@ import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
+import { bracePins } from './inference/bracePins.ts';
+import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
@@ -193,6 +195,7 @@ export interface Gear {
   apex: number; // bevel teeth: distance from center to the tip of the pitch cone
   crown: number; // crown teeth facing +1 (along axis) or -1, their pitch plane through center; 0 for none
   worm: number; // a worm: its thread's advance per turn (right-handed about axis), else 0
+  internal?: boolean; // a ring whose teeth face inward (a turntable base's), radius its pitch radius
   // A rack: the way its teeth face, else null. For a rack, center is the middle of its pitch
   // line, axis the way that line runs, length its length, and radius 0; or for a round rack (its
   // teeth rings round a bar, facing every way, as on the 2790 steering rack), the middle of the
@@ -208,10 +211,14 @@ export interface Gear {
 //   rack   a spur gear (gearA) whose pitch circle touches a rack's pitch line (gearB)
 //   crown  a crown gear (gearA) and a spur gear (gearB) whose axle crosses the crown gear's at
 //          right angles, its pitch circle touching the crown gear's pitch plane
+//   internal  a ring whose teeth face inward (gearA, a turntable base's) and a spur gear inside
+//          it (gearB) on a parallel axle, the ring's pitch radius less the gear's from it: the
+//          teeth touch beyond the gear, at the ring's pitch radius, and both turn the same way
+//          (decision 682)
 export interface Mesh {
   gearA: number; // index into gears
   gearB: number;
-  kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown';
+  kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown' | 'internal';
 }
 
 export interface Mechanism {
@@ -347,9 +354,10 @@ const SHOCK_PIVOTS = typeof process !== 'undefined' && process.env?.KINEBRICK_SH
 // than parts (a string), which the parts alone don't show.
 // `freed`: friction pins left to turn, stiffly, though the others are held (see pinsToFree);
 // `allFree`, every friction pin left to turn, as KINEBRICK_FRICTION_RIGID=0 has them.
-// `kept`: the pins the rule for stuck actuators frees in this model, kept for it (see
-// pivotsOfStuckSlides, keptPivots.ts and npm run pivots), so the rule isn't worked out again.
-// Used only with no pins `freed`, as the kept result was found; else the rule is worked out.
+// `kept`: the pins the rule for stuck actuators frees in this model with the pins `freed` freed,
+// kept for it (see pivotsOfStuckSlides, keptPivots.ts and npm run pivots for none freed, keptPins.ts
+// and npm run pins for the pins a press frees), so the rule isn't worked out again. The caller
+// gives it only for the freed set it was kept for; else null, and the rule is worked out.
 // `slid`: parts asked to slide on their axles (see slidesAsked): a function's first step, or the
 // viewer's user, names them; none, and the reading is as it was.
 // `touching` says what the loose parts touch as built (see touchingFrom in collisions.ts, and
@@ -362,8 +370,9 @@ export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, role
 
 // The pins the rule for stuck actuators frees in a model as read, an empty list if none: what
 // npm run pivots keeps.
-export function actuatorPivots(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], touching: Touching | null = null): number[] {
-  return infer(parts, table, roleList, paths, new Set(), false, null, new Set(), touching).pivots;
+// With pins `freed`, the pins it frees besides them (what npm run pins keeps for a press's pins).
+export function actuatorPivots(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], touching: Touching | null = null, freed = new Set<number>()): number[] {
+  return infer(parts, table, roleList, paths, freed, false, null, new Set(), touching).pivots;
 }
 
 function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null): { mech: Mechanism; pivots: number[] } {
@@ -381,9 +390,9 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
     }
     return buildMechanism(parts, table, roleList, false, guide, allPaths, free, slid, touching);
   };
-  const useKept = kept !== null && !freed.size && FRICTION_RIGID && !allFree;
+  const useKept = kept !== null && FRICTION_RIGID && !allFree;
   let pivots: number[] = useKept ? kept : [];
-  if (useKept) freed = new Set(kept);
+  if (useKept) freed = new Set([...freed, ...kept]);
   let mech = build(new Set());
   // A linear actuator exists to change its length: where its slide can't move at all with the
   // friction pins held, the pins that hold it are real pivots (the 42070's front outrigger
@@ -667,13 +676,24 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const early = ropes.length ? groupIntoBodies(parts.length, frameRoles, connections) : [];
   const earlyJoints = ropes.length ? findJoints(connections, early) : [];
   const atDrum = (end: Vector3, next: Vector3, rope: Rope) => drumAt(end, next, rope, parts, early, earlyJoints, cyls, shapes!, new Set());
-  const drumParts = (body: number) => new Set(early.flatMap((b, i) => (b === body ? [i] : [])));
-  const hanging = hangingParts(parts, connections, findLoose(parts.length, connections, anchors), paths, ropes, shapes, atDrum, cyls, drumParts);
-  const hooked = hookedParts(cyls, connections, findLoose(parts.length, connections, anchors), paths);
+  // The parts of each early body, worked out once for each body asked: hangingParts asks for a
+  // drum's parts once for every candidate guide of every point of its rope (in guidesOf), and the
+  // set was built afresh, over every part, each time (4.2 s of the 42110's 5.4 s of reading).
+  const drumPartsKept = new Map<number, Set<number>>();
+  const drumParts = (body: number) => {
+    let set = drumPartsKept.get(body);
+    if (!set) drumPartsKept.set(body, (set = new Set(early.flatMap((b, i) => (b === body ? [i] : [])))));
+    return set;
+  };
+  // The loose parts, worked out once for the three questions below: none of them changes the
+  // connections, the anchors or the list (it was worked out three times over).
+  const looseNow = findLoose(parts.length, connections, anchors);
+  const hanging = hangingParts(parts, connections, looseNow, paths, ropes, shapes, atDrum, cyls, drumParts);
+  const hooked = hookedParts(cyls, connections, looseNow, paths);
   // (On a layout, a part joined to a car only by its magnet's coupling to the next car, a buffer
   // beam the file places off its car, is loose: it rides along with its own car.)
   const uncoupled = rails.length ? connections.filter((c) => !(roles[c.male] === 'magnet' && roles[c.female] === 'magnet')) : connections;
-  const riding = findLoose(parts.length, uncoupled, anchors).filter((i) => !hanging.has(i) && !hooked.has(i));
+  const riding = (rails.length ? findLoose(parts.length, uncoupled, anchors) : looseNow).filter((i) => !hanging.has(i) && !hooked.has(i));
   // On a train layout, what stands on the table beside the track (a platform, with the figures
   // on it) is scenery, not loose: it rides along with the track, never with a train that happens
   // to stand beside it. A few parts on their own are loose as ever, and ride along with what's
@@ -752,6 +772,18 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
 
   // 4. Joints, then put on one line where built a hair out of it.
   const joints = withoutSlidesOnCouplers(findJoints(connections, bodyOf));
+  // A rod drawn a little short of the pin it pushes is joined to it (see rodPins).
+  const rodPinned = rodPins(cyls, connections, bodyOf, joints);
+  if (rodPinned.length) {
+    connections.push(...rodPinned);
+    joints.push(...findJoints(rodPinned, bodyOf));
+  }
+  // A brace whose free hole misses its pin by a hair is joined to it (see bracePins).
+  const bracePinned = bracePins(cyls, connections, bodyOf, joints);
+  if (bracePinned.length) {
+    connections.push(...bracePinned);
+    joints.push(...findJoints(bracePinned, bodyOf));
+  }
   lineUpAxles(joints);
   lineUpBalls(joints);
 

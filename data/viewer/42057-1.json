@@ -1,8 +1,8 @@
 {
   "set": "42057-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:23:48.852Z",
-  "load": 13.4,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:59:20.731Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,17 @@
     "settle": true
   },
   "parts": 194,
-  "seconds": 51,
+  "seconds": 47,
   "functions": [
     {
       "function": 1,
       "does": "Turning the main rotor runs the three-cylinder engine behind the pilot: the rotor's mast turns the crankshaft through a pair of 12 tooth bevel gears, the three pistons pump up and down, and a 20 tooth gear on the crankshaft's back end turns the rear propeller's shaft through a 12 tooth gear, faster than the rotor.",
       "verdict": "shown",
-      "msOneCall": 19,
+      "msOneCall": 17,
       "msNextCall": 4,
-      "msPerStep": 4,
+      "msPerStep": 3,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 176,
-          "msOneCall": 19,
+          "ms": 153,
+          "msOneCall": 17,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -64,9 +64,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 141,
+          "ms": 115,
           "msOneCall": 4,
-          "msNextCall": 4,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p73 2854": [
@@ -148,7 +148,7 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 3,
@@ -158,12 +158,12 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 5
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -268,22 +268,34 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 7
+      "seconds": 6,
+      "stopsJudged": [
+        {
+          "control": "p161 32062",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 22.36 degrees by hand (99/162, 52/57); kinds control-surfaces: rudder"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      }
     },
     {
       "function": 4,
       "does": "The joystick in front of the pilot's seat tilts.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 3,
+      "msOneCall": 9,
+      "msNextCall": 1,
       "msPerStep": 3,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -293,20 +305,20 @@
           "way": 1,
           "asked": 1.3,
           "went": 1.3,
-          "ms": 73,
-          "msOneCall": 17,
-          "msNextCall": 3,
+          "ms": 28,
+          "msOneCall": 9,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
         {
           "control": "p142 40001",
           "way": -1,
-          "asked": 0.03,
-          "went": -0.03,
-          "ms": 3,
-          "msOneCall": 2,
-          "msNextCall": 2,
+          "asked": 0.05,
+          "went": -0.05,
+          "ms": 2,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -339,8 +351,8 @@
             }
           ],
           "controlWent": [
-            44.89,
-            74.96
+            44.93,
+            75.05
           ],
           "moved": [],
           "went": {},
@@ -352,7 +364,7 @@
           ]
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 5,
@@ -362,7 +374,7 @@
       "msNextCall": 4,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -401,7 +413,7 @@
           "went": 0,
           "ms": 2,
           "msOneCall": 2,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -434,7 +446,7 @@
           "went": 0,
           "ms": 2,
           "msOneCall": 2,
-          "msNextCall": 1,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         }
@@ -519,7 +531,7 @@
           "stops": []
         }
       ],
-      "seconds": 20
+      "seconds": 18
     }
   ]
 }

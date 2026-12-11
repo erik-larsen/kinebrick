@@ -1,8 +1,8 @@
 {
   "set": "42071-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:10:44.736Z",
-  "load": 6.3,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:50:35.213Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,51 +11,64 @@
     "settle": true
   },
   "parts": 170,
-  "seconds": 68,
+  "seconds": 65,
   "functions": [
     {
       "function": 1,
       "does": "The upright axle behind the cab steers the compactor by bending it in the middle: its 12 tooth bevel gear turns a 20 tooth bevel gear that turns the turntable carrying the front half.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "msOneCall": 9,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
         "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p92 26287",
+        "way": -1,
+        "went": -1.346,
+        "asked": 1.35,
+        "by": [
+          "3/99"
+        ]
+      },
+      "stops": [
+        "4/130",
+        "3/99"
+      ],
       "A": [
         {
           "control": "p92 26287",
           "way": 1,
-          "asked": 1.33,
-          "went": 1.33,
+          "asked": 1.35,
+          "went": 1.315,
           "ms": 44,
-          "msOneCall": 11,
+          "msOneCall": 9,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "4/130"
+          ],
           "moved": {
             "p20 18575": [
               0,
-              45.72
+              45.22
             ],
             "p22 99010": [
               0,
-              32.66
+              32.3
             ],
             "p145 64782": [
-              120.37,
-              32.66
+              119.04,
+              32.3
             ],
             "p139 57520": [
-              80.61,
-              32.66
+              79.72,
+              32.3
             ],
             "p136 57520": [
               0,
@@ -66,28 +79,30 @@
         {
           "control": "p92 26287",
           "way": -1,
-          "asked": 1.33,
-          "went": -1.33,
-          "ms": 23,
+          "asked": 1.35,
+          "went": -1.346,
+          "ms": 48,
           "msOneCall": 1,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "3/99"
+          ],
           "moved": {
             "p20 18575": [
               0,
-              45.72
+              46.26
             ],
             "p22 99010": [
               0,
-              32.66
+              33.04
             ],
             "p145 64782": [
-              120.37,
-              32.66
+              121.78,
+              33.04
             ],
             "p139 57520": [
-              80.61,
-              32.66
+              81.56,
+              33.04
             ],
             "p136 57520": [
               0,
@@ -164,17 +179,28 @@
           ]
         }
       ],
-      "seconds": 12
+      "stopsJudged": [
+        {
+          "control": "p92 26287",
+          "judged": "stands",
+          "why": "stopped at +1.315 rad (4/130); -1.346 rad (3/99); kinds articulated-steering"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "The upright axle in front of the cab raises and lowers the blade: a worm at its foot turns the 20 tooth gear on the blade arms' axle, and links from the front axle keep the blade upright as it rises.",
       "verdict": "shown",
-      "msOneCall": 14,
-      "msNextCall": 4,
+      "msOneCall": 10,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -189,9 +215,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
-          "msOneCall": 14,
-          "msNextCall": 4,
+          "ms": 61,
+          "msOneCall": 10,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 27938": [
@@ -221,9 +247,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 46,
-          "msOneCall": 2,
-          "msNextCall": 2,
+          "ms": 41,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p118 27938": [
@@ -314,17 +340,17 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The four spiked compactor wheels roll freely; there is no drive.",
       "verdict": "shown",
-      "msOneCall": 12,
-      "msNextCall": 2,
+      "msOneCall": 8,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 2,
@@ -339,9 +365,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 31,
-          "msOneCall": 12,
-          "msNextCall": 2,
+          "ms": 22,
+          "msOneCall": 8,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -350,42 +376,42 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 11,
+          "msOneCall": 1,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p137 57520",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 10,
+          "msOneCall": 1,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p137 57520",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 8,
+          "msOneCall": 1,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p134 57520",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 22,
           "msOneCall": 2,
-          "msNextCall": 2,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p137 57520",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 13,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p137 57520",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 13,
-          "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p134 57520",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 20,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -396,7 +422,7 @@
           "went": -1.5,
           "ms": 13,
           "msOneCall": 1,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -405,7 +431,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 14,
+          "ms": 15,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -417,8 +443,8 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 12,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         }
@@ -569,7 +595,7 @@
           "stops": []
         }
       ],
-      "seconds": 45
+      "seconds": 43
     }
   ]
 }

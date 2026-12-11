@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42095-1-1.pdf (the racer; its functions on page 63, opening it to change the batteries on pages 64-65)",
     "functions": [
       {
+        "name": "Crawler tracks: left",
         "does": "The left track: a Power Functions L motor, worked by one lever on the remote through the IR receiver, turns a 16 tooth gear on its shaft, which drives the 16 tooth gear on the big yellow sprocket at the back of the left track, running the track forward or back.",
         "mechanisms": [
           "electric-motor: PF L",
@@ -33,6 +34,7 @@
         "note": "the motor (p103 99499) is one rigid part; the control named is the gear on its output shaft"
       },
       {
+        "name": "Crawler tracks: right",
         "does": "The right track: the other L motor, worked by the remote's other lever, drives the right track's big yellow sprocket the same way.",
         "mechanisms": [
           "electric-motor: PF L",
@@ -95,10 +97,10 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 5,
+    "date": "2026-12-10",
+    "seconds": 3,
     "counts": {
       "works": 3,
       "not checked": 1,
@@ -186,7 +188,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -251,7 +253,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
         "result": "not checked",
@@ -322,7 +324,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p541 98138p0e",
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -388,16 +390,16 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       }
     ],
-    "peak": 406,
+    "peak": 407,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "28bf4d14a8cd571d643d6e8652dad7c457194ac2c7ec551c5ba988e34628bff6"
+      "readings": "94300aa99b4f17d32d6331bdf9a27c10186ac82d85387322c7a45889b581a0a5"
     }
   }
 }

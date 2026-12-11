@@ -1,8 +1,8 @@
 {
   "set": "42079-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:00:50.292Z",
-  "load": 13.1,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:43:49.299Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,34 +11,44 @@
     "settle": true
   },
   "parts": 577,
-  "seconds": 87,
+  "seconds": 74,
   "functions": [
     {
       "function": 2,
       "does": "The lever on the side of the body tilts the mast forward and back.",
       "verdict": "shown",
-      "msOneCall": 87,
-      "msNextCall": 43,
-      "msPerStep": 29,
+      "msOneCall": 74,
+      "msNextCall": 65,
+      "msPerStep": 109,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 7
+        "B": 6
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p334 6553",
+        "way": -1,
+        "went": -0.096,
+        "asked": 0.1,
+        "by": [
+          "154/181"
+        ]
+      },
+      "stops": [
+        "154/181"
+      ],
       "A": [
         {
           "control": "p334 6553",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 996,
-          "msOneCall": 87,
-          "msNextCall": 43,
+          "ms": 921,
+          "msOneCall": 74,
+          "msNextCall": 65,
           "stops": [],
           "moved": {
             "p13 6629": [
@@ -58,20 +68,22 @@
         {
           "control": "p334 6553",
           "way": -1,
-          "asked": 0.07,
-          "went": -0.07,
-          "ms": 54,
+          "asked": 0.1,
+          "went": -0.096,
+          "ms": 216,
           "msOneCall": 26,
-          "msNextCall": 34,
-          "stops": [],
+          "msNextCall": 50,
+          "stops": [
+            "154/181"
+          ],
           "moved": {
             "p13 6629": [
-              0.61,
-              0.24
+              2.13,
+              0.85
             ],
             "p471 18942": [
-              0.94,
-              0.24
+              3.32,
+              0.85
             ],
             "p448 3941": [
               0,
@@ -127,17 +139,28 @@
           ]
         }
       ],
-      "seconds": 14
+      "stopsJudged": [
+        {
+          "control": "p334 6553",
+          "judged": "stands",
+          "why": "stopped at -0.096 rad (154/181); kinds crank-and-link: mast tilt"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 11
     },
     {
       "function": 3,
       "does": "The grey exhaust stack on top at the back steers the rear wheels.",
       "verdict": "shown",
-      "msOneCall": 47,
-      "msNextCall": 16,
-      "msPerStep": 6,
+      "msOneCall": 38,
+      "msNextCall": 13,
+      "msPerStep": 5,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -150,20 +173,20 @@
         {
           "control": "p578 15535",
           "way": 1,
-          "asked": 0.43,
-          "went": 0.43,
-          "ms": 114,
-          "msOneCall": 47,
-          "msNextCall": 16,
+          "asked": 0.45,
+          "went": 0.45,
+          "ms": 98,
+          "msOneCall": 38,
+          "msNextCall": 13,
           "stops": [],
           "moved": {
             "p454 86652": [
-              12.9,
-              27.59
+              13.5,
+              28.88
             ],
             "p456 86652": [
-              12.9,
-              27.59
+              13.5,
+              28.88
             ],
             "p458 86652": [
               0,
@@ -174,20 +197,20 @@
         {
           "control": "p578 15535",
           "way": -1,
-          "asked": 0.43,
-          "went": -0.43,
-          "ms": 58,
-          "msOneCall": 10,
-          "msNextCall": 15,
+          "asked": 0.45,
+          "went": -0.45,
+          "ms": 51,
+          "msOneCall": 13,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p454 86652": [
-              12.9,
-              27.59
+              13.5,
+              28.88
             ],
             "p456 86652": [
-              12.9,
-              27.59
+              13.5,
+              28.88
             ],
             "p458 86652": [
               0,
@@ -254,22 +277,22 @@
           ]
         }
       ],
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 4,
       "does": "Pushed along, the front wheels drive the two cylinder engine through a differential: a shaft runs back to the engine, where a 16 tooth gear and an idler turn the crankshaft and the two pistons move up and down.",
       "verdict": "shown",
-      "msOneCall": 60,
-      "msNextCall": 22,
-      "msPerStep": 10,
+      "msOneCall": 52,
+      "msNextCall": 21,
+      "msPerStep": 9,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 2,
-        "B": 22
+        "B": 21
       },
       "stop": null,
       "stops": [],
@@ -279,9 +302,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 460,
-          "msOneCall": 60,
-          "msNextCall": 22,
+          "ms": 417,
+          "msOneCall": 52,
+          "msNextCall": 21,
           "stops": [],
           "moved": {
             "p54 62821": [
@@ -311,9 +334,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 384,
-          "msOneCall": 18,
-          "msNextCall": 20,
+          "ms": 346,
+          "msOneCall": 17,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p54 62821": [
@@ -343,9 +366,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 381,
-          "msOneCall": 20,
-          "msNextCall": 20,
+          "ms": 349,
+          "msOneCall": 19,
+          "msNextCall": 18,
           "stops": [],
           "moved": {
             "p54 62821": [
@@ -375,9 +398,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 383,
-          "msOneCall": 16,
-          "msNextCall": 21,
+          "ms": 323,
+          "msOneCall": 15,
+          "msNextCall": 17,
           "stops": [],
           "moved": {
             "p54 62821": [
@@ -531,22 +554,22 @@
           "stops": []
         }
       ],
-      "seconds": 31
+      "seconds": 26
     },
     {
       "function": 5,
       "does": "The rear wheels roll freely; they aren't driven.",
       "verdict": "shown",
-      "msOneCall": 46,
-      "msNextCall": 14,
+      "msOneCall": 16,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
-        "A": 1,
-        "B": 20
+        "A": 0,
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -556,9 +579,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 146,
-          "msOneCall": 46,
-          "msNextCall": 14,
+          "ms": 82,
+          "msOneCall": 16,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p245 2853": [
@@ -572,9 +595,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 99,
-          "msOneCall": 9,
-          "msNextCall": 9,
+          "ms": 55,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p245 2853": [
@@ -588,9 +611,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 88,
-          "msOneCall": 7,
-          "msNextCall": 9,
+          "ms": 55,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p245 2853": [
@@ -604,9 +627,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 92,
-          "msOneCall": 6,
-          "msNextCall": 9,
+          "ms": 56,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p245 2853": [
@@ -700,7 +723,7 @@
           "stops": []
         }
       ],
-      "seconds": 28
+      "seconds": 24
     }
   ]
 }

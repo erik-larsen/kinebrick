@@ -1,8 +1,8 @@
 {
   "set": "42106-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T09:51:05.544Z",
-  "load": 7.1,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:40:14.243Z",
+  "load": 4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,17 @@
     "settle": true
   },
   "parts": 620,
-  "seconds": 94,
+  "seconds": 81,
   "functions": [
     {
       "function": 1,
       "does": "The black 12 tooth gear on the truck's cab roof steers the front wheels: its upright shaft drives a bevel gear on a long shaft running forward under the bonnet, whose 12 tooth gear slides the steering rack joining the two steering knuckles.",
       "verdict": "shown",
-      "msOneCall": 63,
+      "msOneCall": 21,
       "msNextCall": 6,
-      "msPerStep": 3,
+      "msPerStep": 5,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -30,8 +30,8 @@
       },
       "stop": {
         "control": "p195 32270",
-        "way": 1,
-        "went": 1.012,
+        "way": -1,
+        "went": -1.016,
         "asked": 1.5,
         "by": [
           "23/89"
@@ -46,8 +46,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.012,
-          "ms": 160,
-          "msOneCall": 63,
+          "ms": 121,
+          "msOneCall": 21,
           "msNextCall": 6,
           "stops": [
             "23/89"
@@ -99,41 +99,41 @@
           "control": "p195 32270",
           "way": -1,
           "asked": 1.5,
-          "went": -1.012,
-          "ms": 88,
-          "msOneCall": 5,
-          "msNextCall": 6,
+          "went": -1.016,
+          "ms": 133,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [
             "23/89"
           ],
           "moved": {
             "p84 6589": [
               0,
-              57.96
+              58.21
             ],
             "p98 32270": [
               0,
-              57.96
+              58.21
             ],
             "p95 87761": [
-              15.54,
+              15.61,
               0
             ],
             "p89 48989": [
-              7.77,
-              22.26
+              7.81,
+              22.36
             ],
             "p92 48989": [
-              7.77,
-              22.26
+              7.81,
+              22.36
             ],
             "p326 56904": [
-              11.66,
-              25.41
+              11.71,
+              25.53
             ],
             "p324 56904": [
-              11.66,
-              25.41
+              11.71,
+              25.53
             ],
             "p322 56904": [
               0,
@@ -179,7 +179,7 @@
           ],
           "controlWent": [
             0,
-            58.29
+            58.28
           ],
           "moved": [
             "p84 6589",
@@ -193,11 +193,11 @@
           "went": {
             "p84 6589": [
               0,
-              58.29
+              58.28
             ],
             "p98 32270": [
               0,
-              58.29
+              58.28
             ],
             "p95 87761": [
               15.54,
@@ -244,40 +244,50 @@
         {
           "control": "p195 32270",
           "judged": "stands",
-          "why": "stopped at +1.012 rad (23/89); -1.012 rad (23/89); kinds rack-steering"
+          "why": "stopped at +1.012 rad (23/89); -1.016 rad (23/89); kinds rack-steering"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The trailer hitches on a pin at the truck's back and swings behind it as the truck turns.",
       "verdict": "shown",
-      "msOneCall": 71,
+      "msOneCall": 24,
       "msNextCall": 8,
-      "msPerStep": 5,
+      "msPerStep": 7,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
         "B": 10
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p2052 87082",
+        "way": -1,
+        "went": -0.586,
+        "asked": 0.59,
+        "by": [
+          "342/2057"
+        ]
+      },
+      "stops": [
+        "342/2057"
+      ],
       "A": [
         {
           "control": "p2052 87082",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 258,
-          "msOneCall": 71,
+          "ms": 181,
+          "msOneCall": 24,
           "msNextCall": 8,
           "stops": [],
           "moved": {
@@ -298,16 +308,18 @@
         {
           "control": "p2052 87082",
           "way": -1,
-          "asked": 0.57,
-          "went": -0.57,
-          "ms": 82,
+          "asked": 0.59,
+          "went": -0.586,
+          "ms": 121,
           "msOneCall": 6,
-          "msNextCall": 8,
-          "stops": [],
+          "msNextCall": 7,
+          "stops": [
+            "342/2057"
+          ],
           "moved": {
             "p2060 64782": [
-              230.54,
-              32.66
+              236.87,
+              33.56
             ],
             "p322 56904": [
               0,
@@ -377,7 +389,18 @@
           ]
         }
       ],
-      "seconds": 15
+      "stopsJudged": [
+        {
+          "control": "p2052 87082",
+          "judged": "stands",
+          "why": "stopped at -0.586 rad (342/2057); kinds hinge: trailer hitch"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 13
     },
     {
       "function": 4,
@@ -387,11 +410,11 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
+        "A": 1,
         "B": 6
       },
       "stop": null,
@@ -400,6 +423,9 @@
         {
           "control": "p2085 32270",
           "way": 1,
+          "pinsAsked": [
+            2093
+          ],
           "asked": 1.5,
           "went": 0,
           "ms": 0,
@@ -432,6 +458,9 @@
         {
           "control": "p2085 32270",
           "way": -1,
+          "pinsAsked": [
+            2093
+          ],
           "asked": 1.5,
           "went": 0,
           "ms": 0,
@@ -526,17 +555,29 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 12
+      "seconds": 9,
+      "stopsJudged": [
+        {
+          "control": "p2085 32270",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 25.78 degrees by hand (ground: p2103, ground: p2089, 2066/2101); kinds crank-and-link: legs"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      }
     },
     {
       "function": 6,
       "does": "The bike's rear wheel winds its pull-back motor: a 16 tooth gear on the rear wheel's axle drives a 16 tooth idler, which drives the 16 tooth gear on the motor's shaft.",
       "verdict": "shown",
-      "msOneCall": 64,
-      "msNextCall": 7,
+      "msOneCall": 22,
+      "msNextCall": 6,
       "msPerStep": 3,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -551,9 +592,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 207,
-          "msOneCall": 64,
-          "msNextCall": 7,
+          "ms": 144,
+          "msOneCall": 22,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p2190 94925": [
@@ -587,9 +628,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 125,
-          "msOneCall": 6,
-          "msNextCall": 6,
+          "ms": 71,
+          "msOneCall": 5,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p2190 94925": [
@@ -688,22 +729,22 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 8,
       "does": "The bike's front wheel rolls freely on its axle in the fork.",
       "verdict": "shown",
-      "msOneCall": 71,
-      "msNextCall": 10,
-      "msPerStep": 2,
+      "msOneCall": 12,
+      "msNextCall": 2,
+      "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -713,9 +754,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 150,
-          "msOneCall": 71,
-          "msNextCall": 10,
+          "ms": 75,
+          "msOneCall": 12,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -724,9 +765,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 75,
-          "msOneCall": 6,
-          "msNextCall": 8,
+          "ms": 52,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -769,17 +810,17 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 12
     },
     {
       "function": 10,
       "does": "The truck's doors swing open on their pins.",
       "verdict": "shown",
-      "msOneCall": 73,
-      "msNextCall": 11,
+      "msOneCall": 13,
+      "msNextCall": 9,
       "msPerStep": 1,
       "time": {
-        "open": 6,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -805,9 +846,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 128,
-          "msOneCall": 73,
-          "msNextCall": 11,
+          "ms": 45,
+          "msOneCall": 13,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p195 32270": [
@@ -821,9 +862,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 10,
-          "msOneCall": 7,
-          "msNextCall": 6,
+          "ms": 15,
+          "msOneCall": 1,
+          "msNextCall": 9,
           "stops": [
             "109/380"
           ],
@@ -839,8 +880,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 10,
-          "msOneCall": 7,
+          "ms": 8,
+          "msOneCall": 1,
           "msNextCall": 7,
           "stops": [
             "109/402"
@@ -857,9 +898,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 45,
-          "msOneCall": 7,
-          "msNextCall": 8,
+          "ms": 28,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p195 32270": [
@@ -910,8 +951,7 @@
           },
           "staysMoved": [],
           "stops": [
-            "109/380",
-            "156/380"
+            "109/380"
           ]
         },
         {
@@ -954,8 +994,7 @@
           },
           "staysMoved": [],
           "stops": [
-            "109/402",
-            "169/402"
+            "109/402"
           ]
         }
       ],
@@ -975,7 +1014,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 25
+      "seconds": 22
     }
   ]
 }

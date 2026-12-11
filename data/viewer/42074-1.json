@@ -1,8 +1,8 @@
 {
   "set": "42074-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T09:55:39.942Z",
-  "load": 7,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:42:01.614Z",
+  "load": 4.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,13 @@
     "settle": true
   },
   "parts": 325,
-  "seconds": 85,
+  "seconds": 79,
   "functions": [
     {
       "function": 1,
       "does": "The helm, a small steering wheel on the deck, turns the rudder at the stern: its 16 tooth gear drives, through a 16 tooth idler, a 16 tooth gear on the long shaft down the hull, whose 12 tooth bevel gear at the stern turns the 20 tooth bevel gear on the rudder's upright axle.",
       "verdict": "shown",
-      "msOneCall": 24,
+      "msOneCall": 19,
       "msNextCall": 5,
       "msPerStep": 2,
       "time": {
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 104,
-          "msOneCall": 24,
+          "ms": 101,
+          "msOneCall": 19,
           "msNextCall": 5,
           "stops": [],
           "moved": {
@@ -76,8 +76,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
-          "msOneCall": 4,
+          "ms": 39,
+          "msOneCall": 3,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -141,7 +141,7 @@
           ],
           "controlWent": [
             0,
-            158.65
+            158.55
           ],
           "moved": [
             "p37 94925",
@@ -153,23 +153,23 @@
           "went": {
             "p37 94925": [
               0,
-              158.65
+              158.55
             ],
             "p33 94925": [
               0,
-              158.65
+              158.55
             ],
             "p90 6589": [
               0,
-              158.65
+              158.55
             ],
             "p93 42074 - 32198": [
               0,
-              95.19
+              95.13
             ],
             "p95 32316": [
-              59.07,
-              95.19
+              59.04,
+              95.13
             ]
           },
           "staysWent": {
@@ -188,17 +188,17 @@
           ]
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "Either of the two winch cranks on the deck swings the boom and mainsail from side to side: a rubber band loop runs from each crank's reel to a reel in the middle, whose 8 tooth gear turns the 24 tooth gear at the foot of the boom.",
       "verdict": "shown",
-      "msOneCall": 30,
+      "msOneCall": 22,
       "msNextCall": 7,
       "msPerStep": 3,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -213,40 +213,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 148,
-          "msOneCall": 30,
-          "msNextCall": 6,
-          "stops": [],
-          "moved": {
-            "p123 61510": [
-              0,
-              85.94
-            ],
-            "p124 10928": [
-              0,
-              85.94
-            ],
-            "p150 3648b": [
-              0,
-              28.65
-            ],
-            "p275 32278": [
-              20.75,
-              8.49
-            ],
-            "p40 2819": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "control": "p161 60483",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 105,
-          "msOneCall": 5,
+          "ms": 134,
+          "msOneCall": 22,
           "msNextCall": 7,
           "stops": [],
           "moved": {
@@ -273,12 +241,44 @@
           }
         },
         {
+          "control": "p161 60483",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 91,
+          "msOneCall": 3,
+          "msNextCall": 6,
+          "stops": [],
+          "moved": {
+            "p123 61510": [
+              0,
+              85.94
+            ],
+            "p124 10928": [
+              0,
+              85.94
+            ],
+            "p150 3648b": [
+              0,
+              28.65
+            ],
+            "p275 32278": [
+              20.75,
+              8.49
+            ],
+            "p40 2819": [
+              0,
+              0
+            ]
+          }
+        },
+        {
           "control": "p160 60483",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 94,
-          "msOneCall": 4,
+          "ms": 85,
+          "msOneCall": 3,
           "msNextCall": 6,
           "stops": [],
           "moved": {
@@ -309,9 +309,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 99,
-          "msOneCall": 8,
-          "msNextCall": 5,
+          "ms": 85,
+          "msOneCall": 3,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
             "p123 61510": [
@@ -465,21 +465,21 @@
           "stops": []
         }
       ],
-      "seconds": 24
+      "seconds": 22
     },
     {
       "function": 3,
       "does": "The yacht stands on four small wheels under its hull, which roll freely so it can be pushed along a table.",
       "verdict": "shown",
-      "msOneCall": 29,
-      "msNextCall": 7,
+      "msOneCall": 11,
+      "msNextCall": 6,
       "msPerStep": 1,
       "time": {
-        "open": 6,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 4,
-        "A": 1,
+        "reach": 3,
+        "A": 0,
         "B": 38
       },
       "stop": null,
@@ -490,9 +490,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 65,
-          "msOneCall": 29,
-          "msNextCall": 7,
+          "ms": 33,
+          "msOneCall": 11,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -501,42 +501,42 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 29,
+          "ms": 17,
+          "msOneCall": 1,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p45 42074 - 13971",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 54,
+          "msOneCall": 8,
+          "msNextCall": 6,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p45 42074 - 13971",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 44,
           "msOneCall": 3,
           "msNextCall": 5,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p45 42074 - 13971",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 53,
-          "msOneCall": 5,
-          "msNextCall": 7,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p45 42074 - 13971",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 57,
-          "msOneCall": 4,
-          "msNextCall": 5,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p47 42074 - 13971",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 62,
-          "msOneCall": 4,
-          "msNextCall": 5,
+          "ms": 46,
+          "msOneCall": 5,
+          "msNextCall": 4,
           "stops": [],
           "moved": {}
         },
@@ -545,18 +545,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 59,
-          "msOneCall": 5,
-          "msNextCall": 5,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p54 42074 - 13971",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 24,
+          "ms": 42,
           "msOneCall": 3,
           "msNextCall": 4,
           "stops": [],
@@ -564,12 +553,23 @@
         },
         {
           "control": "p54 42074 - 13971",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 13,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p54 42074 - 13971",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 24,
-          "msOneCall": 3,
-          "msNextCall": 3,
+          "ms": 13,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         }
@@ -720,7 +720,7 @@
           "stops": []
         }
       ],
-      "seconds": 49
+      "seconds": 45
     }
   ]
 }

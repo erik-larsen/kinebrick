@@ -34,6 +34,7 @@
         ]
       },
       {
+        "name": "Worm drive: loader arm",
         "does": "Turning the exhaust stack raises and lowers the loader arm: the stack is the top of a vertical shaft with a worm at its foot, which turns an 8-tooth gear on the loader arm's pivot axle.",
         "mechanisms": [
           "worm-drive"
@@ -65,6 +66,7 @@
         ]
       },
       {
+        "name": "Worm drive: backhoe boom",
         "does": "The knob on top of the backhoe's upright shaft raises and lowers the backhoe boom: a worm at the shaft's foot turns an 8-tooth gear on the boom's pivot.",
         "mechanisms": [
           "worm-drive"
@@ -150,13 +152,12 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 8,
+    "date": "2026-12-10",
+    "seconds": 6,
     "counts": {
-      "works": 8,
-      "no": 1
+      "works": 9
     },
     "loose": [],
     "functions": [
@@ -164,15 +165,15 @@
         "result": "works",
         "turned": [
           [
-            1.1,
-            -1.1
+            1.13,
+            -1.13
           ]
         ],
         "rates": [
           {
             "p5 99010": [
               0.429,
-              3.23e-15
+              3.15e-15
             ],
             "p25 40490": [
               0.429,
@@ -184,11 +185,11 @@
             ],
             "p236 56145": [
               0,
-              4.03e-31
+              3.93e-31
             ],
             "p238 56145": [
               0,
-              9.17e-32
+              1.77e-31
             ]
           }
         ],
@@ -235,25 +236,25 @@
             1,
             59,
             85,
-            1.1,
-            1.1
+            1.13,
+            1.13
           ],
           [
             0,
             -1,
             56,
             81,
-            1.1,
-            1.1
+            1.13,
+            1.13
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
         "turned": [
           [
-            1.1,
+            1.12,
             -1.5
           ]
         ],
@@ -261,7 +262,7 @@
           {
             "p50 44294": [
               0.125,
-              6.41e-14
+              9.99e-14
             ],
             "p227 32270": [
               0.046,
@@ -273,15 +274,15 @@
             ],
             "p25 40490": [
               0,
-              2.58e-14
+              2.37e-14
             ]
           }
         ],
         "back": [
           [
             [
-              0.03,
-              0.04
+              0.01,
+              0.01
             ],
             [
               0.04,
@@ -292,8 +293,8 @@
         "torn": [
           [
             [
-              0.03,
-              0.04
+              0.01,
+              0.01
             ],
             [
               0.04,
@@ -313,11 +314,11 @@
             1,
             29,
             201,
-            1.1,
-            1.1
+            1.12,
+            1.12
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -331,15 +332,15 @@
           {
             "p229 2951 against p50 44294": [
               0.267,
-              1.45e-13
+              9.69e-15
             ],
             "p207 6632 against p50 44294": [
               1,
-              9.04e-14
+              3.88e-14
             ],
             "p50 44294": [
               0,
-              2.58e-12
+              0
             ]
           }
         ],
@@ -394,7 +395,7 @@
             1.1
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -451,7 +452,7 @@
             "for": "p147 55013"
           }
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -532,14 +533,14 @@
             "for": "p171 32270"
           }
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
         "turned": [
           [
             1.27,
-            -0.33
+            -0.36
           ]
         ],
         "rates": [
@@ -587,7 +588,7 @@
             1,
             177,
             177,
-            1.27,
+            1.28,
             1.27
           ],
           [
@@ -595,8 +596,8 @@
             -1,
             177,
             179,
-            0.33,
-            0.33
+            0.36,
+            0.36
           ]
         ],
         "freedFor": [
@@ -723,7 +724,7 @@
           [],
           []
         ],
-        "seconds": 3
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -760,33 +761,29 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.63,
+            -0.63
           ]
-        ],
-        "still": [
-          "p150 42003",
-          "p148 42003"
         ],
         "rates": [
           {
             "p150 42003": [
-              0,
-              0
+              1,
+              20
             ],
             "p148 42003": [
-              0,
-              0
+              1,
+              20
             ],
             "p25 40490": [
               0,
-              0
+              1.55e-36
             ]
           }
         ],
@@ -816,19 +813,32 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
           true
         ],
         "freed": 2,
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            167,
+            187,
+            0.63,
+            0.63
+          ],
+          [
+            0,
+            -1,
+            161,
+            186,
+            0.63,
+            0.63
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p150 42003",
         "freedFor": [
           {
             "pin": "p153 6558",
@@ -839,16 +849,16 @@
             "for": "p148 42003"
           }
         ],
-        "seconds": 0.1
+        "seconds": 0.8
       }
     ],
-    "peak": 460,
+    "peak": 466,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6775324ce3ef133f50c7744fb68996b7d03d9b0d8fd51a5f2bef9d1b81cee49e"
+      "readings": "ecac957f791d66ee4a4cb9072aaea7bd224cbcb922f6310acef57ff3acc15c0d"
     }
   }
 }

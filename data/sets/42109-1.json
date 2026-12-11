@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42109-1-1.pdf (one book, 120 pages; the car is steps 1-118, pages 13-111; pages 114-115 show driving it with the CONTROL+ app)",
     "functions": [
       {
+        "name": "Differential: driven by the motor",
         "does": "The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -33,6 +34,7 @@
         "note": "the motor is driven from the hub (p336 22127) by the app; work it as a crank on its output"
       },
       {
+        "name": "Differential: one wheel against the other",
         "does": "With the XL motor still, turning one rear wheel turns the other the opposite way through the differential.",
         "mechanisms": [
           "differential"
@@ -108,10 +110,10 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 9,
+    "date": "2026-12-10",
+    "seconds": 6,
     "counts": {
       "works": 5,
       "pivoted": 1,
@@ -191,7 +193,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -249,33 +251,33 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "works",
         "turned": [
           [
-            1.1,
-            -1.1
+            1.11,
+            -1.11
           ]
         ],
         "rates": [
           {
             "p692 32270": [
               1,
-              4.57e-13
+              5.05e-13
             ],
             "p686 87761": [
-              7.66e-8,
+              7.61e-8,
               15
             ],
             "p670 48989": [
               0.383,
-              7.65
+              7.66
             ],
             "p674 48989": [
               0.391,
-              7.81
+              7.82
             ],
             "p965 56145": [
               0.476,
@@ -287,7 +289,7 @@
             ],
             "p969 56145": [
               0,
-              3e-30
+              3.09e-30
             ],
             "p40 22172": [
               0,
@@ -336,24 +338,24 @@
             1,
             685,
             700,
-            1.1,
-            1.1
+            1.11,
+            1.11
           ],
           [
             0,
             -1,
             682,
             696,
-            1.1,
-            1.1
+            1.11,
+            1.11
           ]
         ],
         "pivoted": {
           "slide": 0.45,
-          "rise": 0.32,
+          "rise": 0.33,
           "tyre": "p968 44309"
         },
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -419,7 +421,7 @@
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 1.7
       },
       {
         "result": "not checked",
@@ -430,7 +432,7 @@
         "turned": [
           [
             1.5,
-            -0.03
+            -0.05
           ]
         ],
         "rates": [
@@ -482,8 +484,8 @@
             -1,
             387,
             893,
-            0.03,
-            0.03
+            0.05,
+            0.05
           ]
         ],
         "freedFor": [
@@ -496,16 +498,16 @@
             "for": "p894 64391"
           }
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       }
     ],
-    "peak": 616,
+    "peak": 593,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "eb02ee6529521e99bb061f5b081a77b2618d10de65052ab4c0e9c3b8800c4aa4"
+      "readings": "4a84133ab9c39927c377cefd6c264cbb90bc8c8003f0233e24a03f290eabde6b"
     }
   }
 }

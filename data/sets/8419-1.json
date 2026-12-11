@@ -32,6 +32,7 @@
         ]
       },
       {
+        "name": "Worm drive: boom",
         "does": "The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams.",
         "mechanisms": [
           "worm-drive",
@@ -54,6 +55,7 @@
         "note": "The drive from the cross shaft at the back (p170, p158) to the one at the front (p154, p142) is read from the model file: cranks p160 and p157 joined by a link at the left; check against a real model. The worm holds the boom wherever it's left."
       },
       {
+        "name": "Worm drive: stick",
         "does": "The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip.",
         "mechanisms": [
           "worm-drive",
@@ -112,15 +114,14 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "dcc5d63d",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 5,
+    "date": "2026-12-10",
+    "seconds": 4,
     "counts": {
       "no": 1,
-      "works": 2,
-      "partly": 1,
-      "not checked": 1
+      "works": 3,
+      "partly": 1
     },
     "loose": [
       "p69 71372c01",
@@ -231,7 +232,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -322,7 +323,7 @@
             "for": "p204 32269"
           }
         ],
-        "seconds": 1.5
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -491,20 +492,20 @@
         ],
         "cause": "loose-part",
         "detail": "p69 71372c01",
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "seconds": 0.2
       }
     ],
-    "peak": 454,
+    "peak": 458,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "f1b68d4da0a06a7948273b16a49feceb4ebb8418295cc34f9f4d4f74b515b475",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ece15771d46bd65c5116d38ec010653d12d1c7441dbc10383c8909aed8128941"
+      "readings": "d1ac765cbc52536ba0963979b8be032b098715e8487724156c6674fd52803323"
     }
   }
 }

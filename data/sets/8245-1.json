@@ -30,6 +30,7 @@
         "note": "Signed by Erik, 2026-11-14: the knob (a small wheel, 3482 with its tyre 3483) is in the file as p76 with p77, on the lever's axle pin p4, and is the control"
       },
       {
+        "name": "Free wheels: buggy",
         "does": "The buggy rolls on three wheels with yellow hubs: two on one axle at the back and one at the front, held in a fork; there's no steering.",
         "mechanisms": [
           "free-wheels"
@@ -68,6 +69,7 @@
         "skip": "a spring: only matters under force, which Kinebrick doesn't simulate yet; the band's path is drawn in the model (8245 - ls05 and the cylinder primitives)"
       },
       {
+        "name": "Free wheels: tail",
         "does": "The two small black wheels at the end of the purple tail roll freely.",
         "mechanisms": [
           "free-wheels"
@@ -144,10 +146,10 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 13,
+    "date": "2026-12-10",
+    "seconds": 10,
     "counts": {
       "partly": 1,
       "works": 6,
@@ -199,26 +201,26 @@
         "turned": [
           [
             0,
-            -1
+            -1.03
           ]
         ],
         "rates": [
           {
             "p69 32133": [
-              0.404,
-              325
+              0.419,
+              321
             ],
             "p71 32134": [
-              0.404,
-              334
+              0.419,
+              332
             ],
             "p49 32065": [
-              0.898,
-              71.8
+              0.906,
+              70.2
             ],
             "p23 3707": [
-              0.0000465,
-              1.27e-13
+              0.0000455,
+              1.31e-13
             ]
           }
         ],
@@ -271,11 +273,11 @@
             -1,
             27,
             46,
-            1,
-            1
+            1.03,
+            1.03
           ]
         ],
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -367,7 +369,7 @@
           [],
           []
         ],
-        "seconds": 5.7
+        "seconds": 4.8
       },
       {
         "result": "works",
@@ -475,7 +477,7 @@
             "p180 3648a against p177 32009"
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.5
       },
       {
         "result": "skipped",
@@ -552,7 +554,7 @@
         "turned": [
           [
             1.5,
-            -0.13
+            -0.16
           ]
         ],
         "rates": [
@@ -611,11 +613,11 @@
             -1,
             341,
             343,
-            0.13,
-            0.13
+            0.16,
+            0.16
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "skipped",
@@ -625,12 +627,12 @@
         "result": "works",
         "turned": [
           [
-            1.13,
+            1.16,
             0
           ],
           [
             0,
-            -1.13
+            -1.14
           ]
         ],
         "rates": [
@@ -711,8 +713,8 @@
             1,
             234,
             242,
-            1.13,
-            1.13
+            1.16,
+            1.16
           ],
           [
             0,
@@ -735,11 +737,11 @@
             -1,
             234,
             246,
-            1.13,
-            1.13
+            1.14,
+            1.14
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "skipped",
@@ -816,13 +818,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 414,
+    "peak": 452,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1e3a5341d382a256a7429f51dcbbf19356176f919a5502c6b9d8c2d46f1dae43"
+      "readings": "b1181f26d5224cc839c3abbf64c02d1f137c4ea83fd9b48e2e7182f3261fe576"
     }
   }
 }

@@ -158,17 +158,17 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 25,
+    "date": "2026-12-10",
+    "seconds": 20,
     "counts": {
-      "works": 4,
+      "works": 5,
       "not back": 1,
       "torn": 1,
       "pivoted": 1,
-      "partly": 2,
-      "no": 3
+      "no": 3,
+      "partly": 1
     },
     "loose": [
       "p676 14720",
@@ -302,6 +302,13 @@
       "p818 11946",
       "p819 11947"
     ],
+    "errata": {
+      "applied": [
+        "ramp-joint-end-left-on-actuator-input",
+        "ramp-joint-end-right-on-actuator-input"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -319,21 +326,21 @@
           {
             "p615 15790": [
               2.78,
-              1.51e-12
+              1.31e-12
             ],
             "p647 15790": [
               2.78,
-              1.31e-12
+              1.45e-12
             ]
           },
           {
             "p615 15790": [
               2.78,
-              1.51e-12
+              1.31e-12
             ],
             "p647 15790": [
               2.78,
-              1.31e-12
+              1.45e-12
             ]
           }
         ],
@@ -391,7 +398,7 @@
             "p647 15790"
           ]
         ],
-        "seconds": 4.1
+        "seconds": 4
       },
       {
         "result": "works",
@@ -481,38 +488,33 @@
           "rise": 0.71,
           "tyre": "p196 42076 - 92409"
         },
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
-            -1.5
+            -0.64
           ],
           [
-            1.5,
+            0.64,
             -1.5
           ]
-        ],
-        "still": [
-          "p544 64782",
-          "p568 92696",
-          "p577 92696"
         ],
         "rates": [
           {
             "p544 64782": [
-              0,
-              3.49e-71
+              0.0481,
+              5.77
             ],
             "p568 92696": [
-              0,
-              0
+              0.0166,
+              3.04
             ],
             "p577 92696": [
-              0,
-              0
+              0.0166,
+              3.04
             ],
             "p32 55982": [
               0,
@@ -521,16 +523,16 @@
           },
           {
             "p544 64782": [
-              0,
-              1.51e-72
+              0.0481,
+              5.77
             ],
             "p568 92696": [
-              0,
-              0
+              0.0166,
+              3.04
             ],
             "p577 92696": [
-              0,
-              0
+              0.0166,
+              3.04
             ],
             "p32 55982": [
               0,
@@ -541,58 +543,88 @@
         "back": [
           [
             [
-              0,
-              0
+              0.06,
+              0.01
             ],
             [
-              0,
+              0.03,
               0
             ]
           ],
           [
             [
-              0,
+              0.03,
               0
             ],
             [
-              0,
-              0
+              0.06,
+              0.01
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.06,
+              0.01
             ],
             [
-              0,
+              0.03,
               0
             ]
           ],
           [
             [
-              0,
+              0.03,
               0
             ],
             [
-              0,
-              0
+              0.06,
+              0.01
             ]
           ]
         ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ],
+          [
+            "limit",
+            null
+          ]
+        ],
         "movedBy": [
-          [],
-          []
+          [
+            "p544 64782",
+            "p568 92696",
+            "p577 92696"
+          ],
+          [
+            "p544 64782",
+            "p568 92696",
+            "p577 92696"
+          ]
         ],
-        "judged": [
-          0,
-          0
+        "collisionStops": [
+          [
+            0,
+            -1,
+            544,
+            544,
+            0.64,
+            0.64
+          ],
+          [
+            1,
+            1,
+            544,
+            544,
+            0.64,
+            0.64
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p544 64782",
-        "seconds": 3.5
+        "seconds": 3.1
       },
       {
         "result": "no",
@@ -664,7 +696,7 @@
             "for": "p697 64781"
           }
         ],
-        "seconds": 3.2
+        "seconds": 2.9
       },
       {
         "result": "no",
@@ -736,7 +768,7 @@
             "for": "p697 64781"
           }
         ],
-        "seconds": 3
+        "seconds": 2.6
       },
       {
         "result": "no",
@@ -803,7 +835,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -888,7 +920,7 @@
         ],
         "cause": "not-driven",
         "detail": "p883 4254",
-        "seconds": 1.9
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -1006,7 +1038,7 @@
           [],
           []
         ],
-        "seconds": 3.8
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -1072,16 +1104,16 @@
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 1.1
       }
     ],
-    "peak": 826,
+    "peak": 819,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "9f711caf6ed387b39ccdb3147fff9bf245ed70b37f263dd669267702ed9d2def"
+      "readings": "9fc5ec0a812bb27bdb1e8c00ae515a6d357d68ead9b7be9d45af4e89c85f4817"
     }
   }
 }

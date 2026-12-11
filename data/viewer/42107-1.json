@@ -1,8 +1,8 @@
 {
   "set": "42107-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:19:11.622Z",
-  "load": 5.7,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:55:05.321Z",
+  "load": 3.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,20 +11,20 @@
     "settle": true
   },
   "parts": 631,
-  "seconds": 55,
+  "seconds": 48,
   "functions": [
     {
       "function": 1,
       "does": "The grey gear lever on the gearbox's right side picks neutral, first or second gear: it turns the selector shaft, whose orange rotary catch slides the driving ring between the two clutch gears.",
       "verdict": "shown",
-      "msOneCall": 47,
+      "msOneCall": 33,
       "msPerStep": 2,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
+        "A": 1,
         "B": 10
       },
       "stop": null,
@@ -36,8 +36,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 123,
-          "msOneCall": 46,
+          "ms": 101,
+          "msOneCall": 30,
           "stops": [],
           "moved": {
             "p137 35188": [
@@ -64,8 +64,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 130,
-          "msOneCall": 47,
+          "ms": 109,
+          "msOneCall": 33,
           "stops": [],
           "moved": {
             "p137 35188": [
@@ -149,7 +149,7 @@
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 13
     },
     {
       "function": 3,
@@ -159,7 +159,7 @@
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -280,17 +280,17 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 8
+      "seconds": 6
     },
     {
       "function": 5,
       "does": "The handlebars steer: they turn the front fork with the front wheel on the steering head.",
       "verdict": "shown",
-      "msOneCall": 40,
-      "msNextCall": 9,
-      "msPerStep": 3,
+      "msOneCall": 16,
+      "msNextCall": 3,
+      "msPerStep": 6,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -300,15 +300,18 @@
       "stop": {
         "control": "p340 15462",
         "way": 1,
-        "went": 0.488,
+        "went": 0.493,
         "asked": 1.5,
         "by": [
-          "356/420"
+          "356/420",
+          "371/410"
         ]
       },
       "stops": [
         "356/420",
-        "355/454"
+        "371/410",
+        "355/454",
+        "376/414"
       ],
       "A": [
         {
@@ -325,25 +328,26 @@
             ]
           },
           "asked": 1.5,
-          "went": 0.488,
-          "ms": 75,
-          "msOneCall": 40,
-          "msNextCall": 9,
+          "went": 0.493,
+          "ms": 99,
+          "msOneCall": 16,
+          "msNextCall": 3,
           "stops": [
-            "356/420"
+            "356/420",
+            "371/410"
           ],
           "moved": {
             "p351 15462": [
-              21.84,
-              27.98
+              22.04,
+              28.23
             ],
             "p372 44294": [
               0,
-              27.98
+              28.23
             ],
             "p379 88516": [
               0.49,
-              27.98
+              28.23
             ],
             "p247 35189": [
               0,
@@ -369,25 +373,26 @@
             ]
           },
           "asked": 1.5,
-          "went": -0.488,
-          "ms": 29,
-          "msOneCall": 5,
-          "msNextCall": 8,
+          "went": -0.493,
+          "ms": 67,
+          "msOneCall": 2,
+          "msNextCall": 3,
           "stops": [
-            "355/454"
+            "355/454",
+            "376/414"
           ],
           "moved": {
             "p351 15462": [
-              21.84,
-              27.98
+              22.04,
+              28.23
             ],
             "p372 44294": [
               0,
-              27.98
+              28.23
             ],
             "p379 88516": [
               0.49,
-              27.98
+              28.23
             ],
             "p247 35189": [
               0,
@@ -430,8 +435,8 @@
             }
           ],
           "controlWent": [
-            21.9,
-            28.35
+            21.85,
+            28.28
           ],
           "moved": [
             "p351 15462",
@@ -440,16 +445,16 @@
           ],
           "went": {
             "p351 15462": [
-              21.9,
-              28.35
+              21.85,
+              28.28
             ],
             "p372 44294": [
               0,
-              28.35
+              28.28
             ],
             "p379 88516": [
               0.49,
-              28.35
+              28.28
             ]
           },
           "staysWent": {
@@ -473,27 +478,27 @@
         {
           "control": "p340 15462",
           "judged": "stands",
-          "why": "stopped at +0.488 rad (356/420); -0.488 rad (355/454); kinds fork-steering"
+          "why": "stopped at +0.493 rad (356/420, 371/410); -0.493 rad (355/454, 376/414); kinds fork-steering"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16
+      "seconds": 14
     },
     {
       "function": 7,
       "does": "The front wheel rolls freely on its axle between the fork legs.",
       "verdict": "shown",
-      "msOneCall": 72,
-      "msPerStep": 7,
+      "msOneCall": 46,
+      "msPerStep": 6,
       "time": {
-        "open": 5,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 3,
+        "A": 2,
         "B": 10
       },
       "stop": null,
@@ -505,8 +510,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 348,
-          "msOneCall": 72,
+          "ms": 284,
+          "msOneCall": 46,
           "stops": [],
           "moved": {}
         },
@@ -516,8 +521,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 330,
-          "msOneCall": 68,
+          "ms": 275,
+          "msOneCall": 44,
           "stops": [],
           "moved": {}
         }
@@ -561,7 +566,7 @@
           "stops": []
         }
       ],
-      "seconds": 17
+      "seconds": 14
     }
   ]
 }

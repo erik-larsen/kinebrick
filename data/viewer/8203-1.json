@@ -1,8 +1,8 @@
 {
   "set": "8203-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T10:22:15.998Z",
-  "load": 11.9,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:58:29.814Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 31,
-  "seconds": 51,
+  "seconds": 50,
   "functions": [
     {
       "function": 1,
       "does": "The four wheels roll freely, each on its own pin in the yellow chassis; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 2,
+      "msOneCall": 6,
+      "msNextCall": 0,
       "msPerStep": 0,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 38
+        "B": 37
       },
       "stop": null,
       "stops": [],
@@ -36,9 +36,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "ms": 13,
+          "msOneCall": 6,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -47,9 +47,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 7,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 3,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -58,9 +58,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 5,
+          "ms": 3,
           "msOneCall": 0,
-          "msNextCall": 1,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -69,8 +69,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 7,
-          "msOneCall": 1,
+          "ms": 3,
+          "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
           "moved": {}
@@ -80,9 +80,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 11,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 6,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -91,9 +91,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 7,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 4,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -102,9 +102,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 8,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 4,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -113,9 +113,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 10,
-          "msOneCall": 1,
-          "msNextCall": 1,
+          "ms": 5,
+          "msOneCall": 0,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         }
@@ -266,15 +266,15 @@
           "stops": []
         }
       ],
-      "seconds": 41
+      "seconds": 40
     },
     {
       "function": 2,
       "does": "The black arm carrying the hose roll cage tilts on the 4-long axle through the middle of the yellow chassis: pressing the cage's nose down lifts the arm's back end, with its yellow hose connectors, off the chassis.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 3,
-      "msPerStep": 9,
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 29,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -283,34 +283,46 @@
         "A": 0,
         "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p21 6629",
+        "way": 1,
+        "went": 0.047,
+        "asked": 0.05,
+        "by": [
+          "4/22"
+        ]
+      },
+      "stops": [
+        "4/22"
+      ],
       "A": [
         {
           "control": "p21 6629",
           "way": 1,
-          "asked": 0.03,
-          "went": 0.03,
-          "ms": 9,
-          "msOneCall": 8,
-          "msNextCall": 3,
-          "stops": [],
+          "asked": 0.05,
+          "went": 0.047,
+          "ms": 17,
+          "msOneCall": 7,
+          "msNextCall": 1,
+          "stops": [
+            "4/22"
+          ],
           "moved": {
             "p31 32015": [
-              3.13,
-              1.72
+              4.89,
+              2.69
             ],
             "p32 32015": [
-              3.13,
-              1.72
+              4.89,
+              2.69
             ],
             "p25 6536": [
-              2.7,
-              1.72
+              4.21,
+              2.69
             ],
             "p26 6536": [
-              2.7,
-              1.72
+              4.21,
+              2.69
             ],
             "p3 6629": [
               0,
@@ -335,8 +347,8 @@
           "way": -1,
           "asked": 0.43,
           "went": -0.43,
-          "ms": 15,
-          "msOneCall": 2,
+          "ms": 8,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -451,12 +463,22 @@
           "staysMoved": [],
           "stops": [
             "0/21",
-            "4/22",
-            "3/25"
+            "4/22"
           ]
         }
       ],
-      "seconds": 11
+      "stopsJudged": [
+        {
+          "control": "p21 6629",
+          "judged": "stands",
+          "why": "stopped at +0.047 rad (4/22); kinds hinge: roll cage"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 10
     }
   ]
 }

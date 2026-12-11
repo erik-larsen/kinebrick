@@ -108,6 +108,13 @@
           "function-selector: 2 functions"
         ],
         "source": "book: step 8 inset (the two 8-tooth gears), page 18 bottom panel (knob pulled up, the upper body turning); that the pinned gear runs round teeth in the turntable's fixed base is inferred",
+        "first": [
+          {
+            "control": "p227 3941",
+            "by": -16,
+            "slide": true
+          }
+        ],
         "control": "p227 3941",
         "moves": [
           "p54 3703 against p0 3738",
@@ -117,7 +124,12 @@
         "stays": [
           "p19 2790a against p0 3738"
         ],
-        "note": "Pull the knob p227 up about 16 LDU (sliding its axle p53 and gear p52 up) before turning it. Unsure what the pinned gear p51 meshes with: inferred to be inner teeth of the turntable base p40."
+        "note": "The first step pulls the knob p227 up 16 LDU (its axle p53 and gear p52 slide up with it), where p52 meshes the pinned gear p51 and leaves the crown gear. p51 runs round the 24 inner teeth of the turntable base p40 (decisions 682 and 685): a turn of the knob slews the upper body a third of a turn.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 711: the knob's pull of 16 LDU as a first step, as the booklet's page 18 draws it in its lower panel (the knob raised, the upper body turning) and step 8's inset draws the two 8-tooth gears; with the knob raised the upper body slews a third of a turn for each turn of the knob"
+        }
       },
       {
         "does": "The four wheels roll freely; nothing drives them. The two under the boom end steer, the two at the cab end are on a fixed axle.",
@@ -149,14 +161,13 @@
     ]
   },
   "generated": {
-    "commit": "438500db",
+    "commit": "dcc5d63d",
     "freeParts": "wheels",
-    "date": "2026-12-05",
+    "date": "2026-12-10",
     "seconds": 4,
     "counts": {
-      "partly": 3,
-      "not checked": 1,
-      "works": 2,
+      "partly": 2,
+      "works": 4,
       "skipped": 1
     },
     "loose": [
@@ -174,7 +185,7 @@
         "turned": [
           [
             0.03,
-            -0.03
+            -0.05
           ]
         ],
         "still": [
@@ -252,7 +263,7 @@
           ]
         ],
         "judged": [
-          0
+          1
         ],
         "cause": "not-driven",
         "detail": "p174 3895",
@@ -270,8 +281,8 @@
             -1,
             130,
             138,
-            0.03,
-            0.03
+            0.05,
+            0.05
           ]
         ],
         "seconds": 0.2
@@ -281,7 +292,7 @@
         "turned": [
           [
             0.03,
-            -0.03
+            -0.05
           ]
         ],
         "still": [
@@ -349,7 +360,7 @@
           ]
         ],
         "judged": [
-          0
+          1
         ],
         "cause": "not-driven",
         "detail": "p212 2950 against p183 3895",
@@ -367,15 +378,15 @@
             -1,
             130,
             138,
-            0.03,
-            0.03
+            0.05,
+            0.05
           ]
         ],
         "seconds": 0.1
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -464,95 +475,63 @@
         "seconds": 0.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.03,
-            -1.03
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p54 3703 against p0 3738",
-          "p174 3895 against p0 3738",
-          "p51 3647 against p54 3703"
-        ],
-        "moved": [
-          "p19 2790a against p0 3738"
         ],
         "rates": [
           {
             "p54 3703 against p0 3738": [
-              0,
-              0
+              0.333,
+              12
             ],
             "p174 3895 against p0 3738": [
-              0,
-              1.03e-14
+              0.333,
+              64.2
             ],
             "p51 3647 against p54 3703": [
-              0,
-              1.6e-31
+              1,
+              1.52e-13
             ],
             "p19 2790a against p0 3738": [
               0,
-              21
+              1.77e-13
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p51 3647 against p54 3703": 1
           }
         ],
         "back": [
           [
             [
-              0.1,
-              0.15
+              0,
+              0
             ],
             [
-              0.1,
-              0.15
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.1,
-              0.15
+              0,
+              0
             ],
             [
-              0.1,
-              0.15
+              0,
+              0
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p54 3703 against p0 3738",
-        "collisionStops": [
-          [
-            0,
-            1,
-            19,
-            37,
-            1.03,
-            1.03
-          ],
-          [
-            0,
-            -1,
-            19,
-            37,
-            1.03,
-            1.03
-          ]
-        ],
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -670,20 +649,20 @@
           [],
           []
         ],
-        "seconds": 1
+        "seconds": 1.2
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 459,
+    "peak": 462,
     "replay": {
-      "code": "05d883b119e899e0d83cfdfe054bbb0bd933867571db3a9c7a171de15cd98824",
+      "code": "f1b68d4da0a06a7948273b16a49feceb4ebb8418295cc34f9f4d4f74b515b475",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8af1ed9a0b184cbd5fc914c660b5cff814d1c1632be0d202c46dcb1bb27890e1"
+      "readings": "9117568cba83538cca9c749598456773d3721976d7ec7f5510048096b512edf4"
     }
   }
 }

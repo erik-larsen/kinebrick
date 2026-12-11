@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
-import { ConnectionTable, libraryConnections } from '../src/connections.ts';
+import { ConnectionTable, libraryConnections, markFlexible } from '../src/connections.ts';
 import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
 import { collisionKey, INSET, keptFileName, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, NEAR, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
@@ -16,6 +16,7 @@ import type { Mechanism } from '../src/mechanism.ts';
 import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { isLayout } from '../src/track.ts';
+import { freedKey, type KeptPress, pinsKey } from '../src/pinsKey.ts';
 import { drawnDirectly, libraryCopy, piecesLines, piecesRole } from '../src/pack.ts';
 
 // The parts' shapes are read with it (see partShapes), for what its loose parts touch (see
@@ -33,6 +34,7 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   const name = file.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd)$/i, '');
   status('working out its mechanism');
   const kept = keptPivots(file, parts, table, roles);
+  const press = keptPressPins(file, parts, table, roles);
   // The mechanism of the parts placed as given, ready to move: the model's own, or worked out
   // afresh after a shift moved some of them, as the viewer does; with the friction pins `freed`
   // left to turn (see pinsToFree), and the parts `slid` asked to slide on their axles (see
@@ -46,7 +48,7 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     return { parts: placed, mech, kin };
   };
   const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) =>
-    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts ? kept : null, slid, touching));
+    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
@@ -86,7 +88,7 @@ export async function touchingFor(file: string, parts: PlacedPart[], shapes: () 
     const release = JSON.parse(readFileSync('data/collisions/library.json', 'utf-8')).release;
     if (key === (await collisionKey(parts, release, layout ? LAYOUT_INSET : INSET, layout ? LAYOUT_NEAR : NEAR))) {
       const touching = keptTouching(near);
-      if (ropy) touching.shapes = shapesFrom((await shapes()).map((s, i) => (parts[i]?.path ? [] : s)));
+      if (ropy) touching.shapes = shapesFrom((await shapes()).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s)));
       return touching;
     }
   }
@@ -94,7 +96,7 @@ export async function touchingFor(file: string, parts: PlacedPart[], shapes: () 
   // the collision pass (main.ts): they only show where the path runs. Until 2026-11-21 the scripts
   // gave them their shapes, and the check's mechanism differed from the viewer's in the models with
   // a path a loose part touches.
-  const meshes = (await shapes()).map((s, i) => (parts[i]?.path ? [] : s));
+  const meshes = (await shapes()).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s));
   const touching = touchingFrom(meshes, parts.map((p) => p.matrix), layout);
   if (ropy) touching.shapes = shapesFrom(meshes);
   return touching;
@@ -108,6 +110,16 @@ export function keptPivots(file: string, parts: PlacedPart[], table: ConnectionT
   if (process.env.KINEBRICK_KEPT_PIVOTS === '0' || !existsSync(kept)) return null;
   const { key, pins } = JSON.parse(readFileSync(kept, 'utf-8'));
   return key === pivotsKey(parts, table, roles) ? pins : null;
+}
+
+// The pins a press on a part frees in the model, and the rule for stuck actuators' pins with them, as
+// kept for it (see keptPins.ts in src/, and npm run pins), if its kept file's key matches; null if
+// not, and a reading with pins freed works the rule out. KINEBRICK_KEPT_PINS=0 never takes them.
+export function keptPressPins(file: string, parts: PlacedPart[], table: ConnectionTable, roles: Record<string, string>): KeptPress | null {
+  const kept = `data/pins/${keptFileName(file)}.json`;
+  if (process.env.KINEBRICK_KEPT_PINS === '0' || !existsSync(kept)) return null;
+  const read: KeptPress = JSON.parse(readFileSync(kept, 'utf-8'));
+  return read.key === pinsKey(parts, table, roles) ? read : null;
 }
 
 // A model's parts, in the order the scripts number them ("p483 3736"), with its connection table:
@@ -166,6 +178,7 @@ export function readParts(file: string, omr: boolean) {
   const partAt = (n: number) => (asIs ??= parseModel(original, isPrimitive, piecesFor(original)).parts)[n]?.name;
   const { text, applied, refused } = applyErrata(original, errata, process.env.KINEBRICK_PROPOSED === '1', partAt);
   const { parts, paths } = parseModel(text, isPrimitive, piecesFor(text));
+  markFlexible(parts, table);
   return { text, table, parts, paths, errata: { applied, refused } };
 }
 

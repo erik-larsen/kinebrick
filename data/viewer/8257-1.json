@@ -1,8 +1,8 @@
 {
   "set": "8257-1",
-  "commit": "657fe9a1",
-  "date": "2026-12-04T09:45:00.555Z",
-  "load": 8.2,
+  "commit": "be97f41d",
+  "date": "2026-12-10T04:38:46.880Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": 392,
-  "seconds": 100,
+  "seconds": 86,
   "functions": [
     {
       "function": 2,
       "does": "Pulling the purple striker's trigger, the yellow towball arm under the top of its handle, swings the block that the back end of the scissor arm is pinned to. The scissor arm (lazy tongs of purple and black thin beams) then shoots forward, with the rubber-tipped arrow at its tip, at the other striker's target.",
       "verdict": "shown",
-      "msOneCall": 55,
-      "msNextCall": 28,
+      "msOneCall": 47,
+      "msNextCall": 33,
       "msPerStep": 15,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 12
+        "B": 11
       },
       "stop": {
         "control": "p310 6572",
@@ -46,8 +46,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 60,
-          "msOneCall": 55,
+          "ms": 53,
+          "msOneCall": 47,
           "msNextCall": 25,
           "stops": [
             "322/570"
@@ -74,20 +74,20 @@
         {
           "control": "p310 6572",
           "way": -1,
-          "asked": 1.33,
-          "went": -1.33,
-          "ms": 586,
-          "msOneCall": 31,
-          "msNextCall": 28,
+          "asked": 1.35,
+          "went": -1.35,
+          "ms": 575,
+          "msOneCall": 29,
+          "msNextCall": 33,
           "stops": [],
           "moved": {
             "p323 32133 against p550 32018": [
-              644.5,
-              28
+              665.86,
+              30.49
             ],
             "p567 32065 against p550 32018": [
-              91.69,
-              87.56
+              93.1,
+              88.9
             ],
             "p594 6629 against p550 32018": [
               0,
@@ -128,8 +128,8 @@
             }
           ],
           "controlWent": [
-            50.02,
-            77.4
+            50.09,
+            77.54
           ],
           "moved": [
             "p323 32133 against p550 32018",
@@ -137,12 +137,12 @@
           ],
           "went": {
             "p323 32133 against p550 32018": [
-              540.46,
-              30.61
+              538.11,
+              30.92
             ],
             "p567 32065 against p550 32018": [
-              79.86,
-              83.43
+              78.99,
+              82.32
             ]
           },
           "staysWent": {
@@ -173,34 +173,44 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16
+      "seconds": 14
     },
     {
       "function": 4,
       "does": "Hitting the purple striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that purple lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. The other striker's arrow aims at this target.",
       "verdict": "shown",
-      "msOneCall": 53,
-      "msNextCall": 18,
-      "msPerStep": 14,
+      "msOneCall": 17,
+      "msNextCall": 3,
+      "msPerStep": 8,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
         "B": 10
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p594 6629",
+        "way": -1,
+        "went": -1.396,
+        "asked": 1.4,
+        "by": [
+          "465/594"
+        ]
+      },
+      "stops": [
+        "465/594"
+      ],
       "A": [
         {
           "control": "p594 6629",
           "way": 1,
           "asked": 0.1,
           "went": 0.1,
-          "ms": 79,
-          "msOneCall": 53,
-          "msNextCall": 18,
+          "ms": 25,
+          "msOneCall": 17,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p602 2723 against p550 32018": [
@@ -216,16 +226,18 @@
         {
           "control": "p594 6629",
           "way": -1,
-          "asked": 1.37,
-          "went": -1.37,
-          "ms": 266,
-          "msOneCall": 13,
-          "msNextCall": 16,
-          "stops": [],
+          "asked": 1.4,
+          "went": -1.396,
+          "ms": 325,
+          "msOneCall": 2,
+          "msNextCall": 2,
+          "stops": [
+            "465/594"
+          ],
           "moved": {
             "p602 2723 against p550 32018": [
-              160.34,
-              78.5
+              163.34,
+              79.96
             ],
             "p604 32065 against p550 32018": [
               0,
@@ -262,16 +274,16 @@
             }
           ],
           "controlWent": [
-            144.49,
-            79.37
+            145.54,
+            80.06
           ],
           "moved": [
             "p602 2723 against p550 32018"
           ],
           "went": {
             "p602 2723 against p550 32018": [
-              149.49,
-              79.37
+              150.57,
+              80.06
             ]
           },
           "staysWent": {
@@ -287,22 +299,33 @@
           ]
         }
       ],
-      "seconds": 14
+      "stopsJudged": [
+        {
+          "control": "p594 6629",
+          "judged": "stands",
+          "why": "stopped at -1.396 rad (465/594); kinds catch: target lever"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 12
     },
     {
       "function": 5,
       "does": "The teal striker runs on three wheels that roll freely: one at the front, under the target, and two on an axle under the handle. Nothing drives them: it's pushed along the floor by its handle.",
       "verdict": "shown",
-      "msOneCall": 94,
-      "msNextCall": 35,
-      "msPerStep": 7,
+      "msOneCall": 81,
+      "msNextCall": 40,
+      "msPerStep": 6,
       "time": {
-        "open": 7,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 30
+        "B": 29
       },
       "stop": null,
       "stops": [],
@@ -312,9 +335,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 381,
-          "msOneCall": 94,
-          "msNextCall": 35,
+          "ms": 339,
+          "msOneCall": 81,
+          "msNextCall": 36,
           "stops": [],
           "moved": {}
         },
@@ -323,53 +346,53 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 293,
-          "msOneCall": 34,
+          "ms": 277,
+          "msOneCall": 31,
+          "msNextCall": 36,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p43 6579",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 278,
+          "msOneCall": 36,
+          "msNextCall": 39,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p43 6579",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 292,
+          "msOneCall": 37,
+          "msNextCall": 40,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p45 6579",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 272,
+          "msOneCall": 30,
           "msNextCall": 33,
           "stops": [],
           "moved": {}
         },
         {
-          "control": "p43 6579",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 262,
-          "msOneCall": 34,
-          "msNextCall": 34,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p43 6579",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 259,
-          "msOneCall": 28,
-          "msNextCall": 31,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p45 6579",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 257,
-          "msOneCall": 27,
-          "msNextCall": 32,
-          "stops": [],
-          "moved": {}
-        },
-        {
           "control": "p45 6579",
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 258,
+          "ms": 248,
           "msOneCall": 29,
-          "msNextCall": 30,
+          "msNextCall": 31,
           "stops": [],
           "moved": {}
         }
@@ -484,22 +507,22 @@
           "stops": []
         }
       ],
-      "seconds": 39
+      "seconds": 35
     },
     {
       "function": 6,
       "does": "Pulling the teal striker's trigger, the yellow towball arm under the top of its handle, shoots its scissor arm out at the other striker, just as on the purple one. The arm is teal and black, with a rubber-tipped arrow at its tip.",
       "verdict": "shown",
-      "msOneCall": 76,
-      "msNextCall": 29,
-      "msPerStep": 16,
+      "msOneCall": 72,
+      "msNextCall": 33,
+      "msPerStep": 15,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 12
+        "B": 11
       },
       "stop": {
         "control": "p54 6572",
@@ -517,20 +540,20 @@
         {
           "control": "p54 6572",
           "way": 1,
-          "asked": 1.33,
-          "went": 1.33,
-          "ms": 680,
-          "msOneCall": 76,
-          "msNextCall": 29,
+          "asked": 1.35,
+          "went": 1.35,
+          "ms": 645,
+          "msOneCall": 72,
+          "msNextCall": 33,
           "stops": [],
           "moved": {
             "p67 32133 against p112 32018": [
-              644.23,
-              27.75
+              665.48,
+              30.22
             ],
             "p129 32065 against p112 32018": [
-              91.67,
-              87.53
+              93.08,
+              88.88
             ],
             "p156 6629 against p112 32018": [
               0,
@@ -547,9 +570,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 21,
-          "msOneCall": 16,
-          "msNextCall": 22,
+          "ms": 23,
+          "msOneCall": 19,
+          "msNextCall": 23,
           "stops": [
             "66/132"
           ],
@@ -647,17 +670,17 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 16
+      "seconds": 14
     },
     {
       "function": 8,
       "does": "Hitting the teal striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that teal lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward.",
       "verdict": "shown",
-      "msOneCall": 68,
-      "msNextCall": 20,
-      "msPerStep": 9,
+      "msOneCall": 15,
+      "msNextCall": 2,
+      "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -672,9 +695,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 393,
-          "msOneCall": 68,
-          "msNextCall": 18,
+          "ms": 66,
+          "msOneCall": 15,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p164 2723 against p112 32018": [
@@ -692,9 +715,9 @@
           "way": -1,
           "asked": 0.1,
           "went": -0.1,
-          "ms": 30,
-          "msOneCall": 13,
-          "msNextCall": 20,
+          "ms": 4,
+          "msOneCall": 1,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p164 2723 against p112 32018": [
@@ -760,7 +783,7 @@
           ]
         }
       ],
-      "seconds": 14
+      "seconds": 12
     }
   ]
 }

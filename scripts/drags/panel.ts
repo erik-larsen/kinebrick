@@ -1,0 +1,280 @@
+// The Mechanisms card's test (decisions 697, 699 and 704), which writes the panel's records
+// (data/panel/<set>.json; never written by hand): for each model with a panel, every function the
+// card could play in this stage (the viewer opened with option=paneltest, which lists them all),
+// its Play pressed, from the model as loaded (Reset before each), twice; a stage 1 row in a model
+// with a stage 2 row once more, right after that row's Play with no Reset (decision 716: Play on
+// another row puts back what the earlier row set). Measured while it plays
+// (sampled every SAMPLE_MS for PLAY_S seconds, the largest move kept): the control, and each part
+// the list says moves or stays, against what the list measures it against (the frame unless it
+// names a part), as the sweep measures them. Then Pause: nothing may move over a second. Then the
+// one-at-a-time rule: Play on the next row leaves only that row playing.
+//
+// A run passes when the control moved, it was still playing at the end (a motor that stops by
+// itself at an end, without turning back, isn't), every listed moving part moved, no listed staying
+// part moved, Pause held it still, and only one row played at a time. A function "plays" when both
+// runs pass; else "does not play", with the reason both runs share, or "unsteady" where one passed.
+// The card lists a function only where its record says it plays.
+//
+// The page is given up to ANSWER_MS to answer each click, so that the machine's load does not
+// decide a verdict (ruled 2026-12-09): the verdict comes from the motion alone. A row's longest freeze
+// (the longest any one call to the page waited for its answer, over its runs) is stored with the
+// load average at that time, as numbers, for the speed work; no row loses its button for it.
+//
+// The frame measure (the orchestrator's ruling of 2026-12-10, Erik's bar of 10 frames a second): each
+// run's frames from the Play click to the end of its PLAY_S seconds, the click's own freeze as pressMs
+// (see FrameFigures in drag.ts), kept in the run; the row's `fps` is the better of its two runs' (load
+// only slows a frame). A row not done in ROW_LIMIT_S (both runs, and the run after a stage 2 row) does
+// not play, "too slow", with its time, and the test goes on in the model opened afresh: the 8110's
+// rows held a run for 48 minutes.
+//
+//   npx tsx scripts/drags/panel.ts <viewer> [--site | --all | <set or model file>...] [--out <file.jsonl>]
+//
+// --site: the models packed for the site (models/); --all: every model with a panel. The record of a
+// set is written once all its models are done, to KB_PANEL_OUT (a folder) or data/panel. Prints a
+// line for each run and a table at the end.
+import { execSync } from 'node:child_process';
+import { loadavg } from 'node:os';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
+import { betterFigures, frameFigures, open, type FrameFigures, type Viewer } from './drag.ts';
+import { progress } from '../progress.ts';
+
+const MOVED = 1; // LDU or degrees, as the check's MOVED
+const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
+// Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
+// two crank angles each time, where its valves could both be shut (the 858's, unsteady).
+const SAMPLE_MS = 370;
+const RPM = 60;
+const ANSWER_MS = 120_000;
+const ROW_LIMIT_S = Number(process.env.KB_PANEL_ROW_S ?? 240);
+const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
+const outDir = process.env.KB_PANEL_OUT || 'data/panel';
+const commit = execSync('git rev-parse --short HEAD').toString().trim();
+const args = process.argv.slice(3);
+const outAt = args.indexOf('--out');
+const out = outAt >= 0 ? args[outAt + 1] : null;
+const wanted = args.filter((a, i) => !a.startsWith('--') && (outAt < 0 || i !== outAt + 1));
+
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+const holds = read('data/holds.json');
+const kinds = read('data/mechanisms.json').kinds;
+const models: [string, string, Panel][] = [];
+for (const set of readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, ''))) {
+  const viewer = existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null;
+  const all = [...panelsOf(set, read(`data/sets/${set}.json`), viewer, holds, kinds, 'all')].filter(([, p]) => p.rows.length);
+  // A set's record is written whole: all its models, or none.
+  const take = args.includes('--all') || (args.includes('--site') && all.some(([m]) => m.startsWith('models/'))) || wanted.includes(set) || all.some(([m]) => wanted.includes(m));
+  for (const [model, panel] of take ? all : []) {
+    models.push([set, model, panel]);
+  }
+}
+console.log(`${models.length} models, ${models.reduce((n, [, , p]) => n + p.rows.length, 0)} rows`);
+
+const wait = (v: Viewer, ms: number) => v.page.waitForTimeout(ms);
+// The longest any one call to the page has waited for its answer in this run (see run).
+let freeze = 0;
+const timed = async <T>(answer: Promise<T>): Promise<T> => {
+  const t = Date.now();
+  try {
+    return await answer;
+  } finally {
+    freeze = Math.max(freeze, Date.now() - t);
+  }
+};
+const buttons = 'ul.mechanisms li:not(.cannot) button.play';
+const click = (v: Viewer, i: number) => timed(v.page.evaluate(([sel, i]) => (document.querySelectorAll(sel as string)[i as number] as HTMLButtonElement).click(), [buttons, i] as const));
+const state = (v: Viewer) =>
+  timed(v.page.evaluate((sel) => {
+    const all = [...document.querySelectorAll(sel)];
+    return { on: all.flatMap((b, i) => (b.classList.contains('on') ? [i] : [])), notes: [...document.querySelectorAll('ul.mechanisms .note')].filter((n) => !(n as HTMLElement).hidden).map((n) => n.textContent) };
+  }, buttons));
+// A part's move against `against` (-1: the frame) since `before`, the larger of LDU and degrees.
+const watch = async (v: Viewer, part: number, against: number) => {
+  const parts = against >= 0 ? [part, against] : [part];
+  const before = await timed(v.where(parts));
+  return async () => {
+    const [m] = await timed(v.moved(parts, before, against));
+    return Math.max(m.ldu, m.degrees);
+  };
+};
+
+type RunResult = { controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; freezeMs?: number; load?: number; fps?: FrameFigures | null; reason: string | null };
+type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: FrameFigures | null; seconds: number };
+const results: RowResult[] = [];
+
+// Why a run fails, the first that holds, or null where it passes.
+const reasonOf = (r: Omit<RunResult, 'reason'>) =>
+  r.controlMoved < MOVED ? 'the control did not move'
+  : !r.kept ? 'it stopped at an end without turning back'
+  : r.moves.some(([, m]) => m < MOVED) ? `a listed part did not move (${r.moves.filter(([, m]) => m < MOVED).map(([p]) => `p${p}`).join(', ')})`
+  : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
+  : r.paused >= MOVED ? 'it moved while paused'
+  : !r.alone ? 'another row went on playing'
+  : null;
+
+// `before`: a row played first for a moment, with no Reset between (decision 716: Play on another
+// row puts back what a stage 2 row set, so the row must still measure from the model as loaded).
+async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise<RunResult> {
+  const row = panel.rows[i];
+  freeze = 0;
+  await timed(v.page.click('#reset', { timeout: ANSWER_MS }));
+  await wait(v, 300);
+  const control = await watch(v, row.control, -1);
+  const moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
+  const stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
+  if (before !== undefined) {
+    await click(v, before);
+    await wait(v, 1500);
+  }
+  await v.takeFrames();
+  await v.framesOpen(true);
+  await click(v, i);
+  let controlMoved = 0;
+  const moved = row.moves.map(() => 0);
+  const stayed = row.stays.map(() => 0);
+  for (let t = 0; t < (PLAY_S * 1000) / SAMPLE_MS; t++) {
+    await wait(v, SAMPLE_MS);
+    controlMoved = Math.max(controlMoved, await control());
+    for (const [k, f] of moves.entries()) moved[k] = Math.max(moved[k], await f());
+    for (const [k, f] of stays.entries()) stayed[k] = Math.max(stayed[k], await f());
+  }
+  await v.framesClose();
+  const fps = frameFigures(await v.takeFrames(), v.calibMs, 1);
+  const playing = await state(v);
+  // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
+  const kept = playing.on.length === 1 && playing.on[0] === i;
+  // Pause: still over a second.
+  await click(v, i);
+  await wait(v, 300);
+  const still = await watch(v, row.control, -1);
+  await wait(v, 1000);
+  const paused = await still();
+  // One at a time: Play on another row leaves only it playing.
+  let alone = true;
+  if (panel.rows.length > 1) {
+    const j = (i + 1) % panel.rows.length;
+    await click(v, j);
+    await wait(v, 300);
+    const s = await state(v);
+    alone = s.on.length <= 1 && (s.on.length === 0 || s.on[0] === j);
+  }
+  const r = {
+    controlMoved: Math.round(controlMoved * 10) / 10,
+    moves: row.moves.map(([p], k) => [p, Math.round(moved[k] * 10) / 10] as [number, number]),
+    stays: row.stays.map(([p], k) => [p, Math.round(stayed[k] * 10) / 10] as [number, number]),
+    paused: Math.round(paused * 100) / 100,
+    kept,
+    alone,
+    notes: playing.notes.filter((n): n is string => !!n),
+    freezeMs: freeze,
+    load: Math.round(loadavg()[0] * 10) / 10,
+    fps,
+  };
+  return { ...r, reason: reasonOf(r) };
+}
+
+const writeRecord = (set: string) => {
+  const rows = results.filter((r) => r.set === set);
+  if (!rows.length) return;
+  const record: PanelRecord = {
+    set,
+    commit,
+    date: new Date().toISOString(),
+    mode: MODE,
+    functions: rows.map((r) => ({ function: r.n, model: r.model, verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), seconds: r.seconds, runs: r.runs })),
+  };
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
+};
+
+let lastSet: string | null = null;
+for (const [set, model, panel] of models) {
+  if (lastSet !== null && lastSet !== set) writeRecord(lastSet);
+  lastSet = set;
+  // The model opened and ready, its card listing the rows the test expects.
+  const ready = async () => {
+    const v = await open(model, `rpm=${RPM}&option=paneltest`);
+    await v.page.waitForSelector(buttons, { timeout: 600_000 });
+    await v.page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: 600_000 });
+    const listed = await v.page.evaluate((sel) => document.querySelectorAll(sel).length, buttons);
+    if (listed !== panel.rows.length) throw new Error(`the card lists ${listed} rows, the test expects ${panel.rows.length}`);
+    return v;
+  };
+  let v: Viewer | null = null;
+  try {
+    for (const [i, row] of panel.rows.entries()) {
+      v ??= await ready();
+      // A progress line for the hung-task check at each row (scripts/progress.ts): the driver waits on
+      // the page and uses almost no processor time while it works.
+      progress(`${set} fn${row.n} ${row.name}`);
+      let runs: RunResult[];
+      const rowStarted = Date.now();
+      // The row's runs, raced against ROW_LIMIT_S (see the head of this file).
+      const viewer = v;
+      const work = (async (): Promise<RunResult[]> => {
+        const done = [await run(viewer, panel, i), await run(viewer, panel, i)];
+        // A stage 1 row in a model with a stage 2 row that sets something (first steps, the lift,
+        // held parts; controls worked together set nothing): once more, right after that row
+        // (decision 716).
+        const sets = (r: Panel['rows'][number]) => !!(r.first?.length || r.lifted || r.held?.length);
+        const stage2 = panel.rows.findIndex(sets);
+        const isStage2 = sets(row) || !!row.together?.length;
+        if (stage2 >= 0 && !isStage2 && done.every((x) => !x.reason)) {
+          const after = await run(viewer, panel, i, stage2);
+          if (after.reason) after.reason = `after row ${panel.rows[stage2].n}, ${after.reason}`;
+          done.push(after);
+        }
+        return done;
+      })();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<null>((done) => { timer = setTimeout(() => done(null), ROW_LIMIT_S * 1000); });
+      try {
+        const got = await Promise.race([work, late]);
+        if (got === null) {
+          // Too slow: the page is closed (its calls then fail, and are let go), and the model opened afresh for the next row.
+          work.catch(() => {});
+          const seconds = Math.round((Date.now() - rowStarted) / 1000);
+          runs = [{ controlMoved: 0, moves: [], stays: [], paused: 0, kept: false, alone: false, notes: [], freezeMs: freeze, load: Math.round(loadavg()[0] * 10) / 10, reason: `too slow: not done in ${seconds} s (the limit is ${ROW_LIMIT_S} s)` }];
+          await v.close().catch(() => {});
+          v = null;
+        } else runs = got;
+      } catch (e) {
+        // A row that leaves the viewer not answering (the 8110's PF motor: a click on Reset waited
+        // over 30 s) does not play; the set's other rows are tried in the model opened afresh.
+        const message = (e as Error).message.split('\n')[0];
+        const failed: RunResult = { controlMoved: 0, moves: [], stays: [], paused: 0, kept: false, alone: false, notes: [message], freezeMs: freeze, load: Math.round(loadavg()[0] * 10) / 10, reason: `the viewer stopped answering (${message})` };
+        runs = [failed];
+        await v?.close().catch(() => {});
+        v = null;
+      } finally {
+        clearTimeout(timer);
+      }
+      const passed = runs.slice(0, 2).filter((r) => !r.reason).length;
+      const twice = runs.length === 1 ? runs[0].reason : passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.slice(0, 2).find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
+      // The run after a stage 2 row, if any, must pass too.
+      const reason = twice ?? runs[2]?.reason ?? null;
+      const slowest = runs.reduce((a, b) => ((b.freezeMs ?? 0) > (a.freezeMs ?? 0) ? b : a));
+      // The row's frames: the better of its two runs' (load only slows a frame).
+      const fps = betterFigures(runs[0]?.fps ?? null, runs[1]?.fps ?? null);
+      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10, fps, seconds: Math.round((Date.now() - rowStarted) / 1000) };
+      results.push(r);
+      const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
+      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${r.fps ? `${r.fps.median} frames a second, worst second ${r.fps.worst}, press ${r.fps.pressMs} ms; ` : ''}${r.seconds} s; ${runs.map(show).join(' || ')}`);
+      if (out) appendFileSync(out, JSON.stringify(r) + '\n');
+    }
+  } catch (e) {
+    console.log(`${model}: failed: ${(e as Error).message.split('\n')[0]}`);
+  } finally {
+    await v?.close();
+  }
+}
+if (lastSet !== null) writeRecord(lastSet);
+
+const count = (f: (r: RowResult) => boolean) => results.filter(f).length;
+console.log(`\nrows ${results.length}; plays ${count((r) => r.plays)}; does not play ${count((r) => !r.plays)}`);
+const reasons = new Map<string, number>();
+for (const r of results) if (r.reason) {
+  const kind = r.reason.replace(/ \(.*$/, '').replace(/:.*$/, '');
+  reasons.set(kind, (reasons.get(kind) ?? 0) + 1);
+}
+for (const [reason, n] of [...reasons].sort((a, b) => b[1] - a[1])) console.log(`  ${reason}: ${n}`);

@@ -37,6 +37,7 @@
         "note": "checked by tests/sets/8880-super-car.test.ts"
       },
       {
+        "name": "Piston engine: V8, by the wheels",
         "does": "In gear, the car rolling runs the V8: the gearbox's output shaft drives the crankshaft by a chain, and the eight pistons run up and down in their two banks.",
         "mechanisms": [
           "piston-engine: V8",
@@ -77,6 +78,7 @@
         "note": "the lever clicks between its gate's places rather than following a plain drag, and only the slot for each gear slides that ring; checked by tests/sets/8880-super-car.test.ts"
       },
       {
+        "name": "Rack and pinion steering: steering wheel",
         "does": "The steering wheel steers all four wheels: its column turns through crown gears and universal joints to an 8 tooth gear on the front steering rack, and a long shaft carries the turn back to the rear rack, so the front wheels turn one way and the rear wheels the other, about half as far.",
         "mechanisms": [
           "rack-steering",
@@ -98,6 +100,7 @@
         "note": "checked by tests/sets/8880-super-car.test.ts"
       },
       {
+        "name": "Rack and pinion steering: knob on top",
         "does": "The knob on top behind the cockpit, a small tyre on an upright axle, steers the car as the steering wheel does: two 24 tooth gears and a pair of bevel gears take its turn down to the long steering shaft, and the steering wheel turns with it.",
         "mechanisms": [
           "rack-steering",
@@ -206,6 +209,7 @@
         ]
       },
       {
+        "name": "Piston engine: V8, by the fan",
         "does": "Turned by hand at its fan, with the gear lever in neutral, the V8 runs on its own and the car stays where it is.",
         "mechanisms": [
           "piston-engine: V8"
@@ -229,10 +233,10 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 160,
+    "date": "2026-12-10",
+    "seconds": 146,
     "counts": {
       "works": 6,
       "no": 4,
@@ -457,7 +461,7 @@
             "p320 6573"
           ]
         ],
-        "seconds": 40.3
+        "seconds": 35.2
       },
       {
         "result": "works",
@@ -681,7 +685,7 @@
             "p771 2851"
           ]
         ],
-        "seconds": 52.4
+        "seconds": 46.9
       },
       {
         "result": "no",
@@ -737,7 +741,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 6539",
-        "seconds": 3.4
+        "seconds": 3
       },
       {
         "result": "works",
@@ -803,7 +807,7 @@
             ]
           ]
         ],
-        "seconds": 11.2
+        "seconds": 10.5
       },
       {
         "result": "works",
@@ -941,7 +945,7 @@
             1.2
           ]
         ],
-        "seconds": 2.4
+        "seconds": 2.5
       },
       {
         "result": "no",
@@ -1056,7 +1060,7 @@
             0
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.1
       },
       {
         "result": "no",
@@ -1171,7 +1175,7 @@
             0
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.2
       },
       {
         "result": "skipped",
@@ -1250,7 +1254,7 @@
             "for": "p1238 3702"
           }
         ],
-        "seconds": 20.9
+        "seconds": 22.1
       },
       {
         "result": "skipped",
@@ -1405,7 +1409,7 @@
               "for": "p1126 3031"
             }
           ],
-          "seconds": 6
+          "seconds": 5.7
         }
       },
       {
@@ -1466,16 +1470,16 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 4.8
       }
     ],
-    "peak": 790,
+    "peak": 758,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "593e88161686636481d0d96d66674e79853a40521cb49a318cd593179dc3d962",
       "plan": "one",
-      "readings": "c94eb14e518cbd79c9e1b4b63bfef9574bf81a0ebbb685fdf1dfa0f6d813a4c2"
+      "readings": "9fd174e1677f75104fcec4da9b24aaa8effad332affda50dc5ba6ee81fcfb149"
     }
   }
 }

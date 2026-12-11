@@ -83,6 +83,7 @@
         }
       },
       {
+        "name": "Free wheels: front",
         "does": "The front wheels roll freely.",
         "mechanisms": [
           "free-wheels"
@@ -94,7 +95,8 @@
         ]
       },
       {
-        "does": "The red lever on the tractor's left side slides a driving ring along the drive shaft, locking the 16 tooth clutch gear to it or freeing it.",
+        "name": "Power take-off: lever",
+        "does": "The red lever on the tractor's left side slides a driving ring along the drive shaft: as built the ring locks the 16 tooth clutch gear to it (the power take-off engaged); the lever turned back frees it.",
         "mechanisms": [
           "power-take-off"
         ],
@@ -104,30 +106,35 @@
           "p106 6641",
           "p33 6539"
         ],
-        "note": "Unsure which way is engaged and how far the lever swings."
+        "note": "Engaged as built (book 1 step 12's inset). The lever turns the − way from there: +0.04 against the axle p60's tip, −0.67 to its end; −0.4 shifts the ring p33 15 LDU.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 727: the built state is engaged, as the inset of book 1 step 12 (page 14) draws the ring against the clutch gear with the lever straight down"
+        }
       },
       {
+        "name": "Power take-off: driven by the wheels",
         "does": "With the lever engaged, the rear power take-off turns as the tractor rolls: the clutch gear drives a 16 tooth gear above it, whose shaft runs back to the PTO at the rear.",
         "mechanisms": [
           "power-take-off"
         ],
-        "source": "book 1 steps 5-12; inferred from the model's gears that the clutch gear drives the PTO",
+        "source": "book 1 steps 5-12 (step 12, page 14: its inset shows the ring against the clutch gear, engaged as built); inferred from the model's gears that the clutch gear drives the PTO",
         "control": [
           "p701 44772",
           "p706 44772"
         ],
-        "first": [
-          {
-            "control": "p112 32039",
-            "by": 0.4
-          }
-        ],
         "moves": [
-          "p31 6542a",
-          "p61 4019",
-          "p65 3706"
+          "p31 6542a against p0 32278",
+          "p61 4019 against p0 32278",
+          "p65 3706 against p0 32278"
         ],
-        "note": "Unsure what the ring engages; it could instead couple the engine. The amount for the lever is a guess."
+        "note": "As built the ring locks the clutch gear p31 to the drive shaft (engaged): the function needs no first step. The lever's −0.4 would free it (see function 5).",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 727: no first step, because the drive is engaged as built (book 1 step 12, page 14); the old first step turned the lever into the axle's tip, which the check passed only while its first steps had no collision test. The moves are measured against the chassis, so that a rolling tractor does not pass for the take-off turning"
+        }
       },
       {
         "does": "The black knob behind the cab raises and lowers the rear three-point linkage: it turns a vertical worm, which turns a 24 tooth crown gear on a cross axle; bent liftarms on that axle lift the lower links through two long beams.",
@@ -180,6 +187,7 @@
         "note": "Nothing is worked by hand; checked by steering and rolling the tractor with the trailer behind."
       },
       {
+        "name": "Free wheels: trailer",
         "does": "The trailer's four wheels roll freely.",
         "mechanisms": [
           "free-wheels"
@@ -221,10 +229,10 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 65,
+    "date": "2026-12-10",
+    "seconds": 50,
     "counts": {
       "works": 8,
       "not back": 2,
@@ -240,7 +248,7 @@
         "turned": [
           [
             1.5,
-            -1.47
+            -1.48
           ]
         ],
         "rates": [
@@ -327,11 +335,11 @@
             -1,
             462,
             619,
-            1.47,
-            1.47
+            1.48,
+            1.48
           ]
         ],
-        "seconds": 2.4
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -373,7 +381,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -519,7 +527,7 @@
             "p259 2852"
           ]
         ],
-        "seconds": 7.7
+        "seconds": 6.5
       },
       {
         "result": "works",
@@ -585,13 +593,13 @@
           [],
           []
         ],
-        "seconds": 3.4
+        "seconds": 2.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.03,
+            0.04,
             -0.67
           ]
         ],
@@ -643,8 +651,8 @@
             1,
             60,
             106,
-            0.03,
-            0.03
+            0.04,
+            0.04
           ],
           [
             0,
@@ -655,7 +663,7 @@
             0.67
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -671,31 +679,31 @@
         ],
         "rates": [
           {
-            "p31 6542a": [
+            "p31 6542a against p0 32278": [
               2.5,
               2.51e-13
             ],
-            "p61 4019": [
+            "p61 4019 against p0 32278": [
               2.5,
               2.19e-13
             ],
-            "p65 3706": [
+            "p65 3706 against p0 32278": [
               2.5,
               2.41e-13
             ]
           },
           {
-            "p31 6542a": [
+            "p31 6542a against p0 32278": [
               1.67,
-              1.59e-13
+              2.25e-13
             ],
-            "p61 4019": [
+            "p61 4019 against p0 32278": [
               1.67,
-              1.86e-13
+              2.87e-13
             ],
-            "p65 3706": [
+            "p65 3706 against p0 32278": [
               1.67,
-              1.53e-13
+              2.53e-13
             ]
           }
         ],
@@ -749,17 +757,17 @@
         ],
         "movedBy": [
           [
-            "p31 6542a",
-            "p61 4019",
-            "p65 3706"
+            "p31 6542a against p0 32278",
+            "p61 4019 against p0 32278",
+            "p65 3706 against p0 32278"
           ],
           [
-            "p31 6542a",
-            "p61 4019",
-            "p65 3706"
+            "p31 6542a against p0 32278",
+            "p61 4019 against p0 32278",
+            "p65 3706 against p0 32278"
           ]
         ],
-        "seconds": 13.1
+        "seconds": 10.4
       },
       {
         "result": "partly",
@@ -845,17 +853,17 @@
         ],
         "cause": "part-fixed",
         "detail": "p13 32009",
-        "seconds": 3
+        "seconds": 2.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.23,
+            0.25,
             -1.5
           ],
           [
-            0.23,
+            0.25,
             -1.5
           ]
         ],
@@ -863,7 +871,7 @@
           {
             "p768 32198": [
               1,
-              1.8e-13
+              1.71e-13
             ],
             "p767 6589": [
               1.65,
@@ -883,7 +891,7 @@
             ],
             "p789 40490": [
               0,
-              9.47e-15
+              0
             ],
             "p763 62271c01 against p789 40490": [
               0.0113,
@@ -893,7 +901,7 @@
           {
             "p768 32198": [
               1,
-              1.8e-13
+              1.71e-13
             ],
             "p767 6589": [
               1.65,
@@ -913,7 +921,7 @@
             ],
             "p789 40490": [
               0,
-              9.47e-15
+              0
             ],
             "p763 62271c01 against p789 40490": [
               0.0113,
@@ -997,19 +1005,19 @@
             1,
             796,
             1009,
-            0.23,
-            0.23
+            0.25,
+            0.25
           ],
           [
             1,
             1,
             796,
             1009,
-            0.23,
-            0.23
+            0.25,
+            0.25
           ]
         ],
-        "seconds": 4
+        "seconds": 3
       },
       {
         "result": "not checked",
@@ -1135,7 +1143,7 @@
           [],
           []
         ],
-        "seconds": 25.6
+        "seconds": 20.4
       },
       {
         "result": "skipped",
@@ -1146,13 +1154,13 @@
         "seconds": 0
       }
     ],
-    "peak": 895,
+    "peak": 916,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "20e026dab87a0e41c234c78b9013103a4773b8bda156b81b818c138186b6714e"
+      "readings": "fd7c46f5658ceab926fb219fc4bf1e22798c43a37a53ab8634173721fe55a844"
     }
   }
 }

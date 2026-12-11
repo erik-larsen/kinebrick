@@ -53,6 +53,7 @@
         ]
       },
       {
+        "name": "Free wheels: left rear",
         "does": "The left rear wheel rolls freely on its own axle.",
         "mechanisms": [
           "free-wheels"
@@ -66,6 +67,7 @@
         "note": "lifted: a wheel shown rolling freely, not driven, whose list names a part that must stay still: on the floor, turning the wheel rolls the model and the other wheels turn that part, so it is checked with the model off the floor (decision 80, narrowed)"
       },
       {
+        "name": "Free wheels: front",
         "does": "The two front wheels roll freely on their steering hubs.",
         "mechanisms": [
           "free-wheels"
@@ -95,10 +97,10 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 6,
+    "date": "2026-12-10",
+    "seconds": 4,
     "counts": {
       "works": 5
     },
@@ -123,35 +125,35 @@
         "result": "works",
         "turned": [
           [
-            1.17,
-            -1.17
+            1.2,
+            -1.2
           ]
         ],
         "rates": [
           {
             "p37 32270 against p0 32525": [
               1,
-              1.52e-14
+              1.19e-14
             ],
             "p28 87761 against p0 32525": [
-              3.61e-8,
+              3.52e-8,
               15.5
             ],
             "p22 48989 against p0 32525": [
               0.388,
-              7.75
+              7.76
             ],
             "p23 48989 against p0 32525": [
               0.388,
-              7.75
+              7.76
             ],
             "p13 42003 against p0 32525": [
               0,
-              5.53e-16
+              5.34e-16
             ],
             "p12 42003 against p0 32525": [
               0,
-              5.9e-16
+              5.71e-16
             ]
           }
         ],
@@ -196,19 +198,19 @@
             1,
             1,
             23,
-            1.17,
-            1.17
+            1.2,
+            1.2
           ],
           [
             0,
             -1,
             1,
             22,
-            1.17,
-            1.17
+            1.2,
+            1.2
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -274,7 +276,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -382,14 +384,14 @@
           [],
           []
         ],
-        "seconds": 2.3
+        "seconds": 1.7
       },
       {
         "result": "works",
         "turned": [
           [
             0,
-            -1.23
+            -1.25
           ]
         ],
         "rates": [
@@ -399,16 +401,16 @@
               40
             ],
             "p250 32523 against p0 32525": [
-              1.29,
-              67.9
+              1.3,
+              67.5
             ],
             "p227 64782 against p0 32525": [
-              0.637,
-              28.5
+              0.632,
+              28.3
             ],
             "p275 32316 against p227 64782": [
-              0,
-              2.45e-13
+              6.72e-8,
+              5.3e-13
             ]
           }
         ],
@@ -456,20 +458,20 @@
             -1,
             249,
             264,
-            1.23,
-            1.23
+            1.25,
+            1.25
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       }
     ],
-    "peak": 446,
+    "peak": 460,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "03da420c3a42881859d7f4338effb7020685d143657475b260da4545777fd31b"
+      "readings": "8ac282d051597520faa409004dec7776095a2f3685f8ee4018f249a2fa3bc516"
     }
   }
 }

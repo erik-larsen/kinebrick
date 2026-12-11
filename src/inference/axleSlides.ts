@@ -226,9 +226,25 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
   const onLine = (axle: WorldCylinder, c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, axle.start).cross(axle.dir).length())) < AXIS_TOLERANCE;
   // Each rider and holder (by their groups), with the axles the rider turns on.
   const rides = new Map<string, { rider: number; holder: number; axles: WorldCylinder[] }>();
+  // Each part's connections, and each group's, in the connections' order, found once: the loops
+  // below looked through every connection for each axle, and for each group a search reached
+  // (joinsHolder, 7 s of the 42082's reading). What kind each is is read when it's used, as before:
+  // the loop at the end turns hinges into slides as it goes.
+  const ofPart = new Map<number, Connection[]>();
+  const ofGroup = new Map<number, Connection[]>();
+  const add = (index: Map<number, Connection[]>, key: number, c: Connection) => {
+    if (!index.has(key)) index.set(key, []);
+    index.get(key)!.push(c);
+  };
+  for (const c of connections) {
+    add(ofPart, c.male, c);
+    if (c.female !== c.male) add(ofPart, c.female, c);
+    add(ofGroup, group[c.male], c);
+    if (group[c.female] !== group[c.male]) add(ofGroup, group[c.female], c);
+  }
   for (const axle of axles) {
     const holder = group[axle.part];
-    for (const c of connections) {
+    for (const c of ofPart.get(axle.part) ?? []) {
       if (c.kind !== 'revolute' || !onLine(axle, c)) continue;
       const other = c.male === axle.part ? c.female : c.female === axle.part ? c.male : -1;
       if (other < 0 || group[other] === holder) continue;
@@ -259,7 +275,7 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       while (queue.length) {
         const g = queue.shift()!;
         if (g === holder) return true;
-        for (const c of connections) {
+        for (const c of ofGroup.get(g) ?? []) {
           if (c.kind !== 'revolute' && c.kind !== 'ball' && c.kind !== 'slide') continue;
           const [a, b] = [group[c.male], group[c.female]];
           const next = a === g ? b : b === g ? a : -1;
@@ -271,7 +287,7 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       }
       return false;
     };
-    const linked = connections.some((c) => {
+    const linked = (ofGroup.get(rider) ?? []).some((c) => {
       if (c.kind !== 'ball' && c.kind !== 'revolute') return false;
       const [a, b] = [group[c.male], group[c.female]];
       const other = a === rider ? b : b === rider ? a : -1;

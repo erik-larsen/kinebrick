@@ -124,15 +124,15 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "0ff15aae",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 32,
+    "date": "2026-12-10",
+    "seconds": 28,
     "counts": {
-      "works": 6,
+      "works": 5,
       "not back": 1,
       "free-turned": 1,
-      "partly": 1
+      "partly": 2
     },
     "loose": [
       "p212 4519",
@@ -168,14 +168,14 @@
         "result": "works",
         "turned": [
           [
-            1.47,
-            -1.47
+            1.48,
+            -1.48
           ]
         ],
         "rates": [
           {
             "p561 87761": [
-              5.75e-8,
+              2.85e-8,
               9
             ],
             "p1077 15038": [
@@ -188,7 +188,7 @@
             ],
             "p59 62821": [
               0,
-              1.77e-11
+              9.94e-12
             ]
           }
         ],
@@ -228,19 +228,19 @@
             1,
             528,
             571,
-            1.47,
-            1.47
+            1.48,
+            1.48
           ],
           [
             0,
             -1,
             528,
             570,
-            1.47,
-            1.47
+            1.48,
+            1.48
           ]
         ],
-        "seconds": 5.1
+        "seconds": 5.4
       },
       {
         "result": "works",
@@ -254,27 +254,27 @@
           {
             "p59 62821": [
               1,
-              6.42e-13
+              7.18e-13
             ],
             "p139 2853": [
               2.33,
-              7e-13
+              6.03e-13
             ],
             "p142 2851": [
-              0,
+              2.81e-8,
               14
             ],
             "p143 2851": [
-              0,
+              2.81e-8,
               14.2
             ],
             "p838 18575": [
-              0,
-              2.84e-14
+              2.81e-8,
+              1.89e-14
             ],
             "p561 87761": [
-              0,
-              4.98e-13
+              2.81e-8,
+              4.17e-13
             ]
           }
         ],
@@ -308,7 +308,7 @@
             ]
           ]
         ],
-        "seconds": 5.4
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -384,7 +384,7 @@
           [],
           []
         ],
-        "seconds": 2.9
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -512,14 +512,14 @@
           [],
           []
         ],
-        "seconds": 6.6
+        "seconds": 5.2
       },
       {
         "result": "partly",
         "turned": [
           [
             0.37,
-            -0.03
+            -0.06
           ]
         ],
         "still": [
@@ -585,138 +585,145 @@
             -1,
             697,
             813,
-            0.03,
-            0.03
+            0.06,
+            0.06
           ]
         ],
-        "seconds": 2.3
+        "seconds": 2
+      },
+      {
+        "result": "partly",
+        "hold": {
+          "reason": "With the contact halving of decision 723 the drag goes on to the contact, and the sweep now sees the stop it missed before: the left door p888 turns 0.077 rad and stops at a collision (parts 503 and 888), and the check stops at the same places (0.08 and 0.05 rad). The booklet shows the doors swung wide open (judged by hand, book page 180). Viewer sweep, decision 279.",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.08,
+              -0.05
+            ],
+            [
+              0.05,
+              -0.08
+            ]
+          ],
+          "rates": [
+            {},
+            {}
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "freed": 1,
+          "movedBy": [
+            [],
+            []
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              503,
+              888,
+              0.08,
+              0.08
+            ],
+            [
+              0,
+              -1,
+              448,
+              891,
+              0.05,
+              0.05
+            ],
+            [
+              1,
+              1,
+              437,
+              904,
+              0.05,
+              0.05
+            ],
+            [
+              1,
+              -1,
+              511,
+              901,
+              0.08,
+              0.08
+            ]
+          ],
+          "freedFor": [
+            {
+              "pin": "p885 6558",
+              "for": "p888 64682"
+            },
+            {
+              "pin": "p898 6558",
+              "for": "p901 64392"
+            }
+          ],
+          "seconds": 2.6
+        }
       },
       {
         "result": "works",
         "turned": [
           [
-            0.07,
-            -0.03
-          ],
-          [
-            0.03,
-            -0.07
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "freed": 1,
-        "movedBy": [
-          [],
-          []
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            503,
-            888,
-            0.07,
-            0.07
-          ],
-          [
-            0,
-            -1,
-            448,
-            891,
-            0.03,
-            0.03
-          ],
-          [
-            1,
-            1,
-            437,
-            904,
-            0.03,
-            0.03
-          ],
-          [
-            1,
-            -1,
-            511,
-            901,
-            0.07,
-            0.07
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p885 6558",
-            "for": "p888 64682"
-          },
-          {
-            "pin": "p898 6558",
-            "for": "p901 64392"
-          }
-        ],
-        "seconds": 3.3
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.33,
+            1.34,
             0
           ]
         ],
@@ -732,11 +739,11 @@
             ],
             "p139 2853": [
               0,
-              1.16e-12
+              2.21e-12
             ],
             "p59 62821": [
               0,
-              1.75e-12
+              3.26e-12
             ]
           }
         ],
@@ -777,8 +784,8 @@
             1,
             443,
             447,
-            1.33,
-            1.33
+            1.34,
+            1.34
           ],
           [
             0,
@@ -815,16 +822,16 @@
             "for": "p912 64782"
           }
         ],
-        "seconds": 3.3
+        "seconds": 2.9
       }
     ],
-    "peak": 876,
+    "peak": 883,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "2f0ec99f574df5b1c0099b1807b793305be5e3d3bb00b7870558448b2edf8f4d",
       "plan": "one",
-      "readings": "1aca09d6da53d223bb2cfd0eedf466a0f3bed02119a8f910351a5c0dcd40985f"
+      "readings": "787d240d593e70961bc2980569d1fa93679c370fcf897c78b615acffbfd57078"
     }
   }
 }

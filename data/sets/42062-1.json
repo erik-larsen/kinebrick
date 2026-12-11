@@ -69,7 +69,19 @@
           "p213 3749",
           "p214 3749"
         ],
-        "note": "unsure how the locks are meant to be worked: by hand one by one, or linked"
+        "moves": [
+          "p215 6536 against p188 32525",
+          "p216 6536 against p188 32525"
+        ],
+        "stays": [
+          "p188 32525 against p0 6536"
+        ],
+        "note": "unsure how the locks are meant to be worked: by hand one by one, or linked. Each lock is an axle pin (p213, p214) with a connector under the trailer (p215, p216), turning in the trailer's beams (p188 is on the trailer); book 1 page 37, step 20 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=37), fits them. The trailer stays on its hitch to the truck (p0).",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-09",
+          "words": "decision 714: each lock's connector listed as moving against the trailer and the trailer as staying on its hitch, from book 1 page 37, step 20, which fits the two locks; how the locks are worked stays unsure"
+        }
       },
       {
         "does": "The gear at the reach stacker's back end, the lower of two, steers its rear wheels: an axle runs forward to a link that swings the two rear steering knuckles.",
@@ -166,14 +178,14 @@
     ]
   },
   "generated": {
-    "commit": "a32c5e22",
+    "commit": "ea4c7712",
     "freeParts": "wheels",
-    "date": "2026-12-05",
-    "seconds": 57,
+    "date": "2026-12-10",
+    "seconds": 78,
     "counts": {
-      "partly": 4,
-      "no": 2,
-      "works": 4
+      "partly": 5,
+      "works": 4,
+      "no": 1
     },
     "loose": [],
     "functions": [
@@ -181,8 +193,8 @@
         "result": "partly",
         "turned": [
           [
-            0.03,
-            -0.03
+            0.04,
+            -0.04
           ]
         ],
         "still": [
@@ -256,19 +268,19 @@
             1,
             87,
             90,
-            0.03,
-            0.03
+            0.04,
+            0.04
           ],
           [
             0,
             -1,
             88,
             90,
-            0.03,
-            0.03
+            0.04,
+            0.04
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -318,17 +330,17 @@
         ],
         "cause": "not-driven",
         "detail": "p188 32525",
-        "seconds": 2.6
+        "seconds": 2.1
       },
       {
         "result": "partly",
         "turned": [
           [
             1.5,
-            -0.73
+            -0.75
           ],
           [
-            0.73,
+            0.75,
             -1.5
           ],
           [
@@ -340,11 +352,11 @@
             -1.5
           ],
           [
-            0.43,
+            0.46,
             -1.5
           ],
           [
-            0.43,
+            0.46,
             -1.5
           ]
         ],
@@ -522,52 +534,85 @@
             -1,
             309,
             623,
-            0.73,
-            0.73
+            0.75,
+            0.75
           ],
           [
             1,
             1,
             309,
             623,
-            0.73,
-            0.73
+            0.75,
+            0.75
           ],
           [
             4,
             1,
             217,
             606,
-            0.43,
-            0.43
+            0.46,
+            0.46
           ],
           [
             5,
             1,
             217,
             606,
-            0.43,
-            0.43
+            0.46,
+            0.46
           ]
         ],
-        "onPlay": 8.93,
-        "seconds": 15.3
+        "onPlay": 9,
+        "seconds": 13.1
       },
       {
-        "result": "no",
+        "result": "partly",
         "turned": [
           [
-            0,
-            0
+            0.41,
+            -0.35
           ],
           [
-            0,
-            0
+            0.41,
+            -0.35
           ]
         ],
+        "still": [
+          "p215 6536 against p188 32525",
+          "p216 6536 against p188 32525"
+        ],
+        "moved": [
+          "p188 32525 against p0 6536"
+        ],
         "rates": [
-          {},
-          {}
+          {
+            "p215 6536 against p188 32525": [
+              0.00000343,
+              2.22e-11
+            ],
+            "p216 6536 against p188 32525": [
+              0.00000291,
+              2.13e-11
+            ],
+            "p188 32525 against p0 6536": [
+              1,
+              400
+            ]
+          },
+          {
+            "p215 6536 against p188 32525": [
+              0.0000025,
+              1.88e-11
+            ],
+            "p216 6536 against p188 32525": [
+              0.0000027,
+              1.83e-11
+            ],
+            "p188 32525 against p0 6536": [
+              1,
+              400
+            ]
+          }
         ],
         "back": [
           [
@@ -615,12 +660,12 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "stuck",
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            "stuck",
+            "limit"
           ]
         ],
         "pushed": [
@@ -631,19 +676,45 @@
           [],
           []
         ],
+        "wrongBy": [
+          [
+            "p188 32525 against p0 6536"
+          ],
+          [
+            "p188 32525 against p0 6536"
+          ]
+        ],
         "judged": [
           0,
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.7
+        "collisionStops": [
+          [
+            0,
+            -1,
+            217,
+            606,
+            0.35,
+            0.35
+          ],
+          [
+            1,
+            -1,
+            217,
+            606,
+            0.35,
+            0.35
+          ]
+        ],
+        "seconds": 34.4
       },
       {
         "result": "partly",
         "turned": [
           [
-            0.03,
-            -0.03
+            0.04,
+            -0.04
           ]
         ],
         "still": [
@@ -721,16 +792,16 @@
             1,
             403,
             411,
-            0.03,
-            0.03
+            0.04,
+            0.04
           ],
           [
             0,
             -1,
             402,
             411,
-            0.03,
-            0.03
+            0.04,
+            0.04
           ]
         ],
         "seconds": 0.3
@@ -787,7 +858,7 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -856,14 +927,14 @@
             0
           ]
         ],
-        "seconds": 1.9
+        "seconds": 1.4
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -0.23
+            -0.26
           ]
         ],
         "rates": [
@@ -910,11 +981,11 @@
             -1,
             511,
             591,
-            0.23,
-            0.23
+            0.26,
+            0.26
           ]
         ],
-        "seconds": 2.6
+        "seconds": 2.3
       },
       {
         "result": "no",
@@ -987,7 +1058,7 @@
             0
           ]
         ],
-        "seconds": 18.4
+        "seconds": 13.6
       },
       {
         "result": "works",
@@ -1105,16 +1176,16 @@
           [],
           []
         ],
-        "seconds": 7.5
+        "seconds": 5.9
       }
     ],
-    "peak": 685,
+    "peak": 694,
     "replay": {
-      "code": "e45f44d841a01c9146d1f91ba5f0100121bf3b0179fd8b142953bbcdf31ded92",
+      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "125dda4293688ad3b1628a0a1da5336f3645fdec1530ae7a066df59afa2419ab"
+      "readings": "307b52bb975871c074d92d2bbd2d36894f46406a4ab947875057c1107c238f1b"
     }
   }
 }
