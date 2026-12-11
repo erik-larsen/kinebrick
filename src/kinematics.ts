@@ -2479,6 +2479,34 @@ export class Kinematics {
       i += block.length;
       size = tryBlock(block) ? Math.min(2 * size, HOLDS_BLOCK_MOST) : Math.max(1, Math.floor(size / 2));
     }
+    // A push holds the parts of closed loops it doesn't need too (the orchestrator's ruling of
+    // 2026-12-11), tried as the rest are, in blocks, after them. Above, a part of a loop isn't held,
+    // since whether it's needed can't be told from this instant alone, and so a push left every
+    // linkage free, and its steps carried them along in the mix of the free motions (the 42070's
+    // crane-function lever, its beam and its changeover catch p1068 swung 7 degrees in a roll of 300
+    // LDU, and stopped the roll at the slew ring). That instant is a steering part's (a tie rod, which
+    // doesn't turn at straight ahead but must as soon as the wheels do), which isn't held here, nor
+    // what the push can't hold above (a tyre, a pulley, a resting part). Loops held whole as one were
+    // tried: the 42070's are one group of 120 bodies by their shared pins, with its steering in it.
+    if (!this.drag.turning) {
+      const looped = candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
+      const holdBlock = (block: number[]) => {
+        for (const b of block) this.drag.held.add(b);
+        if (stillPossible()) return true;
+        for (const b of block) this.drag.held.delete(b);
+        if (block.length > 1) {
+          const half = Math.ceil(block.length / 2);
+          holdBlock(block.slice(0, half));
+          holdBlock(block.slice(half));
+        }
+        return false;
+      };
+      for (let i = 0, size = HOLDS_BLOCK; i < looped.length; ) {
+        const block = looped.slice(i, i + size);
+        i += block.length;
+        size = holdBlock(block) ? Math.min(2 * size, HOLDS_BLOCK_MOST) : Math.max(1, Math.floor(size / 2));
+      }
+    }
     return [0, ...this.mounts.keys(), ...candidates];
   }
 
