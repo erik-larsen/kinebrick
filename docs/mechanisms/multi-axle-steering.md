@@ -35,7 +35,7 @@ Each detail by the set it first appears in.
 - *all four wheels:* The steering wheel steers all four wheels: its column turns through crown gears and universal joints to an 8 tooth gear on the front steering rack, and a long shaft carries the turn back to the rear rack, so the front wheels turn one way and the rear wheels the other, about half as far. (works)
 - *all four wheels:* The knob on top behind the cockpit, a small tyre on an upright axle, steers the car as the steering wheel does: two 24 tooth gears and a pair of bevel gears take its turn down to the long steering shaft, and the steering wheel turns with it. (works)
 
-**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+**2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
 - The round knob on top behind the cab steers the front two axles: a long vertical shaft takes it down to a knob gear that turns the knob gear on the steering shaft along the chassis, whose bevel gears drive the two steering racks; the front axle's wheels turn further than the second's. (works)
 
@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 - The knob at the top of the cab's back steers the tractor: a pair of bevel gears turns a shaft down through the middle of the cab's turntable, so it steers wherever the cab faces, and its 8 tooth gear turns a 24 tooth gear that works the steering linkages to the front and rear wheels. (partly)
 - The red knob at the back, between the rear mudguards, picks one of three steering modes: four wheel steering (the rear wheels turn opposite to the front), front axle steering (the rear wheels stay straight), and crab steering (the rear wheels turn the same way as the front). (works)
 
-**2017, [42061 Telehandler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42061-1)**
+**2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler)**
 
 - The gear on the cab roof steers all four wheels: its upright shaft runs down through the cab, and arms on it push links to the front and rear axles' steering knuckles, so the front wheels turn one way and the rear wheels the other. (works)
 

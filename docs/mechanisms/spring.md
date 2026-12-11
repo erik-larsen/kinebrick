@@ -24,19 +24,19 @@ Each detail by the set it first appears in.
 | cultivator tines | 1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor) | 1 |
 | stand | 1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) | 1 |
 | landing gear | 1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1) | 1 |
-| roll cage | 1998, [8203 Rover Discovery](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8203-1) | 1 |
+| roll cage | 1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery) | 1 |
 | head | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
 | arms | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
 | trigger | 1998, [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) | 1 |
-| unfolding | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 1 |
-| knees | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 1 |
+| unfolding | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
+| knees | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
 | back leg | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | door struts | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
-| blaster frame | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
+| blaster frame | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | boom | 2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1) | 1 |
 | paddle return | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
-| track idler | 2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1) | 1 |
+| track idler | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
 
 ## Sets
 
@@ -64,11 +64,11 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the rear frame down and let it bounce back. (skipped)
 
-**1991, [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1)**
+**1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer)**
 
 - *suspension:* The two shock absorbers' springs push the rear wheel back down. (skipped)
 
-**1991, [8820 Mountain Rambler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8820-1)**
+**1991, [8820 Mountain Rambler](https://erik-larsen.github.io/kinebrick/?model=8820-1%20Mountain%20Rambler)**
 
 - *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
 
@@ -85,7 +85,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
-**1998, [8203 Rover Discovery](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8203-1)**
+**1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery)**
 
 - *roll cage:* The rubber band, looped round the two 3/4 pins on the chassis sides and under the black arm just in front of its axle, springs the cage's nose back up when it's let go. (skipped)
 
@@ -106,7 +106,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
-**2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1)**
+**2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid)**
 
 - *unfolding:* Once the catch is lifted, rubber bands round the two pulleys in the hips spring the droid open and stand it up. (skipped)
 - *knees:* Each leg bends at the knee, and a rubber band across the knee pulls it straight again. (works)
@@ -121,7 +121,7 @@ Each detail by the set it first appears in.
 - *suspension:* The four shock absorbers' springs hold the off-roader up and spring back. (skipped)
 - *door struts:* A white damped shock absorber at each side of the roof frame works like a gas strut for its door, holding it up when opened. (skipped)
 
-**2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1)**
+**2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
 - *blaster frame:* A rubber band at the right arm's blasters holds the blaster frame. (skipped)
 
@@ -133,7 +133,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The front shock absorbers' springs hold the front up and spring back. (skipped)
 
-**2009, [8261 Rally Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8261-1)**
+**2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 
 - *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
 
@@ -141,7 +141,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
-**2012, [9392 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9392-1)**
+**2012, [9392 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=9392-1%20Quad%20Bike)**
 
 - *suspension:* The three shock absorbers' springs hold the quad up and spring back. (skipped)
 
@@ -157,7 +157,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The two shock absorbers' springs hold the front up. (skipped)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - *suspension:* The front and rear axles are each sprung on two shock absorbers, so they can tilt and rise under the body. (skipped)
 
@@ -165,7 +165,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
 
-**2015, [42037 Formula Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42037-1)**
+**2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader)**
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
@@ -173,7 +173,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the axles level and spring back. (skipped)
 
-**2015, [42039 24 Hours Race Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42039-1)**
+**2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car)**
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
@@ -185,7 +185,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
-**2017, [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1)**
+**2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
 
@@ -214,7 +214,7 @@ Each detail by the set it first appears in.
 - *paddle return:* Two rubber bands in the paddle mechanism bring the rocker and its pawls back after each shift. (skipped)
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
-**2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1)**
+**2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
 - *track idler:* Each track's raised front idler sits on a sprung arm, held out by a small shock absorber. (skipped)
 

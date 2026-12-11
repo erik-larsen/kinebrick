@@ -2,7 +2,7 @@
 
 A control or part that looks as if it works something but isn't linked to anything. (Not mechanisms.)
 
-First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1): The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing.
+First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift): The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing.
 
 Used in 36 of the 186 surveyed sets, by 36 functions. Kinebrick: 26 works, 2 no, 1 skipped, 7 not checked.
 
@@ -19,11 +19,11 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| levers | 1977, [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) | 2 |
+| levers | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
 | steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 26 |
-| rods | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
+| rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | rams | 2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1) | 1 |
-| handlebars | 2015, [42034 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42034-1) | 1 |
+| handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
 | rudder | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | joystick | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
 | wheel arches | 2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1) | 1 |
@@ -32,7 +32,7 @@ Each detail by the set it first appears in.
 
 ## Sets
 
-**1977, [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1)**
+**1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift)**
 
 - *levers:* The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing. (works)
 
@@ -48,7 +48,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The grey 12-tooth gear in front of the cockpit stands for the steering wheel. Its column is fixed in the nose, between the axle at the nose's tip and a cross block on the nose's sides, and the front wheels don't steer. (not checked)
 
-**2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1)**
+**2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
 - *rods:* A long grey rod runs from each arm's blaster frame up the arm to beside the shoulder. (not checked)
 
@@ -80,7 +80,7 @@ Each detail by the set it first appears in.
 
 - *rams:* The two yellow rams standing on the blade are only for show: each is an axle in an axle joiner, fixed to the blade's side. (skipped)
 
-**2009, [8260 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8260-1)**
+**2009, [8260 Tractor](https://erik-larsen.github.io/kinebrick/?model=8260-1%20Tractor)**
 
 - *steering wheel:* The steering wheel turns on its axle in the cab, but steers nothing: the front wheels sit on fixed pins. (works)
 
@@ -96,15 +96,15 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small grey steering wheel in the cab is fixed; it doesn't steer. (not checked)
 
-**2013, [42004 Mini Backhoe](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42004-1)**
+**2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 
 - *steering wheel:* The steering wheel in the cab turns on its pin; it isn't connected to anything. (works)
 
-**2014, [42026 Black Champion Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42026-1)**
+**2014, [42026 Black Champion Racer](https://erik-larsen.github.io/kinebrick/?model=42026-1%20Black%20Champion%20Racer)**
 
 - *steering wheel:* The steering wheel in the cockpit turns, but steers nothing. (works)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - *steering wheel:* The steering wheel in the cab turns, but isn't linked to the front wheels. (works)
 
@@ -112,11 +112,11 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cockpit turns, but steers nothing: the front wheels are on a fixed axle. (works)
 
-**2015, [42034 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42034-1)**
+**2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike)**
 
 - *handlebars:* The two front wheels roll freely on their axle; there's no steering, the handlebars are fixed. (works)
 
-**2015, [42037 Formula Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42037-1)**
+**2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader)**
 
 - *steering wheel:* The steering wheel in front of the seat turns freely; it isn't linked to the steering. (works)
 
@@ -124,7 +124,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns freely; it isn't linked to the steering. (works)
 
-**2015, [42039 24 Hours Race Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42039-1)**
+**2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car)**
 
 - *steering wheel:* The steering wheel in the cockpit turns. (works)
 
@@ -144,7 +144,7 @@ Each detail by the set it first appears in.
 
 - *joystick:* The joystick in front of the pilot's seat tilts. (works)
 
-**2017, [42061 Telehandler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42061-1)**
+**2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler)**
 
 - *steering wheel:* The steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 

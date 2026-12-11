@@ -34,11 +34,11 @@ Each detail by the set it first appears in.
 
 - The rear suspension: the whole rear frame, carrying the rear wheels and the engine, swings up and down on the cross axle under the seat, held by two shock absorbers from the body down to the rear half-shafts. (works)
 
-**1991, [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1)**
+**1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer)**
 
 - The rear wheel rides on a swinging arm: two 1x6 technic plates pivot on the axle under the frame and carry the rear wheel's axle, and two shock absorbers run from pins high on the frame down to the rear axle, so the rear wheel can rise and fall. (works)
 
-**1991, [8820 Mountain Rambler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8820-1)**
+**1991, [8820 Mountain Rambler](https://erik-larsen.github.io/kinebrick/?model=8820-1%20Mountain%20Rambler)**
 
 - The rear wheels ride on a swinging arm: two 1x6 bricks, one each side, pivot on a 10-long axle under the seat and carry the rear wheels on axle pins, joined at the back by an 8-long axle that the shock absorber pushes down, so the rear wheels rise and fall together. (works)
 
@@ -54,11 +54,11 @@ Each detail by the set it first appears in.
 
 - *rear end:* The rear end is sprung: the rear wheels, the dark 5-hole side beams they hang on and the rear wing on its two red L-shaped uprights swing together on the two half pins at the front of those side beams, where they meet the cockpit's L-frames; as the rear swings, the shock absorber between the bottom of the wing uprights and the top of the cockpit's L-frames slides in and out. (no)
 
-**2009, [8261 Rally Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8261-1)**
+**2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 
 - The rear wheels ride on a trailing arm: two bent beams pivot on a 7-long axle under the middle of the truck and carry the rear wheels' stub axles at the back, so the rear wheels rise and fall together, the shock absorber squeezing. (works)
 
-**2012, [9392 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9392-1)**
+**2012, [9392 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=9392-1%20Quad%20Bike)**
 
 - The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm. (works)
 
@@ -66,7 +66,7 @@ Each detail by the set it first appears in.
 
 - The rear wheel rides on a swing arm pivoted under the seat, with a yellow shock absorber from the frame to the swing arm, so the rear wheel moves up and down; the chain runs round the sprocket on the pivot axle, so the drive to the engine keeps working. (works)
 
-**2017, [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1)**
+**2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
 - The rear wheel has suspension: it rides on a swing arm pivoted under the seat, with a shock absorber between the swing arm and the frame. (works)
 

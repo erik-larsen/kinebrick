@@ -44,7 +44,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 - The two tracks roll as the bulldozer is pushed along; nothing drives them. Each track runs round a 16 tooth gear at each end of its side, so its two gears turn together: p75 with p46 on one side, p74 with p55 on the other. (works)
 
-**2012, [9391 Crawler Crane (Tracked Crane)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9391-1)**
+**2012, [9391 Crawler Crane (Tracked Crane)](https://erik-larsen.github.io/kinebrick/?model=9391-1%20Crawler%20Crane%20(Tracked%20Crane))**
 
 - The two tracks run round their sprockets and idlers, so the crane rolls along; nothing drives them. (works)
 
@@ -87,7 +87,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 - The four track units roll; each pivots on its axle to follow the ground. (works)
 
-**2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1)**
+**2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
 - The two tracks roll freely round their sprockets as the loader is pushed along. (works)
 

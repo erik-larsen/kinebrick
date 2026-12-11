@@ -37,15 +37,15 @@ Each detail by the set it first appears in.
 
 - The steering wheel steers the front wheels: the foot of its slanted column pushes the 9-long tie rod across the front, which swings both steering arms and the wheels on them. (partly)
 
-**2009, [8261 Rally Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8261-1)**
+**2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 
 - The 12 tooth gear on the roof steers the front wheels: it turns a vertical shaft down through the cab, whose 12 tooth bevel gear at the foot turns the 20 tooth gear on a shaft running forward under the truck; a knob gear at that shaft's front end turns the knob gear on the front axle's steering post, swinging its steering arm, which pushes the tie rod that turns both front wheels. (works)
 
-**2012, [9390 Mini Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9390-1)**
+**2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
 - The black gear on top behind the cab is a steering knob: it turns an upright axle whose arm pushes a beam across under the front axle and steers the front wheels. (works)
 
-**2012, [9392 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9392-1)**
+**2012, [9392 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=9392-1%20Quad%20Bike)**
 
 - Turning the handlebars steers the front wheels: the steering column turns an arm at its foot, which pushes the two steering links to the front hubs. (works)
 
@@ -53,7 +53,7 @@ Each detail by the set it first appears in.
 
 - Turning the handlebars steers both front skis: the steering column turns a short arm under the nose, which pushes two steering links out to the ski uprights. (no)
 
-**2014, [42022 Hot Rod](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42022-1)**
+**2014, [42022 Hot Rod](https://erik-larsen.github.io/kinebrick/?model=42022-1%20Hot%20Rod)**
 
 - The knob on the upright post behind the cab steers the front wheels: a bevel gear at its foot turns a long shaft forward along the chassis, whose knob gears turn a short arm that pushes the steering link across to both front wheels. (works)
 
@@ -77,7 +77,7 @@ Each detail by the set it first appears in.
 
 - The black gear on the cab roof steers the truck's front wheels: its shaft runs down through the cab to a 12 tooth gear, which turns a 20 tooth gear on an upright shaft whose crank arm pushes the track rod between the two steering knuckles. (partly)
 
-**2017, [42061 Telehandler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42061-1)**
+**2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler)**
 
 - The gear on the cab roof steers all four wheels: its upright shaft runs down through the cab, and arms on it push links to the front and rear axles' steering knuckles, so the front wheels turn one way and the rear wheels the other. (works)
 
@@ -118,7 +118,7 @@ Each detail by the set it first appears in.
 
 - The 12 tooth gear on top of the upright axle behind the seat steers the front wheels: turning it swings a white 2-long arm at the axle's foot, which pulls a link to the tie-rod beam joining the two steering knuckles. (partly)
 
-**2020, [42102 Mini CLAAS XERION](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42102-1)**
+**2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION)**
 
 - The black 12 tooth gear on top of the cab steers the front wheels: its shaft runs down to a 16 tooth gear, which drives a second 16 tooth gear and then a third on the steering post between the front wheels; that post's arm swings the two steering knuckles. (works)
 
