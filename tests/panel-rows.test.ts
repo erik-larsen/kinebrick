@@ -13,7 +13,7 @@ const sets = readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f
 const viewerOf = (set: string) => (existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null);
 
 describe('the Mechanisms panel rows', () => {
-  it('lists, for every set, only functions that work, are not held, are shown, and that stage 2 can play', () => {
+  it('lists, for every set, only functions that work, are not held, are shown, and that stage 3 can play', () => {
     let rows = 0;
     for (const set of sets) {
       const record: SetRecord = read(`data/sets/${set}.json`);
@@ -25,15 +25,22 @@ describe('the Mechanisms panel rows', () => {
           expect(record.generated?.functions?.[row.n - 1]?.result).toBe('works');
           expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
           expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
-          expect(fn.air ?? null).toBeNull();
+          expect(row.air ?? false).toBe(!!fn.air);
           expect(fn.together && row.others.length > 0).toBeFalsy();
           // What Play does first, as the list has it (stage 2).
           expect(row.first?.length ?? 0).toBe(fn.first?.length ?? 0);
           expect(row.lifted ?? false).toBe(fn.lifted ?? false);
           expect(!!row.held).toBe(!!fn.held);
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
+          // Shift pressed on the control first where the check pressed it (its `shiftPressed`).
+          expect(row.shift ?? []).toEqual(record.generated?.functions?.[row.n - 1]?.shiftPressed ?? []);
+          // Pushed on Play where the check pushed it.
+          const result = record.generated?.functions?.[row.n - 1];
+          expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0));
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
+          // Its own row, in a group with the functions of the same control and play.
           expect(row.does).toBe(fn.does);
+          for (const n of row.group ?? []) expect([!!record.curated.functions[n - 1].air, [record.curated.functions[n - 1].control].flat()[0]]).toEqual([!!fn.air, [fn.control].flat()[0]]);
         }
         for (const grey of panel.cannot) {
           const n = grey.n;
@@ -62,6 +69,37 @@ describe('the Mechanisms panel rows', () => {
         const names = [...panel.rows, ...panel.trial].map((r) => r.name);
         expect([model, names.filter((n, i) => names.indexOf(n) !== i)]).toEqual([model, []]);
       }
+    }
+  });
+
+  it("gives the 8285's two functions on one valve lever their own rows, in one group (stage 3)", () => {
+    const panels = panelsOf('8285-1', read('data/sets/8285-1.json'), viewerOf('8285-1'), holds, kinds, 'all');
+    const rows = [...panels.values()].flatMap((p) => p.rows).filter((r) => r.air);
+    expect(rows.filter((r) => r.n === 12 || r.n === 13).map((r) => r.group)).toEqual([[12, 13], [12, 13]]);
+    expect(rows.find((r) => r.n === 12)!.name).not.toBe(rows.find((r) => r.n === 13)!.name);
+  });
+
+  it("has Shift pressed first on the 42082's cab door, which its links' pins weld into the superstructure", () => {
+    const record: SetRecord = read('data/sets/42082-1.json');
+    // As shown in the viewer: its sweep at 243ad8c3 leaves it "not decided" (the hand's drag back stops
+    // at 1.3 degrees), which keeps it off the card; the rule is tested apart from that verdict.
+    const viewer = viewerOf('42082-1');
+    for (const f of viewer.functions) if (f.function === 9) f.verdict = 'shown';
+    const row = [...panelsOf('42082-1', record, viewer, holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
+    expect(row?.control).toBe(3789);
+    expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
+  });
+
+  it("keeps the check's push only where no collision met the control at once (2026-12-11, quiet machine)", () => {
+    const rowOf = (set: string, n: number) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === n);
+    // The nine rows played both ways. Pushed, no stop at the start: the 8832 fn2, 42096 fn4 and
+    // 9392 fn4 played only so; the 8820 fn2 played both ways; the 8862 fn7 neither.
+    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4], ['8820-1', 2], ['8862-1', 7]] as const) expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBe(true);
+    // Turned, the check's push met a part at once one way: the 42055 fn9, 42062 fn7 and 42106 fn4
+    // played only so; the 8110 fn14 was too slow both ways, its freeze 4 s turned against 39 s pushed.
+    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4], ['8110-1', 14]] as const) {
+      expect(rowOf(set, n), `${set} fn${n}`).toBeDefined();
+      expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBeUndefined();
     }
   });
 
