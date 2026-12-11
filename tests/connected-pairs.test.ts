@@ -20,7 +20,16 @@ function everyPair(mech: Mechanism): Set<string> {
   for (const m of mech.meshes) connected.add(pairKey(mech.gears[m.gearA].part, mech.gears[m.gearB].part));
   for (const a of mech.gears) for (const b of mech.gears) if (a.part !== b.part) connected.add(pairKey(a.part, b.part));
   const rails = mech.roles.flatMap((r, i) => (r === 'rail' ? [i] : []));
-  for (const t of mech.treads) for (const r of rails) connected.add(pairKey(t.part, r));
+  // (The train's rules, as connectedPairs has them: wheels and what's studded or fixed to the rails,
+  // what turns with a wheel, and a road-rail vehicle's road wheels and what stands with the track.)
+  const railSet = new Set(rails);
+  const under = mech.connections.flatMap((c) => (['stud', 'rigid'].includes(c.kind) && railSet.has(c.male) !== railSet.has(c.female) ? [railSet.has(c.male) ? c.female : c.male] : []));
+  const wheelBodies = new Set(mech.treads.map((t) => t.body).filter((b) => b !== 0));
+  const onWheels = mech.bodyOf.flatMap((b, i) => (wheelBodies.has(b) ? [i] : []));
+  for (const w of new Set([...mech.treads.map((t) => t.part), ...onWheels])) for (const r of [...rails, ...under]) connected.add(pairKey(w, r));
+  const roadWheels = new Set(mech.treads.filter((t) => t.body !== 0 && mech.roles[t.part] !== 'train wheel').map((t) => t.body));
+  const withTrack = mech.bodyOf.flatMap((b, i) => (b === 0 ? [i] : []));
+  if (rails.length) for (const w of mech.bodyOf.flatMap((b, i) => (roadWheels.has(b) ? [i] : []))) for (const g of withTrack) connected.add(pairKey(w, g));
   const couplings = mech.roles.flatMap((r, i) => (r === 'coupling' || r === 'magnet' ? [i] : []));
   for (const a of couplings) for (const b of couplings) if (a !== b) connected.add(pairKey(a, b));
   return connected;
@@ -43,7 +52,10 @@ function made(seed: number, count: number, parts: number): Mechanism {
   if (count >= 2) connections.push({ ...connections[0] }, { ...connections[1] });
   const roles = Array.from({ length: parts }, (_, i) => (i % 17 === 0 ? 'rail' : i % 23 === 0 ? 'coupling' : i % 29 === 0 ? 'magnet' : ''));
   const gears = [3, 8, 13, 21].map((part) => ({ part }));
-  return { connections, gears, meshes: [{ gearA: 0, gearB: 1 }, { gearA: 2, gearB: 3 }], treads: [{ part: 6 }], roles } as unknown as Mechanism;
+  // (Each part a body of its own, none standing with the track: the train's rules in connectedPairs
+  // read the parts' bodies.)
+  const bodyOf = Array.from({ length: parts }, (_, i) => i + 1);
+  return { connections, gears, meshes: [{ gearA: 0, gearB: 1 }, { gearA: 2, gearB: 3 }], treads: [{ part: 6 }], roles, bodyOf } as unknown as Mechanism;
 }
 
 describe('connectedPairs', () => {
@@ -56,7 +68,7 @@ describe('connectedPairs', () => {
 
   it('pairs the parts on one axle, but not those on it by studs or asked to slide', () => {
     const c = (male: number, female: number, kind = 'revolute', asked?: boolean) => ({ male, female, kind, asked }) as unknown as Connection;
-    const mech = { connections: [c(0, 1), c(0, 2), c(0, 3, 'stud'), c(0, 4, 'slide', true), c(5, 6)], gears: [], meshes: [], treads: [], roles: [] } as unknown as Mechanism;
+    const mech = { connections: [c(0, 1), c(0, 2), c(0, 3, 'stud'), c(0, 4, 'slide', true), c(5, 6)], gears: [], meshes: [], treads: [], roles: [], bodyOf: [] } as unknown as Mechanism;
     expect([...connectedPairs(mech)]).toEqual(['0,1', '0,2', '0,3', '0,4', '5,6', '1,2']);
   });
 });
