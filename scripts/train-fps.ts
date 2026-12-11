@@ -13,7 +13,10 @@
 //   npx tsx scripts/train-fps.ts http://localhost:5183 7740-1     only the sets named
 //
 // Before each set it waits until the machine is quiet: the pool holds no job and the load over the
-// last minute is under IDLE_LOAD. With --wait <minutes> it waits at most that long in all (180 at
+// last minute is under IDLE_LOAD. With --load <n> (the orchestrator's word, when it gives this
+// benchmark its turn beside another single page) it waits only for a load under n, whatever else
+// is in the pool (the pool still gives each browser its room), and a set whose load passed n while
+// it was measured is measured again once at the end. With --wait <minutes> it waits at most that long in all (180 at
 // most, decision 402), and stops with the sets not yet measured left as they were. Each set's
 // figures keep the load they were measured at.
 //
@@ -42,11 +45,12 @@ if (!base?.startsWith('http')) throw new Error("give the viewer's address first,
 
 // A train set's record, and the part its run turns: "p305 996" is part 305.
 // (And its place in the set's list of functions, from 1, as the panel's record names it.)
-function runPart(set: string): { model: string; part: number; n: number } | null {
+// (And whether the check found it works: one that doesn't has no Run row to play, see trainPanel.)
+function runPart(set: string): { model: string; part: number; n: number; works: boolean } | null {
   const data = JSON.parse(readFileSync(join('data', 'trains', `${set}.json`), 'utf-8'));
   const functions: { kind?: string; control?: string }[] = data.curated?.functions ?? [];
   const i = functions.findIndex((fn) => fn.kind === 'run' && fn.control);
-  return i >= 0 ? { model: data.curated.model, part: Number(functions[i].control!.split(' ')[0].slice(1)), n: i + 1 } : null;
+  return i >= 0 ? { model: data.curated.model, part: Number(functions[i].control!.split(' ')[0].slice(1)), n: i + 1, works: data.generated?.functions?.[i]?.result === 'works' } : null;
 }
 
 const oneAt = args.indexOf('--one');
@@ -112,12 +116,15 @@ if (oneAt >= 0) {
   }
 } else {
   // Every train set the page shows, or those named; one at a time, each in the pool.
-  const named = args.slice(1).filter((a, i) => !a.startsWith('--') && args[i] !== '--wait');
+  const named = args.slice(1).filter((a, i) => !a.startsWith('--') && args[i] !== '--wait' && args[i] !== '--load');
   const sets = readdirSync(join('data', 'trains'))
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.replace(/\.json$/, ''))
     .filter((s) => runPart(s) && (!named.length || named.includes(s)))
     .sort();
+  // A run the check doesn't find working has no Run row on the card: nothing to press.
+  for (const s of sets.filter((s) => !runPart(s)!.works)) console.log(`${s}: its run doesn't work in the check, so the card has no Run row: not measured`);
+  sets.splice(0, sets.length, ...sets.filter((s) => runPart(s)!.works));
   const kept: Record<string, unknown> = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf-8')) : {};
   const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
   const date = new Date().toISOString().slice(0, 10);
@@ -126,12 +133,18 @@ if (oneAt >= 0) {
   const waitAt = args.indexOf('--wait');
   const until = Date.now() + Math.min(180, waitAt >= 0 ? Number(args[waitAt + 1]) : 0) * 60_000;
   // Whether the machine is quiet: no job in the pool, and a low load.
-  const quiet = () => loadavg()[0] < IDLE_LOAD && !readdirSync(poolDir()).some((f) => f.endsWith('.json'));
-  for (const set of sets) {
+  const loadAt = args.indexOf('--load');
+  const most = loadAt >= 0 ? Number(args[loadAt + 1]) : null;
+  const quiet = () => (most !== null ? loadavg()[0] < most : loadavg()[0] < IDLE_LOAD && !readdirSync(poolDir()).some((f) => f.endsWith('.json')));
+  // The sets to measure, and those measured again at the end (see --load).
+  const queue = [...sets];
+  const again = new Set<string>();
+  for (let q = 0; q < queue.length; q++) {
+    const set = queue[q];
     while (!quiet() && Date.now() < until) await new Promise((r) => setTimeout(r, 30_000));
     if (!quiet() && waitAt >= 0) {
       console.log(`The machine was not quiet within the wait; ${set} and the sets after it are not measured`);
-      failed += sets.length - sets.indexOf(set);
+      failed += queue.length - q;
       break;
     }
     const load = Math.round(loadavg()[0] * 10) / 10;
@@ -142,6 +155,14 @@ if (oneAt >= 0) {
       child.stderr.on('data', (d) => (text += d));
       child.on('close', (code) => resolve({ code, text }));
     });
+    // A set whose load passed --load while it was measured goes again at the end, once.
+    const loadAfter = Math.round(loadavg()[0] * 10) / 10;
+    if (most !== null && Math.max(load, loadAfter) >= most && !again.has(set)) {
+      again.add(set);
+      queue.push(set);
+      console.log(`${set}: the load reached ${Math.max(load, loadAfter)}, over ${most}: measured again at the end`);
+      continue;
+    }
     const line = out.text.split('\n').find((l) => l.startsWith('{'));
     const found = line ? JSON.parse(line) : null;
     if (out.code !== 0 || !found?.perSecond) {

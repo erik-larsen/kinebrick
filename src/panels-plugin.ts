@@ -32,15 +32,18 @@ export function panelsPlugin(root: string): Plugin {
   const panelsFor = (id: string) => (id.startsWith('trains/') ? trainPanels(id.slice('trains/'.length)) : panels(id));
   return {
     name: 'mechanisms-panels',
-    // The dev server makes the modules afresh when a record they're made from changes (a page
-    // loaded after that gets the new rows).
+    // The dev server makes the modules afresh when a record they're made from changes, or is added
+    // or taken away (a panel test's first record of a set: data/panel/trains was written whole by
+    // the train benchmark, and the card showed no row until the server started again). A page loaded
+    // after that gets the new rows.
     configureServer(server) {
-      server.watcher.on('change', (file) => {
+      const afresh = (file: string) => {
         if (!/[\\/]data[\\/](sets[\\/]|trains[\\/]|viewer[\\/]|panel[\\/]|holds\.json|mechanisms\.json)/.test(file)) return;
         for (const id of [...server.moduleGraph.idToModuleMap.keys()]) {
           if (id === '\0' + INDEX || id.startsWith('\0' + SET)) server.moduleGraph.invalidateModule(server.moduleGraph.getModuleById(id)!);
         }
-      });
+      };
+      for (const event of ['change', 'add', 'unlink'] as const) server.watcher.on(event, afresh);
     },
     resolveId: (id) => (id === INDEX || id.startsWith(SET) ? '\0' + id : null),
     load(id) {
