@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 
 - The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm, and moves up and down, steering as it goes; the rear axle sits on two shock absorbers. (works)
 
-**2012, [9392 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9392-1)**
+**2012, [9392 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=9392-1%20Quad%20Bike)**
 
 - The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm with a shock absorber, and moves up and down, steering as it goes. (works)
 
@@ -60,12 +60,12 @@ Each detail by the set it first appears in.
 
 - Each ski rides on its own pair of wishbones (independent front suspension): pushing a ski up swings its upper and lower arms together and slides its shock absorber. (partly)
 
-**2015, [42037 Formula Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42037-1)**
+**2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader)**
 
 - *front:* The front wheels each have independent suspension: each steering hub rides between an upper and a lower suspension arm, with a yellow shock absorber, and moves up and down, steering as it goes. (works)
 - *rear:* The rear wheels each have independent suspension: each hub rides on two pairs of arms with a shock absorber, and the drive shafts' constant velocity joints let it move up and down while driven. (works)
 
-**2015, [42039 24 Hours Race Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42039-1)**
+**2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car)**
 
 - *rear:* The rear wheels each have independent suspension, as the front ones do: each hub rides between an upper and a lower pair of arms that pivot on the frame, the drive shafts reach the hubs through constant velocity joints, and two shock absorbers lying across the car, between an L-beam on each lower arm and the middle of the frame, spring them. (works)
 

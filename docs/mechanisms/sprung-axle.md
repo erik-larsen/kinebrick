@@ -31,7 +31,7 @@ Each detail by the set it first appears in.
 
 - Each axle is a live axle hung on the chassis with shock absorbers and links, so it can tilt and rise over rough ground (articulation). (no)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - The front and rear axles are each sprung on two shock absorbers, so they can tilt and rise under the body. (skipped)
 

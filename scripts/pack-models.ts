@@ -1,5 +1,6 @@
-// Packs each test model in models/ (.ldr, or .mpd with submodels) together with every LDraw
-// part and primitive it uses into one file, packed/<model>.mpd, so the viewer needs no LDraw
+// Packs each model in models/ (.ldr, or .mpd with submodels), and the OMR's files of the green
+// sets (data/packed-omr.json, see omrToPack in green.ts), together with every LDraw part and
+// primitive it uses into one file, packed/<model>.mpd, so the viewer needs no LDraw
 // parts library: just one file per model (see src/pack.ts). Also writes packed/titles.json, the
 // LDraw title of every part the models use, and packed/models.json, which files each model
 // places are primitives (drawn shapes) and which parts are read as their pieces.
@@ -18,6 +19,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
 import { packModel } from '../src/pack.ts';
+import { applyErrata } from '../src/errata.ts';
+import { readErrata } from './load-model.ts';
+import { modelName, omrToPack } from './green.ts';
 
 const LDRAW_DIR = 'ldraw';
 const MODELS_DIR = 'models';
@@ -54,9 +58,26 @@ const isPrimitive = (name: string) => {
 };
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
 
-for (const file of readdirSync(MODELS_DIR).filter((f) => /\.(ldr|mpd)$/.test(f) && (only.length === 0 || only.some((o) => f.includes(o)))).sort()) {
-  const base = file.replace(/\.(ldr|mpd)$/, '');
-  const packed = await packModel(base, readFileSync(join(MODELS_DIR, file), 'utf-8'), colours, readLdrawFile, isPrimitive, roles);
+// The models packed: each file in models/, and the OMR's files of the green sets (see omrToPack in
+// green.ts; their list is kept in data/packed-omr.json), each read with its set's errata signed off
+// (src/errata.ts), as the check reads it. A packed OMR file is named as its file: "42004-1 Mini Backhoe".
+const omr = omrToPack();
+writeFileSync(join('data', 'packed-omr.json'), JSON.stringify(omr, null, 2) + '\n');
+const sources = [
+  ...readdirSync(MODELS_DIR).filter((f) => /\.(ldr|mpd)$/.test(f)).map((f) => ({ file: f, path: join(MODELS_DIR, f), base: f.replace(/\.(ldr|mpd)$/, '') })),
+  ...omr.map((path) => ({ file: path.replace(/^.*\//, ''), path, base: modelName(path) })),
+];
+for (const { file, path, base } of sources.filter((s) => only.length === 0 || only.some((o) => s.file.includes(o))).sort((a, b) => a.file.localeCompare(b.file))) {
+  const text = readFileSync(path, 'utf-8');
+  const corrected = path.startsWith('omr/') ? applyErrata(text, readErrata(path), false, null) : null;
+  if (corrected?.refused.length) throw new Error(`${file}: errata refused: ${corrected.refused.join('; ')}`);
+  const packed = await packModel(base, corrected?.text ?? text, colours, readLdrawFile, isPrimitive, roles);
+  // An OMR file's own text, corrected, beside its packed file: the viewer reads a model's submodels
+  // and paths from its own file, which for a set in models/ is there, and for an OMR file is here.
+  if (corrected) {
+    mkdirSync(join(OUT_DIR, 'omr'), { recursive: true });
+    writeFileSync(join(OUT_DIR, 'omr', `${base}.mpd`), corrected.text);
+  }
   if (packed.missing.length) throw new Error(`${file}: ${packed.missing.join(', ')} not in the LDraw library (${LDRAW_DIR}/) or the model file`);
   Object.assign(titles, packed.titles);
   models[base] = { primitives: packed.primitives, pieces: packed.pieces };
@@ -66,11 +87,13 @@ for (const file of readdirSync(MODELS_DIR).filter((f) => /\.(ldr|mpd)$/.test(f) 
 }
 
 writeFileSync(join(OUT_DIR, 'models.json'), JSON.stringify(models, null, 2) + '\n');
-// Packed files of models no longer in models/ (renamed or removed) go too.
-for (const file of readdirSync(OUT_DIR).filter((f) => f.endsWith('.mpd'))) {
-  if (!only.length && !(file.replace(/\.mpd$/, '') in models)) {
-    rmSync(join(OUT_DIR, file));
-    console.log(`Removed ${file}: no such model`);
+// Packed files of models no longer in models/ or the OMR's list (renamed or removed) go too.
+for (const dir of [OUT_DIR, join(OUT_DIR, 'omr')]) {
+  for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.mpd')) : []) {
+    if (!only.length && !(file.replace(/\.mpd$/, '') in models)) {
+      rmSync(join(dir, file));
+      console.log(`Removed ${join(dir, file)}: no such model`);
+    }
   }
 }
 const sorted = Object.fromEntries(Object.entries(titles).sort(([a], [b]) => a.localeCompare(b)));

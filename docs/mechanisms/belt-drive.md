@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | fan and distributor | 1980, [858 Auto Engines](https://erik-larsen.github.io/kinebrick/?model=858-Auto%20Engines-2-Cycle%20Engine) | 1 |
 | fan | 1980, [858 Auto Engines](https://erik-larsen.github.io/kinebrick/?model=858-Auto%20Engines-2-Cycle%20Engine) | 1 |
-| boom | 2018, [42074 Racing Yacht](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42074-1) | 1 |
+| boom | 2018, [42074 Racing Yacht](https://erik-larsen.github.io/kinebrick/?model=42074-1%20Racing%20Yacht) | 1 |
 
 ## Sets
 
@@ -54,7 +54,7 @@ Each detail by the set it first appears in.
 - Rolling the plane on its two wheels spins the propeller: a rubber band runs as a belt from a bush on the wheels' axle up to a half bush on a short axle above, whose 12-tooth bevel gear turns the 12-tooth bevel gear on the propeller's shaft. (partly)
 - The propeller spins by hand, turning the two bevel gears and, through the band, the wheels. (works)
 
-**2018, [42074 Racing Yacht](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42074-1)**
+**2018, [42074 Racing Yacht](https://erik-larsen.github.io/kinebrick/?model=42074-1%20Racing%20Yacht)**
 
 - *boom:* Either of the two winch cranks on the deck swings the boom and mainsail from side to side: a rubber band loop runs from each crank's reel to a reel in the middle, whose 8 tooth gear turns the 24 tooth gear at the foot of the boom. (works)
 

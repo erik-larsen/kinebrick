@@ -2,7 +2,7 @@
 
 A loose item that comes with the model. (Not mechanisms.)
 
-First appears in 2000, in [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1): The blaster is stored on the backpack; the magnet on the right wrist picks it up when the arm swings back (function 5).
+First appears in 2000, in [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid): The blaster is stored on the backpack; the magnet on the right wrist picks it up when the arm swings back (function 5).
 
 Used in 12 of the 186 surveyed sets, by 12 functions. Kinebrick: 1 works, 2 partly, 1 skipped, 8 not checked.
 
@@ -19,12 +19,12 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| blaster | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 1 |
+| blaster | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
 | pallet | 2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1) | 1 |
 | boom section | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | suitcase | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 1 |
-| ramp | 2017, [42058 Stunt Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42058-1) | 1 |
-| stunt ramp | 2017, [42059 Stunt Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42059-1) | 1 |
+| ramp | 2017, [42058 Stunt Bike](https://erik-larsen.github.io/kinebrick/?model=42058-1%20Stunt%20Bike) | 1 |
+| stunt ramp | 2017, [42059 Stunt Truck](https://erik-larsen.github.io/kinebrick/?model=42059-1%20Stunt%20Truck) | 1 |
 | drone | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
 | wall frames | 2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1) | 1 |
 | overnight bag | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
@@ -34,7 +34,7 @@ Each detail by the set it first appears in.
 
 ## Sets
 
-**2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1)**
+**2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid)**
 
 - *blaster:* The blaster is stored on the backpack; the magnet on the right wrist picks it up when the arm swings back (function 5). (skipped)
 
@@ -50,11 +50,11 @@ Each detail by the set it first appears in.
 
 - *suitcase:* The suitcase in the luggage compartment opens. (partly)
 
-**2017, [42058 Stunt Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42058-1)**
+**2017, [42058 Stunt Bike](https://erik-larsen.github.io/kinebrick/?model=42058-1%20Stunt%20Bike)**
 
 - *ramp:* The stunt ramp, a printed cardboard sheet folded over two 9 long beams, stands on the ground for the bike to jump off. (not checked)
 
-**2017, [42059 Stunt Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42059-1)**
+**2017, [42059 Stunt Truck](https://erik-larsen.github.io/kinebrick/?model=42059-1%20Stunt%20Truck)**
 
 - *stunt ramp:* The stunt ramp, a printed cardboard sheet folded over two 9 long beams, stands on the ground for the truck to jump off. (not checked)
 

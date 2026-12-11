@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, omrToPack, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -40,5 +40,14 @@ describe('the Working sets menu', () => {
 
   it('counts a set with no frame figure as green until the all-set frame sweep is stored (decision 730)', () => {
     expect(UNMEASURED_COUNTS_GREEN).toBe(true);
+  });
+
+  it("packs the OMR's files of the green sets, each with its own corrected file beside it (npm run pack)", () => {
+    const omr: string[] = JSON.parse(readFileSync('data/packed-omr.json', 'utf-8'));
+    expect(omr).toEqual(omrToPack());
+    for (const file of omr) {
+      expect(existsSync(`packed/${modelName(file)}.mpd`)).toBe(true);
+      expect(existsSync(`packed/omr/${modelName(file)}.mpd`)).toBe(true);
+    }
   });
 });

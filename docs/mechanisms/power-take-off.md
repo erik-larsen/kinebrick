@@ -2,7 +2,7 @@
 
 The vehicle's drive turns an output for an implement: a tractor's power take-off shaft, a harrow, a combine's reel. (Drivetrain.)
 
-First appears in 1977, in [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1): The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls.
+First appears in 1977, in [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls.
 
 Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 9 works, 5 partly.
 
@@ -19,18 +19,18 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| rotary harrow | 1977, [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1) | 1 |
+| rotary harrow | 1977, [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor) | 1 |
 | harrow | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | harrow rotors | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | tedder | 2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1) | 1 |
 | header reel | 2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1) | 1 |
 | hay tedder | 2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1) | 1 |
-| rake | 2020, [42102 Mini CLAAS XERION](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42102-1) | 1 |
+| rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
 | drum | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
 
 ## Sets
 
-**1977, [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1)**
+**1977, [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor)**
 
 - *rotary harrow:* The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls. (works)
 
@@ -69,7 +69,7 @@ Each detail by the set it first appears in.
 
 - *hay tedder:* Rolling the tractor spins the hay tedder's two rotors: the right rear wheel's axle turns a bevel gear on the power take-off shaft, whose universal joints carry the drive back to the tedder, where bevel gears and a 24-tooth gear turn a 24-tooth gear on each arm, and its small gear turns the rotor. (partly)
 
-**2020, [42102 Mini CLAAS XERION](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42102-1)**
+**2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION)**
 
 - *rake:* Pushing the tractor along spins the two rake wheels behind it: the tan 20 tooth bevel gear on the rear axle drives a 12 tooth bevel gear on a shaft running back to the rake, where a 12 tooth gear turns a vertical gear between the two big rake gears, so both turn the same way. (works)
 

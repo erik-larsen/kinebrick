@@ -250,7 +250,9 @@ function whole(text: string | null): number | null {
 // part it uses, so the viewer needs no LDraw parts library.
 const modelUrls: Record<string, string> = import.meta.glob('../models/*.{ldr,mpd}', { query: '?url', import: 'default', eager: true });
 const packedUrls: Record<string, string> = import.meta.glob('../packed/*.mpd', { query: '?url', import: 'default', eager: true });
-const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`];
+// A set packed from the OMR's own file (scripts/pack-models.ts) has that file, corrected, in packed/omr/.
+const omrUrls: Record<string, string> = import.meta.glob('../packed/omr/*.mpd', { query: '?url', import: 'default', eager: true });
+const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${MODEL}.mpd`];
 const PACKED_URL = packedUrls[`../packed/${MODEL}.mpd`];
 
 // ---------------------------------------------------------------------------

@@ -92,3 +92,18 @@ export function workingSets(): string[] {
   }
   return [...out].sort();
 }
+
+// The OMR's files the viewer packs beside models/ (ruled 2026-12-10, Erik's yes): each green set's
+// omr/ model files, and every file packed so before (data/packed-omr.json), sorted. A set that turns
+// green is packed by the next `npm run pack`; one that stops being green keeps its packed file, and
+// the menu shows it under Work in progress (it leaves data/working-sets.json). The set records keep
+// their "omr/…" model names: no key moves.
+export function omrToPack(): string[] {
+  const files = new Set<string>(read(join('data', 'packed-omr.json')) ?? []);
+  for (const file of readdirSync(join('data', 'sets')).filter((f) => /^\d.*\.json$/.test(f))) {
+    const record: SetRecord = read(join('data', 'sets', file));
+    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set).bucket !== 4) continue;
+    for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model?.startsWith('omr/')) files.add(model);
+  }
+  return [...files].sort();
+}

@@ -90,7 +90,7 @@ Each detail by the set it first appears in.
 
 - *crane booms, telescope and grab:* Functions E, F, G and H: the four pneumatic switches on the red crane base work the crane's four pneumatic cylinders, once the pump has filled the system with air: E slides the crane's last section in and out (a telescope), F raises and lowers the main boom, G folds the outer boom up and down, and H opens and closes the clamshell grab. (skipped)
 
-**2016, [42053 Volvo EW160E](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42053-1)**
+**2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
 - *boom:* Valve A, the left one of the three valve levers along the back of the upper body (seen from behind), sends air to the big cylinder under the boom, which raises and lowers the boom, carrying the stick and grab with it. (skipped)
 - *stick:* Valve B, the middle lever, sends air to the cylinder on top of the boom, which swings the stick in and out at the boom tip. (skipped)
