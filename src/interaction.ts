@@ -1184,7 +1184,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // `way` (1 or -1), if given, is the way its joint turns first (the Mechanisms card's, for a
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = []): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false): string | null {
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
     part = runBy(part);
@@ -1194,8 +1194,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part that doesn't turn like a knob (a lever: a gear on one body with a leg's arm) is pushed,
     // as the pointer would push it; but a Mechanisms card row whose check turned this joint one way
     // (`way`) turns the joint, as the check does (ruled 2026-12-10: the 8110's stabiliser legs,
-    // gear p2102 on the leg's arm, pushed, went 1.4 degrees in 150 s, a push step costing 38 s there).
-    if (!link || (!s.kin.turnsLikeAKnob(body) && way === undefined)) return startPush(part, seenFrom, clockwise);
+    // gear p2102 on the leg's arm, pushed, went 1.4 degrees in 150 s, a push step costing 38 s there),
+    // unless the check pushed it (`pushed`): then the row pushes it too (the 8832's swing arm).
+    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise);
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
@@ -1227,7 +1228,7 @@ export function setUpInteraction(s: InteractionSetup) {
       s.pinsToFree(part).then((pins) => {
         if (!pins.length) return tell?.(why);
         s.freePins(pins);
-        const again = startMotor(part, seenFrom, clockwise, tell, true, way, together); // `part` is the output now
+        const again = startMotor(part, seenFrom, clockwise, tell, true, way, together, pushed); // `part` is the output now
         const name = s.mech.bodies[s.mech.bodyOf[part]].name;
         tell?.(again ?? `${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it freed · Turning ${name} · Ctrl-click again to reverse`);
       });

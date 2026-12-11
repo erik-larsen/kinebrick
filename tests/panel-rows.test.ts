@@ -34,6 +34,8 @@ describe('the Mechanisms panel rows', () => {
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
           // Shift pressed on the control first where the check pressed it (its `shiftPressed`).
           expect(row.shift ?? []).toEqual(record.generated?.functions?.[row.n - 1]?.shiftPressed ?? []);
+          // Pushed on Play where the check pushed it.
+          expect(row.pushed ?? false).toBe(record.generated?.functions?.[row.n - 1]?.pushed?.[0] === true);
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
           // Its own row, in a group with the functions of the same control and play.
           expect(row.does).toBe(fn.does);

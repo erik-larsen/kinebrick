@@ -1271,11 +1271,14 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
     const { done, went, met } = await v.page.evaluate(({ part, by, target }) => {
       const k = (window as any).kinebrick;
       const slide = !!k.setup.slideOf?.(part);
-      const link = k.kin.parentLink(k.mech.bodyOf[part]);
+      // The joint the step works: its own, or a motor's output's (firstSteps.stepBody), as the card's.
+      const link = k.kin.parentLink(k.firstSteps.stepBody(k, part));
       // The joint's turn; or, where a ring the step shifted worked the mechanism out afresh at the
       // drag's end (the joint read after it is another joint, at 0), the part's own turn from its
       // pose before and after (under half a turn, as a catch's lever goes).
-      const m0 = k.matrices()[part].clone();
+      // A part of the body the step works (a motor's output turns, not the motor), for that turn.
+      const turned = k.mech.bodyOf.indexOf(k.firstSteps.stepBody(k, part));
+      const m0 = k.matrices()[turned].clone();
       const mech0 = k.mech;
       const a0 = link ? k.kin.jointAngles[link.joint] : null;
       const blockedBy = k.setup.blockedBy;
@@ -1295,7 +1298,7 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
         const e = a.clone().invert().multiply(b).elements;
         return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
       };
-      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[part]);
+      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[turned]);
       const name = (p: number) => `p${p} ${k.parts[p].name}`;
       return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
     }, { part, by, target });

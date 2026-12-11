@@ -55,6 +55,10 @@ export type PanelRow = {
   // against the cab. Named, not searched for: the search on a cold helper took the 42082 longer
   // than the panel test waits, and the door stood still in the first of its two runs.
   shift?: number[];
+  // The check worked the control by a push, as the viewer's pointer would (its record's `pushed`):
+  // Play keeps the push, and `way` gives only the push's direction, not a turn of the joint (ruled
+  // 2026-12-10: the 8832's swing arm p58, pushed one way by the check, went 0 when its joint was turned).
+  pushed?: boolean;
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
@@ -78,7 +82,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; pushed?: boolean[] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -165,12 +169,13 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (frozen.length) row.held = frozen;
     if (fn.lifted) row.lifted = true;
     if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
+    if (results[i]?.pushed?.[0]) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];
     }
     if (fn.air) row.air = true;
-    const key = JSON.stringify([model, row.control, row.way, row.first, row.held, row.lifted, row.together, row.air]);
+    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);

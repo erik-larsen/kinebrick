@@ -1864,7 +1864,7 @@ async function start() {
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
         const go = () => {
-          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? []);
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? [], row.pushed === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
         };

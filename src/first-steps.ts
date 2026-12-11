@@ -70,6 +70,13 @@ export function heldByPins(k: any, part: number): boolean {
 // (the viewer's shiftTowards), and as the check does it; with a place (`target`), to the click-in
 // place at which it stands against that part (the viewer's placeToward). Else the part's joint
 // turned `by`. Whether it was done.
+// The body a first step turned on `part` works: its own, or for a motor named as the step's control,
+// its output (the axle that turns in it), as the check works it (its worked()). The sweep measures
+// the step on this body's joint too, so that it and the card agree (the 42114's p602).
+export function stepBody(k: any, part: number): number {
+  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
+}
+
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
   return runSteps(shiftOrTurnFirstSteps(k, part, by, target, Infinity));
 }
@@ -117,7 +124,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   // works it (its worked()): the 42114's p602, a motor in the half of the hauler it sits in (414
   // parts), turned that whole half and went 0 (ruled 2026-12-10, as way (a)).
   const motor = k.mech.roles[part] === 'motor';
-  const body = motor ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
+  const body = stepBody(k, part);
   const link = k.kin.parentLink(body);
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
