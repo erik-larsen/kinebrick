@@ -118,15 +118,19 @@
         ],
         "source": "book: step 90 (page 46, the turntable), step 209 (page 123, the upper body set on it); inferred: that it slews by hand, since nothing drives the turntable and the overview pages don't show it",
         "control": "p284 18939",
-        "lifted": true,
         "moves": [
-          "p0 92907"
+          "p726 32316 against p0 92907"
         ],
         "stays": [
           "p66 87761 against p0 92907",
           "p55 59426 against p0 92907"
         ],
-        "note": "slewing mustn't steer: the steering shaft lies wholly in the chassis. lifted: on the floor slewing turns the chassis on its wheels (the upper body is the frame), so its front wheels roll; held in the hand, it slews alone."
+        "note": "slewing mustn't steer: the steering shaft lies wholly in the chassis. On the ground the chassis stands (the ground body, decision 717) and the upper body slews on it, so the upper body is measured against the chassis p0 92907; lifted, the frame (the upper body) would stay and the chassis turn instead.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 734: Erik reported on 2026-12-10 that Play turned the wheeled chassis and not the upper body; the function is no longer lifted and measures the upper body against the chassis"
+        }
       },
       {
         "does": "The two rear outriggers swing down from the chassis' back corners onto their feet, and a grey liftarm on each folds over to lock it down.",
@@ -171,10 +175,11 @@
     ]
   },
   "generated": {
-    "commit": "ea4c7712",
+    "commit": "98dfd260",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-10",
-    "seconds": 21,
+    "date": "2026-12-11",
+    "seconds": 29,
     "counts": {
       "skipped": 4,
       "works": 5
@@ -370,7 +375,7 @@
             "for": "p2207 32270"
           }
         ],
-        "seconds": 3.6
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -460,7 +465,7 @@
             0.87
           ]
         ],
-        "seconds": 2
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -472,17 +477,17 @@
         ],
         "rates": [
           {
-            "p0 92907": [
+            "p726 32316 against p0 92907": [
               1,
-              100
+              280
             ],
             "p66 87761 against p0 92907": [
-              2.81e-8,
-              3.36e-13
+              0,
+              1.87e-13
             ],
             "p55 59426 against p0 92907": [
               0,
-              3.25e-13
+              2.78e-13
             ]
           }
         ],
@@ -510,7 +515,7 @@
             ]
           ]
         ],
-        "seconds": 2.1
+        "seconds": 4.1
       },
       {
         "result": "works",
@@ -637,7 +642,7 @@
             "for": "p169 32316"
           }
         ],
-        "seconds": 2.6
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -755,16 +760,16 @@
           [],
           []
         ],
-        "seconds": 9.5
+        "seconds": 11.9
       }
     ],
-    "peak": 793,
+    "peak": 836,
     "replay": {
-      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
+      "code": "f1b68d4da0a06a7948273b16a49feceb4ebb8418295cc34f9f4d4f74b515b475",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0a5da06083561054eae7cc95443b102097e4c835ad95037bf671728f8a453824"
+      "readings": "7a36596020468af5af0a62e4bc2bebf6fbcffd0406ccb31dc72c485addb0b9cc"
     }
   }
 }

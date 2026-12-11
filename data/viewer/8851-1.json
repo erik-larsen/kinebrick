@@ -1,8 +1,8 @@
 {
   "set": "8851-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:49:28.801Z",
-  "load": 4.5,
+  "commit": "98dfd260",
+  "date": "2026-12-11T02:40:51.604Z",
+  "load": 12.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,36 @@
     "settle": true
   },
   "parts": 325,
-  "seconds": 65,
+  "seconds": 74,
   "functions": [
     {
       "function": 1,
       "does": "Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 2,
-      "msPerStep": 11,
+      "fps": {
+        "median": 60,
+        "worst": 54,
+        "longestMs": 83,
+        "pressMs": 15,
+        "steps": 74,
+        "frames": 251,
+        "seconds": 4.3,
+        "calib": 1.05,
+        "load": 11.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": true
+      },
+      "msOneCall": 9,
+      "msNextCall": 3,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 14
+        "B": 15
       },
       "stop": null,
       "stops": [],
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 142,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "ms": 171,
+          "msOneCall": 9,
+          "msNextCall": 3,
           "stops": [],
           "passed": [
             "ground: p1070"
@@ -79,7 +93,7 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 154,
+          "ms": 180,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -124,6 +138,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 83,
+            "pressMs": 15,
+            "steps": 74,
+            "frames": 251,
+            "seconds": 4.3,
+            "calib": 1.05,
+            "load": 11.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": true
+          },
           "shift": [],
           "drags": [
             {
@@ -157,20 +185,20 @@
           ],
           "went": {
             "p1038 3703": [
-              103.08,
-              43.09
+              103.04,
+              43.08
             ],
             "p261 337": [
-              102.84,
-              32.67
+              102.8,
+              32.66
             ],
             "p1034 3703": [
-              331.91,
-              43.09
+              331.78,
+              43.08
             ],
             "p1070 4700": [
-              390.18,
-              43.09
+              390.02,
+              43.08
             ]
           },
           "staysWent": {
@@ -184,7 +212,7 @@
             ],
             "p852 3738": [
               0,
-              0.03
+              0.04
             ]
           },
           "staysMoved": [],
@@ -195,22 +223,36 @@
           ]
         }
       ],
-      "seconds": 17
+      "seconds": 18
     },
     {
       "function": 2,
       "does": "The middle valve works the cylinder on top of the boom, which swings the stick in and out at the boom tip.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 64,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 1.15,
+        "load": 9.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 9,
       "msNextCall": 3,
-      "msPerStep": 12,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 16
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -220,8 +262,8 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 108,
-          "msOneCall": 8,
+          "ms": 123,
+          "msOneCall": 9,
           "msNextCall": 3,
           "stops": [],
           "passed": [
@@ -255,8 +297,8 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 165,
-          "msOneCall": 1,
+          "ms": 185,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -289,6 +331,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 64,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 1.15,
+            "load": 9.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -326,7 +382,7 @@
             ],
             "p1047 337 against p1038 3703": [
               58.41,
-              6.32
+              6.31
             ],
             "p1070 4700 against p1038 3703": [
               214.18,
@@ -349,17 +405,31 @@
           ]
         }
       ],
-      "seconds": 19
+      "seconds": 20
     },
     {
       "function": 3,
       "does": "The valve at the right of the cab's back works the cylinder on the stick, which curls the bucket through a pair of links.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msNextCall": 2,
-      "msPerStep": 9,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 73,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 1.01,
+        "load": 8.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 9,
+      "msNextCall": 3,
+      "msPerStep": 12,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -374,9 +444,9 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 74,
-          "msOneCall": 7,
-          "msNextCall": 2,
+          "ms": 96,
+          "msOneCall": 9,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p1070 4700 against p1034 3703": [
@@ -406,7 +476,7 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 132,
+          "ms": 171,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -444,6 +514,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 73,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 1.01,
+            "load": 8.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -477,15 +561,15 @@
           "went": {
             "p1070 4700 against p1034 3703": [
               0,
-              70.85
+              70.84
             ],
             "p1058 337 against p1034 3703": [
-              69.57,
+              69.56,
               20.34
             ],
             "p1062 4263 against p1034 3703": [
-              76.81,
-              70.85
+              76.8,
+              70.84
             ]
           },
           "staysWent": {
@@ -505,22 +589,36 @@
           ]
         }
       ],
-      "seconds": 18
+      "seconds": 19
     },
     {
       "function": 5,
       "does": "The cab and arm slew round on the turntable above the tracks.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 2,
-      "msPerStep": 1,
+      "fps": {
+        "median": 59.8,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 14,
+        "steps": 230,
+        "frames": 252,
+        "seconds": 4.3,
+        "calib": 1.07,
+        "load": 8.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 22,
+      "msNextCall": 8,
+      "msPerStep": 2,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -530,13 +628,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 37,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "ms": 122,
+          "msOneCall": 22,
+          "msNextCall": 8,
           "stops": [],
           "moved": {
-            "p906 3403": [
-              0,
+            "p1095 3001 against p852 3738": [
+              362.47,
               85.94
             ],
             "p908 3649 against p852 3738": [
@@ -558,13 +656,13 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 23,
-          "msOneCall": 1,
-          "msNextCall": 2,
+          "ms": 81,
+          "msOneCall": 6,
+          "msNextCall": 6,
           "stops": [],
           "moved": {
-            "p906 3403": [
-              0,
+            "p1095 3001 against p852 3738": [
+              362.47,
               85.94
             ],
             "p908 3649 against p852 3738": [
@@ -588,6 +686,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 14,
+            "steps": 230,
+            "frames": 252,
+            "seconds": 4.3,
+            "calib": 1.07,
+            "load": 8.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -601,12 +713,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 41.376
+              "wayOff": 139.389
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 41.376
+              "wayOff": 139.389
             }
           ],
           "controlWent": [
@@ -614,11 +726,11 @@
             119.04
           ],
           "moved": [
-            "p906 3403"
+            "p1095 3001 against p852 3738"
           ],
           "went": {
-            "p906 3403": [
-              0,
+            "p1095 3001 against p852 3738": [
+              416.53,
               119.04
             ]
           },
@@ -640,7 +752,30 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     }
-  ]
+  ],
+  "roll": {
+    "part": 867,
+    "name": "3701.dat",
+    "way": [
+      0.858,
+      -0.513
+    ],
+    "median": 60,
+    "worst": 57,
+    "longestMs": 67,
+    "pressMs": 13,
+    "steps": 145,
+    "frames": 243,
+    "seconds": 4.1,
+    "calib": 1.06,
+    "load": 8,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 0,
+    "caughtUp": true,
+    "ms": 4095
+  }
 }
