@@ -673,7 +673,8 @@ export function setUpInteraction(s: InteractionSetup) {
   function updateArrow(d: Drag): boolean {
     const g = grabPoint(d);
     let direction = new Vector3();
-    const free = s.kin.freeMotions();
+    // Kept for the push's next step, which starts from here (see Kinematics.freeMotionsKept).
+    const free = s.kin.freeMotionsKept();
     const own = s.kin.ownMotions(free, d.body, g);
     for (const m of own.length ? own : free) {
       const v = s.kin.pointVelocity(m, d.body, g);
@@ -699,7 +700,8 @@ export function setUpInteraction(s: InteractionSetup) {
       if (performance.now() > deadline) return false;
       const g = grabPoint(d);
       // The part's own motions first (see Kinematics.ownMotions); the whole model only if none.
-      const free = s.kin.freeMotions();
+      // Those the arrow found where the last step left the model, if nothing has changed since.
+      const free = s.kin.freeMotionsKept();
       const own = s.kin.ownMotions(free, d.body, g);
       // Only those that move the grabbed point count (see freePushStep): one that doesn't has no speed
       // on screen to weigh, and many of a part's own motions are other parts' (a model's every free hinge).
