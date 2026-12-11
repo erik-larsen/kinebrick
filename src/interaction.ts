@@ -66,7 +66,7 @@ const MAX_STEP = 1;
 const PUSH_STEP_MOST = 8;
 // How far a longer push step's point may land from where its motion aimed it (LDU; see take in
 // pushTowards).
-const LONG_STEP_OFF = 0.05;
+const LONG_STEP_OFF = 0.01;
 // Most push steps towards one pointer position.
 const MAX_STEPS = 60;
 // Largest turn a drag makes in one go, in radians (as Kinematics.turnJoint's steps).
@@ -289,7 +289,7 @@ export function stillCandidates(kin: Kinematics, body: number, aim = -1): number
 // of 9 pushes on the 8273, 8849 and 8862 found no still mix that moves the point from the filtered ones).
 // Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
 // the still mixes gave it; or null if none moves the point.
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP): { motion: number[]; still: boolean } | null {
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP): { motion: number[]; still: boolean; ways: number } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
@@ -319,7 +319,7 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const scale = Math.min(1, most / chosen.move.length());
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
-  return { motion: combined, still: byStill };
+  return { motion: combined, still: byStill, ways: chosen.moving.length };
 }
 
 export function setUpInteraction(s: InteractionSetup) {
@@ -742,6 +742,12 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most);
         if (!step) return 'none';
+        // A longer step only where one motion moves the point: where more do, the push's way among
+        // them turns on the steps' length, and longer steps met other pairs (the 8285's function 14).
+        if (most > MAX_STEP && step.ways > 1) {
+          d.pushMost = MAX_STEP;
+          return 'blocked';
+        }
         stills.push(step.still);
         const before = s.kin.snapshot();
         const want = most > MAX_STEP ? g.clone().add(s.kin.pointVelocity(step.motion, d.body, g)) : null;
