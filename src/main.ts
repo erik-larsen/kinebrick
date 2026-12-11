@@ -35,7 +35,7 @@ import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom, underIt } from './collisions.ts';
-import { isLayout } from './track.ts';
+import { isLayout, trainOnTrack } from './track.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
@@ -173,7 +173,11 @@ if (params.has('holds')) experiments.leastMotion = false;
 // closeLoops in kinematics.ts).
 if (params.has('passes')) experiments.oneProblem = false;
 // How fast Ctrl-click spins a part, in whole revolutions per minute, e.g. ?rpm=60.
-const RPM = whole(params.get('rpm')) ?? DEFAULT_RPM;
+// (Where the address leaves it out: DEFAULT_RPM, or TRAIN_RPM for a train on its track.)
+const RPM = whole(params.get('rpm'));
+// The default speed for a train on its track (see trainOnTrack in track.ts): Erik's of 10 December
+// 2026, so that a train runs its lap at a pace worth watching where 15 rpm crept.
+const TRAIN_RPM = 100;
 // The fastest the speed's box and buttons set it.
 const MAX_RPM = 300;
 // The Mechanisms card's first steps in pieces (ruled 2026-12-09, see src/pieces.ts): a turn in
@@ -548,9 +552,11 @@ async function start() {
   // The pins a press on a part frees, and the rule's pins with them, as kept for this model (see
   // keptPins.ts), if its kept file's key matches: else the helper finds them (see pinsToFree).
   const keptPress = await keptPressPins(pivotsName, pinsKey(startParts, table, roles));
-  // The Mechanisms card's rows, for a set's model (see mechanisms-panel.ts).
-  const panelSet = readAsSet ? setOfModel[panelName(pivotsName)] : undefined;
-  const mechanisms: Panel | null = panelSet ? ((await loadSet[panelSet]()).default[panelName(pivotsName)] ?? null) : null;
+  // The Mechanisms card's rows, for a set's model, or a train layout's (its Run row, kept as
+  // "trains/<model>": see trainPanel in panel-rows.ts) (see mechanisms-panel.ts).
+  const panelKey = FILE !== null && FILE === TRAIN ? `trains/${panelName(pivotsName)}` : readAsSet ? panelName(pivotsName) : null;
+  const panelSet = panelKey !== null ? setOfModel[panelKey] : undefined;
+  const mechanisms: Panel | null = panelSet && panelKey !== null ? ((await loadSet[panelSet]()).default[panelKey] ?? null) : null;
   // The rule's pins for a reading of the parts as built with the pins `freed`, where kept.
   const keptFor = (freed: Set<number>) => (freed.size ? (keptPress?.pivots[freedKey(freed)] ?? null) : keptPins);
   // The mechanism is worked out once the parts' shapes are loaded (below), for what its loose
@@ -1428,7 +1434,8 @@ async function start() {
   // start closed.
   const statsCard = new GUI({ title: 'Stats', container: cards });
   statsCard.domElement.classList.add('stats'); // as wide as what's in it while it's open (see index.html)
-  // The cards' order, top to bottom (Erik, 2026-12-10): Mechanisms, Options, Stats, FPS.
+  // The cards' order, top to bottom (Erik, 2026-12-10): Mechanisms, Options, Stats, FPS; and a
+  // train's or a minifig's Views card after FPS (the orchestrator's ruling of 2026-12-10).
   if (mechanismsCard) cards.prepend(mechanismsCard.domElement);
   cards.append(fpsCard.domElement);
   statsCard.$children.append(document.getElementById('stats')!);
@@ -1437,7 +1444,7 @@ async function start() {
     showReadoutFade();
     showReadout(!card._closed);
   });
-  // Under Stats, the Views card, where a model has a minifig or a train: the camera at a minifig's
+  // After FPS, the Views card, where a model has a minifig or a train: the camera at a minifig's
   // eyes, or at the front of a train, or the viewer's own (Default). See views.ts.
   const views = new Views(mech, partObjects, await Promise.all(startParts.map((p) => partTitle(p.name))), camera, controls);
   const viewsCard = new GUI({ title: 'Views', container: cards });
@@ -1458,7 +1465,9 @@ async function start() {
     cards.classList.toggle('bottom', covers);
   };
   placeCards();
-  cards.style.setProperty('--cards', String(cards.children.length));
+  // (At the bottom, an equal share each of the cards shown: a hidden Views card takes none.)
+  const countCards = () => cards.style.setProperty('--cards', String([...cards.children].filter((card) => (card as HTMLElement).style.display !== 'none').length));
+  countCards();
   if (cards.classList.contains('bottom')) mechanismsCard?.close();
   window.addEventListener('resize', placeCards);
   new ResizeObserver(placeCards).observe(panel);
@@ -1612,6 +1621,7 @@ async function start() {
   const startView = views.names.find((name) => viewKey(name) === VIEW);
   if (startView) views.choose(startView);
   viewsCard.show(views.names.length > 0);
+  countCards();
   // A train set's switches: which way each is set, and a click flips it.
   const marks = switchMarks(mech);
   ldrawSpace.add(marks);
@@ -1641,14 +1651,15 @@ async function start() {
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
   const rpmBox = document.getElementById('rpm') as HTMLInputElement;
-  let rpm = RPM;
+  const defaultRpm = trainOnTrack(mech) ? TRAIN_RPM : DEFAULT_RPM;
+  let rpm = RPM ?? defaultRpm;
   interaction.setMotorRpm(rpm);
   rpmBox.value = String(rpm);
   const setRpm = (value: number) => {
     rpm = Math.min(MAX_RPM, Math.max(1, Math.round(value)));
     rpmBox.value = String(rpm);
     interaction.setMotorRpm(rpm);
-    if (rpm === DEFAULT_RPM) params.delete('rpm');
+    if (rpm === defaultRpm) params.delete('rpm');
     else params.set('rpm', String(rpm));
     history.replaceState(null, '', address());
   };

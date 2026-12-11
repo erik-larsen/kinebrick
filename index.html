@@ -108,13 +108,14 @@
       #cards.bottom { top: auto; bottom: 8px; left: 8px; right: 8px; padding: 0; display: grid; grid-template-columns: repeat(var(--cards, 3), minmax(0, 1fr)); align-items: end; gap: 4px; max-height: none; overflow: visible; }
       #cards.bottom > .lil-gui.root { grid-row: 1; width: auto; min-width: 0; max-width: none; }
       /* The cards share the width equally, a quarter each with four in the row (Mechanisms too;
-         Erik, 2026-12-10). Each title stays on one line, and one too long for its share is cut
+         Erik, 2026-12-10), a fifth each with a train's Views card as the fifth. Each title stays on one line, and one too long for its share is cut
          short with an ellipsis, so "Mechanisms" doesn't wrap under its arrow on a phone. */
       #cards.bottom > .lil-gui.root > .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; padding-right: 4px; }
       #cards.bottom > .lil-gui.root:nth-child(1) { grid-column: 1; }
       #cards.bottom > .lil-gui.root:nth-child(2) { grid-column: 2; }
       #cards.bottom > .lil-gui.root:nth-child(3) { grid-column: 3; }
       #cards.bottom > .lil-gui.root:nth-child(4) { grid-column: 4; }
+      #cards.bottom > .lil-gui.root:nth-child(5) { grid-column: 5; }
       #cards.bottom > .lil-gui.root:not(.closed) { grid-column: 1 / -1; z-index: 1; --background-color: #fff; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
       #cards.bottom .lil-gui.root.stats:not(.closed) #readout { width: 0; }
       /* The Mechanisms card, under Options for a set's model (see src/mechanisms-panel.ts): a row
@@ -214,9 +215,9 @@
       <div id="summary">Loading…</div>
       <div id="collision-note"></div>
     </div>
-    <!-- The cards at the upper right, each closed until it's clicked: FPS, Options, and under it Stats
-         (see src/main.ts, which makes them and puts #fps in the first and #stats in the last). Views,
-         under Stats, shows only for a model with a minifig or a train, and starts open. -->
+    <!-- The cards at the upper right, each closed until it's clicked: Mechanisms, Options, Stats and FPS
+         (see src/main.ts, which makes them and puts #stats and #fps in theirs). Views, after FPS,
+         shows only for a model with a minifig or a train, and starts open. -->
     <div id="cards"></div>
     <div id="fps">
       <span>Average FPS:</span><b id="fps-average">–</b>

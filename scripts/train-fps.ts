@@ -1,8 +1,12 @@
-// The train benchmark: opens each train set in the viewer, as the Train status page links it
-// (?train=…), sets the wheel that runs its train turning with Auto spin (the control of its "run"
-// function in data/trains), and counts the frames drawn in each second for 15 seconds. It keeps
+// The train benchmark, and the panel's test for trains: opens each train set in the viewer, as the
+// Train status page links it (?train=…), starts its train with the Mechanisms card's Run row (its
+// Play button, which turns the control of its "run" function in data/trains the way forward, at the
+// train's default speed), and counts the frames drawn in each second for 15 seconds. It keeps
 // the average and the lowest of those 15 figures in data/train-fps.json, which the Train status
-// page shows (scripts/status-page.ts --trains). The browser has no window and draws with the
+// page shows (scripts/status-page.ts --trains). And it writes the Run row's verdict to
+// data/panel/trains/<set>.json, in the panel test's form (see PanelRecord in src/panel-rows.ts):
+// "plays" where the turned wheel went at least once its own round (2π times its tread's radius) in
+// the 15 seconds. The card lists a train's Run row only where that record says it plays. The browser has no window and draws with the
 // graphics card, as the drag scripts' browsers do; on a busy machine the figures are lower.
 //
 //   npx tsx scripts/train-fps.ts http://localhost:5183            every train set, one at a time
@@ -20,7 +24,7 @@
 
 import { spawn } from 'node:child_process';
 import { loadavg } from 'node:os';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -29,6 +33,7 @@ import { poolDir } from './check-pool.ts';
 
 const SECONDS = 15;
 const OUT = join('data', 'train-fps.json');
+const PANELS = join('data', 'panel', 'trains');
 // The machine is quiet when the load over the last minute is under this (it has 12 cores).
 const IDLE_LOAD = 2;
 const args = process.argv.slice(2);
@@ -36,10 +41,12 @@ const base = args[0];
 if (!base?.startsWith('http')) throw new Error("give the viewer's address first, e.g. http://localhost:5183");
 
 // A train set's record, and the part its run turns: "p305 996" is part 305.
-function runPart(set: string): { model: string; part: number } | null {
+// (And its place in the set's list of functions, from 1, as the panel's record names it.)
+function runPart(set: string): { model: string; part: number; n: number } | null {
   const data = JSON.parse(readFileSync(join('data', 'trains', `${set}.json`), 'utf-8'));
-  const run = (data.curated?.functions ?? []).find((fn: { kind?: string; control?: string }) => fn.kind === 'run' && fn.control);
-  return run ? { model: data.curated.model, part: Number(run.control.split(' ')[0].slice(1)) } : null;
+  const functions: { kind?: string; control?: string }[] = data.curated?.functions ?? [];
+  const i = functions.findIndex((fn) => fn.kind === 'run' && fn.control);
+  return i >= 0 ? { model: data.curated.model, part: Number(functions[i].control!.split(' ')[0].slice(1)), n: i + 1 } : null;
 }
 
 const oneAt = args.indexOf('--one');
@@ -53,13 +60,25 @@ if (oneAt >= 0) {
     // tsx names functions with a helper the page does not have.
     await page.addInitScript('window.__name = (f) => f');
     const name = run.model.replace(/^.*\//, '');
-    await page.goto(`${base}/?train=${encodeURIComponent(name)}&option=debug${LIBRARY}&autospin=${run.part}`);
-    await page.waitForFunction(() => (window as any).kinebrick?.mech || /^Error/.test(document.getElementById('summary')?.textContent ?? ''), null, { timeout: 600_000 });
-    // Let the train get going, then count the frames each second.
+    // (option=paneltest: the card lists the Run row before its record says it plays, for this test.)
+    await page.goto(`${base}/?train=${encodeURIComponent(name)}&option=debug,paneltest${LIBRARY}`);
+    const play = 'button.play[aria-label="Play: Run"]';
+    await page.waitForFunction((play) => document.querySelector(play) || /^Error/.test(document.getElementById('summary')?.textContent ?? ''), play, { timeout: 600_000 });
+    // Started by the card's Play button, as a visitor starts it (clicked in the page: the card may
+    // be closed). Let the train get going, then count the frames each second.
+    const pressed = await page.evaluate((play) => {
+      const button = document.querySelector(play) as HTMLButtonElement | null;
+      button?.click();
+      return !!button;
+    }, play);
     await page.waitForTimeout(3000);
-    const result = await page.evaluate(async (seconds) => {
+    const result = await page.evaluate(async ([seconds, part]) => {
       const k = (window as any).kinebrick;
       if (!k?.mech) return { error: document.getElementById('summary')?.textContent ?? 'not loaded' };
+      // Once round its tread: how far the wheel's rim goes in one turn.
+      const tread = k.mech.treads.find((t: { body: number }) => t.body === k.mech.bodyOf[part]);
+      const round = 2 * Math.PI * (tread?.radius ?? 0);
+      const turning = k.interaction.motorRunning() && k.interaction.motorPart() === part;
       const at = (m: any) => [m.elements[12], m.elements[13], m.elements[14]];
       // How far the turned part went, summed second by second (a train on a loop may end near its start).
       const where = () => at(k.matrices()[k.interaction.motorPart()]);
@@ -85,9 +104,9 @@ if (oneAt >= 0) {
         was = is;
       }
       counting = false;
-      return { perSecond, running: k.interaction.motorRunning(), moved };
-    }, SECONDS);
-    console.log(JSON.stringify({ set, part: run.part, ...result }));
+      return { perSecond, running: k.interaction.motorRunning(), moved, round, turning };
+    }, [SECONDS, run.part] as [number, number]);
+    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, pressed, ...result }));
   } finally {
     await browser.close();
   }
@@ -103,6 +122,7 @@ if (oneAt >= 0) {
   const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
   const date = new Date().toISOString().slice(0, 10);
   let failed = 0;
+  let rows = 0;
   const waitAt = args.indexOf('--wait');
   const until = Date.now() + Math.min(180, waitAt >= 0 ? Number(args[waitAt + 1]) : 0) * 60_000;
   // Whether the machine is quiet: no job in the pool, and a low load.
@@ -132,6 +152,13 @@ if (oneAt >= 0) {
     const perSecond: number[] = found.perSecond;
     const average = Math.round(perSecond.reduce((a, b) => a + b, 0) / perSecond.length);
     const lowest = Math.round(Math.min(...perSecond));
+    // The Run row's verdict, in the panel test's form (see PanelRecord in src/panel-rows.ts).
+    const plays = found.pressed && found.turning && found.running && found.round > 0 && found.moved >= found.round;
+    const reason = !found.pressed ? 'the card has no Run row' : !found.turning ? 'Play did not turn its wheel' : `the train went ${Math.round(found.moved)} LDU, less than once round its wheel (${Math.round(found.round)} LDU)`;
+    mkdirSync(PANELS, { recursive: true });
+    writeFileSync(join(PANELS, `${set}.json`), JSON.stringify({ set, commit, date, mode: 'train-fps', functions: [{ function: found.n, model: found.model, verdict: plays ? 'plays' : 'does not play', ...(plays ? {} : { reason }), load, runs: [{ moved: Math.round(found.moved), round: Math.round(found.round) }] }] }, null, 2) + '\n');
+    console.log(`${set}: Run ${plays ? 'plays' : `does not play: ${reason}`}`);
+    if (plays) rows++;
     // Not kept if the train didn't run: the figures would be of a still model.
     if (!found.running || found.moved < 1) {
       failed++;
@@ -143,6 +170,6 @@ if (oneAt >= 0) {
   }
   const sorted = Object.fromEntries(Object.keys(kept).sort().map((k) => [k, kept[k]]));
   writeFileSync(OUT, JSON.stringify(sorted, null, 2) + '\n');
-  console.log(`${sets.length - failed} of ${sets.length} sets measured, written to ${OUT}`);
+  console.log(`${sets.length - failed} of ${sets.length} sets measured, written to ${OUT}; the Run row plays in ${rows}, written to ${PANELS}`);
   if (failed) process.exitCode = 1;
 }

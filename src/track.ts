@@ -605,6 +605,13 @@ export function isLayout(parts: { name: string }[], roles: Record<string, string
   return parts.some((p) => (roles[p.name] ?? roles[p.name.replace(/(?:p[0-9a-z]+|pb[0-9a-z]+)\.dat$/, '.dat')]) === 'rail');
 }
 
+// Whether a mechanism is a train on its track: a track read from the rails, and wheels riding it
+// (the riders a layout's run is made of, see trainFunctions in scripts/train-checks.ts). The
+// viewer gives such a model its own default speed (TRAIN_RPM in main.ts).
+export function trainOnTrack(mech: { track?: unknown; riders?: unknown[] }): boolean {
+  return !!mech.track && (mech.riders?.length ?? 0) > 0;
+}
+
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {
   const track = new Track();
   // Each line's segments as placed: start, middle (for an arc) and end points.
