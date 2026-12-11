@@ -378,11 +378,20 @@ function countsOf(checked: Checked[]) {
   return counts;
 }
 
-// What a function comes to without its model: skipped, or with no control, not checked. Null if
-// it has to be checked.
+// A rigid row (ruled 2026-12-10): a function whose mechanisms are all "rigid…", with parts that
+// stay and no control. It is checked by pushing each part in its `stays` (see checkRigid).
+const rigidRow = (fn: Fn) => !fn.control && !!fn.stays?.length && !!fn.mechanisms?.length && fn.mechanisms.every((m) => /^rigid\b/.test(m));
+// How far a rigid row's part is pushed each way, in LDU, as the check pushes a control (PUSH_STEP
+// a step): well past MOVED, short of where a loose group would run into the rest of the model.
+const RIGID_PUSH = 20;
+// The ways a rigid row's part is pushed: along each of the model's axes, both ways.
+const RIGID_WAYS: [string, [number, number, number]][] = [['+x', [1, 0, 0]], ['-x', [-1, 0, 0]], ['+y', [0, 1, 0]], ['-y', [0, -1, 0]], ['+z', [0, 0, 1]], ['-z', [0, 0, -1]]];
+
+// What a function comes to without its model: skipped, or with no control, not checked (a rigid
+// row is checked: see rigidRow). Null if it has to be checked.
 function withoutChecking(fn: Fn): Checked | null {
   if (fn.skip) return { result: 'skipped' };
-  if (!fn.control) return { result: 'not checked' };
+  if (!fn.control && !rigidRow(fn)) return { result: 'not checked' };
   return null;
 }
 
@@ -1300,9 +1309,52 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       seconds: round((Date.now() - t0) / 1000),
     });
   };
+  // A rigid row (see rigidRow): each part in `stays` pushed from the model as loaded, RIGID_PUSH LDU
+  // each of the RIGID_WAYS, as the check pushes a control (pushStep, the collision test on). It
+  // works if no push moves the part's place MOVED LDU or more against what it is measured against
+  // (a turn in place is not counted); else no,
+  // each part and way that moved named in `why` (cause rigid-moves, the first part in the detail).
+  // The 852's landing skids, read without their braces' upper pins, swung 30 LDU on their struts
+  // while the row stood unchecked.
+  const checkRigid = (fn: Fn): Checked => {
+    const t0 = Date.now();
+    const why: string[] = [];
+    const movedRefs: string[] = [];
+    for (const s of (fn.stays ?? []).map(against)) {
+      const body = mech.bodyOf[s.part];
+      for (const [way, d] of RIGID_WAYS) {
+        use(asLoaded);
+        kin.reset();
+        const start = kin.poses.map((m) => m.clone());
+        stopping = collide ? collisionsNow() : null;
+        stoppedBy = null;
+        // The frame is never moved by a push (see aimJoint): a part on it stands.
+        if (body !== s.body && body !== 0) {
+          const dir = new Vector3(...d);
+          for (let length = 0; length < RIGID_PUSH - 1e-9; length += PUSH_STEP) if (pushStep(kin, body, at[s.part], dir, PUSH_STEP, mayGo) !== 'moved') break;
+          kin.letGoAfterDrag();
+        }
+        // How far the part's place went, in LDU (a turn in place is not counted: ruled so).
+        const rel = (poses: Matrix4[]) => poses[s.body].clone().invert().multiply(poses[body]);
+        const went = at[s.part].clone().applyMatrix4(rel(kin.poses)).distanceTo(at[s.part].clone().applyMatrix4(rel(start)));
+        if (went >= MOVED) {
+          why.push(`${s.ref} pushed ${way} moved ${round(went)} LDU`);
+          if (!movedRefs.includes(s.ref)) movedRefs.push(s.ref);
+        }
+        stopping = null;
+        stoppedBy = null;
+      }
+    }
+    use(asLoaded);
+    kin.reset();
+    const seconds = round((Date.now() - t0) / 1000);
+    if (!movedRefs.length) return { result: 'works', seconds };
+    return { result: 'no', moved: movedRefs, why, cause: 'rigid-moves', detail: movedRefs[0], seconds };
+  };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
     if (known) return known;
+    if (rigidRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkRigid(fn);
     lifted = fn.lifted === true;
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };

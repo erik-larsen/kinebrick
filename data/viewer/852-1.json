@@ -1,8 +1,8 @@
 {
   "set": "852-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:02:28.748Z",
-  "load": 4.1,
+  "commit": "5c5ce17a",
+  "date": "2026-12-10T22:11:34.546Z",
+  "load": 6.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,31 @@
     "settle": true
   },
   "parts": 339,
-  "seconds": 31,
+  "seconds": 53,
   "functions": [
     {
       "function": 1,
       "does": "The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.",
       "verdict": "shown",
-      "msOneCall": 12,
-      "msNextCall": 2,
-      "msPerStep": 1,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 232,
+        "frames": 247,
+        "seconds": 4.1,
+        "calib": 1,
+        "load": 5.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 18,
+      "msNextCall": 3,
+      "msPerStep": 2,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 71,
-          "msOneCall": 12,
+          "ms": 91,
+          "msOneCall": 18,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -76,9 +90,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 42,
-          "msOneCall": 2,
-          "msNextCall": 2,
+          "ms": 47,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p253 3708": [
@@ -118,6 +132,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 232,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 5.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -131,12 +159,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 144.243
+              "wayOff": 23.745
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 144.243
+              "wayOff": 23.745
             }
           ],
           "controlWent": [
@@ -185,17 +213,31 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 2,
       "does": "The two control sticks in front of the seats, on one cross shaft, raise and lower the collar on the rotor mast: two bellcranks under the floor push two rods up behind the seats, and short links from the collar's spinning half twist both rotor blades, changing their pitch together.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 449,
+        "frames": 230,
+        "seconds": 3.9,
+        "calib": 1.09,
+        "load": 6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -388,6 +430,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.7,
+            "worst": 57.8,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 420,
+            "frames": 224,
+            "seconds": 3.8,
+            "calib": 1.05,
+            "load": 5.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -465,6 +521,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 449,
+            "frames": 230,
+            "seconds": 3.9,
+            "calib": 1.09,
+            "load": 6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -539,7 +609,6 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 20,
       "stopsJudged": [
         {
           "control": "p37 3707",
@@ -557,7 +626,79 @@
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
-      }
+      },
+      "seconds": 21
+    },
+    {
+      "function": 3,
+      "does": "The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.",
+      "verdict": "shown",
+      "why": "moved on play only, not counted: p309 3703 1.14 LDU",
+      "rigid": true,
+      "B": [
+        {
+          "part": "p308 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p309 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0.72,
+              "onPlay": 0.0083
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 1.14,
+              "onPlay": 0.0131
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        }
+      ],
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "reach": 0,
+        "B": 18
+      },
+      "seconds": 19
     }
-  ]
+  ],
+  "roll": null
 }

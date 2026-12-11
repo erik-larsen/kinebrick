@@ -24,6 +24,13 @@
 // (the longest any one call to the page waited for its answer, over its runs) is stored with the
 // load average at that time, as numbers, for the speed work; no row loses its button for it.
 //
+// The frame measure (the orchestrator's ruling of 2026-12-10, Erik's bar of 10 frames a second): each
+// run's frames from the Play click to the end of its PLAY_S seconds, the click's own freeze as pressMs
+// (see FrameFigures in drag.ts), kept in the run; the row's `fps` is the better of its two runs' (load
+// only slows a frame). A row not done in ROW_LIMIT_S (both runs, and the run after a stage 2 row) does
+// not play, "too slow", with its time, and the test goes on in the model opened afresh: the 8110's
+// rows held a run for 48 minutes.
+//
 //   npx tsx scripts/drags/panel.ts <viewer> [--site | --all | <set or model file>...] [--out <file.jsonl>]
 //
 // --site: the models packed for the site (models/); --all: every model with a panel. The record of a
@@ -34,7 +41,7 @@ import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
-import { open, type Viewer } from './drag.ts';
+import { betterFigures, frameFigures, open, type FrameFigures, type Viewer } from './drag.ts';
 import { progress } from '../progress.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
@@ -46,6 +53,7 @@ const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 const SAMPLE_MS = 370;
 const RPM = 60;
 const ANSWER_MS = 120_000;
+const ROW_LIMIT_S = Number(process.env.KB_PANEL_ROW_S ?? 240);
 const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
 const outDir = process.env.KB_PANEL_OUT || 'data/panel';
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
@@ -98,8 +106,8 @@ const watch = async (v: Viewer, part: number, against: number) => {
 };
 
 type AirAccount = { reached: string[]; strokes: number[]; timedOut: boolean };
-type RunResult = { controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; freezeMs?: number; load?: number; reason: string | null };
-type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number };
+type RunResult = { controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; freezeMs?: number; load?: number; fps?: FrameFigures | null; reason: string | null };
+type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: FrameFigures | null; seconds: number };
 const results: RowResult[] = [];
 
 // Why a run fails, the first that holds, or null where it passes.
@@ -134,6 +142,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     await click(v, before);
     await wait(v, 1500);
   }
+  await v.takeFrames();
+  await v.framesOpen(true);
   await click(v, i);
   let controlMoved = 0;
   const moved = row.moves.map(() => 0);
@@ -159,6 +169,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     const running = (await state(v)).on.includes(i);
     if (Date.now() - started >= PLAY_S * 1000 && (!running || (air?.strokes.length ?? 0) >= 2 || Date.now() - started >= AIR_PLAY_MS)) break;
   }
+  await v.framesClose();
+  const fps = frameFigures(await v.takeFrames(), v.calibMs, 1);
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
   // A row's group (PanelRow.group) shares its play state: its rows listed are all marked playing.
@@ -193,6 +205,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
     freezeMs: freeze,
     load: Math.round(loadavg()[0] * 10) / 10,
+    fps,
   };
   return { ...r, reason: reasonOf(r) };
 }
@@ -205,7 +218,7 @@ const writeRecord = (set: string) => {
     commit,
     date: new Date().toISOString(),
     mode: MODE,
-    functions: rows.map((r) => ({ function: r.n, model: r.model, verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, runs: r.runs })),
+    functions: rows.map((r) => ({ function: r.n, model: r.model, verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), seconds: r.seconds, runs: r.runs })),
   };
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
@@ -232,37 +245,58 @@ for (const [set, model, panel] of models) {
       // the page and uses almost no processor time while it works.
       progress(`${set} fn${row.n} ${row.name}`);
       let runs: RunResult[];
-      try {
-        runs = [await run(v, panel, i), await run(v, panel, i)];
+      const rowStarted = Date.now();
+      // The row's runs, raced against ROW_LIMIT_S (see the head of this file).
+      const viewer = v;
+      const work = (async (): Promise<RunResult[]> => {
+        const done = [await run(viewer, panel, i), await run(viewer, panel, i)];
         // A stage 1 row in a model with a stage 2 row that sets something (first steps, the lift,
         // held parts; controls worked together set nothing): once more, right after that row
         // (decision 716).
         const sets = (r: Panel['rows'][number]) => !!(r.first?.length || r.lifted || r.held?.length);
         const stage2 = panel.rows.findIndex(sets);
         const isStage2 = sets(row) || !!row.together?.length;
-        if (stage2 >= 0 && !isStage2 && runs.every((x) => !x.reason)) {
-          const after = await run(v, panel, i, stage2);
+        if (stage2 >= 0 && !isStage2 && done.every((x) => !x.reason)) {
+          const after = await run(viewer, panel, i, stage2);
           if (after.reason) after.reason = `after row ${panel.rows[stage2].n}, ${after.reason}`;
-          runs.push(after);
+          done.push(after);
         }
+        return done;
+      })();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<null>((done) => { timer = setTimeout(() => done(null), ROW_LIMIT_S * 1000); });
+      try {
+        const got = await Promise.race([work, late]);
+        if (got === null) {
+          // Too slow: the page is closed (its calls then fail, and are let go), and the model opened afresh for the next row.
+          work.catch(() => {});
+          const seconds = Math.round((Date.now() - rowStarted) / 1000);
+          runs = [{ controlMoved: 0, moves: [], stays: [], paused: 0, kept: false, alone: false, notes: [], freezeMs: freeze, load: Math.round(loadavg()[0] * 10) / 10, reason: `too slow: not done in ${seconds} s (the limit is ${ROW_LIMIT_S} s)` }];
+          await v.close().catch(() => {});
+          v = null;
+        } else runs = got;
       } catch (e) {
         // A row that leaves the viewer not answering (the 8110's PF motor: a click on Reset waited
         // over 30 s) does not play; the set's other rows are tried in the model opened afresh.
         const message = (e as Error).message.split('\n')[0];
         const failed: RunResult = { controlMoved: 0, moves: [], stays: [], paused: 0, kept: false, alone: false, notes: [message], freezeMs: freeze, load: Math.round(loadavg()[0] * 10) / 10, reason: `the viewer stopped answering (${message})` };
         runs = [failed];
-        await v.close().catch(() => {});
+        await v?.close().catch(() => {});
         v = null;
+      } finally {
+        clearTimeout(timer);
       }
       const passed = runs.slice(0, 2).filter((r) => !r.reason).length;
       const twice = runs.length === 1 ? runs[0].reason : passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.slice(0, 2).find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
       // The run after a stage 2 row, if any, must pass too.
       const reason = twice ?? runs[2]?.reason ?? null;
       const slowest = runs.reduce((a, b) => ((b.freezeMs ?? 0) > (a.freezeMs ?? 0) ? b : a));
-      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10 };
+      // The row's frames: the better of its two runs' (load only slows a frame).
+      const fps = betterFigures(runs[0]?.fps ?? null, runs[1]?.fps ?? null);
+      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10, fps, seconds: Math.round((Date.now() - rowStarted) / 1000) };
       results.push(r);
       const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
-      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${runs.map(show).join(' || ')}`);
+      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${r.fps ? `${r.fps.median} frames a second, worst second ${r.fps.worst}, press ${r.fps.pressMs} ms; ` : ''}${r.seconds} s; ${runs.map(show).join(' || ')}`);
       if (out) appendFileSync(out, JSON.stringify(r) + '\n');
     }
   } catch (e) {

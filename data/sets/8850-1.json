@@ -127,18 +127,17 @@
     ]
   },
   "generated": {
-    "commit": "ea4c7712",
+    "commit": "dcc5d63d",
     "freeParts": "wheels",
     "date": "2026-12-10",
-    "seconds": 5,
+    "seconds": 10,
     "counts": {
       "works": 5,
       "pivoted": 1,
       "not back": 4,
       "moved whole": 4,
       "partly": 1,
-      "no": 1,
-      "not checked": 1
+      "no": 2
     },
     "loose": [],
     "errata": {
@@ -230,7 +229,7 @@
           "rise": 0,
           "tyre": "p349 4267"
         },
-        "seconds": 0.4
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -313,7 +312,7 @@
             "p76 73071 against p0 3702"
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1.1
       },
       {
         "result": "partly",
@@ -390,7 +389,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 2853 against p0 3702",
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -435,7 +434,7 @@
         "strayed": [
           "p92 3647"
         ],
-        "seconds": 0.4
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -504,7 +503,7 @@
           [],
           []
         ],
-        "seconds": 0.8
+        "seconds": 1.4
       },
       {
         "result": "no",
@@ -612,7 +611,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p139 2825 against p0 3702",
-        "seconds": 1.1
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -649,20 +648,46 @@
             ]
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "no",
+        "moved": [
+          "p339 3702 against p0 3702",
+          "p340 3702 against p0 3702",
+          "p329 3673 against p0 3702",
+          "p330 3673 against p0 3702"
+        ],
+        "why": [
+          "p339 3702 against p0 3702 pushed +y moved 22.61 LDU",
+          "p339 3702 against p0 3702 pushed -y moved 22.7 LDU",
+          "p339 3702 against p0 3702 pushed +z moved 17.53 LDU",
+          "p339 3702 against p0 3702 pushed -z moved 16.9 LDU",
+          "p340 3702 against p0 3702 pushed +y moved 22.75 LDU",
+          "p340 3702 against p0 3702 pushed -y moved 22.92 LDU",
+          "p340 3702 against p0 3702 pushed +z moved 17.77 LDU",
+          "p340 3702 against p0 3702 pushed -z moved 17.11 LDU",
+          "p329 3673 against p0 3702 pushed +y moved 22.5 LDU",
+          "p329 3673 against p0 3702 pushed -y moved 22.91 LDU",
+          "p329 3673 against p0 3702 pushed +z moved 16.9 LDU",
+          "p329 3673 against p0 3702 pushed -z moved 16.47 LDU",
+          "p330 3673 against p0 3702 pushed +y moved 22.5 LDU",
+          "p330 3673 against p0 3702 pushed -y moved 22.92 LDU",
+          "p330 3673 against p0 3702 pushed +z moved 16.93 LDU",
+          "p330 3673 against p0 3702 pushed -z moved 16.5 LDU"
+        ],
+        "cause": "rigid-moves",
+        "detail": "p339 3702 against p0 3702",
+        "seconds": 2.5
       }
     ],
-    "peak": 452,
+    "peak": 469,
     "replay": {
-      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
+      "code": "f1b68d4da0a06a7948273b16a49feceb4ebb8418295cc34f9f4d4f74b515b475",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "eeaa0249c0ac7015232cfc1c979624cd0fd416ec2ebcfdf51c923255fe0d93e3"
+      "readings": "0dd1b9d7f7900d8461e95210f7cea0f6c1c8236dddac72651068a7545c1a686d"
     }
   }
 }

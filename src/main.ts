@@ -1375,7 +1375,7 @@ async function start() {
   // The options panel, upper right. Each option is kept in the address, so switching model
   // keeps it.
   const cards = document.getElementById('cards')!;
-  // Above it, the FPS card: the frames drawn each second in its title, open or closed, and
+  // The FPS card (the last of the cards, see their order below): the frames drawn each second in its title, open or closed, and
   // inside it the average and the 1% low over the last 10 seconds (see index.html).
   const fpsCard = new GUI({ title: 'FPS:', container: cards });
   fpsCard.domElement.classList.add('fps');
@@ -1390,7 +1390,7 @@ async function start() {
   };
   const gui = new GUI({ title: 'Options', container: cards });
   gui.close();
-  // Under it, for a set's model, the Mechanisms card (see mechanisms-panel.ts), filled once the
+  // For a set's model, the Mechanisms card, the first of the cards (see mechanisms-panel.ts), filled once the
   // model can be played with (below); open, but closed where the cards go to the bottom.
   // (Only where it has a row to play: with option=paneltest, any it could play, for the panel's test.)
   const mechanismsCard = mechanisms && playable(mechanisms, OPTIONS.includes('paneltest')).length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
@@ -1402,6 +1402,9 @@ async function start() {
   // start closed.
   const statsCard = new GUI({ title: 'Stats', container: cards });
   statsCard.domElement.classList.add('stats'); // as wide as what's in it while it's open (see index.html)
+  // The cards' order, top to bottom (Erik, 2026-12-10): Mechanisms, Options, Stats, FPS.
+  if (mechanismsCard) cards.prepend(mechanismsCard.domElement);
+  cards.append(fpsCard.domElement);
   statsCard.$children.append(document.getElementById('stats')!);
   statsCard.close();
   statsCard.onOpenClose((card) => {

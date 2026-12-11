@@ -4,7 +4,7 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 1 skipped, 19 not checked.
+Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 11 works, 6 no, 1 skipped, 2 not checked.
 
 ## By decade
 
@@ -28,31 +28,31 @@ Each detail by the set it first appears in.
 
 **1977, [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter)**
 
-- The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them. (not checked)
+- The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them. (works)
 
 **1978, [854 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=854-Go%20Kart)**
 
-- The nose with the number board hangs on the axle across the very front. (not checked)
+- The nose with the number board hangs on the axle across the very front. (works)
 
 **1979, [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer)**
 
-- The angled front guard below the cab front stays put. (not checked)
+- The angled front guard below the cab front stays put. (works)
 
 **1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter)**
 
-- The airframe holds its shape: the tail boom and rotor housing, the upright beams behind the seats and the canopy frame of toothed toggle joints all stay fixed to the base whatever is turned. (not checked)
+- The airframe holds its shape: the tail boom and rotor housing, the upright beams behind the seats and the canopy frame of toothed toggle joints all stay fixed to the base whatever is turned. (works)
 
 **1981, [8845 Dune Buggy](https://erik-larsen.github.io/kinebrick/?model=8845-Dune%20Buggy)**
 
-- The roll cage holds its shape: its toothed toggle joints grip at the angles they're set to, so the cage stands rigid over the seat. (not checked)
+- The roll cage holds its shape: its toothed toggle joints grip at the angles they're set to, so the cage stands rigid over the seat. (works)
 
 **1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
 
-- The cab frame, its sloping front legs, the bonnet and the exhaust stack stay rigid on the chassis. (not checked)
+- The cab frame, its sloping front legs, the bonnet and the exhaust stack stay rigid on the chassis. (no)
 
 **1983, [8841 Dune Buggy / Desert Racer](https://erik-larsen.github.io/kinebrick/?model=8841-Dune%20Buggy)**
 
-- The roll cage, the seat and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (not checked)
+- The roll cage, the seat and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (no)
 
 **1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
 
@@ -60,43 +60,43 @@ Each detail by the set it first appears in.
 
 **1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
 
-- The airframe holds its shape: the two skids, their four grey struts and the grey canopy frame of thin liftarms stay fixed to the body whatever is turned. (not checked)
+- The airframe holds its shape: the two skids, their four grey struts and the grey canopy frame of thin liftarms stay fixed to the body whatever is turned. (works)
 
 **1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
 
-- The roll cage holds its shape: the front frame of toggle joints and the two roll bars over the driver, held by toothed toggle joints on the roof, stay fixed to the chassis whatever is turned. (not checked)
+- The roll cage holds its shape: the front frame of toggle joints and the two roll bars over the driver, held by toothed toggle joints on the roof, stay fixed to the chassis whatever is turned. (works)
 
 **1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
 
-- The roll cage of toggle joints and axles over the driver, and the big rear wing on its frame above the engine, hold their shape and stay fixed to the body. (not checked)
+- The roll cage of toggle joints and axles over the driver, and the big rear wing on its frame above the engine, hold their shape and stay fixed to the body. (works)
 
 **1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
 
-- The cab and roll cage hold their shape: the two sloping beams on the cab sides, running from the top of the windscreen down and back to the doors, stay fixed to the chassis. (not checked)
+- The cab and roll cage hold their shape: the two sloping beams on the cab sides, running from the top of the windscreen down and back to the doors, stay fixed to the chassis. (no)
 
 **1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
 
-- The stick is held at a fixed angle to the boom: it pivots on the boom-tip axle, and a pair of half-beams pinned to the boom and to the stick's last hole locks it there. (not checked)
+- The stick is held at a fixed angle to the boom: it pivots on the boom-tip axle, and a pair of half-beams pinned to the boom and to the stick's last hole locks it there. (works)
 
 **1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
 
-- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (not checked)
+- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (no)
 
 **1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1)**
 
-- The stick is held on two axles between the hand's two yellow liftarms, so it stays fixed to the arm. (not checked)
+- The stick is held on two axles between the hand's two yellow liftarms, so it stays fixed to the arm. (no)
 
 **2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1)**
 
-- The bucket is held at a fixed angle on the end of the stick by a grey link; it isn't worked separately. (not checked)
+- The bucket is held at a fixed angle on the end of the stick by a grey link; it isn't worked separately. (works)
 
 **2012, [9390 Mini Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9390-1)**
 
-- *boom:* The red boom is fixed to the back of the frame; it doesn't luff or slew. (not checked)
+- *boom:* The red boom is fixed to the back of the frame; it doesn't luff or slew. (works)
 
 **2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1)**
 
-- *track unit:* The track unit is pinned to the body at two places and doesn't pivot. (not checked)
+- *track unit:* The track unit is pinned to the body at two places and doesn't pivot. (no)
 
 **2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
 

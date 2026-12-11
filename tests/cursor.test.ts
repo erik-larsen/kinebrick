@@ -59,6 +59,9 @@ describe('which parts show the open hand', () => {
 describe('the three looks', () => {
   it('is the closed hand during a drag, the open hand over a movable part, else the normal pointer', () => {
     expect(cursorFor(true, fixture(), -1, rolling)).toBe('grabbing');
+    expect(cursorFor(true, fixture(), 2, rolling)).toBe('grabbing');
+    // A drag tried on a part that can't move keeps the normal pointer.
+    expect(cursorFor(true, fixture(), 5, rolling)).toBe('default');
     expect(cursorFor(false, fixture(), 2, rolling)).toBe('grab');
     expect(cursorFor(false, fixture(), 5, rolling)).toBe('default');
     expect(cursorFor(false, fixture(), -1, rolling)).toBe('default');

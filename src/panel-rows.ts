@@ -151,6 +151,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
       return;
     }
     const controls = (Array.isArray(fn.control) ? fn.control : fn.control ? [fn.control] : []).map(partOf);
+    // A function with no control has nothing for Play to work: no row, and it is not greyed either.
+    // So a rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it
+    // says stay: see rigidRow in scripts/check-functions.ts) that works and is shown is not on the
+    // card at all, and has no record in data/panel; one that doesn't work or isn't shown is greyed
+    // with its reason, as any other function.
     if (laterStage(fn, controls)) return;
     const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
     const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;

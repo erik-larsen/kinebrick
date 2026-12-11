@@ -1,8 +1,8 @@
 {
   "set": "8419-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:02:50.058Z",
-  "load": 3.4,
+  "commit": "7611c232",
+  "date": "2026-12-10T22:06:17.556Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,36 @@
     "settle": true
   },
   "parts": 280,
-  "seconds": 24,
+  "seconds": 35,
   "functions": [
     {
       "function": 2,
       "does": "The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams.",
       "verdict": "shown",
-      "msOneCall": 19,
-      "msNextCall": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 239,
+        "frames": 249,
+        "seconds": 4.1,
+        "calib": 1.05,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 24,
+      "msNextCall": 2,
       "msPerStep": 2,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 98,
-          "msOneCall": 19,
-          "msNextCall": 3,
+          "ms": 117,
+          "msOneCall": 24,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p180 4716 against p212 32009": [
@@ -80,7 +94,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 65,
+          "ms": 72,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -126,6 +140,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 239,
+            "frames": 249,
+            "seconds": 4.1,
+            "calib": 1.05,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -199,17 +227,31 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip.",
       "verdict": "shown",
-      "msOneCall": 12,
+      "fps": {
+        "median": 60,
+        "worst": 58.7,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 236,
+        "frames": 261,
+        "seconds": 4.4,
+        "calib": 1.07,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false
+      },
+      "msOneCall": 13,
       "msNextCall": 4,
-      "msPerStep": 4,
+      "msPerStep": 5,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -227,8 +269,8 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 185,
-          "msOneCall": 12,
+          "ms": 202,
+          "msOneCall": 13,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -282,9 +324,9 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 163,
-          "msOneCall": 3,
-          "msNextCall": 4,
+          "ms": 173,
+          "msOneCall": 4,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p188 32269 against p212 32009": [
@@ -336,6 +378,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.7,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 236,
+            "frames": 261,
+            "seconds": 4.4,
+            "calib": 1.07,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false
+          },
           "pinsAsked": [
             280
           ],
@@ -423,6 +479,48 @@
         }
       ],
       "seconds": 13
+    },
+    {
+      "function": 5,
+      "does": "The bucket is held at a fixed angle on the end of the stick by a grey link; it isn't worked separately.",
+      "verdict": "shown",
+      "rigid": true,
+      "B": [
+        {
+          "part": "p284 2950 against p279 32525",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        }
+      ],
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "reach": 0,
+        "B": 9
+      },
+      "seconds": 9
     }
-  ]
+  ],
+  "roll": null
 }

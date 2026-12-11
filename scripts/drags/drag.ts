@@ -9,6 +9,7 @@
 // they went at least 1 LDU or turned at least 1 degree (MOVED in check-functions.ts) against what
 // they're measured against (the frame, unless another part is given).
 
+import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
 
@@ -35,6 +36,14 @@ export type Viewer = {
   // that met the limit since it was last read and reset.
   moveSettle: number | null;
   movesLimited: number;
+  // The frame measure (see FRAME_HOOK): a press without `release` opens a window, and push or turn
+  // closes it once the viewer has worked off the stroke; framesOpen and framesClose do so by hand (a
+  // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them.
+  framesOpen(press?: boolean): Promise<void>;
+  framesClose(): Promise<void>;
+  takeFrames(): Promise<FrameWindow[]>;
+  // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
+  calibMs: number;
   turn(part: number, turn: number): Promise<void>;
   // Where the parts are now, to compare with later (see moved).
   where(parts: number[]): Promise<number[][]>;
@@ -107,6 +116,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = process.argv[2] ?? 'http://localhost:5174';
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  await page.addInitScript(FRAME_HOOK);
   // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
   // unless the settings ask for it (scripts/drags/coast.ts).
   const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
@@ -116,6 +126,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     return k && k.kin && k.kin.poses.length > 0;
   }, null, { timeout: 300_000 });
   await frames(page);
+  const calibMs = await calibrate(page);
   // The viewer's searches for the friction pins that hold a part (setup.pinsToFree, answered by a
   // worker), counted while they run: one that answers frees pins, works the mechanism out afresh
   // and ends the drag, at a moment that turns on the machine's load (the 42083's steering: a search
@@ -230,6 +241,16 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     browser,
     moveSettle: null,
     movesLimited: 0,
+    calibMs,
+    async framesOpen(press = false) {
+      await page.evaluate(`window.kbFrames.openWindow(${press})`);
+    },
+    async framesClose() {
+      await page.evaluate('window.kbFrames.closeWindow()');
+    },
+    async takeFrames() {
+      return page.evaluate('window.kbFrames.take()') as Promise<FrameWindow[]>;
+    },
     async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
       // the pointer, appearance.hoveredPart); then the pointer itself goes where it was found.
@@ -272,6 +293,8 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     async press({ shift = false, release = false } = {}) {
       if (shift) await page.keyboard.down('Shift');
       await page.mouse.move(at[0], at[1]);
+      // A press that a stroke follows opens a frame window, which the stroke closes.
+      if (!release) await viewer.framesOpen();
       await page.mouse.down();
       down = true;
       if (shift) await page.keyboard.up('Shift');
@@ -298,8 +321,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
         await caughtUp();
       }
+      // The window ends where the viewer has worked the stroke off: with moveSettle, at once; else
+      // after the settle. Not the settle's still second after it.
+      if (viewer.moveSettle !== null) await viewer.framesClose();
       await settle();
       await caughtUp();
+      await viewer.framesClose();
       if (down) await page.mouse.up();
       down = false;
     },
@@ -316,8 +343,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
         await caughtUp();
       }
+      if (viewer.moveSettle !== null) await viewer.framesClose();
       await settle();
       await caughtUp();
+      await viewer.framesClose();
       if (down) await page.mouse.up();
       down = false;
     },
@@ -397,6 +426,155 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   };
   return viewer;
 }
+
+// The frame measure (the orchestrator's ruling of 2026-12-10 on Erik's bar: a set is green only where
+// every function holds 10 frames a second in the viewer; he found the 42129 at 3 or less when rolled).
+// Put in the page before its own code: every frame the browser draws is counted once (by the time
+// requestAnimationFrame gives its callbacks, the same for all of a frame's), while a window is open.
+// A window also keeps the press's freeze: from the pointer's press (or, for a Play, from the window's
+// opening, just before the click) to the first frame after it; and the solver's steps (the outermost
+// calls of turnJoint and the push's steps, on whichever Kinematics the page has now).
+// As a string: the page lacks esbuild's __name.
+export const FRAME_HOOK = `(() => {
+  const w = window;
+  if (w.kbFrames) return;
+  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0 };
+  w.kbFrames = fw;
+  fw.openWindow = (press) => {
+    if (fw.open) fw.closeWindow();
+    fw.open = { at: performance.now(), end: 0, t: [], press: [], steps: 0 };
+    fw.pressAt = press ? performance.now() : null;
+  };
+  fw.closeWindow = () => {
+    if (!fw.open) return;
+    fw.open.end = performance.now();
+    fw.windows.push(fw.open);
+    fw.open = null;
+    fw.pressAt = null;
+  };
+  fw.take = () => {
+    const out = fw.windows;
+    fw.windows = [];
+    return out;
+  };
+  addEventListener('pointerdown', () => { if (fw.open) fw.pressAt = performance.now(); }, true);
+  const counted = (kin, name) => {
+    const f = kin[name];
+    if (typeof f !== 'function') return;
+    kin[name] = function (...args) {
+      if (fw.depth === 0 && fw.open) fw.open.steps++;
+      fw.depth++;
+      try { return f.apply(this, args); } finally { fw.depth--; }
+    };
+  };
+  const raf = w.requestAnimationFrame.bind(w);
+  let last = -1;
+  w.requestAnimationFrame = (cb) => raf((t) => {
+    const kin = w.kinebrick && w.kinebrick.kin;
+    if (kin && fw.kin !== kin) {
+      fw.kin = kin;
+      for (const name of ['turnJoint', 'pushStepByTiers', 'pushStepHoldingEnds']) counted(kin, name);
+    }
+    if (t !== last) {
+      last = t;
+      if (fw.open) {
+        fw.open.t.push(t);
+        // The freeze from the time the frame's callbacks run: the frame's own time (t) is when it
+        // began, which may come before a press handled within it.
+        if (fw.pressAt !== null) {
+          fw.open.press.push(Math.max(0, performance.now() - fw.pressAt));
+          fw.pressAt = null;
+        }
+      }
+    }
+    cb(t);
+  });
+})()`;
+
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number };
+
+// The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
+// three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
+// with nothing else busy; a page that takes longer shares the machine.
+export const CALIB_IDLE_MS = 22;
+export async function calibrate(page: Page): Promise<number> {
+  const runs: number[] = [];
+  for (let k = 0; k < 3; k++) runs.push(await page.evaluate(`(() => { const s = performance.now(); let x = 0; for (let i = 0; i < 5e6; i++) x = (x * 1.0000001 + i) % 1e9; window.kbCalib = x; return performance.now() - s; })()`) as number);
+  return runs.sort((a, b) => a - b)[1];
+}
+
+// The bar (Erik, 2026-12-10): a function is below it where the worst second of its slowest control
+// has fewer than BAR_FPS frames, the press's freeze counted; NEAR_FPS and under is near it.
+export const BAR_FPS = 10;
+export const NEAR_FPS = 15;
+// Under this, the measure is made once more, alone (sweep.ts --frames-again), and the better kept.
+export const AGAIN_FPS = 12;
+
+export type FrameFigures = {
+  median: number; // frames a second: the median of the whole seconds of all the windows
+  worst: number; // the fewest frames in any whole second (a window under a second: its own rate)
+  longestMs: number; // the longest gap between frames, from a window's opening to its closing
+  pressMs: number | null; // the longest press's freeze: from the press to the first frame after it
+  steps: number; // the solver's steps in the windows
+  frames: number;
+  seconds: number; // the windows' time in all
+  calib: number; // the page's calibration time over CALIB_IDLE_MS (1: the machine as idle)
+  load: number; // the machine's load average (1 minute) when the figures were taken
+  cores: number;
+  pages: number; // the sweep's pages at once (KB_SWEEP_PAGES), 1 for panel.ts
+  loaded: boolean; // calib over 1.5, or load over cores less pages: measured under load
+};
+
+// The figures of a set of windows (one control's strokes, one Play), or null if there are none.
+export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
+  if (!windows.length) return null;
+  const perSecond: number[] = [];
+  let longest = 0;
+  let frames = 0;
+  let seconds = 0;
+  let steps = 0;
+  const press: number[] = [];
+  for (const w of windows) {
+    const length = w.end - w.at;
+    seconds += length;
+    frames += w.t.length;
+    steps += w.steps;
+    press.push(...w.press);
+    const times = [w.at, ...w.t.filter((t) => t >= w.at && t <= w.end), w.end];
+    for (let i = 1; i < times.length; i++) longest = Math.max(longest, times[i] - times[i - 1]);
+    const whole = Math.floor(length / 1000);
+    if (whole === 0) {
+      if (length > 0) perSecond.push((w.t.length * 1000) / length);
+      continue;
+    }
+    for (let k = 0; k < whole; k++) perSecond.push(w.t.filter((t) => t >= w.at + k * 1000 && t < w.at + (k + 1) * 1000).length);
+  }
+  const sorted = [...perSecond].sort((a, b) => a - b);
+  const round1 = (x: number) => Math.round(x * 10) / 10;
+  const load = round1(loadavg()[0]);
+  const cores = cpus().length;
+  const calib = Math.round((calibMs / CALIB_IDLE_MS) * 100) / 100;
+  return {
+    median: round1(sorted[Math.floor(sorted.length / 2)] ?? 0),
+    worst: round1(sorted[0] ?? 0),
+    longestMs: Math.round(longest),
+    pressMs: press.length ? Math.round(Math.max(...press)) : null,
+    steps,
+    frames,
+    seconds: round1(seconds / 1000),
+    calib,
+    load,
+    cores,
+    pages,
+    loaded: calib > 1.5 || load > cores - pages,
+  };
+}
+
+// The slowest of several figures (the fewest frames in a worst second), or null.
+export const slowestFigures = (all: (FrameFigures | null | undefined)[]): FrameFigures | null =>
+  all.reduce<FrameFigures | null>((a, b) => (!b ? a : !a || b.worst < a.worst ? b : a), null);
+// The better of two measures of the same thing: load only slows a frame, so the faster is the truer.
+export const betterFigures = (a: FrameFigures | null, b: FrameFigures | null): FrameFigures | null => (!a ? b : !b ? a : b.worst > a.worst ? b : a);
 
 // What a function comes to by what moved, as the check has it: works if the control went at least
 // half of `turned` (radians: as far as the check turned it) and every part it lists moved, partly
