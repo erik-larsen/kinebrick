@@ -7,7 +7,7 @@
     "preview": {
       "works": 781,
       "partly": 219,
-      "no": 63,
+      "no": 64,
       "functions": 1225
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -112,6 +112,10 @@
     {
       "title": "A bar of 10 frames a second before a set is green (your rule of 10 December)",
       "what": "You found on 10 December that rolling the 42129 drops the viewer to 3 frames a second or less, and set the bar: a set is marked green only where every function holds at least 10 frames a second in the viewer. What is known now, from the sweep's stored step times: 45 of the 725 shown functions that have a time, in 22 sets, take more than a tenth of a second for one solver step, so they are surely below the bar (the 8110 has 8 of them). The true number is higher: the 42129's roll stores 32 ms a step, and you saw 3 frames a second, so a step time does not tell the frame rate. Done on 10 December (decision 730): the measure is in the viewer test, the Play test and the status page; the 42129 is the first set to lose its green by it (a press of 2.6 s for the roll, then 16 frames a second on an idle machine; worst seconds of 5 for the differential lock and the steering). What comes: the mends for the roll (the press, the push that keeps up with the pointer, the collision test), aimed at 30 frames a second at idle; one sweep of all sets with the measure, for the full list of sets below the bar; then the mends for those, the largest models first."
+    },
+    {
+      "title": "Mechanisms for a model that has no booklet (your idea of 10 December)",
+      "what": "You asked how the Mechanisms card could be filled for a model with no function descriptions in a booklet, and suggested that the builder gives directly what we take from the booklets. Claude's view, not started: three ways that fit together. (1) The builder marks the functions in the model file itself, as comment lines that LDraw tools pass over: a line before a part says \"this is the control of the function named so\", so the mark stays with its part when the file is edited. (2) The viewer proposes the rows by itself from what it reads: one row for each train of parts that moves on its own, named by its kinds (steering, winch, differential), played from its best input; our lists for the official sets say how often that guess is right. (3) The guess as a draft that the builder corrects and saves as the marks of (1). It comes after the card's proof, the speed work and the gravity trial."
     }
   ],
   "done": [
@@ -1660,6 +1664,11 @@
       "date": "2026-12-10",
       "n": "733",
       "what": "Your viewer changes of the evening are in the preview: the Mechanisms card is as wide as the other cards; on a narrow screen the four cards share the width equally; the cards' order is Mechanisms, Options, Stats, FPS; and a drag tried on a part that cannot move keeps the arrow pointer. Ordered from your reports and not built yet: a turntable must turn the upper body and keep the wheeled body still (the 42053 and the 8074), and the menu's Working sets group must list every green set."
+    },
+    {
+      "date": "2026-12-10",
+      "n": "734",
+      "what": "The turntables of the 42053 and the 8851 now play as you asked: the upper body turns and the wheeled or tracked body stays. Today's full check of all 186 sets changed nothing but one more \"stands fixed\" function that does not hold (the 8094's chute), so the count of functions that do not work is 64. Every set file we ship now has its author's credit in the README. Ordered from your words and being built: the menu of all green sets with the 47 OMR files you approved, and the trains' Mechanisms card with Run at a default of 100 rpm."
     }
   ]
 }
