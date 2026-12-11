@@ -82,12 +82,17 @@ export const DEFAULT_RPM = 15;
 const MOTOR_MAX_STEP = (15 * Math.PI) / 180;
 // Steps are full solves, and a frame's turn may need more than one. On a big model (the 6990
 // monorail, 36 ms a step) that makes the frame longer, so the next frame's turn bigger, so more
-// steps: down to 10 frames a second, the part jumping (Erik saw it above 70 rpm). So a frame's
-// steps take at most MOTOR_FRAME_BUDGET, at the time steps have been taking (see motorSteps):
-// fewer and larger steps, each at most MOTOR_BIG_STEP. A model that keeps up keeps 15 degree
-// steps, so a motor-driven lever doesn't pass through a thin part in one big step.
+// steps: down to 10 frames a second, the part jumping (Erik saw it above 70 rpm). So a frame turns
+// only as far as fits in MOTOR_FRAME_BUDGET, at what its turns have been costing (see motorSteps),
+// and at least MOTOR_LEAST_TURN: the part runs slower than asked. A frame's turn costs a part
+// that goes by its angle (a solve's pieces, the collision tests, the search for a contact at an
+// end) and a part that doesn't (the 8258's boom, 33 ms a frame at any angle), read from the frames
+// before (see motorSteps). Where the angle's part is most of it, larger steps save nothing:
+// with them (fewer, up to 45 degrees, until 2026-12-11) the 9392's steering swung end to end each
+// frame, 25 degrees in 240 ms, and the 42000's 7.5 degrees in 450 to 560 ms, at 2 to 4 frames a
+// second on Play against 38 to 55 by hand (decision 738).
 const MOTOR_FRAME_BUDGET = 30; // ms
-const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
+const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
 // a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
 // does only that, so a turn and the mechanism worked out afresh are never one task; and after a
@@ -122,20 +127,38 @@ export interface Valve {
   ratio: number;
 }
 
-// A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
-// turns this frame and the largest step it takes. In MOTOR_MAX_STEP steps if they fit in
-// MOTOR_FRAME_BUDGET, at `stepTime` ms a step (null: not timed yet); else in as many steps as
-// fit (at least one), larger, up to MOTOR_BIG_STEP. If even those can't cover the frame's turn,
-// it turns only as far as they go: the part runs slower than asked, rather than chopping, and
-// what it fell short of isn't made up later.
-export function motorSteps(angle: number, stepTime: number | null): { angle: number; maxStep: number } {
-  const needed = Math.max(1, Math.ceil(Math.abs(angle) / MOTOR_MAX_STEP));
-  const fit = stepTime === null || stepTime <= 0 ? needed : Math.max(1, Math.floor(MOTOR_FRAME_BUDGET / stepTime));
-  if (fit >= needed) return { angle, maxStep: MOTOR_MAX_STEP };
-  const step = Math.min(Math.abs(angle) / fit, MOTOR_BIG_STEP);
-  // (A hair over the step, so the turn is taken in `fit` steps, not one more from rounding.)
-  return { angle: Math.sign(angle) * Math.min(Math.abs(angle), step * fit), maxStep: step * (1 + 1e-9) };
+// What the motor's frames have cost: the time a radian of turn has taken (ms, smoothed: each
+// frame's time in turns, its holds left out, over how far it went, at least MOTOR_LEAST_TURN, so a
+// turn that ran into something at once is no quick one), and the least time a frame of a small
+// turn (MOTOR_SMALL_TURN or less) has taken, the part of a frame's time a smaller turn doesn't save
+// (null: none yet), never forgotten while the motor runs on one Kinematics.
+export type MotorCost = { perRadian: number; least: number | null };
+const MOTOR_SMALL_TURN = (2 * Math.PI) / 180;
+
+// The cost after one more frame's turn (radians) and time (ms).
+export function costWith(cost: MotorCost | null, turn: number, ms: number): MotorCost {
+  const each = ms / Math.max(Math.abs(turn), MOTOR_LEAST_TURN);
+  const small = Math.abs(turn) <= MOTOR_SMALL_TURN ? ms : null;
+  if (!cost) return { perRadian: each, least: small };
+  return { perRadian: 0.7 * cost.perRadian + 0.3 * each, least: small === null ? cost.least : Math.min(cost.least ?? small, small) };
 }
+
+// A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
+// turns this frame and the largest step it takes, MOTOR_MAX_STEP. Before any frame is timed, all
+// of it; then as far as fits in the budget at the time a radian has taken, at least
+// MOTOR_LEAST_TURN. The budget is MOTOR_FRAME_BUDGET, or 1.5 times the least time of a small turn
+// where that is longer. Turn by turn this comes to where a frame's time is the budget, the fixed
+// part of it and the part by the angle together; but where the fixed part alone is over the
+// budget, it would shrink to the least turn (the 8258's boom, 33 ms a frame at any angle, went
+// half a degree a frame), so there the frame gives its turn half as long again. The part runs
+// slower than asked, rather than chopping, and what it fell short of isn't made up later.
+export function motorSteps(angle: number, cost: MotorCost | null): { angle: number; maxStep: number } {
+  if (cost === null) return { angle, maxStep: MOTOR_MAX_STEP };
+  const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * (cost.least ?? 0));
+  const fit = Math.max(budget / cost.perRadian, MOTOR_LEAST_TURN);
+  return { angle: Math.sign(angle) * Math.min(Math.abs(angle), fit), maxStep: MOTOR_MAX_STEP };
+}
+
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
 // model's size along the way it moves, per second.
 const MOVE_SPEED = 0.1;
@@ -389,9 +412,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
-  // How long the motor's steps have been taking, in ms, smoothed, and the kinematics they were
-  // timed in (see motorSteps).
-  let motorStepTime: number | null = null;
+  // What the motor's frames have cost, and the kinematics they were timed in (see motorSteps).
+  let motorStepTime: MotorCost | null = null;
   let motorTimedIn: Kinematics | null = null;
   // The frame deadline (see MOTOR_FRAME_DEADLINE): until when the motor rests, and whether a shift
   // waits for the next frame.
@@ -1504,27 +1526,40 @@ export function setUpInteraction(s: InteractionSetup) {
       if (pair) blocked = true;
       return !pair;
     };
+    // The frame's time in turns, the creep's with it and its holds' left out (worked out once, see
+    // runMotor), against how far it went (see costWith: the 42000's creep up to an end took 200 to
+    // 500 ms for 2 to 6 degrees).
+    let turning = 0;
+    const timedTurn = (by: number, maxStep?: number) => {
+      const t0 = performance.now();
+      try {
+        return s.kin.turnJoint(link.joint, by, allowed, maxStep);
+      } finally {
+        turning += performance.now() - t0;
+      }
+    };
     for (let attempt = 0; attempt < 2 && !blocked && Math.abs(turned - angle) > 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         motorHeldIn = s.kin;
       }
-      const start = performance.now();
-      const count = Math.max(1, Math.ceil(Math.abs(angle - turned) / steps.maxStep));
-      turned += s.kin.turnJoint(link.joint, angle - turned, allowed, steps.maxStep);
-      const each = (performance.now() - start) / count;
-      motorStepTime = motorStepTime === null ? each : 0.7 * motorStepTime + 0.3 * each;
+      turned += timedTurn(angle - turned, steps.maxStep);
     }
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
-    if (blocked) turned += s.kin.turnJoint(link.joint, angle - turned, allowed);
+    if (blocked) turned += timedTurn(angle - turned);
+    motorStepTime = costWith(motorStepTime, turned, turning);
     if (Math.abs(turned) > 1e-9) motorMoved = true;
     if (Math.abs(turned - angle) > 1e-9) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
       // came to a dead point), it turns back, as long as it got somewhere since it last did:
-      // else it's stuck both ways, and stops. If it can't turn at all, it stops.
-      if ((blocked || s.kin.atDeadPoint(link.joint)) && motorMoved) {
+      // else it's stuck both ways, and stops. If it can't turn at all, it stops. An end the
+      // solver gives no reason for, with no scrub to raise, is an end too: in small turns a frame
+      // the 42000's rear pushrods came to one (no turn, nothing met, no dead point) and the motor
+      // stopped there, where frames that each asked past the whole travel had always ended on
+      // what they met (decision 738).
+      if ((blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null) && motorMoved) {
         motorDirection = -motorDirection;
         motorMoved = false;
         s.onMotorChanged();
@@ -1562,14 +1597,18 @@ export function setUpInteraction(s: InteractionSetup) {
     let moved = 0;
     let stuck = false;
     let ranInto = false;
-    for (let attempt = 0; attempt < 2 && moved < distance - 1e-9; attempt++) {
+    // As a drag's frame (FRAME_BUDGET): its steps stop once MOTOR_FRAME_BUDGET is spent, at least
+    // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
+    // three or four a frame, at 4 frames a second; decision 738).
+    const started = performance.now();
+    for (let attempt = 0; attempt < 2 && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart);
         motorHeldIn = s.kin;
       }
       stuck = false;
-      while (moved < distance - 1e-9) {
+      while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET)) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
         // the push would keep it to by moving other parts (see wayOnJoint).
