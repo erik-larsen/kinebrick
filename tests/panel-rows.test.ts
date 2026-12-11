@@ -92,10 +92,15 @@ describe('the Mechanisms panel rows', () => {
 
   it("keeps the check's push only where no collision met the control at once (2026-12-11, quiet machine)", () => {
     const rowOf = (set: string, n: number) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === n);
-    // Played only pushed: no stop at the start.
-    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4]] as const) expect(rowOf(set, n)?.pushed).toBe(true);
-    // Played only with the joint turned: the check's push met a part at once one way.
-    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4]] as const) expect(rowOf(set, n)?.pushed).toBeUndefined();
+    // The nine rows played both ways. Pushed, no stop at the start: the 8832 fn2, 42096 fn4 and
+    // 9392 fn4 played only so; the 8820 fn2 played both ways; the 8862 fn7 neither.
+    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4], ['8820-1', 2], ['8862-1', 7]] as const) expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBe(true);
+    // Turned, the check's push met a part at once one way: the 42055 fn9, 42062 fn7 and 42106 fn4
+    // played only so; the 8110 fn14 was too slow both ways, its freeze 4 s turned against 39 s pushed.
+    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4], ['8110-1', 14]] as const) {
+      expect(rowOf(set, n), `${set} fn${n}`).toBeDefined();
+      expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBeUndefined();
+    }
   });
 
   it("gives a rigid row that works and is shown no row, no trial and no grey entry (the 852's landing skids)", () => {

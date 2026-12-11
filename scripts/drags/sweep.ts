@@ -82,6 +82,7 @@ import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
+const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
 // Two rules of the sweep's judgement (ordered on 2026-11-25), each named in the record where it decided:
 // - RATE_RULE, in A: where the check's rate for a listed part predicts less than MOVED degrees for the
 //   turn made (a slow gearing, as the 42054's function 3 at 0.008), the part counts as moved when it
@@ -568,7 +569,7 @@ function framesDue(set: string): boolean {
 // each), RIGID_STROKE pixels, the model opened afresh for the row; shown if none moves MOVED LDU or
 // more against what it is measured against (a turn in place not counted, as in the check), else not
 // shown, naming each part that moved and how far, or could not be seen; a stroke that went on play
-// is noted and not counted. Its line has `rigid: true`,
+// is noted and not counted while under PLAY_CAP LDU, and counted from it. Its line has `rigid: true`,
 // its strokes in B, and no frame measure: nothing is meant to move. (RIGID_STROKE and rigidRow are
 // with refOf, above: the sweep's top level uses them.)
 async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
@@ -606,12 +607,14 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
     B.push({ part: s.ref, seen, strokes });
     // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
     // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
-    // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further.
+    // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
+    // not a way to move: PLAY_CAP LDU or more on play counts as a motion by hand (decision 732).
     const most = Math.max(0, ...strokes.filter((x) => !x.onPlay).map((x) => x.ldu));
     const onPlayMost = Math.max(0, ...strokes.filter((x) => x.onPlay).map((x) => x.ldu));
     if (!seen || !strokes.length) said.push(`${s.ref} could not be seen`);
     else if (most >= MOVED) said.push(`${s.ref} moved ${most} LDU by hand`);
-    if (onPlayMost >= MOVED) played.push(`${s.ref} ${onPlayMost} LDU`);
+    else if (onPlayMost >= PLAY_CAP) said.push(`${s.ref} moved ${onPlayMost} LDU by hand on play`);
+    if (onPlayMost >= MOVED && onPlayMost < PLAY_CAP) played.push(`${s.ref} ${onPlayMost} LDU`);
   }
   await v.close();
   for (const k of Object.keys(time)) time[k] = Math.round(time[k]);
