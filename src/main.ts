@@ -1435,7 +1435,8 @@ async function start() {
   const statsCard = new GUI({ title: 'Stats', container: cards });
   statsCard.domElement.classList.add('stats'); // as wide as what's in it while it's open (see index.html)
   // The cards' order, top to bottom (Erik, 2026-12-10): Mechanisms, Options, Stats, FPS; and a
-  // train's or a minifig's Views card after FPS (the orchestrator's ruling of 2026-12-10).
+  // minifig's Views card after FPS (the orchestrator's ruling of 2026-12-10), a train's under
+  // Mechanisms (below).
   if (mechanismsCard) cards.prepend(mechanismsCard.domElement);
   cards.append(fpsCard.domElement);
   statsCard.$children.append(document.getElementById('stats')!);
@@ -1444,12 +1445,18 @@ async function start() {
     showReadoutFade();
     showReadout(!card._closed);
   });
-  // After FPS, the Views card, where a model has a minifig or a train: the camera at a minifig's
+  // After FPS (a train's: see below), the Views card, where a model has a minifig or a train: the camera at a minifig's
   // eyes, or at the front of a train, or the viewer's own (Default). See views.ts.
   const views = new Views(mech, partObjects, await Promise.all(startParts.map((p) => partTitle(p.name))), camera, controls);
   const viewsCard = new GUI({ title: 'Views', container: cards });
   viewsCard.$children.append(document.getElementById('views')!);
   viewsCard.hide(); // shown with the model, in its first view (below)
+  // For a train on its track, the Views card right under the Mechanisms card, or first where it
+  // has none (Erik, 2026-12-11): Mechanisms, Views, Options, Stats, FPS.
+  if (trainOnTrack(mech)) {
+    if (mechanismsCard) mechanismsCard.domElement.after(viewsCard.domElement);
+    else cards.prepend(viewsCard.domElement);
+  }
   views.onChange = (name) => {
     if (name) params.set('view', viewKey(name));
     else params.delete('view');
