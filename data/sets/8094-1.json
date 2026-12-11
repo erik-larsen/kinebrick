@@ -98,15 +98,17 @@
     ]
   },
   "generated": {
-    "commit": "ea4c7712",
+    "commit": "f34381cc",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-10",
-    "seconds": 4,
+    "date": "2026-12-11",
+    "seconds": 8,
     "counts": {
       "works": 2,
       "partly": 1,
-      "not checked": 2,
-      "skipped": 1
+      "not checked": 1,
+      "skipped": 1,
+      "no": 1
     },
     "loose": [
       "p384 2842c01",
@@ -169,7 +171,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 4.2
       },
       {
         "result": "partly",
@@ -229,7 +231,7 @@
         ],
         "cause": "not-driven",
         "detail": "p297 2825 against p281 3709b",
-        "seconds": 0.6
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -275,7 +277,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 1
       },
       {
         "result": "not checked",
@@ -286,13 +288,27 @@
         "seconds": 0
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "no",
+        "moved": [
+          "p60 3703 against p0 367",
+          "p78 3460 against p0 367"
+        ],
+        "why": [
+          "p60 3703 against p0 367 pushed +x moved 19.98 LDU",
+          "p60 3703 against p0 367 pushed -x moved 2 LDU",
+          "p78 3460 against p0 367 pushed +x moved 20 LDU",
+          "p78 3460 against p0 367 pushed -x moved 4 LDU",
+          "p78 3460 against p0 367 pushed +y moved 5.99 LDU",
+          "p78 3460 against p0 367 pushed -y moved 20.04 LDU"
+        ],
+        "cause": "rigid-moves",
+        "detail": "p60 3703 against p0 367",
+        "seconds": 0.4
       }
     ],
-    "peak": 442,
+    "peak": 475,
     "replay": {
-      "code": "b2a3b54cd7c81219f03511e57f49dd0ebc6633a8b43db080a5be3ff0adc701c0",
+      "code": "f1b68d4da0a06a7948273b16a49feceb4ebb8418295cc34f9f4d4f74b515b475",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
