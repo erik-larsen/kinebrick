@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { modelName, omrToPack, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
@@ -53,6 +53,31 @@ describe('the Working sets menu', () => {
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).bucket).toBe(4);
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
+  });
+
+  it("holds a set back that fails the menu's test, or was not tested from the menu (decision 739)", () => {
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    const row = (passes: boolean) => ({ name: 'Rudder', passes, why: passes ? null : "it said: This part can't move", moved: passes ? 12 : 0 });
+    // Not asked: the sets to pack and to test are found so.
+    expect(statusOf(record, sweep, null).bucket).toBe(4);
+    expect(statusOf(record, sweep, null, null).bucket).toBe(3);
+    expect(statusOf(record, sweep, null, null).menu).toEqual(['not tested from the menu']);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [row(true)] }] }).bucket).toBe(4);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [row(true), row(false)] }] }).bucket).toBe(3);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [row(true), row(false)] }] }).menu).toEqual(["x: Rudder: it said: This part can't move"]);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [], error: 'the page did not open' }] }).bucket).toBe(3);
+    // A model whose card has no row passes: there is nothing to press.
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [] }] }).bucket).toBe(4);
+  });
+
+  it("has a passing record of the menu's test for every model under Working sets", () => {
+    const working: string[] = JSON.parse(readFileSync('data/working-sets.json', 'utf-8'));
+    const tested = new Map<string, boolean>();
+    for (const file of readdirSync('data/menu')) {
+      const menu = JSON.parse(readFileSync(`data/menu/${file}`, 'utf-8'));
+      for (const m of menu.models) tested.set(m.model, !m.error && m.rows.every((r: { passes: boolean }) => r.passes));
+    }
+    expect(working.filter((model) => tested.get(model) !== true)).toEqual([]);
   });
 
   it("packs the OMR's files of the green sets, each with its own corrected file beside it (npm run pack)", () => {

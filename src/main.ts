@@ -255,6 +255,8 @@ const packedUrls: Record<string, string> = import.meta.glob('../packed/*.mpd', {
 const omrUrls: Record<string, string> = import.meta.glob('../packed/omr/*.mpd', { query: '?url', import: 'default', eager: true });
 const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${MODEL}.mpd`];
 const PACKED_URL = packedUrls[`../packed/${MODEL}.mpd`];
+// Whether the model is a set packed from the OMR's own file, not one of the models in models/.
+const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${MODEL}.mpd`];
 
 // ---------------------------------------------------------------------------
 // Scene
@@ -524,7 +526,12 @@ async function start() {
   } else {
     modelText = await (await fetch(MODEL_URL)).text();
     packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
-    table = await (await fetch(connectionsUrl)).json();
+    // A set packed from the OMR's own file is read with the table of the whole library, as its file
+    // is read above and by every check and test: data/connections.json holds only the parts of the
+    // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
+    // of every other part (the 42074: 8 bodies where 44, and each row of its card answered "This
+    // part can't move"; Erik, 2026-12-11, decision 739).
+    table = FROM_OMR ? libraryConnections(await (await fetch(libraryConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
     load = (onProgress) => loader.loadAsync(PACKED_URL, onProgress);
   }
   const primitives = new Set(packed?.primitives ?? []);

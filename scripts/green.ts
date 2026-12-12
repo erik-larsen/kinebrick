@@ -1,6 +1,8 @@
 // Whether a set is green, and its colour bucket, as the status page shows it (ruled 2026-12-10):
 // every checked function works, its track (if any) is read as a track, and nothing it was seen to
-// do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load.
+// do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load,
+// and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
+// decision 739).
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
@@ -19,6 +21,16 @@ export type Frames = { median: number; worst: number; pressMs: number | null; lo
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
+// The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
+// of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
+// message shows and something moves; `error` where the model did not open or the page failed.
+export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
+// Why a set fails the menu's test, or null where it passes: one line for each row or model that fails.
+export const menuFaults = (menu: Menu | null): string[] | null => {
+  if (!menu || !menu.models.length) return ['not tested from the menu'];
+  const faults = menu.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.rows.filter((r) => !r.passes).map((r) => `${m.model}: ${r.name}: ${r.why}`)]);
+  return faults.length ? faults : null;
+};
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second,
 // as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
@@ -39,11 +51,15 @@ export type Status = {
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
   // Whether anything of it has frame figures.
   measured: boolean;
+  // Why it fails the menu's test (see menuFaults); null where it passes or the test was not asked.
+  menu: string[] | null;
 };
 
 // A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
-// test's (data/panel); the last two may be missing.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null): Status {
+// test's (data/panel), the menu's test's (data/menu); the last three may be missing. Without `menu`
+// (not given at all) the menu's test is not asked: so are the sets found that are green but for it,
+// which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -65,17 +81,20 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   // A set whose track isn't read as a track is never green, whatever its functions' results; nor one
   // below the bar (the worst second of a function or of its roll, the press's freeze counted), nor
   // one whose frames were measured under load, nor (once UNMEASURED_COUNTS_GREEN is off) one with no
-  // frame figure.
-  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN);
+  // frame figure, nor one with a row that fails the menu's test or that was not tested there.
+  const menuWhy = menu === undefined ? null : menuFaults(menu);
+  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null;
   const bucket = share === null ? 5 : share >= 1 ? (heldBack ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
-  return { works, partly, no, share, bucket, slow, measured };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
 
-// A set's status from the files on disk (its name as data/sets has it: "852-1").
-export function statusOfSet(set: string): Status {
-  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)));
+// A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
+// false, without the menu's test (see statusOf).
+export function statusOfSet(set: string, withMenu = true): Status {
+  const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu);
 }
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
@@ -99,12 +118,13 @@ export function workingSets(): string[] {
 // omr/ model files, and every file packed so before (data/packed-omr.json), sorted. A set that turns
 // green is packed by the next `npm run pack`; one that stops being green keeps its packed file, and
 // the menu shows it under Work in progress (it leaves data/working-sets.json). The set records keep
-// their "omr/…" model names: no key moves.
+// their "omr/…" model names: no key moves. Green here is without the menu's test, which can only be
+// run on a model that is packed.
 export function omrToPack(): string[] {
   const files = new Set<string>(read(join('data', 'packed-omr.json')) ?? []);
   for (const file of readdirSync(join('data', 'sets')).filter((f) => /^\d.*\.json$/.test(f))) {
     const record: SetRecord = read(join('data', 'sets', file));
-    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set).bucket !== 4) continue;
+    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set, false).bucket !== 4) continue;
     for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model?.startsWith('omr/')) files.add(model);
   }
   return [...files].sort();
