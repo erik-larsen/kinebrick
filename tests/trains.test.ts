@@ -10,7 +10,8 @@ describe('trains on track', () => {
   it.skipIf(!existsSync('ldraw/LDConfig.ldr'))('runs the test layout\'s train a full lap through a switch and a crossing, and the switch, flipped, sends it onto its branch', async () => {
     const set = JSON.parse(readFileSync('data/trains/test-1.json', 'utf-8'));
     const found = await checkTrainSet(set);
-    expect(found.functions.map((f) => f.result)).toEqual(['works', 'works', 'works']);
+    // (The track, the run, the long drag of a car, the switch: see longDrag in train-checks.ts.)
+    expect(found.functions.map((f) => f.result)).toEqual(['works', 'works', 'works', 'works']);
     const run = found.functions[1];
     // A lap of 16 curves, 10 straights, a switch and a crossing, in LDU.
     expect(run.travelled).toBeGreaterThan(8200);
