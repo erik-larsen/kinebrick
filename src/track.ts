@@ -419,8 +419,11 @@ export class Track {
 
   // A wheelset leaving one of a switch's two lines by the end they share (running through the
   // switch from a branch, the way the switch doesn't send a train coming from that end) sets the
-  // switch to that line, as the real points are pushed over by the wheels and stay. A wheelset
-  // coming back then takes the line it came by. Otherwise, of a car run through a switch set the
+  // switch to that line, and it stays. A wheelset coming back then takes the line it came by. This is
+  // the viewer's rule, so that a car dragged back returns the way it came, as a hand expects (the
+  // orchestrator's ruling of 2026-12-12); it is no claim about each real switch (a monorail's switch
+  // doesn't let a car through that way at all), and a function list must not take it as LEGO's
+  // behaviour. Otherwise, of a car run through a switch set the
   // other way and dragged back, the bogie that had passed it took the switch's line and the one that
   // hadn't kept to the other, and the car straddled the two: the 6991's monorail car, its base
   // turned 94 degrees against its bogies (a run turns it 21), ran into its motor (the train check's
