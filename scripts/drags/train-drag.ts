@@ -8,10 +8,13 @@
 // 2344s) were left behind on the track.
 //
 // Yes for a set if every way went its full length, nothing was freed, and every part is drawn,
-// against the first part of its body as loaded, where it was built (within 1 LDU).
+// against the first part of its body as loaded, where it was built (within 1 LDU). Each set's
+// result is kept in data/train-viewer.json for the train status page (see keep).
 //
 //   npx tsx scripts/drags/train-drag.ts http://localhost:5183 7740-1 [more sets]
-import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { loadavg } from 'node:os';
 import { chromium } from 'playwright';
 import { answer, LAUNCH, LIBRARY } from './drag.ts';
 
@@ -22,6 +25,17 @@ const WAY_MOST = 2000;
 // if the point goes less than 0.5 LDU in STILL_MOVES pointer moves in a row.
 const AHEAD = 24;
 const STILL_MOVES = 25;
+// Each set's last result, by set: passed or not, what was seen, the commit (with "+" if src/ had
+// changes not committed), the day, and the load (one minute) as it ended. A figure at a load over
+// 12 is no proof (decision 734).
+const RECORDS = 'data/train-viewer.json';
+function keep(set: string, passed: boolean, why: string[]) {
+  const all: Record<string, unknown> = existsSync(RECORDS) ? JSON.parse(readFileSync(RECORDS, 'utf-8')) : {};
+  const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim() + (execSync('git status --porcelain src', { encoding: 'utf-8' }).trim() ? '+' : '');
+  all[set] = { result: passed ? 'works' : 'no', why, commit, date: new Date().toISOString().slice(0, 16), load: Math.round(loadavg()[0] * 10) / 10 };
+  const sorted = Object.fromEntries(Object.entries(all).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(RECORDS, JSON.stringify(sorted, null, 2) + '\n');
+}
 const KEPT = 1;
 
 const base = process.argv[2];
@@ -33,6 +47,8 @@ const seen: string[] = [];
 let ok = true;
 const browser = await chromium.launch(LAUNCH);
 for (const set of sets) {
+  const from = seen.length;
+  let setOk = true;
   const record = JSON.parse(readFileSync(`data/trains/${set}.json`, 'utf-8'));
   const drag = record.curated.functions.find((f: { kind: string }) => f.kind === 'drag');
   if (!drag) {
@@ -115,7 +131,7 @@ for (const set of sets) {
         const hit = await aim();
         if (!hit) {
           seen.push(`${set} ${car}: can't be seen`);
-          ok = false;
+          setOk = false;
           break;
         }
         followed = hit[2];
@@ -157,11 +173,11 @@ for (const set of sets) {
         stroke = went;
         if (stalled) {
           seen.push(`${set} ${car}: way 1 (forward) stopped after ${went.toFixed(0)} LDU, ${curved.toFixed(0)} of them on a curve`);
-          ok = false;
+          setOk = false;
         }
       } else if (went < stroke - AHEAD) {
         seen.push(`${set} ${car}: way ${k + 1} (${way > 0 ? 'forward' : 'back'}) stopped after ${went.toFixed(0)} of ${stroke.toFixed(0)} LDU`);
-        ok = false;
+        setOk = false;
       }
     }
     await page.mouse.up();
@@ -170,14 +186,18 @@ for (const set of sets) {
   const freed = await page.evaluate(() => new URLSearchParams(location.search).get('free'));
   if (freed) {
     seen.push(`${set}: pins freed during the drag: ${freed}`);
-    ok = false;
+    setOk = false;
   }
   const off: string[] = await page.evaluate('window.kbOffCars()');
   if (off.length) {
     seen.push(`${set}: ${off.length} parts away from their places on their cars: ${off.slice(0, 8).join(', ')}${off.length > 8 ? ', …' : ''}`);
-    ok = false;
+    setOk = false;
   } else seen.push(`${set}: ${(drag.cars ?? [drag.control]).join(' and ')} dragged, every part in its place`);
   await page.close();
+  if (!setOk) ok = false;
+  // Kept for the train status page, which counts a drag as working only where this test passes as
+  // well as the check (the orchestrator's rule of 2026-12-12): not for a run of one car (--car).
+  if (!onlyCar) keep(set, setOk, seen.slice(from));
 }
 await browser.close();
 answer(ok, seen, started);

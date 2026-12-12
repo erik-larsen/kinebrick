@@ -38,6 +38,21 @@ const TRAIN_VIEWER = 'https://erik-larsen.github.io/kinebrick/preview-train/?tra
 // The train benchmark's figures (scripts/train-fps.ts): the frames a second with a train running,
 // on average and at the lowest, for each train set measured.
 const trainFps: Record<string, { average: number; lowest: number }> = trains && existsSync(join('data', 'train-fps.json')) ? JSON.parse(readFileSync(join('data', 'train-fps.json'), 'utf-8')) : {};
+// The viewer's drag of each train (scripts/drags/train-drag.ts): a train's drag counts as working
+// only where the check and the viewer both pass it (the orchestrator's rule of 2026-12-12). Its
+// result is shown beside the check's in the function's last column.
+const trainViewer: Record<string, { result: string; why: string[]; commit: string; date: string; load: number }> = trains && existsSync(join('data', 'train-viewer.json')) ? JSON.parse(readFileSync(join('data', 'train-viewer.json'), 'utf-8')) : {};
+type Result = { result: string; cause?: string; detail?: string; hold?: { reason: string } };
+function byBoth(set: string, kind: string, r: Result): Result {
+  if (kind !== 'drag') return r;
+  const v = trainViewer[set];
+  if (!v) return { ...r, detail: [r.detail, 'not yet dragged in the viewer'].filter(Boolean).join('; ') };
+  const when = `${v.date.slice(0, 10)}, ${v.commit}, load ${v.load}`;
+  if (v.result === 'works') return { ...r, detail: [r.detail, `the viewer's drag passes (${when})`].filter(Boolean).join('; ') };
+  // (What the viewer saw, its set's name taken off each line.)
+  const seen = v.why.filter((w) => !/dragged, every part in its place$/.test(w)).map((w) => w.replace(/^\S+ /, '')).join('; ');
+  return { ...r, result: r.result === 'works' ? 'partly' : r.result, detail: [r.detail, `the viewer's drag fails (${when}): ${seen}`].filter(Boolean).join('; ') };
+}
 
 // The fields of a CSV line. Fields may be quoted, with commas inside.
 function csvFields(line: string): string[] {
@@ -64,7 +79,7 @@ const NOTES: Record<string, string> = {
 const sets = [];
 for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   const set = JSON.parse(readFileSync(join(SETS_DIR, file), 'utf-8'));
-  const results = set.generated?.functions ?? [];
+  const results = (set.generated?.functions ?? []).map((r: Result, i: number) => (trains ? byBoth(set.set, set.curated?.functions?.[i]?.kind ?? '', r) : r));
   // (On the train sets' page, Kinebrick's own test layouts too: test-1 is a set's train on its
   // oval with a switch and a crossing added.)
   if (results.length === 0 || (trains && !csv.has(set.set) && !set.set.startsWith('test'))) continue;
