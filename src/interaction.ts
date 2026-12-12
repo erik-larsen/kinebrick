@@ -46,7 +46,7 @@ import { Kinematics, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { aimJoint, dragJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
-import { trainOnTrack } from './track.ts';
+import { carBody, trainOnTrack } from './track.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
 import { mixes, nullSpace } from './linalg.ts';
@@ -334,12 +334,19 @@ export function stillCandidates(kin: Kinematics, body: number, aim = -1): number
 // the still mixes gave it; or null if none moves the point.
 export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP): { motion: number[]; still: boolean; ways: number } | null {
   const target = gap.toArray();
+  // Damped relative to its motions' size (see leastSquares) for a longer step, and for every step of
+  // a train car's own body pushed along its track (see carBody in track.ts): the motion that moves
+  // a train is mostly the turning of its many wheels, so a unit of it moves the car little (the
+  // 10233's, 0.0029 LDU, 0.0003 px on the screen), and damped outright a step that should close a
+  // 20 px gap went 0.019 LDU where it may go 1: sixty steps a pointer move, and the drag crept, the
+  // 10233's and the 6990's at under 1.2 LDU a move (the orchestrator's ruling of 2026-12-12).
+  const relative = most > MAX_STEP || carBody(kin.mech, body);
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
     if (moving.length === 0) return null;
     const speeds = moving.map((m) => kin.pointVelocity(m, body, g));
     const onScreen = speeds.map((v) => screenSpeed(v).toArray());
-    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap, most > MAX_STEP);
+    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap, relative);
     if (!amounts) return null;
     const move = new Vector3();
     amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
