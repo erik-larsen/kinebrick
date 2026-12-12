@@ -80,6 +80,11 @@ export const DEFAULT_RPM = 15;
 // than a drag's steps, to keep up on big models; it's just as exact, except where it runs into
 // something, so it creeps up to that in a drag's steps.
 const MOTOR_MAX_STEP = (15 * Math.PI) / 180;
+// Once its frames are timed, a frame's turn is one step, of up to MOTOR_BIG_STEP: a solve has a part
+// that doesn't go by the step's size, and the 8258's boom and the 42054's, in 15 degree steps from
+// 2026-12-11 to 2026-12-12, took two solves for a turn the frame before had taken in one, at half
+// the turn in 6 s and two thirds of the frames (decision 739's gate).
+const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
 // Steps are full solves, and a frame's turn may need more than one. On a big model (the 6990
 // monorail, 36 ms a step) that makes the frame longer, so the next frame's turn bigger, so more
 // steps: down to 10 frames a second, the part jumping (Erik saw it above 70 rpm). So a frame turns
@@ -127,68 +132,47 @@ export interface Valve {
   ratio: number;
 }
 
-// What the motor's frames have cost: the time a radian of turn has taken (ms, smoothed: each
-// frame's time in turns, its holds left out, over how far it went, at least MOTOR_LEAST_TURN, so a
-// turn that ran into something at once is no quick one); the time a frame of a small turn
-// (MOTOR_SMALL_TURN or less) takes, the part of a frame's time a smaller turn doesn't save (null:
-// none yet), the middle one of the last MOTOR_SMALLS (`smalls`), so that neither a cheap frame nor a
-// slow one moves it; the time a frame of the turn the budget gives takes (`usual`, smoothed); how
-// many frames were timed; and whether a frame of all the turn asked has cost no more than twice
-// that (`flat`, see motorSteps), with that frame's turn (`flatTurn`), on one Kinematics. The middle one, not the
-// least: the 42054's boom (function 4) took 20 or 45 ms a frame at any turn, a cheap frame in three,
-// and with the least of them its budget stayed at 30 ms, under its usual frame, so its turn shrank
-// to half a degree a frame and its boom hardly moved in the card test.
-export type MotorCost = { perRadian: number; least: number | null; smalls: number[]; usual: number | null; frames: number; flat: boolean; flatTurn: number };
-const MOTOR_SMALL_TURN = (2 * Math.PI) / 180;
-const MOTOR_SMALLS = 9;
-// Every MOTOR_TRIAL_EVERY frames, once a small turn's time is known, a frame turns all it was asked
-// (see motorSteps).
-const MOTOR_TRIAL_EVERY = 16;
+// What the motor's frames have cost: the time a frame takes at any turn (`fixed`, ms, null till
+// measured; see motorSteps), and the time each radian of turn adds to it (`perRadian`, null till
+// measured), both smoothed, and how many frames were timed, on one Kinematics. A frame's time is its
+// turns', its holds left out. The first frame's is no measure: it held the 42054's boom 262 ms for
+// 30 degrees, against 45 ms for 10 after it, and the turns after it stayed small for seconds.
+export type MotorCost = { fixed: number | null; perRadian: number | null; frames: number };
+// Every MOTOR_PROBE_EVERY frames, the second one first, a frame turns only MOTOR_LEAST_TURN, so its
+// time is the fixed part.
+const MOTOR_PROBE_EVERY = 16;
 
-// The cost after one more frame's turn (radians) and time (ms); `full`: it turned all it was asked.
-export function costWith(cost: MotorCost | null, turn: number, ms: number, full = false): MotorCost {
-  const each = ms / Math.max(Math.abs(turn), MOTOR_LEAST_TURN);
-  const smalls = Math.abs(turn) <= MOTOR_SMALL_TURN ? [...(cost?.smalls ?? []), ms].slice(-MOTOR_SMALLS) : (cost?.smalls ?? []);
-  const sorted = [...smalls].sort((a, b) => a - b);
-  const least = sorted.length ? sorted[sorted.length >> 1] : null;
-  // All the turn asked in no more than twice a usual frame: turns cost mostly by the frame, not by
-  // the angle. Over two and a half times: they do now.
-  const usual = cost?.flat || full ? (cost?.usual ?? null) : cost?.usual == null ? ms : 0.7 * cost.usual + 0.3 * ms;
-  // Never over half as long again as the budget (see motorSteps): the 8258's boom, 33 ms and 2 ms a
-  // degree, would have gone at 105 ms a frame.
-  const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * (least ?? 0));
-  let flat = cost?.flat ?? false;
-  let flatTurn = cost?.flatTurn ?? 0;
-  if (usual !== null && full && !flat && cost !== null) [flat, flatTurn] = [ms <= Math.min(2 * usual, 1.5 * budget), Math.abs(turn)];
-  else if (usual !== null && flat && ms > Math.min(2.5 * usual, 2 * budget)) flat = false;
-  // A flat frame no longer than a quarter over a usual one lets the next turn a quarter further.
-  else if (usual !== null && flat && ms <= Math.min(1.25 * usual, 1.5 * budget)) flatTurn = Math.max(flatTurn, 1.25 * Math.abs(turn));
-  return { perRadian: cost ? 0.7 * cost.perRadian + 0.3 * each : each, least, smalls, usual, frames: (cost?.frames ?? 0) + 1, flat, flatTurn };
+// The cost after one more frame's turn (radians) and time (ms).
+export function costWith(cost: MotorCost | null, turn: number, ms: number): MotorCost {
+  if (!cost) return { fixed: null, perRadian: null, frames: 1 };
+  const frames = cost.frames + 1;
+  if (cost.frames % MOTOR_PROBE_EVERY === 1) return { ...cost, fixed: cost.fixed === null ? ms : 0.7 * cost.fixed + 0.3 * ms, frames };
+  const each = Math.max(ms - (cost.fixed ?? 0), 0) / Math.max(Math.abs(turn), MOTOR_LEAST_TURN);
+  return { ...cost, perRadian: cost.perRadian === null ? each : 0.7 * cost.perRadian + 0.3 * each, frames };
 }
 
 // A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
-// turns this frame and the largest step it takes, MOTOR_MAX_STEP; and whether that is all of it.
-// Before any frame is timed, all of it; then as far as fits in the budget at the time a radian has
-// taken, at least MOTOR_LEAST_TURN. The budget is MOTOR_FRAME_BUDGET, or 1.5 times the time of a
-// small turn where that is longer. Turn by turn this comes to where a frame's time is the budget,
-// the fixed part of it and the part by the angle together; but where the fixed part alone is over
-// the budget, it would shrink to the least turn (the 8258's boom, 33 ms a frame at any angle, went
-// half a degree a frame), so there the frame gives its turn half as long again. The part runs
-// slower than asked, rather than chopping, and what it fell short of isn't made up later.
-// Where a frame costs the same at any turn, a smaller turn saves nothing, and frames timed one
-// after another can't tell that from a cost by the angle: so every MOTOR_TRIAL_EVERY frames one
-// turns all it was asked, and where that cost no more than twice a usual frame (`flat`, see
-// costWith) every
-// frame does, as before the budget, till one costs more. The 42054's boom and the 8258's had gone
-// two to five times as far in 6 s with all of it, at as many frames (decision 739's gate).
-export function motorSteps(angle: number, cost: MotorCost | null): { angle: number; maxStep: number; full: boolean } {
-  // No further than the turn that was tried: a longer frame asks a larger turn, which makes a longer
-  // frame (the 42054's went up to 36 degrees in 108 ms a frame).
-  if (cost?.flat) return { angle: Math.sign(angle) * Math.min(Math.abs(angle), cost.flatTurn), maxStep: MOTOR_MAX_STEP, full: false };
-  if (cost === null || (cost.least !== null && cost.frames % MOTOR_TRIAL_EVERY === MOTOR_TRIAL_EVERY - 1)) return { angle, maxStep: MOTOR_MAX_STEP, full: true };
-  const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * (cost.least ?? 0));
-  const fit = Math.max(budget / cost.perRadian, MOTOR_LEAST_TURN);
-  return { angle: Math.sign(angle) * Math.min(Math.abs(angle), fit), maxStep: MOTOR_MAX_STEP, full: Math.abs(angle) <= fit };
+// turns this frame and the largest step it takes (MOTOR_MAX_STEP before any frame is timed, then
+// the turn itself, up to MOTOR_BIG_STEP). The rule: every
+// MOTOR_PROBE_EVERY frames one turns only MOTOR_LEAST_TURN, which measures what a frame costs at any
+// turn (the fixed part); the others turn as far as fits in MOTOR_FRAME_BUDGET, or in 1.5 times the
+// fixed part where that is longer, at what each degree beyond the fixed part has cost. The first
+// frame turns all of it, and so does the first after the measure. The part runs slower than asked where it doesn't fit, rather than
+// chopping, and what it fell short of isn't made up later.
+// Why the fixed part is measured: frames timed one after another can't tell a cost by the frame from
+// a cost by the angle. Taken for one, a cost by the frame shrank the turn to the least: the 8258's
+// boom (33 ms a frame at any angle) and the 42054's (20 or 45 ms) went half a degree a frame, the
+// 42054's boom hardly moving in the card test; taken for the other, a cost by the angle swung the
+// 9392's steering end to end each frame, 25 degrees in 240 ms, at 2 to 4 frames a second on Play
+// against 38 to 55 by hand (decisions 738 and 739).
+export function motorSteps(angle: number, cost: MotorCost | null): { angle: number; maxStep: number } {
+  if (cost === null) return { angle, maxStep: MOTOR_MAX_STEP };
+  if (cost.frames % MOTOR_PROBE_EVERY === 1) return { angle: Math.sign(angle) * Math.min(Math.abs(angle), MOTOR_LEAST_TURN), maxStep: MOTOR_BIG_STEP };
+  const fixed = cost.fixed ?? 0;
+  const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * fixed);
+  const fit = cost.perRadian !== null && cost.perRadian > 0 ? Math.max((budget - fixed) / cost.perRadian, MOTOR_LEAST_TURN) : Infinity;
+  const turn = Math.min(Math.abs(angle), fit);
+  return { angle: Math.sign(angle) * turn, maxStep: Math.min(Math.max(turn, MOTOR_MAX_STEP), MOTOR_BIG_STEP) * (1 + 1e-9) };
 }
 
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
@@ -1590,7 +1574,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     if (blocked) turned += timedTurn(angle - turned);
-    motorStepTime = costWith(motorStepTime, turned, turning, steps.full && !blocked);
+    motorStepTime = costWith(motorStepTime, turned, turning);
     if (Math.abs(turned) > 1e-9) motorMoved = true;
     if (Math.abs(turned - angle) > 1e-9) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
