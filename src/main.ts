@@ -991,8 +991,15 @@ async function start() {
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
     // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
     // Mechanism.looseBoxes).
+    // The part's matrix is its parts' first (decomposed so): three.js makes a part's matrix afresh
+    // from them as its world matrix is brought up to date, and readAsBuilt sets only the matrix, to
+    // the part as built. Made afresh from where it was drawn, a loose part's place as built became
+    // where the drag had taken it, and every later pose carried it on from there: on the 7740, two
+    // couplings freed after a drag of a car round its oval left the cars' 32 loose parts (doors,
+    // lamps, the bogies' 2344s) behind, as far off as the train had gone (Erik, 2026-12-11).
     if (mech.loose.length) mech.looseBoxes = mech.loose.flatMap((i) => {
       const obj = partObjects[i];
+      obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
       obj.updateMatrixWorld(true);
       const inverse = obj.matrixWorld.clone().invert();
       const box = new Box3();
