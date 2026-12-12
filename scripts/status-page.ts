@@ -42,9 +42,11 @@ const trainFps: Record<string, { average: number; lowest: number }> = trains && 
 // only where the check and the viewer both pass it (the orchestrator's rule of 2026-12-12). Its
 // result is shown beside the check's in the function's last column.
 const trainViewer: Record<string, { result: string; why: string[]; commit: string; date: string; load: number }> = trains && existsSync(join('data', 'train-viewer.json')) ? JSON.parse(readFileSync(join('data', 'train-viewer.json'), 'utf-8')) : {};
-type Result = { result: string; cause?: string; detail?: string; hold?: { reason: string } };
-function byBoth(set: string, kind: string, r: Result): Result {
-  if (kind !== 'drag') return r;
+type Result = { result: string; cause?: string; detail?: string; why?: string[]; hold?: { reason: string } };
+function byBoth(set: string, kind: string, found: Result): Result {
+  if (kind !== 'drag') return found;
+  // (The check's first reason too, where it fails.)
+  const r = found.result !== 'works' && found.why?.length ? { ...found, detail: [found.detail, `the check: ${found.why[0]}`].filter(Boolean).join('; ') } : found;
   const v = trainViewer[set];
   if (!v) return { ...r, detail: [r.detail, 'not yet dragged in the viewer'].filter(Boolean).join('; ') };
   const when = `${v.date.slice(0, 10)}, ${v.commit}, load ${v.load}`;
