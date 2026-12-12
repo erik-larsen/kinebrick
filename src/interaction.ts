@@ -105,6 +105,9 @@ const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
 // frame, 25 degrees in 240 ms, and the 42000's 7.5 degrees in 450 to 560 ms, at 2 to 4 frames a
 // second on Play against 38 to 55 by hand (decision 738).
 const MOTOR_FRAME_BUDGET = 30; // ms
+// A frame that runs into something creeps up to it in steps of at most this (a drag's, see
+// Kinematics' MAX_TURN_STEP), for as long as the frame's budget lasts (see runMotorFrame).
+const MOTOR_CREEP_STEP = 16 * LEAST_TURN_STEP;
 const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
 // a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
@@ -433,6 +436,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // Where the motor's last frame began, if that frame stopped part of the way at a dead point, and
   // the kinematics it was in: the turn back from there may find no motion (see runMotorFrame).
   let motorDeadStart: { state: KinematicsState; kin: Kinematics } | null = null;
+  // A creep up to what a frame ran into, carried on in the frames after it (see runMotorFrame): the
+  // way it goes, how much of the frame's turn is left, where the frame that ran into it began and
+  // the holds it had then, and the kinematics it is in.
+  // (`movedBefore`: whether the motor had moved since it started or last turned back, as that frame began.)
+  let motorCreep: { way: number; left: number; each: number; start: KinematicsState; heldAtStart: Set<number>; movedBefore: boolean; kin: Kinematics } | null = null;
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
@@ -1209,6 +1217,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // Motor: a part kept turning
 
   function setMotor(part: number) {
+    motorCreep = null;
     // With the feel on, a part set turning comes up to speed (see rampSpeed).
     motorPace = s.feel && part >= 0 ? 0 : 1;
     motorStopping = false;
@@ -1528,6 +1537,7 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   function reverseMotor() {
+    motorCreep = null;
     motorDirection = -motorDirection;
     motorPush?.dir.negate();
     motorReversed = !motorReversed;
@@ -1539,6 +1549,8 @@ export function setUpInteraction(s: InteractionSetup) {
   function pauseMotor(paused: boolean) {
     if (motorPart < 0) return;
     motorPaused = paused;
+    // Its holds are let go: a creep under way starts afresh from where it is (see runMotorFrame).
+    motorCreep = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     s.onMotorChanged();
@@ -1593,10 +1605,14 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     if (motorTimedIn !== s.kin) [motorStepTime, motorTimedIn] = [null, s.kin];
-    const steps = motorSteps(sign * motorDirection * motorSpeed * seconds, motorStepTime);
-    const angle = steps.angle;
+    // A creep under way (see below) goes on first, with the rest of the turn of the frame that ran
+    // into something, and nothing else.
+    const creep = motorCreep?.kin === s.kin ? motorCreep : null;
+    motorCreep = null;
+    const steps = creep ? null : motorSteps(sign * motorDirection * motorSpeed * seconds, motorStepTime);
+    const angle = creep ? creep.way * creep.left : steps!.angle;
     let turned = 0;
-    let blocked = false;
+    let blocked = creep !== null;
     const allowed = () => {
       const pair = s.blockedBy();
       if (pair) s.appearance.flashBlocked(pair);
@@ -1612,9 +1628,10 @@ export function setUpInteraction(s: InteractionSetup) {
     // runMotor), against how far it went (see costWith: the 42000's creep up to an end took 200 to
     // 500 ms for 2 to 6 degrees).
     let turning = 0;
-    const start = s.kin.snapshot();
+    // Where the frame began, and its holds; in a creep, those of the frame that ran into something.
+    const start = creep ? creep.start : s.kin.snapshot();
     // (Read again wherever the frame chooses its holds afresh, below.)
-    let heldAtStart = new Set(s.kin.drag.held);
+    let heldAtStart = creep ? creep.heldAtStart : new Set(s.kin.drag.held);
     const timedTurn = (by: number, maxStep?: number) => {
       const t0 = performance.now();
       try {
@@ -1623,18 +1640,47 @@ export function setUpInteraction(s: InteractionSetup) {
         turning += performance.now() - t0;
       }
     };
-    for (let attempt = 0; attempt < 2 && !blocked && Math.abs(turned - angle) > 1e-9; attempt++) {
+    for (let attempt = 0; attempt < 2 && !creep && !blocked && Math.abs(turned - angle) > 1e-9; attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         motorHeldIn = s.kin;
         heldAtStart = new Set(s.kin.drag.held);
       }
-      turned += timedTurn(angle - turned, steps.maxStep);
+      turned += timedTurn(angle - turned, steps!.maxStep);
     }
-    // A big step that ran into something: creep up to it in a drag's small steps, so the
-    // motor gets as far as a drag would.
-    if (blocked) turned += timedTurn(angle - turned);
+    // A big step that ran into something: creep up to it in a drag's small steps, so the motor gets
+    // as far as a drag would, over the rest of the frame's turn. One step at a time, for as long as
+    // the frame's budget lasts (as motorSteps reckons it), the rest in the frames after: in one go,
+    // a creep took 0.7 to 3.4 s of one frame on 18 of the card's rows (42110's fn1: 2.1 s, its 2
+    // degree steps taken twice over by the free parts' giving way), the frame rate's worst second.
+    // It ends where a step falls short (what it met, or an end of travel): where the motor turns
+    // back, as a creep in one go did; or where the frame's turn is all taken, and the motor goes on.
+    if (blocked && Math.abs(turned - angle) > 1e-9) {
+      const way = Math.sign(angle);
+      const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * (motorStepTime?.fixed ?? 0));
+      // Its steps on the grid one call for the whole creep would take (see Kinematics.turnInPieces):
+      // the rest of the turn in equal steps of at most MOTOR_CREEP_STEP, worked out once.
+      const each = creep ? creep.each : Math.abs(angle - turned) / Math.ceil(Math.abs(angle - turned) / MOTOR_CREEP_STEP - 1e-9);
+      let fell = false;
+      while (Math.abs(angle - turned) > 1e-9) {
+        const step = way * Math.min(Math.abs(angle - turned), each);
+        const went = timedTurn(step, each * (1 + 1e-9));
+        turned += went;
+        if (Math.abs(went - step) > 1e-12) {
+          fell = true;
+          break;
+        }
+        if (performance.now() - begun > budget) break;
+      }
+      if (!fell && Math.abs(angle - turned) > 1e-9) {
+        motorCreep = { way, left: Math.abs(angle - turned), each, start, heldAtStart, movedBefore: creep ? creep.movedBefore : motorMoved, kin: s.kin };
+        if (Math.abs(turned) > 1e-9) motorMoved = true;
+        if (!creep) motorStepTime = costWith(motorStepTime, turned, turning);
+        s.onMoved();
+        return;
+      }
+    }
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame
@@ -1645,12 +1691,12 @@ export function setUpInteraction(s: InteractionSetup) {
     // that starts against its stop needs those holds to open at all (the 42109's bonnet and four
     // of the 42110's rows did not move).
     const heldMore = [...s.kin.drag.held].filter((b) => !heldAtStart.has(b));
-    if (blocked && heldMore.length && motorMoved) {
+    if (blocked && heldMore.length && (creep ? creep.movedBefore : motorMoved)) {
       s.kin.restore(start);
       for (const b of heldMore) s.kin.drag.held.delete(b);
       turned = 0;
     }
-    motorStepTime = costWith(motorStepTime, turned, turning);
+    if (!creep) motorStepTime = costWith(motorStepTime, turned, turning);
     if (Math.abs(turned) > 1e-9) motorMoved = true;
     // A linkage's dead point that a frame closed on by halves (see Kinematics.turnJoint) can stop it
     // on the dead point itself, where the solver finds no motion either way: the 851's three-point
