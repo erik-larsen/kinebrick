@@ -659,17 +659,40 @@ export function trainCars(mech: { joints: Joint[]; bodies: unknown[] }): (body: 
 // round a curve, and no further either way, while the pointer went on (Erik, 2026-12-11). A car's
 // own body is pushed along the track instead, as the one that hung on nothing was. (A door on a
 // hinge, or a coupling, is not: it turns as before.)
+// (Where the body with most parts holds no wheelset and is joined to exactly one body that does, that
+// body is the car's: the 4525's excavator stands on its turntable on the road-rail truck that holds
+// the wheels, and a drag of the excavator turned it on its turntable, the truck hardly moving; the
+// 7936's top likewise. A coach's body is joined to two bogies, and stays the car's.)
 export function carBody(mech: { track?: unknown; riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[] }, body: number): boolean {
   if (!trainOnTrack(mech) || body === 0) return false;
-  const riders = new Set(mech.riders!.map((r) => r.body));
+  return [...carBodies(mech).values()].includes(body);
+}
+
+// Each car's own body (see carBody), by car (see trainCars).
+export function carBodies(mech: { riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[] }): Map<number, number> {
+  const riders = new Set((mech.riders ?? []).map((r) => r.body));
   const find = trainCars(mech);
-  const car = find(body);
-  if (![...riders].some((r) => find(r) === car)) return false;
-  let main = -1;
+  const cars = new Set([...riders].map(find));
+  const main = new Map<number, number>();
   mech.bodies.forEach((b, i) => {
-    if (i !== 0 && find(i) === car && !riders.has(i) && (main < 0 || b.parts.length > mech.bodies[main].parts.length)) main = i;
+    if (i === 0 || riders.has(i) || !cars.has(find(i))) return;
+    const was = main.get(find(i));
+    if (was === undefined || b.parts.length > mech.bodies[was].parts.length) main.set(find(i), i);
   });
-  return main === body;
+  const near = new Map<number, Set<number>>();
+  for (const j of mech.joints) {
+    if (j.kind === 'ball' || j.bodyA === 0 || j.bodyB === 0) continue;
+    near.set(j.bodyA, (near.get(j.bodyA) ?? new Set()).add(j.bodyB));
+    near.set(j.bodyB, (near.get(j.bodyB) ?? new Set()).add(j.bodyA));
+  }
+  const carriers = new Set<number>();
+  for (const r of riders) for (const b of near.get(r) ?? []) if (!riders.has(b)) carriers.add(b);
+  for (const [car, b] of main) {
+    if (carriers.has(b)) continue;
+    const on = [...(near.get(b) ?? [])].filter((x) => carriers.has(x));
+    if (on.length === 1) main.set(car, on[0]);
+  }
+  return main;
 }
 
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {

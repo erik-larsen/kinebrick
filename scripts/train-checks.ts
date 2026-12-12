@@ -33,7 +33,7 @@ import { trainsOf } from '../src/inference/trains.ts';
 import { freePushStep, stillCandidates } from '../src/interaction.ts';
 import { dragJoint, holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
-import { trainCars, type Track } from '../src/track.ts';
+import { carBodies, trainCars, type Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { flangedWheelsets, type Wheelset } from './train-play.ts';
@@ -642,17 +642,11 @@ function bufferNear(track: Track, places: { line: number; s: number }[], reach =
 function draggedParts(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], train: Mechanism['riders'] & object): number[] {
   const find = trainCars(mech);
   const cars = new Set(train.map((r) => find(r.body)));
-  const riders = new Set(train.map((r) => r.body));
   // (Turned like a knob, as a drag of it was until 2026-12-11: see carBody in src/track.ts.)
   const onPivot = (b: number) => !!kin.parentLink(b) && kin.turnsLikeAKnob(b);
-  // Each car's body with most parts, its wheelsets apart (see carBody in src/track.ts).
-  const main = new Map<number, number>();
-  for (const [b, body] of mech.bodies.entries()) {
-    if (b === 0 || !cars.has(find(b)) || riders.has(b) || !body.parts.length) continue;
-    const was = main.get(find(b));
-    if (was === undefined || body.parts.length > mech.bodies[was].parts.length) main.set(find(b), b);
-  }
-  const bodies = [...main.values()].sort((a, b) => mech.bodies[b].parts.length - mech.bodies[a].parts.length || a - b);
+  // Each of the train's cars' own body (see carBody in src/track.ts).
+  const main = [...carBodies(mech)].filter(([car]) => cars.has(car)).map(([, b]) => b);
+  const bodies = main.sort((a, b) => mech.bodies[b].parts.length - mech.bodies[a].parts.length || a - b);
   const first = bodies.find(onPivot);
   const second = bodies.find((b) => !onPivot(b) && (first === undefined || find(b) !== find(first)));
   return [first, second].filter((b) => b !== undefined).map((b) => mech.bodies[b!].parts[0]);
@@ -682,9 +676,13 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
     const was = leader.get(car);
     if (was === undefined || b.parts.length > mech.bodies[was].parts.length) leader.set(car, i);
   });
+  // (Not the parts of a wheelset: it turns about its axle, and a part off the axle goes round with it,
+  // the 10277's towball pins (6628) that its side rods ride on, 36.8 LDU from where they started
+  // where the drag, ended at a buffer, left the wheels turned otherwise.)
+  const wheelsets = new Set((mech.riders ?? []).map((r) => r.body));
   const placesOnCars = () => parts.map((p, i) => {
     const b = mech.bodyOf[i];
-    if (b === 0) return null;
+    if (b === 0 || wheelsets.has(b)) return null;
     const on = poses[leader.get(find(b))!].clone().invert().multiply(poses[b]).multiply(p.matrix);
     return new Vector3().setFromMatrixPosition(on);
   });
@@ -783,7 +781,13 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
     travelled += went;
     if (stopped) {
       track.near(at(), poses[0], KEY);
-      const end = atEnd || (lap === null && bufferNear(track, [track.placeOf(KEY)!], STOPPED_AT_END));
+      // (Or, on a line, where it ran into what stands with the track (body 0: a loading ramp, a buffer
+      // built of bricks) with a wheelset of the train near a buffer: the 167's wagon, dragged back,
+      // met the loading ramp at its line's end, its middle 200 LDU from the buffer. A stop between
+      // two cars there is no end.)
+      const ends = mech.riders!.map((_, i) => track.placeOf(i)).filter((q) => q !== undefined);
+      const onFrame = stopped !== null && [...stopped.matchAll(/\bp(\d+)\b/g)].some((m) => mech.bodyOf[Number(m[1])] === 0);
+      const end = atEnd || (lap === null && (bufferNear(track, [track.placeOf(KEY)!], STOPPED_AT_END) || (onFrame && bufferNear(track, ends, STOPPED_AT_END))));
       if (!end) why.push(`way ${k + 1} (${way > 0 ? 'forward' : 'back'}) stopped after ${round(went)} of ${round(stroke)} LDU: ${stopped}`);
     }
     if (k === 1) kin.letGoAfterDrag();
