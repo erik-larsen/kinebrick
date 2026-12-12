@@ -612,6 +612,22 @@ export function trainOnTrack(mech: { track?: unknown; riders?: unknown[] }): boo
   return !!mech.track && (mech.riders?.length ?? 0) > 0;
 }
 
+// Whether a joint is a bogie's pivot on a train on its track: a turn about the upright between a
+// car and what carries a pair of its wheels on the rails (a bogie, or the wheelset itself). A
+// drag turns a part like a knob where its own joint is such a turn (see turnsLikeAKnob in
+// kinematics.ts), but turning a bogie's pivot moves the train only where the bogie must turn
+// against its car, on a curve: on the 7740, a drag of either coach went some 280 LDU round a
+// curve, and no further either way, while the pointer went on (Erik, 2026-12-11). A car is pushed
+// along the track instead, as the one with no such joint was.
+export function bogiePivot(mech: { track?: unknown; riders?: Rider[]; joints: Joint[] }, joint: number): boolean {
+  if (!trainOnTrack(mech)) return false;
+  const j = mech.joints[joint];
+  if (j.kind !== 'revolute' || Math.abs(new Vector3().subVectors(j.to, j.from).normalize().y) < 0.9) return false;
+  const riders = new Set(mech.riders!.map((r) => r.body));
+  const carries = (body: number) => riders.has(body) || mech.joints.some((k) => (k.bodyA === body && riders.has(k.bodyB)) || (k.bodyB === body && riders.has(k.bodyA)));
+  return carries(j.bodyA) || carries(j.bodyB);
+}
+
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {
   const track = new Track();
   // Each line's segments as placed: start, middle (for an arc) and end points.

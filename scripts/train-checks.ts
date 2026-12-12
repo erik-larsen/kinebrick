@@ -12,6 +12,12 @@
 //            doesn't pass.
 //   switch   a switch (`control`, its part) flips, and a train taking it from its shared end then
 //            goes the other way
+//   drag     a car of the train (`control`, a part of it), dragged as the viewer drags it, goes
+//            back and forth along the track, twice, let go and taken again between: on a loop
+//            each way as far as the first went to go ON_CURVE round a curve (at most half a lap),
+//            on a line STROKE_ON_LINE or to its end. Every way goes its full length (or to the end of a line), and every
+//            part ends where it started against its own car (Erik's report of 2026-12-11: a drag
+//            of a 7740 coach stopped while he still dragged, and parts were then left behind)
 //   stop     a monorail's stop/go piece (`control`, its part), set to stop, switches the train's
 //            motor off as the train comes to it: run by a wheel each way in turn, the motor comes
 //            to the piece (see Track.stopReached)
@@ -24,9 +30,10 @@ import { Collisions, connectedPairs, extentOf, INSET, layoutPairs, NEAR, PartMes
 import { railLift } from '../src/constraints/tyres.ts';
 import { ALIGN_TOLERANCE } from '../src/inference/shared.ts';
 import { trainsOf } from '../src/inference/trains.ts';
-import { holdForPush, pushStep } from '../src/push.ts';
+import { freePushStep, stillCandidates } from '../src/interaction.ts';
+import { dragJoint, holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
-import type { Track } from '../src/track.ts';
+import { bogiePivot, type Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { flangedWheelsets, type Wheelset } from './train-play.ts';
@@ -50,13 +57,21 @@ const AT_END = 40;
 const STOPPED_AT_END = 150;
 // The train goes as far as its wheel's rim turns, within this share.
 const ROLL_OFF = 0.05;
+// The drag (see longDrag): how far its first way goes on a curve, at most half a lap (LDU), and
+// on a line (or to its end); its steps (LDU); and how far a part may end from its place against its
+// car (LDU).
+const ON_CURVE = 400;
+const STROKE_ON_LINE = 600;
+const DRAG_STEP = 8;
+const KEPT_PLACE = 2;
 
 export interface TrainFunction {
-  kind: 'track' | 'run' | 'switch' | 'stop';
+  kind: 'track' | 'run' | 'switch' | 'stop' | 'drag';
   does: string;
   control?: string;
   wheelsets?: string[]; // a run's: the train's wheelsets, each by a part of it, all of which should go along
   push?: boolean; // a run's: its control is pushed along, not turned (see trainFunctions)
+  cars?: string[]; // a drag's: each car dragged in turn, by a part of it (the first is `control`; see draggedParts)
   way?: number; // a run's: the way its control turns to run the train forward, its motor car in front (1 or -1; see forwardWay)
 }
 
@@ -189,6 +204,8 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
       const way = forwardWay(mech, kin, wheel, train);
       functions.push({ kind: 'run', does: 'Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled', control: name(wheel), wheelsets, ...(way !== 1 ? { way } : {}) });
     } else functions.push({ kind: 'run', does: "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole", control: name(motor!), wheelsets, push: true });
+    const cars = draggedParts(mech, kin, train);
+    if (cars.length) functions.push({ kind: 'drag', does: `Dragging ${cars.length === 1 ? 'a car' : 'each of two cars'} back and forth along the track, round a curve and back twice and let go between, takes it the whole way each time, and every part keeps its place on its car`, control: name(cars[0]), cars: cars.map(name) });
   }
   // Every set in the list has a train (see scripts/find-train-sets.ts). If none of its wheels ride
   // the track as Kinebrick reads it, its run is still a function, and doesn't work.
@@ -258,7 +275,16 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
           const came = motors.length ? toStop(mech, kin, track, meets) : null;
           checked.push(came === null ? { result: 'no', why: ["the train has no wheel to turn, or no motor"] } : came ? { result: 'works' } : { result: 'no', why: ["the train's motor never came to it, either way round"] });
         }
-      } else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
+      } else if (fn.kind === 'drag') {
+        // Each car in turn, the train as the last drag left it; the worst result, with every reason.
+        const blockedBy = blocker(mech, kin, parts, shapes);
+        const each = (fn.cars ?? [fn.control!]).map((car) => ({ car, found: longDrag(mech, kin, track, partOf(car), blockedBy, parts) }));
+        const order = ['error', 'no', 'partly', 'works'];
+        const worst = each.reduce((w, e) => (order.indexOf(e.found.result) < order.indexOf(w) ? e.found.result : w), 'works' as TrainChecked['result']);
+        const why = each.flatMap((e) => (e.found.why ?? []).map((w) => `${e.car}: ${w}`));
+        checked.push({ result: worst, ...(why.length ? { why } : {}), travelled: round(each.reduce((sum, e) => sum + (e.found.travelled ?? 0), 0)), length: round(each.reduce((sum, e) => sum + (e.found.length ?? 0), 0)) });
+      }
+      else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
       else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push, flanged, parts, fn.way ?? 1));
     } catch (err) {
       checked.push({ result: 'error', why: [(err as Error).message] });
@@ -600,4 +626,165 @@ const round = (x: number) => Math.round(x * 10) / 10;
 // Whether any of these places is near a buffer: the end of a line that meets no other.
 function bufferNear(track: Track, places: { line: number; s: number }[], reach = AT_END): boolean {
   return places.some((p) => track.walk(p.line, p.s, -reach).short > 0 || track.walk(p.line, p.s, reach).short > 0);
+}
+
+// A train's cars: the bodies joined by joints other than a ball (a coupling), as in forwardWay,
+// the track's body (0) apart. For each body, its car's leader.
+function carsOf(mech: Mechanism): (body: number) => number {
+  const lead = mech.bodies.map((_, i) => i);
+  const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
+  for (const j of mech.joints) if (j.kind !== 'ball' && j.bodyA !== 0 && j.bodyB !== 0) lead[find(j.bodyA)] = find(j.bodyB);
+  return find;
+}
+
+// The parts a person grabs to drag the train along, one in each of up to two of its cars: of the
+// cars' bodies other than what carries the wheels (a wheelset, a bogie), the one with most parts
+// that hangs on a bogie's pivot and turns like a knob (a drag of it turned the pivot, and stopped:
+// the 7740's coaches), and the one with most parts that doesn't (the 7740's motor car, whose
+// drag's holds stopped it at a curve; see pushTowards in src/interaction.ts). Erik's report of
+// 2026-12-11.
+function draggedParts(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], train: Mechanism['riders'] & object): number[] {
+  const find = carsOf(mech);
+  const cars = new Set(train.map((r) => find(r.body)));
+  const riders = new Set(train.map((r) => r.body));
+  const carries = (b: number) => riders.has(b) || mech.joints.some((j) => (j.bodyA === b && riders.has(j.bodyB)) || (j.bodyB === b && riders.has(j.bodyA)));
+  const onPivot = (b: number) => {
+    const link = kin.parentLink(b);
+    return !!link && kin.turnsLikeAKnob(b) && bogiePivot(mech, link.joint);
+  };
+  const bodies = mech.bodies.map((_, b) => b).filter((b) => b !== 0 && cars.has(find(b)) && !carries(b) && mech.bodies[b].parts.length);
+  bodies.sort((a, b) => mech.bodies[b].parts.length - mech.bodies[a].parts.length || a - b);
+  const first = bodies.find(onPivot);
+  const second = bodies.find((b) => !onPivot(b) && (first === undefined || find(b) !== find(first)));
+  return [first, second].filter((b) => b !== undefined).map((b) => mech.bodies[b!].parts[0]);
+}
+
+// The long drag (Erik's report of 2026-12-11): a car taken by `part` and dragged as the viewer
+// drags it (dragJoint says whether it is pushed or turned; pushed, a step at a time along the
+// track where its middle is, held as the viewer's drag holds what it doesn't need), forward and
+// back, let go, then forward and back again: on a loop each way as far as the first goes to take
+// it ON_CURVE round a curve, or STROKE_ON_LINE on a line. Every way goes its full length, or on a line to
+// its end; and every part ends where it started against its own car's body with most parts.
+function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, part: number, blockedBy: () => string | null, parts: { name: string; matrix: Matrix4 }[]): TrainChecked {
+  const body = mech.bodyOf[part];
+  const joint = dragJoint(kin, body);
+  if (joint >= 0) return { result: 'no', why: [`a drag of it turns joint ${joint}, between bodies ${mech.joints[joint].bodyA} and ${mech.joints[joint].bodyB}, rather than pushing it along the track`] };
+  const poses = (kin as unknown as { poses: Matrix4[] }).poses;
+  const name = (i: number) => `p${i} ${parts[i].name.replace(/\.dat$/, '')}`;
+  // Grabbed at the middle of its parts.
+  const own = mech.bodies[body].parts;
+  const grab = own.reduce((sum, p) => sum.add(new Vector3().setFromMatrixPosition(parts[p].matrix)), new Vector3()).divideScalar(own.length);
+  const at = () => grab.clone().applyMatrix4(poses[body]);
+  // Each part's place against its car's body with most parts (the track's parts left out).
+  const find = carsOf(mech);
+  const leader = new Map<number, number>();
+  mech.bodies.forEach((b, i) => {
+    const car = find(i);
+    const was = leader.get(car);
+    if (was === undefined || b.parts.length > mech.bodies[was].parts.length) leader.set(car, i);
+  });
+  const placesOnCars = () => parts.map((p, i) => {
+    const b = mech.bodyOf[i];
+    if (b === 0) return null;
+    const on = poses[leader.get(find(b))!].clone().invert().multiply(poses[b]).multiply(p.matrix);
+    return new Vector3().setFromMatrixPosition(on);
+  });
+  const startPlaces = placesOnCars();
+  // How far each way: half a lap, from where the car's middle is on the track; on a line, less.
+  const KEY = 200000;
+  if (!track.near(at(), poses[0], KEY)) return { result: 'no', why: ['the car is nowhere near the track'] };
+  const place = track.placeOf(KEY)!;
+  const lap = loopLength(track, place.line, place.s, 1);
+  // The first way goes until it has gone ON_CURVE on a curve (at most half a lap, which always takes
+  // in a curve); the others as far as it went.
+  let stroke = lap !== null ? lap / 2 : STROKE_ON_LINE;
+  let curved = 0;
+  const why: string[] = [];
+  let travelled = 0;
+  let along: Vector3 | null = null;
+  // One move of the pointer, as the viewer works it off (pushTowards in interaction.ts): steps of
+  // the part's own motions, or the whole model's, mixed by least squares to bring the grabbed
+  // point to `target` (here in the model's space, not on the screen), with the push-still rule's
+  // mode chosen at a drag's first step. 'moved' where it got there, 'stuck' where no motion moves
+  // it nearer, 'blocked' where a step ran into something.
+  const still = stillCandidates(kin, body);
+  let mode: 'still' | 'all' | null = null;
+  let reheld = false;
+  const dragStep = (target: Vector3): 'moved' | 'stuck' | 'blocked' => {
+    for (let steps = 0; steps < 50; steps++) {
+      const g = at();
+      const gap = target.clone().sub(g);
+      if (gap.length() < 0.5) return 'moved';
+      const free = kin.freeMotions();
+      const own = kin.ownMotions(free, body, g);
+      const motion = freePushStep(kin, body, g, own.length ? own : free, gap, (v) => v, still, mode ?? 'try');
+      // Held afresh where it stands, once, where it can go no way, as the viewer's drag of a train
+      // car is (see pushTowards).
+      if (!motion && !reheld) {
+        reheld = true;
+        holdForPush(kin, body, grab);
+        continue;
+      }
+      if (!motion) return 'stuck';
+      reheld = false;
+      mode ??= motion.still ? 'still' : 'all';
+      const before = kin.snapshot();
+      kin.advance(motion.motion, 1);
+      if (blockedBy() !== null || kin.pastBuffer()) {
+        kin.restore(before);
+        return 'blocked';
+      }
+      if (at().distanceTo(target) > gap.length() - 1e-3) return 'stuck';
+    }
+    return 'moved';
+  };
+  for (const [k, way] of [1, -1, 1, -1].entries()) {
+    // Taken at the start, and again after it was let go (the stop between).
+    if (k === 0 || k === 2) {
+      holdForPush(kin, body, grab);
+      mode = null;
+    }
+    let went = 0;
+    let stopped: string | null = null;
+    let idle = 0;
+    // (To within what the viewer's drag closes a gap to: half an LDU.)
+    while (went < stroke - 0.5 && !stopped) {
+      const near = track.near(at(), poses[0], KEY);
+      if (!near) {
+        stopped = 'it came off the track';
+        break;
+      }
+      // Along the track, the same way as the last step (the track's own way may turn about).
+      const t = near.t.clone();
+      if (along && t.dot(along) < 0) t.negate();
+      along = t.clone();
+      if (k === 0 && lap !== null && curved >= ON_CURVE) break;
+      const from = at();
+      const how = dragStep(from.clone().addScaledVector(t, way * Math.min(DRAG_STEP, stroke - went)));
+      const step = at().distanceTo(from);
+      // (A move that comes only near the pointer goes on from there, as the viewer's next move
+      // does; one that goes almost nowhere, again and again, is a stop.)
+      if (how === 'blocked') stopped = blockedBy() ?? 'it ran into something';
+      else if (step < DRAG_STEP / 10) {
+        if (how === 'stuck') stopped = 'it could go no further';
+        else if (++idle > 20) stopped = 'it went almost nowhere';
+      }
+      went += step;
+      if (Math.abs(near.curvature) > 1e-6) curved += step;
+    }
+    if (k === 0 && lap !== null && curved >= ON_CURVE) stroke = went;
+    travelled += went;
+    if (stopped) {
+      track.near(at(), poses[0], KEY);
+      const end = lap === null && bufferNear(track, [track.placeOf(KEY)!], STOPPED_AT_END);
+      if (!end) why.push(`way ${k + 1} (${way > 0 ? 'forward' : 'back'}) stopped after ${round(went)} of ${round(stroke)} LDU: ${stopped}`);
+    }
+    if (k === 1) kin.letGoAfterDrag();
+  }
+  const endPlaces = placesOnCars();
+  const off = startPlaces.flatMap((p, i) => (p && endPlaces[i] && p.distanceTo(endPlaces[i]!) > KEPT_PLACE ? [{ i, d: p.distanceTo(endPlaces[i]!) }] : []));
+  off.sort((a, b) => b.d - a.d);
+  if (off.length) why.push(`${off.length} part${off.length === 1 ? '' : 's'} ended away from ${off.length === 1 ? 'its place' : 'their places'} on ${off.length === 1 ? 'its car' : 'their cars'}: ${off.slice(0, 5).map((o) => `${name(o.i)} ${round(o.d)} LDU`).join(', ')}${off.length > 5 ? ', …' : ''}`);
+  const result = !why.length ? 'works' : travelled > DRAG_STEP ? 'partly' : 'no';
+  return { result, ...(why.length ? { why } : {}), travelled: round(travelled), length: round(4 * stroke) };
 }

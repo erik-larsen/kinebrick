@@ -44,8 +44,9 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { aimJoint, dragJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
+import { trainOnTrack } from './track.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
@@ -192,6 +193,7 @@ interface Drag {
   rayShift?: Vector3; // a drag begun on a link of a loop's run: from where the pointer took it to where its run meets the wheel (see linkOnWheel)
   putSlidesBack: () => void; // puts back the friction on the slides the drag let go (see letGoOwnSlides)
   steps: { steppers: Stepper[]; from: number }; // the steppers whose pawls the drag carries, and its body's joint angle at the start (see src/steps.ts)
+  reheld?: boolean; // a train's push held afresh where it stands, since its last step that moved (see pushTowards)
   struck: [number, number] | null; // the two parts that stopped the drag's last step, if a collision did and nothing has moved since (see pawlStrike)
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
@@ -682,7 +684,20 @@ export function setUpInteraction(s: InteractionSetup) {
       // Only those that move the grabbed point count (see freePushStep): one that doesn't has no speed
       // on screen to weigh, and many of a part's own motions are other parts' (a model's every free hinge).
       const all = own.length ? own : free;
-      if (!all.some((m) => s.kin.pointVelocity(m, d.body, g).length() > 1e-9)) return true;
+      // A car of a train on its track that can go no way, held as it was where the drag began, is
+      // held afresh where it stands, once, and tried again, as a push kept moving is (runPush): the
+      // holds chosen on one stretch of track hold its bogies on the curve it comes to (the 7740's
+      // motor car, dragged, stopped where its curve began, both ways; Erik, 2026-12-11).
+      const reheld = () => {
+        if (d.reheld || !trainOnTrack(s.mech)) return false;
+        d.reheld = true;
+        holdForPush(s.kin, d.body, d.grabStart);
+        return true;
+      };
+      if (!all.some((m) => s.kin.pointVelocity(m, d.body, g).length() > 1e-9)) {
+        if (reheld()) continue;
+        return true;
+      }
       const gScreen = toScreen(g);
       const gap = target.clone().sub(gScreen);
       if (gap.length() < 0.5) return true;
@@ -722,7 +737,11 @@ export function setUpInteraction(s: InteractionSetup) {
       };
       const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
-      if (how === 'none') return true;
+      if (how === 'none') {
+        if (reheld()) continue;
+        return true;
+      }
+      if (how === 'moved') d.reheld = false;
       const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
       if (pair) {
@@ -1640,10 +1659,9 @@ export function setUpInteraction(s: InteractionSetup) {
 
     const body = s.mech.bodyOf[hit.part];
     const grabStart = hit.point.clone().applyMatrix4(s.kin.poses[body].clone().invert());
-    // A part that turns like a knob is turned; anything else (a frame, a piston, a connecting
-    // rod) is pushed.
+    // Turned like a knob, or pushed (see dragJoint).
     const link = s.kin.parentLink(body);
-    const joint = link && s.kin.turnsLikeAKnob(body) ? link.joint : -1;
+    const joint = dragJoint(s.kin, body);
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
