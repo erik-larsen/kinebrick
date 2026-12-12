@@ -43,6 +43,16 @@ describe('the hung-task check', () => {
     expect(findings([before], [{ ...before, own: { 42208: 10, 500: 2950.1 } }], [], at, 600)).toHaveLength(1);
   });
 
+  it('does not call a job idle that started a process of its own since the look before', () => {
+    // The train drag sweep on 2026-12-12: a shell script that starts a new process for each train.
+    // At the look its newest child had used 0.19 s, the script itself 0.11 s in 25 minutes.
+    const before: Seen = { ...job(0.3), own: { 42208: 0.1, 600: 0.2 } };
+    const now: Seen = { ...job(0.3), own: { 42208: 0.11, 725: 0.19 } };
+    expect(findings([before], [now], [], at, 600)).toEqual([]);
+    // The same processes as before and none at work: idle.
+    expect(findings([before], [{ ...before, own: { 42208: 0.11, 600: 0.2 } }], [], at, 600)).toHaveLength(1);
+  });
+
   it("does not call a job idle while one process of its browser is at work on a long step", () => {
     // A sweep on 2026-11-29: its script waited (0.88 s in 600 s) for the page's search for a camera
     // place, which kept the browser's renderer at a whole core. The browser was new since the look
