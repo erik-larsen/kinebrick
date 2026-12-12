@@ -2524,6 +2524,7 @@ export class Kinematics {
   // part p22 held, the crank and the axle p38 swung the other way round their loop, 18 degrees in
   // the first LDU, and the roll stuck at 168 LDU, where without them it went 300.
   private holdLoops(grabbed: number, looped: number[], stillPossible: () => boolean) {
+    Kinematics.lastLoopDetour = null;
     if (looped.length === 0) return;
     const free = this.freeMotions();
     const ruledOut: number[][] = [];
@@ -2625,7 +2626,8 @@ export class Kinematics {
     if (chosen.length > 0) detoured();
   }
 
-  // For probes: the last push's loop holds (see holdLoops), their measure without and with them.
+  // For probes: the last push's loop holds (see holdLoops), their measure without and with them;
+  // null where it held none.
   static lastLoopDetour: { loose: number; held: number; chosen: number } | null = null;
 
   // How much a push turns the model's joints (see motionSize), without and with the directions
