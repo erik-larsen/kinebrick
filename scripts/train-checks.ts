@@ -547,8 +547,11 @@ function onto(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin']
   // A lap's turns of the wheel, by its own running radius (a 9V motor's wheel is 20 LDU, a
   // wheelset's 22).
   const radius = mech.treads.find((t) => t.body === riders[lead].body)?.radius ?? 22;
+  // (Each way with the switches as set: a train run through one from a branch sets it, see Track.trail.)
+  const states = track.switches.map((sw) => sw.state);
   for (const way of [1, -1]) {
     kin.restore(start);
+    track.switches.forEach((sw, k) => (sw.state = states[k]));
     track.places.clear();
     for (let i = 0; i < lap / (radius * STEP); i++) {
       if (Math.abs(kin.turnJoint(joint, way * STEP)) < STEP - 1e-9) break;
@@ -607,8 +610,10 @@ function toStop(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin
     track.switches.forEach((sw, k) => (sw.state = m & (1 << k) ? 1 - states[k] : states[k]));
     // (Where the piece or the train's line isn't known, only as the file sets them.)
     if (from === undefined || target === null ? m > 0 : !leadsTo(target)) continue;
+    const set = track.switches.map((sw) => sw.state);
     for (const way of [1, -1]) {
       kin.restore(start);
+      track.switches.forEach((sw, k) => (sw.state = set[k]));
       if (track.stopReached(meets) !== null) return true;
       for (let i = 0; i < lap / (radius * STEP); i++) {
         if (Math.abs(kin.turnJoint(joint, way * STEP)) < STEP - 1e-9) break;
