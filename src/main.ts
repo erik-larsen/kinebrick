@@ -47,6 +47,7 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
+import { KeptReadings, readingKey } from './readings.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
@@ -701,6 +702,11 @@ async function start() {
   // the browser can't start it, parts held by friction pins stay held. The address keeps them
   // (see FREE).
   const freed = new Set(FREE.filter((p) => p < startParts.length));
+  // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
+  // position or a first step's place visited before is not read again. Dropped when the friction
+  // pins freed or the parts asked to slide change: a reading made before is never right after
+  // that (their keys hold them too; this frees what can't be used again).
+  const keptReadings = new KeptReadings();
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
     else params.delete('free');
@@ -772,6 +778,7 @@ async function start() {
   // does (see readAsBuilt), so everything stays where it now is.
   const freePins = (pins: number[]) => {
     for (const pin of pins) freed.add(pin);
+    keptReadings.clear();
     showFreed();
     readAsBuilt(new Map());
   };
@@ -790,12 +797,14 @@ async function start() {
   const slideOnAxle = (part: number) => {
     if (mech.slid?.includes(part)) return true;
     slid.add(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     if (mech.slid?.includes(part)) {
       showSlid();
       return true;
     }
     slid.delete(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     return false;
   };
@@ -806,6 +815,7 @@ async function start() {
   const unslideOnAxle = (part: number) => {
     if (!slid.has(part)) return false;
     slid.delete(part);
+    keptReadings.clear();
     // Its body's parts back where they were built, if the slide moved them (the 42078's roof gear,
     // slid out of its mesh, turned freely after): each the move that takes it from where it is read
     // now to its place as built, as the frame sees it (see readAsBuilt's asBuilt).
@@ -830,6 +840,7 @@ async function start() {
   const keepSlidHere = (part: number) => {
     if (!slid.has(part)) return false;
     slid.delete(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     showSlid();
     return true;
@@ -988,7 +999,9 @@ async function start() {
   // partObjects already there.
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
-    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, !slid.size && placed.every((p, i) => p === startParts[i]) ? keptFor(freed) : null, slid, touching);
+    // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
+    const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
+    mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, freed, slid)}`, () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -1721,6 +1734,7 @@ async function start() {
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     });
     paths.forEach((path, i) => (path.points = startPaths[i].map(copyPoint)));
+    if (freed.size || slid.size) keptReadings.clear();
     freed.clear();
     // A cylinder's pins, freed as its drive started, are put back with the rest: tried afresh at its next drive
     // (the 8464's boom, played a second time after Reset, stood still: waits of 17 ms).
