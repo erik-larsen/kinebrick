@@ -23,6 +23,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
+import { carBody } from './track.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, STUD, UP } from './constraints/equations.ts';
@@ -2047,7 +2048,13 @@ export class Kinematics {
   private holdWhatTheDragDoesntNeedWhole(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     // Least motion for a push (see Options.leastPush): a push of a part that hangs on a turning
     // joint is held as a drag that turns that joint, and its steps are chosen by the tiers.
-    if (joint < 0 && this.options.leastPush && this.options.leastMotion) {
+    // Not a train car's own body on its track (see carBody in track.ts): the viewer's drag pushes it
+    // by the free push (freePushStep in interaction.ts), not by the tiers, and held so it held only
+    // worms and what stands alone, leaving its free hinges to tiers that never came: a dangling
+    // magnet, a coupling or a hinged seat swung 60 to 100 degrees as the push mixed their swing in,
+    // into the car (the 10001's and 4558's front magnet into the motor, the 7722's coupling and
+    // seat; the long drag of the train check, 2026-12-12). Held as any other push is, they stay.
+    if (joint < 0 && this.options.leastPush && this.options.leastMotion && !carBody(this.mech, grabbed)) {
       const link = this.parentLink(grabbed);
       if (link && this.mech.joints[link.joint].kind === 'revolute') joint = link.joint;
     }
