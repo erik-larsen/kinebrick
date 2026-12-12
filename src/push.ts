@@ -189,15 +189,23 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
 }
 
 // The amounts a_i that make  Σ a_i · columns_i  as close as possible to `target`, slightly
-// damped so a motion that barely shows on screen doesn't get a huge amount.
-export function leastSquares(columns: (Vector2 | Vector3)[], target: Vector2 | Vector3): number[] | null {
+// damped so a motion that barely shows on screen doesn't get a huge amount. `relative`: damped by
+// a thousandth of the largest column's square where that is less than a thousandth outright, for the push's longer
+// steps (see PUSH_STEP_MOST in interaction.ts), which a cap on the step's length bounds: a motion
+// of a model with a large drive train moves the grabbed point little for its size (the 42129's roll
+// moved the point 0.002 px on the screen a unit), and damped outright each step closed a quarter
+// of a pixel of a 59 px gap. Never more than a thousandth outright, so that on a model of a usual
+// size (a column of 20 px a unit, damped by its square 400 times as much) the push mixes its
+// motions as its 1 LDU steps do.
+export function leastSquares(columns: (Vector2 | Vector3)[], target: Vector2 | Vector3, relative = false): number[] | null {
   const dot = (u: Vector2 | Vector3, v: Vector2 | Vector3) => u.toArray().reduce((sum: number, x: number, i: number) => sum + x * v.toArray()[i], 0);
   const k = columns.length;
   const a: number[][] = [];
   const b: number[] = [];
+  const damping = relative ? Math.min(1e-3, 1e-3 * Math.max(...columns.map((c) => dot(c, c)))) : 1e-3;
   for (let i = 0; i < k; i++) {
     a.push([]);
-    for (let j = 0; j < k; j++) a[i].push(dot(columns[i], columns[j]) + (i === j ? 1e-3 : 0));
+    for (let j = 0; j < k; j++) a[i].push(dot(columns[i], columns[j]) + (i === j ? damping : 0));
     b.push(dot(columns[i], target));
   }
   // Gaussian elimination on the small k × k system.

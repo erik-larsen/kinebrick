@@ -59,6 +59,14 @@ const ARC_ANGLE = 1.8; // radians covered by the turning arc (about 100 degrees)
 const MIN_ARC_RADIUS = 10; // LDU, so an arc grabbed near the axle is still visible
 // Largest distance the grabbed point moves in one push step, in LDU. Smaller is more exact.
 const MAX_STEP = 1;
+// A push that goes with nothing in its way takes longer steps, up to this (LDU), so the model keeps up
+// with the pointer (the orchestrator's mend (3) of 2026-12-10: the 42129, pushed along the ground at
+// one step of MAX_STEP a frame, rolled 16 LDU a second and trailed a 2 s stroke by 24 s). A plate's
+// height: no part passes through another between two collision tests. See pushTowards.
+const PUSH_STEP_MOST = 8;
+// How far a longer push step's point may land from where its motion aimed it (LDU; see take in
+// pushTowards).
+const LONG_STEP_OFF = 0.01;
 // Most push steps towards one pointer position.
 const MAX_STEPS = 60;
 // Largest turn a drag makes in one go, in radians (as Kinematics.turnJoint's steps).
@@ -200,6 +208,7 @@ export interface InteractionSetup {
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
   scrubLimit: number; // the most the Tyre scrub option allows, in percent
   blockedBy: () => [number, number] | null; // two parts now passing through each other, or slid to the end of their travel, if any
+  longStep?: boolean; // a push's longer step is being tried (see PUSH_STEP_MOST): what it meets stops nothing, and the sweep counts no stop for it
   slideOf: (part: number) => Slide | null; // how a part slides, if it does
   stickOf: (part: number) => { ends: Vector3[]; position: number } | null; // where a gear lever's stick ends in each of its gate positions (LDraw coordinates), and which it's in, if it's one
   shiftStick: (part: number, position: number) => void; // clicks a gear lever into one of its gate positions
@@ -251,6 +260,7 @@ interface Drag {
   struck: [number, number] | null; // the two parts that stopped the drag's last step, if a collision did and nothing has moved since (see pawlStrike)
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
+  pushMost: number; // the push's next step at most, in LDU: MAX_STEP, or more where its steps have gone (see pushTowards)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   most: number; // the largest step a turn of the drag tries now: TURN_STEP, or less while the nudge closes on a contact (see turnOwed)
@@ -316,16 +326,16 @@ export function stillCandidates(kin: Kinematics, body: number, aim = -1): number
 // stroke, where what is left of the gap lies across the part's arc. The mixes are taken from `all`,
 // before those that don't move the point are dropped: a joint's own turn is often partly in those (6
 // of 9 pushes on the 8273, 8849 and 8862 found no still mix that moves the point from the filtered ones).
-// Returns the motion vector, the point moved at most MAX_STEP LDU, and whether the still mixes gave
-// it; or null if none moves the point.
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try'): { motion: number[]; still: boolean } | null {
+// Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
+// the still mixes gave it; or null if none moves the point.
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP): { motion: number[]; still: boolean; ways: number } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
     if (moving.length === 0) return null;
     const speeds = moving.map((m) => kin.pointVelocity(m, body, g));
     const onScreen = speeds.map((v) => screenSpeed(v).toArray());
-    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap);
+    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap, most > MAX_STEP);
     if (!amounts) return null;
     const move = new Vector3();
     amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
@@ -345,10 +355,10 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   chosen ??= choose(all);
   if (!chosen || chosen.move.length() < 1e-6) return null;
   // Limit how far the point moves in one step.
-  const scale = Math.min(1, MAX_STEP / chosen.move.length());
+  const scale = Math.min(1, most / chosen.move.length());
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
-  return { motion: combined, still: byStill };
+  return { motion: combined, still: byStill, ways: chosen.moving.length };
 }
 
 export function setUpInteraction(s: InteractionSetup) {
@@ -767,18 +777,33 @@ export function setUpInteraction(s: InteractionSetup) {
       const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';
       const pairs: ([number, number] | null)[] = [];
       const stills: boolean[] = [];
-      const take = (allowed: () => boolean) => {
+      const take = (allowed: () => boolean, most = MAX_STEP) => {
         let motions = all;
         if (stills.length > 0) {
           const freeNow = s.kin.freeMotions();
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
-        const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode);
+        const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most);
         if (!step) return 'none';
+        // A longer step only where one motion moves the point: where more do, the push's way among
+        // them turns on the steps' length, and longer steps met other pairs (the 8285's function 14).
+        if (most > MAX_STEP && step.ways > 1) {
+          d.pushMost = MAX_STEP;
+          return 'blocked';
+        }
         stills.push(step.still);
         const before = s.kin.snapshot();
+        const want = most > MAX_STEP ? g.clone().add(s.kin.pointVelocity(step.motion, d.body, g)) : null;
         s.kin.advance(step.motion, 1);
+        // A longer step whose point lands off where its motion aimed it (a linkage's curve, which
+        // the step, straight, leaves and the loop's closing puts right otherwise) is refused as if
+        // something were in the way: on the curve's 1 LDU steps the push meets its stop where it
+        // always did (the 42094's function 5 and the 42111's 9 ended 3.5 and 7.7 LDU short).
+        if (want && grabPoint(d).distanceTo(want) > LONG_STEP_OFF) {
+          s.kin.restore(before);
+          return 'blocked';
+        }
         if (allowed()) return 'moved';
         s.kin.restore(before);
         return 'blocked';
@@ -788,9 +813,37 @@ export function setUpInteraction(s: InteractionSetup) {
         pairs.push(pair);
         return pair === null;
       };
+      // A longer step (see PUSH_STEP_MOST), where the steps before it went: tried as it is, with no
+      // slide held at an end. Refused in any way, nothing is kept of it (no pair shown, no stop, no
+      // mode decided) and the next try is half as long, down to MAX_STEP, which meets what is in the
+      // way as every push step did before: so a contact, an end or the ground is still met within
+      // MAX_STEP, by the same pair. Gone, the next may be twice as long.
+      if (d.pushMost > MAX_STEP) {
+        s.longStep = true;
+        let tried: ReturnType<typeof take>;
+        try {
+          tried = take(allowed, d.pushMost);
+        } finally {
+          s.longStep = false;
+        }
+        if (tried === 'none') return true;
+        if (tried === 'moved') {
+          if (stills.length) d.stillMode ??= stills[stills.length - 1];
+          d.struck = null;
+          d.pushMost = Math.min(PUSH_STEP_MOST, 2 * d.pushMost);
+        } else {
+          // Not a step towards MAX_STEPS: a stroke's last pointer place has as many steps as before
+          // the longer ones (the 42094's function 5 and the 42111's 9, whose refused tries took half
+          // of them, ended 3.5 and 7.7 LDU short of the stop). Halving ends at MAX_STEP.
+          d.pushMost = Math.max(MAX_STEP, d.pushMost / 2);
+          d.pushSteps--;
+        }
+        continue;
+      }
       const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
+      if (how === 'moved') d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
       const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
       if (pair) {
@@ -1808,7 +1861,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
