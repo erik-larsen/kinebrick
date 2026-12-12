@@ -2490,9 +2490,48 @@ export class Kinematics {
     // tried: the 42070's are one group of 120 bodies by their shared pins, with its steering in it.
     if (!this.drag.turning) {
       const looped = candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
-      const holdBlock = (block: number[]) => {
+      // Only a hold that rules out some motion: a part whose joint is already still, with the parts
+      // held before it, isn't held too, nor asked about. Held as well, every joint of a closed loop
+      // is held more than once over, which is no more than the loop's own rows at the instant the
+      // holds are chosen, but as the model moves the rows fight, the held parts and the loop's closing
+      // giving way alike (see holds): the 42079's push, every part of its linkages held, turned away
+      // from the way it was pushed, 96 LDU in 300 steps of 1 LDU, where with any one of them let go it
+      // went 383. Worked out in the free motions with the holds above (in which each hold is a row of
+      // how fast its joint turns in each of them), kept as the directions the holds taken here rule
+      // out, made orthonormal.
+      const free = looped.length > 0 ? this.freeMotions() : [];
+      const ruledOut: number[][] = [];
+      const newDirections = (b: number, taken: number[][]): number[][] => {
+        const out: number[][] = [];
+        for (const row of holdRows(this, new Set([b]), new Set())) {
+          const entries = row.entries();
+          const u = free.map((m) => entries.reduce((sum, [i, v]) => sum + v * m[i], 0));
+          const size = Math.sqrt(dot(u, u));
+          for (const e of [...taken, ...out]) {
+            const x = dot(u, e);
+            for (let i = 0; i < u.length; i++) u[i] -= x * e[i];
+          }
+          const left = Math.sqrt(dot(u, u));
+          if (size < EPSILON || left < RANK_TOLERANCE * size) continue;
+          out.push(u.map((x) => x / left));
+        }
+        return out;
+      };
+      const holdBlock = (all: number[]): boolean => {
+        const block: number[] = [];
+        const adds: number[][] = [];
+        for (const b of all) {
+          const more = newDirections(b, [...ruledOut, ...adds]);
+          if (more.length === 0) continue;
+          block.push(b);
+          adds.push(...more);
+        }
+        if (block.length === 0) return true;
         for (const b of block) this.drag.held.add(b);
-        if (stillPossible()) return true;
+        if (stillPossible()) {
+          ruledOut.push(...adds);
+          return true;
+        }
         for (const b of block) this.drag.held.delete(b);
         if (block.length > 1) {
           const half = Math.ceil(block.length / 2);
