@@ -47,6 +47,7 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
+import { KeptReadings, readingKey } from './readings.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
@@ -64,6 +65,7 @@ import { studioModel, studioParts } from './studio.ts';
 import { thumbnail } from './thumbnail.ts';
 import connectionsUrl from '../data/connections.json?url';
 import libraryConnectionsUrl from '../data/library-connections.json?url';
+import omrConnectionsUrl from '../packed/omr-connections.json?url';
 import rolesUrl from '../data/roles.json?url';
 import coloursUrl from '../packed/colours.ldr?url';
 import primitivesUrl from '../packed/primitives.json?url';
@@ -530,8 +532,10 @@ async function start() {
     // is read above and by every check and test: data/connections.json holds only the parts of the
     // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
     // of every other part (the 42074: 8 bodies where 44, and each row of its card answered "This
-    // part can't move"; Erik, 2026-12-11, decision 739).
-    table = FROM_OMR ? libraryConnections(await (await fetch(libraryConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
+    // part can't move"; Erik, 2026-12-11, decision 739). The whole table cut down to what the
+    // packed sets' readings look up (packed/omr-connections.json, see scripts/omr-table.ts): 0.3 MB
+    // where the whole is 6.9, and each set read with it as with the whole (tests/omr-table.test.ts).
+    table = FROM_OMR ? libraryConnections(await (await fetch(omrConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
     load = (onProgress) => loader.loadAsync(PACKED_URL, onProgress);
   }
   const primitives = new Set(packed?.primitives ?? []);
@@ -698,6 +702,11 @@ async function start() {
   // the browser can't start it, parts held by friction pins stay held. The address keeps them
   // (see FREE).
   const freed = new Set(FREE.filter((p) => p < startParts.length));
+  // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
+  // position or a first step's place visited before is not read again. Dropped when the friction
+  // pins freed or the parts asked to slide change: a reading made before is never right after
+  // that (their keys hold them too; this frees what can't be used again).
+  const keptReadings = new KeptReadings();
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
     else params.delete('free');
@@ -769,6 +778,7 @@ async function start() {
   // does (see readAsBuilt), so everything stays where it now is.
   const freePins = (pins: number[]) => {
     for (const pin of pins) freed.add(pin);
+    keptReadings.clear();
     showFreed();
     readAsBuilt(new Map());
   };
@@ -787,12 +797,14 @@ async function start() {
   const slideOnAxle = (part: number) => {
     if (mech.slid?.includes(part)) return true;
     slid.add(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     if (mech.slid?.includes(part)) {
       showSlid();
       return true;
     }
     slid.delete(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     return false;
   };
@@ -803,6 +815,7 @@ async function start() {
   const unslideOnAxle = (part: number) => {
     if (!slid.has(part)) return false;
     slid.delete(part);
+    keptReadings.clear();
     // Its body's parts back where they were built, if the slide moved them (the 42078's roof gear,
     // slid out of its mesh, turned freely after): each the move that takes it from where it is read
     // now to its place as built, as the frame sees it (see readAsBuilt's asBuilt).
@@ -827,6 +840,7 @@ async function start() {
   const keepSlidHere = (part: number) => {
     if (!slid.has(part)) return false;
     slid.delete(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     showSlid();
     return true;
@@ -985,14 +999,23 @@ async function start() {
   // partObjects already there.
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
-    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, !slid.size && placed.every((p, i) => p === startParts[i]) ? keptFor(freed) : null, slid, touching);
+    // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
+    const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
+    mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, freed, slid)}`, () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
     // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
     // Mechanism.looseBoxes).
+    // The part's matrix is its parts' first (decomposed so): three.js makes a part's matrix afresh
+    // from them as its world matrix is brought up to date, and readAsBuilt sets only the matrix, to
+    // the part as built. Made afresh from where it was drawn, a loose part's place as built became
+    // where the drag had taken it, and every later pose carried it on from there: on the 7740, two
+    // couplings freed after a drag of a car round its oval left the cars' 32 loose parts (doors,
+    // lamps, the bogies' 2344s) behind, as far off as the train had gone (Erik, 2026-12-11).
     if (mech.loose.length) mech.looseBoxes = mech.loose.flatMap((i) => {
       const obj = partObjects[i];
+      obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
       obj.updateMatrixWorld(true);
       const inverse = obj.matrixWorld.clone().invert();
       const box = new Box3();
@@ -1711,6 +1734,7 @@ async function start() {
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     });
     paths.forEach((path, i) => (path.points = startPaths[i].map(copyPoint)));
+    if (freed.size || slid.size) keptReadings.clear();
     freed.clear();
     // A cylinder's pins, freed as its drive started, are put back with the rest: tried afresh at its next drive
     // (the 8464's boom, played a second time after Reset, stood still: waits of 17 ms).
@@ -1879,23 +1903,26 @@ async function start() {
         };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
-            if (ready === false) return;
+            if (ready === false || !interaction.stillAsked(ask)) return;
             const why = go();
             tell(why && !interaction.motorRunning() ? why : '');
           });
           return text;
         };
         const steps = prepareRow(row);
+        // Reset, or Play on another row, while this one waits (see later): it does not start. Asked
+        // after prepareRow, which may put the model back (Reset) for it.
+        const ask = interaction.askMotor();
         // A row whose check pressed Shift on its control has the pins that press freed (`shift`)
         // freed first, after any first steps, as a user presses Shift on it.
         const shift = () => {
           const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
           if (pins.length) freePins(pins);
         };
-        if (steps) return later(row.shift ? steps.then((ready) => (ready === false ? false : shift())) : steps, 'Doing its first steps…');
+        if (steps) return later(row.shift ? steps.then((ready) => (ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, 'Doing its first steps…');
         if (row.shift) shift();
         if (kin.parentLink(mech.bodyOf[row.control])) return go();
-        return later(pinsToFree(row.control).then((pins) => pins.length && freePins(pins)), 'Finding the pins that hold it…');
+        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       running: () => interaction.motorRunning(),
