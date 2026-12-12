@@ -36,7 +36,7 @@ import { screws } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
-import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { hangingJoints, loneJoints } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
@@ -619,6 +619,13 @@ export class Kinematics {
   // Whether chooseHolds tries its candidates in blocks (see there); off, one by one, as before
   // (for comparing the two).
   static holdsInBlocks = true;
+  // Whether a press keeps its answers (see keptAsking and holdLoops); off, it asks each time, as
+  // before (for comparing the two).
+  static keptAnswers = true;
+  // The pushes whose loop holds were let go for their detour, or that could hold none (see
+  // holdLoops), for this reading: the grabbed body, and the parts of loops it would have tried and
+  // the scrub, as a key.
+  private loopsLetGo = new Map<number, string>();
   // The free motions freeMotionsKept last found, and what they were found for (see there).
   private freeKept: { key: string; state: KinematicsState; drag: Drag; motions: number[][]; found: [number | null, number, number[][]] } | null = null;
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -2035,7 +2042,8 @@ export class Kinematics {
     });
   }
 
-  private chooseDragHolds(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
+  private chooseDragHolds(grabbed: number, asked: () => boolean, joint: number): boolean {
+    const stillPossible = Kinematics.keptAnswers ? this.keptAsking(asked) : asked;
     const worms = this.wormsAgainst(grabbed);
     for (const worm of worms) this.drag.held.add(worm);
     const wormLocked = worms.length > 0;
@@ -2138,6 +2146,26 @@ export class Kinematics {
     }
     this.chooseHolds(grabbed, stillPossible);
     return wormLocked;
+  }
+
+  // A press's question (see holdWhatTheDragDoesntNeed), its answers kept for the press: asked again
+  // with the same holds, the same springs held and the same scrub, it is answered as before without
+  // the search. Nothing else a question depends on changes while the holds are chosen (the model
+  // stands where it is, see nearOrigin). The press on the 8110's frame asked 1,025 questions, each a
+  // search of the whole model's motions of about 200 ms, and 215 of them with holds it had asked
+  // with before: a block's shafts held and let go, then a body of it asked with the same holds
+  // (2026-12-12; the holds the same, 810 questions).
+  private keptAsking(asked: () => boolean): () => boolean {
+    const answers = new Map<string, boolean>();
+    const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
+    return () => {
+      const key = `${this.scrub}|${this.drag.springs}|${this.drag.plainOnly}|${order(this.drag.held)}|${order(this.drag.heldToFrame)}`;
+      const kept = answers.get(key);
+      if (kept !== undefined) return kept;
+      const answer = asked();
+      answers.set(key, answer);
+      return answer;
+    };
   }
 
   // The bodies joined to their parent in the tree and nothing else: no joint to another body, no
@@ -2526,6 +2554,11 @@ export class Kinematics {
   private holdLoops(grabbed: number, looped: number[], stillPossible: () => boolean) {
     Kinematics.lastLoopDetour = null;
     if (looped.length === 0) return;
+    // A push whose loop holds were let go for their detour before, in this reading, with the same
+    // parts to try, lets them go again without working them out (the orchestrator's ruling of
+    // 2026-12-12: the 9396's cost paid once, not at every press); so too one that could hold none.
+    const key = `${this.scrub}|${looped.join(',')}`;
+    if (Kinematics.keptAnswers && this.loopsLetGo.get(grabbed) === key) return;
     const free = this.freeMotions();
     const ruledOut: number[][] = [];
     const takeOut = (u: number[], basis: number[][]) => {
@@ -2588,12 +2621,14 @@ export class Kinematics {
       Kinematics.lastLoopDetour = { loose, held, chosen: chosen.length };
       if (!(loose > 0 && held > LOOP_DETOUR * loose)) return false;
       for (const b of chosen) this.drag.held.delete(b);
+      this.loopsLetGo.set(grabbed, key);
       return true;
     };
     if (chosen.length === 0 || detoured() || stillPossible()) return;
     for (const b of chosen) this.drag.held.delete(b);
     chosen.length = 0;
     ruledOut.length = 0;
+    Kinematics.lastLoopDetour = null;
     const holdBlock = (all: number[]): boolean => {
       const block: number[] = [];
       const adds: number[][] = [];
@@ -2623,7 +2658,10 @@ export class Kinematics {
       i += block.length;
       size = holdBlock(block) ? Math.min(2 * size, HOLDS_BLOCK_MOST) : Math.max(1, Math.floor(size / 2));
     }
+    // Where no block could be held, that is kept as a detour is: the 8110's frame, 576 parts of loops,
+    // none of which it can push with held, asked 138 questions for that at each press.
     if (chosen.length > 0) detoured();
+    else this.loopsLetGo.set(grabbed, key);
   }
 
   // For probes: the last push's loop holds (see holdLoops), their measure without and with them;
@@ -6353,10 +6391,23 @@ export class Kinematics {
     const rows = inBasis(this.buildEquations(null, slip, true, null, play), basis);
     const loops = rows.flatMap((row, i) => (play[i] ? [row.map((x) => x * play[i])] : []));
     if (loops.length === 0) return null;
+    // Each loop row's places that may not be 0, in order (see sortedPlaces): applied to a motion over
+    // those only, the same sums to the last bit. Gone over whole, the 8110 Unimog's 2,196 loop rows on
+    // 734 places took half of each play motion's 2.8 s, for its 653 motions.
+    const loopPlaces = rows.flatMap((row, i) => (play[i] ? [sortedPlaces(row)] : []));
     // Tyres on the ground neither scrub nor lift here, so taking up play never stands in for
     // scrubbing more than allowed (a steered car that can't roll).
     const firm = [...rows.filter((_, i) => !play[i]), ...inBasis([...slip.sideways, ...slip.lift], basis)];
-    const apply = (z: number[]) => loops.map((row) => dot(row, z));
+    const apply = (z: number[]) => {
+      if (!allFinite(z)) return loops.map((row) => dot(row, z));
+      return loops.map((row, l) => {
+        const at = loopPlaces[l];
+        if (!at) return dot(row, z);
+        let sum = 0;
+        for (let p = 0; p < at.length; p++) sum += row[at[p]] * z[at[p]];
+        return sum;
+      });
+    };
     const free = orthonormalize(nullSpace(firm, basis[0].length));
     if (free.length === 0) return null;
     // The frame kept still if it can be, as in motionChoices: of the motions, those with no frame

@@ -504,7 +504,7 @@ export function dotsWith(rows: number[][], vectors: number[][]): number[][] {
   });
 }
 
-function allFinite(v: number[]): boolean {
+export function allFinite(v: number[]): boolean {
   for (let j = 0; j < v.length; j++) if (!Number.isFinite(v[j])) return false;
   return true;
 }
@@ -972,6 +972,15 @@ let rowCount = 0;
 // checks that it holds: nullSpace goes over every place of such a row as well, and throws on one that
 // isn't +0 and isn't among its places (see checkPlaces).
 const placesOf = new WeakMap<Row, number[]>();
+
+// A row inBasis made: its places that may not be 0 (see placesOf), in order, low to high, as dot
+// goes over a row; null for a row inBasis didn't make. Its dot product with a vector holding only
+// finite numbers, summed over these only, is dot's to the last bit (the products left out are ±0,
+// see sparseDot).
+export function sortedPlaces(row: Row): Int32Array | null {
+  const places = placesOf.get(row);
+  return places ? Int32Array.from(places).sort() : null;
+}
 const checkingPlaces = () => typeof process !== 'undefined' && process.env?.KINEBRICK_CHECK_PLACES === '1';
 
 // The motion vector with these coordinates in a basis (see treeBasis).
