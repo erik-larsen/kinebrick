@@ -42,7 +42,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
-import { Kinematics, LEAST_TURN_STEP } from './kinematics.ts';
+import { Kinematics, type KinematicsState, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
@@ -430,6 +430,9 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorDirection = 1;
   let motorReversed = false; // whether it's been reversed since it started (a third Ctrl-click stops it)
   let motorMoved = false; // whether it's turned at all since it started or last turned back
+  // Where the motor's last frame began, if that frame stopped part of the way at a dead point, and
+  // the kinematics it was in: the turn back from there may find no motion (see runMotorFrame).
+  let motorDeadStart: { state: KinematicsState; kin: Kinematics } | null = null;
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
@@ -1608,6 +1611,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // runMotor), against how far it went (see costWith: the 42000's creep up to an end took 200 to
     // 500 ms for 2 to 6 degrees).
     let turning = 0;
+    const start = s.kin.snapshot();
+    // (Read again wherever the frame chooses its holds afresh, below.)
+    let heldAtStart = new Set(s.kin.drag.held);
     const timedTurn = (by: number, maxStep?: number) => {
       const t0 = performance.now();
       try {
@@ -1621,14 +1627,44 @@ export function setUpInteraction(s: InteractionSetup) {
         if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         motorHeldIn = s.kin;
+        heldAtStart = new Set(s.kin.drag.held);
       }
       turned += timedTurn(angle - turned, steps.maxStep);
     }
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     if (blocked) turned += timedTurn(angle - turned);
+    // A frame that ran into something and, on its way, held more of the model to go on another way
+    // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
+    // and those holds let go: it is at the end of its travel, and turns back from where the frame
+    // began. A motor's drag lasts the whole Play, and with them held the 952's hitch went on at its
+    // end by swinging p251, a part that stays, and swung it with the hitch from then on (one run in
+    // three to ten once frames ended at other angles, decision 739's gate). Only where it has moved
+    // since it started or last turned back, so that turning back is a way to go: a bonnet or a door
+    // that starts against its stop needs those holds to open at all (the 42109's bonnet and four
+    // of the 42110's rows did not move).
+    const heldMore = [...s.kin.drag.held].filter((b) => !heldAtStart.has(b));
+    if (blocked && heldMore.length && motorMoved) {
+      s.kin.restore(start);
+      for (const b of heldMore) s.kin.drag.held.delete(b);
+      turned = 0;
+    }
     motorStepTime = costWith(motorStepTime, turned, turning);
     if (Math.abs(turned) > 1e-9) motorMoved = true;
+    // A linkage's dead point that a frame closed on by halves (see Kinematics.turnJoint) can stop it
+    // on the dead point itself, where the solver finds no motion either way: the 851's three-point
+    // hitch, whose motor turned back there and then stopped, stuck both ways, in 4 runs of 6 once
+    // frames ended at other angles (decision 739's gate). Turning back from there and getting
+    // nowhere, it goes back to where that frame began, which is the way it now turns.
+    const deadStart = motorDeadStart?.kin === s.kin ? motorDeadStart.state : null;
+    motorDeadStart = Math.abs(turned) > 1e-9 && Math.abs(turned - angle) > 1e-9 && s.kin.atDeadPoint(link.joint) ? { state: start, kin: s.kin } : null;
+    if (deadStart && Math.abs(turned) <= 1e-9 && !blocked && !motorMoved) {
+      s.kin.restore(deadStart);
+      motorHeldIn = null;
+      motorMoved = true;
+      s.onMoved();
+      return;
+    }
     if (Math.abs(turned - angle) > 1e-9) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
       // came to a dead point), it turns back, as long as it got somewhere since it last did:
