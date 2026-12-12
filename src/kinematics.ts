@@ -623,9 +623,9 @@ export class Kinematics {
   // before (for comparing the two).
   static keptAnswers = true;
   // The pushes whose loop holds were let go for their detour, or that could hold none (see
-  // holdLoops), for this reading: the grabbed body, and the parts of loops it would have tried and
-  // the scrub, as a key.
-  private loopsLetGo = new Map<number, string>();
+  // holdLoops), for this reading: for the grabbed body, the parts of loops it would have tried, the
+  // frozen bodies, the fixed body and the scrub, as a key, and the state they were found in.
+  private loopsLetGo = new Map<number, { key: string; state: KinematicsState }>();
   // The free motions freeMotionsKept last found, and what they were found for (see there).
   private freeKept: { key: string; state: KinematicsState; drag: Drag; motions: number[][]; found: [number | null, number, number[][]] } | null = null;
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -2557,8 +2557,13 @@ export class Kinematics {
     // A push whose loop holds were let go for their detour before, in this reading, with the same
     // parts to try, lets them go again without working them out (the orchestrator's ruling of
     // 2026-12-12: the 9396's cost paid once, not at every press); so too one that could hold none.
-    const key = `${this.scrub}|${looped.join(',')}`;
-    if (Kinematics.keptAnswers && this.loopsLetGo.get(grabbed) === key) return;
+    // Only with everything where it was then (see sameState), as turnJointPlain keeps its next
+    // motion: both depend on where the model stands (a linkage near a dead point against a step away
+    // from it), and a press after the model has moved works them out afresh.
+    const key = [looped.join(), [...this.frozen].join(), this.fixedBody, this.scrub].join('|');
+    const letGo = this.loopsLetGo.get(grabbed);
+    if (Kinematics.keptAnswers && letGo && letGo.key === key && Kinematics.sameState(letGo.state, this.snapshot())) return;
+    const state = this.snapshot();
     const free = this.freeMotions();
     const ruledOut: number[][] = [];
     const takeOut = (u: number[], basis: number[][]) => {
@@ -2621,7 +2626,7 @@ export class Kinematics {
       Kinematics.lastLoopDetour = { loose, held, chosen: chosen.length };
       if (!(loose > 0 && held > LOOP_DETOUR * loose)) return false;
       for (const b of chosen) this.drag.held.delete(b);
-      this.loopsLetGo.set(grabbed, key);
+      this.loopsLetGo.set(grabbed, { key, state });
       return true;
     };
     if (chosen.length === 0 || detoured() || stillPossible()) return;
@@ -2661,7 +2666,7 @@ export class Kinematics {
     // Where no block could be held, that is kept as a detour is: the 8110's frame, 576 parts of loops,
     // none of which it can push with held, asked 138 questions for that at each press.
     if (chosen.length > 0) detoured();
-    else this.loopsLetGo.set(grabbed, key);
+    else this.loopsLetGo.set(grabbed, { key, state });
   }
 
   // For probes: the last push's loop holds (see holdLoops), their measure without and with them;
