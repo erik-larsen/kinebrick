@@ -1879,23 +1879,26 @@ async function start() {
         };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
-            if (ready === false) return;
+            if (ready === false || !interaction.stillAsked(ask)) return;
             const why = go();
             tell(why && !interaction.motorRunning() ? why : '');
           });
           return text;
         };
         const steps = prepareRow(row);
+        // Reset, or Play on another row, while this one waits (see later): it does not start. Asked
+        // after prepareRow, which may put the model back (Reset) for it.
+        const ask = interaction.askMotor();
         // A row whose check pressed Shift on its control has the pins that press freed (`shift`)
         // freed first, after any first steps, as a user presses Shift on it.
         const shift = () => {
           const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
           if (pins.length) freePins(pins);
         };
-        if (steps) return later(row.shift ? steps.then((ready) => (ready === false ? false : shift())) : steps, 'Doing its first steps…');
+        if (steps) return later(row.shift ? steps.then((ready) => (ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, 'Doing its first steps…');
         if (row.shift) shift();
         if (kin.parentLink(mech.bodyOf[row.control])) return go();
-        return later(pinsToFree(row.control).then((pins) => pins.length && freePins(pins)), 'Finding the pins that hold it…');
+        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       running: () => interaction.motorRunning(),

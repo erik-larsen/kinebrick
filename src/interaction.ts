@@ -129,34 +129,66 @@ export interface Valve {
 
 // What the motor's frames have cost: the time a radian of turn has taken (ms, smoothed: each
 // frame's time in turns, its holds left out, over how far it went, at least MOTOR_LEAST_TURN, so a
-// turn that ran into something at once is no quick one), and the least time a frame of a small
-// turn (MOTOR_SMALL_TURN or less) has taken, the part of a frame's time a smaller turn doesn't save
-// (null: none yet), never forgotten while the motor runs on one Kinematics.
-export type MotorCost = { perRadian: number; least: number | null };
+// turn that ran into something at once is no quick one); the time a frame of a small turn
+// (MOTOR_SMALL_TURN or less) takes, the part of a frame's time a smaller turn doesn't save (null:
+// none yet), the middle one of the last MOTOR_SMALLS (`smalls`), so that neither a cheap frame nor a
+// slow one moves it; the time a frame of the turn the budget gives takes (`usual`, smoothed); how
+// many frames were timed; and whether a frame of all the turn asked has cost no more than twice
+// that (`flat`, see motorSteps), with that frame's turn (`flatTurn`), on one Kinematics. The middle one, not the
+// least: the 42054's boom (function 4) took 20 or 45 ms a frame at any turn, a cheap frame in three,
+// and with the least of them its budget stayed at 30 ms, under its usual frame, so its turn shrank
+// to half a degree a frame and its boom hardly moved in the card test.
+export type MotorCost = { perRadian: number; least: number | null; smalls: number[]; usual: number | null; frames: number; flat: boolean; flatTurn: number };
 const MOTOR_SMALL_TURN = (2 * Math.PI) / 180;
+const MOTOR_SMALLS = 9;
+// Every MOTOR_TRIAL_EVERY frames, once a small turn's time is known, a frame turns all it was asked
+// (see motorSteps).
+const MOTOR_TRIAL_EVERY = 16;
 
-// The cost after one more frame's turn (radians) and time (ms).
-export function costWith(cost: MotorCost | null, turn: number, ms: number): MotorCost {
+// The cost after one more frame's turn (radians) and time (ms); `full`: it turned all it was asked.
+export function costWith(cost: MotorCost | null, turn: number, ms: number, full = false): MotorCost {
   const each = ms / Math.max(Math.abs(turn), MOTOR_LEAST_TURN);
-  const small = Math.abs(turn) <= MOTOR_SMALL_TURN ? ms : null;
-  if (!cost) return { perRadian: each, least: small };
-  return { perRadian: 0.7 * cost.perRadian + 0.3 * each, least: small === null ? cost.least : Math.min(cost.least ?? small, small) };
+  const smalls = Math.abs(turn) <= MOTOR_SMALL_TURN ? [...(cost?.smalls ?? []), ms].slice(-MOTOR_SMALLS) : (cost?.smalls ?? []);
+  const sorted = [...smalls].sort((a, b) => a - b);
+  const least = sorted.length ? sorted[sorted.length >> 1] : null;
+  // All the turn asked in no more than twice a usual frame: turns cost mostly by the frame, not by
+  // the angle. Over two and a half times: they do now.
+  const usual = cost?.flat || full ? (cost?.usual ?? null) : cost?.usual == null ? ms : 0.7 * cost.usual + 0.3 * ms;
+  // Never over half as long again as the budget (see motorSteps): the 8258's boom, 33 ms and 2 ms a
+  // degree, would have gone at 105 ms a frame.
+  const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * (least ?? 0));
+  let flat = cost?.flat ?? false;
+  let flatTurn = cost?.flatTurn ?? 0;
+  if (usual !== null && full && !flat && cost !== null) [flat, flatTurn] = [ms <= Math.min(2 * usual, 1.5 * budget), Math.abs(turn)];
+  else if (usual !== null && flat && ms > Math.min(2.5 * usual, 2 * budget)) flat = false;
+  // A flat frame no longer than a quarter over a usual one lets the next turn a quarter further.
+  else if (usual !== null && flat && ms <= Math.min(1.25 * usual, 1.5 * budget)) flatTurn = Math.max(flatTurn, 1.25 * Math.abs(turn));
+  return { perRadian: cost ? 0.7 * cost.perRadian + 0.3 * each : each, least, smalls, usual, frames: (cost?.frames ?? 0) + 1, flat, flatTurn };
 }
 
 // A frame's turn for the part kept turning, `angle` (radians), split into steps: as far as it
-// turns this frame and the largest step it takes, MOTOR_MAX_STEP. Before any frame is timed, all
-// of it; then as far as fits in the budget at the time a radian has taken, at least
-// MOTOR_LEAST_TURN. The budget is MOTOR_FRAME_BUDGET, or 1.5 times the least time of a small turn
-// where that is longer. Turn by turn this comes to where a frame's time is the budget, the fixed
-// part of it and the part by the angle together; but where the fixed part alone is over the
-// budget, it would shrink to the least turn (the 8258's boom, 33 ms a frame at any angle, went
+// turns this frame and the largest step it takes, MOTOR_MAX_STEP; and whether that is all of it.
+// Before any frame is timed, all of it; then as far as fits in the budget at the time a radian has
+// taken, at least MOTOR_LEAST_TURN. The budget is MOTOR_FRAME_BUDGET, or 1.5 times the time of a
+// small turn where that is longer. Turn by turn this comes to where a frame's time is the budget,
+// the fixed part of it and the part by the angle together; but where the fixed part alone is over
+// the budget, it would shrink to the least turn (the 8258's boom, 33 ms a frame at any angle, went
 // half a degree a frame), so there the frame gives its turn half as long again. The part runs
 // slower than asked, rather than chopping, and what it fell short of isn't made up later.
-export function motorSteps(angle: number, cost: MotorCost | null): { angle: number; maxStep: number } {
-  if (cost === null) return { angle, maxStep: MOTOR_MAX_STEP };
+// Where a frame costs the same at any turn, a smaller turn saves nothing, and frames timed one
+// after another can't tell that from a cost by the angle: so every MOTOR_TRIAL_EVERY frames one
+// turns all it was asked, and where that cost no more than twice a usual frame (`flat`, see
+// costWith) every
+// frame does, as before the budget, till one costs more. The 42054's boom and the 8258's had gone
+// two to five times as far in 6 s with all of it, at as many frames (decision 739's gate).
+export function motorSteps(angle: number, cost: MotorCost | null): { angle: number; maxStep: number; full: boolean } {
+  // No further than the turn that was tried: a longer frame asks a larger turn, which makes a longer
+  // frame (the 42054's went up to 36 degrees in 108 ms a frame).
+  if (cost?.flat) return { angle: Math.sign(angle) * Math.min(Math.abs(angle), cost.flatTurn), maxStep: MOTOR_MAX_STEP, full: false };
+  if (cost === null || (cost.least !== null && cost.frames % MOTOR_TRIAL_EVERY === MOTOR_TRIAL_EVERY - 1)) return { angle, maxStep: MOTOR_MAX_STEP, full: true };
   const budget = Math.max(MOTOR_FRAME_BUDGET, 1.5 * (cost.least ?? 0));
   const fit = Math.max(budget / cost.perRadian, MOTOR_LEAST_TURN);
-  return { angle: Math.sign(angle) * Math.min(Math.abs(angle), fit), maxStep: MOTOR_MAX_STEP };
+  return { angle: Math.sign(angle) * Math.min(Math.abs(angle), fit), maxStep: MOTOR_MAX_STEP, full: Math.abs(angle) <= fit };
 }
 
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
@@ -419,6 +451,12 @@ export function setUpInteraction(s: InteractionSetup) {
   // waits for the next frame.
   let motorRestUntil = 0;
   let motorShiftWaits = false;
+  // Counts the starts asked for (each press of Play or Ctrl-click) and the stops (Reset): a start
+  // that waits for something (the friction pins that hold a motor's output being looked for) goes
+  // on only where nothing has been asked since. Else Reset's motor came up after Reset, the panel's
+  // Play then paused it and its Pause set it going (the 42109's steering and bonnet, unsteady:
+  // Play on the row before had asked for them).
+  let motorAsks = 0;
   let motorOwed = 0; // seconds rested or spent shifting, added to the next turn
   // The air row playing (see AIR_WAIT_MS): its valve, the place it goes to, since when it has waited
   // for the air, and what it has done; `lastAir` keeps the last one's account after it stops.
@@ -1209,6 +1247,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
   function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false): string | null {
+    if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
     part = runBy(part);
@@ -1249,7 +1288,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // turns stiffly in the motor's gearbox, not on a pin (see pinsToFree). Nor any pin for a
       // part that only fails to follow the output: nothing forces it.
       if (!motor || wormLocked || pinsAsked) return why;
+      const ask = motorAsks;
       s.pinsToFree(part).then((pins) => {
+        if (ask !== motorAsks) return;
         if (!pins.length) return tell?.(why);
         s.freePins(pins);
         const again = startMotor(part, seenFrom, clockwise, tell, true, way, together, pushed); // `part` is the output now
@@ -1549,7 +1590,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     if (blocked) turned += timedTurn(angle - turned);
-    motorStepTime = costWith(motorStepTime, turned, turning);
+    motorStepTime = costWith(motorStepTime, turned, turning, steps.full && !blocked);
     if (Math.abs(turned) > 1e-9) motorMoved = true;
     if (Math.abs(turned - angle) > 1e-9) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
@@ -2036,12 +2077,16 @@ export function setUpInteraction(s: InteractionSetup) {
     runMotor, // call every frame with the seconds since the last
     // Reset: the last air row's account goes too (a row stopped by its air keeps it, see runAir).
     stopMotor: () => {
+      motorAsks++;
       lastAir = null;
       setMotor(-1);
     },
     reverseMotor,
     pauseMotor, // (paused): see pauseMotor
     motorPaused: () => motorPaused,
+    // A start asked for (see motorAsks): what it is asked as, and whether nothing was asked since.
+    askMotor: () => ++motorAsks,
+    stillAsked: (ask: number) => ask === motorAsks,
     startMotor, // (part, seenFrom, clockwise): see startMotor
     motorPart: () => motorPart,
     startAir, // (part, valve): see startAir
