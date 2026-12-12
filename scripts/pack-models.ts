@@ -3,7 +3,9 @@
 // primitive it uses into one file, packed/<model>.mpd, so the viewer needs no LDraw
 // parts library: just one file per model (see src/pack.ts). Also writes packed/titles.json, the
 // LDraw title of every part the models use, and packed/models.json, which files each model
-// places are primitives (drawn shapes) and which parts are read as their pieces.
+// places are primitives (drawn shapes) and which parts are read as their pieces, and
+// packed/omr-connections.json, the connection table the viewer reads the OMR's sets with (see
+// scripts/omr-table.ts).
 //
 // For models opened from your own computer, which the viewer packs itself, it also writes
 // packed/primitives.json, which files in the LDraw library are primitives, and
@@ -22,6 +24,7 @@ import { packModel } from '../src/pack.ts';
 import { applyErrata } from '../src/errata.ts';
 import { readErrata } from './load-model.ts';
 import { modelName, omrToPack } from './green.ts';
+import { OMR_TABLE, omrTable, tableText } from './omr-table.ts';
 
 const LDRAW_DIR = 'ldraw';
 const MODELS_DIR = 'models';
@@ -91,6 +94,12 @@ for (const { file, path, base } of sources.filter((s) => only.length === 0 || on
 }
 
 writeFileSync(join(OUT_DIR, 'models.json'), JSON.stringify(models, null, 2) + '\n');
+// The connection table of the sets packed from the OMR's files: the whole library's cut down to
+// what their readings look up (see scripts/omr-table.ts), read by the viewer in place of the whole.
+const library = JSON.parse(readFileSync(join('data', 'library-connections.json'), 'utf-8'));
+const omrTableNow = await omrTable(library, omr.map(modelName).filter((m) => m in models), roles, models);
+writeFileSync(OMR_TABLE, tableText(omrTableNow));
+console.log(`Wrote ${OMR_TABLE}: ${Object.keys(omrTableNow.parts).length} parts`);
 // Packed files of models no longer in models/ or the OMR's list (renamed or removed) go too.
 for (const dir of [OUT_DIR, join(OUT_DIR, 'omr')]) {
   for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.mpd')) : []) {
