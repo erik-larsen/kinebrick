@@ -4,7 +4,9 @@
 // on, or turning without end); pause stops it where it is. One plays at a time: the motor is one,
 // so Play on another row, or a Ctrl-click, stops the first. Reset stops it. Clicking a name points
 // the camera at the mechanism's parts. With Warnings on, the mechanisms Kinebrick can't work yet
-// are listed greyed, without a button.
+// are listed greyed, without a button. Rows with the same control and play (PanelRow.group) share
+// one play state: Play on one shows each of them listed as playing, Pause on one pauses all, and
+// they are one row playing (ruled 2026-12-10).
 
 import type { Panel, PanelRow } from './panel-rows.ts';
 
@@ -31,6 +33,8 @@ export const playable = (panel: Panel, trial: boolean) => (trial ? [...panel.row
 // Fills `element` with the panel's rows; returns what to call when the motor or Warnings change.
 export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): () => void {
   const rows = playable(panel, trial);
+  // Whether two rows share one play state (the same row, or one group).
+  const same = (a: PanelRow, b: PanelRow) => a === b || (a.group?.includes(b.n) ?? false);
   // The row playing (and the part the motor keeps moving for it: a motor's output may be another
   // part than the control), or the row just asked to play, which starts once the motor runs.
   let playing: { row: PanelRow; part: number } | null = null;
@@ -57,7 +61,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     button.title = button.ariaLabel = `Play: ${row.name}`;
     button.onclick = () => {
       for (const other of rows) tell(other, '');
-      if (playing?.row === row) {
+      if (playing && same(playing.row, row)) {
         hooks.pause(!hooks.paused());
         return;
       }
@@ -106,9 +110,10 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     }
     if (playing && (!running || hooks.motorPart() !== playing.part)) playing = null;
     for (const [row, button] of buttons) {
-      const on = playing?.row === row && !hooks.paused();
+      const shared = !!playing && same(playing.row, row);
+      const on = shared && !hooks.paused();
       button.textContent = on ? PAUSE : PLAY;
-      button.classList.toggle('on', playing?.row === row);
+      button.classList.toggle('on', shared);
       button.title = button.ariaLabel = `${on ? 'Pause' : 'Play'}: ${row.name}`;
     }
     const warn = hooks.warnings();

@@ -1,28 +1,45 @@
 {
   "set": "42078-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T13:47:20.899Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:06:00.453Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 945,
+      "load": 2,
+      "fps": {
+        "median": 9,
+        "worst": 3,
+        "longestMs": 483,
+        "pressMs": 75,
+        "steps": 127,
+        "frames": 104,
+        "seconds": 12.1,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 30,
       "runs": [
         {
-          "controlMoved": 4,
+          "controlMoved": 5.6,
           "moves": [
             [
               537,
-              1.3
+              1.9
             ],
             [
               502,
-              1.7
+              2.4
             ],
             [
               512,
-              1.7
+              2.3
             ]
           ],
           "stays": [
@@ -35,22 +52,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 945,
+          "load": 2,
+          "fps": {
+            "median": 9,
+            "worst": 3,
+            "longestMs": 483,
+            "pressMs": 75,
+            "steps": 127,
+            "frames": 104,
+            "seconds": 12.1,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 4.2,
+          "controlMoved": 5.8,
           "moves": [
             [
               537,
-              1.4
+              1.8
             ],
             [
               502,
-              1.7
+              2.4
             ],
             [
               512,
-              1.7
+              2.4
             ]
           ],
           "stays": [
@@ -63,6 +96,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 548,
+          "load": 2.2,
+          "fps": {
+            "median": 9,
+            "worst": 3,
+            "longestMs": 467,
+            "pressMs": 74,
+            "steps": 127,
+            "frames": 102,
+            "seconds": 12.2,
+            "calib": 0.97,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -71,25 +120,42 @@
       "function": 2,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 1630,
+      "load": 1.9,
+      "fps": {
+        "median": 38,
+        "worst": 18,
+        "longestMs": 283,
+        "pressMs": 33,
+        "steps": 276,
+        "frames": 276,
+        "seconds": 8.1,
+        "calib": 0.97,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 34,
       "runs": [
         {
-          "controlMoved": 162.9,
+          "controlMoved": 162,
           "moves": [
             [
               36,
-              147.9
+              170.7
             ],
             [
               42,
-              145.4
+              180
             ],
             [
               324,
-              178.6
+              178.2
             ],
             [
               405,
-              9.2
+              9.9
             ],
             [
               414,
@@ -106,26 +172,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1257,
+          "load": 2.1,
+          "fps": {
+            "median": 38,
+            "worst": 18,
+            "longestMs": 283,
+            "pressMs": 33,
+            "steps": 276,
+            "frames": 276,
+            "seconds": 8.1,
+            "calib": 0.97,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 154.4,
+          "controlMoved": 156.8,
           "moves": [
             [
               36,
-              138.8
+              167.2
             ],
             [
               42,
-              145.9
+              167.2
             ],
             [
               324,
-              173.6
+              179.8
             ],
             [
               405,
-              9.5
+              10
             ],
             [
               414,
@@ -142,6 +224,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1630,
+          "load": 1.9,
+          "fps": {
+            "median": 6,
+            "worst": 0,
+            "longestMs": 1617,
+            "pressMs": 0,
+            "steps": 127,
+            "frames": 139,
+            "seconds": 19.8,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -150,25 +248,74 @@
       "function": 3,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 9656,
+      "load": 2.7,
+      "fps": {
+        "median": 36,
+        "worst": 14,
+        "longestMs": 317,
+        "pressMs": 44,
+        "steps": 180,
+        "frames": 180,
+        "seconds": 5.9,
+        "calib": 0.97,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 29,
       "runs": [
         {
-          "controlMoved": 179.6,
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1257,
+          "load": 2.4,
+          "fps": {
+            "median": 36,
+            "worst": 14,
+            "longestMs": 317,
+            "pressMs": 44,
+            "steps": 180,
+            "frames": 180,
+            "seconds": 5.9,
+            "calib": 0.97,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 175.8,
+          "controlMoved": 174.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 9656,
+          "load": 2.7,
+          "fps": {
+            "median": 36,
+            "worst": 7,
+            "longestMs": 567,
+            "pressMs": 47,
+            "steps": 172,
+            "frames": 172,
+            "seconds": 6.2,
+            "calib": 0.97,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -177,6 +324,23 @@
       "function": 5,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 1412,
+      "load": 2.3,
+      "fps": {
+        "median": 39,
+        "worst": 6,
+        "longestMs": 917,
+        "pressMs": 0,
+        "steps": 227,
+        "frames": 214,
+        "seconds": 6.6,
+        "calib": 0.97,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 19,
       "runs": [
         {
           "controlMoved": 65.6,
@@ -186,16 +350,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 720,
+          "load": 2.6,
+          "fps": {
+            "median": 39,
+            "worst": 6,
+            "longestMs": 917,
+            "pressMs": 0,
+            "steps": 227,
+            "frames": 214,
+            "seconds": 6.6,
+            "calib": 0.97,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 65.2,
+          "controlMoved": 65.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1412,
+          "load": 2.3,
+          "fps": {
+            "median": 34,
+            "worst": 6,
+            "longestMs": 917,
+            "pressMs": 683,
+            "steps": 224,
+            "frames": 210,
+            "seconds": 6.4,
+            "calib": 0.97,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -204,13 +400,30 @@
       "function": 7,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 1467,
+      "load": 2,
+      "fps": {
+        "median": 16,
+        "worst": 8,
+        "longestMs": 550,
+        "pressMs": 36,
+        "steps": 127,
+        "frames": 123,
+        "seconds": 8.1,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 400.2,
+          "controlMoved": 409.8,
           "moves": [
             [
               1890,
-              511.8
+              516.8
             ]
           ],
           "stays": [
@@ -223,14 +436,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1467,
+          "load": 2,
+          "fps": {
+            "median": 16,
+            "worst": 6,
+            "longestMs": 600,
+            "pressMs": 35,
+            "steps": 137,
+            "frames": 133,
+            "seconds": 8.1,
+            "calib": 0.97,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 401.5,
+          "controlMoved": 419.8,
           "moves": [
             [
               1890,
-              513.6
+              529.8
             ]
           ],
           "stays": [
@@ -243,6 +472,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 629,
+          "load": 1.8,
+          "fps": {
+            "median": 16,
+            "worst": 8,
+            "longestMs": 550,
+            "pressMs": 36,
+            "steps": 127,
+            "frames": 123,
+            "seconds": 8.1,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -251,17 +496,34 @@
       "function": 8,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 914,
+      "load": 1.7,
+      "fps": {
+        "median": 16,
+        "worst": 7,
+        "longestMs": 650,
+        "pressMs": 33,
+        "steps": 146,
+        "frames": 140,
+        "seconds": 9,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 259.7,
+          "controlMoved": 274.1,
           "moves": [
             [
               1723,
-              200.6
+              207.3
             ],
             [
               1724,
-              200.6
+              212
             ]
           ],
           "stays": [],
@@ -269,18 +531,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 914,
+          "load": 1.7,
+          "fps": {
+            "median": 14,
+            "worst": 3,
+            "longestMs": 1133,
+            "pressMs": 34,
+            "steps": 127,
+            "frames": 134,
+            "seconds": 9.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 267.4,
+          "controlMoved": 273.8,
           "moves": [
             [
               1723,
-              206.6
+              208.7
             ],
             [
               1724,
-              206.6
+              206
             ]
           ],
           "stays": [],
@@ -288,6 +566,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 822,
+          "load": 1.9,
+          "fps": {
+            "median": 16,
+            "worst": 7,
+            "longestMs": 650,
+            "pressMs": 33,
+            "steps": 146,
+            "frames": 140,
+            "seconds": 9,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -296,25 +590,74 @@
       "function": 11,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 3178,
+      "load": 1.7,
+      "fps": {
+        "median": 11,
+        "worst": 9,
+        "longestMs": 150,
+        "pressMs": 48,
+        "steps": 69,
+        "frames": 69,
+        "seconds": 6.3,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 186.8,
+          "controlMoved": 68.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 830,
+          "load": 1.8,
+          "fps": {
+            "median": 11,
+            "worst": 9,
+            "longestMs": 150,
+            "pressMs": 48,
+            "steps": 69,
+            "frames": 69,
+            "seconds": 6.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 185.9,
+          "controlMoved": 68.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3178,
+          "load": 1.7,
+          "fps": {
+            "median": 12,
+            "worst": 9,
+            "longestMs": 150,
+            "pressMs": 0,
+            "steps": 69,
+            "frames": 70,
+            "seconds": 6.2,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -323,25 +666,74 @@
       "function": 13,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
+      "freezeMs": 3450,
+      "load": 1.6,
+      "fps": {
+        "median": 12,
+        "worst": 0,
+        "longestMs": 1950,
+        "pressMs": 43,
+        "steps": 93,
+        "frames": 105,
+        "seconds": 8.4,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 28,
       "runs": [
         {
-          "controlMoved": 526.6,
+          "controlMoved": 160.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3223,
+          "load": 1.6,
+          "fps": {
+            "median": 12,
+            "worst": 0,
+            "longestMs": 1950,
+            "pressMs": 43,
+            "steps": 93,
+            "frames": 105,
+            "seconds": 8.4,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 171.7,
+          "controlMoved": 158.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 3450,
+          "load": 1.6,
+          "fps": {
+            "median": 9,
+            "worst": 0,
+            "longestMs": 3633,
+            "pressMs": 55,
+            "steps": 97,
+            "frames": 108,
+            "seconds": 10.5,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

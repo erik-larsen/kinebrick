@@ -1,162 +1,53 @@
 {
   "set": "42041-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:52:53.697Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:07:06.245Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42041-1 Race Truck {Reissue}.mpd",
       "verdict": "plays",
+      "freezeMs": 100,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 322,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.99,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 156,
+          "controlMoved": 169.4,
           "moves": [
             [
               153,
-              155.9
+              169.4
             ],
             [
               155,
-              161.4
+              169.4
             ],
             [
               198,
-              160.7
+              179.1
             ],
             [
               202,
-              169.1
+              179.1
             ],
             [
               96,
-              41.8
-            ],
-            [
-              94,
-              6.4
-            ],
-            [
-              95,
-              3.1
-            ],
-            [
-              98,
-              4.5
-            ],
-            [
-              101,
-              9
-            ],
-            [
-              104,
-              3.3
-            ],
-            [
-              107,
-              8.2
-            ],
-            [
-              111,
-              11
-            ],
-            [
-              112,
-              4.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 167.5,
-          "moves": [
-            [
-              153,
-              167.5
-            ],
-            [
-              155,
-              167.5
-            ],
-            [
-              198,
-              174.4
-            ],
-            [
-              202,
-              169.9
-            ],
-            [
-              96,
-              55.9
-            ],
-            [
-              94,
-              8.9
-            ],
-            [
-              95,
-              6.8
-            ],
-            [
-              98,
-              5
-            ],
-            [
-              101,
-              11.7
-            ],
-            [
-              104,
-              4.2
-            ],
-            [
-              107,
-              13.7
-            ],
-            [
-              111,
-              13.2
-            ],
-            [
-              112,
-              4.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 174.1,
-          "moves": [
-            [
-              153,
-              174.1
-            ],
-            [
-              155,
-              168.1
-            ],
-            [
-              198,
-              178.7
-            ],
-            [
-              202,
-              178.7
-            ],
-            [
-              96,
-              149.8
+              178.6
             ],
             [
               94,
@@ -164,11 +55,11 @@
             ],
             [
               95,
-              6.5
+              16.5
             ],
             [
               98,
-              9.8
+              15.1
             ],
             [
               101,
@@ -176,7 +67,7 @@
             ],
             [
               104,
-              9.8
+              16.5
             ],
             [
               107,
@@ -184,11 +75,11 @@
             ],
             [
               111,
-              15
+              15.3
             ],
             [
               112,
-              12.3
+              15.1
             ]
           ],
           "stays": [],
@@ -196,6 +87,180 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 100,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 176.8,
+          "moves": [
+            [
+              153,
+              176.8
+            ],
+            [
+              155,
+              170.8
+            ],
+            [
+              198,
+              178.8
+            ],
+            [
+              202,
+              178.8
+            ],
+            [
+              96,
+              177.9
+            ],
+            [
+              94,
+              16.7
+            ],
+            [
+              95,
+              16.6
+            ],
+            [
+              98,
+              15.2
+            ],
+            [
+              101,
+              15.3
+            ],
+            [
+              104,
+              16.6
+            ],
+            [
+              107,
+              16.7
+            ],
+            [
+              111,
+              15.3
+            ],
+            [
+              112,
+              15.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 62,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 169.2,
+          "moves": [
+            [
+              153,
+              169.2
+            ],
+            [
+              155,
+              169.2
+            ],
+            [
+              198,
+              179.2
+            ],
+            [
+              202,
+              179.2
+            ],
+            [
+              96,
+              178.7
+            ],
+            [
+              94,
+              16.7
+            ],
+            [
+              95,
+              16.4
+            ],
+            [
+              98,
+              15
+            ],
+            [
+              101,
+              15.2
+            ],
+            [
+              104,
+              16.4
+            ],
+            [
+              107,
+              16.7
+            ],
+            [
+              111,
+              15.2
+            ],
+            [
+              112,
+              15
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 65,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 29,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -204,13 +269,30 @@
       "function": 2,
       "model": "omr/42041-1 Race Truck {Reissue}.mpd",
       "verdict": "plays",
+      "freezeMs": 63,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 168,
+          "controlMoved": 178,
           "moves": [
             [
               649,
-              168
+              178
             ]
           ],
           "stays": [
@@ -223,14 +305,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 63,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 172.7,
           "moves": [
             [
               649,
-              168.1
+              172.7
             ]
           ],
           "stays": [
@@ -243,6 +341,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 44,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -251,41 +365,58 @@
       "function": 3,
       "model": "omr/42041-1 Race Truck {Reissue}.mpd",
       "verdict": "plays",
+      "freezeMs": 58,
+      "load": 1.6,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 10,
+        "steps": 318,
+        "frames": 308,
+        "seconds": 5.4,
+        "calib": 0.99,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 84,
+          "controlMoved": 86.1,
           "moves": [
             [
               283,
-              84.4
+              77.5
             ],
             [
               69,
-              84.4
+              77.5
             ],
             [
               71,
-              84.4
+              77.5
             ],
             [
               65,
-              22.9
+              20.9
             ],
             [
               50,
-              40.7
+              37.1
             ],
             [
               55,
-              40.7
+              37.1
             ],
             [
               645,
-              40.7
+              37.1
             ],
             [
               651,
-              40.7
+              37.1
             ]
           ],
           "stays": [
@@ -306,42 +437,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 58,
+          "load": 1.6,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 10,
+            "steps": 318,
+            "frames": 308,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 78.4,
+          "controlMoved": 85.9,
           "moves": [
             [
               283,
-              78.4
+              78.8
             ],
             [
               69,
-              78.4
+              78.8
             ],
             [
               71,
-              78.4
+              78.8
             ],
             [
               65,
-              21.1
+              20.7
             ],
             [
               50,
-              37.5
+              36.7
             ],
             [
               55,
-              37.5
+              36.7
             ],
             [
               645,
-              37.5
+              36.7
             ],
             [
               651,
-              37.5
+              36.7
             ]
           ],
           "stays": [
@@ -362,42 +509,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1.5,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 11,
+            "steps": 319,
+            "frames": 309,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 80.5,
+          "controlMoved": 86.8,
           "moves": [
             [
               283,
-              80.5
+              84
             ],
             [
               69,
-              80.4
+              84
             ],
             [
               71,
-              80.4
+              84
             ],
             [
               65,
-              21.7
+              23.2
             ],
             [
               50,
-              38.5
+              41.2
             ],
             [
               55,
-              38.5
+              41.2
             ],
             [
               645,
-              38.5
+              41.2
             ],
             [
               651,
-              40.1
+              41.2
             ]
           ],
           "stays": [
@@ -418,6 +581,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 54,
+          "load": 1.3,
+          "fps": {
+            "median": 59,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 32,
+            "steps": 323,
+            "frames": 313,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -426,35 +605,100 @@
       "function": 4,
       "model": "omr/42041-1 Race Truck {Reissue}.mpd",
       "verdict": "plays",
+      "freezeMs": 54,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 173.5,
+          "controlMoved": 171.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 54,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.3,
+          "controlMoved": 170.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 161.9,
+          "controlMoved": 174.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 24,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

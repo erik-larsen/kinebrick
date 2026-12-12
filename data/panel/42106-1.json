@@ -1,36 +1,53 @@
 {
   "set": "42106-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:43:53.200Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:30:05.539Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 231,
+      "load": 2.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 333,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 52,
+          "controlMoved": 57.9,
           "moves": [
             [
               84,
-              51.5
+              57.9
             ],
             [
               98,
-              56.3
+              57.9
             ],
             [
               95,
-              15.1
+              15.5
             ],
             [
               89,
-              21.7
+              22.4
             ],
             [
               92,
-              21.7
+              22.4
             ],
             [
               326,
@@ -59,38 +76,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 231,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 335,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 57,
+          "controlMoved": 57.9,
           "moves": [
             [
               84,
-              57
+              57.9
             ],
             [
               98,
-              57
+              57.9
             ],
             [
               95,
-              15.3
+              15.5
             ],
             [
               89,
-              22
+              22.4
             ],
             [
               92,
-              22
+              22.4
             ],
             [
               326,
-              25.1
+              25.5
             ],
             [
               324,
-              25.1
+              25.5
             ]
           ],
           "stays": [
@@ -111,6 +144,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 333,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -119,13 +168,30 @@
       "function": 3,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 61,
+      "load": 2.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 332,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 62.4,
+          "controlMoved": 93.7,
           "moves": [
             [
               2060,
-              419.1
+              589.9
             ]
           ],
           "stays": [
@@ -142,14 +208,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 332,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 74.5,
+          "controlMoved": 93.7,
           "moves": [
             [
               2060,
-              489.6
+              590.3
             ]
           ],
           "stays": [
@@ -166,6 +248,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 329,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -173,72 +271,120 @@
     {
       "function": 4,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
-      "verdict": "does not play",
-      "reason": "a part listed to stay moved (p2060 by 576, p2136 by 545.1); then a part listed to stay moved (p2060 by 573.9, p2136 by 543.1)",
+      "verdict": "plays",
+      "freezeMs": 65,
+      "load": 2.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 6,
+        "steps": 450,
+        "frames": 333,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 407.8,
+          "controlMoved": 8.8,
           "moves": [
             [
               2084,
-              341.4
+              4.8
             ],
             [
               2089,
-              234.9
+              2.4
             ],
             [
               2095,
-              234.9
+              2.4
             ]
           ],
           "stays": [
             [
               2060,
-              576
+              0
             ],
             [
               2136,
-              545.1
+              0
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p2060 by 576, p2136 by 545.1)"
+          "freezeMs": 64,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 6,
+            "steps": 450,
+            "frames": 333,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 406.3,
+          "controlMoved": 8.5,
           "moves": [
             [
               2084,
-              340.2
+              5.6
             ],
             [
               2089,
-              234
+              2.4
             ],
             [
               2095,
-              234
+              2.4
             ]
           ],
           "stays": [
             [
               2060,
-              573.9
+              0
             ],
             [
               2136,
-              543.1
+              0
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a part listed to stay moved (p2060 by 573.9, p2136 by 543.1)"
+          "freezeMs": 65,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 12,
+            "steps": 439,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -246,25 +392,42 @@
       "function": 6,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 70,
+      "load": 2.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 172,
           "moves": [
             [
               2190,
-              174.1
+              172
             ],
             [
               2193,
-              174.1
+              172
             ],
             [
               2189,
-              174.1
+              172
             ],
             [
               2188,
-              174.1
+              172
             ]
           ],
           "stays": [
@@ -281,26 +444,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 64,
+          "load": 2.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.7,
+          "controlMoved": 173.1,
           "moves": [
             [
               2190,
-              173.7
+              173.1
             ],
             [
               2193,
-              173.7
+              173.1
             ],
             [
               2189,
-              173.7
+              179.1
             ],
             [
               2188,
-              173.7
+              179.1
             ]
           ],
           "stays": [
@@ -317,6 +496,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 70,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -325,25 +520,74 @@
       "function": 8,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 57,
+      "load": 2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 1,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 167.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 57,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 1,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -352,9 +596,26 @@
       "function": 10,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
       "verdict": "plays",
+      "freezeMs": 66,
+      "load": 2.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 329,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 132,
+          "controlMoved": 127.2,
           "moves": [],
           "stays": [
             [
@@ -366,10 +627,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 329,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 131.7,
+          "controlMoved": 132.3,
           "moves": [],
           "stays": [
             [
@@ -381,6 +658,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 327,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

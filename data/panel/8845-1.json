@@ -1,21 +1,38 @@
 {
   "set": "8845-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:19:24.354Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:37:15.438Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "models/8845-Dune Buggy.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p170, p103)",
+      "freezeMs": 72,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 321,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 29.7,
+          "controlMoved": 31.1,
           "moves": [
             [
               172,
-              48.8
+              51.2
             ],
             [
               170,
@@ -23,7 +40,7 @@
             ],
             [
               105,
-              14.3
+              14.8
             ],
             [
               103,
@@ -44,14 +61,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 72,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 321,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p170, p103)"
         },
         {
-          "controlMoved": 29.6,
+          "controlMoved": 30.3,
           "moves": [
             [
               172,
-              48.6
+              49.7
             ],
             [
               170,
@@ -59,7 +92,7 @@
             ],
             [
               105,
-              14.3
+              14.5
             ],
             [
               103,
@@ -80,6 +113,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 48,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p170, p103)"
         }
       ]
@@ -88,35 +137,100 @@
       "function": 4,
       "model": "models/8845-Dune Buggy.mpd",
       "verdict": "plays",
+      "freezeMs": 59,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 173.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 46,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.4,
+          "controlMoved": 179.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 59,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 22,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

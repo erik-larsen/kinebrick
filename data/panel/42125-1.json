@@ -1,28 +1,45 @@
 {
   "set": "42125-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T15:06:02.822Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:02:03.624Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd",
       "verdict": "plays",
+      "freezeMs": 1782,
+      "load": 1.8,
+      "fps": {
+        "median": 28,
+        "worst": 23,
+        "longestMs": 333,
+        "pressMs": 45,
+        "steps": 227,
+        "frames": 219,
+        "seconds": 7.7,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 35,
       "runs": [
         {
           "controlMoved": 74.2,
           "moves": [
             [
               441,
-              10
+              19.4
             ],
             [
               339,
-              8.5
+              29.3
             ],
             [
               343,
-              14.4
+              28.8
             ]
           ],
           "stays": [
@@ -35,22 +52,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 467,
+          "load": 1.7,
+          "fps": {
+            "median": 31,
+            "worst": 16,
+            "longestMs": 433,
+            "pressMs": 56,
+            "steps": 237,
+            "frames": 227,
+            "seconds": 8.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 74.1,
+          "controlMoved": 74.2,
           "moves": [
             [
               441,
-              10
+              19.2
             ],
             [
               339,
-              7.4
+              29.2
             ],
             [
               343,
-              10.3
+              28.7
             ]
           ],
           "stays": [
@@ -63,22 +96,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1782,
+          "load": 1.8,
+          "fps": {
+            "median": 28,
+            "worst": 23,
+            "longestMs": 333,
+            "pressMs": 45,
+            "steps": 227,
+            "frames": 219,
+            "seconds": 7.7,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 73.5,
+          "controlMoved": 74.2,
           "moves": [
             [
               441,
-              19.3
+              19.4
             ],
             [
               339,
-              15.3
+              29.3
             ],
             [
               343,
-              23.8
+              29.2
             ]
           ],
           "stays": [
@@ -91,6 +140,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 437,
+          "load": 2,
+          "fps": {
+            "median": 25,
+            "worst": 18,
+            "longestMs": 450,
+            "pressMs": 82,
+            "steps": 235,
+            "frames": 225,
+            "seconds": 8.8,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -99,17 +164,34 @@
       "function": 2,
       "model": "omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd",
       "verdict": "plays",
+      "freezeMs": 1564,
+      "load": 2.1,
+      "fps": {
+        "median": 34,
+        "worst": 31,
+        "longestMs": 117,
+        "pressMs": 41,
+        "steps": 244,
+        "frames": 244,
+        "seconds": 7.2,
+        "calib": 0.98,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 31,
       "runs": [
         {
-          "controlMoved": 177.2,
+          "controlMoved": 166.8,
           "moves": [
             [
               15,
-              171.3
+              154.1
             ],
             [
               165,
-              167.6
+              163.1
             ],
             [
               181,
@@ -126,10 +208,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1564,
+          "load": 2.1,
+          "fps": {
+            "median": 34,
+            "worst": 31,
+            "longestMs": 117,
+            "pressMs": 41,
+            "steps": 244,
+            "frames": 244,
+            "seconds": 7.2,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.7,
+          "controlMoved": 175,
           "moves": [
             [
               15,
@@ -137,35 +235,7 @@
             ],
             [
               165,
-              177.9
-            ],
-            [
-              181,
-              17.6
-            ]
-          ],
-          "stays": [
-            [
-              441,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 180,
-          "moves": [
-            [
-              15,
-              166.2
-            ],
-            [
-              165,
-              172.6
+              167.5
             ],
             [
               181,
@@ -182,6 +252,66 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 120,
+          "load": 2.1,
+          "fps": {
+            "median": 34,
+            "worst": 31,
+            "longestMs": 117,
+            "pressMs": 39,
+            "steps": 239,
+            "frames": 239,
+            "seconds": 7.1,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.9,
+          "moves": [
+            [
+              15,
+              175.3
+            ],
+            [
+              165,
+              172.8
+            ],
+            [
+              181,
+              17.2
+            ]
+          ],
+          "stays": [
+            [
+              441,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 111,
+          "load": 2,
+          "fps": {
+            "median": 33,
+            "worst": 21,
+            "longestMs": 383,
+            "pressMs": 88,
+            "steps": 228,
+            "frames": 228,
+            "seconds": 7.2,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -190,13 +320,30 @@
       "function": 3,
       "model": "omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd",
       "verdict": "plays",
+      "freezeMs": 362,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 162.2,
+          "controlMoved": 169.9,
           "moves": [
             [
               3025,
-              162.2
+              169.9
             ]
           ],
           "stays": [],
@@ -204,14 +351,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 109,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 175.8,
           "moves": [
             [
               3025,
-              174.1
+              175.8
             ]
           ],
           "stays": [],
@@ -219,6 +382,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 362,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -227,35 +406,100 @@
       "function": 6,
       "model": "omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd",
       "verdict": "plays",
+      "freezeMs": 380,
+      "load": 1.7,
+      "fps": {
+        "median": 34,
+        "worst": 32,
+        "longestMs": 117,
+        "pressMs": 41,
+        "steps": 186,
+        "frames": 186,
+        "seconds": 5.5,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 171.2,
+          "controlMoved": 177.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 380,
+          "load": 1.7,
+          "fps": {
+            "median": 34,
+            "worst": 32,
+            "longestMs": 117,
+            "pressMs": 41,
+            "steps": 186,
+            "frames": 186,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 177.9,
+          "controlMoved": 164.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 242,
+          "load": 1.7,
+          "fps": {
+            "median": 34,
+            "worst": 31,
+            "longestMs": 133,
+            "pressMs": 46,
+            "steps": 181,
+            "frames": 181,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 178.4,
+          "controlMoved": 173.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 224,
+          "load": 2,
+          "fps": {
+            "median": 33,
+            "worst": 21,
+            "longestMs": 400,
+            "pressMs": 88,
+            "steps": 173,
+            "frames": 173,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -264,35 +508,100 @@
       "function": 7,
       "model": "omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd",
       "verdict": "plays",
+      "freezeMs": 349,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 55,
+        "longestMs": 67,
+        "pressMs": 28,
+        "steps": 944,
+        "frames": 319,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 56.9,
+          "controlMoved": 55.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 246,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 28,
+            "steps": 944,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 57.7,
+          "controlMoved": 55.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 343,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 83,
+            "pressMs": 32,
+            "steps": 946,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 51.4,
+          "controlMoved": 58.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 349,
+          "load": 1.6,
+          "fps": {
+            "median": 48,
+            "worst": 37,
+            "longestMs": 300,
+            "pressMs": 76,
+            "steps": 801,
+            "frames": 259,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -301,35 +610,100 @@
       "function": 8,
       "model": "omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd",
       "verdict": "plays",
+      "freezeMs": 364,
+      "load": 1.8,
+      "fps": {
+        "median": 35,
+        "worst": 32,
+        "longestMs": 133,
+        "pressMs": 44,
+        "steps": 191,
+        "frames": 191,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 173.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 364,
+          "load": 1.8,
+          "fps": {
+            "median": 34,
+            "worst": 31,
+            "longestMs": 133,
+            "pressMs": 46,
+            "steps": 188,
+            "frames": 188,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168,
+          "controlMoved": 170.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 331,
+          "load": 1.9,
+          "fps": {
+            "median": 35,
+            "worst": 32,
+            "longestMs": 133,
+            "pressMs": 44,
+            "steps": 191,
+            "frames": 191,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.8,
+          "controlMoved": 178.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 356,
+          "load": 1.9,
+          "fps": {
+            "median": 34,
+            "worst": 22,
+            "longestMs": 383,
+            "pressMs": 93,
+            "steps": 174,
+            "frames": 174,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

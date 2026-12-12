@@ -1,36 +1,53 @@
 {
   "set": "8865-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:22:40.273Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:48:13.886Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/8865-Test Car.mpd",
       "verdict": "plays",
+      "freezeMs": 359,
+      "load": 1.1,
+      "fps": {
+        "median": 50,
+        "worst": 48,
+        "longestMs": 217,
+        "pressMs": 38,
+        "steps": 305,
+        "frames": 299,
+        "seconds": 6,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 126.3,
+          "controlMoved": 127.9,
           "moves": [
             [
               287,
-              22
+              22.2
             ],
             [
               423,
-              18.9
+              25.4
             ],
             [
               424,
-              23.6
+              25.2
             ],
             [
               898,
-              19.7
+              26.1
             ],
             [
               902,
-              24.6
+              25.9
             ]
           ],
           "stays": [
@@ -51,74 +68,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 359,
+          "load": 1.1,
+          "fps": {
+            "median": 50,
+            "worst": 48,
+            "longestMs": 217,
+            "pressMs": 38,
+            "steps": 305,
+            "frames": 299,
+            "seconds": 6,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 126,
+          "controlMoved": 127.9,
           "moves": [
             [
               287,
-              17.7
+              22.2
             ],
             [
               423,
-              18.1
+              25.7
             ],
             [
               424,
-              19.2
+              25
             ],
             [
               898,
-              18.9
-            ],
-            [
-              902,
-              20
-            ]
-          ],
-          "stays": [
-            [
-              900,
-              0
-            ],
-            [
-              904,
-              0
-            ],
-            [
-              833,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 127.6,
-          "moves": [
-            [
-              287,
-              20.4
-            ],
-            [
-              423,
-              21.1
-            ],
-            [
-              424,
-              24.5
-            ],
-            [
-              898,
-              21.9
-            ],
-            [
-              902,
               26.7
+            ],
+            [
+              902,
+              26.1
             ]
           ],
           "stays": [
@@ -139,6 +128,82 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 207,
+          "load": 1,
+          "fps": {
+            "median": 48,
+            "worst": 47,
+            "longestMs": 217,
+            "pressMs": 27,
+            "steps": 292,
+            "frames": 286,
+            "seconds": 5.8,
+            "calib": 0.96,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 127.8,
+          "moves": [
+            [
+              287,
+              22.1
+            ],
+            [
+              423,
+              25.2
+            ],
+            [
+              424,
+              25.1
+            ],
+            [
+              898,
+              26.2
+            ],
+            [
+              902,
+              26.1
+            ]
+          ],
+          "stays": [
+            [
+              900,
+              0
+            ],
+            [
+              904,
+              0
+            ],
+            [
+              833,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 176,
+          "load": 1,
+          "fps": {
+            "median": 50,
+            "worst": 44,
+            "longestMs": 200,
+            "pressMs": 47,
+            "steps": 286,
+            "frames": 280,
+            "seconds": 5.7,
+            "calib": 0.96,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -147,41 +212,58 @@
       "function": 2,
       "model": "models/8865-Test Car.mpd",
       "verdict": "plays",
+      "freezeMs": 76,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 30,
+        "steps": 324,
+        "frames": 324,
+        "seconds": 5.4,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 179.3,
+          "controlMoved": 165.1,
           "moves": [
             [
               904,
-              173.3
+              165.1
             ],
             [
               149,
-              176.6
+              165.1
             ],
             [
               175,
-              159.5
+              170.3
             ],
             [
               178,
-              172.2
+              170.3
             ],
             [
               400,
+              165.9
+            ],
+            [
+              514,
+              165.9
+            ],
+            [
+              536,
+              28
+            ],
+            [
+              659,
               172.9
-            ],
-            [
-              514,
-              179
-            ],
-            [
-              536,
-              28.2
-            ],
-            [
-              659,
-              165.5
             ]
           ],
           "stays": [],
@@ -189,77 +271,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 30,
+            "steps": 324,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 178.8,
+          "controlMoved": 172.6,
           "moves": [
             [
               904,
-              174
+              172.6
             ],
             [
               149,
-              180
+              172.6
             ],
             [
               175,
-              133.7
+              178.7
             ],
             [
               178,
-              146.3
+              178.7
             ],
             [
               400,
-              169.3
+              164.6
             ],
             [
               514,
-              177.9
-            ],
-            [
-              536,
-              28.2
-            ],
-            [
-              659,
-              169
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 177.1,
-          "moves": [
-            [
-              904,
-              176.6
-            ],
-            [
-              149,
-              171.9
-            ],
-            [
-              175,
-              174.1
-            ],
-            [
-              178,
-              175.7
-            ],
-            [
-              400,
-              172.4
-            ],
-            [
-              514,
-              164
+              164.6
             ],
             [
               536,
@@ -267,7 +322,7 @@
             ],
             [
               659,
-              171.6
+              164.6
             ]
           ],
           "stays": [],
@@ -275,6 +330,81 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 74,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 29,
+            "steps": 325,
+            "frames": 325,
+            "seconds": 5.5,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 162.2,
+          "moves": [
+            [
+              904,
+              162.2
+            ],
+            [
+              149,
+              167.9
+            ],
+            [
+              175,
+              172
+            ],
+            [
+              178,
+              172
+            ],
+            [
+              400,
+              158.6
+            ],
+            [
+              514,
+              158.6
+            ],
+            [
+              536,
+              27
+            ],
+            [
+              659,
+              158.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 76,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 47,
+            "steps": 324,
+            "frames": 324,
+            "seconds": 5.5,
+            "calib": 0.96,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -283,17 +413,34 @@
       "function": 4,
       "model": "models/8865-Test Car.mpd",
       "verdict": "plays",
+      "freezeMs": 497,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 22,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 177.4,
           "moves": [
             [
               904,
-              174.1
+              177.4
             ],
             [
               150,
-              174.1
+              177.4
             ]
           ],
           "stays": [
@@ -310,18 +457,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 77,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 22,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 177.3,
           "moves": [
             [
               904,
-              168.1
+              177.3
             ],
             [
               150,
-              168.1
+              177.3
             ]
           ],
           "stays": [
@@ -338,6 +501,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 497,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 24,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -347,6 +526,23 @@
       "model": "models/8865-Test Car.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 490,
+      "load": 1.2,
+      "fps": {
+        "median": 22,
+        "worst": 21,
+        "longestMs": 67,
+        "pressMs": 1,
+        "steps": 249,
+        "frames": 126,
+        "seconds": 5.7,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
           "controlMoved": 0,
@@ -356,6 +552,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 490,
+          "load": 1.2,
+          "fps": {
+            "median": 23,
+            "worst": 20,
+            "longestMs": 67,
+            "pressMs": 38,
+            "steps": 248,
+            "frames": 125,
+            "seconds": 5.6,
+            "calib": 0.96,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -366,6 +578,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 76,
+          "load": 1.1,
+          "fps": {
+            "median": 22,
+            "worst": 21,
+            "longestMs": 67,
+            "pressMs": 1,
+            "steps": 249,
+            "frames": 126,
+            "seconds": 5.7,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]

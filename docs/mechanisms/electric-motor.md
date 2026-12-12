@@ -57,7 +57,7 @@ Each detail by the set it first appears in.
 - *PF M:* One M motor raises and lowers the blade: an 8 tooth gear on its shaft drives a 24 tooth clutch gear, then 16 tooth gears up and forward to a worm at the front, which turns the 24 tooth gear on a cross axle; bent liftarms on that axle pull the blade up through links on both sides, and the long yellow push arms pivot on the frame. (works)
 - *PF M:* The other M motor raises and lowers the ripper at the back: an 8 tooth gear on its shaft drives a 24 tooth clutch gear whose shaft runs back through a universal joint to a worm, which turns a 24 tooth gear that swings the ripper's parallel arms up and down. (partly)
 
-**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+**2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
 - *PF XL:* The Power Functions XL motor drives the crane's four functions one at a time: the battery box's switch turns it on, the red lever with a towball handle (on the polarity switch) sets its direction, and two yellow levers on the right of the gearbox choose which function it drives (each lever up or down, or both in the middle for none). (not checked)
 - The four outriggers slide out sideways and back in, driven by the motor through gear racks under them, when the second yellow lever (the one with p169 and p172) is set. (works)
@@ -73,7 +73,7 @@ Each detail by the set it first appears in.
 - With the yellow lever down and the red knob on the side pushed out, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. (works)
 - With the yellow lever down and the red knob pushed in, the motor runs the compressor as in function 9; the knob, pushed in, is the valve’s other setting. (works)
 
-**2012, [9397 Logging Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9397-1)**
+**2012, [9397 Logging Truck](https://erik-larsen.github.io/kinebrick/?model=9397-1%20Logging%20Truck)**
 
 - *PF M:* A Power Functions M motor in the chassis, switched on and reversed with the orange switch on the battery box, drives a gearbox with two driving rings; two change-over levers, one on each side of the chassis behind the cab, choose what it works: the container tipper or the plough lift. (works)
 - With one lever to one side, the motor tips the container frame up and down with the big linear actuator under it. (works)
@@ -89,7 +89,7 @@ Each detail by the set it first appears in.
 
 - *PF:* The optional Power Functions motor and battery box (not in the set) can be fitted under the chassis to drive the gearbox instead of the black side gear. (not checked)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - *PF:* The optional Power Functions motor and battery box (not in the set) can be fitted to drive the gearbox instead of the black side gear. (not checked)
 
@@ -97,7 +97,7 @@ Each detail by the set it first appears in.
 
 - *PF:* With the Power Functions motor fitted (sold separately, 8293), the motor turns the knob's shaft, and the lever chooses bed or crane as before. (not checked)
 
-**2015, [42039 24 Hours Race Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42039-1)**
+**2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car)**
 
 - *PF:* With the Power Functions motor fitted (sold separately), the motor in the nose turns the same drive, and the lever chooses doors or cover as before. (not checked)
 
@@ -175,7 +175,7 @@ Each detail by the set it first appears in.
 - *Control+ L:* Two L motors on the boom swing the stick in and out together: each turns a 16 tooth gear whose axle drives, through a universal joint, one of the two big linear actuators between the boom and the stick; a 16 tooth gear between them keeps the two drives in step. (works)
 - *Control+ L:* An L motor on top of the boom tilts the bucket: a 12 tooth gear on its axle drives a 20 tooth gear and a 16 tooth gear, a row of five 16 tooth gears across the boom, and 12 tooth bevel gears into the two big linear actuators that run from the boom's tip down to the bucket's mount at the end of the stick. (partly)
 
-**2020, [42109 App-Controlled Top Gear Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42109-1)**
+**2020, [42109 App-Controlled Top Gear Rally Car](https://erik-larsen.github.io/kinebrick/?model=42109-1%20App-Controlled%20Top%20Gear%20Rally%20Car)**
 
 - *Control+ XL:* The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend. (works)
 - *Control+ L:* The L motor at the front steers: a 12 tooth gear on its shaft slides the steering rack, which turns both front steering knuckles. (works)

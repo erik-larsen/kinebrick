@@ -1,36 +1,53 @@
 {
   "set": "8820-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:14:55.473Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:26:46.869Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8820-1 Mountain Rambler.mpd",
       "verdict": "plays",
+      "freezeMs": 132,
+      "load": 1.5,
+      "fps": {
+        "median": 59,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 330,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 0.95,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 90.1,
+          "controlMoved": 90.2,
           "moves": [
             [
               55,
-              90.1
+              89.7
             ],
             [
               58,
-              90.1
+              89.7
             ],
             [
               25,
-              16.1
+              16
             ],
             [
               10,
-              23.2
+              23.1
             ],
             [
               11,
-              21.7
+              23.1
             ],
             [
               129,
@@ -63,62 +80,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 83.7,
-          "moves": [
-            [
-              55,
-              83.7
-            ],
-            [
-              58,
-              83.7
-            ],
-            [
-              25,
-              14.9
-            ],
-            [
-              10,
-              21.5
-            ],
-            [
-              11,
-              21.5
-            ],
-            [
-              129,
-              26.2
-            ],
-            [
-              131,
-              26.2
-            ]
-          ],
-          "stays": [
-            [
-              46,
-              0
-            ],
-            [
-              17,
-              0
-            ],
-            [
-              125,
-              0
-            ],
-            [
-              127,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 132,
+          "load": 1.5,
+          "fps": {
+            "median": 59,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 330,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -126,31 +103,31 @@
           "moves": [
             [
               55,
-              90.3
+              78.2
             ],
             [
               58,
-              90.3
+              78.2
             ],
             [
               25,
-              16.1
+              13.9
             ],
             [
               10,
-              23.3
+              20
             ],
             [
               11,
-              23.3
+              20
             ],
             [
               129,
-              28.4
+              24.4
             ],
             [
               131,
-              28.4
+              24.4
             ]
           ],
           "stays": [
@@ -175,6 +152,94 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 63,
+          "load": 1.5,
+          "fps": {
+            "median": 59,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 330,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 90.4,
+          "moves": [
+            [
+              55,
+              89.9
+            ],
+            [
+              58,
+              89.9
+            ],
+            [
+              25,
+              16
+            ],
+            [
+              10,
+              23.1
+            ],
+            [
+              11,
+              23.1
+            ],
+            [
+              129,
+              28.3
+            ],
+            [
+              131,
+              28.3
+            ]
+          ],
+          "stays": [
+            [
+              46,
+              0
+            ],
+            [
+              17,
+              0
+            ],
+            [
+              125,
+              0
+            ],
+            [
+              127,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 53,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 331,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -183,6 +248,23 @@
       "function": 2,
       "model": "omr/8820-1 Mountain Rambler.mpd",
       "verdict": "plays",
+      "freezeMs": 52,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 322,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.95,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 20.6,
@@ -222,30 +304,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 20.7,
+          "controlMoved": 20.6,
           "moves": [
             [
               105,
-              20.7
+              20.6
             ],
             [
               32,
-              28.7
+              28.6
             ],
             [
               30,
-              28.7
+              28.6
             ],
             [
               125,
-              21.5
+              21.4
             ],
             [
               127,
-              21.5
+              21.4
             ]
           ],
           "stays": [
@@ -262,6 +360,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 51,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -270,9 +384,26 @@
       "function": 4,
       "model": "omr/8820-1 Mountain Rambler.mpd",
       "verdict": "plays",
+      "freezeMs": 56,
+      "load": 2.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 19,
+        "pressMs": 12,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 179.6,
           "moves": [],
           "stays": [
             [
@@ -284,10 +415,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 54,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 19,
+            "pressMs": 12,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 178.4,
           "moves": [],
           "stays": [
             [
@@ -299,10 +446,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 56,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 179.5,
           "moves": [],
           "stays": [
             [
@@ -314,6 +477,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 51,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 26,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

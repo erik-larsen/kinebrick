@@ -4,7 +4,7 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 11 works, 6 no, 1 skipped, 2 not checked.
+Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 11 works, 7 no, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| boom | 2012, [9390 Mini Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9390-1) | 1 |
+| boom | 2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck) | 1 |
 | track unit | 2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1) | 1 |
 | hulls | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
 | bucket | 2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1) | 1 |
@@ -56,7 +56,7 @@ Each detail by the set it first appears in.
 
 **1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
 
-- The chute stands fixed beside the baseplate: its two grey pillars and the sloping ramp on top of them don't move. (not checked)
+- The chute stands fixed beside the baseplate: its two grey pillars and the sloping ramp on top of them don't move. (no)
 
 **1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
 
@@ -90,7 +90,7 @@ Each detail by the set it first appears in.
 
 - The bucket is held at a fixed angle on the end of the stick by a grey link; it isn't worked separately. (works)
 
-**2012, [9390 Mini Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9390-1)**
+**2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
 - *boom:* The red boom is fixed to the back of the frame; it doesn't luff or slew. (works)
 

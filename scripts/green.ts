@@ -1,0 +1,131 @@
+// Whether a set is green, and its colour bucket, as the status page shows it (ruled 2026-12-10):
+// every checked function works, its track (if any) is read as a track, and nothing it was seen to
+// do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load,
+// and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
+// decision 739).
+// Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
+// menu (data/working-sets.json, see workingSets below), so that the two agree.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
+export const BAR = 10;
+export const NEAR = 15;
+// Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
+// did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
+export const UNMEASURED_COUNTS_GREEN = false;
+
+// The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
+export type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
+export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
+// The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
+// of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
+// message shows and something moves; `error` where the model did not open or the page failed.
+export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
+// Why a set fails the menu's test, or null where it passes: one line for each row or model that fails.
+export const menuFaults = (menu: Menu | null): string[] | null => {
+  if (!menu || !menu.models.length) return ['not tested from the menu'];
+  const faults = menu.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.rows.filter((r) => !r.passes).map((r) => `${m.model}: ${r.name}: ${r.why}`)]);
+  return faults.length ? faults : null;
+};
+
+// A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second,
+// as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
+export const framesOf = (...all: (Frames | undefined)[]): [number, number, number | null, boolean] | null => {
+  const f = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst)[0];
+  return f ? [f.worst, f.median, f.pressMs, f.loaded] : null;
+};
+
+export type Status = {
+  works: number;
+  partly: number;
+  no: number;
+  share: number | null;
+  // 4 all work, 3 75% to 99% (or all work but held back), 2 50% to 74%, 1 1% to 49%, 0 none, 5 nothing checked.
+  bucket: number;
+  // The functions (by number, and "roll" for the model pushed along the ground) below the bar, near
+  // it, and measured under load; each as [what, worst second, press ms].
+  slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
+  // Whether anything of it has frame figures.
+  measured: boolean;
+  // Why it fails the menu's test (see menuFaults); null where it passes or the test was not asked.
+  menu: string[] | null;
+};
+
+// A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
+// test's (data/panel), the menu's test's (data/menu); the last three may be missing. Without `menu`
+// (not given at all) the menu's test is not asked: so are the sets found that are green but for it,
+// which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null): Status {
+  const results = record.generated?.functions ?? [];
+  const count = (r: string) => results.filter((f) => f.result === r).length;
+  const [works, partly, no] = [count('works'), count('partly'), count('no')];
+  const checked = works + partly + no;
+  const share = checked ? works / checked : null;
+  // The card's frames count only for a row that plays: one that does not is not on the card
+  // (src/panel-rows.ts), so nobody sees its frames.
+  const playFrames = new Map((panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays')).map((f) => [f.function, f.fps]));
+  const all: [string, number, number, number | null, boolean][] = [];
+  for (const f of sweep?.functions ?? []) {
+    const x = framesOf(f.fps, playFrames.get(f.function));
+    if (x) all.push([`fn ${f.function}`, ...x]);
+  }
+  const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
+  if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, roll.loaded]);
+  const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
+  const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => !x[4] && x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
+  const measured = all.length > 0;
+  // A set whose track isn't read as a track is never green, whatever its functions' results; nor one
+  // below the bar (the worst second of a function or of its roll, the press's freeze counted), nor
+  // one whose frames were measured under load, nor (once UNMEASURED_COUNTS_GREEN is off) one with no
+  // frame figure, nor one with a row that fails the menu's test or that was not tested there.
+  const menuWhy = menu === undefined ? null : menuFaults(menu);
+  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null;
+  const bucket = share === null ? 5 : share >= 1 ? (heldBack ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy };
+}
+
+const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
+
+// A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
+// false, without the menu's test (see statusOf).
+export function statusOfSet(set: string, withMenu = true): Status {
+  const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu);
+}
+
+// A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
+export const modelName = (file: string | undefined) => (file ?? '').replace(/^.*\//, '').replace(/\.(ldr|mpd)$/i, '');
+
+// The Working sets menu (ruled 2026-12-10): the viewer's packed models (packed/models.json) that are
+// a model of a green set, sorted. Written to data/working-sets.json beside the status page; the
+// viewer reads it, and every other set model goes under Work in progress.
+export function workingSets(): string[] {
+  const packed = new Set(Object.keys(JSON.parse(readFileSync(join('packed', 'models.json'), 'utf-8'))));
+  const out = new Set<string>();
+  for (const file of readdirSync(join('data', 'sets')).filter((f) => /^\d.*\.json$/.test(f))) {
+    const record: SetRecord = read(join('data', 'sets', file));
+    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set).bucket !== 4) continue;
+    for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model && packed.has(modelName(model))) out.add(modelName(model));
+  }
+  return [...out].sort();
+}
+
+// The OMR's files the viewer packs beside models/ (ruled 2026-12-10, Erik's yes): each green set's
+// omr/ model files, and every file packed so before (data/packed-omr.json), sorted. A set that turns
+// green is packed by the next `npm run pack`; one that stops being green keeps its packed file, and
+// the menu shows it under Work in progress (it leaves data/working-sets.json). The set records keep
+// their "omr/…" model names: no key moves. Green here is without the menu's test, which can only be
+// run on a model that is packed.
+export function omrToPack(): string[] {
+  const files = new Set<string>(read(join('data', 'packed-omr.json')) ?? []);
+  for (const file of readdirSync(join('data', 'sets')).filter((f) => /^\d.*\.json$/.test(f))) {
+    const record: SetRecord = read(join('data', 'sets', file));
+    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set, false).bucket !== 4) continue;
+    for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model?.startsWith('omr/')) files.add(model);
+  }
+  return [...files].sort();
+}

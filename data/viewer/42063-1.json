@@ -1,8 +1,8 @@
 {
   "set": "42063-1",
-  "commit": "9d743e85",
-  "date": "2026-12-10T16:55:46.346Z",
-  "load": 4.8,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:18:05.212Z",
+  "load": 2.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,12 +11,26 @@
     "settle": true
   },
   "parts": 598,
-  "seconds": 65,
+  "seconds": 68,
   "functions": [
     {
       "function": 1,
       "does": "The handlebars steer the front wheel: the whole front fork turns with them.",
       "verdict": "shown",
+      "fps": {
+        "median": 52,
+        "worst": 41,
+        "longestMs": 50,
+        "pressMs": 31,
+        "steps": 597,
+        "frames": 306,
+        "seconds": 5.9,
+        "calib": 0.98,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -26,7 +40,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 23
+        "B": 22
       },
       "stop": null,
       "stops": [],
@@ -134,6 +148,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 52,
+            "worst": 41,
+            "longestMs": 50,
+            "pressMs": 31,
+            "steps": 597,
+            "frames": 306,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -154,8 +182,8 @@
             }
           ],
           "controlWent": [
-            19.96,
-            21.37
+            19.95,
+            21.36
           ],
           "moved": [
             "p386 88517",
@@ -164,11 +192,11 @@
           "went": {
             "p386 88517": [
               0,
-              119.53
+              119.38
             ],
             "p345 32278": [
               16.58,
-              21.37
+              21.36
             ]
           },
           "staysWent": {
@@ -189,6 +217,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 55,
+            "worst": 53,
+            "longestMs": 33,
+            "pressMs": 29,
+            "steps": 428,
+            "frames": 284,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -209,8 +251,8 @@
             }
           ],
           "controlWent": [
-            20.02,
-            21.44
+            20.01,
+            21.42
           ],
           "moved": [
             "p386 88517",
@@ -219,11 +261,11 @@
           "went": {
             "p386 88517": [
               0,
-              39.03
+              39.75
             ],
             "p345 32278": [
-              16.64,
-              21.44
+              16.63,
+              21.42
             ]
           },
           "staysWent": {
@@ -245,28 +287,42 @@
           "control": "p418 32016",
           "judged": "stands",
           "byHand": true,
-          "why": "stopped at 21.37 degrees by hand (178/364, 178/363, ground: p426); kinds fork-steering"
+          "why": "stopped at 21.36 degrees by hand (178/364, 178/363, ground: p426); kinds fork-steering"
         },
         {
           "control": "p419 32016",
           "judged": "stands",
           "byHand": true,
-          "why": "stopped at 21.44 degrees by hand (178/363, 178/364); kinds fork-steering"
+          "why": "stopped at 21.42 degrees by hand (178/363, 178/364); kinds fork-steering"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 26
+      "seconds": 25
     },
     {
       "function": 2,
       "does": "Pushing the bike along turns the boxer engine: the rear wheel's 20 tooth bevel gear turns a 12 tooth bevel gear on a drive shaft that runs forward along the swing arm through two universal joints, and a 20 and 12 tooth gear pair turns the crankshaft, so the two pistons slide in and out of their cylinders on either side of the bike.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msNextCall": 12,
-      "msPerStep": 6,
+      "fps": {
+        "median": 57,
+        "worst": 55,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 295,
+        "frames": 277,
+        "seconds": 4.8,
+        "calib": 1,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 32,
+      "msNextCall": 8,
+      "msPerStep": 5,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -283,9 +339,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 297,
-          "msOneCall": 39,
-          "msNextCall": 12,
+          "ms": 251,
+          "msOneCall": 32,
+          "msNextCall": 8,
           "stops": [],
           "moved": {
             "p83 6589": [
@@ -315,9 +371,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 248,
-          "msOneCall": 8,
-          "msNextCall": 10,
+          "ms": 201,
+          "msOneCall": 7,
+          "msNextCall": 8,
           "stops": [],
           "moved": {
             "p83 6589": [
@@ -349,6 +405,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 57,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 295,
+            "frames": 277,
+            "seconds": 4.8,
+            "calib": 1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -414,9 +484,23 @@
       "function": 3,
       "does": "The front wheel rolls freely.",
       "verdict": "shown",
-      "msOneCall": 41,
-      "msNextCall": 9,
-      "msPerStep": 11,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 226,
+        "frames": 267,
+        "seconds": 4.6,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 38,
+      "msNextCall": 8,
+      "msPerStep": 10,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -433,9 +517,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 513,
-          "msOneCall": 41,
-          "msNextCall": 9,
+          "ms": 440,
+          "msOneCall": 38,
+          "msNextCall": 8,
           "stops": [],
           "moved": {}
         },
@@ -444,9 +528,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 225,
-          "msOneCall": 8,
-          "msNextCall": 9,
+          "ms": 198,
+          "msOneCall": 7,
+          "msNextCall": 8,
           "stops": [],
           "moved": {}
         }
@@ -457,6 +541,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 226,
+            "frames": 267,
+            "seconds": 4.6,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -495,6 +593,20 @@
       "function": 4,
       "does": "The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 56.5,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 47,
+        "frames": 102,
+        "seconds": 1.8,
+        "calib": 0.98,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -564,6 +676,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 56.5,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 47,
+            "frames": 102,
+            "seconds": 1.8,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -609,12 +735,26 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 7
+      "seconds": 6
     },
     {
       "function": 5,
       "does": "The rear wheel has suspension: it rides on a swing arm pivoted under the seat, with a shock absorber between the swing arm and the frame.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.8,
+        "worst": 55.7,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 50,
+        "frames": 104,
+        "seconds": 1.8,
+        "calib": 0.97,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -684,6 +824,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 55.7,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 50,
+            "frames": 104,
+            "seconds": 1.8,
+            "calib": 0.97,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -746,7 +900,30 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 7
+      "seconds": 6
     }
-  ]
+  ],
+  "roll": {
+    "part": 210,
+    "name": "22961.dat",
+    "way": [
+      -0.893,
+      0.451
+    ],
+    "median": 60,
+    "worst": 55,
+    "longestMs": 33,
+    "pressMs": 19,
+    "steps": 235,
+    "frames": 249,
+    "seconds": 4.2,
+    "calib": 0.98,
+    "load": 2.6,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 57.192,
+    "caughtUp": true,
+    "ms": 4230
+  }
 }

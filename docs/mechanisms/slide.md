@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | outriggers | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 1 |
 | gravity chute | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
-| hip rods | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
+| hip rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | inner boom | 2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1) | 1 |
 | seats | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 1 |
 | tool tray | 2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1) | 1 |
@@ -40,7 +40,7 @@ Each detail by the set it first appears in.
 
 - *gravity chute:* Pieces set on the sloping chute slide down to the stop at its foot, where the gripper picks them up and drops them in the box. (skipped)
 
-**2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1)**
+**2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
 - *hip rods:* A grey rod hangs from each hip's round plate down the front of the thigh, sliding through a guide above the knee as the leg bends. (not checked)
 

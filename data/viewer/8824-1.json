@@ -1,8 +1,8 @@
 {
   "set": "8824-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:55:54.687Z",
-  "load": 3.5,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:28:08.098Z",
+  "load": 1.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 185,
-  "seconds": 55,
+  "seconds": 59,
   "functions": [
     {
       "function": 1,
       "does": "The black wheel on top of the cabin steers: an 8 tooth gear at the foot of its shaft turns a 24 tooth gear on the upright steering column at the stern, which swivels the rear wheels below and, through two toothed toggle joints, the propeller above.",
       "verdict": "shown",
-      "msOneCall": 6,
+      "fps": {
+        "median": 59.9,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 220,
+        "frames": 242,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 7,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 32,
-          "msOneCall": 6,
+          "ms": 30,
+          "msOneCall": 7,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -72,7 +86,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 14,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -110,6 +124,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 220,
+            "frames": 242,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -179,8 +207,22 @@
       "function": 2,
       "does": "Rolling the hovercraft on its front wheels spins the propeller: a bevel gear on the front wheels' axle turns a lengthwise shaft, whose crown gear turns an upright shaft with two 16 tooth gears; those drive a chain of 16 tooth clutch gears riding free on the steering knob's shaft and on the steering column, and the last one turns the crown gear on the propeller's shaft.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 297,
+        "frames": 241,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 7,
-      "msNextCall": 2,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -198,9 +240,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 30,
+          "ms": 29,
           "msOneCall": 7,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p48 3707": [
@@ -226,7 +268,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
+          "ms": 17,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -254,9 +296,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
+          "ms": 17,
           "msOneCall": 1,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p48 3707": [
@@ -282,7 +324,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
+          "ms": 15,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -312,6 +354,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 297,
+            "frames": 241,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -370,6 +426,20 @@
           "seen": true,
           "cameraTurns": 4,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 208,
+            "frames": 242,
+            "seconds": 4,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -424,13 +494,27 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 22
     },
     {
       "function": 3,
       "does": "The two rear wheels roll freely under the steering column.",
       "verdict": "shown",
-      "msOneCall": 7,
+      "fps": {
+        "median": 59.9,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 185,
+        "frames": 241,
+        "seconds": 4,
+        "calib": 0.97,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 6,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -449,8 +533,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 33,
-          "msOneCall": 7,
+          "ms": 29,
+          "msOneCall": 6,
           "msNextCall": 1,
           "stops": [],
           "moved": {}
@@ -460,7 +544,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 21,
+          "ms": 18,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -471,7 +555,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 18,
+          "ms": 16,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -482,7 +566,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
+          "ms": 16,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -495,6 +579,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 337,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -531,6 +629,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 185,
+            "frames": 241,
+            "seconds": 4,
+            "calib": 0.97,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -565,5 +677,28 @@
       ],
       "seconds": 22
     }
-  ]
+  ],
+  "roll": {
+    "part": 169,
+    "name": "2717.dat",
+    "way": [
+      0.859,
+      -0.512
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 50,
+    "pressMs": 12,
+    "steps": 1,
+    "frames": 241,
+    "seconds": 4.1,
+    "calib": 0.97,
+    "load": 2.4,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 323.429,
+    "caughtUp": true,
+    "ms": 4051
+  }
 }

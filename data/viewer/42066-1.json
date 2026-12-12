@@ -1,8 +1,8 @@
 {
   "set": "42066-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:17:23.548Z",
-  "load": 5.8,
+  "commit": "67f2a990",
+  "date": "2026-12-12T08:16:09.021Z",
+  "load": 3.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,20 +11,34 @@
     "settle": true
   },
   "parts": 1140,
-  "seconds": 147,
+  "seconds": 140,
   "functions": [
     {
       "function": 1,
       "does": "The M motor, switched on at the battery box, runs a gearbox with two outputs; the two red levers on top of the fuselage, behind the cockpit, each connect one output forwards, backwards or not at all. Inside, the motor's 8 tooth gear drives a 24 tooth clutch gear, whose 12 tooth gear turns a 20 tooth gear on a long shaft down to two 16 tooth gears on each output axle, one turning each way; a driving ring on each output axle, slid by its lever, picks one.",
       "verdict": "shown",
-      "msOneCall": 103,
-      "msNextCall": 21,
-      "msPerStep": 7,
+      "fps": {
+        "median": 59,
+        "worst": 56,
+        "longestMs": 33,
+        "pressMs": 32,
+        "steps": 238,
+        "frames": 273,
+        "seconds": 4.7,
+        "calib": 0.99,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 88,
+      "msNextCall": 19,
+      "msPerStep": 5,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 20,
+        "reach": 17,
         "A": 1,
         "B": 10
       },
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 387,
-          "msOneCall": 103,
-          "msNextCall": 20,
+          "ms": 311,
+          "msOneCall": 88,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p135 76019": [
@@ -64,9 +78,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 269,
-          "msOneCall": 27,
-          "msNextCall": 21,
+          "ms": 209,
+          "msOneCall": 22,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p135 76019": [
@@ -94,6 +108,20 @@
           "seen": true,
           "cameraTurns": 24,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 56,
+            "longestMs": 33,
+            "pressMs": 32,
+            "steps": 238,
+            "frames": 273,
+            "seconds": 4.7,
+            "calib": 0.99,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -148,25 +176,39 @@
           "stops": []
         }
       ],
-      "seconds": 34
+      "seconds": 31
     },
     {
       "function": 2,
       "does": "With the right lever set, the motor raises and lowers the landing gear: a worm on the right output turns a 24 tooth gear whose arms push links that fold the two main legs up into the wings, and a long rod forward folds the nose leg up into the nose.",
       "verdict": "shown",
+      "fps": {
+        "median": 33,
+        "worst": 27,
+        "longestMs": 150,
+        "pressMs": 36,
+        "steps": 443,
+        "frames": 523,
+        "seconds": 13.9,
+        "calib": 0.99,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "decidedBy": [
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p499 11478 turned 0.29 degrees, 0.259 predicted (rate 0.0073, turn -0.619)"
       ],
-      "msOneCall": 98,
-      "msNextCall": 141,
-      "msPerStep": 85,
+      "msOneCall": 86,
+      "msNextCall": 87,
+      "msPerStep": 69,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 1,
         "reach": 1,
-        "A": 5,
-        "B": 21
+        "A": 4,
+        "B": 19
       },
       "stop": {
         "control": "p1116 4716",
@@ -186,9 +228,9 @@
           "way": 1,
           "asked": 3.1,
           "went": 3.1,
-          "ms": 3613,
-          "msOneCall": 98,
-          "msNextCall": 101,
+          "ms": 2901,
+          "msOneCall": 86,
+          "msNextCall": 87,
           "stops": [],
           "moved": {
             "p158 3648b": [
@@ -222,9 +264,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.619,
-          "ms": 1468,
-          "msOneCall": 45,
-          "msNextCall": 141,
+          "ms": 1192,
+          "msOneCall": 43,
+          "msNextCall": 85,
           "stops": [
             "497/507"
           ],
@@ -262,6 +304,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 33,
+            "worst": 27,
+            "longestMs": 150,
+            "pressMs": 36,
+            "steps": 443,
+            "frames": 523,
+            "seconds": 13.9,
+            "calib": 0.99,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -339,15 +395,29 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 31
+      "seconds": 28
     },
     {
       "function": 4,
       "does": "The black knob on top of the fuselage between the tail fins turns both red rudders together: it turns a cross block whose two steering links push the rudders' arms.",
       "verdict": "shown",
-      "msOneCall": 89,
-      "msNextCall": 9,
-      "msPerStep": 61,
+      "fps": {
+        "median": 54,
+        "worst": 51,
+        "longestMs": 67,
+        "pressMs": 17,
+        "steps": 69,
+        "frames": 264,
+        "seconds": 4.9,
+        "calib": 1.04,
+        "load": 3.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 55,
+      "msNextCall": 6,
+      "msPerStep": 47,
       "time": {
         "open": 3,
         "collisions": 0,
@@ -375,9 +445,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.253,
-          "ms": 467,
-          "msOneCall": 89,
-          "msNextCall": 9,
+          "ms": 346,
+          "msOneCall": 55,
+          "msNextCall": 6,
           "stops": [
             "1184/1192"
           ],
@@ -405,9 +475,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.253,
-          "ms": 363,
-          "msOneCall": 10,
-          "msNextCall": 7,
+          "ms": 272,
+          "msOneCall": 5,
+          "msNextCall": 5,
           "stops": [
             "1218/1226"
           ],
@@ -437,6 +507,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 54,
+            "worst": 51,
+            "longestMs": 67,
+            "pressMs": 17,
+            "steps": 69,
+            "frames": 264,
+            "seconds": 4.9,
+            "calib": 1.04,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -460,7 +544,7 @@
           ],
           "controlWent": [
             0,
-            14.04
+            14.54
           ],
           "moved": [
             "p1157 2739a",
@@ -469,16 +553,16 @@
           ],
           "went": {
             "p1157 2739a": [
-              17.8,
-              6.76
+              18.43,
+              7.19
             ],
             "p1193 40490": [
-              9.68,
-              28.01
+              10.09,
+              29.23
             ],
             "p1227 40490": [
-              9.68,
-              28.01
+              10.09,
+              29.22
             ]
           },
           "staysWent": {
@@ -511,16 +595,30 @@
       "function": 6,
       "does": "The two main wheels and the twin nose wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 118,
-      "msNextCall": 27,
-      "msPerStep": 6,
+      "fps": {
+        "median": 51,
+        "worst": 42,
+        "longestMs": 50,
+        "pressMs": 40,
+        "steps": 804,
+        "frames": 352,
+        "seconds": 6.8,
+        "calib": 0.99,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 97,
+      "msNextCall": 23,
+      "msPerStep": 5,
       "time": {
-        "open": 6,
+        "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 2,
-        "A": 2,
-        "B": 35
+        "A": 1,
+        "B": 33
       },
       "stop": null,
       "stops": [],
@@ -530,9 +628,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 360,
-          "msOneCall": 118,
-          "msNextCall": 27,
+          "ms": 290,
+          "msOneCall": 97,
+          "msNextCall": 23,
           "stops": [],
           "moved": {}
         },
@@ -541,20 +639,20 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 237,
-          "msOneCall": 23,
-          "msNextCall": 25,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p412 55982",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 215,
+          "ms": 195,
           "msOneCall": 22,
-          "msNextCall": 26,
+          "msNextCall": 22,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p412 55982",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 174,
+          "msOneCall": 20,
+          "msNextCall": 22,
           "stops": [],
           "moved": {}
         },
@@ -563,9 +661,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 245,
-          "msOneCall": 27,
-          "msNextCall": 23,
+          "ms": 171,
+          "msOneCall": 18,
+          "msNextCall": 22,
           "stops": [],
           "moved": {}
         },
@@ -574,9 +672,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 205,
-          "msOneCall": 21,
-          "msNextCall": 23,
+          "ms": 172,
+          "msOneCall": 18,
+          "msNextCall": 22,
           "stops": [],
           "moved": {}
         },
@@ -585,9 +683,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 198,
-          "msOneCall": 19,
-          "msNextCall": 23,
+          "ms": 169,
+          "msOneCall": 18,
+          "msNextCall": 21,
           "stops": [],
           "moved": {}
         }
@@ -598,6 +696,20 @@
           "seen": true,
           "cameraTurns": 3,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 54,
+            "longestMs": 33,
+            "pressMs": 34,
+            "steps": 446,
+            "frames": 305,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -634,6 +746,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 35,
+            "steps": 237,
+            "frames": 264,
+            "seconds": 4.5,
+            "calib": 1.01,
+            "load": 4.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -670,6 +796,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 51,
+            "worst": 42,
+            "longestMs": 50,
+            "pressMs": 40,
+            "steps": 804,
+            "frames": 352,
+            "seconds": 6.8,
+            "calib": 0.99,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -702,12 +842,26 @@
           "stops": []
         }
       ],
-      "seconds": 45
+      "seconds": 42
     },
     {
       "function": 7,
       "does": "The canopy lifts by hand.",
       "verdict": "shown",
+      "fps": {
+        "median": 44,
+        "worst": 33,
+        "longestMs": 50,
+        "pressMs": 26,
+        "steps": 45,
+        "frames": 512,
+        "seconds": 11.4,
+        "calib": 0.99,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -717,7 +871,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 20
+        "B": 17
       },
       "stop": null,
       "stops": [],
@@ -769,6 +923,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 44,
+            "worst": 33,
+            "longestMs": 50,
+            "pressMs": 26,
+            "steps": 45,
+            "frames": 512,
+            "seconds": 11.4,
+            "calib": 0.99,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -815,7 +983,6 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 22,
       "stopsJudged": [
         {
           "control": "p994 32192",
@@ -827,7 +994,31 @@
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
-      }
+      },
+      "seconds": 19
     }
-  ]
+  ],
+  "roll": {
+    "part": 654,
+    "name": "11954.dat",
+    "way": [
+      -0.872,
+      0.49
+    ],
+    "median": 60,
+    "worst": 30,
+    "longestMs": 433,
+    "pressMs": 442,
+    "steps": 121,
+    "frames": 301,
+    "seconds": 5.5,
+    "calib": 1.02,
+    "load": 3.8,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 0.998,
+    "caughtUp": true,
+    "ms": 5516
+  }
 }

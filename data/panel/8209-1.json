@@ -1,32 +1,81 @@
 {
   "set": "8209-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T15:56:35.852Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:46:07.221Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 3,
       "model": "omr/8209-1 Future F1.mpd",
       "verdict": "plays",
+      "freezeMs": 56,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 1,
+        "steps": 315,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 179.3,
+          "controlMoved": 172.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 32,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 1,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 171.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 56,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,40 +1,57 @@
 {
   "set": "42024-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T11:31:00.357Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T10:47:14.799Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42024-1 Container Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 383,
+      "load": 1.9,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 67,
+        "pressMs": 40,
+        "steps": 323,
+        "frames": 311,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 72.4,
+          "controlMoved": 72.3,
           "moves": [
             [
               462,
-              72.4
+              70
             ],
             [
               439,
-              72.4
+              70
             ],
             [
               436,
-              72.4
+              70
             ],
             [
               249,
-              19.4
+              18.8
             ],
             [
               223,
-              28.1
+              27.2
             ],
             [
               224,
-              28.1
+              27.2
             ]
           ],
           "stays": [
@@ -47,34 +64,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 220,
+          "load": 1.9,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 40,
+            "steps": 323,
+            "frames": 311,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 71.1,
+          "controlMoved": 68.3,
           "moves": [
             [
               462,
-              51.5
+              65.3
             ],
             [
               439,
-              47.3
+              65.3
             ],
             [
               436,
-              47.3
+              65.3
             ],
             [
               249,
-              12.6
+              17.5
             ],
             [
               223,
-              18.1
+              25.2
             ],
             [
               224,
-              18.1
+              25.2
             ]
           ],
           "stays": [
@@ -87,6 +120,366 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 383,
+          "load": 1.9,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 27,
+            "steps": 320,
+            "frames": 308,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 71.8,
+          "moves": [
+            [
+              462,
+              72.3
+            ],
+            [
+              439,
+              67.3
+            ],
+            [
+              436,
+              67.3
+            ],
+            [
+              249,
+              18
+            ],
+            [
+              223,
+              26
+            ],
+            [
+              224,
+              26
+            ]
+          ],
+          "stays": [
+            [
+              610,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 144,
+          "load": 1.9,
+          "fps": {
+            "median": 57,
+            "worst": 51,
+            "longestMs": 100,
+            "pressMs": 0,
+            "steps": 322,
+            "frames": 310,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42024-1 Container Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 177,
+      "load": 1.9,
+      "fps": {
+        "median": 57,
+        "worst": 52,
+        "longestMs": 133,
+        "pressMs": 5,
+        "steps": 321,
+        "frames": 310,
+        "seconds": 5.5,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
+      "runs": [
+        {
+          "controlMoved": 177.4,
+          "moves": [
+            [
+              579,
+              177.4
+            ],
+            [
+              555,
+              177.4
+            ],
+            [
+              562,
+              177
+            ],
+            [
+              547,
+              177
+            ],
+            [
+              570,
+              177
+            ],
+            [
+              611,
+              4.1
+            ],
+            [
+              815,
+              20.8
+            ],
+            [
+              825,
+              20.8
+            ]
+          ],
+          "stays": [
+            [
+              308,
+              0
+            ],
+            [
+              309,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 133,
+          "load": 1.9,
+          "fps": {
+            "median": 57,
+            "worst": 52,
+            "longestMs": 133,
+            "pressMs": 5,
+            "steps": 321,
+            "frames": 310,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 178,
+          "moves": [
+            [
+              579,
+              178
+            ],
+            [
+              555,
+              178
+            ],
+            [
+              562,
+              174.1
+            ],
+            [
+              547,
+              174.1
+            ],
+            [
+              570,
+              174.1
+            ],
+            [
+              611,
+              4.1
+            ],
+            [
+              815,
+              21.1
+            ],
+            [
+              825,
+              20.9
+            ]
+          ],
+          "stays": [
+            [
+              308,
+              0
+            ],
+            [
+              309,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 177,
+          "load": 1.9,
+          "fps": {
+            "median": 57,
+            "worst": 52,
+            "longestMs": 67,
+            "pressMs": 6,
+            "steps": 333,
+            "frames": 322,
+            "seconds": 5.7,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42024-1 Container Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 87,
+      "load": 2,
+      "fps": {
+        "median": 60,
+        "worst": 52,
+        "longestMs": 83,
+        "pressMs": 7,
+        "steps": 334,
+        "frames": 327,
+        "seconds": 5.6,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 174.5,
+          "moves": [
+            [
+              546,
+              170.7
+            ],
+            [
+              584,
+              173.3
+            ],
+            [
+              656,
+              173.3
+            ],
+            [
+              308,
+              17.3
+            ],
+            [
+              309,
+              17.3
+            ]
+          ],
+          "stays": [
+            [
+              815,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 87,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 83,
+            "pressMs": 7,
+            "steps": 334,
+            "frames": 327,
+            "seconds": 5.6,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 177.3,
+          "moves": [
+            [
+              546,
+              175.5
+            ],
+            [
+              584,
+              174.5
+            ],
+            [
+              656,
+              164.6
+            ],
+            [
+              308,
+              17
+            ],
+            [
+              309,
+              17
+            ]
+          ],
+          "stays": [
+            [
+              815,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 70,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 83,
+            "pressMs": 7,
+            "steps": 329,
+            "frames": 322,
+            "seconds": 5.6,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

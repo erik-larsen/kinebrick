@@ -8,15 +8,15 @@ Each kind by the year it first appears, the newest last.
 
 | Year | Kind | Family | First in |
 |---|---|---|---|
-| 1977 | [Rack and pinion steering](rack-steering.md) | Steering | [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1), [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1) |
-| 1977 | [Power take-off](power-take-off.md) | Drivetrain | [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1) |
-| 1977 | [Rack and pinion](rack-and-pinion.md) | Moving and lifting | [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) |
-| 1977 | [Three-point hitch](three-point-hitch.md) | Moving and lifting | [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1) |
+| 1977 | [Rack and pinion steering](rack-steering.md) | Steering | [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift), [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor) |
+| 1977 | [Power take-off](power-take-off.md) | Drivetrain | [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor) |
+| 1977 | [Rack and pinion](rack-and-pinion.md) | Moving and lifting | [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) |
+| 1977 | [Three-point hitch](three-point-hitch.md) | Moving and lifting | [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor) |
 | 1977 | [Driven rotor](driven-rotor.md) | Engines and aircraft | [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter) |
 | 1977 | [Rotor blade pitch](rotor-pitch.md) | Engines and aircraft | [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter) |
-| 1977 | [Free wheels](free-wheels.md) | Simple motions | [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1), [851 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=851-1) |
+| 1977 | [Free wheels](free-wheels.md) | Simple motions | [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift), [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor) |
 | 1977 | [Rigid](rigid.md) | Not mechanisms | [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter) |
-| 1977 | [For show](for-show.md) | Not mechanisms | [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) |
+| 1977 | [For show](for-show.md) | Not mechanisms | [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) |
 | 1978 | [Sliding-gear gearbox](sliding-gear-gearbox.md) | Gearboxes | [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis) |
 | 1978 | [Winch](winch.md) | Moving and lifting | [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) |
 | 1978 | [Turntable](turntable.md) | Moving and lifting | [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) |
@@ -46,27 +46,27 @@ Each kind by the year it first appears, the newest last.
 | 1989 | [Slip clutch](slip-clutch.md) | Drivetrain | [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set) |
 | 1989 | [Electric motor](electric-motor.md) | Power | [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set) |
 | 1990 | [Multi-axle steering](multi-axle-steering.md) | Steering | [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) |
-| 1991 | [Fork steering](fork-steering.md) | Steering | [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1), [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
+| 1991 | [Fork steering](fork-steering.md) | Steering | [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer), [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Telescopic fork](telescopic-fork.md) | Suspension | [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Push-pull cable](push-pull-cable.md) | Moving and lifting | [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1) |
 | 1992 | [Function selector](function-selector.md) | Gearboxes | [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1) |
-| 1993 | [Swivelling axle steering](swivel-axle-steering.md) | Steering | [8824 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8824-1) |
+| 1993 | [Swivelling axle steering](swivel-axle-steering.md) | Steering | [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) |
 | 1994 | [Driving-ring gearbox](driving-ring-gearbox.md) | Gearboxes | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
 | 1994 | [Pop-up headlights](pop-up-headlights.md) | Moving and lifting | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
 | 1998 | [Swinging idler clutch](swinging-idler-clutch.md) | Drivetrain | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1) |
 | 1998 | [Scissor linkage](scissor-linkage.md) | Moving and lifting | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 1998 | [Pull-back motor](pull-back-motor.md) | Power | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) |
 | 1998 | [Stored-energy launcher](launcher.md) | Power | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
-| 1998 | [Friction brake](friction-brake.md) | Holding | [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1), [8218 Trike Tourer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8218-1) |
+| 1998 | [Friction brake](friction-brake.md) | Holding | [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1), [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer) |
 | 1998 | [Catch](catch.md) | Holding | [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
-| 2000 | [Accessory](accessory.md) | Not mechanisms | [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) |
+| 2000 | [Accessory](accessory.md) | Not mechanisms | [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) |
 | 2001 | [Articulated steering](articulated-steering.md) | Steering | [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1) |
 | 2005 | [Telescopic mast](telescopic-mast.md) | Moving and lifting | [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1) |
 | 2006 | [Linkage steering](linkage-steering.md) | Steering | [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1) |
 | 2007 | [Skid steering](skid-steering.md) | Steering | [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) |
 | 2007 | [Bogie](bogie.md) | Suspension | [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) |
 | 2007 | [Remote control](remote-control.md) | Power | [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) |
-| 2009 | [Linear actuator](linear-actuator.md) | Moving and lifting | [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1), [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1) |
+| 2009 | [Linear actuator](linear-actuator.md) | Moving and lifting | [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1), [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) |
 | 2011 | [Sprung live axle](sprung-axle.md) | Suspension | [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1) |
 | 2011 | [Portal axle](portal-axle.md) | Drivetrain | [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) |
 | 2012 | [Swing wings](swing-wing.md) | Engines and aircraft | [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1) |
@@ -77,11 +77,11 @@ Each kind by the year it first appears, the newest last.
 | 2016 | [Rotary tool](rotary-tool.md) | Moving and lifting | [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) |
 | 2016 | [Conveyor](conveyor.md) | Moving and lifting | [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) |
 | 2017 | [Rudder](rudder.md) | Steering | [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) |
-| 2017 | [Telelever](telelever.md) | Suspension | [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1) |
+| 2017 | [Telelever](telelever.md) | Suspension | [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) |
 | 2017 | [Removable part](removable.md) | Not mechanisms | [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) |
 | 2018 | [Hook lift](hook-lift.md) | Moving and lifting | [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) |
 | 2019 | [Oscillating chassis](oscillating-chassis.md) | Suspension | [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) |
-| 2019 | [Track suspension](track-suspension.md) | Suspension | [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1) |
+| 2019 | [Track suspension](track-suspension.md) | Suspension | [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) |
 | 2019 | [Planetary hub](planetary-hub.md) | Drivetrain | [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) |
 | 2021 | [Differential lock](differential-lock.md) | Drivetrain | [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1) |
 | 2021 | [Track tensioner](track-tensioner.md) | Drivetrain | [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1) |
@@ -210,7 +210,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Rigid](rigid.md) | 20 | 1977 | 3 | 4 | 8 | 1 | 2 | 2 | 11 works, 6 no, 1 skipped, 2 not checked |
+| [Rigid](rigid.md) | 20 | 1977 | 3 | 4 | 8 | 1 | 2 | 2 | 11 works, 7 no, 1 skipped, 1 not checked |
 | [For show](for-show.md) | 36 | 1977 | 2 |  | 2 | 9 | 19 | 4 | 26 works, 2 no, 1 skipped, 7 not checked |
 | [Driven detail](driven-detail.md) | 4 | 1986 |  | 1 |  |  | 2 | 1 | 4 works |
 | [Accessory](accessory.md) | 12 | 2000 |  |  |  | 2 | 8 | 2 | 1 works, 2 partly, 1 skipped, 8 not checked |

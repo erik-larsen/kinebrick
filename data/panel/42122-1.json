@@ -1,14 +1,67 @@
 {
   "set": "42122-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T15:01:25.039Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:56:53.048Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42122-1 Jeep Wrangler.mpd",
       "verdict": "plays",
+      "freezeMs": 175,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 393,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
+        {
+          "controlMoved": 9,
+          "moves": [
+            [
+              122,
+              8.9
+            ]
+          ],
+          "stays": [
+            [
+              157,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 175,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 391,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 9.1,
           "moves": [
@@ -27,26 +80,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 9.1,
-          "moves": [
-            [
-              122,
-              8.6
-            ]
-          ],
-          "stays": [
-            [
-              157,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 73,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 393,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -55,13 +104,30 @@
       "function": 5,
       "model": "omr/42122-1 Jeep Wrangler.mpd",
       "verdict": "plays",
+      "freezeMs": 106,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 3,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 172.7,
           "moves": [
             [
               235,
-              174
+              172.7
             ]
           ],
           "stays": [],
@@ -69,14 +135,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 89,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 167.1,
           "moves": [
             [
               235,
-              179.9
+              167.1
             ]
           ],
           "stays": [],
@@ -84,14 +166,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 106,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 162,
+          "controlMoved": 176.3,
           "moves": [
             [
               235,
-              162
+              176.3
             ]
           ],
           "stays": [],
@@ -99,6 +197,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 104,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 18,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -107,35 +221,100 @@
       "function": 7,
       "model": "omr/42122-1 Jeep Wrangler.mpd",
       "verdict": "plays",
+      "freezeMs": 100,
+      "load": 1.9,
+      "fps": {
+        "median": 58,
+        "worst": 56,
+        "longestMs": 67,
+        "pressMs": 68,
+        "steps": 320,
+        "frames": 309,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 151.1,
+          "controlMoved": 143.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 96,
+          "load": 2,
+          "fps": {
+            "median": 58,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 68,
+            "steps": 320,
+            "frames": 309,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 150,
+          "controlMoved": 143.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 100,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 66,
+            "steps": 324,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 139.1,
+          "controlMoved": 143.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 100,
+          "load": 1.8,
+          "fps": {
+            "median": 58,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 56,
+            "steps": 318,
+            "frames": 307,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -144,13 +323,30 @@
       "function": 8,
       "model": "omr/42122-1 Jeep Wrangler.mpd",
       "verdict": "plays",
+      "freezeMs": 87,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 625,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 101.7,
+          "controlMoved": 96.2,
           "moves": [
             [
               398,
-              101.7
+              96.2
             ]
           ],
           "stays": [],
@@ -158,14 +354,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 87,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 625,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 98,
+          "controlMoved": 96,
           "moves": [
             [
               398,
-              98
+              96
             ]
           ],
           "stays": [],
@@ -173,14 +385,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 66,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 626,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 100.2,
+          "controlMoved": 97.2,
           "moves": [
             [
               398,
-              100.2
+              97.2
             ]
           ],
           "stays": [],
@@ -188,6 +416,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 75,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 624,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -196,35 +440,100 @@
       "function": 9,
       "model": "omr/42122-1 Jeep Wrangler.mpd",
       "verdict": "plays",
+      "freezeMs": 73,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 171.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 62,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.4,
+          "controlMoved": 177.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 73,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 156.1,
+          "controlMoved": 175.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 56,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 22,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

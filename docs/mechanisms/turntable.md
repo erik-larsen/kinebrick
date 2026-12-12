@@ -26,7 +26,7 @@ Each detail by the set it first appears in.
 | crane | 1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1) | 10 |
 | ladder | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 1 |
 | boom | 2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1) | 3 |
-| upper body | 2016, [42053 Volvo EW160E](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42053-1) | 1 |
+| upper body | 2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E) | 1 |
 | grab | 2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) | 1 |
 | upper works | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 1 |
 | discharge belt | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 1 |
@@ -84,7 +84,7 @@ Each detail by the set it first appears in.
 
 - *crane:* The rear of the two gear knobs on the chassis's left side slews the crane round on its turntable, all the way round. (partly)
 
-**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+**2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
 - *crane:* The crane slews round on its turntable behind the cab, carrying both booms, driven by the motor when the second yellow lever (the one with p169 and p172) is pulled up. (works)
 
@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 
 - *crane:* With both levers up, the motor slews the crane: a shaft runs back to the crane base, where a worm turns the gear under the turntable, turning the crane round. (works)
 
-**2012, [9391 Crawler Crane (Tracked Crane)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9391-1)**
+**2012, [9391 Crawler Crane (Tracked Crane)](https://erik-larsen.github.io/kinebrick/?model=9391-1%20Crawler%20Crane%20(Tracked%20Crane))**
 
 - The black gear at the back end of the undercarriage slews the crane: its long axle runs under the turntable, where a bevel gear drives the turntable's teeth, turning the whole upper works with the boom. (works)
 
@@ -120,7 +120,7 @@ Each detail by the set it first appears in.
 
 - *crane:* Function C: with the red lever on the left of the chassis pushed forward, to C, the motor slews the crane on its turntable, through 180 degrees: the left driving ring locks its front clutch gear, which turns through two idler clutch gears a 16-tooth gear on a shaft running forward, then bevel gears up to a 12-tooth gear on the turntable's 60 teeth. (works)
 
-**2016, [42053 Volvo EW160E](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42053-1)**
+**2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
 - *upper body:* The upper body, with the boom and cab, slews round by hand on the turntable on top of the chassis. (works)
 
@@ -160,7 +160,7 @@ Each detail by the set it first appears in.
 
 - *boom:* The boom's mount turns round on a single upright pin on the chassis, swinging the boom and bucket round. (works)
 
-**2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1)**
+**2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
 - *cab:* The front one of the two knobs on top turns the cab right round on its turntable: a 12 tooth gear at the foot of its shaft drives the turntable's teeth. (works)
 

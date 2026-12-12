@@ -24,7 +24,7 @@ Each detail by the set it first appears in.
 | arm | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
 | grab | 2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1) | 2 |
 | boom | 2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1) | 1 |
-| engine cover | 2015, [42039 24 Hours Race Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42039-1) | 1 |
+| engine cover | 2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car) | 1 |
 | outrigger feet | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
 | claw | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 1 |
 
@@ -74,7 +74,7 @@ Each detail by the set it first appears in.
 
 - The crank at the back raises and lowers the forks: through a 20- and a 12-tooth double bevel gear and a pair of 16-tooth gears it turns a long shaft forward under the cab, then bevel gears and two universal joints carry the drive up the mast to a worm, which turns a 24-tooth crown gear on a cross axle whose two 16-tooth gears climb the racks on the inner mast. The inner mast rises, and strings over the pulleys at its top lift the fork carriage up it at the same time. (partly)
 
-**2005, [8418 Mini Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8418-1)**
+**2005, [8418 Mini Loader](https://erik-larsen.github.io/kinebrick/?model=8418-1%20Mini%20Loader)**
 
 - The grey knob at the back (a 12-tooth double bevel gear) raises and lowers the loader arms and bucket: it turns a worm, which turns an 8-tooth gear on a cross axle at the top of the back; the two arms, long axles along the sides, are fixed on that axle's ends and carry the crossbar the bucket clips onto. (works)
 
@@ -125,7 +125,7 @@ Each detail by the set it first appears in.
 
 - Turning the knob at the back (a bush on the long axle through the body) turns the worm under the seat, which turns the 8 tooth gear on the lift arms' axle: the arms swing and the blade rises and lowers. (partly)
 
-**2009, [8260 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8260-1)**
+**2009, [8260 Tractor](https://erik-larsen.github.io/kinebrick/?model=8260-1%20Tractor)**
 
 - Turning the red knob at the back turns the worm under the tractor, which turns the 8 tooth gear on the loader arms' axle: the arms and the bucket on them rise and lower. (works)
 
@@ -138,7 +138,7 @@ Each detail by the set it first appears in.
 - With the yellow lever up and the red lever down, the motor winds the winch at the front: a shaft runs forward to a worm that turns the 24-tooth gear on the winch drum, raising or lowering the hook. (works)
 - With both levers up, the motor slews the crane: a shaft runs back to the crane base, where a worm turns the gear under the turntable, turning the crane round. (works)
 
-**2012, [9391 Crawler Crane (Tracked Crane)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9391-1)**
+**2012, [9391 Crawler Crane (Tracked Crane)](https://erik-larsen.github.io/kinebrick/?model=9391-1%20Crawler%20Crane%20(Tracked%20Crane))**
 
 - The black gear at the top back of the upper works raises and lowers the boom: it turns a worm, which turns a small gear on a cross axle, whose cranks push the boom up on two links. (works)
 
@@ -160,12 +160,12 @@ Each detail by the set it first appears in.
 
 - The front winch: a Power Functions M motor, switched by hand with the pole-reverser switch behind the cab, turns a worm that drives a 24-tooth clutch gear on the winch reel, winding the hook's rope in or out; the clutch gear slips when the hook is all the way in. (works)
 
-**2013, [42004 Mini Backhoe](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42004-1)**
+**2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 
 - Turning the exhaust stack raises and lowers the loader arm: the stack is the top of a vertical shaft with a worm at its foot, which turns an 8-tooth gear on the loader arm's pivot axle. (works)
 - The knob on top of the backhoe's upright shaft raises and lowers the backhoe boom: a worm at the shaft's foot turns an 8-tooth gear on the boom's pivot. (works)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - With the winch chosen, turning the black gear low on the right side, under the door, winds the front winch in or out: the drive goes through 16-tooth gears to the gearbox, then by a shaft and two universal joints forward to a worm, which turns a 24-tooth gear, an 8-tooth gear and the winch reel behind the front bumper. (works)
 
@@ -177,7 +177,7 @@ Each detail by the set it first appears in.
 
 - The gear-wheel knob at the back turns a worm, which turns a 24-tooth gear behind the cab; cranks on the gear's axle push links that raise and lower the two loader arms, carrying the bucket and the fork with them. The worm holds the arms wherever they're left. (works)
 
-**2015, [42039 24 Hours Race Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42039-1)**
+**2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car)**
 
 - With the red selector lever on the side in position 1, the black gear on the car's left side opens and closes both doors, which swing up and forward: a cross shaft and the selector's driving ring turn one clutch gear, gears carry the drive to a worm, and the worm's gear drives a shaft whose knob wheels and arms push the doors open. (works)
 - *engine cover:* With the lever in position 2, the same gear lifts the rear engine cover, which tips back on its hinge: the other clutch gear drives a second shaft, a 12 tooth bevel gear turns a worm, and the worm's 24 tooth gear raises the cover. (works)
@@ -201,7 +201,7 @@ Each detail by the set it first appears in.
 - Function C: with the lever on the left side pushed to C, the motor swings the two orange side panels (the cargo bay doors) out and in: the left shaft's driving ring locks its rear clutch gear, which turns a 16-tooth gear on a shaft with a worm gear; the worm turns an 8-tooth gear whose cross shaft's liftarms and links swing both doors on their hinges. (partly)
 - Function D: with the left lever pushed to D, the motor winds the winch, raising or lowering the hook on its string under the fuselage: the left shaft's driving ring locks its front clutch gear, which turns a 16-tooth gear on a shaft whose 20-tooth gear turns a 12-tooth gear on a worm shaft; the worm turns an 8-tooth gear on the winch reel. (works)
 
-**2016, [42053 Volvo EW160E](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42053-1)**
+**2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
 - The knob on top of the upper body, behind the cab, raises and lowers the cab: its upright shaft carries a worm that turns a 24 tooth gear, whose two arms lift the cab on a parallel linkage, so the cab rises well above the upper body and stays level. (works)
 
@@ -217,7 +217,7 @@ Each detail by the set it first appears in.
 
 - The round knob on top of the excavator's engine cover raises and lowers the boom: its upright shaft carries a worm, which turns a 20 tooth gear, whose crank arm pushes the boom up or lets it down. (works)
 
-**2017, [42061 Telehandler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42061-1)**
+**2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler)**
 
 - Turning the axle end at the back of the boom extends and retracts the boom's inner section: a shaft runs along the outer section to a worm at its front, which drives the rack under the inner section like a lead screw. (works)
 - The axle end on top of the boom's head tilts the bucket: it turns a worm, which turns an 8 tooth gear, whose two crank arms swing the bucket on its pivot. (works)
@@ -245,7 +245,7 @@ Each detail by the set it first appears in.
 
 - In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable. (works)
 
-**2018, [42071 Dozer Compactor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42071-1)**
+**2018, [42071 Dozer Compactor](https://erik-larsen.github.io/kinebrick/?model=42071-1%20Dozer%20Compactor)**
 
 - The upright axle in front of the cab raises and lowers the blade: a worm at its foot turns the 20 tooth gear on the blade arms' axle, and links from the front axle keep the blade upright as it rises. (works)
 
@@ -262,7 +262,7 @@ Each detail by the set it first appears in.
 - The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull. (works)
 - The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack. (works)
 
-**2021, [42116 Skid Steer Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42116-1)**
+**2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader)**
 
 - The black 12 tooth gear on top of the cage, at its back, raises and lowers the loader arm: its upright shaft turns a 20 tooth gear whose shaft carries a worm, the worm turns a 20 tooth gear on a cross shaft at the back, and a crank on that shaft pushes the arm's lower white beam up through a short link. (works)
 - The worm holds the arm where it's left, so the arm doesn't drop under the bucket's weight. (skipped)

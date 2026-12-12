@@ -1,25 +1,42 @@
 {
   "set": "42079-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T13:48:42.520Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:07:18.931Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "does not play",
       "reason": "it stopped at an end without turning back",
+      "freezeMs": 175,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 46,
+        "longestMs": 83,
+        "pressMs": 39,
+        "steps": 20,
+        "frames": 315,
+        "seconds": 5.5,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 121.2,
+          "controlMoved": 73.9,
           "moves": [
             [
               13,
-              68
+              23.8
             ],
             [
               471,
-              105.7
+              32.1
             ]
           ],
           "stays": [
@@ -32,18 +49,34 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 175,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 24,
+            "longestMs": 117,
+            "pressMs": 46,
+            "steps": 54,
+            "frames": 294,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         },
         {
-          "controlMoved": 11.4,
+          "controlMoved": 83.4,
           "moves": [
             [
               13,
-              3.4
+              31
             ],
             [
               471,
-              3.2
+              48.2
             ]
           ],
           "stays": [
@@ -56,6 +89,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 75,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 83,
+            "pressMs": 39,
+            "steps": 20,
+            "frames": 315,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]
@@ -64,17 +113,114 @@
       "function": 3,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
+      "freezeMs": 77,
+      "load": 1.6,
+      "fps": {
+        "median": 54,
+        "worst": 53,
+        "longestMs": 50,
+        "pressMs": 23,
+        "steps": 314,
+        "frames": 286,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
+        {
+          "controlMoved": 9.6,
+          "moves": [
+            [
+              454,
+              10.8
+            ],
+            [
+              456,
+              10.8
+            ]
+          ],
+          "stays": [
+            [
+              458,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 77,
+          "load": 1.6,
+          "fps": {
+            "median": 53,
+            "worst": 52,
+            "longestMs": 50,
+            "pressMs": 23,
+            "steps": 312,
+            "frames": 284,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 11.6,
+          "moves": [
+            [
+              454,
+              13
+            ],
+            [
+              456,
+              13
+            ]
+          ],
+          "stays": [
+            [
+              458,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 68,
+          "load": 1.6,
+          "fps": {
+            "median": 54,
+            "worst": 53,
+            "longestMs": 50,
+            "pressMs": 23,
+            "steps": 314,
+            "frames": 286,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 26,
           "moves": [
             [
               454,
-              26.1
+              20.9
             ],
             [
               456,
-              27.8
+              20.9
             ]
           ],
           "stays": [
@@ -87,54 +233,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 25.1,
-          "moves": [
-            [
-              454,
-              25.8
-            ],
-            [
-              456,
-              28
-            ]
-          ],
-          "stays": [
-            [
-              458,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 26.2,
-          "moves": [
-            [
-              454,
-              24.9
-            ],
-            [
-              456,
-              24.9
-            ]
-          ],
-          "stays": [
-            [
-              458,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 63,
+          "load": 1.6,
+          "fps": {
+            "median": 54,
+            "worst": 52,
+            "longestMs": 67,
+            "pressMs": 53,
+            "steps": 316,
+            "frames": 287,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -143,25 +257,42 @@
       "function": 4,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
+      "freezeMs": 86,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 25,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 173.5,
           "moves": [
             [
               54,
-              174.1
+              173.5
             ],
             [
               245,
-              167.5
+              179.6
             ],
             [
               250,
-              11.3
+              3.4
             ],
             [
               251,
-              11
+              3.1
             ]
           ],
           "stays": [
@@ -174,26 +305,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 67,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 25,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 176.8,
           "moves": [
             [
               54,
-              168.1
+              176.8
             ],
             [
               245,
-              169.3
+              180
             ],
             [
               250,
-              11.3
+              3.2
             ],
             [
               251,
-              11.3
+              3.5
             ]
           ],
           "stays": [
@@ -206,26 +353,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 83,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 26,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.9,
+          "controlMoved": 170.8,
           "moves": [
             [
               54,
-              173.9
+              170.8
             ],
             [
               245,
-              163.1
+              177.3
             ],
             [
               250,
-              11
+              2.7
             ],
             [
               251,
-              11.2
+              2.9
             ]
           ],
           "stays": [
@@ -238,6 +401,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 86,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 52,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -246,9 +425,26 @@
       "function": 5,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
+      "freezeMs": 320,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 172.5,
           "moves": [],
           "stays": [
             [
@@ -260,10 +456,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 87,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.8,
+          "controlMoved": 173.3,
           "moves": [],
           "stays": [
             [
@@ -275,6 +487,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 320,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -42,11 +42,13 @@ import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, markFlexible, normalizePartName } from './connections.ts';
-import { DEFAULT_RPM, InteractionSetup, setUpInteraction } from './interaction.ts';
+import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve } from './interaction.ts';
+import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
+import { KeptReadings, readingKey } from './readings.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
@@ -65,13 +67,14 @@ import { thumbnail } from './thumbnail.ts';
 import { flipSwitch, switchForms, switchMarks, TRAIN, TRAIN_SETS, trainText } from './trains.ts';
 import connectionsUrl from '../data/connections.json?url';
 import libraryConnectionsUrl from '../data/library-connections.json?url';
+import omrConnectionsUrl from '../packed/omr-connections.json?url';
 import rolesUrl from '../data/roles.json?url';
 import coloursUrl from '../packed/colours.ldr?url';
 import primitivesUrl from '../packed/primitives.json?url';
 import titlesUrl from '../packed/titles.json?url';
 import packedModels from '../packed/models.json';
 import notMovingYet from '../data/not-moving-yet.json';
-import wipModels from '../data/wip-models.json';
+import workingSets from '../data/working-sets.json';
 import { viewKey, Views } from './views.ts';
 // Each set's errata (src/errata.ts), by file name.
 const errataFiles = import.meta.glob('../data/errata/*.json', { eager: true, import: 'default' }) as Record<string, Errata>;
@@ -260,8 +263,12 @@ function whole(text: string | null): number | null {
 // part it uses, so the viewer needs no LDraw parts library.
 const modelUrls: Record<string, string> = import.meta.glob('../models/*.{ldr,mpd}', { query: '?url', import: 'default', eager: true });
 const packedUrls: Record<string, string> = import.meta.glob('../packed/*.mpd', { query: '?url', import: 'default', eager: true });
-const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`];
+// A set packed from the OMR's own file (scripts/pack-models.ts) has that file, corrected, in packed/omr/.
+const omrUrls: Record<string, string> = import.meta.glob('../packed/omr/*.mpd', { query: '?url', import: 'default', eager: true });
+const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${MODEL}.mpd`];
 const PACKED_URL = packedUrls[`../packed/${MODEL}.mpd`];
+// Whether the model is a set packed from the OMR's own file, not one of the models in models/.
+const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${MODEL}.mpd`];
 
 // ---------------------------------------------------------------------------
 // Scene
@@ -539,7 +546,14 @@ async function start() {
   } else {
     modelText = await (await fetch(MODEL_URL)).text();
     packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
-    table = await (await fetch(connectionsUrl)).json();
+    // A set packed from the OMR's own file is read with the table of the whole library, as its file
+    // is read above and by every check and test: data/connections.json holds only the parts of the
+    // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
+    // of every other part (the 42074: 8 bodies where 44, and each row of its card answered "This
+    // part can't move"; Erik, 2026-12-11, decision 739). The whole table cut down to what the
+    // packed sets' readings look up (packed/omr-connections.json, see scripts/omr-table.ts): 0.3 MB
+    // where the whole is 6.9, and each set read with it as with the whole (tests/omr-table.test.ts).
+    table = FROM_OMR ? libraryConnections(await (await fetch(omrConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
     load = (onProgress) => loader.loadAsync(PACKED_URL, onProgress);
   }
   const primitives = new Set(packed?.primitives ?? []);
@@ -712,6 +726,11 @@ async function start() {
   // the browser can't start it, parts held by friction pins stay held. The address keeps them
   // (see FREE).
   const freed = new Set(FREE.filter((p) => p < startParts.length));
+  // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
+  // position or a first step's place visited before is not read again. Dropped when the friction
+  // pins freed or the parts asked to slide change: a reading made before is never right after
+  // that (their keys hold them too; this frees what can't be used again).
+  const keptReadings = new KeptReadings();
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
     else params.delete('free');
@@ -783,6 +802,7 @@ async function start() {
   // does (see readAsBuilt), so everything stays where it now is.
   const freePins = (pins: number[]) => {
     for (const pin of pins) freed.add(pin);
+    keptReadings.clear();
     showFreed();
     readAsBuilt(new Map());
   };
@@ -801,12 +821,14 @@ async function start() {
   const slideOnAxle = (part: number) => {
     if (mech.slid?.includes(part)) return true;
     slid.add(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     if (mech.slid?.includes(part)) {
       showSlid();
       return true;
     }
     slid.delete(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     return false;
   };
@@ -817,6 +839,7 @@ async function start() {
   const unslideOnAxle = (part: number) => {
     if (!slid.has(part)) return false;
     slid.delete(part);
+    keptReadings.clear();
     // Its body's parts back where they were built, if the slide moved them (the 42078's roof gear,
     // slid out of its mesh, turned freely after): each the move that takes it from where it is read
     // now to its place as built, as the frame sees it (see readAsBuilt's asBuilt).
@@ -841,6 +864,7 @@ async function start() {
   const keepSlidHere = (part: number) => {
     if (!slid.has(part)) return false;
     slid.delete(part);
+    keptReadings.clear();
     readAsBuilt(new Map());
     showSlid();
     return true;
@@ -999,7 +1023,9 @@ async function start() {
   // partObjects already there.
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
-    mech = known ?? inferMechanism(parts, table, roles, paths, freed, false, !slid.size && placed.every((p, i) => p === startParts[i]) ? keptFor(freed) : null, slid, touching);
+    // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
+    const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
+    mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, freed, slid)}`, () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -1590,6 +1616,7 @@ async function start() {
       return raised;
     },
     scrubLimit: MAX_SCRUB,
+    airDriving: () => !!airPlay?.driving(),
     blockedBy: () => {
       const start = partObjects.map((obj) => obj.userData.startMatrix);
       const now = placeMoved(kin.poses, mech.bodyOf, start);
@@ -1741,7 +1768,9 @@ async function start() {
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
-    if (airPlay && !interaction.dragBusy() && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+    // An air row paused on the Mechanisms card stops the air too, where it is (see startAir).
+    const airPaused = interaction.airRow() && interaction.motorPaused();
+    if (airPlay && !interaction.dragBusy() && !airPaused && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
       interaction.motionsChanged();
       showPoses();
     }
@@ -1806,7 +1835,11 @@ async function start() {
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     });
     paths.forEach((path, i) => (path.points = startPaths[i].map(copyPoint)));
+    if (freed.size || slid.size) keptReadings.clear();
     freed.clear();
+    // A cylinder's pins, freed as its drive started, are put back with the rest: tried afresh at its next drive
+    // (the 8464's boom, played a second time after Reset, stood still: waits of 17 ms).
+    drivePinsTried.clear();
     showFreed();
     slid.clear();
     slidMoved = false;
@@ -1921,6 +1954,34 @@ async function start() {
     };
     return step(0);
   };
+  // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever
+  // whose angle a small turn of the control's joint changes most, and by how much for each radian
+  // of the control's; the model put back after. The control itself, where it is a lever (its ratio
+  // then 1 or -1), or a part that turns one (the 42080's gears that turn its valves).
+  const airValveOf = (part: number): Valve | null => {
+    const link = kin.parentLink(mech.bodyOf[part]);
+    if (!airPlay || !link) return null;
+    const levers = airPlay.levers;
+    const angleOf = (i: number) => leverAngleNow(levers[i], parts, mech, (b) => kin.poses[b]);
+    const before = levers.map((_, i) => angleOf(i));
+    const snap = kin.snapshot();
+    let found: { i: number; ratio: number } | null = null;
+    for (const way of [1, -1]) {
+      kin.holdWhatTheDragDoesntNeed(mech.bodyOf[part], () => kin.jointMotion(link.joint) !== null, link.joint);
+      const went = kin.turnJoint(link.joint, way * 0.05);
+      kin.letGoAfterDrag();
+      if (Math.abs(went) > 1e-6) {
+        const turned = levers.map((_, i) => angleOf(i) - before[i]);
+        const i = turned.reduce((best, t, k) => (Math.abs(t) > Math.abs(turned[best]) ? k : best), 0);
+        if (Math.abs(turned[i]) > 1e-6) found = { i, ratio: turned[i] / went };
+      }
+      kin.restore(snap);
+      if (found) break;
+    }
+    if (!found) return null;
+    const lever = levers[found.i];
+    return { angle: () => angleOf(found!.i), places: lever.places, ratio: found.ratio };
+  };
   undoCardSettings = () => {
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
     for (const part of cardSet.frozen) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
@@ -1936,19 +1997,33 @@ async function start() {
       // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
-        const go = () => interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? []);
+        const go = () => {
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? [], row.pushed === true);
+          const valve = airValveOf(row.control);
+          return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
+        };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
-            if (ready === false) return;
+            if (ready === false || !interaction.stillAsked(ask)) return;
             const why = go();
             tell(why && !interaction.motorRunning() ? why : '');
           });
           return text;
         };
         const steps = prepareRow(row);
-        if (steps) return later(steps, 'Doing its first steps…');
+        // Reset, or Play on another row, while this one waits (see later): it does not start. Asked
+        // after prepareRow, which may put the model back (Reset) for it.
+        const ask = interaction.askMotor();
+        // A row whose check pressed Shift on its control has the pins that press freed (`shift`)
+        // freed first, after any first steps, as a user presses Shift on it.
+        const shift = () => {
+          const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
+          if (pins.length) freePins(pins);
+        };
+        if (steps) return later(row.shift ? steps.then((ready) => (ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, 'Doing its first steps…');
+        if (row.shift) shift();
         if (kin.parentLink(mech.bodyOf[row.control])) return go();
-        return later(pinsToFree(row.control).then((pins) => pins.length && freePins(pins)), 'Finding the pins that hold it…');
+        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       running: () => interaction.motorRunning(),
@@ -2066,10 +2141,10 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
 // (picked, or dropped on the page). The browser keeps the file and the page reloads with it.
 
 // The menu cascades: a button with the open model's name opens a list of Open a model file and
-// three groups, each of which opens its own list beside it. The official sets that work in full
-// are under Working sets; those that don't yet (data/wip-models.json: those marked WIP in the
-// README, and those it doesn't show yet) under Work in progress sets; and Kinebrick's own test
-// models under Test models.
+// three groups, each of which opens its own list beside it. The official sets that are green on
+// the status page (every checked function works, the frame bar met: data/working-sets.json, written
+// with the status page by scripts/green.ts) are under Working sets; the other sets under Work in
+// progress sets; and Kinebrick's own test models under Test models.
 const modelButton = document.getElementById('modelButton') as HTMLButtonElement;
 const modelMenu = document.getElementById('modelMenu') as HTMLDivElement;
 modelButton.textContent = `${TRAIN_SETS.find(([file]) => file === FILE)?.[1] || FILE || MODELS.find(([file]) => file === MODEL)?.[1] || MODEL} ▾`;
@@ -2100,8 +2175,8 @@ modelMenu.append(menuItem('Open a model file…', () => {
 }));
 const isTest = (file: string) => NAMED_MODELS.some(([named]) => named === file);
 const lists: [string, (file: string) => boolean][] = [
-  ['Working sets', (file) => !isTest(file) && !wipModels.includes(file)],
-  ['Work in progress sets', (file) => !isTest(file) && wipModels.includes(file)],
+  ['Working sets', (file) => !isTest(file) && workingSets.includes(file)],
+  ['Work in progress sets', (file) => !isTest(file) && !workingSets.includes(file)],
   ['Test models', isTest],
   ['Trains', () => false],
 ];

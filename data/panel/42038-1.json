@@ -1,7 +1,7 @@
 {
   "set": "42038-1",
-  "commit": "6c8089e8",
-  "date": "2026-12-09T21:27:11.317Z",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:01:40.446Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
@@ -9,8 +9,23 @@
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
-      "freezeMs": 191,
-      "load": 3.2,
+      "freezeMs": 236,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 34,
+        "steps": 0,
+        "frames": 324,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -48,8 +63,22 @@
           "notes": [
             "This part can't turn: it's jammed"
           ],
-          "freezeMs": 191,
-          "load": 3.2,
+          "freezeMs": 236,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 42,
+            "steps": 0,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -88,8 +117,22 @@
           "notes": [
             "This part can't turn: it's jammed"
           ],
-          "freezeMs": 170,
-          "load": 3.3,
+          "freezeMs": 114,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 34,
+            "steps": 0,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -98,89 +141,54 @@
       "function": 2,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 164,
-      "load": 2.9,
+      "freezeMs": 80,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 55,
+        "longestMs": 67,
+        "pressMs": 6,
+        "steps": 325,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
-        {
-          "controlMoved": 179.3,
-          "moves": [
-            [
-              69,
-              171.4
-            ],
-            [
-              67,
-              179.3
-            ],
-            [
-              6,
-              179.3
-            ],
-            [
-              111,
-              179.3
-            ],
-            [
-              113,
-              179.3
-            ],
-            [
-              112,
-              25.7
-            ],
-            [
-              323,
-              37.4
-            ]
-          ],
-          "stays": [
-            [
-              866,
-              0
-            ],
-            [
-              888,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 152,
-          "load": 2.9,
-          "reason": null
-        },
         {
           "controlMoved": 175.4,
           "moves": [
             [
               69,
-              173.5
+              172.4
             ],
             [
               67,
-              173.5
+              172.4
             ],
             [
               6,
-              173.5
+              172.4
             ],
             [
               111,
-              173.5
+              172.4
             ],
             [
               113,
-              173.5
+              172.4
             ],
             [
               112,
-              25.7
+              24.5
             ],
             [
               323,
-              37.5
+              35.7
             ]
           ],
           "stays": [
@@ -197,8 +205,86 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 164,
-          "load": 2.9,
+          "freezeMs": 75,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 67,
+            "pressMs": 5,
+            "steps": 324,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174.2,
+          "moves": [
+            [
+              69,
+              170.3
+            ],
+            [
+              67,
+              170.3
+            ],
+            [
+              6,
+              170.3
+            ],
+            [
+              111,
+              170.3
+            ],
+            [
+              113,
+              170.3
+            ],
+            [
+              112,
+              24.5
+            ],
+            [
+              323,
+              35.7
+            ]
+          ],
+          "stays": [
+            [
+              866,
+              0
+            ],
+            [
+              888,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 80,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 6,
+            "steps": 325,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -207,43 +293,58 @@
       "function": 3,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 419,
-      "load": 2.9,
+      "freezeMs": 228,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 55,
+        "longestMs": 67,
+        "pressMs": 6,
+        "steps": 322,
+        "frames": 317,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.2,
+          "controlMoved": 175.1,
           "moves": [
             [
               69,
-              165.6
+              152.7
             ],
             [
               71,
-              165.6
+              152.7
             ],
             [
               33,
-              165.6
+              152.7
             ],
             [
               46,
-              165.6
+              152.7
             ],
             [
               107,
-              165.2
+              179
             ],
             [
               862,
-              165.2
+              179
             ],
             [
               866,
-              30
+              28.9
             ],
             [
               888,
-              25.7
+              24.8
             ]
           ],
           "stays": [
@@ -260,44 +361,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 168,
-          "load": 2.9,
+          "freezeMs": 124,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 6,
+            "steps": 322,
+            "frames": 317,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 172.6,
+          "controlMoved": 165.5,
           "moves": [
             [
               69,
-              167.9
+              161.7
             ],
             [
               71,
-              167.9
+              161.7
             ],
             [
               33,
-              167.9
+              156.9
             ],
             [
               46,
-              167.9
+              156.9
             ],
             [
               107,
-              166.6
+              165.5
             ],
             [
               862,
-              166.6
+              168.2
             ],
             [
               866,
-              30
+              28.6
             ],
             [
               888,
-              25.7
+              24.5
             ]
           ],
           "stays": [
@@ -314,8 +429,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 419,
-          "load": 2.9,
+          "freezeMs": 228,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 10,
+            "steps": 319,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -324,11 +453,26 @@
       "function": 4,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 420,
-      "load": 2.8,
+      "freezeMs": 111,
+      "load": 1.8,
+      "fps": {
+        "median": 43,
+        "worst": 36,
+        "longestMs": 100,
+        "pressMs": 6,
+        "steps": 252,
+        "frames": 236,
+        "seconds": 5.5,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 31.2,
+          "controlMoved": 51,
           "moves": [
             [
               69,
@@ -340,12 +484,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 420,
-          "load": 2.8,
+          "freezeMs": 111,
+          "load": 1.8,
+          "fps": {
+            "median": 39,
+            "worst": 35,
+            "longestMs": 83,
+            "pressMs": 9,
+            "steps": 245,
+            "frames": 227,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 42.9,
+          "controlMoved": 51.1,
           "moves": [
             [
               69,
@@ -357,12 +515,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 299,
-          "load": 2.9,
+          "freezeMs": 97,
+          "load": 1.7,
+          "fps": {
+            "median": 43,
+            "worst": 36,
+            "longestMs": 100,
+            "pressMs": 6,
+            "steps": 252,
+            "frames": 236,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 54.1,
+          "controlMoved": 55.6,
           "moves": [
             [
               69,
@@ -374,8 +546,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 294,
-          "load": 2.8,
+          "freezeMs": 92,
+          "load": 1.6,
+          "fps": {
+            "median": 37,
+            "worst": 33,
+            "longestMs": 100,
+            "pressMs": 59,
+            "steps": 243,
+            "frames": 225,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -384,19 +570,34 @@
       "function": 5,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 129,
-      "load": 2.5,
+      "freezeMs": 79,
+      "load": 1.6,
+      "fps": {
+        "median": 55,
+        "worst": 53,
+        "longestMs": 100,
+        "pressMs": 26,
+        "steps": 303,
+        "frames": 300,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 166.1,
+          "controlMoved": 152.8,
           "moves": [
             [
               888,
-              166.1
+              152.8
             ],
             [
               866,
-              166.1
+              152.8
             ]
           ],
           "stays": [
@@ -409,20 +610,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 129,
-          "load": 2.5,
+          "freezeMs": 75,
+          "load": 1.7,
+          "fps": {
+            "median": 55,
+            "worst": 53,
+            "longestMs": 100,
+            "pressMs": 26,
+            "steps": 303,
+            "frames": 300,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 143.6,
           "moves": [
             [
               888,
-              166.6
+              143.6
             ],
             [
               866,
-              166.6
+              143.6
             ]
           ],
           "stays": [
@@ -435,20 +650,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 117,
-          "load": 2.4,
+          "freezeMs": 74,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 100,
+            "pressMs": 26,
+            "steps": 306,
+            "frames": 304,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 178,
+          "controlMoved": 143.7,
           "moves": [
             [
               888,
-              178
+              143.7
             ],
             [
               866,
-              178
+              143.7
             ]
           ],
           "stays": [
@@ -461,8 +690,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 116,
-          "load": 2.3,
+          "freezeMs": 79,
+          "load": 1.6,
+          "fps": {
+            "median": 57,
+            "worst": 48,
+            "longestMs": 117,
+            "pressMs": 0,
+            "steps": 300,
+            "frames": 298,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -471,15 +714,30 @@
       "function": 6,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 134,
-      "load": 2.3,
+      "freezeMs": 89,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 30,
+        "steps": 315,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 172.8,
           "moves": [
             [
               893,
-              179.9
+              172.8
             ]
           ],
           "stays": [
@@ -492,16 +750,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 121,
-          "load": 2.3,
+          "freezeMs": 74,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 27,
+            "steps": 312,
+            "frames": 311,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 172.9,
           "moves": [
             [
               893,
-              174.1
+              172.9
             ]
           ],
           "stays": [
@@ -514,16 +786,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 134,
-          "load": 2.3,
+          "freezeMs": 89,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 30,
+            "steps": 315,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 165.4,
+          "controlMoved": 173.5,
           "moves": [
             [
               893,
-              165.4
+              173.5
             ]
           ],
           "stays": [
@@ -536,8 +822,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 134,
-          "load": 2.4,
+          "freezeMs": 83,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 68,
+            "steps": 310,
+            "frames": 309,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -546,31 +846,74 @@
       "function": 9,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 131,
-      "load": 2.4,
+      "freezeMs": 89,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 173.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 131,
-          "load": 2.4,
+          "freezeMs": 89,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 19,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 174.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 126,
-          "load": 2.3,
+          "freezeMs": 88,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -579,43 +922,100 @@
       "function": 11,
       "model": "omr/42038-1 Arctic Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 135,
-      "load": 2.4,
+      "freezeMs": 96,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 5,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 173.3,
+          "controlMoved": 170.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 135,
-          "load": 2.4,
+          "freezeMs": 86,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 170.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 132,
-          "load": 2.6,
+          "freezeMs": 93,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 167.5,
+          "controlMoved": 176.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 132,
-          "load": 2.6,
+          "freezeMs": 96,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 55,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

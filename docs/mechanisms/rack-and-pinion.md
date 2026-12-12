@@ -2,7 +2,7 @@
 
 A pinion drives a toothed rack in a straight line, for anything but steering: forks, seats, booms, boards. (Moving and lifting.)
 
-First appears in 1977, in [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1): The handwheel on the mast's left side raises and lowers the forks: the axle across the top of the mast carries two small gears that run up and down the carriage's two long racks.
+First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift): The handwheel on the mast's left side raises and lowers the forks: the axle across the top of the mast carries two small gears that run up and down the carriage's two long racks.
 
 Used in 25 of the 186 surveyed sets, by 30 functions. Kinebrick: 20 works, 7 partly, 3 no.
 
@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| forks | 1977, [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1) | 2 |
+| forks | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
 | boom | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 2 |
 | telescopic boom | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 2 |
 | seat | 1978, [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis) | 2 |
@@ -30,17 +30,17 @@ Each detail by the set it first appears in.
 | slewing | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 1 |
 | mast | 2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1) | 2 |
 | inner boom | 2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1) | 1 |
-| outriggers | 2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1) | 2 |
+| outriggers | 2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) | 2 |
 | wings | 2012, [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1) | 1 |
 | jib | 2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) | 1 |
-| boom extension | 2017, [42061 Telehandler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42061-1) | 4 |
+| boom extension | 2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler) | 4 |
 | bridge | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 1 |
 | counterweight | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
 | daggerboard | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
 
 ## Sets
 
-**1977, [850 Fork Lift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=850-1)**
+**1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift)**
 
 - *forks:* The handwheel on the mast's left side raises and lowers the forks: the axle across the top of the mast carries two small gears that run up and down the carriage's two long racks. (works)
 
@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 
 - *boom:* The knob on the crane base's right side extends and retracts the boom's inner section: bevel gears turn the boom's pivot axle, a shaft up the boom carries the drive to the tip, and an 8-tooth pinion there runs on the racks under the inner section. (works)
 
-**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+**2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
 - *outriggers:* The four outriggers slide out sideways and back in, driven by the motor through gear racks under them, when the second yellow lever (the one with p169 and p172) is set. (works)
 
@@ -112,7 +112,7 @@ Each detail by the set it first appears in.
 
 - *jib:* The small gear on top of the boom's end slides the jib in and out: it runs on the rack along the jib. (works)
 
-**2017, [42061 Telehandler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42061-1)**
+**2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler)**
 
 - *boom extension:* Turning the axle end at the back of the boom extends and retracts the boom's inner section: a shaft runs along the outer section to a worm at its front, which drives the rack under the inner section like a lead screw. (works)
 

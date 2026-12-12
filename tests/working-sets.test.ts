@@ -1,0 +1,91 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { modelName, omrToPack, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+
+// data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
+// models of the sets that are green on the status page (scripts/green.ts). It is written with the
+// status page (npm run status); every other set model is under Work in progress. Kinebrick's own
+// test models (a name with no set number: gear-train, four-bar) have their own group in the menu;
+// the README does not show them.
+const working: string[] = JSON.parse(readFileSync('data/working-sets.json', 'utf-8'));
+const readme = readFileSync('README.md', 'utf-8');
+
+describe('the Working sets menu', () => {
+  it('is the packed models of the green sets, as written with the status page', () => {
+    expect(working).toEqual(workingSets());
+  });
+
+  it('agrees with the README: a card marked WIP is not a working set, and a card not so marked is one', () => {
+    for (const card of readme.match(/<td[\s\S]*?<\/td>/g) ?? []) {
+      const model = /\?model=([^&"\s)]+)/.exec(card);
+      if (!model) continue;
+      const name = decodeURIComponent(model[1].replaceAll('+', ' '));
+      expect([name, working.includes(name)]).toEqual([name, !card.includes('· WIP')]);
+    }
+  });
+
+  it('holds back a set that works in full but is below the bar of 10 frames a second (the 42129)', () => {
+    const s = statusOfSet('42129-1');
+    expect(s.share).toBe(1);
+    expect(s.slow.below.length).toBeGreaterThan(0);
+    expect(s.bucket).toBe(3);
+  });
+
+  it('leaves out a set with a function that does not work in full (the 956), and keeps one that works (the 852)', () => {
+    expect(statusOfSet('956-1').share).toBeLessThan(1);
+    expect(working).not.toContain('956-Auto Chassis');
+    expect(statusOfSet('852-1').bucket).toBe(4);
+    expect(working).toContain('852-Helicopter');
+  });
+
+  // The all-set frame sweep was stored on 11 December 2026 (decision 738), so the allowance of
+  // decision 730 for a set with no frame figure has ended.
+  const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
+  const frames = (worst: number) => ({ median: 60, worst, pressMs: 5, loaded: false });
+
+  it('no longer counts a set with no frame figure as green (decision 738)', () => {
+    expect(UNMEASURED_COUNTS_GREEN).toBe(false);
+    expect(statusOf(record, null, null).bucket).toBe(3);
+    expect(statusOf(record, { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' }, null).bucket).toBe(4);
+  });
+
+  it("counts the card's frames only for a row that plays: a row that does not play is not on the card", () => {
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).bucket).toBe(4);
+    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
+  });
+
+  it("holds a set back that fails the menu's test, or was not tested from the menu (decision 739)", () => {
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    const row = (passes: boolean) => ({ name: 'Rudder', passes, why: passes ? null : "it said: This part can't move", moved: passes ? 12 : 0 });
+    // Not asked: the sets to pack and to test are found so.
+    expect(statusOf(record, sweep, null).bucket).toBe(4);
+    expect(statusOf(record, sweep, null, null).bucket).toBe(3);
+    expect(statusOf(record, sweep, null, null).menu).toEqual(['not tested from the menu']);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [row(true)] }] }).bucket).toBe(4);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [row(true), row(false)] }] }).bucket).toBe(3);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [row(true), row(false)] }] }).menu).toEqual(["x: Rudder: it said: This part can't move"]);
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [], error: 'the page did not open' }] }).bucket).toBe(3);
+    // A model whose card has no row passes: there is nothing to press.
+    expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [] }] }).bucket).toBe(4);
+  });
+
+  it("has a passing record of the menu's test for every model under Working sets", () => {
+    const working: string[] = JSON.parse(readFileSync('data/working-sets.json', 'utf-8'));
+    const tested = new Map<string, boolean>();
+    for (const file of readdirSync('data/menu')) {
+      const menu = JSON.parse(readFileSync(`data/menu/${file}`, 'utf-8'));
+      for (const m of menu.models) tested.set(m.model, !m.error && m.rows.every((r: { passes: boolean }) => r.passes));
+    }
+    expect(working.filter((model) => tested.get(model) !== true)).toEqual([]);
+  });
+
+  it("packs the OMR's files of the green sets, each with its own corrected file beside it (npm run pack)", () => {
+    const omr: string[] = JSON.parse(readFileSync('data/packed-omr.json', 'utf-8'));
+    expect(omr).toEqual(omrToPack());
+    for (const file of omr) {
+      expect(existsSync(`packed/${modelName(file)}.mpd`)).toBe(true);
+      expect(existsSync(`packed/omr/${modelName(file)}.mpd`)).toBe(true);
+    }
+  });
+});

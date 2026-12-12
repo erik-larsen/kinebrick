@@ -1,8 +1,8 @@
 {
   "set": "42061-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:34:34.668Z",
-  "load": 5.8,
+  "commit": "67f2a990",
+  "date": "2026-12-12T08:38:41.011Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,36 @@
     "settle": true
   },
   "parts": 256,
-  "seconds": 100,
+  "seconds": 104,
   "functions": [
     {
       "function": 1,
       "does": "The gear on the cab roof steers all four wheels: its upright shaft runs down through the cab, and arms on it push links to the front and rear axles' steering knuckles, so the front wheels turn one way and the rear wheels the other.",
       "verdict": "shown",
-      "msOneCall": 18,
-      "msNextCall": 4,
-      "msPerStep": 6,
+      "fps": {
+        "median": 60,
+        "worst": 58.9,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 114,
+        "frames": 257,
+        "seconds": 4.3,
+        "calib": 0.99,
+        "load": 3.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 15,
+      "msNextCall": 3,
+      "msPerStep": 5,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 9
+        "B": 10
       },
       "stop": {
         "control": "p252 32270",
@@ -50,9 +64,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.453,
-          "ms": 74,
-          "msOneCall": 18,
-          "msNextCall": 4,
+          "ms": 64,
+          "msOneCall": 15,
+          "msNextCall": 3,
           "stops": [
             "24/28",
             "55/78"
@@ -85,9 +99,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.61,
-          "ms": 107,
+          "ms": 93,
           "msOneCall": 3,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [
             "36/40",
             "51/71"
@@ -122,6 +136,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.9,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 114,
+            "frames": 257,
+            "seconds": 4.3,
+            "calib": 0.99,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -155,12 +183,12 @@
           ],
           "went": {
             "p28 48989": [
-              9.78,
-              28.32
+              10.63,
+              30.85
             ],
             "p31 48989": [
-              9.78,
-              28.32
+              10.63,
+              30.85
             ],
             "p40 48989": [
               10.69,
@@ -203,9 +231,23 @@
       "function": 2,
       "does": "The gear on the side of the chassis, between the wheels, raises and lowers the boom: its axle turns a bevel gear pair that drives a small linear actuator, which pushes the boom up about its pivot at the back.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 5,
-      "msPerStep": 4,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 230,
+        "frames": 254,
+        "seconds": 4.3,
+        "calib": 1,
+        "load": 3.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 14,
+      "msNextCall": 4,
+      "msPerStep": 3,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -222,9 +264,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 189,
-          "msOneCall": 17,
-          "msNextCall": 5,
+          "ms": 140,
+          "msOneCall": 14,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p85 32348": [
@@ -250,7 +292,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 135,
+          "ms": 93,
           "msOneCall": 4,
           "msNextCall": 4,
           "stops": [],
@@ -280,6 +322,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 230,
+            "frames": 254,
+            "seconds": 4.3,
+            "calib": 1,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -340,7 +396,21 @@
       "function": 3,
       "does": "Turning the axle end at the back of the boom extends and retracts the boom's inner section: a shaft runs along the outer section to a worm at its front, which drives the rack under the inner section like a lead screw.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 238,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.99,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 13,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
@@ -359,8 +429,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 77,
-          "msOneCall": 15,
+          "ms": 67,
+          "msOneCall": 13,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -383,8 +453,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 37,
-          "msOneCall": 3,
+          "ms": 29,
+          "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -409,6 +479,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 238,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.99,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -458,14 +542,28 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 4,
       "does": "The axle end on top of the boom's head tilts the bucket: it turns a worm, which turns an 8 tooth gear, whose two crank arms swing the bucket on its pivot.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 4,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 232,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 3.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 15,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -483,9 +581,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 77,
-          "msOneCall": 17,
-          "msNextCall": 4,
+          "ms": 68,
+          "msOneCall": 15,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p184 10928": [
@@ -507,9 +605,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 51,
+          "ms": 42,
           "msOneCall": 3,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p184 10928": [
@@ -533,6 +631,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 232,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -582,13 +694,27 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 5,
       "does": "The four wheels roll freely.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 317,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 13,
       "msNextCall": 3,
       "msPerStep": 1,
       "time": {
@@ -596,7 +722,7 @@
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
+        "A": 0,
         "B": 38
       },
       "stop": null,
@@ -607,8 +733,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 79,
-          "msOneCall": 17,
+          "ms": 68,
+          "msOneCall": 13,
           "msNextCall": 3,
           "stops": [],
           "moved": {}
@@ -618,7 +744,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 61,
+          "ms": 48,
           "msOneCall": 2,
           "msNextCall": 3,
           "stops": [],
@@ -629,9 +755,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 54,
+          "ms": 45,
           "msOneCall": 2,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -640,7 +766,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 50,
+          "ms": 45,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -651,7 +777,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 54,
+          "ms": 43,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -662,7 +788,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 52,
+          "ms": 44,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -673,9 +799,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 52,
+          "ms": 43,
           "msOneCall": 2,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -684,9 +810,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 59,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "ms": 43,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -697,6 +823,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 203,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -733,6 +873,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 190,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -769,6 +923,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 264,
+            "frames": 248,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -805,6 +973,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 317,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -837,17 +1019,31 @@
           "stops": []
         }
       ],
-      "seconds": 43
+      "seconds": 42
     },
     {
       "function": 6,
       "does": "The steering wheel in the cab turns on its own; it isn't linked to the steering.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 234,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 9,
       "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -862,7 +1058,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 28,
+          "ms": 27,
           "msOneCall": 9,
           "msNextCall": 1,
           "stops": [],
@@ -873,7 +1069,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
+          "ms": 14,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -886,6 +1082,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 234,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -920,5 +1130,28 @@
       ],
       "seconds": 11
     }
-  ]
+  ],
+  "roll": {
+    "part": 115,
+    "name": "32278.dat",
+    "way": [
+      -0.891,
+      0.453
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 11,
+    "steps": 1,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 0.97,
+    "load": 2.8,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 248.67,
+    "caughtUp": true,
+    "ms": 4004
+  }
 }

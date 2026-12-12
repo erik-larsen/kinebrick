@@ -1,53 +1,69 @@
 {
   "set": "42052-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:19:48.587Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:22:57.453Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42052-1 Heavy Lift Helicopter.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 256,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 34,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 179.7,
           "moves": [
             [
               196,
-              163
+              176.5
             ],
             [
               311,
-              173.7
+              177.4
             ],
             [
               239,
-              173.7
+              177.4
             ],
             [
               241,
-              173.7
+              177.4
             ],
             [
               261,
-              173.7
+              177.4
             ],
             [
               243,
-              173.7
+              174.7
             ],
             [
               254,
-              173.7
+              174.7
             ],
             [
               240,
-              173.7
+              174.7
             ],
             [
               238,
-              173.7
+              174.7
             ]
           ],
           "stays": [],
@@ -55,46 +71,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 256,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 42,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 171.8,
           "moves": [
             [
               196,
-              168.3
+              179.5
             ],
             [
               311,
-              174
+              177.7
             ],
             [
               239,
-              174
+              177.7
             ],
             [
               241,
-              174
+              177.7
             ],
             [
               261,
-              174
+              177.7
             ],
             [
               243,
-              174
+              177.7
             ],
             [
               254,
-              174
+              177.7
             ],
             [
               240,
-              174
+              177.7
             ],
             [
               238,
-              174
+              179.1
             ]
           ],
           "stays": [],
@@ -102,58 +134,153 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 139,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 34,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 177.4,
+          "moves": [
+            [
+              196,
+              168.5
+            ],
+            [
+              311,
+              173.3
+            ],
+            [
+              239,
+              173.3
+            ],
+            [
+              241,
+              173.3
+            ],
+            [
+              261,
+              176.1
+            ],
+            [
+              243,
+              176.1
+            ],
+            [
+              254,
+              176.1
+            ],
+            [
+              240,
+              176.1
+            ],
+            [
+              238,
+              176.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 71,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 53,
+            "longestMs": 133,
+            "pressMs": 60,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 2,
       "model": "omr/42052-1 Heavy Lift Helicopter.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 120,
+      "load": 1.4,
+      "fps": {
+        "median": 53,
+        "worst": 49,
+        "longestMs": 100,
+        "pressMs": 0,
+        "steps": 304,
+        "frames": 286,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 132.4,
           "moves": [
             [
               272,
-              64.6
+              66.6
             ],
             [
               276,
-              60
+              66.6
             ],
             [
               278,
-              58.2
+              66.6
             ],
             [
               393,
-              58.2
+              66.6
             ],
             [
               392,
-              58.2
+              66.6
             ],
             [
               355,
-              58.2
+              66.6
             ],
             [
               333,
-              24.9
+              28.5
             ],
             [
               1203,
-              33.7
+              38.4
             ],
             [
               360,
-              24.9
+              28.5
             ],
             [
               1229,
-              35.5
+              38.4
             ]
           ],
           "stays": [
@@ -166,50 +293,66 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 69,
+          "load": 1.4,
+          "fps": {
+            "median": 54,
+            "worst": 45,
+            "longestMs": 83,
+            "pressMs": 10,
+            "steps": 307,
+            "frames": 288,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 132.3,
           "moves": [
             [
               272,
-              64.1
+              70.7
             ],
             [
               276,
-              59.4
+              70.7
             ],
             [
               278,
-              57.8
+              70.7
             ],
             [
               393,
-              57.8
+              70.7
             ],
             [
               392,
-              57.8
+              70.7
             ],
             [
               355,
-              57.8
+              70.7
             ],
             [
               333,
-              24.8
+              30.3
             ],
             [
               1203,
-              33.4
+              40.8
             ],
             [
               360,
-              24.8
+              30.3
             ],
             [
               1229,
-              35
+              40.8
             ]
           ],
           "stays": [
@@ -222,50 +365,82 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 120,
+          "load": 1.4,
+          "fps": {
+            "median": 53,
+            "worst": 49,
+            "longestMs": 100,
+            "pressMs": 0,
+            "steps": 304,
+            "frames": 286,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 3,
       "model": "omr/42052-1 Heavy Lift Helicopter.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 306,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 41,
+        "longestMs": 167,
+        "pressMs": 2,
+        "steps": 316,
+        "frames": 304,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 173.4,
           "moves": [
             [
               272,
-              177.2
+              178.9
             ],
             [
               248,
-              177.2
+              178.9
             ],
             [
               262,
-              177.2
+              178.9
             ],
             [
               265,
-              180
+              178.9
             ],
             [
               753,
-              180
+              178.9
             ],
             [
               709,
-              84.8
+              87.6
             ],
             [
               716,
-              84.8
+              87.6
             ],
             [
               925,
-              104.1
+              104
             ]
           ],
           "stays": [
@@ -278,42 +453,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 306,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 41,
+            "longestMs": 167,
+            "pressMs": 2,
+            "steps": 316,
+            "frames": 304,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 167.2,
           "moves": [
             [
               272,
-              169.1
+              176.2
             ],
             [
               248,
-              169.1
+              176.2
             ],
             [
               262,
-              169.1
+              176.2
             ],
             [
               265,
-              169.1
+              176.2
             ],
             [
               753,
-              169.1
+              176.2
             ],
             [
               709,
-              83.4
+              87.2
             ],
             [
               716,
-              83.4
+              87.2
             ],
             [
               925,
-              104.1
+              103.9
             ]
           ],
           "stays": [
@@ -326,50 +517,82 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 125,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 41,
+            "longestMs": 167,
+            "pressMs": 7,
+            "steps": 316,
+            "frames": 304,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 5,
       "model": "omr/42052-1 Heavy Lift Helicopter.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 83,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 52,
+        "longestMs": 100,
+        "pressMs": 6,
+        "steps": 322,
+        "frames": 312,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 178.9,
           "moves": [
             [
               271,
-              170.4
+              166.4
             ],
             [
               249,
-              170.4
+              166.4
             ],
             [
               253,
-              170.4
+              166.4
             ],
             [
               255,
-              170.4
+              166.4
             ],
             [
               234,
-              169
+              168.6
             ],
             [
               207,
-              169
+              168.6
             ],
             [
               202,
-              175.1
+              177.6
             ],
             [
               213,
-              175.1
+              177.6
             ]
           ],
           "stays": [
@@ -382,42 +605,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 75,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 100,
+            "pressMs": 6,
+            "steps": 322,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 179.2,
           "moves": [
             [
               271,
-              173.5
+              168.4
             ],
             [
               249,
-              173.5
+              168.4
             ],
             [
               253,
-              173.5
+              168.4
             ],
             [
               255,
-              173.5
+              168.4
             ],
             [
               234,
-              174.1
+              168.9
             ],
             [
               207,
-              174.1
+              168.9
             ],
             [
               202,
-              174.5
+              177.9
             ],
             [
               213,
-              174.5
+              177.3
             ]
           ],
           "stays": [
@@ -430,7 +669,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 83,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 117,
+            "pressMs": 7,
+            "steps": 322,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -438,35 +693,100 @@
       "function": 7,
       "model": "omr/42052-1 Heavy Lift Helicopter.mpd",
       "verdict": "plays",
+      "freezeMs": 83,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 38,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 175.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 71,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 38,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 168.4,
+          "controlMoved": 171.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 71,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 37,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 167.9,
+          "controlMoved": 172.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 83,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 55,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

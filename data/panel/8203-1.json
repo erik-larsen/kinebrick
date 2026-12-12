@@ -1,32 +1,81 @@
 {
   "set": "8203-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:54:32.884Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:45:23.900Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8203-1 Rover Discovery.mpd",
       "verdict": "plays",
+      "freezeMs": 33,
+      "load": 2.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 2,
+        "steps": 316,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.7,
+          "controlMoved": 173,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 33,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 2,
+            "steps": 316,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 173.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 31,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -35,25 +84,42 @@
       "function": 2,
       "model": "omr/8203-1 Rover Discovery.mpd",
       "verdict": "plays",
+      "freezeMs": 36,
+      "load": 2.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 3,
+        "steps": 380,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 24.6,
+          "controlMoved": 25.9,
           "moves": [
             [
               31,
-              42.7
+              39.4
             ],
             [
               32,
-              42.7
+              39.4
             ],
             [
               25,
-              36.8
+              34
             ],
             [
               26,
-              35.9
+              34
             ]
           ],
           "stays": [
@@ -78,26 +144,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 29,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 380,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 24.9,
+          "controlMoved": 25.9,
           "moves": [
             [
               31,
-              43.3
+              43.8
             ],
             [
               32,
-              43.3
+              43.8
             ],
             [
               25,
-              37.3
+              37.8
             ],
             [
               26,
-              37.3
+              37.8
             ]
           ],
           "stays": [
@@ -122,6 +204,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 36,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 5,
+            "steps": 380,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.95,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

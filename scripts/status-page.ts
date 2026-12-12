@@ -19,25 +19,19 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
+import { framesOf, statusOf, workingSets, type Menu, type Played, type Swept } from './green.ts';
 import { history, setState } from './status-history.ts';
 import { KNOWN } from './train-checks.ts';
 
 const trains = process.argv.includes('--trains');
 const SETS_DIR = trains ? join('data', 'trains') : join('data', 'sets');
 const VIEWER_DIR = join('data', 'viewer');
-// The viewer sweep's record of a set, if it has been swept (decisions 257 and 258).
-// The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the page needs them.
-type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
-type Swept = { date: string; commit: string; functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null };
-// The Mechanisms card's test's record of a set (scripts/drags/panel.ts), for its Play rows' frames.
+// The viewer sweep's record of a set, if it has been swept (decisions 257 and 258), and the
+// Mechanisms card's test's (scripts/drags/panel.ts), for its Play rows' frames. A set's colour, the
+// frame bar included, is worked out by scripts/green.ts, as for the viewer's Working sets menu.
 const PANEL_DIR = join('data', 'panel');
-const played = (set: string): { functions: { function: number; fps?: Frames }[] } | null => (existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null);
-// A function's frames for the page: its slowest measure (the sweep's hand, the card's Play), by the
-// worst second, as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
-const framesOf = (...all: (Frames | undefined)[]) => {
-  const f = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst)[0];
-  return f ? [f.worst, f.median, f.pressMs, f.loaded] : null;
-};
+const played = (set: string): Played | null => (existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null);
+const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'menu', `${set}.json`), 'utf-8')) : null);
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? join('dist', trains ? 'trains.html' : 'status.html');
 const TRAIN_VIEWER = 'https://erik-larsen.github.io/kinebrick/preview-train/?train=';
@@ -89,8 +83,14 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
+  // Its colour bucket and its frames against the bar (see green.ts).
+  const status = statusOf(set, sweep, panel, menuTested(set.set));
   sets.push({
     set: set.set,
+    bucket: status.bucket,
+    slow: status.slow,
+    // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
+    menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
     name: row.name ?? '',
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,
@@ -148,3 +148,7 @@ const named = trains ? page.replace('<title>Kinebrick Set Status</title>', '<tit
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, named);
 console.log(`${sets.length} sets written to ${out}`);
+// Beside the page, the viewer's Working sets menu: the packed models of the green sets (see green.ts).
+const working = workingSets();
+writeFileSync(join('data', 'working-sets.json'), JSON.stringify(working, null, 2) + '\n');
+console.log(`${working.length} models written to data/working-sets.json`);

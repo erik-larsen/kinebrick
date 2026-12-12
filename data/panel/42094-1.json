@@ -1,42 +1,57 @@
 {
   "set": "42094-1",
-  "commit": "6c8089e8",
-  "date": "2026-12-09T22:22:38.574Z",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:20:48.200Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42094-1 Tracked Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 1544,
-      "load": 4.3,
+      "freezeMs": 244,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 32,
+        "steps": 318,
+        "frames": 317,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 156,
+          "controlMoved": 168.8,
           "moves": [
             [
               30,
-              160.1
+              175.7
             ],
             [
               10,
-              163.6
+              175.2
             ],
             [
               1094,
-              68.8
+              59.7
             ],
             [
               1108,
-              68.8
+              59.7
             ],
             [
               1099,
-              39.5
+              34.2
             ],
             [
               1037,
-              147.6
+              127.6
             ]
           ],
           "stays": [
@@ -57,36 +72,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 276,
-          "load": 4.5,
+          "freezeMs": 244,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 50,
+            "steps": 319,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 150,
+          "controlMoved": 170,
           "moves": [
             [
               30,
-              129.7
+              163.3
             ],
             [
               10,
-              133.7
+              176.1
             ],
             [
               1094,
-              68.6
+              58.3
             ],
             [
               1108,
-              68.5
+              58.3
             ],
             [
               1099,
-              39.2
+              33.4
             ],
             [
               1037,
-              146.5
+              124.6
             ]
           ],
           "stays": [
@@ -107,8 +136,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1544,
-          "load": 4.3,
+          "freezeMs": 80,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 32,
+            "steps": 318,
+            "frames": 317,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -116,25 +159,39 @@
     {
       "function": 2,
       "model": "omr/42094-1 Tracked Loader.mpd",
-      "verdict": "does not play",
-      "reason": "it stopped at an end without turning back",
-      "freezeMs": 1425,
-      "load": 3.8,
+      "verdict": "plays",
+      "freezeMs": 74,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 31,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 14.5,
+          "controlMoved": 173.1,
           "moves": [
             [
               19,
-              14.4
+              173.1
             ],
             [
               42,
-              2.8
+              178.6
             ],
             [
               926,
-              2.7
+              178.6
             ]
           ],
           "stays": [
@@ -148,27 +205,41 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1425,
-          "load": 3.8,
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 74,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 31,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 13.7,
+          "controlMoved": 173,
           "moves": [
             [
               19,
-              13.7
+              173
             ],
             [
               42,
-              2.8
+              178.6
             ],
             [
               926,
-              2.9
+              178.6
             ]
           ],
           "stays": [
@@ -182,12 +253,26 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 227,
-          "load": 3.5,
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 73,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 29,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -195,19 +280,34 @@
       "function": 3,
       "model": "omr/42094-1 Tracked Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 1336,
-      "load": 3.5,
+      "freezeMs": 321,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 19,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 168,
+          "controlMoved": 168.9,
           "moves": [
             [
               104,
-              174.3
+              179.3
             ],
             [
               113,
-              174.3
+              179.3
             ]
           ],
           "stays": [
@@ -224,20 +324,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 149,
-          "load": 3.6,
+          "freezeMs": 86,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 19,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.9,
+          "controlMoved": 174.3,
           "moves": [
             [
               104,
-              177.1
+              178.4
             ],
             [
               113,
-              177.1
+              178.4
             ]
           ],
           "stays": [
@@ -254,8 +368,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1336,
-          "load": 3.5,
+          "freezeMs": 321,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 25,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -264,11 +392,61 @@
       "function": 4,
       "model": "omr/42094-1 Tracked Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 1960,
-      "load": 3.1,
+      "freezeMs": 457,
+      "load": 1.2,
+      "fps": {
+        "median": 29,
+        "worst": 26,
+        "longestMs": 150,
+        "pressMs": 8,
+        "steps": 215,
+        "frames": 193,
+        "seconds": 6.8,
+        "calib": 0.97,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 19,
       "runs": [
         {
-          "controlMoved": 29,
+          "controlMoved": 29.3,
+          "moves": [
+            [
+              149,
+              29.2
+            ],
+            [
+              133,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 232,
+          "load": 1.4,
+          "fps": {
+            "median": 29,
+            "worst": 26,
+            "longestMs": 150,
+            "pressMs": 8,
+            "steps": 215,
+            "frames": 193,
+            "seconds": 6.8,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 29.2,
           "moves": [
             [
               149,
@@ -284,29 +462,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1383,
-          "load": 3.3,
-          "reason": null
-        },
-        {
-          "controlMoved": 29.1,
-          "moves": [
-            [
-              149,
-              29.1
-            ],
-            [
-              133,
-              10
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 1960,
-          "load": 3.1,
+          "freezeMs": 457,
+          "load": 1.2,
+          "fps": {
+            "median": 26,
+            "worst": 25,
+            "longestMs": 167,
+            "pressMs": 9,
+            "steps": 221,
+            "frames": 197,
+            "seconds": 7.1,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -316,8 +487,23 @@
       "model": "omr/42094-1 Tracked Loader.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
-      "freezeMs": 1840,
-      "load": 2.9,
+      "freezeMs": 456,
+      "load": 1.1,
+      "fps": {
+        "median": 24,
+        "worst": 24,
+        "longestMs": 67,
+        "pressMs": 34,
+        "steps": 327,
+        "frames": 163,
+        "seconds": 6.7,
+        "calib": 0.97,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
           "controlMoved": 0,
@@ -337,8 +523,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1840,
-          "load": 2.9,
+          "freezeMs": 456,
+          "load": 1.1,
+          "fps": {
+            "median": 24,
+            "worst": 23,
+            "longestMs": 67,
+            "pressMs": 34,
+            "steps": 328,
+            "frames": 164,
+            "seconds": 6.8,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -359,8 +559,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 183,
-          "load": 3.4,
+          "freezeMs": 99,
+          "load": 1.1,
+          "fps": {
+            "median": 24,
+            "worst": 24,
+            "longestMs": 67,
+            "pressMs": 34,
+            "steps": 327,
+            "frames": 163,
+            "seconds": 6.7,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -370,11 +584,26 @@
       "model": "omr/42094-1 Tracked Loader.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p979)",
-      "freezeMs": 156,
-      "load": 4.3,
+      "freezeMs": 94,
+      "load": 1.1,
+      "fps": {
+        "median": 57,
+        "worst": 53,
+        "longestMs": 83,
+        "pressMs": 8,
+        "steps": 304,
+        "frames": 296,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 296.7,
+          "controlMoved": 296.4,
           "moves": [
             [
               948,
@@ -395,12 +624,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 156,
-          "load": 4.3,
+          "freezeMs": 94,
+          "load": 1.1,
+          "fps": {
+            "median": 57,
+            "worst": 53,
+            "longestMs": 83,
+            "pressMs": 8,
+            "steps": 304,
+            "frames": 296,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p979)"
         },
         {
-          "controlMoved": 296.7,
+          "controlMoved": 295.8,
           "moves": [
             [
               948,
@@ -421,8 +664,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 150,
-          "load": 4.6,
+          "freezeMs": 71,
+          "load": 1.2,
+          "fps": {
+            "median": 56,
+            "worst": 53,
+            "longestMs": 83,
+            "pressMs": 8,
+            "steps": 305,
+            "frames": 297,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p979)"
         }
       ]
@@ -431,31 +688,74 @@
       "function": 7,
       "model": "omr/42094-1 Tracked Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 180,
-      "load": 5.8,
+      "freezeMs": 88,
+      "load": 1,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 28,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 172.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 145,
-          "load": 5.5,
+          "freezeMs": 81,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 28,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 175.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 180,
-          "load": 5.8,
+          "freezeMs": 88,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 30,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

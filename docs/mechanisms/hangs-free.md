@@ -65,7 +65,7 @@ Each detail by the set it first appears in.
 
 - *grab:* The grab hangs from the end of the outer arm on two pivots, so it swings and stays hanging straight down as the arm moves. (skipped)
 
-**2014, [42020 Twin-rotor Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42020-1)**
+**2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter)**
 
 - The small bent liftarm with two half-beams under the tail hangs on a pin and swings. (works)
 

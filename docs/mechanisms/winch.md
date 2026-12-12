@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | hook | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 23 |
-| front winch | 2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1) | 1 |
+| front winch | 2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck) | 1 |
 | boom | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | grab | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | stretcher | 2019, [42092 Rescue Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42092-1) | 1 |
@@ -56,7 +56,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The gear knob at the front bumper winds the winch, pulling in or paying out the hook on its string. (works)
 
-**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+**2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
 - *hook:* The black gear on the end of the reel's axle, at the foot of the upper boom section, winds the hook up and down: the string is tied to the yellow reel on the same 7-long axle and runs over the upper boom's tip to the hook. (works)
 
@@ -64,11 +64,11 @@ Each detail by the set it first appears in.
 
 - *hook:* With the yellow lever up and the red lever down, the motor winds the winch at the front: a shaft runs forward to a worm that turns the 24-tooth gear on the winch drum, raising or lowering the hook. (works)
 
-**2012, [9390 Mini Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9390-1)**
+**2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
 - *hook:* The black gear on the left of the red boom winds the winch: its axle carries the reel, whose string runs over the boom tip down to the hook, raising or lowering it. (works)
 
-**2012, [9391 Crawler Crane (Tracked Crane)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9391-1)**
+**2012, [9391 Crawler Crane (Tracked Crane)](https://erik-larsen.github.io/kinebrick/?model=9391-1%20Crawler%20Crane%20(Tracked%20Crane))**
 
 - *hook:* The black gear on the left side at the back of the upper works winds the winch, raising or lowering the hook on its string over the boom tip. (works)
 
@@ -84,7 +84,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The front winch: a Power Functions M motor, switched by hand with the pole-reverser switch behind the cab, turns a worm that drives a 24-tooth clutch gear on the winch reel, winding the hook's rope in or out; the clutch gear slips when the hook is all the way in. (works)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - *front winch:* With the winch chosen, turning the black gear low on the right side, under the door, winds the front winch in or out: the drive goes through 16-tooth gears to the gearbox, then by a shaft and two universal joints forward to a worm, which turns a 24-tooth gear, an 8-tooth gear and the winch reel behind the front bumper. (works)
 
@@ -122,7 +122,7 @@ Each detail by the set it first appears in.
 - *stretcher:* The tan gear beside the winch drum, high on the left side behind the cockpit, winds the winch, raising and lowering the stretcher on its string over the pulley at the end of the winch's arm. (works)
 - *stretcher:* The 12 tooth gear high on the right side turns the winch too: it is on a cross axle whose other end's 12 tooth gear meshes with the tan gear on the drum. (works)
 
-**2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1)**
+**2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
 - *hook:* The black gear knob on the left side at the back winds the winch drum in the rear, reeling the cable and hook in or letting them out. (works)
 - The red lever on top at the back shifts a driving ring between two gears on the winch knob's shaft, giving the winch a fast and a slow speed, with a free middle position where the cable can be pulled out by hand. (works)

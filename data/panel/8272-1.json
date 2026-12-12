@@ -1,14 +1,31 @@
 {
   "set": "8272-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:03:30.742Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:58:14.391Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 158,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 25,
+        "steps": 2,
+        "frames": 325,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -52,6 +69,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 158,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 25,
+            "steps": 2,
+            "frames": 325,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -96,6 +129,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 74,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 13,
+            "steps": 2,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -105,6 +154,23 @@
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 90,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 0,
+        "steps": 2,
+        "frames": 326,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -148,6 +214,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 90,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 2,
+            "frames": 326,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -192,6 +274,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 64,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 2,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -200,17 +298,34 @@
       "function": 5,
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "plays",
+      "freezeMs": 69,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 173,
           "moves": [
             [
               142,
-              174.9
+              133.1
             ],
             [
               150,
-              140.6
+              177.7
             ]
           ],
           "stays": [],
@@ -218,18 +333,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 69,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 178.9,
           "moves": [
             [
               142,
-              175.5
+              133.7
             ],
             [
               150,
-              141.3
+              177.1
             ]
           ],
           "stays": [],
@@ -237,18 +368,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 65,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 162.1,
+          "controlMoved": 170.5,
           "moves": [
             [
               142,
-              172.7
+              127.5
             ],
             [
               150,
-              157.4
+              167.6
             ]
           ],
           "stays": [],
@@ -256,6 +403,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 49,
+            "pressMs": 42,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -264,9 +427,26 @@
       "function": 6,
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "plays",
+      "freezeMs": 90,
+      "load": 2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "steps": 380,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 21.3,
+          "controlMoved": 22.5,
           "moves": [],
           "stays": [
             [
@@ -282,10 +462,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 63,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 380,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 22.1,
+          "controlMoved": 22.5,
           "moves": [],
           "stays": [
             [
@@ -301,10 +497,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 90,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 380,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 17.4,
+          "controlMoved": 22.4,
           "moves": [],
           "stays": [
             [
@@ -320,6 +532,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 87,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 41,
+            "steps": 379,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

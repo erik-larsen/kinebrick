@@ -44,7 +44,7 @@ Each detail by the set it first appears in.
 
 - *winch:* A ratchet holds the hook up: the yellow lever over the winch drum carries a pawl, held down by a rubber axle joiner, on the drum's gear; lifting the lever lets the hook be lowered. (skipped)
 
-**2009, [8258 Crane Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8258-1)**
+**2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
 - *winch:* A pawl on a 5-long axle beside the winch axle's 16-tooth gear, held by a rubber axle joiner, keeps the hook from running down by itself. (skipped)
 

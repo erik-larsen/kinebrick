@@ -1,28 +1,45 @@
 {
   "set": "8022-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:28:27.962Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:08:55.914Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8022-1 Starter Set.mpd",
       "verdict": "plays",
+      "freezeMs": 37,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 169,
           "moves": [
             [
               8,
-              178
+              173
             ],
             [
               14,
-              173.9
+              169
             ],
             [
               46,
-              163.1
+              175.4
             ]
           ],
           "stays": [
@@ -35,22 +52,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 37,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 175,
           "moves": [
             [
               8,
-              178
+              173
             ],
             [
               14,
-              174
+              168.9
             ],
             [
               46,
-              162.3
+              175.4
             ]
           ],
           "stays": [
@@ -63,6 +96,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 37,
+          "load": 1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

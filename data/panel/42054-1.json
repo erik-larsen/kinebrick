@@ -1,14 +1,31 @@
 {
   "set": "42054-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:29:23.086Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:28:07.182Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 2045,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 0,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 0,
@@ -37,6 +54,22 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
+          "freezeMs": 2045,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 0,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -66,6 +99,22 @@
           "notes": [
             "Finding the pins that hold it…"
           ],
+          "freezeMs": 557,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 0,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -73,19 +122,35 @@
     {
       "function": 3,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 1985,
+      "load": 2,
+      "fps": {
+        "median": 54,
+        "worst": 20,
+        "longestMs": 267,
+        "pressMs": 12,
+        "steps": 349,
+        "frames": 308,
+        "seconds": 6.5,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 158.4,
           "moves": [
             [
               692,
-              4.9
+              5.2
             ],
             [
               1176,
-              11.5
+              12.1
             ]
           ],
           "stays": [
@@ -98,18 +163,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 1985,
+          "load": 2,
+          "fps": {
+            "median": 55,
+            "worst": 19,
+            "longestMs": 267,
+            "pressMs": 11,
+            "steps": 356,
+            "frames": 315,
+            "seconds": 6.7,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 151.7,
           "moves": [
             [
               692,
-              4.8
+              5.2
             ],
             [
               1176,
-              11.3
+              12.1
             ]
           ],
           "stays": [
@@ -122,26 +203,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 699,
+          "load": 2.3,
+          "fps": {
+            "median": 54,
+            "worst": 20,
+            "longestMs": 267,
+            "pressMs": 12,
+            "steps": 349,
+            "frames": 308,
+            "seconds": 6.5,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 4,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 2071,
+      "load": 2.4,
+      "fps": {
+        "median": 28,
+        "worst": 21,
+        "longestMs": 283,
+        "pressMs": 13,
+        "steps": 203,
+        "frames": 191,
+        "seconds": 7.1,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 177.2,
           "moves": [
             [
               1820,
-              4.2
+              3.3
             ],
             [
               1841,
-              6
+              4.6
             ]
           ],
           "stays": [
@@ -154,18 +267,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 2071,
+          "load": 2.4,
+          "fps": {
+            "median": 28,
+            "worst": 21,
+            "longestMs": 283,
+            "pressMs": 13,
+            "steps": 203,
+            "frames": 191,
+            "seconds": 7.1,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 168.3,
           "moves": [
             [
               1820,
-              4.2
+              3.2
             ],
             [
               1841,
-              6
+              4.5
             ]
           ],
           "stays": [
@@ -178,22 +307,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 571,
+          "load": 3,
+          "fps": {
+            "median": 28,
+            "worst": 21,
+            "longestMs": 283,
+            "pressMs": 3,
+            "steps": 203,
+            "frames": 191,
+            "seconds": 7.1,
+            "calib": 0.98,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 5,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 554,
+      "load": 3.6,
+      "fps": {
+        "median": 39,
+        "worst": 26,
+        "longestMs": 267,
+        "pressMs": 2,
+        "steps": 273,
+        "frames": 233,
+        "seconds": 6.3,
+        "calib": 0.98,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 175.5,
           "moves": [
             [
               1659,
-              17.7
+              15.7
             ]
           ],
           "stays": [
@@ -206,14 +367,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 554,
+          "load": 3.6,
+          "fps": {
+            "median": 39,
+            "worst": 26,
+            "longestMs": 267,
+            "pressMs": 2,
+            "steps": 273,
+            "frames": 233,
+            "seconds": 6.3,
+            "calib": 0.98,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 172.9,
           "moves": [
             [
               1659,
-              17.7
+              15.6
             ]
           ],
           "stays": [
@@ -226,7 +403,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 115,
+          "load": 3.4,
+          "fps": {
+            "median": 39,
+            "worst": 26,
+            "longestMs": 267,
+            "pressMs": 2,
+            "steps": 271,
+            "frames": 231,
+            "seconds": 6.3,
+            "calib": 0.98,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -234,13 +427,30 @@
       "function": 6,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "plays",
+      "freezeMs": 119,
+      "load": 2.8,
+      "fps": {
+        "median": 58,
+        "worst": 50,
+        "longestMs": 100,
+        "pressMs": 35,
+        "steps": 309,
+        "frames": 306,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 3.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 169.4,
+          "controlMoved": 179.9,
           "moves": [
             [
               1897,
-              74
+              81.8
             ]
           ],
           "stays": [],
@@ -248,14 +458,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 115,
+          "load": 3.3,
+          "fps": {
+            "median": 58,
+            "worst": 50,
+            "longestMs": 100,
+            "pressMs": 35,
+            "steps": 309,
+            "frames": 306,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.3,
           "moves": [
             [
               1897,
-              76.1
+              81.7
             ]
           ],
           "stays": [],
@@ -263,14 +489,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 116,
+          "load": 3,
+          "fps": {
+            "median": 58,
+            "worst": 48,
+            "longestMs": 117,
+            "pressMs": 53,
+            "steps": 308,
+            "frames": 305,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 165.8,
+          "controlMoved": 175.3,
           "moves": [
             [
               1897,
-              73.3
+              79.2
             ]
           ],
           "stays": [],
@@ -278,6 +520,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 119,
+          "load": 2.8,
+          "fps": {
+            "median": 58,
+            "worst": 42,
+            "longestMs": 317,
+            "pressMs": 1,
+            "steps": 303,
+            "frames": 300,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -286,25 +544,42 @@
       "function": 7,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "plays",
+      "freezeMs": 119,
+      "load": 2.4,
+      "fps": {
+        "median": 60,
+        "worst": 46,
+        "longestMs": 133,
+        "pressMs": 44,
+        "steps": 305,
+        "frames": 304,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 169.5,
+          "controlMoved": 170.1,
           "moves": [
             [
               1943,
-              169.5
+              170.1
             ],
             [
               1924,
-              66.7
+              57.6
             ],
             [
               1929,
-              66.7
+              57.6
             ],
             [
               1933,
-              66.7
+              57.6
             ]
           ],
           "stays": [],
@@ -312,26 +587,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 111,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 45,
+            "longestMs": 150,
+            "pressMs": 44,
+            "steps": 304,
+            "frames": 303,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 165.4,
+          "controlMoved": 174.6,
           "moves": [
             [
               1943,
-              165.4
+              174.6
             ],
             [
               1924,
-              66.9
+              57.8
             ],
             [
               1929,
-              66.9
+              57.8
             ],
             [
               1933,
-              66.9
+              57.8
             ]
           ],
           "stays": [],
@@ -339,26 +630,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 107,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 133,
+            "pressMs": 44,
+            "steps": 305,
+            "frames": 304,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 175.6,
+          "controlMoved": 175.5,
           "moves": [
             [
               1943,
-              175.6
+              175.5
             ],
             [
               1924,
-              66.1
+              57.8
             ],
             [
               1929,
-              66.1
+              57.8
             ],
             [
               1933,
-              66.1
+              57.8
             ]
           ],
           "stays": [],
@@ -366,6 +673,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 119,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 33,
+            "longestMs": 317,
+            "pressMs": 0,
+            "steps": 305,
+            "frames": 304,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -374,13 +697,30 @@
       "function": 8,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "plays",
+      "freezeMs": 253,
+      "load": 2.4,
+      "fps": {
+        "median": 39,
+        "worst": 33,
+        "longestMs": 150,
+        "pressMs": 8,
+        "steps": 260,
+        "frames": 239,
+        "seconds": 5.7,
+        "calib": 0.98,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
           "controlMoved": 24.5,
           "moves": [
             [
               1924,
-              17
+              16.5
             ]
           ],
           "stays": [],
@@ -388,6 +728,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 115,
+          "load": 2.6,
+          "fps": {
+            "median": 39,
+            "worst": 33,
+            "longestMs": 150,
+            "pressMs": 8,
+            "steps": 260,
+            "frames": 239,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -395,7 +751,7 @@
           "moves": [
             [
               1924,
-              16.9
+              16.6
             ]
           ],
           "stays": [],
@@ -403,6 +759,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 253,
+          "load": 2.4,
+          "fps": {
+            "median": 36,
+            "worst": 30,
+            "longestMs": 167,
+            "pressMs": 7,
+            "steps": 223,
+            "frames": 203,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -410,7 +782,7 @@
           "moves": [
             [
               1924,
-              11.8
+              16.6
             ]
           ],
           "stays": [],
@@ -418,6 +790,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 252,
+          "load": 2.3,
+          "fps": {
+            "median": 43,
+            "worst": 21,
+            "longestMs": 417,
+            "pressMs": 0,
+            "steps": 227,
+            "frames": 209,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -426,13 +814,30 @@
       "function": 9,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "plays",
+      "freezeMs": 261,
+      "load": 2.5,
+      "fps": {
+        "median": 58,
+        "worst": 50,
+        "longestMs": 150,
+        "pressMs": 49,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 153.9,
+          "controlMoved": 163.5,
           "moves": [
             [
               1660,
-              22.2
+              20.5
             ]
           ],
           "stays": [],
@@ -440,14 +845,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 261,
+          "load": 2.5,
+          "fps": {
+            "median": 58,
+            "worst": 50,
+            "longestMs": 150,
+            "pressMs": 49,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 154.7,
+          "controlMoved": 170,
           "moves": [
             [
               1660,
-              22.1
+              20.4
             ]
           ],
           "stays": [],
@@ -455,14 +876,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 108,
+          "load": 2.5,
+          "fps": {
+            "median": 59,
+            "worst": 49,
+            "longestMs": 150,
+            "pressMs": 51,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.4,
+          "controlMoved": 170.2,
           "moves": [
             [
               1660,
-              22.2
+              20.5
             ]
           ],
           "stays": [],
@@ -470,53 +907,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 129,
+          "load": 3.2,
+          "fps": {
+            "median": 54,
+            "worst": 36,
+            "longestMs": 367,
+            "pressMs": 0,
+            "steps": 296,
+            "frames": 296,
+            "seconds": 5.8,
+            "calib": 0.98,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
-        }
-      ]
-    },
-    {
-      "function": 10,
-      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
-      "runs": [
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              1768,
-              0
-            ],
-            [
-              1779,
-              0
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "the control did not move"
-        },
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              1768,
-              0
-            ],
-            [
-              1779,
-              0
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": "the control did not move"
         }
       ]
     },
@@ -524,35 +931,100 @@
       "function": 12,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "plays",
+      "freezeMs": 252,
+      "load": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 6,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 174.4,
+          "controlMoved": 174,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 110,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 6,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 176.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 251,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 4,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 176,
+          "controlMoved": 168.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 252,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 48,
+            "longestMs": 217,
+            "pressMs": 0,
+            "steps": 308,
+            "frames": 308,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -561,72 +1033,100 @@
       "function": 13,
       "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
       "verdict": "plays",
+      "freezeMs": 283,
+      "load": 2.8,
+      "fps": {
+        "median": 56,
+        "worst": 51,
+        "longestMs": 117,
+        "pressMs": 44,
+        "steps": 297,
+        "frames": 297,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 172.8,
+          "controlMoved": 175.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 283,
+          "load": 2.8,
+          "fps": {
+            "median": 56,
+            "worst": 51,
+            "longestMs": 117,
+            "pressMs": 44,
+            "steps": 297,
+            "frames": 297,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 171.1,
+          "controlMoved": 177.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 269,
+          "load": 2.7,
+          "fps": {
+            "median": 53,
+            "worst": 48,
+            "longestMs": 117,
+            "pressMs": 41,
+            "steps": 285,
+            "frames": 285,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 163.6,
+          "controlMoved": 178,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        }
-      ]
-    },
-    {
-      "function": 14,
-      "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
-      "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 4.4,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 3.2,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 2.8,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 269,
+          "load": 3.3,
+          "fps": {
+            "median": 46,
+            "worst": 30,
+            "longestMs": 367,
+            "pressMs": 0,
+            "steps": 238,
+            "frames": 238,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,37 +1,53 @@
 {
   "set": "42129-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T15:09:12.559Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:04:21.580Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 793,
+      "load": 1.8,
+      "fps": {
+        "median": 34,
+        "worst": 7,
+        "longestMs": 817,
+        "pressMs": 2,
+        "steps": 115,
+        "frames": 294,
+        "seconds": 7.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 20,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 160.2,
           "moves": [
             [
               468,
-              177.8
+              112.9
             ],
             [
               1309,
-              144.4
+              168.5
             ],
             [
               1032,
-              138.7
+              163.9
             ],
             [
               2930,
-              74.7
+              81.1
             ],
             [
               2932,
-              75.7
+              82
             ]
           ],
           "stays": [],
@@ -39,30 +55,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 534,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 6,
+            "longestMs": 867,
+            "pressMs": 0,
+            "steps": 97,
+            "frames": 280,
+            "seconds": 6.9,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 165.9,
           "moves": [
             [
               468,
-              178.8
+              118.5
             ],
             [
               1309,
-              147.3
+              170.9
             ],
             [
               1032,
-              141.5
+              166.3
             ],
             [
               2930,
-              90.4
+              95.4
             ],
             [
               2932,
-              91.4
+              95.4
             ]
           ],
           "stays": [],
@@ -70,7 +102,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 793,
+          "load": 1.8,
+          "fps": {
+            "median": 34,
+            "worst": 7,
+            "longestMs": 817,
+            "pressMs": 2,
+            "steps": 115,
+            "frames": 294,
+            "seconds": 7.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -78,21 +126,38 @@
       "function": 2,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "plays",
+      "freezeMs": 383,
+      "load": 1.9,
+      "fps": {
+        "median": 39,
+        "worst": 30,
+        "longestMs": 250,
+        "pressMs": 46,
+        "steps": 245,
+        "frames": 245,
+        "seconds": 6.5,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 172.7,
+          "controlMoved": 175.7,
           "moves": [
             [
               1309,
-              162.7
+              177.7
             ],
             [
               471,
-              84.6
+              150.9
             ],
             [
               1032,
-              166.4
+              161.4
             ]
           ],
           "stays": [],
@@ -100,22 +165,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 368,
+          "load": 1.9,
+          "fps": {
+            "median": 39,
+            "worst": 30,
+            "longestMs": 250,
+            "pressMs": 46,
+            "steps": 245,
+            "frames": 245,
+            "seconds": 6.5,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 178.2,
+          "controlMoved": 175.5,
           "moves": [
             [
               1309,
-              174.3
+              176
             ],
             [
               471,
-              78.6
+              164.6
             ],
             [
               1032,
-              173.1
+              174.9
             ]
           ],
           "stays": [],
@@ -123,6 +204,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 383,
+          "load": 1.9,
+          "fps": {
+            "median": 39,
+            "worst": 30,
+            "longestMs": 283,
+            "pressMs": 46,
+            "steps": 245,
+            "frames": 245,
+            "seconds": 6.5,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -130,19 +227,35 @@
     {
       "function": 3,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "verdict": "plays",
+      "freezeMs": 384,
+      "load": 1.9,
+      "fps": {
+        "median": 39,
+        "worst": 32,
+        "longestMs": 183,
+        "pressMs": 58,
+        "steps": 233,
+        "frames": 233,
+        "seconds": 6.2,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 168.8,
+          "controlMoved": 180,
           "moves": [
             [
               2936,
-              168
+              174.5
             ],
             [
               2934,
-              9.6
+              8.8
             ]
           ],
           "stays": [],
@@ -150,26 +263,58 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 384,
+          "load": 1.9,
+          "fps": {
+            "median": 38,
+            "worst": 28,
+            "longestMs": 250,
+            "pressMs": 55,
+            "steps": 228,
+            "frames": 228,
+            "seconds": 6.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 122.1,
+          "controlMoved": 160.4,
           "moves": [
             [
               2936,
-              133.6
+              154.7
             ],
             [
               2934,
-              5.2
+              8.8
             ]
           ],
           "stays": [],
-          "paused": 4.93,
-          "kept": false,
+          "paused": 0,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 144,
+          "load": 1.9,
+          "fps": {
+            "median": 39,
+            "worst": 32,
+            "longestMs": 183,
+            "pressMs": 58,
+            "steps": 233,
+            "frames": 233,
+            "seconds": 6.2,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -177,45 +322,80 @@
       "function": 4,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "does not play",
-      "reason": "the control did not move",
+      "reason": "unsteady: one of two runs failed (the control did not move)",
+      "freezeMs": 715,
+      "load": 2.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "steps": 0,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 19,
       "runs": [
         {
           "controlMoved": 0,
           "moves": [
             [
               517,
-              82.2
+              0
             ],
             [
               1064,
-              76.5
+              0
             ],
             [
               513,
-              10
+              0
             ],
             [
               1030,
-              10
+              0
             ]
           ],
           "stays": [],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
-          "notes": [],
+          "notes": [
+            "Finding the pins that hold it…"
+          ],
+          "freezeMs": 146,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 0,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 149.7,
           "moves": [
             [
               517,
-              66.8
+              91.8
             ],
             [
               1064,
-              76.1
+              91.3
             ],
             [
               513,
@@ -231,30 +411,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 715,
+          "load": 2.2,
+          "fps": {
+            "median": 47,
+            "worst": 4,
+            "longestMs": 1050,
+            "pressMs": 1,
+            "steps": 40,
+            "frames": 265,
+            "seconds": 7.9,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 5,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 824,
+      "load": 2,
+      "fps": {
+        "median": 23,
+        "worst": 18,
+        "longestMs": 317,
+        "pressMs": 50,
+        "steps": 190,
+        "frames": 168,
+        "seconds": 7.5,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 33,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 22.9,
           "moves": [
             [
               1402,
-              4
+              2.5
             ],
             [
               1348,
-              4.2
+              4.3
             ],
             [
               1351,
-              4.2
+              4.3
             ]
           ],
           "stays": [],
@@ -262,22 +474,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 824,
+          "load": 2,
+          "fps": {
+            "median": 23,
+            "worst": 18,
+            "longestMs": 317,
+            "pressMs": 50,
+            "steps": 190,
+            "frames": 168,
+            "seconds": 7.5,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 24.1,
           "moves": [
             [
               1402,
-              4
+              2.7
             ],
             [
               1348,
-              4.6
+              4
             ],
             [
               1351,
-              4.6
+              4.3
             ]
           ],
           "stays": [],
@@ -285,77 +513,86 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
-        }
-      ]
-    },
-    {
-      "function": 6,
-      "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
-      "verdict": "does not play",
-      "reason": "it stopped at an end without turning back",
-      "runs": [
-        {
-          "controlMoved": 8.3,
-          "moves": [
-            [
-              1309,
-              11.5
-            ],
-            [
-              1032,
-              0
-            ],
-            [
-              1379,
-              11.2
-            ],
-            [
-              1215,
-              0
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 487,
+          "load": 1.7,
+          "fps": {
+            "median": 21,
+            "worst": 16,
+            "longestMs": 317,
+            "pressMs": 50,
+            "steps": 185,
+            "frames": 160,
+            "seconds": 7.8,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 8.2,
+          "controlMoved": 26.1,
           "moves": [
             [
-              1309,
-              11.4
+              1402,
+              3.2
             ],
             [
-              1032,
-              0
+              1348,
+              4.1
             ],
             [
-              1379,
-              11.1
-            ],
-            [
-              1215,
-              0
+              1351,
+              4.5
             ]
           ],
           "stays": [],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 433,
+          "load": 1.9,
+          "fps": {
+            "median": 20,
+            "worst": 7,
+            "longestMs": 633,
+            "pressMs": 133,
+            "steps": 174,
+            "frames": 149,
+            "seconds": 8.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 8,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "verdict": "plays",
+      "freezeMs": 535,
+      "load": 2,
+      "fps": {
+        "median": 27,
+        "worst": 24,
+        "longestMs": 150,
+        "pressMs": 3,
+        "steps": 178,
+        "frames": 164,
+        "seconds": 6.2,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 28,
       "runs": [
         {
           "controlMoved": 30.8,
@@ -370,10 +607,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 535,
+          "load": 2,
+          "fps": {
+            "median": 27,
+            "worst": 24,
+            "longestMs": 150,
+            "pressMs": 3,
+            "steps": 178,
+            "frames": 164,
+            "seconds": 6.2,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 30.2,
+          "controlMoved": 30.7,
           "moves": [],
           "stays": [
             [
@@ -381,11 +634,58 @@
               0
             ]
           ],
-          "paused": 7.38,
-          "kept": false,
+          "paused": 0,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 131,
+          "load": 2,
+          "fps": {
+            "median": 28,
+            "worst": 23,
+            "longestMs": 150,
+            "pressMs": 3,
+            "steps": 173,
+            "frames": 158,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30.7,
+          "moves": [],
+          "stays": [
+            [
+              1402,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 153,
+          "load": 1.9,
+          "fps": {
+            "median": 18,
+            "worst": 9,
+            "longestMs": 583,
+            "pressMs": 84,
+            "steps": 138,
+            "frames": 118,
+            "seconds": 6.9,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     }

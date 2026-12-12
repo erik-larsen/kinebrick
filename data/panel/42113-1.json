@@ -1,62 +1,158 @@
 {
   "set": "42113-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:55:10.130Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:47:11.395Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42113-1 Bell-Boeing V-22 Osprey.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
+      "verdict": "plays",
+      "freezeMs": 339,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 31,
+        "longestMs": 500,
+        "pressMs": 0,
+        "steps": 160,
+        "frames": 305,
+        "seconds": 5.6,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 178.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 339,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 26,
+            "longestMs": 583,
+            "pressMs": 11,
+            "steps": 161,
+            "frames": 301,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 176.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "the control did not move"
+          "freezeMs": 311,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 31,
+            "longestMs": 500,
+            "pressMs": 0,
+            "steps": 160,
+            "frames": 305,
+            "seconds": 5.6,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
     {
       "function": 6,
       "model": "omr/42113-1 Bell-Boeing V-22 Osprey.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
+      "verdict": "plays",
+      "freezeMs": 209,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 55,
+        "longestMs": 100,
+        "pressMs": 51,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 168.2,
+          "controlMoved": 171.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 209,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 100,
+            "pressMs": 51,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 162,
+          "controlMoved": 172.6,
           "moves": [],
           "stays": [],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 106,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 100,
+            "pressMs": 43,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     }

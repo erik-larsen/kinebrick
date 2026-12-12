@@ -1,40 +1,57 @@
 {
   "set": "8830-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:27:46.072Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:29:30.169Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8830-1 Rally 6-Wheeler (Moon Buggy).mpd",
       "verdict": "plays",
+      "freezeMs": 75,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 330,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 109.5,
+          "controlMoved": 116.6,
           "moves": [
             [
               19,
-              28.7
+              30.5
             ],
             [
               18,
-              28.7
+              30.5
             ],
             [
               16,
-              29
+              30.5
             ],
             [
               17,
-              29
+              30.5
             ],
             [
               56,
-              20
+              21
             ],
             [
               54,
-              20
+              21
             ]
           ],
           "stays": [
@@ -51,34 +68,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 75,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 330,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 110.5,
+          "controlMoved": 115.5,
           "moves": [
             [
               19,
-              30.6
+              30.1
             ],
             [
               18,
-              30.6
+              30.1
             ],
             [
               16,
-              30.6
+              30.1
             ],
             [
               17,
-              30.6
+              30.1
             ],
             [
               56,
-              21.1
+              20.8
             ],
             [
               54,
-              21.1
+              20.8
             ]
           ],
           "stays": [
@@ -95,6 +128,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 31,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 7,
+            "steps": 329,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -103,25 +152,74 @@
       "function": 2,
       "model": "omr/8830-1 Rally 6-Wheeler (Moon Buggy).mpd",
       "verdict": "plays",
+      "freezeMs": 71,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 173.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 51,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.6,
+          "controlMoved": 173.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 71,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

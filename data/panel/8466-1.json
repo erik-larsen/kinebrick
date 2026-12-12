@@ -1,21 +1,38 @@
 {
   "set": "8466-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T16:11:20.889Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:14:21.602Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 10,
       "model": "omr/8466-1 4 X 4 Off-Roader.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p274)",
+      "freezeMs": 285,
+      "load": 1.4,
+      "fps": {
+        "median": 45,
+        "worst": 39,
+        "longestMs": 200,
+        "pressMs": 39,
+        "steps": 297,
+        "frames": 284,
+        "seconds": 6.5,
+        "calib": 0.97,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 246.3,
           "moves": [
             [
               257,
-              335.5
+              336.3
             ],
             [
               274,
@@ -27,14 +44,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 285,
+          "load": 1.4,
+          "fps": {
+            "median": 45,
+            "worst": 39,
+            "longestMs": 200,
+            "pressMs": 39,
+            "steps": 297,
+            "frames": 284,
+            "seconds": 6.5,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p274)"
         },
         {
-          "controlMoved": 245.4,
+          "controlMoved": 247.2,
           "moves": [
             [
               257,
-              318.9
+              336.4
             ],
             [
               274,
@@ -46,6 +79,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 172,
+          "load": 1.4,
+          "fps": {
+            "median": 44,
+            "worst": 38,
+            "longestMs": 233,
+            "pressMs": 45,
+            "steps": 299,
+            "frames": 286,
+            "seconds": 6.8,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p274)"
         }
       ]

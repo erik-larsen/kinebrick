@@ -1,36 +1,53 @@
 {
   "set": "42074-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:03:37.480Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:57:53.285Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42074-1 Racing Yacht.mpd",
       "verdict": "plays",
+      "freezeMs": 142,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 328,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 141.5,
+          "controlMoved": 137,
           "moves": [
             [
               37,
-              141.5
+              137
             ],
             [
               33,
-              141.5
+              137
             ],
             [
               90,
-              143.3
+              137
             ],
             [
               93,
-              86
+              82.2
             ],
             [
               95,
-              86
+              82.2
             ]
           ],
           "stays": [
@@ -47,30 +64,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 142,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 27,
+            "steps": 325,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 138,
+          "controlMoved": 148.9,
           "moves": [
             [
               37,
-              138
+              148.9
             ],
             [
               33,
-              138
+              148.9
             ],
             [
               90,
-              138
+              148.9
             ],
             [
               93,
-              84.7
+              89.3
             ],
             [
               95,
-              84.7
+              89.3
             ]
           ],
           "stays": [
@@ -87,6 +120,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 56,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 328,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -94,27 +143,43 @@
     {
       "function": 2,
       "model": "omr/42074-1 Racing Yacht.mpd",
-      "verdict": "does not play",
-      "reason": "it stopped at an end without turning back",
+      "verdict": "plays",
+      "freezeMs": 69,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 177,
           "moves": [
             [
               123,
-              179.9
+              177
             ],
             [
               124,
-              179.9
+              177
             ],
             [
               150,
-              180
+              170.4
             ],
             [
               275,
-              57
+              61.2
             ]
           ],
           "stays": [
@@ -124,29 +189,45 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 54,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 177.2,
           "moves": [
             [
               123,
-              179.9
+              177.2
             ],
             [
               124,
-              179.9
+              177.2
             ],
             [
               150,
-              180
+              170.4
             ],
             [
               275,
-              57
+              61.2
             ]
           ],
           "stays": [
@@ -156,10 +237,26 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "it stopped at an end without turning back"
+          "freezeMs": 69,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     },
@@ -167,25 +264,74 @@
       "function": 3,
       "model": "omr/42074-1 Racing Yacht.mpd",
       "verdict": "plays",
+      "freezeMs": 70,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 172.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 70,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 172.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

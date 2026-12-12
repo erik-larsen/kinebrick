@@ -1,8 +1,8 @@
 {
   "set": "42102-1",
-  "commit": "9d743e85",
-  "date": "2026-12-10T17:04:09.963Z",
-  "load": 11.7,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:24:54.304Z",
+  "load": 2.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,31 @@
     "settle": true
   },
   "parts": 128,
-  "seconds": 62,
+  "seconds": 64,
   "functions": [
     {
       "function": 1,
       "does": "The black 12 tooth gear on top of the cab steers the front wheels: its shaft runs down to a 16 tooth gear, which drives a second 16 tooth gear and then a third on the steering post between the front wheels; that post's arm swings the two steering knuckles.",
       "verdict": "shown",
-      "msOneCall": 13,
-      "msNextCall": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 75,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 9,
+      "msNextCall": 2,
       "msPerStep": 3,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -46,9 +60,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.384,
-          "ms": 42,
-          "msOneCall": 13,
-          "msNextCall": 3,
+          "ms": 32,
+          "msOneCall": 9,
+          "msNextCall": 2,
           "stops": [
             "0/8"
           ],
@@ -100,9 +114,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -0.388,
-          "ms": 36,
+          "ms": 29,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [
             "0/8"
           ],
@@ -156,6 +170,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 75,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -257,7 +285,7 @@
       "function": 2,
       "does": "Pushing the tractor along spins the two rake wheels behind it: the tan 20 tooth bevel gear on the rear axle drives a 12 tooth bevel gear on a shaft running back to the rake, where a 12 tooth gear turns a vertical gear between the two big rake gears, so both turn the same way.",
       "verdict": "shown",
-      "msOneCall": 13,
+      "msOneCall": 10,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
@@ -276,8 +304,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 75,
-          "msOneCall": 13,
+          "ms": 58,
+          "msOneCall": 10,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -312,7 +340,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 51,
+          "ms": 40,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -360,6 +388,20 @@
       "function": 3,
       "does": "The rotary rake lifts up behind the tractor: the lime arm it hangs from swings up, and the rake rides up with it.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 52,
+        "frames": 103,
+        "seconds": 1.7,
+        "calib": 0.98,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -459,6 +501,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 52,
+            "frames": 103,
+            "seconds": 1.7,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "pinsAsked": [
             18
           ],
@@ -529,24 +585,38 @@
         }
       ],
       "stopVerdict": "shown",
-      "moved": {
-        "verdict": "shown"
-      },
-      "seconds": 7,
       "byHand": {
         "stop": "shown",
         "why": "the + way is the arm lowered onto the frame, its bush resting there; the - way is a full lift of 0.69 rad (decision 729)"
-      }
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 6
     },
     {
       "function": 4,
       "does": "The four wheels roll freely: each front wheel on its own short axle in its steering knuckle, the two rear wheels together on the 7-long rear axle that drives the rake.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 215,
+        "frames": 248,
+        "seconds": 4.1,
+        "calib": 0.99,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 11,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -561,7 +631,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 70,
+          "ms": 60,
           "msOneCall": 11,
           "msNextCall": 2,
           "stops": [],
@@ -572,8 +642,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 52,
-          "msOneCall": 3,
+          "ms": 41,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -583,7 +653,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 56,
+          "ms": 40,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -594,8 +664,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 51,
-          "msOneCall": 3,
+          "ms": 39,
+          "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -605,7 +675,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 50,
+          "ms": 37,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -616,8 +686,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 42,
-          "msOneCall": 2,
+          "ms": 38,
+          "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
           "moved": {}
@@ -627,7 +697,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 41,
+          "ms": 37,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -638,7 +708,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 46,
+          "ms": 37,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -651,6 +721,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 178,
+            "frames": 248,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -687,6 +771,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 215,
+            "frames": 248,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -723,6 +821,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 191,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -759,6 +871,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 213,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -791,7 +917,30 @@
           "stops": []
         }
       ],
-      "seconds": 43
+      "seconds": 42
     }
-  ]
+  ],
+  "roll": {
+    "part": 26,
+    "name": "32524.dat",
+    "way": [
+      -0.874,
+      0.485
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 12,
+    "steps": 1,
+    "frames": 241,
+    "seconds": 4,
+    "calib": 0.99,
+    "load": 2.4,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 151.196,
+    "caughtUp": true,
+    "ms": 4017
+  }
 }

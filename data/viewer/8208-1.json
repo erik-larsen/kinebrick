@@ -1,8 +1,8 @@
 {
   "set": "8208-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:37.564Z",
-  "load": 3.7,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:44:18.315Z",
+  "load": 1.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,12 +11,26 @@
     "settle": true
   },
   "parts": 49,
-  "seconds": 20,
+  "seconds": 25,
   "functions": [
     {
       "function": 2,
       "does": "Both wheels roll freely: the front one on an axle between the fork's two toggle joints, the rear one on an axle at the back of the frame; nothing is driven, and the cams of the engine are fixed.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 229,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 4,
       "msNextCall": 1,
       "msPerStep": 0,
@@ -49,7 +63,7 @@
           "went": -1.5,
           "ms": 8,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -69,7 +83,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 8,
+          "ms": 7,
           "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
@@ -82,6 +96,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 229,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -118,6 +146,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 189,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -152,5 +194,28 @@
       ],
       "seconds": 20
     }
-  ]
+  ],
+  "roll": {
+    "part": 44,
+    "name": "32039.dat",
+    "way": [
+      0.887,
+      -0.461
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 16,
+    "steps": 211,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 0.97,
+    "load": 2.1,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 173.954,
+    "caughtUp": true,
+    "ms": 4002
+  }
 }

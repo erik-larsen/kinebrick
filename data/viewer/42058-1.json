@@ -1,8 +1,8 @@
 {
   "set": "42058-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:14.908Z",
-  "load": 4.2,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:43:48.541Z",
+  "load": 2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 138,
-  "seconds": 22,
+  "seconds": 27,
   "functions": [
     {
       "function": 1,
       "does": "Pull the bike back and let go: the pull-back motor drives the rear wheel through three 16 tooth gears, the middle one an idler, and the bike races forward.",
       "verdict": "shown",
-      "msOneCall": 11,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 210,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 10,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 34,
-          "msOneCall": 11,
+          "ms": 32,
+          "msOneCall": 10,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -60,9 +74,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 19,
+          "ms": 18,
           "msOneCall": 1,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p18 94925": [
@@ -86,6 +100,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 210,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -141,8 +169,22 @@
       "function": 3,
       "does": "The front wheel rolls freely.",
       "verdict": "shown",
-      "msOneCall": 7,
-      "msNextCall": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 227,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 6,
+      "msNextCall": 0,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -160,9 +202,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 21,
-          "msOneCall": 7,
-          "msNextCall": 1,
+          "ms": 20,
+          "msOneCall": 6,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -171,7 +213,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 12,
+          "ms": 11,
           "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
@@ -184,6 +226,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 227,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -218,5 +274,28 @@
       ],
       "seconds": 11
     }
-  ]
+  ],
+  "roll": {
+    "part": 32,
+    "name": "44294.dat",
+    "way": [
+      -0.896,
+      0.444
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 50,
+    "pressMs": 12,
+    "steps": 174,
+    "frames": 241,
+    "seconds": 4,
+    "calib": 0.98,
+    "load": 1.9,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 95.367,
+    "caughtUp": true,
+    "ms": 4048
+  }
 }

@@ -7,6 +7,7 @@
 // a slide: the sweep runs them straight through and whole (`slice` Infinity, the functions below
 // without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
 
+import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
@@ -69,6 +70,13 @@ export function heldByPins(k: any, part: number): boolean {
 // (the viewer's shiftTowards), and as the check does it; with a place (`target`), to the click-in
 // place at which it stands against that part (the viewer's placeToward). Else the part's joint
 // turned `by`. Whether it was done.
+// The body a first step turned on `part` works: its own, or for a motor named as the step's control,
+// its output (the axle that turns in it), as the check works it (its worked()). The sweep measures
+// the step on this body's joint too, so that it and the card agree (the 42114's p602).
+export function stepBody(k: any, part: number): number {
+  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
+}
+
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
   return runSteps(shiftOrTurnFirstSteps(k, part, by, target, Infinity));
 }
@@ -112,11 +120,15 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
     k.setup.onDragEnded();
     return true;
   }
-  const body = k.mech.bodyOf[part];
+  // A motor named as the step's control works its output (the axle that turns in it), as the check
+  // works it (its worked()): the 42114's p602, a motor in the half of the hauler it sits in (414
+  // parts), turned that whole half and went 0 (ruled 2026-12-10, as way (a)).
+  const motor = k.mech.roles[part] === 'motor';
+  const body = stepBody(k, part);
   const link = k.kin.parentLink(body);
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
-  if (k.kin.turnsLikeAKnob(body)) {
+  if (!motor && k.kin.turnsLikeAKnob(body)) {
     yield* k.interaction.turnPartSteps(part, by, k.setup.camera.position, slice);
     if (Math.sign(k.kin.jointAngles[link.joint] - a0) !== Math.sign(by)) yield* k.interaction.turnPartSteps(part, -2 * by, k.setup.camera.position, slice);
   } else {

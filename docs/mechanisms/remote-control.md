@@ -61,7 +61,7 @@ Each detail by the set it first appears in.
 
 - *Control+:* The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers. (partly)
 
-**2020, [42109 App-Controlled Top Gear Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42109-1)**
+**2020, [42109 App-Controlled Top Gear Rally Car](https://erik-larsen.github.io/kinebrick/?model=42109-1%20App-Controlled%20Top%20Gear%20Rally%20Car)**
 
 - *Control+:* The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend. (works)
 - *Control+:* The Control+ hub runs both motors from the app, with drive and steering controls, gyro steering by tilting the phone, and challenges. (not checked)

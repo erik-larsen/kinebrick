@@ -1,8 +1,8 @@
 {
   "set": "8094-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:00.661Z",
-  "load": 3.8,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:44:42.671Z",
+  "load": 2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,28 @@
     "settle": true
   },
   "parts": 385,
-  "seconds": 23,
+  "seconds": 24,
   "functions": [
     {
       "function": 1,
       "does": "The base motor slews the robot round on its turntable: a rubber band from the motor turns the belt wheel on the side of the base, whose shaft's 8 tooth gear drives a 24 tooth gear, then two 16 tooth gears, a worm, a crown gear on an upright axle, and that axle's 8 tooth gear on top drives the turntable's teeth.",
       "verdict": "shown",
-      "msOneCall": 12,
-      "msNextCall": 2,
+      "fps": {
+        "median": 59.8,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 231,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 9,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 8.8,
           "went": 8.8,
-          "ms": 266,
-          "msOneCall": 12,
-          "msNextCall": 2,
+          "ms": 221,
+          "msOneCall": 9,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p161 2855 against p102 3709b": [
@@ -60,9 +74,9 @@
           "way": -1,
           "asked": 8.8,
           "went": -8.8,
-          "ms": 212,
+          "ms": 183,
           "msOneCall": 1,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p161 2855 against p102 3709b": [
@@ -86,6 +100,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 231,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -139,6 +167,20 @@
       "function": 3,
       "does": "The same arm motor raises and lowers the arm: once the claws have closed on something, the drive turns the whole arm up on its shoulder pivot, and run the other way the arm comes down before the claws open again.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 58.7,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 249,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 12,
       "msNextCall": 2,
       "msPerStep": 2,
@@ -158,7 +200,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 94,
+          "ms": 89,
           "msOneCall": 12,
           "msNextCall": 2,
           "stops": [],
@@ -178,7 +220,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 61,
+          "ms": 59,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -200,6 +242,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58.7,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 249,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -244,7 +300,8 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     }
-  ]
+  ],
+  "roll": null
 }

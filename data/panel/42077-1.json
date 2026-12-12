@@ -1,28 +1,45 @@
 {
   "set": "42077-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T13:35:08.746Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:02:29.826Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "plays",
+      "freezeMs": 267,
+      "load": 1.1,
+      "fps": {
+        "median": 45,
+        "worst": 41,
+        "longestMs": 250,
+        "pressMs": 44,
+        "steps": 268,
+        "frames": 260,
+        "seconds": 5.7,
+        "calib": 0.98,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 84.9,
+          "controlMoved": 84.6,
           "moves": [
             [
               561,
-              8.2
+              13.1
             ],
             [
               1077,
-              11.9
+              21.7
             ],
             [
               1081,
-              10.2
+              21.8
             ]
           ],
           "stays": [
@@ -35,6 +52,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 267,
+          "load": 1.1,
+          "fps": {
+            "median": 46,
+            "worst": 40,
+            "longestMs": 217,
+            "pressMs": 46,
+            "steps": 275,
+            "frames": 267,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
@@ -42,15 +75,15 @@
           "moves": [
             [
               561,
-              8
+              13.1
             ],
             [
               1077,
-              11.2
+              21.8
             ],
             [
               1081,
-              10.7
+              21.7
             ]
           ],
           "stays": [
@@ -63,22 +96,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 118,
+          "load": 1,
+          "fps": {
+            "median": 45,
+            "worst": 41,
+            "longestMs": 250,
+            "pressMs": 44,
+            "steps": 268,
+            "frames": 260,
+            "seconds": 5.7,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 84.7,
+          "controlMoved": 84.8,
           "moves": [
             [
               561,
-              8.5
+              13.1
             ],
             [
               1077,
-              12.2
+              21.7
             ],
             [
               1081,
-              12.2
+              21.8
             ]
           ],
           "stays": [
@@ -91,6 +140,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 167,
+          "load": 1.3,
+          "fps": {
+            "median": 45,
+            "worst": 34,
+            "longestMs": 250,
+            "pressMs": 79,
+            "steps": 265,
+            "frames": 257,
+            "seconds": 6,
+            "calib": 0.98,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -100,6 +165,23 @@
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "does not play",
       "reason": "it stopped at an end without turning back",
+      "freezeMs": 86,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 46,
+        "longestMs": 100,
+        "pressMs": 44,
+        "steps": 7,
+        "frames": 308,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 3.9,
@@ -135,6 +217,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 81,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 100,
+            "pressMs": 44,
+            "steps": 7,
+            "frames": 308,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         },
         {
@@ -171,6 +269,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 86,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 46,
+            "longestMs": 100,
+            "pressMs": 44,
+            "steps": 7,
+            "frames": 308,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "it stopped at an end without turning back"
         }
       ]
@@ -179,9 +293,26 @@
       "function": 3,
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "plays",
+      "freezeMs": 97,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 162,
+          "controlMoved": 171.2,
           "moves": [],
           "stays": [
             [
@@ -193,10 +324,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 97,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.6,
+          "controlMoved": 171.7,
           "moves": [],
           "stays": [
             [
@@ -208,6 +355,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 96,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -217,6 +380,23 @@
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 1025,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 27,
+        "steps": 2,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 0,
@@ -226,6 +406,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 646,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 27,
+            "steps": 2,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -236,44 +432,23 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 1025,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 28,
+            "steps": 2,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
-        }
-      ]
-    },
-    {
-      "function": 6,
-      "model": "omr/42077-1 Rally Car.mpd",
-      "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 26.1,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 26.2,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 24.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
         }
       ]
     },
@@ -282,6 +457,23 @@
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 931,
+      "load": 1.6,
+      "fps": {
+        "median": 11,
+        "worst": 3,
+        "longestMs": 683,
+        "pressMs": 63,
+        "steps": 163,
+        "frames": 131,
+        "seconds": 11.6,
+        "calib": 0.98,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 28,
       "runs": [
         {
           "controlMoved": 0,
@@ -298,17 +490,33 @@
           "stays": [
             [
               139,
-              149.4
+              95.7
             ],
             [
               59,
-              175.9
+              40.3
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 931,
+          "load": 1.6,
+          "fps": {
+            "median": 11,
+            "worst": 3,
+            "longestMs": 683,
+            "pressMs": 63,
+            "steps": 163,
+            "frames": 131,
+            "seconds": 11.6,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -326,17 +534,33 @@
           "stays": [
             [
               139,
-              150.2
+              87.9
             ],
             [
               59,
-              175.6
+              38
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 591,
+          "load": 1.6,
+          "fps": {
+            "median": 11,
+            "worst": 3,
+            "longestMs": 667,
+            "pressMs": 65,
+            "steps": 147,
+            "frames": 118,
+            "seconds": 10.8,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]

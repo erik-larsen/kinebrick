@@ -1,28 +1,45 @@
 {
   "set": "8825-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:26:17.272Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:28:01.305Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8825-1 Night Chopper.mpd",
       "verdict": "plays",
+      "freezeMs": 119,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 172.2,
           "moves": [
             [
               57,
-              160.8
+              165.4
             ],
             [
               82,
-              217.3
+              218.2
             ],
             [
               83,
-              217.3
+              218.2
             ]
           ],
           "stays": [
@@ -35,22 +52,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 119,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 173.7,
+          "controlMoved": 169,
           "moves": [
             [
               57,
-              162.8
+              175.6
             ],
             [
               82,
-              217.6
+              219.8
             ],
             [
               83,
-              217.6
+              219.8
             ]
           ],
           "stays": [
@@ -63,6 +96,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -71,25 +120,74 @@
       "function": 3,
       "model": "omr/8825-1 Night Chopper.mpd",
       "verdict": "plays",
+      "freezeMs": 53,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 3,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 172.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 51,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,8 +1,8 @@
 {
   "set": "42057-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:59:20.731Z",
-  "load": 4,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:33:54.398Z",
+  "load": 3.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 194,
-  "seconds": 47,
+  "seconds": 53,
   "functions": [
     {
       "function": 1,
       "does": "Turning the main rotor runs the three-cylinder engine behind the pilot: the rotor's mast turns the crankshaft through a pair of 12 tooth bevel gears, the three pistons pump up and down, and a 20 tooth gear on the crankshaft's back end turns the rear propeller's shaft through a 12 tooth gear, faster than the rotor.",
       "verdict": "shown",
-      "msOneCall": 17,
+      "fps": {
+        "median": 60,
+        "worst": 57.6,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 236,
+        "frames": 255,
+        "seconds": 4.3,
+        "calib": 0.98,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 15,
       "msNextCall": 4,
       "msPerStep": 3,
       "time": {
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 153,
-          "msOneCall": 17,
+          "ms": 146,
+          "msOneCall": 15,
           "msNextCall": 4,
           "stops": [],
           "moved": {
@@ -64,7 +78,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 115,
+          "ms": 112,
           "msOneCall": 4,
           "msNextCall": 3,
           "stops": [],
@@ -94,6 +108,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 57.6,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 236,
+            "frames": 255,
+            "seconds": 4.3,
+            "calib": 0.98,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -148,12 +176,26 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 3,
       "does": "The red lever on the helicopter's right side, under the engine, swings the tail rudder: a steering link runs back from the lever's ball to a bellcrank (the beam with the 40 years print) under the engine, and a second steering link runs from the bellcrank to a ball on the rudder.",
       "verdict": "shown",
+      "fps": {
+        "median": 60.7,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 62,
+        "frames": 106,
+        "seconds": 1.8,
+        "calib": 0.98,
+        "load": 4.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -223,6 +265,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60.7,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 62,
+            "frames": 106,
+            "seconds": 1.8,
+            "calib": 0.98,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -268,7 +324,6 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6,
       "stopsJudged": [
         {
           "control": "p161 32062",
@@ -280,15 +335,30 @@
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
-      }
+      },
+      "seconds": 6
     },
     {
       "function": 4,
       "does": "The joystick in front of the pilot's seat tilts.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 98,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 8,
       "msNextCall": 1,
-      "msPerStep": 3,
+      "msPerStep": 7,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -297,29 +367,52 @@
         "A": 0,
         "B": 9
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p142 40001",
+        "way": 1,
+        "went": 1.3,
+        "asked": 1.335,
+        "by": [
+          "137/147"
+        ]
+      },
+      "stops": [
+        "137/147",
+        "13/140"
+      ],
       "A": [
         {
           "control": "p142 40001",
           "way": 1,
-          "asked": 1.3,
+          "asked": 1.335,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": 1.3,
-          "ms": 28,
-          "msOneCall": 9,
+          "ms": 31,
+          "msOneCall": 8,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "137/147"
+          ],
           "moved": {}
         },
         {
           "control": "p142 40001",
           "way": -1,
-          "asked": 0.05,
+          "asked": 0.085,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": -0.05,
-          "ms": 2,
+          "ms": 4,
           "msOneCall": 1,
           "msNextCall": 1,
-          "stops": [],
+          "stops": [
+            "13/140"
+          ],
           "moved": {}
         }
       ],
@@ -329,6 +422,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 98,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -364,20 +471,45 @@
           ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p142 40001",
+          "judged": "stands",
+          "why": "stopped at +1.3 rad (137/147); -0.05 rad (13/140); kinds for-show: joystick"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 11
     },
     {
       "function": 5,
       "does": "The nose wheel and the two wheels on the red landing legs roll freely.",
       "verdict": "shown",
-      "msOneCall": 9,
-      "msNextCall": 4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 118,
+        "frames": 144,
+        "seconds": 2.4,
+        "calib": 0.97,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 8,
+      "msNextCall": 3,
       "msPerStep": null,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 1,
+        "reach": 0,
         "A": 0,
         "B": 15
       },
@@ -389,9 +521,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 9,
-          "msOneCall": 9,
-          "msNextCall": 4,
+          "ms": 8,
+          "msOneCall": 8,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         },
@@ -424,7 +556,7 @@
           "went": 0,
           "ms": 2,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {}
         },
@@ -444,9 +576,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 2,
-          "msOneCall": 2,
-          "msNextCall": 3,
+          "ms": 1,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         }
@@ -457,6 +589,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 118,
+            "frames": 144,
+            "seconds": 2.4,
+            "calib": 0.97,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -483,6 +629,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 220,
+            "frames": 145,
+            "seconds": 2.4,
+            "calib": 0.98,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -509,6 +669,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 171,
+            "frames": 143,
+            "seconds": 2.4,
+            "calib": 0.97,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -531,7 +705,30 @@
           "stops": []
         }
       ],
-      "seconds": 18
+      "seconds": 19
     }
-  ]
+  ],
+  "roll": {
+    "part": 130,
+    "name": "32184.dat",
+    "way": [
+      0.875,
+      -0.485
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 50,
+    "pressMs": 10,
+    "steps": 457,
+    "frames": 311,
+    "seconds": 5.2,
+    "calib": 0.98,
+    "load": 3.4,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 355.694,
+    "caughtUp": true,
+    "ms": 5213
+  }
 }

@@ -1,36 +1,53 @@
 {
   "set": "42044-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T03:16:15.250Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:16:52.759Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42044-1 Display Team Jet.mpd",
       "verdict": "plays",
+      "freezeMs": 65,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 332,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 51.4,
+          "controlMoved": 56.1,
           "moves": [
             [
               106,
-              51.4
+              56.1
             ],
             [
               34,
-              28.7
+              40.7
             ],
             [
               25,
-              42
+              61.1
             ],
             [
               104,
-              42
+              61.2
             ],
             [
               105,
-              42
+              61.2
             ]
           ],
           "stays": [],
@@ -38,30 +55,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 37,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 332,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 50.6,
+          "controlMoved": 52.1,
           "moves": [
             [
               106,
-              50.6
+              56.3
             ],
             [
               34,
-              34.2
+              41
             ],
             [
               25,
-              50.6
+              61.6
             ],
             [
               104,
-              50.6
+              61.6
             ],
             [
               105,
-              52.2
+              61.6
             ]
           ],
           "stays": [],
@@ -69,6 +102,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 65,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 8,
+            "steps": 332,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -77,21 +126,38 @@
       "function": 2,
       "model": "omr/42044-1 Display Team Jet.mpd",
       "verdict": "plays",
+      "freezeMs": 52,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 1,
+        "steps": 334,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 76.1,
+          "controlMoved": 75.8,
           "moves": [
             [
               43,
-              76.1
+              73.2
             ],
             [
               82,
-              76.1
+              73.2
             ],
             [
               83,
-              76.1
+              73.2
             ]
           ],
           "stays": [],
@@ -99,22 +165,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 48,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 1,
+            "steps": 334,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 76.1,
+          "controlMoved": 75.3,
           "moves": [
             [
               43,
-              76.1
+              75.3
             ],
             [
               82,
-              76.1
+              75.3
             ],
             [
               83,
-              76.1
+              75.3
             ]
           ],
           "stays": [],
@@ -122,6 +204,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 333,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -130,25 +228,74 @@
       "function": 3,
       "model": "omr/42044-1 Display Team Jet.mpd",
       "verdict": "plays",
+      "freezeMs": 52,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 168.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 52,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 168.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 36,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

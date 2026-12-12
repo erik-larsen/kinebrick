@@ -1,28 +1,45 @@
 {
   "set": "42004-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T02:54:40.184Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T15:11:59.143Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "plays",
+      "freezeMs": 68,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 334,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 61.5,
+          "controlMoved": 64.7,
           "moves": [
             [
               5,
-              26.4
+              27.5
             ],
             [
               25,
-              28.8
+              30.1
             ],
             [
               20,
-              36.9
+              38.5
             ]
           ],
           "stays": [
@@ -39,22 +56,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 68,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 334,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 62.6,
+          "controlMoved": 64.7,
           "moves": [
             [
               5,
-              26.8
+              24.6
             ],
             [
               25,
-              30.3
+              27
             ],
             [
               20,
-              36.9
+              34.5
             ]
           ],
           "stays": [
@@ -71,6 +104,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 43,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 332,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -79,21 +128,38 @@
       "function": 2,
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "plays",
+      "freezeMs": 55,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 320,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 178.8,
           "moves": [
             [
               50,
-              114.7
+              113.1
             ],
             [
               227,
-              196.4
+              194.7
             ],
             [
               229,
-              271.6
+              269.1
             ]
           ],
           "stays": [
@@ -106,22 +172,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 320,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 179.1,
           "moves": [
             [
               50,
-              114
+              112.4
             ],
             [
               227,
-              195.6
+              193.8
             ],
             [
               229,
-              270.4
+              268
             ]
           ],
           "stays": [
@@ -134,6 +216,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 42,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 19,
+            "pressMs": 8,
+            "steps": 319,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -143,9 +241,66 @@
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p229, p207)",
+      "freezeMs": 42,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 632,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 91.8,
+          "controlMoved": 90.4,
+          "moves": [
+            [
+              229,
+              0
+            ],
+            [
+              207,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              50,
+              28
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 42,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 632,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p229, p207)"
+        },
+        {
+          "controlMoved": 91.7,
           "moves": [
             [
               229,
@@ -166,30 +321,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": "a listed part did not move (p229, p207)"
-        },
-        {
-          "controlMoved": 92.9,
-          "moves": [
-            [
-              229,
-              0
-            ],
-            [
-              207,
-              0
-            ]
-          ],
-          "stays": [
-            [
-              50,
-              28.8
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 40,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 628,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p229, p207)"
         }
       ]
@@ -198,9 +345,26 @@
       "function": 4,
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "plays",
+      "freezeMs": 55,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 366,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 16.4,
+          "controlMoved": 17.6,
           "moves": [
             [
               159,
@@ -208,7 +372,7 @@
             ],
             [
               158,
-              2
+              2.1
             ]
           ],
           "stays": [
@@ -221,10 +385,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 41,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 366,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 16.7,
+          "controlMoved": 16.9,
           "moves": [
             [
               159,
@@ -245,6 +425,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 366,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -254,6 +450,23 @@
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 73,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "steps": 2,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -273,6 +486,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 70,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 12,
+            "steps": 2,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -293,6 +522,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 73,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 2,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -302,6 +547,23 @@
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 67,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 2,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -316,6 +578,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 67,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 2,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -331,6 +609,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 58,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 2,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -339,25 +633,74 @@
       "function": 7,
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "plays",
+      "freezeMs": 67,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 179.7,
+          "controlMoved": 171.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 172.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 67,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -366,26 +709,180 @@
       "function": 8,
       "model": "omr/42004-1 Mini Backhoe.mpd",
       "verdict": "plays",
+      "freezeMs": 64,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 167.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 59,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 173.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 64,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
+        }
+      ]
+    },
+    {
+      "function": 9,
+      "model": "omr/42004-1 Mini Backhoe.mpd",
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "freezeMs": 57,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 2,
+        "frames": 321,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              150,
+              0
+            ],
+            [
+              148,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              25,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 57,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 2,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              150,
+              0
+            ],
+            [
+              148,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              25,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 51,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 2,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
         }
       ]
     }

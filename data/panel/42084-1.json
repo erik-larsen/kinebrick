@@ -1,32 +1,49 @@
 {
   "set": "42084-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T04:32:35.283Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:16:42.825Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42084-1 Hook Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 125,
+      "load": 1.9,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "steps": 331,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 156.7,
+          "controlMoved": 153.9,
           "moves": [
             [
               81,
-              195.9
+              194.9
             ],
             [
               96,
-              156.7
+              153.9
             ],
             [
               99,
-              156.7
+              153.9
             ],
             [
               169,
-              265.2
+              261.4
             ]
           ],
           "stays": [
@@ -43,26 +60,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 125,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 329,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 162.7,
+          "controlMoved": 159.8,
           "moves": [
             [
               81,
-              197.7
+              194.9
             ],
             [
               96,
-              162.7
+              154
             ],
             [
               99,
-              162.7
+              154
             ],
             [
               169,
-              265.3
+              261.4
             ]
           ],
           "stays": [
@@ -79,6 +112,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 49,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 331,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -87,25 +136,74 @@
       "function": 3,
       "model": "omr/42084-1 Hook Loader.mpd",
       "verdict": "plays",
+      "freezeMs": 58,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 174.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 58,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 175,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

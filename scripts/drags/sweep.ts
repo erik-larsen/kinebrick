@@ -82,6 +82,7 @@ import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
+const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
 // Two rules of the sweep's judgement (ordered on 2026-11-25), each named in the record where it decided:
 // - RATE_RULE, in A: where the check's rate for a listed part predicts less than MOVED degrees for the
 //   turn made (a slow gearing, as the 42054's function 3 at 0.008), the part counts as moved when it
@@ -568,7 +569,7 @@ function framesDue(set: string): boolean {
 // each), RIGID_STROKE pixels, the model opened afresh for the row; shown if none moves MOVED LDU or
 // more against what it is measured against (a turn in place not counted, as in the check), else not
 // shown, naming each part that moved and how far, or could not be seen; a stroke that went on play
-// is noted and not counted. Its line has `rigid: true`,
+// is noted and not counted while under PLAY_CAP LDU, and counted from it. Its line has `rigid: true`,
 // its strokes in B, and no frame measure: nothing is meant to move. (RIGID_STROKE and rigidRow are
 // with refOf, above: the sweep's top level uses them.)
 async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
@@ -606,12 +607,14 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
     B.push({ part: s.ref, seen, strokes });
     // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
     // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
-    // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further.
+    // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
+    // not a way to move: PLAY_CAP LDU or more on play counts as a motion by hand (decision 732).
     const most = Math.max(0, ...strokes.filter((x) => !x.onPlay).map((x) => x.ldu));
     const onPlayMost = Math.max(0, ...strokes.filter((x) => x.onPlay).map((x) => x.ldu));
     if (!seen || !strokes.length) said.push(`${s.ref} could not be seen`);
     else if (most >= MOVED) said.push(`${s.ref} moved ${most} LDU by hand`);
-    if (onPlayMost >= MOVED) played.push(`${s.ref} ${onPlayMost} LDU`);
+    else if (onPlayMost >= PLAY_CAP) said.push(`${s.ref} moved ${onPlayMost} LDU by hand on play`);
+    if (onPlayMost >= MOVED && onPlayMost < PLAY_CAP) played.push(`${s.ref} ${onPlayMost} LDU`);
   }
   await v.close();
   for (const k of Object.keys(time)) time[k] = Math.round(time[k]);
@@ -1271,11 +1274,14 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
     const { done, went, met } = await v.page.evaluate(({ part, by, target }) => {
       const k = (window as any).kinebrick;
       const slide = !!k.setup.slideOf?.(part);
-      const link = k.kin.parentLink(k.mech.bodyOf[part]);
+      // The joint the step works: its own, or a motor's output's (firstSteps.stepBody), as the card's.
+      const link = k.kin.parentLink(k.firstSteps.stepBody(k, part));
       // The joint's turn; or, where a ring the step shifted worked the mechanism out afresh at the
       // drag's end (the joint read after it is another joint, at 0), the part's own turn from its
       // pose before and after (under half a turn, as a catch's lever goes).
-      const m0 = k.matrices()[part].clone();
+      // A part of the body the step works (a motor's output turns, not the motor), for that turn.
+      const turned = k.mech.bodyOf.indexOf(k.firstSteps.stepBody(k, part));
+      const m0 = k.matrices()[turned].clone();
       const mech0 = k.mech;
       const a0 = link ? k.kin.jointAngles[link.joint] : null;
       const blockedBy = k.setup.blockedBy;
@@ -1295,7 +1301,7 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
         const e = a.clone().invert().multiply(b).elements;
         return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
       };
-      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[part]);
+      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[turned]);
       const name = (p: number) => `p${p} ${k.parts[p].name}`;
       return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
     }, { part, by, target });

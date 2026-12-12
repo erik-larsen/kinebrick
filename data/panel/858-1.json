@@ -1,24 +1,41 @@
 {
   "set": "858-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T06:22:20.056Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T14:22:52.642Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/858-Auto Engines-2-Cycle Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 41,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 178.4,
           "moves": [
             [
               7,
-              169.7
+              178.6
             ],
             [
               15,
-              31.8
+              31.9
             ]
           ],
           "stays": [],
@@ -26,14 +43,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 41,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 179,
           "moves": [
             [
               7,
-              174.6
+              176
             ],
             [
               15,
@@ -45,6 +78,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 40,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -53,13 +102,30 @@
       "function": 2,
       "model": "models/858-Auto Engines-Boxer Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 58,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 173.1,
           "moves": [
             [
               67,
-              32.1
+              32
             ],
             [
               71,
@@ -75,6 +141,57 @@
             ],
             [
               83,
+              32
+            ],
+            [
+              87,
+              31.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 58,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.3,
+          "moves": [
+            [
+              67,
+              32.1
+            ],
+            [
+              71,
+              31.8
+            ],
+            [
+              75,
+              32.1
+            ],
+            [
+              79,
+              31.8
+            ],
+            [
+              83,
               32.1
             ],
             [
@@ -87,41 +204,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 168.4,
-          "moves": [
-            [
-              67,
-              31.9
-            ],
-            [
-              71,
-              31.6
-            ],
-            [
-              75,
-              32.1
-            ],
-            [
-              79,
-              31.3
-            ],
-            [
-              83,
-              31.9
-            ],
-            [
-              87,
-              31.6
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
+          "freezeMs": 46,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -130,17 +228,34 @@
       "function": 3,
       "model": "models/858-Auto Engines-Boxer Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 51,
+      "load": 1.1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 174,
           "moves": [
             [
               138,
-              174.2
+              165
             ],
             [
               157,
-              174.2
+              165
             ]
           ],
           "stays": [],
@@ -148,18 +263,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 51,
+          "load": 1.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 179.2,
           "moves": [
             [
               138,
-              169.4
+              176.8
             ],
             [
               157,
-              169.4
+              176.8
             ]
           ],
           "stays": [],
@@ -167,6 +298,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 50,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -175,9 +322,26 @@
       "function": 4,
       "model": "models/858-Auto Engines-Inline Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 76,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 18,
+        "pressMs": 14,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 175.5,
           "moves": [
             [
               23,
@@ -185,28 +349,44 @@
             ],
             [
               27,
-              31.9
-            ],
-            [
-              31,
-              31.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 180,
-          "moves": [
-            [
-              23,
               32
             ],
             [
+              31,
+              31.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 76,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173.1,
+          "moves": [
+            [
+              23,
+              31.9
+            ],
+            [
               27,
               31.9
             ],
@@ -220,6 +400,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 14,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -228,17 +424,34 @@
       "function": 5,
       "model": "models/858-Auto Engines-Inline Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 56,
+      "load": 1.4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 0,
+        "steps": 315,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 168.3,
           "moves": [
             [
               110,
-              169
+              134.3
             ],
             [
               52,
-              169
+              134.3
             ]
           ],
           "stays": [],
@@ -246,18 +459,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 56,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 171.8,
           "moves": [
             [
               110,
-              168.4
+              146.4
             ],
             [
               52,
-              168.4
+              146.4
             ]
           ],
           "stays": [],
@@ -265,6 +494,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 53,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -273,13 +518,30 @@
       "function": 6,
       "model": "models/858-Auto Engines-Inline Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 55,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 179.9,
+          "controlMoved": 172.9,
           "moves": [
             [
               32,
-              179.9
+              172.9
             ]
           ],
           "stays": [],
@@ -287,14 +549,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 179.6,
+          "controlMoved": 173.3,
           "moves": [
             [
               32,
-              179.6
+              173.3
             ]
           ],
           "stays": [],
@@ -302,6 +580,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 46,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 0.95,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -310,13 +604,30 @@
       "function": 7,
       "model": "models/858-Auto Engines-Inline Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 59,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.95,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 178.4,
           "moves": [
             [
               157,
-              14.4
+              14.2
             ],
             [
               160,
@@ -324,15 +635,15 @@
             ],
             [
               163,
-              14.1
+              14.2
             ],
             [
               179,
-              23.1
+              23.4
             ],
             [
               181,
-              23.1
+              23.4
             ],
             [
               183,
@@ -344,14 +655,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 59,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 178.9,
           "moves": [
             [
               157,
-              14.4
+              14.1
             ],
             [
               160,
@@ -363,11 +690,11 @@
             ],
             [
               179,
-              23.1
+              23.6
             ],
             [
               181,
-              23.1
+              23.6
             ],
             [
               183,
@@ -379,6 +706,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 49,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.95,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -387,21 +730,38 @@
       "function": 8,
       "model": "models/858-Auto Engines-V-6 Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 62,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 18,
+        "steps": 322,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.96,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 162,
+          "controlMoved": 171.8,
           "moves": [
             [
               16,
-              25.4
+              25.3
             ],
             [
               20,
-              27.2
+              27.1
             ],
             [
               24,
-              27.7
+              27.5
             ],
             [
               28,
@@ -409,11 +769,11 @@
             ],
             [
               32,
-              25.4
+              25.3
             ],
             [
               36,
-              27.2
+              27.1
             ]
           ],
           "stays": [
@@ -430,10 +790,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 62,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 18,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 169.5,
           "moves": [
             [
               16,
@@ -445,11 +821,11 @@
             ],
             [
               24,
-              27.7
+              27.6
             ],
             [
               28,
-              25.2
+              25.1
             ],
             [
               32,
@@ -457,7 +833,7 @@
             ],
             [
               36,
-              27.2
+              27.3
             ]
           ],
           "stays": [
@@ -474,6 +850,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 49,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -482,17 +874,34 @@
       "function": 9,
       "model": "models/858-Auto Engines-V-6 Engine.mpd",
       "verdict": "plays",
+      "freezeMs": 61,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.96,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 173.1,
           "moves": [
             [
               158,
-              174.7
+              144.7
             ],
             [
               114,
-              174.7
+              144.7
             ]
           ],
           "stays": [],
@@ -500,18 +909,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 61,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 174.6,
+          "controlMoved": 172.9,
           "moves": [
             [
               158,
-              169.3
+              159.6
             ],
             [
               114,
-              173.3
+              159.6
             ]
           ],
           "stays": [],
@@ -519,6 +944,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 55,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

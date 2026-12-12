@@ -1,24 +1,41 @@
 {
   "set": "42083-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T14:12:10.649Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T12:16:12.915Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
+      "freezeMs": 2915,
+      "load": 1.9,
+      "fps": {
+        "median": 6,
+        "worst": 0,
+        "longestMs": 2917,
+        "pressMs": 17,
+        "steps": 82,
+        "frames": 93,
+        "seconds": 17,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 39,
       "runs": [
         {
-          "controlMoved": 36,
+          "controlMoved": 85.9,
           "moves": [
             [
               1039,
-              16.4
+              19.5
             ],
             [
               1046,
-              19.7
+              19.3
             ],
             [
               1119,
@@ -30,22 +47,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 2915,
+          "load": 1.9,
+          "fps": {
+            "median": 6,
+            "worst": 0,
+            "longestMs": 2917,
+            "pressMs": 17,
+            "steps": 82,
+            "frames": 93,
+            "seconds": 17,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 36,
+          "controlMoved": 85.7,
           "moves": [
             [
               1039,
-              16.4
+              19.7
             ],
             [
               1046,
-              19.3
+              19.6
             ],
             [
               1119,
-              13.2
+              13.5
             ]
           ],
           "stays": [],
@@ -53,6 +86,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1812,
+          "load": 2.3,
+          "fps": {
+            "median": 7,
+            "worst": 0,
+            "longestMs": 1700,
+            "pressMs": 108,
+            "steps": 78,
+            "frames": 89,
+            "seconds": 13.4,
+            "calib": 0.98,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -62,9 +111,26 @@
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p1345, p406, p410)",
+      "freezeMs": 784,
+      "load": 2.1,
+      "fps": {
+        "median": 20,
+        "worst": 2,
+        "longestMs": 899,
+        "pressMs": 5,
+        "steps": 195,
+        "frames": 173,
+        "seconds": 9,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 2,
+          "controlMoved": 3.5,
           "moves": [
             [
               1345,
@@ -89,10 +155,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 713,
+          "load": 2.3,
+          "fps": {
+            "median": 20,
+            "worst": 2,
+            "longestMs": 899,
+            "pressMs": 5,
+            "steps": 195,
+            "frames": 173,
+            "seconds": 9,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p1345, p406, p410)"
         },
         {
-          "controlMoved": 2.2,
+          "controlMoved": 3.5,
           "moves": [
             [
               1345,
@@ -117,6 +199,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 784,
+          "load": 2.1,
+          "fps": {
+            "median": 24,
+            "worst": 2,
+            "longestMs": 848,
+            "pressMs": 13,
+            "steps": 213,
+            "frames": 189,
+            "seconds": 9.3,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p1345, p406, p410)"
         }
       ]
@@ -125,25 +223,74 @@
       "function": 5,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
+      "freezeMs": 776,
+      "load": 2.1,
+      "fps": {
+        "median": 13,
+        "worst": 3,
+        "longestMs": 850,
+        "pressMs": 112,
+        "steps": 69,
+        "frames": 69,
+        "seconds": 6.1,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 144,
+          "controlMoved": 170.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 776,
+          "load": 2.1,
+          "fps": {
+            "median": 13,
+            "worst": 3,
+            "longestMs": 850,
+            "pressMs": 112,
+            "steps": 69,
+            "frames": 69,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 168.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 410,
+          "load": 2,
+          "fps": {
+            "median": 13,
+            "worst": 3,
+            "longestMs": 850,
+            "pressMs": 112,
+            "steps": 68,
+            "frames": 68,
+            "seconds": 6.1,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -152,6 +299,23 @@
       "function": 7,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
+      "freezeMs": 591,
+      "load": 1.8,
+      "fps": {
+        "median": 27,
+        "worst": 12,
+        "longestMs": 783,
+        "pressMs": 4,
+        "steps": 171,
+        "frames": 162,
+        "seconds": 6.4,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 18,
       "runs": [
         {
           "controlMoved": 182.5,
@@ -161,16 +325,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 415,
+          "load": 1.9,
+          "fps": {
+            "median": 27,
+            "worst": 12,
+            "longestMs": 783,
+            "pressMs": 4,
+            "steps": 171,
+            "frames": 162,
+            "seconds": 6.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 182,
+          "controlMoved": 182.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 591,
+          "load": 1.8,
+          "fps": {
+            "median": 29,
+            "worst": 12,
+            "longestMs": 767,
+            "pressMs": 4,
+            "steps": 198,
+            "frames": 188,
+            "seconds": 6.9,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]

@@ -1,32 +1,49 @@
 {
   "set": "42056-1",
-  "commit": "ad875033",
-  "date": "2026-12-09T12:51:02.008Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row",
+  "commit": "67f2a990",
+  "date": "2026-12-12T11:34:38.767Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "plays",
+      "freezeMs": 889,
+      "load": 2,
+      "fps": {
+        "median": 22,
+        "worst": 9,
+        "longestMs": 717,
+        "pressMs": 0,
+        "steps": 284,
+        "frames": 275,
+        "seconds": 12.8,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 51,
       "runs": [
         {
-          "controlMoved": 73.4,
+          "controlMoved": 73,
           "moves": [
             [
               450,
-              72
+              73
             ],
             [
               626,
-              72
+              73.2
             ],
             [
               585,
-              24.9
+              43.6
             ],
             [
               574,
-              9.6
+              11.3
             ],
             [
               2731,
@@ -34,7 +51,7 @@
             ],
             [
               2734,
-              16.9
+              17
             ]
           ],
           "stays": [
@@ -51,74 +68,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 719,
+          "load": 1.9,
+          "fps": {
+            "median": 22,
+            "worst": 9,
+            "longestMs": 717,
+            "pressMs": 0,
+            "steps": 284,
+            "frames": 275,
+            "seconds": 12.8,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 73.4,
+          "controlMoved": 73.2,
           "moves": [
             [
               450,
-              59.3
+              72.7
             ],
             [
               626,
-              72.3
+              72.2
             ],
             [
               585,
-              31.2
+              43.9
             ],
             [
               574,
-              10.4
+              11.5
             ],
             [
               2731,
-              16.6
-            ],
-            [
-              2734,
-              16.5
-            ]
-          ],
-          "stays": [
-            [
-              2725,
-              0
-            ],
-            [
-              910,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 73.3,
-          "moves": [
-            [
-              450,
-              72
-            ],
-            [
-              626,
-              72
-            ],
-            [
-              585,
-              21.6
-            ],
-            [
-              574,
-              7.7
-            ],
-            [
-              2731,
-              14.9
+              17
             ],
             [
               2734,
@@ -139,6 +128,82 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 872,
+          "load": 1.9,
+          "fps": {
+            "median": 21,
+            "worst": 5,
+            "longestMs": 883,
+            "pressMs": 46,
+            "steps": 264,
+            "frames": 254,
+            "seconds": 13.7,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 73.2,
+          "moves": [
+            [
+              450,
+              72.7
+            ],
+            [
+              626,
+              72.2
+            ],
+            [
+              585,
+              43
+            ],
+            [
+              574,
+              11.5
+            ],
+            [
+              2731,
+              17
+            ],
+            [
+              2734,
+              16.8
+            ]
+          ],
+          "stays": [
+            [
+              2725,
+              0
+            ],
+            [
+              910,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 889,
+          "load": 2,
+          "fps": {
+            "median": 18,
+            "worst": 5,
+            "longestMs": 883,
+            "pressMs": 0,
+            "steps": 260,
+            "frames": 250,
+            "seconds": 15.1,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -147,14 +212,31 @@
       "function": 3,
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "does not play",
-      "reason": "a listed part did not move (p425, p340, p155, p234, p235)",
+      "reason": "the control did not move",
+      "freezeMs": 378,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 54,
+        "longestMs": 115,
+        "pressMs": 40,
+        "steps": 2,
+        "frames": 318,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 28.7,
+          "controlMoved": 0,
           "moves": [
             [
               424,
-              29.7
+              0
             ],
             [
               425,
@@ -183,18 +265,34 @@
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
+          "paused": 3.83,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "reason": "a listed part did not move (p425, p340, p155, p234, p235)"
+          "freezeMs": 133,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 115,
+            "pressMs": 40,
+            "steps": 2,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
         },
         {
-          "controlMoved": 28.7,
+          "controlMoved": 0,
           "moves": [
             [
               424,
-              29.7
+              0
             ],
             [
               425,
@@ -223,11 +321,27 @@
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
+          "paused": 9.71,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "reason": "a listed part did not move (p425, p340, p155, p234, p235)"
+          "freezeMs": 378,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 48,
+            "steps": 2,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "the control did not move"
         }
       ]
     },
@@ -236,13 +350,30 @@
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p2734)",
+      "freezeMs": 1723,
+      "load": 1.6,
+      "fps": {
+        "median": 24,
+        "worst": 14,
+        "longestMs": 350,
+        "pressMs": 24,
+        "steps": 169,
+        "frames": 153,
+        "seconds": 6.8,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 16.1,
+          "controlMoved": 16.4,
           "moves": [
             [
               2731,
-              16.9
+              16.6
             ],
             [
               2734,
@@ -254,10 +385,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 613,
+          "load": 1.7,
+          "fps": {
+            "median": 24,
+            "worst": 14,
+            "longestMs": 350,
+            "pressMs": 24,
+            "steps": 169,
+            "frames": 153,
+            "seconds": 6.8,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p2734)"
         },
         {
-          "controlMoved": 16.3,
+          "controlMoved": 16.4,
           "moves": [
             [
               2731,
@@ -273,6 +420,22 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1723,
+          "load": 1.6,
+          "fps": {
+            "median": 21,
+            "worst": 13,
+            "longestMs": 350,
+            "pressMs": 25,
+            "steps": 170,
+            "frames": 154,
+            "seconds": 7.1,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "a listed part did not move (p2734)"
         }
       ]
@@ -281,26 +444,24 @@
       "function": 6,
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "plays",
+      "freezeMs": 1707,
+      "load": 1.6,
+      "fps": {
+        "median": 7,
+        "worst": 0,
+        "longestMs": 1367,
+        "pressMs": 37,
+        "steps": 82,
+        "frames": 96,
+        "seconds": 13.6,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 57,
       "runs": [
-        {
-          "controlMoved": 9.8,
-          "moves": [
-            [
-              2725,
-              17
-            ],
-            [
-              2728,
-              6
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
         {
           "controlMoved": 9.7,
           "moves": [
@@ -310,7 +471,7 @@
             ],
             [
               2728,
-              6.3
+              5.3
             ]
           ],
           "stays": [],
@@ -318,18 +479,34 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1707,
+          "load": 1.6,
+          "fps": {
+            "median": 7,
+            "worst": 0,
+            "longestMs": 1367,
+            "pressMs": 37,
+            "steps": 82,
+            "frames": 96,
+            "seconds": 13.6,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 8,
+          "controlMoved": 7.6,
           "moves": [
             [
               2725,
-              14
+              12.3
             ],
             [
               2728,
-              4.6
+              4.1
             ]
           ],
           "stays": [],
@@ -337,6 +514,57 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 1423,
+          "load": 1.6,
+          "fps": {
+            "median": 6,
+            "worst": 0,
+            "longestMs": 1433,
+            "pressMs": 38,
+            "steps": 92,
+            "frames": 95,
+            "seconds": 13.9,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 9.6,
+          "moves": [
+            [
+              2725,
+              15.8
+            ],
+            [
+              2728,
+              4.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1387,
+          "load": 1.6,
+          "fps": {
+            "median": 7,
+            "worst": 1,
+            "longestMs": 1383,
+            "pressMs": 0,
+            "steps": 95,
+            "frames": 95,
+            "seconds": 14.5,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -345,35 +573,100 @@
       "function": 8,
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "plays",
+      "freezeMs": 862,
+      "load": 1.7,
+      "fps": {
+        "median": 23,
+        "worst": 4,
+        "longestMs": 917,
+        "pressMs": 507,
+        "steps": 184,
+        "frames": 171,
+        "seconds": 8.2,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 34,
       "runs": [
         {
-          "controlMoved": 87.2,
+          "controlMoved": 89,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 862,
+          "load": 1.7,
+          "fps": {
+            "median": 25,
+            "worst": 3,
+            "longestMs": 949,
+            "pressMs": 538,
+            "steps": 186,
+            "frames": 173,
+            "seconds": 8,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 87.2,
+          "controlMoved": 88.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 581,
+          "load": 1.9,
+          "fps": {
+            "median": 23,
+            "worst": 4,
+            "longestMs": 917,
+            "pressMs": 507,
+            "steps": 184,
+            "frames": 171,
+            "seconds": 8.2,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 87.2,
+          "controlMoved": 88.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 602,
+          "load": 2.2,
+          "fps": {
+            "median": 25,
+            "worst": 1,
+            "longestMs": 1033,
+            "pressMs": 0,
+            "steps": 189,
+            "frames": 176,
+            "seconds": 8.4,
+            "calib": 0.97,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         }
       ]
@@ -383,6 +676,23 @@
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
+      "freezeMs": 575,
+      "load": 2,
+      "fps": {
+        "median": 60,
+        "worst": 56,
+        "longestMs": 83,
+        "pressMs": 8,
+        "steps": 2,
+        "frames": 312,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
       "runs": [
         {
           "controlMoved": 0,
@@ -397,6 +707,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 575,
+          "load": 2,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 8,
+            "steps": 2,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         },
         {
@@ -412,6 +738,22 @@
           "kept": false,
           "alone": true,
           "notes": [],
+          "freezeMs": 488,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 83,
+            "pressMs": 13,
+            "steps": 2,
+            "frames": 311,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": "the control did not move"
         }
       ]
@@ -420,44 +762,31 @@
       "function": 11,
       "model": "omr/42056-1 Porsche 911 GT3 RS.mpd",
       "verdict": "does not play",
-      "reason": "after row 5, it stopped at an end without turning back",
+      "reason": "it stopped at an end without turning back",
+      "freezeMs": 981,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 23,
+        "longestMs": 167,
+        "pressMs": 33,
+        "steps": 154,
+        "frames": 272,
+        "seconds": 5.5,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 57.4,
+          "controlMoved": 40.1,
           "moves": [
             [
               2553,
-              58.2
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 57.2,
-          "moves": [
-            [
-              2553,
-              60.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 54.5,
-          "moves": [
-            [
-              2553,
-              60.3
+              43
             ]
           ],
           "stays": [],
@@ -465,7 +794,54 @@
           "kept": false,
           "alone": true,
           "notes": [],
-          "reason": "after row 5, it stopped at an end without turning back"
+          "freezeMs": 504,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 23,
+            "longestMs": 167,
+            "pressMs": 33,
+            "steps": 154,
+            "frames": 272,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 54.4,
+          "moves": [
+            [
+              2553,
+              55.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 981,
+          "load": 1.8,
+          "fps": {
+            "median": 25,
+            "worst": 23,
+            "longestMs": 167,
+            "pressMs": 36,
+            "steps": 602,
+            "frames": 164,
+            "seconds": 5.9,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "it stopped at an end without turning back"
         }
       ]
     }

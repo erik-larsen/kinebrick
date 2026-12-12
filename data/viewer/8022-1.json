@@ -1,8 +1,8 @@
 {
   "set": "8022-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T05:03:19.917Z",
-  "load": 3.9,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:44:16.110Z",
+  "load": 1.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,31 @@
     "settle": true
   },
   "parts": 78,
-  "seconds": 21,
+  "seconds": 26,
   "functions": [
     {
       "function": 1,
       "does": "Rolling the plane on its wheels spins the propeller: an 8 tooth gear on the wheels' axle turns a 24 tooth crown gear, which turns an 8 tooth gear on a lengthwise shaft; a second crown gear on that shaft turns the 8 tooth gear on the propeller's shaft, so the propeller turns three times as fast as the wheels.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 252,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.97,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 4,
       "msNextCall": 1,
       "msPerStep": 0,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 1,
@@ -36,7 +50,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 21,
+          "ms": 22,
           "msOneCall": 4,
           "msNextCall": 1,
           "stops": [],
@@ -65,7 +79,7 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 11,
-          "msOneCall": 0,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -93,7 +107,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 10,
-          "msOneCall": 0,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -121,7 +135,7 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 10,
-          "msOneCall": 0,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -150,6 +164,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 232,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -208,6 +236,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 252,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -264,5 +306,28 @@
       ],
       "seconds": 21
     }
-  ]
+  ],
+  "roll": {
+    "part": 39,
+    "name": "3895.dat",
+    "way": [
+      0.943,
+      0.333
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 16,
+    "steps": 155,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 0.97,
+    "load": 2,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 50.242,
+    "caughtUp": true,
+    "ms": 4004
+  }
 }

@@ -1,8 +1,8 @@
 {
   "set": "8257-1",
-  "commit": "be97f41d",
-  "date": "2026-12-10T04:38:46.880Z",
-  "load": 4.1,
+  "commit": "67f2a990",
+  "date": "2026-12-12T09:00:15.404Z",
+  "load": 3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,34 +11,49 @@
     "settle": true
   },
   "parts": 392,
-  "seconds": 86,
+  "seconds": 84,
   "functions": [
     {
       "function": 2,
       "does": "Pulling the purple striker's trigger, the yellow towball arm under the top of its handle, swings the block that the back end of the scissor arm is pinned to. The scissor arm (lazy tongs of purple and black thin beams) then shoots forward, with the rubber-tipped arrow at its tip, at the other striker's target.",
       "verdict": "shown",
-      "msOneCall": 47,
-      "msNextCall": 33,
-      "msPerStep": 15,
+      "fps": {
+        "median": 59,
+        "worst": 48,
+        "longestMs": 50,
+        "pressMs": 28,
+        "steps": 157,
+        "frames": 290,
+        "seconds": 5.1,
+        "calib": 0.97,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 48,
+      "msNextCall": 29,
+      "msPerStep": 14,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 11
+        "B": 10
       },
       "stop": {
         "control": "p310 6572",
-        "way": 1,
-        "went": 0,
-        "asked": 1.5,
+        "way": -1,
+        "went": -1.35,
+        "asked": 1.385,
         "by": [
-          "322/570"
+          "326/332"
         ]
       },
       "stops": [
-        "322/570"
+        "322/570",
+        "326/332"
       ],
       "A": [
         {
@@ -47,8 +62,8 @@
           "asked": 1.5,
           "went": 0,
           "ms": 53,
-          "msOneCall": 47,
-          "msNextCall": 25,
+          "msOneCall": 48,
+          "msNextCall": 22,
           "stops": [
             "322/570"
           ],
@@ -74,12 +89,18 @@
         {
           "control": "p310 6572",
           "way": -1,
-          "asked": 1.35,
+          "asked": 1.385,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": -1.35,
-          "ms": 575,
-          "msOneCall": 29,
-          "msNextCall": 33,
-          "stops": [],
+          "ms": 540,
+          "msOneCall": 24,
+          "msNextCall": 29,
+          "stops": [
+            "326/332"
+          ],
           "moved": {
             "p323 32133 against p550 32018": [
               665.86,
@@ -106,6 +127,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 48,
+            "longestMs": 50,
+            "pressMs": 28,
+            "steps": 157,
+            "frames": 290,
+            "seconds": 5.1,
+            "calib": 0.97,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -166,22 +201,36 @@
         {
           "control": "p310 6572",
           "judged": "stands",
-          "why": "stopped at +0 rad (322/570); kinds scissor-linkage: arrow"
+          "why": "stopped at +0 rad (322/570); -1.35 rad (326/332); kinds scissor-linkage: arrow"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 14
+      "seconds": 13
     },
     {
       "function": 4,
       "does": "Hitting the purple striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that purple lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. The other striker's arrow aims at this target.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 3,
-      "msPerStep": 8,
+      "fps": {
+        "median": 59.7,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 112,
+        "frames": 257,
+        "seconds": 4.3,
+        "calib": 0.98,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 13,
+      "msNextCall": 2,
+      "msPerStep": 18,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -200,18 +249,25 @@
         ]
       },
       "stops": [
+        "348/594",
         "465/594"
       ],
       "A": [
         {
           "control": "p594 6629",
           "way": 1,
-          "asked": 0.1,
+          "asked": 0.135,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": 0.1,
-          "ms": 25,
-          "msOneCall": 17,
-          "msNextCall": 3,
-          "stops": [],
+          "ms": 47,
+          "msOneCall": 13,
+          "msNextCall": 2,
+          "stops": [
+            "348/594"
+          ],
           "moved": {
             "p602 2723 against p550 32018": [
               11.7,
@@ -228,7 +284,7 @@
           "way": -1,
           "asked": 1.4,
           "went": -1.396,
-          "ms": 325,
+          "ms": 222,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [
@@ -252,6 +308,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.7,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 112,
+            "frames": 257,
+            "seconds": 4.3,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -303,7 +373,7 @@
         {
           "control": "p594 6629",
           "judged": "stands",
-          "why": "stopped at -1.396 rad (465/594); kinds catch: target lever"
+          "why": "stopped at +0.1 rad (348/594); -1.396 rad (465/594); kinds catch: target lever"
         }
       ],
       "stopVerdict": "shown",
@@ -316,11 +386,25 @@
       "function": 5,
       "does": "The teal striker runs on three wheels that roll freely: one at the front, under the target, and two on an axle under the handle. Nothing drives them: it's pushed along the floor by its handle.",
       "verdict": "shown",
-      "msOneCall": 81,
-      "msNextCall": 40,
-      "msPerStep": 6,
+      "fps": {
+        "median": 59.7,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 39,
+        "steps": 145,
+        "frames": 257,
+        "seconds": 4.4,
+        "calib": 0.98,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 67,
+      "msNextCall": 30,
+      "msPerStep": 5,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -335,9 +419,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 339,
-          "msOneCall": 81,
-          "msNextCall": 36,
+          "ms": 278,
+          "msOneCall": 67,
+          "msNextCall": 30,
           "stops": [],
           "moved": {}
         },
@@ -346,9 +430,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 277,
-          "msOneCall": 31,
-          "msNextCall": 36,
+          "ms": 217,
+          "msOneCall": 28,
+          "msNextCall": 29,
           "stops": [],
           "moved": {}
         },
@@ -357,9 +441,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 278,
-          "msOneCall": 36,
-          "msNextCall": 39,
+          "ms": 208,
+          "msOneCall": 26,
+          "msNextCall": 29,
           "stops": [],
           "moved": {}
         },
@@ -368,9 +452,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 292,
-          "msOneCall": 37,
-          "msNextCall": 40,
+          "ms": 207,
+          "msOneCall": 26,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -379,9 +463,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 272,
-          "msOneCall": 30,
-          "msNextCall": 33,
+          "ms": 206,
+          "msOneCall": 24,
+          "msNextCall": 27,
           "stops": [],
           "moved": {}
         },
@@ -390,9 +474,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 248,
-          "msOneCall": 29,
-          "msNextCall": 31,
+          "ms": 202,
+          "msOneCall": 24,
+          "msNextCall": 28,
           "stops": [],
           "moved": {}
         }
@@ -403,6 +487,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.7,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 39,
+            "steps": 145,
+            "frames": 257,
+            "seconds": 4.4,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -439,6 +537,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.7,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 37,
+            "steps": 145,
+            "frames": 258,
+            "seconds": 4.4,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -475,6 +587,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.7,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 36,
+            "steps": 149,
+            "frames": 258,
+            "seconds": 4.3,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -507,45 +633,66 @@
           "stops": []
         }
       ],
-      "seconds": 35
+      "seconds": 34
     },
     {
       "function": 6,
       "does": "Pulling the teal striker's trigger, the yellow towball arm under the top of its handle, shoots its scissor arm out at the other striker, just as on the purple one. The arm is teal and black, with a rubber-tipped arrow at its tip.",
       "verdict": "shown",
-      "msOneCall": 72,
-      "msNextCall": 33,
-      "msPerStep": 15,
+      "fps": {
+        "median": 60,
+        "worst": 48,
+        "longestMs": 50,
+        "pressMs": 30,
+        "steps": 144,
+        "frames": 273,
+        "seconds": 4.8,
+        "calib": 0.98,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 57,
+      "msNextCall": 26,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 11
+        "B": 10
       },
       "stop": {
         "control": "p54 6572",
-        "way": -1,
-        "went": 0,
-        "asked": 1.5,
+        "way": 1,
+        "went": 1.35,
+        "asked": 1.385,
         "by": [
-          "66/132"
+          "70/76"
         ]
       },
       "stops": [
+        "70/76",
         "66/132"
       ],
       "A": [
         {
           "control": "p54 6572",
           "way": 1,
-          "asked": 1.35,
+          "asked": 1.385,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": 1.35,
-          "ms": 645,
-          "msOneCall": 72,
-          "msNextCall": 33,
-          "stops": [],
+          "ms": 530,
+          "msOneCall": 57,
+          "msNextCall": 26,
+          "stops": [
+            "70/76"
+          ],
           "moved": {
             "p67 32133 against p112 32018": [
               665.48,
@@ -570,9 +717,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 23,
-          "msOneCall": 19,
-          "msNextCall": 23,
+          "ms": 21,
+          "msOneCall": 17,
+          "msNextCall": 19,
           "stops": [
             "66/132"
           ],
@@ -602,6 +749,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 48,
+            "longestMs": 50,
+            "pressMs": 30,
+            "steps": 144,
+            "frames": 273,
+            "seconds": 4.8,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -663,22 +824,36 @@
         {
           "control": "p54 6572",
           "judged": "stands",
-          "why": "stopped at -0 rad (66/132); kinds scissor-linkage: arrow"
+          "why": "stopped at +1.35 rad (70/76); -0 rad (66/132); kinds scissor-linkage: arrow"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 14
+      "seconds": 13
     },
     {
       "function": 8,
       "does": "Hitting the teal striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that teal lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "fps": {
+        "median": 59.8,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 109,
+        "frames": 253,
+        "seconds": 4.3,
+        "calib": 0.99,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 13,
       "msNextCall": 2,
-      "msPerStep": 1,
+      "msPerStep": 15,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -687,17 +862,27 @@
         "A": 0,
         "B": 10
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p156 6629",
+        "way": -1,
+        "went": -0.1,
+        "asked": 0.135,
+        "by": [
+          "92/156"
+        ]
+      },
+      "stops": [
+        "92/156"
+      ],
       "A": [
         {
           "control": "p156 6629",
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 66,
-          "msOneCall": 15,
-          "msNextCall": 2,
+          "ms": 58,
+          "msOneCall": 13,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p164 2723 against p112 32018": [
@@ -713,12 +898,18 @@
         {
           "control": "p156 6629",
           "way": -1,
-          "asked": 0.1,
+          "asked": 0.135,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
           "went": -0.1,
-          "ms": 4,
+          "ms": 30,
           "msOneCall": 1,
-          "msNextCall": 1,
-          "stops": [],
+          "msNextCall": 2,
+          "stops": [
+            "92/156"
+          ],
           "moved": {
             "p164 2723 against p112 32018": [
               11.7,
@@ -737,6 +928,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 109,
+            "frames": 253,
+            "seconds": 4.3,
+            "calib": 0.99,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -783,7 +988,19 @@
           ]
         }
       ],
+      "stopsJudged": [
+        {
+          "control": "p156 6629",
+          "judged": "stands",
+          "why": "stopped at -0.1 rad (92/156); kinds catch: target lever"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 12
     }
-  ]
+  ],
+  "roll": null
 }

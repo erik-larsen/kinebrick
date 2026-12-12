@@ -1,57 +1,37 @@
 {
   "set": "8002-1",
-  "commit": "ea245efa",
-  "date": "2026-12-09T05:26:44.107Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice",
+  "commit": "67f2a990",
+  "date": "2026-12-12T13:07:12.131Z",
+  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
-    {
-      "function": 1,
-      "model": "omr/8002-1 Destroyer Droid.mpd",
-      "verdict": "plays",
-      "runs": [
-        {
-          "controlMoved": 12.7,
-          "moves": [
-            [
-              0,
-              12.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        },
-        {
-          "controlMoved": 11.4,
-          "moves": [
-            [
-              0,
-              12.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "reason": null
-        }
-      ]
-    },
     {
       "function": 2,
       "model": "omr/8002-1 Destroyer Droid.mpd",
       "verdict": "plays",
+      "freezeMs": 167,
+      "load": 1.2,
+      "fps": {
+        "median": 57,
+        "worst": 57,
+        "longestMs": 33,
+        "pressMs": 11,
+        "steps": 326,
+        "frames": 309,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 70.7,
+          "controlMoved": 90.7,
           "moves": [
             [
               564,
-              73.2
+              81.4
             ]
           ],
           "stays": [
@@ -64,14 +44,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 167,
+          "load": 1.2,
+          "fps": {
+            "median": 57,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 326,
+            "frames": 309,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
         },
         {
-          "controlMoved": 66.3,
+          "controlMoved": 87.6,
           "moves": [
             [
               564,
-              69.2
+              87.6
             ]
           ],
           "stays": [
@@ -84,45 +80,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "freezeMs": 71,
+          "load": 1.5,
+          "fps": {
+            "median": 58,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 5,
+            "steps": 326,
+            "frames": 309,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
           "reason": null
-        }
-      ]
-    },
-    {
-      "function": 6,
-      "model": "omr/8002-1 Destroyer Droid.mpd",
-      "verdict": "does not play",
-      "reason": "it stopped at an end without turning back",
-      "runs": [
-        {
-          "controlMoved": 8,
-          "moves": [
-            [
-              197,
-              7.2
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "reason": "it stopped at an end without turning back"
-        },
-        {
-          "controlMoved": 8.2,
-          "moves": [
-            [
-              197,
-              10.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "reason": "it stopped at an end without turning back"
         }
       ]
     }

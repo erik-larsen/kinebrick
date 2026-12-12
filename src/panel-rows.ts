@@ -12,8 +12,12 @@
 // check or the sweep can't work. Stage 1 plays a function worked by one control, or by
 // several worked one at a time (not "together"): Play works the first, the others named in its
 // tooltip. Stage 2 plays, besides, a function that needs first steps, held parts or the model
-// lifted, and one whose controls are worked together; one that needs the air is left out until
-// stage 3. The functions Kinebrick can't work (for their result, a hold or the sweep's
+// lifted, and one whose controls are worked together. Stage 3 (ruled 2026-12-09) plays one that
+// needs the air: Play works its valve to one end, waits for the air, then to the other (see
+// startAir in interaction.ts). Functions with the same control and the same play share one row,
+// named for all of them (the 8285's two functions on one valve lever), as one Play does them all;
+// for now only among the air rows (the orchestrator rules on the stage 1 and 2 rows it would join).
+// The functions Kinebrick can't work (for their result, a hold or the sweep's
 // verdict) are kept apart, for the panel to list greyed with Warnings on.
 
 export type PanelRow = {
@@ -37,6 +41,24 @@ export type PanelRow = {
   held?: number[];
   lifted?: boolean;
   together?: number[];
+  // Stage 3: the function needs the air; Play works its valve (see startAir in interaction.ts).
+  air?: boolean;
+  // The functions of its model with the same control and the same play, this one among them, by
+  // their place in the list, where there are two or more (ruled 2026-12-10): each its own row with
+  // its own name and record, sharing one play state on the card (Play on one shows them all
+  // playing, Pause on one pauses all, and they count as one row playing).
+  group?: number[];
+  // The friction pins Play frees before the motor, as a press with Shift on its control frees them:
+  // the check's `shiftPressed` (the function came out better so than as read). A control welded by
+  // its pins into a body that turns as read is moved by that body's joint: the 42082's cab door
+  // p3789, held to the superstructure by its links' pins, slewed the superstructure and never moved
+  // against the cab. Named, not searched for: the search on a cold helper took the 42082 longer
+  // than the panel test waits, and the door stood still in the first of its two runs.
+  shift?: number[];
+  // The check worked the control by a push, as the viewer's pointer would (its record's `pushed`):
+  // Play keeps the push, and `way` gives only the push's direction, not a turn of the joint (ruled
+  // 2026-12-10: the 8832's swing arm p58, pushed one way by the check, went 0 when its joint was turned).
+  pushed?: boolean;
 };
 export type PanelGrey = { n: number; name: string; does: string; why: string };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
@@ -60,7 +82,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -89,10 +111,9 @@ export function functionName(fn: Fn, kinds: Kind[]): string {
 }
 
 // Why the panel can't play a function yet in this stage (null: it can). Stage 2 plays first steps,
-// held parts, the model lifted and controls worked together; the air waits for stage 3.
+// held parts, the model lifted and controls worked together; stage 3 the air.
 function laterStage(fn: Fn, controls: number[]): string | null {
   if (!controls.length || controls.some((c) => !(c >= 0))) return 'no control';
-  if (fn.air) return 'air';
   return null;
 }
 
@@ -113,12 +134,17 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
   const panels = new Map<string, Panel>();
   const results = record.generated?.functions ?? [];
   const verdicts = new Map((viewer?.functions ?? []).map((f) => [f.function, f.verdict]));
+  // The rows of each model by their control and play, for the groups that share a play state.
+  const groups = new Map<string, PanelRow[]>();
   record.curated.functions.forEach((fn, i) => {
     const n = i + 1;
     const model = fn.model ?? record.curated.model;
     if (!panels.has(model)) panels.set(model, { set, rows: [], cannot: [], trial: [] });
     const panel = panels.get(model)!;
-    const name = functionName(fn, kinds);
+    // An air row's name skips the pump, which only says where its air comes from (the 8049's two
+    // functions on the trailer's pump were both "Pneumatic pump").
+    const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
+    const name = functionName(pumpless.length ? { ...fn, mechanisms: pumpless } : fn, kinds);
     const result = results[i]?.result;
     if (fn.skip) return; // not checked (an electrical function, a part left out): neither listed nor greyed
     const held = holds.some((h) => h.set === set && h.function === n);
@@ -142,16 +168,26 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const frozen = heldFor(fn);
     if (frozen.length) row.held = frozen;
     if (fn.lifted) row.lifted = true;
+    if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
+    // Pushed only where no collision met the control at once (a collisionStops entry of the first
+    // control turned 0 when its parts met): there the viewer's push drags the wrong bodies or does not
+    // start, and the joint turned plays (2026-12-11, quiet machine: the 42055 fn9, 42062 fn7 and 42106
+    // fn4 play only turned; the 8832 fn2, 42096 fn4 and 9392 fn4 only pushed, with no such stop).
+    if (results[i]?.pushed?.[0] && !results[i].collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0)) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];
     }
+    if (fn.air) row.air = true;
+    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air]);
+    groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
     panel.trial.push(row);
     if (tried) panel.cannot.push({ n, name, does: fn.does, why: `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` });
   });
+  for (const group of groups.values()) if (group.length > 1) for (const row of group) row.group = group.map((r) => r.n);
   return panels;
 }
 
