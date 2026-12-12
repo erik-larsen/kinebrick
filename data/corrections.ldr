@@ -1144,6 +1144,12 @@
 0 FILE 64417c01.dat
 0 // Train Buffer Sealed Magnet (the 2010s trains' coupling, swinging on its buffer beam's pin at its origin): its magnet, read as the cylinder magnet is (70023), 12 LDU in radius and 16 long along z, its face at the casing's front (z = -40), 16 below the top of its stud (the middle of the part's height, y -5 to 37), so that two cars' magnets face to face couple (see magnetCouplings). The shadow library gives it only its studs
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 12 16] [center=true] [pos=0 16 -32] [ori=1 0 0 0 0 1 0 -1 0]
+0 // Its hole, where it swings on its buffer beam's bolt (91968c01): upright through its origin, 3 to 4 LDU in radius from y = 8 to 24 (measured on its shape)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 4 16] [center=true] [pos=0 16 0]
+
+0 FILE 91968c01.dat
+0 // Train Buffer Beam with Open Buffer Bottom for Sealed Magnet with Bolt: the bolt (u9389) its magnet (64417c01) swings on, upright at x = 0, z = -30, its shaft 2.5 LDU in radius from y = 1 to 35 (measured on its shape), here where it passes through the magnet's hole. The shadow library describes nothing of it
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 16] [center=true] [pos=0 16 -30]
 
 0 FILE 4092a.dat
 0 // Train Bogie Plate with Long Pin: a 4 x 6 plate (6 along x) whose anti-studs the shadow library leaves out, and whose pin it has 8 LDU too high: the pin stands on the plate's top, from y=0 up to -8, with its clip tip above, and turns in a train base's hole (4093c)
