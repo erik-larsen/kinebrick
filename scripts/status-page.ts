@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
-import { framesOf, statusOf, workingSets, type Played, type Swept } from './green.ts';
+import { framesOf, statusOf, workingSets, type Menu, type Played, type Swept } from './green.ts';
 import { history, setState } from './status-history.ts';
 
 const SETS_DIR = join('data', 'sets');
@@ -24,6 +24,7 @@ const VIEWER_DIR = join('data', 'viewer');
 // frame bar included, is worked out by scripts/green.ts, as for the viewer's Working sets menu.
 const PANEL_DIR = join('data', 'panel');
 const played = (set: string): Played | null => (existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null);
+const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'menu', `${set}.json`), 'utf-8')) : null);
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv[2] ?? join('dist', 'status.html');
 
@@ -65,11 +66,13 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
-  const status = statusOf(set, sweep, panel);
+  const status = statusOf(set, sweep, panel, menuTested(set.set));
   sets.push({
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
+    menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
     name: row.name ?? '',
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,

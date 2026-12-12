@@ -51,10 +51,14 @@ const models: Record<string, { primitives: string[]; pieces: Record<string, stri
 // An LDraw primitive (a piece of shape, such as a cylinder), rather than a part; and a subpart
 // (a file under parts/s/, a piece of a part's shape), which a model file may place directly (a
 // sticker's, in an embedded sticker file): the loader draws it into whatever places it, as it
-// does a primitive, rather than making a part of it.
+// does a primitive, rather than making a part of it. Any file named as a subpart counts, in the
+// library or not, as the viewer has it for a file it packs itself (drawnDirectly in src/pack.ts): a
+// set's file may bring subparts of its own (the 42123's "s\42123 - faxle1.dat", the pieces of its
+// flexible axles), and with those taken for parts the packed 42123 did not open at all ("loader has
+// parts/s/42123 - faxle1.dat, model has s/42123 - faxle1.dat"; decision 739).
 const isPrimitive = (name: string) => {
   const path = name.replace(/\\/g, '/');
-  return /^s\//i.test(path) ? existsSync(join(LDRAW_DIR, 'parts', path)) : !existsSync(join(LDRAW_DIR, 'parts', path)) && existsSync(join(LDRAW_DIR, 'p', path));
+  return /^s\//i.test(path) || (!existsSync(join(LDRAW_DIR, 'parts', path)) && existsSync(join(LDRAW_DIR, 'p', path)));
 };
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
 
