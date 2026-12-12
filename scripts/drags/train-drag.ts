@@ -24,6 +24,7 @@ const WAY_MOST = 2000;
 // The pointer is kept this far (LDU) ahead of the grabbed point along the track; a way has stopped
 // if the point goes less than 0.5 LDU in STILL_MOVES pointer moves in a row.
 const AHEAD = 24;
+const AHEAD_PX = 20;
 const STILL_MOVES = 25;
 // Each set's last result, by set: passed or not, what was seen, the commit (with "+" if src/ had
 // changes not committed), the day, and the load (one minute) as it ended. A figure at a load over
@@ -152,7 +153,16 @@ for (const set of sets) {
         const t = near.t;
         if (along && t[0] * along[0] + t[1] * along[1] + t[2] * along[2] < 0) t.forEach((x, i) => (t[i] = -x));
         along = t;
-        const sc = await screenOf(prev.map((x: number, i: number) => x + way * AHEAD * t[i]));
+        // At least AHEAD_PX ahead on the screen too: where the camera looks along the track, 24 LDU
+        // ahead came to 2.8 px on the 10016, within what the press's offset (fixed in pixels as it
+        // pressed) had drifted on the curve, and the pointer stood on the grabbed point.
+        const from = await screenOf(prev);
+        let ahead = AHEAD;
+        let sc = await screenOf(prev.map((x: number, i: number) => x + way * ahead * t[i]));
+        for (let k = 0; k < 4 && Math.hypot(sc[0] - from[0], sc[1] - from[1]) < AHEAD_PX; k++) {
+          ahead *= 2;
+          sc = await screenOf(prev.map((x: number, i: number) => x + way * ahead * t[i]));
+        }
         await page.mouse.move(sc[0] + offset[0], sc[1] + offset[1]);
         await page.waitForTimeout(40);
         const now = await at();
