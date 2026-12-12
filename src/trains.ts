@@ -79,6 +79,12 @@ function showSwitches(mech: Mechanism, marks: Group) {
   }
 }
 
+// A switch set by a wheelset running through it (see Track.trail): drawn the way it's set now.
+export function showSwitch(mech: Mechanism, marks: Group, part: number) {
+  showSwitches(mech, marks);
+  showForm(mech, part);
+}
+
 // A click on a switch flips it: what to say about it, or null if the part isn't a switch.
 export function flipSwitch(mech: Mechanism, marks: Group, part: number): string | null {
   const stop = mech.track?.stops.find((t) => t.part === part);

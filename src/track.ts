@@ -296,6 +296,9 @@ export const STOP_LEVER = new Vector3(-80, 0, 0);
 export class Track {
   lines: TrackLine[] = [];
   switches: TrackSwitch[] = [];
+  // Called when a wheelset sets a switch by running through it from a branch (see trail): the
+  // viewer draws its blades and marks again.
+  static onSwitched: ((part: number) => void) | null = null;
   // A monorail's stop/go pieces (74013): each one's part and line, and whether its lever is set
   // to stop, which switches a train's motor off as its slide meets the motor (set to go, a train
   // runs through, as the file draws it). A click sets it the other way (see flipSwitch).
@@ -414,6 +417,28 @@ export class Track {
     return { line, s, dir, short: 0 };
   }
 
+  // A wheelset leaving one of a switch's two lines by the end they share (running through the
+  // switch from a branch, the way the switch doesn't send a train coming from that end) sets the
+  // switch to that line, as the real points are pushed over by the wheels and stay. A wheelset
+  // coming back then takes the line it came by. Otherwise, of a car run through a switch set the
+  // other way and dragged back, the bogie that had passed it took the switch's line and the one that
+  // hadn't kept to the other, and the car straddled the two: the 6991's monorail car, its base
+  // turned 94 degrees against its bogies (a run turns it 21), ran into its motor (the train check's
+  // long drag, 2026-12-12).
+  private trail(line: number, end: number) {
+    const sw = this.switches.find((s) => s.lines.includes(line));
+    if (!sw) return;
+    const ends = this.links[line][end];
+    if (ends.length !== 1) return;
+    const [m, f] = ends[0];
+    const other = sw.lines[sw.lines[0] === line ? 1 : 0];
+    if (!this.links[m][f].some(([l]) => l === other)) return;
+    const state = sw.lines.indexOf(line);
+    if (sw.state === state) return;
+    sw.state = state;
+    Track.onSwitched?.(sw.part);
+  }
+
   // The line a train goes on to past one end of a line, or null at a buffer (a dead end): the
   // other piece's line that meets it there, or of a switch's two, the one its state picks.
   beyond(line: number, end: number): [number, number] | null {
@@ -450,6 +475,7 @@ export class Track {
     for (let hop = 0; hop < 8; hop++) {
       const end = found.s < 0 ? 0 : found.s > this.lines[place.line].length ? 1 : -1;
       if (end < 0) break;
+      this.trail(place.line, end);
       const next = this.beyond(place.line, end);
       if (!next) break;
       place = { line: next[0], s: 0 };

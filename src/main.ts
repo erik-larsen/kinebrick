@@ -35,7 +35,7 @@ import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
 import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom, underIt } from './collisions.ts';
-import { isLayout, trainOnTrack } from './track.ts';
+import { isLayout, Track, trainOnTrack } from './track.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
@@ -64,7 +64,7 @@ import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
 import { thumbnail } from './thumbnail.ts';
-import { flipSwitch, switchForms, switchMarks, TRAIN, TRAIN_SETS, trainText } from './trains.ts';
+import { flipSwitch, showSwitch, switchForms, switchMarks, TRAIN, TRAIN_SETS, trainText } from './trains.ts';
 import connectionsUrl from '../data/connections.json?url';
 import libraryConnectionsUrl from '../data/library-connections.json?url';
 import omrConnectionsUrl from '../packed/omr-connections.json?url';
@@ -1666,6 +1666,7 @@ async function start() {
   // A train set's switches: which way each is set, and a click flips it.
   const marks = switchMarks(mech);
   ldrawSpace.add(marks);
+  Track.onSwitched = (part) => showSwitch(mech, marks, part);
   setup.flipSwitch = (part) => {
     const said = flipSwitch(mech, marks, part);
     if (said && summary.textContent?.startsWith('The train stopped at a stop track')) summary.textContent = '';
