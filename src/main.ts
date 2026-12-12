@@ -64,6 +64,7 @@ import { studioModel, studioParts } from './studio.ts';
 import { thumbnail } from './thumbnail.ts';
 import connectionsUrl from '../data/connections.json?url';
 import libraryConnectionsUrl from '../data/library-connections.json?url';
+import omrConnectionsUrl from '../packed/omr-connections.json?url';
 import rolesUrl from '../data/roles.json?url';
 import coloursUrl from '../packed/colours.ldr?url';
 import primitivesUrl from '../packed/primitives.json?url';
@@ -530,8 +531,10 @@ async function start() {
     // is read above and by every check and test: data/connections.json holds only the parts of the
     // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
     // of every other part (the 42074: 8 bodies where 44, and each row of its card answered "This
-    // part can't move"; Erik, 2026-12-11, decision 739).
-    table = FROM_OMR ? libraryConnections(await (await fetch(libraryConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
+    // part can't move"; Erik, 2026-12-11, decision 739). The whole table cut down to what the
+    // packed sets' readings look up (packed/omr-connections.json, see scripts/omr-table.ts): 0.3 MB
+    // where the whole is 6.9, and each set read with it as with the whole (tests/omr-table.test.ts).
+    table = FROM_OMR ? libraryConnections(await (await fetch(omrConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
     load = (onProgress) => loader.loadAsync(PACKED_URL, onProgress);
   }
   const primitives = new Set(packed?.primitives ?? []);
