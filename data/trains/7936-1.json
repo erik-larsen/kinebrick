@@ -19,22 +19,21 @@
       {
         "kind": "drag",
         "does": "Dragging a car back and forth along the track, round a curve and back twice and let go between, takes it the whole way each time, and every part keeps its place on its car",
-        "control": "p97 3958",
+        "control": "p63 3035",
         "cars": [
-          "p97 3958"
+          "p63 3035"
         ]
       }
     ],
     "offLine": 0
   },
   "generated": {
-    "commit": "81f96c01",
+    "commit": "26ddec57",
     "freeParts": "wheels",
     "date": "2026-12-12",
     "seconds": 3,
     "counts": {
-      "works": 2,
-      "no": 1
+      "works": 3
     },
     "loose": [
       "p134 30395",
@@ -61,18 +60,11 @@
         "radius": 10
       },
       {
-        "result": "no",
-        "why": [
-          "p97 3958: way 1 (forward) stopped after 5.7 of 600 LDU: it could go no further",
-          "p97 3958: way 2 (back) stopped after 0 of 600 LDU: it could go no further",
-          "p97 3958: way 3 (forward) stopped after 0 of 600 LDU: it could go no further",
-          "p97 3958: way 4 (back) stopped after 0 of 600 LDU: it could go no further",
-          "p97 3958: 30 parts ended away from their places on their cars: p88 50254 164 LDU, p83 50254 164 LDU, p84 50254 164 LDU, p87 50254 164 LDU, p85 2926 143.4 LDU, …"
-        ],
-        "travelled": 5.7,
+        "result": "works",
+        "travelled": 2339.7,
         "length": 2400
       }
     ],
-    "peak": 403
+    "peak": 340
   }
 }

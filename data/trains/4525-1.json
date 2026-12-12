@@ -19,22 +19,21 @@
       {
         "kind": "drag",
         "does": "Dragging a car back and forth along the track, round a curve and back twice and let go between, takes it the whole way each time, and every part keeps its place on its car",
-        "control": "p37 3032",
+        "control": "p0 3034",
         "cars": [
-          "p37 3032"
+          "p0 3034"
         ]
       }
     ],
     "offLine": 0
   },
   "generated": {
-    "commit": "81f96c01",
+    "commit": "26ddec57",
     "freeParts": "wheels",
     "date": "2026-12-12",
-    "seconds": 14,
+    "seconds": 12,
     "counts": {
-      "works": 2,
-      "no": 1
+      "works": 3
     },
     "loose": [],
     "functions": [
@@ -58,17 +57,11 @@
         "radius": 10
       },
       {
-        "result": "no",
-        "why": [
-          "p37 3032: way 1 (forward) stopped after 0.3 of 3473.3 LDU: it went almost nowhere",
-          "p37 3032: way 2 (back) stopped after 0.3 of 3473.3 LDU: it went almost nowhere",
-          "p37 3032: way 3 (forward) stopped after 0.3 of 3473.3 LDU: it went almost nowhere",
-          "p37 3032: way 4 (back) stopped after 0.2 of 3473.3 LDU: it went almost nowhere"
-        ],
-        "travelled": 1,
-        "length": 13893.1
+        "result": "works",
+        "travelled": 1631.7,
+        "length": 1631.7
       }
     ],
-    "peak": 387
+    "peak": 412
   }
 }
