@@ -33,7 +33,7 @@ import { trainsOf } from '../src/inference/trains.ts';
 import { freePushStep, stillCandidates } from '../src/interaction.ts';
 import { dragJoint, holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
-import { bogiePivot, type Track } from '../src/track.ts';
+import { trainCars, type Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { flangedWheelsets, type Wheelset } from './train-play.ts';
@@ -628,32 +628,26 @@ function bufferNear(track: Track, places: { line: number; s: number }[], reach =
   return places.some((p) => track.walk(p.line, p.s, -reach).short > 0 || track.walk(p.line, p.s, reach).short > 0);
 }
 
-// A train's cars: the bodies joined by joints other than a ball (a coupling), as in forwardWay,
-// the track's body (0) apart. For each body, its car's leader.
-function carsOf(mech: Mechanism): (body: number) => number {
-  const lead = mech.bodies.map((_, i) => i);
-  const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
-  for (const j of mech.joints) if (j.kind !== 'ball' && j.bodyA !== 0 && j.bodyB !== 0) lead[find(j.bodyA)] = find(j.bodyB);
-  return find;
-}
-
 // The parts a person grabs to drag the train along, one in each of up to two of its cars: of the
-// cars' bodies other than what carries the wheels (a wheelset, a bogie), the one with most parts
-// that hangs on a bogie's pivot and turns like a knob (a drag of it turned the pivot, and stopped:
-// the 7740's coaches), and the one with most parts that doesn't (the 7740's motor car, whose
+// cars' main bodies (each car's body with most parts, its wheelsets apart), the one with most parts
+// that hangs on a pivot of its own and turns like a knob (a drag of it turned the pivot, and
+// stopped: the 7740's coaches), and the one with most parts that doesn't (the 7740's motor car, whose
 // drag's holds stopped it at a curve; see pushTowards in src/interaction.ts). Erik's report of
 // 2026-12-11.
 function draggedParts(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], train: Mechanism['riders'] & object): number[] {
-  const find = carsOf(mech);
+  const find = trainCars(mech);
   const cars = new Set(train.map((r) => find(r.body)));
   const riders = new Set(train.map((r) => r.body));
-  const carries = (b: number) => riders.has(b) || mech.joints.some((j) => (j.bodyA === b && riders.has(j.bodyB)) || (j.bodyB === b && riders.has(j.bodyA)));
-  const onPivot = (b: number) => {
-    const link = kin.parentLink(b);
-    return !!link && kin.turnsLikeAKnob(b) && bogiePivot(mech, link.joint);
-  };
-  const bodies = mech.bodies.map((_, b) => b).filter((b) => b !== 0 && cars.has(find(b)) && !carries(b) && mech.bodies[b].parts.length);
-  bodies.sort((a, b) => mech.bodies[b].parts.length - mech.bodies[a].parts.length || a - b);
+  // (Turned like a knob, as a drag of it was until 2026-12-11: see carBody in src/track.ts.)
+  const onPivot = (b: number) => !!kin.parentLink(b) && kin.turnsLikeAKnob(b);
+  // Each car's body with most parts, its wheelsets apart (see carBody in src/track.ts).
+  const main = new Map<number, number>();
+  for (const [b, body] of mech.bodies.entries()) {
+    if (b === 0 || !cars.has(find(b)) || riders.has(b) || !body.parts.length) continue;
+    const was = main.get(find(b));
+    if (was === undefined || body.parts.length > mech.bodies[was].parts.length) main.set(find(b), b);
+  }
+  const bodies = [...main.values()].sort((a, b) => mech.bodies[b].parts.length - mech.bodies[a].parts.length || a - b);
   const first = bodies.find(onPivot);
   const second = bodies.find((b) => !onPivot(b) && (first === undefined || find(b) !== find(first)));
   return [first, second].filter((b) => b !== undefined).map((b) => mech.bodies[b!].parts[0]);
@@ -676,7 +670,7 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
   const grab = own.reduce((sum, p) => sum.add(new Vector3().setFromMatrixPosition(parts[p].matrix)), new Vector3()).divideScalar(own.length);
   const at = () => grab.clone().applyMatrix4(poses[body]);
   // Each part's place against its car's body with most parts (the track's parts left out).
-  const find = carsOf(mech);
+  const find = trainCars(mech);
   const leader = new Map<number, number>();
   mech.bodies.forEach((b, i) => {
     const car = find(i);
@@ -710,7 +704,8 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
   const still = stillCandidates(kin, body);
   let mode: 'still' | 'all' | null = null;
   let reheld = false;
-  const dragStep = (target: Vector3): 'moved' | 'stuck' | 'blocked' => {
+  let hit: string | null = null;
+  const dragStep = (target: Vector3): 'moved' | 'stuck' | 'blocked' | 'buffer' => {
     for (let steps = 0; steps < 50; steps++) {
       const g = at();
       const gap = target.clone().sub(g);
@@ -730,11 +725,14 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
       mode ??= motion.still ? 'still' : 'all';
       const before = kin.snapshot();
       kin.advance(motion.motion, 1);
-      if (blockedBy() !== null || kin.pastBuffer()) {
+      hit = blockedBy();
+      const buffer = kin.pastBuffer();
+      if (hit !== null || buffer) {
         kin.restore(before);
-        return 'blocked';
+        return hit !== null ? 'blocked' : 'buffer';
       }
-      if (at().distanceTo(target) > gap.length() - 1e-3) return 'stuck';
+      // (A step that comes no nearer ends this move; the next goes on from there, as in the viewer.)
+      if (at().distanceTo(target) > gap.length() - 1e-3) return 'moved';
     }
     return 'moved';
   };
@@ -745,6 +743,7 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
       mode = null;
     }
     let went = 0;
+    let atEnd = false;
     let stopped: string | null = null;
     let idle = 0;
     // (To within what the viewer's drag closes a gap to: half an LDU.)
@@ -764,7 +763,10 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
       const step = at().distanceTo(from);
       // (A move that comes only near the pointer goes on from there, as the viewer's next move
       // does; one that goes almost nowhere, again and again, is a stop.)
-      if (how === 'blocked') stopped = blockedBy() ?? 'it ran into something';
+      // (At a buffer stop, the end of a line, the way ends there.)
+      if (how === 'buffer') atEnd = true;
+      if (how === 'blocked') stopped = hit ?? 'it ran into something';
+      else if (how === 'buffer') stopped = 'the train came to the end of the line';
       else if (step < DRAG_STEP / 10) {
         if (how === 'stuck') stopped = 'it could go no further';
         else if (++idle > 20) stopped = 'it went almost nowhere';
@@ -776,7 +778,7 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
     travelled += went;
     if (stopped) {
       track.near(at(), poses[0], KEY);
-      const end = lap === null && bufferNear(track, [track.placeOf(KEY)!], STOPPED_AT_END);
+      const end = atEnd || (lap === null && bufferNear(track, [track.placeOf(KEY)!], STOPPED_AT_END));
       if (!end) why.push(`way ${k + 1} (${way > 0 ? 'forward' : 'back'}) stopped after ${round(went)} of ${round(stroke)} LDU: ${stopped}`);
     }
     if (k === 1) kin.letGoAfterDrag();

@@ -7,7 +7,7 @@ import { Vector2, Vector3 } from 'three';
 import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
-import { bogiePivot } from './track.ts';
+import { carBody } from './track.ts';
 
 // In how many independent directions a point on a body can move. For the frame of a model that
 // stands on a ground body (decision 717), by the motions that leave that body where it is, if any
@@ -33,11 +33,11 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
 
 // The joint a drag of a body turns, or -1 if the drag pushes it: a part that turns like a knob is
 // turned (see Kinematics.turnsLikeAKnob), anything else (a frame, a piston, a connecting rod) is
-// pushed. A car on a bogie's pivot is pushed along its track too (see bogiePivot). The viewer's
+// pushed. A car's own body on a train on its track is pushed along it too (see carBody). The viewer's
 // drag (takePart in interaction.ts) and the train check's (scripts/train-checks.ts) both ask here.
 export function dragJoint(kin: Kinematics, body: number): number {
   const link = kin.parentLink(body);
-  return link && kin.turnsLikeAKnob(body) && !bogiePivot(kin.mech, link.joint) ? link.joint : -1;
+  return link && kin.turnsLikeAKnob(body) && !carBody(kin.mech, body) ? link.joint : -1;
 }
 
 // Holds what a push of a body by the point `grab` (in the body's own coordinates) doesn't need,

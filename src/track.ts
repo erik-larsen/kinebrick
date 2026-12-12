@@ -612,20 +612,35 @@ export function trainOnTrack(mech: { track?: unknown; riders?: unknown[] }): boo
   return !!mech.track && (mech.riders?.length ?? 0) > 0;
 }
 
-// Whether a joint is a bogie's pivot on a train on its track: a turn about the upright between a
-// car and what carries a pair of its wheels on the rails (a bogie, or the wheelset itself). A
-// drag turns a part like a knob where its own joint is such a turn (see turnsLikeAKnob in
-// kinematics.ts), but turning a bogie's pivot moves the train only where the bogie must turn
-// against its car, on a curve: on the 7740, a drag of either coach went some 280 LDU round a
-// curve, and no further either way, while the pointer went on (Erik, 2026-12-11). A car is pushed
-// along the track instead, as the one with no such joint was.
-export function bogiePivot(mech: { track?: unknown; riders?: Rider[]; joints: Joint[] }, joint: number): boolean {
-  if (!trainOnTrack(mech)) return false;
-  const j = mech.joints[joint];
-  if (j.kind !== 'revolute' || Math.abs(new Vector3().subVectors(j.to, j.from).normalize().y) < 0.9) return false;
+// A train's cars: the bodies joined by joints other than a ball (a coupling's magnets), as in
+// layoutPairs (collisions.ts), the track's body (0) apart. For each body, its car's leader.
+export function trainCars(mech: { joints: Joint[]; bodies: unknown[] }): (body: number) => number {
+  const lead = mech.bodies.map((_, i) => i);
+  const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
+  for (const j of mech.joints) if (j.kind !== 'ball' && j.bodyA !== 0 && j.bodyB !== 0) lead[find(j.bodyA)] = find(j.bodyB);
+  return find;
+}
+
+// Whether a body is a car's own on a train on its track: of a car with wheels on the rails, the
+// body with most parts other than its wheelsets (a bogie has fewer than its car; a wagon's base
+// may hold its wheels itself). A drag turns
+// a part like a knob where it hangs on a joint of its own (see turnsLikeAKnob in kinematics.ts),
+// but a car hangs on its bogie's pivot, or on a coupling's, and turning that moves the train only
+// where the pivot must turn, on a curve: on the 7740, a drag of either coach went some 280 LDU
+// round a curve, and no further either way, while the pointer went on (Erik, 2026-12-11). A car's
+// own body is pushed along the track instead, as the one that hung on nothing was. (A door on a
+// hinge, or a coupling, is not: it turns as before.)
+export function carBody(mech: { track?: unknown; riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[] }, body: number): boolean {
+  if (!trainOnTrack(mech) || body === 0) return false;
   const riders = new Set(mech.riders!.map((r) => r.body));
-  const carries = (body: number) => riders.has(body) || mech.joints.some((k) => (k.bodyA === body && riders.has(k.bodyB)) || (k.bodyB === body && riders.has(k.bodyA)));
-  return carries(j.bodyA) || carries(j.bodyB);
+  const find = trainCars(mech);
+  const car = find(body);
+  if (![...riders].some((r) => find(r) === car)) return false;
+  let main = -1;
+  mech.bodies.forEach((b, i) => {
+    if (i !== 0 && find(i) === car && !riders.has(i) && (main < 0 || b.parts.length > mech.bodies[main].parts.length)) main = i;
+  });
+  return main === body;
 }
 
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {
