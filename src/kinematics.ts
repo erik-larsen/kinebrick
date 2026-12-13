@@ -197,6 +197,74 @@ const BALL = 0.05 * PLAY_SCALE;
 // How much the joints' turning counts against the loops' opening in choosing a motion that takes
 // up play: only enough to choose between motions that open them alike.
 const TIE_BREAK = 0.1;
+// How many of a hold choice's null spaces are kept (see Kinematics.nullKept).
+const NULL_KEPT = 4;
+// A grown null space's singular values (see grownNull): under NULL_STILL a motion the new rows leave
+// still, over NULL_MOVED one they rule out, and between the two too near the null space's own
+// tolerance (RANK_TOLERANCE, on a row's entries as it is taken apart) to tell which: then the rows
+// are taken apart afresh.
+const NULL_STILL = 1e-8;
+const NULL_MOVED = 1e-4;
+type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[][] };
+
+// The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
+// the motions of n's span that h leaves still. A = (H·N)ᵀ, k by h's count, is taken apart by
+// Householder reflections with its largest column first (pivoted QR), each reflection applied to
+// n's motions as it is to A's columns: once every column left is under NULL_STILL, the motions
+// past the reflections' count are the null space, still orthonormal. 2·r·k·q work for r reflections,
+// k motions of q places, where taking the rows apart again was the whole model's. Null where a column
+// left lies between NULL_STILL and NULL_MOVED (see there).
+function grownNull(n: number[][], h: number[][]): number[][] | null {
+  const k = n.length;
+  if (k === 0) return [];
+  const q = n[0].length;
+  const z = n.map((v) => Float64Array.from(v));
+  const cols = h.map((row) => Float64Array.from(z, (v) => { let s = 0; for (let c = 0; c < q; c++) s += row[c] * v[c]; return s; }));
+  let j = 0;
+  for (; j < k; j++) {
+    let best = -1;
+    let most = 0;
+    for (let c = 0; c < cols.length; c++) {
+      let s = 0;
+      for (let i = j; i < k; i++) s += cols[c][i] * cols[c][i];
+      if (s > most) [most, best] = [s, c];
+    }
+    const norm = Math.sqrt(most);
+    if (norm < NULL_STILL) break;
+    if (norm < NULL_MOVED) return null;
+    // The reflection u that takes the column's part from j on to its first place.
+    const a = cols[best];
+    const u = new Float64Array(k);
+    const alpha = a[j] > 0 ? -norm : norm;
+    for (let i = j; i < k; i++) u[i] = a[i];
+    u[j] -= alpha;
+    let uu = 0;
+    for (let i = j; i < k; i++) uu += u[i] * u[i];
+    if (uu === 0) continue;
+    const apply = (x: Float64Array) => {
+      let s = 0;
+      for (let i = j; i < k; i++) s += u[i] * x[i];
+      const f = (2 * s) / uu;
+      for (let i = j; i < k; i++) x[i] -= f * u[i];
+    };
+    for (const col of cols) apply(col);
+    // The same reflection on the motions: each place's k values, as a column.
+    const w = new Float64Array(q);
+    for (let i = j; i < k; i++) {
+      const ui = u[i];
+      if (ui === 0) continue;
+      const zi = z[i];
+      for (let c = 0; c < q; c++) w[c] += ui * zi[c];
+    }
+    for (let i = j; i < k; i++) {
+      const f = (2 * u[i]) / uu;
+      if (f === 0) continue;
+      const zi = z[i];
+      for (let c = 0; c < q; c++) zi[c] -= f * w[c];
+    }
+  }
+  return z.slice(j).map((v) => Array.from(v));
+}
 // How far apart a loop's joints may drift before closeLoops pulls them back, in LDU (or radians).
 const LOOP_TOLERANCE = 1e-11;
 // How far off its axle's axis a gear's or tyre's centre may be and still be taken on it (see
@@ -4251,9 +4319,20 @@ export class Kinematics {
     const tied: number[] = [];
     const free: number[] = [];
     for (let c = 0; c < q; c++) (every.some((row) => Math.abs(row[c]) >= RANK_TOLERANCE) ? tied : free).push(c);
-    if (free.length === 0) return this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q);
+    // While a drag's holds are chosen, a question that holds more than one asked before is worked
+    // from that one's null spaces (see nullKept, grownNull), on the coordinates some row ties.
+    const keep = this.drag.choosingHolds && Kinematics.holdNull;
+    const key = keep ? this.nullKey() : '';
+    const known = keep ? this.nullGrown(key, basis, tied, rows, springs, frameStill, grounded) : null;
+    const raw: Partial<NullSpaces> = {};
+    if (free.length === 0) {
+      const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw);
+      if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+      return out;
+    }
     const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
-    const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length);
+    const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw);
+    if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
     const back = (z: number[]) => {
       const out = new Array(q).fill(0);
       tied.forEach((c, i) => (out[c] = z[i]));
@@ -4267,17 +4346,134 @@ export class Kinematics {
     return [[...usual.map(back), ...units], suspension.map(back)];
   }
 
+  // The null spaces worked out while a drag's holds are chosen (the orchestrator's ruling of
+  // 2026-12-13): each with the holds it was worked for, and the rest of what the rows turn on
+  // (nullKey). A hold only adds rows, so the null space with more holds is the old one's part that
+  // the new rows leave still: N·null(H·N), from k motions against a few rows, where the whole
+  // model's rows were taken apart again for each question (the 8110's frame press, 669 bodies
+  // asked about, 316 s in Node, nearly all of it in nullSpace). Kept for the last few questions,
+  // as a question that says no takes its hold back off.
+  private nullKept: ({ key: string; held: Set<number>; toFrame: Set<number>; tied: number[] } & NullSpaces)[] = [];
+  // Off: every question takes the rows apart afresh, as before.
+  static holdNull = true;
+  // How many questions were worked from a kept answer, taken apart afresh, or taken apart afresh
+  // because a rank there was too near the tolerance to tell (see grownNull); with nullCheck, the
+  // most a grown null space was off the one taken apart afresh (its motions' distance from it).
+  static nullCounts = { grown: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
+  static nullCheck = false;
+
+  // What a question's rows turn on besides the drag's holds: the drag, what is frozen or held some
+  // other way, and the options (the poses don't move while holds are chosen, see nearOrigin).
+  private nullKey(): string {
+    const d = this.drag;
+    const list = (x: Iterable<number>) => [...x].sort((a, b) => a - b).join(',');
+    if (this.nullDrag !== d) {
+      this.nullDrag = d;
+      this.nullKept = [];
+    }
+    return [list(this.frozen), this.fixedBody, list(this.stillFrames), list(this.stepHeld), this.springsHeld, d.springs, list(d.outOfReach), d.together.join(','), list(d.heldJoints), list(this.airHeld.keys()), list(this.endHeld), list(this.pushHeld), this.contactTreads.join(','), this.bodyCount].join('|');
+  }
+  private nullDrag: Drag | null = null;
+
+  private nullKeep(key: string, tied: number[], spaces: NullSpaces, grown: boolean) {
+    this.nullStore(key, tied, spaces);
+    if (grown) Kinematics.nullCounts.grown++;
+    else Kinematics.nullCounts.rebuilt++;
+  }
+
+  // Keeps a question's null spaces, first: the answers with only holds it has too (the next question
+  // adds to these, or takes its own hold back off and adds another), then the latest others, NULL_KEPT
+  // in all. Kept by recency alone, the answer a refused hold was added to was soon pushed out, and
+  // each later question was taken apart afresh (the 8110's frame press: 4 grown, 548 afresh).
+  private nullStore(key: string, tied: number[], spaces: NullSpaces) {
+    const held = new Set(this.drag.held);
+    const toFrame = new Set(this.drag.heldToFrame);
+    const within = (e: { key: string; held: Set<number>; toFrame: Set<number> }) => e.key === key && [...e.held].every((b) => held.has(b)) && [...e.toFrame].every((b) => toFrame.has(b));
+    const entry = { key, held, toFrame, tied, ...spaces };
+    const bases = this.nullKept.filter(within);
+    const others = this.nullKept.filter((e) => !within(e));
+    this.nullKept = [entry, ...bases, ...others].slice(0, NULL_KEPT);
+  }
+
+  // The three null spaces (see freeMotionsOf) on the coordinates `tied`, from the kept answer with
+  // the most of these holds and none other: its null spaces, on its own tied coordinates, taken onto
+  // these (a coordinate tied only now, by a hold's rows, free till then, joins as its own motion),
+  // and grown by the holds' rows since (see grownNull). Null where none is kept, or a rank there is
+  // unclear (then the rows are taken apart afresh).
+  private nullGrown(key: string, basis: number[][], tied: number[], rows: number[][], springs: number[][], frameStill: number[][], grounded: boolean): NullSpaces | null {
+    const held = this.drag.held;
+    const toFrame = this.drag.heldToFrame;
+    const within = (a: Set<number>, b: Set<number>) => [...a].every((x) => b.has(x));
+    const at = new Map(tied.map((c, i) => [c, i]));
+    const base = this.nullKept.filter((e) => e.key === key && within(e.held, held) && within(e.toFrame, toFrame) && e.tied.every((c) => at.has(c))).sort((a, b) => b.held.size + b.toFrame.size - a.held.size - a.toFrame.size)[0];
+    if (!base) return null;
+    const added = new Set([...held].filter((b) => !base.held.has(b)));
+    const addedToFrame = new Set([...toFrame].filter((b) => !base.toFrame.has(b)));
+    const h = inBasis(holdRows(this, added, addedToFrame), basis).map((row) => tied.map((c) => row[c]));
+    const was = new Set(base.tied);
+    const fresh = tied.filter((c) => !was.has(c));
+    // Its motions onto these coordinates, and a unit motion for each coordinate tied only now.
+    const onto = (list: number[][]) => [
+      ...list.map((z) => {
+        const out = new Array(tied.length).fill(0);
+        base.tied.forEach((c, i) => (out[at.get(c)!] = z[i]));
+        return out;
+      }),
+      ...fresh.map((c) => {
+        const u = new Array(tied.length).fill(0);
+        u[at.get(c)!] = 1;
+        return u;
+      }),
+    ];
+    const grow = (list: number[][]) => (h.length ? grownNull(onto(list), h) : onto(list));
+    const motions = grow(base.motions);
+    const onSprings = base.onSprings === base.motions ? motions : grow(base.onSprings);
+    const parked = base.parked === base.motions ? motions : grow(base.parked);
+    if (!motions || !onSprings || !parked) {
+      Kinematics.nullCounts.unclear++;
+      return null;
+    }
+    const spaces = { motions, onSprings, parked };
+    if (Kinematics.nullCheck) {
+      const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
+      this.nullCompare(spaces, on(rows), on(springs), on(frameStill), grounded, tied.length);
+    }
+    return spaces;
+  }
+
+  // With nullCheck: each grown null space against the one taken apart afresh, their dimensions and
+  // the most any grown motion lies off the afresh one's span.
+  private nullCompare(spaces: NullSpaces, rows: number[][], springs: number[][], frameStill: number[][], grounded: boolean, q: number) {
+    const pairs: [number[][], number[][]][] = [[spaces.motions, orthonormalize(nullSpace(rows, q))]];
+    if (grounded) {
+      pairs.push([spaces.onSprings, springs.length ? orthonormalize(nullSpace([...rows, ...springs], q)) : pairs[0][1]]);
+      pairs.push([spaces.parked, orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q))]);
+    }
+    const c = Kinematics.nullCounts;
+    c.checked++;
+    for (const [grown, afresh] of pairs) {
+      if (grown.length !== afresh.length) c.dimension++;
+      for (const z of grown) c.off = Math.max(c.off, Math.hypot(...without(z, afresh)));
+    }
+  }
+
   // freeMotionsApart's work, on the coordinates given (`q` of them): the rows, the tyres' slip,
   // the springs and the frame kept still, in those coordinates.
-  private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number): [number[][], number[][]] {
-    const motions = orthonormalize(nullSpace(rows, q));
+  // `known`: the three null spaces below, worked out already (see grownNull); `raw` is given them as
+  // used, for nullKept.
+  private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}): [number[][], number[][]] {
+    const motions = known ? known.motions : orthonormalize(nullSpace(rows, q));
+    raw.motions = motions;
+    raw.onSprings = raw.parked = motions;
     if (lift.length === 0 || motions.length === 0) return [motions, []]; // nothing on the ground (see grounded)
     // Parked and rolling, the car is on its springs (see Joint.springHeld): rolling is chosen as
     // the motion that scrubs least, and with its suspension free it mixed in the car sinking and
     // tipping to scrub a hair less (the 8880 Super Car, pushed along on sliding shock absorbers,
     // didn't come back). Moving on its suspension is left to the suspension's own motions, below.
-    const onSprings = springs.length ? orthonormalize(nullSpace([...rows, ...springs], q)) : motions;
-    const parked = orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
+    const onSprings = known ? known.onSprings : springs.length ? orthonormalize(nullSpace([...rows, ...springs], q)) : motions;
+    const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
+    raw.onSprings = onSprings;
+    raw.parked = parked;
     const keptParked = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
     // The rest of the motions, with the parked ones taken out, judged as rolling. Taking them
     // out first keeps the two sets apart: joined afterwards, a rolling motion that's nearly a
