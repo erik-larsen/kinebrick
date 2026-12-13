@@ -42,7 +42,7 @@ import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.
 import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
 import { anchorsOf, findRails, findRiders, magnetCouplings, railJoins, smallGroups, stiffMagnetHinges } from './inference/trains.ts';
-import { bareWheelTreads, findTreads, trackTreads } from './inference/treads.ts';
+import { findTreads, trackTreads } from './inference/treads.ts';
 export { axesCrossing, closestPoints, findMeshes, meshesChanged } from './inference/gears.ts';
 export { withoutSlidesOnCouplers } from './inference/joints.ts';
 export { lineUpBalls } from './inference/lineUp.ts';
@@ -126,7 +126,6 @@ export interface Tread {
   // moves at the path's speed, though its links reach further out (to `radius`) under the wheel.
   rollRadius?: number;
   fixed?: boolean; // a wheel that's part of its body and can't turn (a train motor's), which slides along the rail rather than rolling
-  bare?: boolean; // a wheel with no tyre, read from its shape (see bareWheelTreads)
   // For an end of a track's run along the ground (see trackTreads), on what carries the run there
   // and doesn't turn with the track: the track's wheel that drives the run, and the radius it
   // drives it at (its path's). The run there moves as that wheel's rim does at that radius.
@@ -779,8 +778,6 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     return [...count].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
   };
   const frames = [0, ...models.map(biggest)];
-  // Wheels with no tyre, where the parts' shapes are known (see bareWheelTreads).
-  if (shapes) treads.push(...bareWheelTreads(parts, bodyOf, joints, cyls, shapes, treads, new Set(frames)));
   const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
   const baseName = (i: number) => libraryName(parts[i].name, table).replace(/^.* - /, '');
   // A body that carries a changeover catch, rotary or swinging (see findCatches in shift.ts).
