@@ -445,7 +445,7 @@ async function sweepSet(set: string) {
 // second or less); then as long as the viewer takes to catch up with the pointer, ROLL_CATCH_MS at
 // most. No listed function takes this path. The part grabbed: the part nearest the middle of the
 // screen, as the model opens, of the body it stands on (the ground body, decision 717, where it has
-// one; else its frame), found by rings of hover tests round the middle; pushed the way its first
+// one and a press on it pushes; else its frame), found by rings of hover tests round the middle; pushed the way its first
 // tyre on the ground rolls (forward, at right angles to its axle), as drawn on the screen there.
 // The frame figures (see FrameFigures) with the part, its name, the way, how far the part went (LDU),
 // whether the viewer caught up, and the time. Null for a model with no tyre on the ground.
@@ -459,7 +459,12 @@ async function rollMeasure(file: string): Promise<Record<string, unknown> | null
       const kin = k.kin;
       if (!kin.contactTreads.length || kin.frameFixed()) return null;
       const ground = kin.groundBody();
-      const bodies = new Set(ground > 0 ? [ground] : kin.frames);
+      // Not a ground body that a press turns (it hangs on a joint the viewer turns like a knob, see
+      // takePart in interaction.ts): an excavator's or crane's undercarriage on its turntable, whose
+      // press turned the turntable, and the roll's straight stroke moved nothing (the 8270, 8851,
+      // 42006, 42121, 8837 and 42081, decision 740's trace). The frame's part is taken there.
+      const turned = ground > 0 && kin.parentLink(ground) !== null && kin.turnsLikeAKnob(ground);
+      const bodies = new Set(ground > 0 && !turned ? [ground] : kin.frames);
       const canvas = k.setup.renderer.domElement;
       const r = canvas.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
