@@ -1881,20 +1881,15 @@ export function setUpInteraction(s: InteractionSetup) {
       rewind?.();
       freedFor.add(part);
       s.freePins(pins);
-      if (pointerId !== undefined && pressing === pointerId && takeAgain(pointerId, part, at)) return;
+      if (pointerId !== undefined && pressing === pointerId && takeAgain(pointerId)) return;
       showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
     });
   }
 
   // Takes the part under a press that is still down again, where the pointer now is, with the
-  // mechanism as it now stands: whether there was a part to take. Where the part first pressed and
-  // the point grabbed on it (`part`, `grab`, as built) are given, that part at that point, where it
-  // now is: the pointer has gone on while the pins were asked for, and may be off the model by then
-  // (the 42038's roll: its push waited for the search, the stroke went on, and when the pins
-  // answered, nothing of the model was under the pointer, so the roll ended there).
-  function takeAgain(pointerId: number, part?: number, grab?: Vector3) {
-    const body = part !== undefined ? s.mech.bodyOf[part] : -1;
-    const pressed = grab && body >= 0 ? { part: part!, point: grab.clone().applyMatrix4(s.kin.poses[body]) } : hitAt(pressAt.x, pressAt.y);
+  // mechanism as it now stands: whether there was a part to take.
+  function takeAgain(pointerId: number) {
+    const pressed = hitAt(pressAt.x, pressAt.y);
     if (!pressed) return false;
     showingMessage = false;
     hideLabel();
