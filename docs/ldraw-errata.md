@@ -636,6 +636,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
+| [42063-1](#42063-1-front-tyre-on-its-rim) | front-tyre-on-its-rim | moves `11957.dat` (in `42063 - frontfork.ldr`) to 40 -20 -140 | Signed off by orchestrator (decision 424), 2026-12-12 |
+| [42063-1](#42063-1-rear-tyre-on-its-rim) | rear-tyre-on-its-rim | moves `11957.dat` (in `42063 - bike.ldr`) to 0 27.823 298.023 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
 | [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -3325,6 +3327,34 @@ In the main model (p586 3673), the line
 ```
 
 is read as not there. The part keeps its number.
+
+### 42063-1: front-tyre-on-its-rim
+
+Signed off by orchestrator (decision 424), 2026-12-12.
+
+The front wheel: the rim 88517 (p386, radius 94 LDU) and the tyre 11957 (radius 125.9) are both centred on their origins with the axle along their local z, so the tyre's place is its rim's. The model file puts the tyre 10 LDU off its rim, across the axle (line 12088 at 40 -30 -140, the rim on line 12086 at 40 -20 -140): a white gap shows between tyre and rim, and the wheel rides up and down as it rolls (Erik's report of 2026-12-12). Moved onto its rim, its turn as drawn.
+
+In `42063 - frontfork.ldr` (p388 11957), the line
+
+```
+1 256 40 -30 -140 0 0 1 1 0 0 0 1 0 11957.dat
+```
+
+is read with its part at 40 -20 -140.
+
+### 42063-1: rear-tyre-on-its-rim
+
+Signed off by orchestrator (decision 424), 2026-12-12.
+
+The rear wheel: as the front's, the tyre 11957 belongs at its rim 88517's place (p334, line 12507 at 0 27.823 298.023); the model file puts it 3.46 LDU off, across the axle (line 12508 at 0 25.653 300.717). Moved onto its rim, its turn as drawn; with front-tyre-on-its-rim.
+
+In `42063 - bike.ldr` (p335 11957), the line
+
+```
+1 256 0 25.653 300.717 0 0 1 0.99 0.139 0 -0.139 0.99 0 11957.dat
+```
+
+is read with its part at 0 27.823 298.023.
 
 ### 42064-1: hatch-20-high
 

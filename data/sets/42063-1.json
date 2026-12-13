@@ -18,6 +18,7 @@
     "functions": [
       {
         "does": "The handlebars steer the front wheel: the whole front fork turns with them.",
+        "lifted": true,
         "mechanisms": [
           "fork-steering"
         ],
@@ -112,111 +113,113 @@
     ]
   },
   "generated": {
-    "commit": "f34381cc",
+    "commit": "9262625c",
     "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-11",
-    "seconds": 13,
+    "date": "2026-12-13",
+    "seconds": 9,
     "counts": {
       "works": 5,
-      "not back": 3,
+      "not back": 1,
       "torn": 1,
-      "moved whole": 2,
       "skipped": 2
     },
-    "loose": [
-      "p335 11957",
-      "p388 11957"
-    ],
+    "loose": [],
+    "errata": {
+      "applied": [
+        "front-tyre-on-its-rim",
+        "rear-tyre-on-its-rim"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
         "turned": [
           [
-            0.36,
+            0.37,
             -0.37
           ],
           [
             0.37,
-            -0.36
+            -0.37
           ]
         ],
         "rates": [
           {
             "p386 88517": [
-              1.01,
-              0.000916
+              1,
+              0.155
             ],
             "p345 32278": [
               1,
               44.7
             ],
             "p142 32526": [
-              9.09e-7,
-              1.27e-10
+              0,
+              7.03e-48
             ]
           },
           {
             "p386 88517": [
-              1.01,
-              0.000916
+              1,
+              0.155
             ],
             "p345 32278": [
               1,
               44.7
             ],
             "p142 32526": [
-              3.41e-7,
-              2.01e-10
+              0,
+              7.03e-48
             ]
           }
         ],
         "back": [
           [
             [
-              2.92,
-              0.35
+              2.11,
+              1.06
             ],
             [
-              1.89,
-              0.75
+              0.02,
+              0
             ]
           ],
           [
             [
-              1.89,
-              0.75
+              0.02,
+              0
             ],
             [
-              3.01,
-              0.36
+              2.11,
+              1.06
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.07,
-              0.04
+              2.11,
+              1.06
             ],
             [
-              1.18,
-              0.61
+              0.02,
+              0
             ]
           ],
           [
             [
-              1.18,
-              0.61
+              0.02,
+              0
             ],
             [
-              0.08,
-              0.04
+              2.11,
+              1.06
             ]
           ]
         ],
         "strayed": [
-          "p471 24116",
           "p423 32054",
           "p422 32054"
         ],
@@ -246,8 +249,8 @@
             1,
             178,
             363,
-            0.36,
-            0.36
+            0.37,
+            0.37
           ],
           [
             0,
@@ -270,11 +273,11 @@
             -1,
             178,
             364,
-            0.36,
-            0.36
+            0.37,
+            0.37
           ]
         ],
-        "seconds": 5.2
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -288,22 +291,22 @@
           {
             "p83 6589": [
               1.67,
-              6.91e-13
+              2.55e-13
             ],
             "p23 32269": [
               1.67,
-              3.89e-13
+              3.17e-13
             ],
             "p64 2853": [
               2.78,
-              5.05e-13
+              4.6e-13
             ],
             "p67 2851": [
-              5.62e-8,
+              0,
               15.9
             ],
             "p68 2851": [
-              8.43e-8,
+              0,
               17.1
             ]
           }
@@ -311,31 +314,28 @@
         "back": [
           [
             [
-              0.29,
-              0.03
+              0,
+              0
             ],
             [
-              0.64,
-              0.2
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.04,
+              0,
               0
             ],
             [
-              0.03,
+              0,
               0
             ]
           ]
         ],
-        "strayed": [
-          "p471 24116"
-        ],
-        "seconds": 2.5
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -351,31 +351,28 @@
         "back": [
           [
             [
-              0.7,
-              0.59
+              0,
+              0
             ],
             [
-              0.4,
-              0.41
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.1,
-              0.58
+              0,
+              0
             ],
             [
-              0.07,
-              0.4
+              0,
+              0
             ]
           ]
         ],
-        "strayed": [
-          "p471 24116"
-        ],
-        "seconds": 2.3
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -434,7 +431,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -503,7 +500,7 @@
             0.17
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -514,13 +511,13 @@
         "seconds": 0
       }
     ],
-    "peak": 574,
+    "peak": 707,
     "replay": {
-      "code": "f1b68d4da0a06a7948273b16a49feceb4ebb8418295cc34f9f4d4f74b515b475",
+      "code": "496d4b2c7a17e72f1f69f78b7fd2b968ba134a7d2a9dbec8f0f2e641a369ee0d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "23338a1f35f3e1b0dc049699beec7d9da59d5eae675dbb3dd1c7db4d3bd837cd"
+      "readings": "a838644376247fa58fc47e6b748ae0d123d195cf56b1c3bcdfe8ad8ccaf888ff"
     }
   }
 }
