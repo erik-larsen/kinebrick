@@ -37,7 +37,7 @@ import { screws } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { railLift, tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
-import { BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { hangingJoints, loneJoints } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
@@ -88,6 +88,13 @@ const USUAL_SCRUB = 0.02;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
+// A push's loop holds that leave it turning the joints more than this many times as much (see
+// holdLoops) are let go. Not HOLDS_DETOUR's 10: there a joint drag's holds choose which way round
+// its part's gears drive (the 855's boom extension knob, 80 times as far one way as the other); a
+// loop hold that rules out only what the push doesn't need leaves its least motion as it was, or
+// nearly (the 42070's roll, 63 parts held, 1.008 times; the 42056's 1.015), and one that changes it
+// sends it round another way (the 8815's engine, 4.5 times).
+const LOOP_DETOUR = 2;
 // How far a tyre may rise or sink, as a fraction of how far it moves across the ground. A
 // wheel steered on a pivot that leans a little (as real cars' do, and as models are often
 // built) rises or sinks a little as it turns; an axle rocking with the car standing still
@@ -616,6 +623,13 @@ export class Kinematics {
   // Whether chooseHolds tries its candidates in blocks (see there); off, one by one, as before
   // (for comparing the two).
   static holdsInBlocks = true;
+  // Whether a press keeps its answers (see keptAsking and holdLoops); off, it asks each time, as
+  // before (for comparing the two).
+  static keptAnswers = true;
+  // The pushes whose loop holds were let go for their detour, or that could hold none (see
+  // holdLoops), for this reading: for the grabbed body, the parts of loops it would have tried, the
+  // frozen bodies, the fixed body and the scrub, as a key, and the state they were found in.
+  private loopsLetGo = new Map<number, { key: string; state: KinematicsState }>();
   // The free motions freeMotionsKept last found, and what they were found for (see there).
   private freeKept: { key: string; state: KinematicsState; drag: Drag; motions: number[][]; found: [number | null, number, number[][]] } | null = null;
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -2080,7 +2094,8 @@ export class Kinematics {
     });
   }
 
-  private chooseDragHolds(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
+  private chooseDragHolds(grabbed: number, asked: () => boolean, joint: number): boolean {
+    const stillPossible = Kinematics.keptAnswers ? this.keptAsking(asked) : asked;
     const worms = this.wormsAgainst(grabbed);
     for (const worm of worms) this.drag.held.add(worm);
     const wormLocked = worms.length > 0;
@@ -2183,6 +2198,26 @@ export class Kinematics {
     }
     this.chooseHolds(grabbed, stillPossible);
     return wormLocked;
+  }
+
+  // A press's question (see holdWhatTheDragDoesntNeed), its answers kept for the press: asked again
+  // with the same holds, the same springs held and the same scrub, it is answered as before without
+  // the search. Nothing else a question depends on changes while the holds are chosen (the model
+  // stands where it is, see nearOrigin). The press on the 8110's frame asked 1,025 questions, each a
+  // search of the whole model's motions of about 200 ms, and 215 of them with holds it had asked
+  // with before: a block's shafts held and let go, then a body of it asked with the same holds
+  // (2026-12-12; the holds the same, 810 questions).
+  private keptAsking(asked: () => boolean): () => boolean {
+    const answers = new Map<string, boolean>();
+    const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
+    return () => {
+      const key = `${this.scrub}|${this.drag.springs}|${this.drag.plainOnly}|${order(this.drag.held)}|${order(this.drag.heldToFrame)}`;
+      const kept = answers.get(key);
+      if (kept !== undefined) return kept;
+      const answer = asked();
+      answers.set(key, answer);
+      return answer;
+    };
   }
 
   // The bodies joined to their parent in the tree and nothing else: no joint to another body, no
@@ -2447,11 +2482,27 @@ export class Kinematics {
     // The blocks are taken in the candidates' order, each twice as long as the last where that held
     // whole, and half as long where it didn't, down to one: where most candidates can't be held (the
     // 8110's frame, 669 bodies), halving from long blocks asked more than one by one (1,538 questions
-    // against 887). Returns whether the block was held whole with one question.
+    // against 887). Returns whether the block was held whole with one question, or for a block of
+    // one, whether no question about it said no: counted as not held, a block of one never grew
+    // again, and once the first blocks had failed, the rest were asked one by one, three questions a
+    // body, nearly all yes (the 42110's roll: 57 bodies so, most of a press of 1.9 s).
+    // The shafts found unable to stay still (see couldStayStill), with the holds as they were then:
+    // the holds only grow while they're chosen, and holding more only rules motions out, so such a
+    // shaft can't stay still for the rest of the choice either. Rolled, a car's drive shafts must
+    // turn; each part on one asked it again (the 42069's press, 153 questions, a third of them this),
+    // and a block holding one can only fail. Asked afresh, one by one, without the blocks.
+    const turnsAnyway = new Set<number>();
+    const shaftCouldStayStill = (shaft: number): boolean => {
+      if (Kinematics.holdsInBlocks && turnsAnyway.has(shaft)) return false;
+      const could = this.couldStayStill(shaft, stillPossible);
+      if (!could && Kinematics.holdsInBlocks) turnsAnyway.add(shaft);
+      return could;
+    };
     const tryBlock = (block: number[]): boolean => {
       if (block.length === 1 || !Kinematics.holdsInBlocks) {
-        for (const body of block) tryOne(body);
-        return false;
+        let yes = true;
+        for (const body of block) yes = tryOne(body) && yes;
+        return Kinematics.holdsInBlocks && yes;
       }
       const before = [...this.drag.held];
       const shafts: number[] = [];
@@ -2468,7 +2519,7 @@ export class Kinematics {
       }
       const extra = shafts.filter((b) => this.parentJoint[b] >= 0 && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b) && !this.frozen.has(b));
       for (const b of extra) this.drag.held.add(b);
-      const possible = stillPossible();
+      const possible = !extra.some((b) => turnsAnyway.has(b)) && stillPossible();
       for (const b of extra) this.drag.held.delete(b);
       if (possible) return true;
       this.drag.held.clear();
@@ -2478,23 +2529,24 @@ export class Kinematics {
       tryBlock(block.slice(half));
       return false;
     };
-    const tryOne = (body: number) => {
-      if (this.drag.held.has(body)) return;
+    // Whether no question about the body said no.
+    const tryOne = (body: number): boolean => {
+      if (this.drag.held.has(body)) return true;
       if (aloneOnStill(body)) {
         this.drag.held.add(body);
-        return;
+        return true;
       }
       // A hold mustn't carry along what the body turns on, if that could have stayed still:
       // locking a gear that freewheels on a shaft would turn the shaft.
       const link = this.parentLink(body)!;
       const shaft = link.parent;
-      const shaftCouldStay = this.couldStayStill(shaft, stillPossible);
+      const shaftCouldStay = shaftCouldStayStill(shaft);
       // Nor carry the body round with the shaft it turns on, if that shaft has to turn (an
       // assembly hanging on a driven axle): hold it against the frame instead, if the drag
       // allows.
       if (!shaftCouldStay && this.sharesAxisWithShaft(body)) {
         this.drag.heldToFrame.add(body);
-        if (stillPossible()) return;
+        if (stillPossible()) return false;
         this.drag.heldToFrame.delete(body);
       }
       // Parts of a closed loop aren't held: whether one is needed can't be told from this
@@ -2503,16 +2555,222 @@ export class Kinematics {
       // in the motor, and its gearbox holds it (the 42129 Mercedes-Benz Zetros's two motors,
       // their axles through one beam, drive its centre differential's housing, which turns the
       // rear axles against the front ones only with the motors held).
-      if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) return;
+      if (this.inLoop(link.joint) && !this.mech.joints[link.joint].motor) return shaftCouldStay;
       this.drag.held.add(body);
-      if (!stillPossible() || (shaftCouldStay && !this.couldStayStill(shaft, stillPossible))) this.drag.held.delete(body);
+      const kept = stillPossible() && (!shaftCouldStay || this.couldStayStill(shaft, stillPossible));
+      if (!kept) this.drag.held.delete(body);
+      return kept && shaftCouldStay;
     };
     for (let i = 0, size = HOLDS_BLOCK; i < candidates.length; ) {
       const block = candidates.slice(i, i + size);
       i += block.length;
       size = tryBlock(block) ? Math.min(2 * size, HOLDS_BLOCK_MOST) : Math.max(1, Math.floor(size / 2));
     }
+    // A push holds the parts of closed loops it doesn't need too (the orchestrator's ruling of
+    // 2026-12-11), tried as the rest are, in blocks, after them. Above, a part of a loop isn't held,
+    // since whether it's needed can't be told from this instant alone, and so a push left every
+    // linkage free, and its steps carried them along in the mix of the free motions (the 42070's
+    // crane-function lever, its beam and its changeover catch p1068 swung 7 degrees in a roll of 300
+    // LDU, and stopped the roll at the slew ring). That instant is a steering part's (a tie rod, which
+    // doesn't turn at straight ahead but must as soon as the wheels do), which isn't held here, nor
+    // what the push can't hold above (a tyre, a pulley, a resting part). Loops held whole as one were
+    // tried: the 42070's are one group of 120 bodies by their shared pins, with its steering in it.
+    if (!this.drag.turning) this.holdLoops(grabbed, candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b)), stillPossible);
     return [0, ...this.mounts.keys(), ...candidates];
+  }
+
+  // The parts of closed loops a push holds (see chooseHolds), `looped` in the order to try them. Only
+  // a hold that rules out some motion: a part whose joint is already still, with the parts held
+  // before it, isn't held too, nor asked about. Held as well, every joint of a closed loop is held
+  // more than once over, which is no more than the loop's own rows at the instant the holds are
+  // chosen, but as the model moves the rows fight, the held parts and the loop's closing giving way
+  // alike (see holds): the 42079's push, every part of its linkages held, turned away from the way
+  // it was pushed, 96 LDU in 300 steps of 1 LDU, where with any one of them let go it went 383.
+  //
+  // Worked out in the free motions with the holds chosen before (worked out once), in which each
+  // hold is a row (how fast its joint turns in each of them), kept as the directions the holds
+  // taken here rule out, made orthonormal; a part is held where its rows add a direction and the
+  // ways the grabbed body itself can go (its six speeds, which a point on it can't go more ways
+  // than) are as many as before. Only the holds it ends up with are checked with `stillPossible`;
+  // where they leave the push impossible after all, the parts are tried as the rest of the holds
+  // are, asking each block, as before (the roll's press, 42110: 77 questions without the loop
+  // holds, 153 with them asked, 2026-12-11).
+  //
+  // And where the loop holds leave the push turning the model's joints far more for each LDU than
+  // it would without them, they're let go, as a joint drag's holds are (see HOLDS_DETOUR), with
+  // the same measure (see LOOP_DETOUR for the number): the sum of the squares of every turning joint's rate, for the
+  // grabbed body going at a unit speed (the least of it, of the ways that do so, as a free part
+  // turning as it pleases isn't the push's doing). The 8815's engine: its connecting rod and the
+  // part p22 held, the crank and the axle p38 swung the other way round their loop, 18 degrees in
+  // the first LDU, and the roll stuck at 168 LDU, where without them it went 300.
+  private holdLoops(grabbed: number, looped: number[], stillPossible: () => boolean) {
+    Kinematics.lastLoopDetour = null;
+    if (looped.length === 0) return;
+    // A push whose loop holds were let go for their detour before, in this reading, with the same
+    // parts to try, lets them go again without working them out (the orchestrator's ruling of
+    // 2026-12-12: the 9396's cost paid once, not at every press); so too one that could hold none.
+    // Only with everything where it was then (see sameState), as turnJointPlain keeps its next
+    // motion: both depend on where the model stands (a linkage near a dead point against a step away
+    // from it), and a press after the model has moved works them out afresh.
+    const key = [looped.join(), [...this.frozen].join(), this.fixedBody, this.scrub].join('|');
+    const letGo = this.loopsLetGo.get(grabbed);
+    if (Kinematics.keptAnswers && letGo && letGo.key === key && Kinematics.sameState(letGo.state, this.snapshot())) return;
+    const state = this.snapshot();
+    const free = this.freeMotions();
+    const ruledOut: number[][] = [];
+    const takeOut = (u: number[], basis: number[][]) => {
+      for (let pass = 0; pass < 2; pass++) {
+        for (const e of basis) {
+          const x = dot(u, e);
+          for (let i = 0; i < u.length; i++) u[i] -= x * e[i];
+        }
+      }
+    };
+    const newDirections = (b: number, taken: number[][]): number[][] => {
+      const out: number[][] = [];
+      for (const row of holdRows(this, new Set([b]), new Set())) {
+        const entries = row.entries();
+        const u = free.map((m) => entries.reduce((sum, [i, v]) => sum + v * m[i], 0));
+        const size = Math.sqrt(dot(u, u));
+        takeOut(u, taken);
+        takeOut(u, out);
+        const left = Math.sqrt(dot(u, u));
+        if (size < EPSILON || left < RANK_TOLERANCE * size) continue;
+        out.push(u.map((x) => x / left));
+      }
+      return out;
+    };
+    // The grabbed body's six speeds, with what the holds taken rule out taken out: how many ways it
+    // can still go.
+    const speeds = [0, 1, 2, 3, 4, 5].map((c) => free.map((m) => m[6 * grabbed + c]));
+    const scale = Math.max(EPSILON, ...speeds.map((r) => Math.sqrt(dot(r, r))));
+    const ways = (rows: number[][]): number => {
+      const kept: number[][] = [];
+      for (const r of rows) {
+        const u = r.slice();
+        takeOut(u, kept);
+        const left = Math.sqrt(dot(u, u));
+        if (left > RANK_TOLERANCE * scale) kept.push(u.map((x) => x / left));
+      }
+      return kept.length;
+    };
+    let speedsLeft = speeds;
+    const waysBefore = ways(speeds);
+    const chosen: number[] = [];
+    for (const b of looped) {
+      const more = newDirections(b, ruledOut);
+      if (more.length === 0) continue;
+      const left = speedsLeft.map((r) => {
+        const u = r.slice();
+        takeOut(u, more);
+        return u;
+      });
+      if (ways(left) !== waysBefore) continue;
+      speedsLeft = left;
+      ruledOut.push(...more);
+      chosen.push(b);
+      this.drag.held.add(b);
+    }
+    // The detour first: where it lets the holds go, the push is as with none of them, and needn't be
+    // asked about.
+    const detoured = () => {
+      const [loose, held] = this.pushSizes(free, grabbed, ruledOut);
+      Kinematics.lastLoopDetour = { loose, held, chosen: chosen.length };
+      if (!(loose > 0 && held > LOOP_DETOUR * loose)) return false;
+      for (const b of chosen) this.drag.held.delete(b);
+      this.loopsLetGo.set(grabbed, { key, state });
+      return true;
+    };
+    if (chosen.length === 0 || detoured() || stillPossible()) return;
+    for (const b of chosen) this.drag.held.delete(b);
+    chosen.length = 0;
+    ruledOut.length = 0;
+    Kinematics.lastLoopDetour = null;
+    const holdBlock = (all: number[]): boolean => {
+      const block: number[] = [];
+      const adds: number[][] = [];
+      for (const b of all) {
+        const more = newDirections(b, [...ruledOut, ...adds]);
+        if (more.length === 0) continue;
+        block.push(b);
+        adds.push(...more);
+      }
+      if (block.length === 0) return true;
+      for (const b of block) this.drag.held.add(b);
+      if (stillPossible()) {
+        ruledOut.push(...adds);
+        chosen.push(...block);
+        return true;
+      }
+      for (const b of block) this.drag.held.delete(b);
+      if (block.length > 1) {
+        const half = Math.ceil(block.length / 2);
+        holdBlock(block.slice(0, half));
+        holdBlock(block.slice(half));
+      }
+      return false;
+    };
+    for (let i = 0, size = HOLDS_BLOCK; i < looped.length; ) {
+      const block = looped.slice(i, i + size);
+      i += block.length;
+      size = holdBlock(block) ? Math.min(2 * size, HOLDS_BLOCK_MOST) : Math.max(1, Math.floor(size / 2));
+    }
+    // Where no block could be held, that is kept as a detour is: the 8110's frame, 576 parts of loops,
+    // none of which it can push with held, asked 138 questions for that at each press.
+    if (chosen.length > 0) detoured();
+    else this.loopsLetGo.set(grabbed, { key, state });
+  }
+
+  // For probes: the last push's loop holds (see holdLoops), their measure without and with them;
+  // null where it held none.
+  static lastLoopDetour: { loose: number; held: number; chosen: number } | null = null;
+
+  // How much a push turns the model's joints (see motionSize), without and with the directions
+  // `ruledOut` (orthonormal, in the coordinates of `free`, the free motions) ruled out: the square
+  // root of the sum of the squares of every turning joint's rate, for the grabbed body's origin
+  // going at a unit speed, in each of the ways it can go, of the motions that do so the one that
+  // turns them least.
+  private pushSizes(free: number[][], grabbed: number, ruledOut: number[][]): [number, number] {
+    const k = free.length;
+    if (k === 0) return [0, 0];
+    const m = Array.from({ length: k }, () => new Array<number>(k).fill(0));
+    this.mech.joints.forEach((j, n) => {
+      if (j.kind !== 'revolute') return;
+      const r = free.map((z) => this.jointRate(z, n));
+      for (let a = 0; a < k; a++) {
+        if (r[a] === 0) continue;
+        for (let b = 0; b < k; b++) m[a][b] += r[a] * r[b];
+      }
+    });
+    let trace = 0;
+    for (let a = 0; a < k; a++) trace += m[a][a];
+    const unit = Math.max(trace / k, EPSILON);
+    // Every motion a little dear, so that one that turns no joint (the car on its suspension) still
+    // has a price.
+    for (let a = 0; a < k; a++) m[a][a] += 1e-9 * unit;
+    const origin = new Vector3().setFromMatrixPosition(this.poses[grabbed]);
+    const p = free.map((z) => this.pointVelocity(z, grabbed, origin));
+    const rows = [0, 1, 2].map((c) => p.map((v) => v.getComponent(c)));
+    const size = (matrix: number[][]): number => {
+      const eigen = symmetricEigen(matrix);
+      const x = rows.map((r) => {
+        const out = new Array<number>(k).fill(0);
+        eigen.vectors.forEach((v, e) => {
+          if (eigen.values[e] <= 0) return;
+          const amount = dot(v, r) / eigen.values[e];
+          for (let i = 0; i < k; i++) out[i] += amount * v[i];
+        });
+        return out;
+      });
+      const { values } = symmetricEigen(rows.map((r) => x.map((y) => dot(r, y))));
+      const most = Math.max(...values);
+      if (!(most > 0)) return 0;
+      return Math.sqrt(values.reduce((sum, v) => (v > 1e-9 * most ? sum + 1 / v : sum), 0));
+    };
+    const loose = size(m);
+    // Ruled out: far dearer than any turning.
+    for (const e of ruledOut) for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) m[a][b] += 1e6 * unit * e[a] * e[b];
+    return [loose, size(m)];
   }
 
   // A quick stand-in for asking whether a drag that turns `joint` is still possible, for trying
@@ -6232,10 +6490,23 @@ export class Kinematics {
     const rows = inBasis(this.buildEquations(null, slip, true, null, play), basis);
     const loops = rows.flatMap((row, i) => (play[i] ? [row.map((x) => x * play[i])] : []));
     if (loops.length === 0) return null;
+    // Each loop row's places that may not be 0, in order (see sortedPlaces): applied to a motion over
+    // those only, the same sums to the last bit. Gone over whole, the 8110 Unimog's 2,196 loop rows on
+    // 734 places took half of each play motion's 2.8 s, for its 653 motions.
+    const loopPlaces = rows.flatMap((row, i) => (play[i] ? [sortedPlaces(row)] : []));
     // Tyres on the ground neither scrub nor lift here, so taking up play never stands in for
     // scrubbing more than allowed (a steered car that can't roll).
     const firm = [...rows.filter((_, i) => !play[i]), ...inBasis([...slip.sideways, ...slip.lift], basis)];
-    const apply = (z: number[]) => loops.map((row) => dot(row, z));
+    const apply = (z: number[]) => {
+      if (!allFinite(z)) return loops.map((row) => dot(row, z));
+      return loops.map((row, l) => {
+        const at = loopPlaces[l];
+        if (!at) return dot(row, z);
+        let sum = 0;
+        for (let p = 0; p < at.length; p++) sum += row[at[p]] * z[at[p]];
+        return sum;
+      });
+    };
     const free = orthonormalize(nullSpace(firm, basis[0].length));
     if (free.length === 0) return null;
     // The frame kept still if it can be, as in motionChoices: of the motions, those with no frame
