@@ -1611,8 +1611,12 @@ async function start() {
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
   showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
   // The camera as it was always first pointed, unless the user has moved it while the model was
-  // being read (see aimAtShown); the grid on the ground either way.
-  const untouched = camera.position.equals(shownCamera.position) && controls.target.equals(shownCamera.target);
+  // being read (see aimAtShown); the grid on the ground either way. Unmoved within a millionth of an
+  // LDU: the camera's controls work its place out afresh each frame, which changes its last digits
+  // (2.3e-13 LDU on the 42039, in 169 places of 200 tried), so an exact test always found it moved
+  // and the camera kept the framing the model was first shown with, whatever had moved since.
+  const unmoved = (a: Vector3, b: Vector3) => a.distanceTo(b) < 1e-6;
+  const untouched = unmoved(camera.position, shownCamera.position) && unmoved(controls.target, shownCamera.target);
   scene.remove(firstGrid);
   const grid = frameCamera(model, kin.groundY, untouched);
   if (untouched) aimAtShown();
