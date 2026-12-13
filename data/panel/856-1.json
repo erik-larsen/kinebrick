@@ -1,26 +1,26 @@
 {
   "set": "856-1",
-  "commit": "05908ed8",
-  "date": "2026-12-13T03:14:03.183Z",
+  "commit": "fa39747dc",
+  "date": "2026-12-13T20:39:58.848Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/856-Bulldozer.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p51 by 2.3)",
-      "freezeMs": 201,
-      "load": 10.6,
+      "reason": "a part listed to stay moved (p51 by 2.2); then a part listed to stay moved (p51 by 2.3)",
+      "freezeMs": 256,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 13,
-        "steps": 326,
-        "frames": 326,
-        "seconds": 5.4,
-        "calib": 1.09,
-        "load": 10.6,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -28,37 +28,37 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 168.2,
+          "controlMoved": 179.4,
           "moves": [
             [
               56,
-              175.2
+              174.9
             ],
             [
               60,
-              35.6
+              34.9
             ],
             [
               189,
-              38.2
+              36.5
             ],
             [
               190,
-              38.2
+              36.8
             ],
             [
               202,
-              85.5
+              82.4
             ]
           ],
           "stays": [
             [
               51,
-              2.3
+              2.2
             ],
             [
               115,
-              0.8
+              0.7
             ],
             [
               140,
@@ -69,46 +69,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 201,
-          "load": 10.6,
+          "freezeMs": 256,
+          "load": 1.6,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 13,
-            "steps": 326,
-            "frames": 326,
-            "seconds": 5.4,
-            "calib": 1.09,
-            "load": 10.6,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 18,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a part listed to stay moved (p51 by 2.3)"
+          "reason": "a part listed to stay moved (p51 by 2.2)"
         },
         {
-          "controlMoved": 169.5,
+          "controlMoved": 175.6,
           "moves": [
             [
               56,
-              174.3
+              173.7
             ],
             [
               60,
-              35.5
+              35.1
             ],
             [
               189,
-              37.8
+              37
             ],
             [
               190,
-              37.8
+              37
             ],
             [
               202,
-              84.6
+              83.4
             ]
           ],
           "stays": [
@@ -129,18 +129,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 66,
-          "load": 10.6,
+          "freezeMs": 63,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 13,
-            "steps": 324,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 1.09,
-            "load": 10.6,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -153,18 +153,18 @@
       "function": 2,
       "model": "models/856-Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 392,
-      "load": 10.4,
+      "freezeMs": 648,
+      "load": 1.5,
       "fps": {
-        "median": 51,
-        "worst": 35,
-        "longestMs": 517,
-        "pressMs": 4,
-        "steps": 306,
-        "frames": 301,
-        "seconds": 6.3,
-        "calib": 1.09,
-        "load": 10.4,
+        "median": 52,
+        "worst": 22,
+        "longestMs": 550,
+        "pressMs": 15,
+        "steps": 286,
+        "frames": 281,
+        "seconds": 6,
+        "calib": 0.99,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -172,71 +172,11 @@
       "seconds": 16,
       "runs": [
         {
-          "controlMoved": 174.2,
+          "controlMoved": 177.5,
           "moves": [
             [
               115,
-              93
-            ],
-            [
-              140,
-              16.4
-            ],
-            [
-              145,
-              16.4
-            ],
-            [
-              206,
-              63.3
-            ],
-            [
-              202,
-              68.7
-            ]
-          ],
-          "stays": [
-            [
-              50,
-              0
-            ],
-            [
-              60,
-              0
-            ],
-            [
-              189,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 392,
-          "load": 10.4,
-          "fps": {
-            "median": 51,
-            "worst": 35,
-            "longestMs": 517,
-            "pressMs": 4,
-            "steps": 306,
-            "frames": 301,
-            "seconds": 6.3,
-            "calib": 1.09,
-            "load": 10.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 175.4,
-          "moves": [
-            [
-              115,
-              93.1
+              92.9
             ],
             [
               140,
@@ -273,18 +213,78 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 255,
-          "load": 10.1,
+          "freezeMs": 648,
+          "load": 1.5,
           "fps": {
-            "median": 51,
-            "worst": 24,
-            "longestMs": 617,
-            "pressMs": 10,
-            "steps": 283,
-            "frames": 278,
-            "seconds": 6.1,
-            "calib": 1.09,
-            "load": 10.1,
+            "median": 52,
+            "worst": 18,
+            "longestMs": 717,
+            "pressMs": 16,
+            "steps": 276,
+            "frames": 270,
+            "seconds": 6.3,
+            "calib": 0.99,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 160.6,
+          "moves": [
+            [
+              115,
+              92.9
+            ],
+            [
+              140,
+              16.5
+            ],
+            [
+              145,
+              16.4
+            ],
+            [
+              206,
+              63.2
+            ],
+            [
+              202,
+              68.6
+            ]
+          ],
+          "stays": [
+            [
+              50,
+              0
+            ],
+            [
+              60,
+              0
+            ],
+            [
+              189,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 563,
+          "load": 1.4,
+          "fps": {
+            "median": 52,
+            "worst": 22,
+            "longestMs": 550,
+            "pressMs": 15,
+            "steps": 286,
+            "frames": 281,
+            "seconds": 6,
+            "calib": 0.99,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -297,44 +297,44 @@
       "function": 3,
       "model": "models/856-Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 68,
-      "load": 9.6,
+      "freezeMs": 70,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 313,
-        "frames": 313,
-        "seconds": 5.2,
-        "calib": 1.09,
-        "load": 9.8,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 173.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 68,
-          "load": 9.6,
+          "freezeMs": 64,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 313,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1.09,
-            "load": 9.8,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -342,25 +342,25 @@
           "reason": null
         },
         {
-          "controlMoved": 172.6,
+          "controlMoved": 173.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 52,
-          "load": 9.4,
+          "freezeMs": 70,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.09,
-            "load": 9.4,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
