@@ -160,6 +160,11 @@ const BARE_LEVEL = 0.3;
 // How far above the ground's level (LDU) a bare wheel's lowest point may be and still bear on it.
 const BARE_GROUND = 2;
 export function bareWheelTreads(parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, treads: Tread[], frames: Set<number>): Tread[] {
+  // Only for a model with no tread of its own: where tyres or tracks bear on the ground, a round part
+  // beside them is not read as one more (the 8202's front wheels: their tyres, 2815, drawn with no
+  // tread cylinder and turning on the wheels 4185 on their own joints, bore on the ground, and the
+  // check's Free wheels turned the wheels inside tyres that stood still: works to partly).
+  if (treads.length > 0) return [];
   const out: Tread[] = [];
   const withTread = new Set(treads.map((t) => t.body));
   joints.forEach((j) => {
@@ -183,7 +188,7 @@ export function bareWheelTreads(parts: PlacedPart[], bodyOf: number[], joints: J
         const largest = shapes.round(i, part.matrix, j.from, dir, along, half, BARE_SECTORS, Infinity);
         if (largest === null || largest < BARE_LEAST) return;
         if (shapes.round(i, part.matrix, j.from, dir, along, half, BARE_SECTORS, BARE_SPREAD * largest) === null) return;
-        if (!best || largest > best.radius) best = { part: i, body, center: j.from.clone().addScaledVector(dir, along), axis: dir.clone(), radius: largest };
+        if (!best || largest > best.radius) best = { part: i, body, center: j.from.clone().addScaledVector(dir, along), axis: dir.clone(), radius: largest, bare: true };
       });
       if (best) {
         out.push(best);
@@ -191,11 +196,17 @@ export function bareWheelTreads(parts: PlacedPart[], bodyOf: number[], joints: J
       }
     }
   });
-  // Only those that reach the ground's level: as low as the lowest tread, or with no tread, the lowest
-  // of them (LDraw's y down), within BARE_GROUND. A tread is never held in a drag (rolling is its
-  // job, see holdWhatTheDragDoesntNeed): made of every gear and pulley higher up, they were left free,
-  // and the push's mix gave them shares (the 42026 pushed 4.8 LDU, where 926 before).
+  // Only those that reach the model's lowest point (every part's box, LDraw's y down), within
+  // BARE_GROUND: what bears on the ground. A tread is never held in a drag (rolling is its job, see
+  // holdWhatTheDragDoesntNeed): made of every gear and pulley higher up, they were left free, and the
+  // push's mix gave them shares (the 42026 pushed 4.8 LDU, where 926 before); and a model with no
+  // wheel would stand on its lowest gear.
   const lowest = (t: Tread) => t.center.y + t.radius * Math.sqrt(Math.max(0, 1 - t.axis.y ** 2));
-  const ground = Math.max(...(treads.length ? treads : out).map(lowest));
-  return out.filter((t) => lowest(t) >= ground - BARE_GROUND);
+  let bottom = -Infinity;
+  parts.forEach((part, i) => {
+    if (part.path) return;
+    const box = shapes.box(i, part.matrix);
+    if (box) bottom = Math.max(bottom, box.max.y);
+  });
+  return out.filter((t) => lowest(t) >= bottom - BARE_GROUND);
 }

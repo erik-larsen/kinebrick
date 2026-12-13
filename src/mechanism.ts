@@ -126,6 +126,7 @@ export interface Tread {
   // moves at the path's speed, though its links reach further out (to `radius`) under the wheel.
   rollRadius?: number;
   fixed?: boolean; // a wheel that's part of its body and can't turn (a train motor's), which slides along the rail rather than rolling
+  bare?: boolean; // a wheel with no tyre, read from its shape (see bareWheelTreads)
   // For an end of a track's run along the ground (see trackTreads), on what carries the run there
   // and doesn't turn with the track: the track's wheel that drives the run, and the radius it
   // drives it at (its path's). The run there moves as that wheel's rim does at that radius.
