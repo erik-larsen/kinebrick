@@ -1,0 +1,78 @@
+// The collision test's sides and search trees kept across Collisions.watch (the worker's survey of
+// 2026-12-12: Reset worked the mechanism out afresh, and the first check after it built every
+// group's tree again, 1.1 to 2.2 s on the 42100 and the 42082). A group watched again with the
+// same parts on each side, each sitting in its body's frame exactly as before, takes up what was
+// built, and the checks after answer as with them built afresh; any other group builds its own.
+import { describe, expect, it } from 'vitest';
+import { BoxGeometry, BufferGeometry, Matrix4 } from 'three';
+import { Collisions, type PartMesh } from '../src/collisions.ts';
+
+function cube(): PartMesh[] {
+  const box = new BoxGeometry(20, 20, 20);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', box.getAttribute('position').clone());
+  geometry.setIndex(box.getIndex()!.clone());
+  return [{ geometry, matrix: new Matrix4() }];
+}
+const at = (x: number, y = 0) => new Matrix4().makeTranslation(x, y, 0);
+
+// Six cubes on three bodies, apart: three groups of bodies to watch.
+const built = [at(0), at(0, 50), at(50), at(50, 50), at(100), at(100, 50)];
+const bodies = [0, 0, 1, 1, 2, 2];
+const build = () => new Collisions([cube(), cube(), cube(), cube(), cube(), cube()], bodies, new Set(), built);
+const poses = [
+  built,
+  [at(0), at(0, 50), at(15), at(15, 50), at(100), at(100, 50)], // body 1 into body 0
+  [at(0), at(0, 50), at(50), at(50, 50), at(65), at(65, 50)], // body 2 into body 1
+  [at(0), at(0, 50), at(32), at(32, 50), at(100), at(100, 50)], // close, apart
+];
+type Seen = { onA: number[]; onB: number[]; sideA?: unknown; tree?: unknown };
+const groupsOf = (c: Collisions) => (c as unknown as { groups: Seen[] }).groups;
+
+describe('Collisions.watch keeps what was built', () => {
+  it('a group watched again as it was takes up its sides and tree, and answers as one built afresh', () => {
+    const kept = build();
+    expect(kept.prepare(1000)).toBe(true);
+    const trees = groupsOf(kept).map((g) => g.tree);
+    kept.watch(bodies, new Set(), built.map((m) => m.clone()));
+    expect(groupsOf(kept).map((g) => g.tree)).toEqual(trees);
+    expect(groupsOf(kept).every((g, k) => g.tree === trees[k])).toBe(true);
+    const fresh = build();
+    for (const p of poses) expect(kept.check(p)).toEqual(fresh.check(p));
+  });
+
+  it('a group whose parts changed builds its own', () => {
+    const kept = build();
+    expect(kept.prepare(1000)).toBe(true);
+    // Part 1 connected to both parts of body 1: body 0's group with body 1 keeps part 0 alone.
+    const joined = new Set(['1,2', '1,3']);
+    kept.watch(bodies, joined, built);
+    const changed = groupsOf(kept).find((g) => g.onA.join() === '0' && g.onB.join() === '2,3');
+    expect(changed).toBeDefined();
+    expect(changed!.tree).toBeUndefined();
+    const fresh = new Collisions([cube(), cube(), cube(), cube(), cube(), cube()], bodies, joined, built);
+    for (const p of poses) expect(kept.check(p)).toEqual(fresh.check(p));
+  });
+
+  it('a group whose parts sit otherwise in their bodies builds its own', () => {
+    const kept = build();
+    expect(kept.prepare(1000)).toBe(true);
+    // Part 3 now sits 5 LDU further up in body 1 than it did.
+    const moved = [at(0), at(0, 50), at(50), at(50, 55), at(100), at(100, 50)];
+    kept.watch(bodies, new Set(), moved);
+    for (const g of groupsOf(kept)) expect(g.tree === undefined).toBe([...g.onA, ...g.onB].includes(3));
+    const fresh = new Collisions([cube(), cube(), cube(), cube(), cube(), cube()], bodies, new Set(), moved);
+    const posesMoved = poses.map((p) => p.map((m, i) => (i === 3 ? m.clone().multiply(at(0, 5)) : m)));
+    for (const p of posesMoved) expect(kept.check(p)).toEqual(fresh.check(p));
+  });
+
+  it('keeps what the watch before last built too, as Reset after a shift needs', () => {
+    const kept = build();
+    expect(kept.prepare(1000)).toBe(true);
+    const trees = groupsOf(kept).map((g) => g.tree);
+    const moved = [at(0), at(0, 50), at(50), at(50, 55), at(100), at(100, 50)];
+    kept.watch(bodies, new Set(), moved);
+    kept.watch(bodies, new Set(), built);
+    expect(groupsOf(kept).every((g, k) => g.tree === trees[k])).toBe(true);
+  });
+});
