@@ -185,8 +185,16 @@ const screenOf = (page: Page, p: number[]) =>
     return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
   })()`) as Promise<[number, number]>;
 
-// (a): the push.
+// (a): the push, each way along the way it rolls (forward, then back after Reset): a model that rolls
+// rolls both ways. Passes where both do; `travel` is the forward way's, `back` the other's.
 async function push(page: Page, info: Info) {
+  const forward = await pushWay(page, info, 1);
+  await reset(page);
+  const back = await pushWay(page, info, -1);
+  return { ...forward, back, passes: !!(forward as { passes?: boolean }).passes && !!(back as { passes?: boolean }).passes };
+}
+
+async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   // The body it stands on, but where a press turns that body (an undercarriage on its turntable,
   // see takePart in interaction.ts), the frame, as claude/roll-grab has the sweep's roll.
   const bodiesOf = (await page.evaluate(`(() => {
@@ -213,10 +221,8 @@ async function push(page: Page, info: Info) {
   const [ux, uy] = [way.dx / (perLdu * 20), way.dy / (perLdu * 20)];
   // Room on the page that way, from the grab.
   const room = Math.min(ux > 0 ? (way.w - 10 - hit.x) / ux : ux < 0 ? (hit.x - 10) / -ux : Infinity, uy > 0 ? (way.h - 10 - hit.y) / uy : uy < 0 ? (hit.y - 10) / -uy : Infinity);
-  // The longer way, if the other has more room.
   const roomBack = Math.min(ux < 0 ? (way.w - 10 - hit.x) / -ux : ux > 0 ? (hit.x - 10) / ux : Infinity, uy < 0 ? (way.h - 10 - hit.y) / -uy : uy > 0 ? (hit.y - 10) / uy : Infinity);
-  const sign = roomBack > room ? -1 : 1;
-  const px = Math.min(2 * info.least * perLdu, Math.max(room, roomBack));
+  const px = Math.min(2 * info.least * perLdu, sign > 0 ? room : roomBack);
   const before = await snap(page, info.wheels.map((w) => w.part));
   await page.mouse.down();
   const moves = Math.round(STROKE_MS / FRAME_MS);
@@ -228,7 +234,7 @@ async function push(page: Page, info: Info) {
   await page.mouse.up();
   await page.waitForTimeout(300);
   const after = await snap(page, info.wheels.map((w) => w.part));
-  return { part: hit.part, strokeLdu: round(px / perLdu), caughtUp, ...judge(info, before, after, Math.min(info.least, px / perLdu / 2)) };
+  return { part: hit.part, way: sign, strokeLdu: round(px / perLdu), caughtUp, ...judge(info, before, after, Math.min(info.least, px / perLdu / 2)) };
 }
 
 // (b): a ground wheel turned by the pointer, two turns round where its middle is drawn.
@@ -436,9 +442,9 @@ async function testSet(set: string) {
     errors.push((e as Error).message.split('\n')[0]);
   } finally {
     await browser.close().catch(() => {});
+    if (errors.length) out.errors = errors.slice(0, 3);
+    out.seconds = round((Date.now() - started) / 1000);
   }
-  if (errors.length) out.errors = errors.slice(0, 3);
-  out.seconds = round((Date.now() - started) / 1000);
   return out;
 }
 
@@ -466,6 +472,6 @@ for (const set of sets) {
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${way(row)}${row.wheelsStill?.length ? `, wheels still p${row.wheelsStill.join(' p')}` : ''}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted or steering, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted or steering, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
