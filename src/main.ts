@@ -48,6 +48,7 @@ import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from 
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
 import { KeptReadings, readingKey } from './readings.ts';
+import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
@@ -691,9 +692,19 @@ async function start() {
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
   const startPaths = paths.map((path) => path.points.map(copyPoint));
+  // A path's drawn shape (a flexible axle, a hose, a cable) whose submodel places no part follows the
+  // part one of its ends sits in (see shapeCarrier.ts), not the part nearest where it is placed: the 42026's flexible
+  // axles followed a front wheel's part and turned with it. Not a string's (it is drawn as the
+  // mechanism's string goes) nor a band's (carried by its first wheel, below).
+  const stringPathsNow = new Set(mech.strings.map((st) => st.path.points[0].center.toArray().join()));
+  const cylinders = drawnShapes.some((shape) => shape.path && !shape.path.looped) ? carrierCylinders(startParts, table) : [];
   shapeObjects.forEach((obj, i) => {
-    const band = mech.loops.find((loop) => !loop.links.length && loop.path === drawnShapes[i].path);
-    obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : drawnShapes[i].nearPart;
+    const shape = drawnShapes[i];
+    const band = mech.loops.find((loop) => !loop.links.length && loop.path === shape.path);
+    // Only where its submodel places no part: one that does follows its own first part (a hose's cap).
+    const placesParts = startParts.some((p) => p.within?.includes(shape.submodel));
+    const ends = shape.path && !shape.path.looped && !stringPathsNow.has(shape.path.points[0].center.toArray().join()) && !placesParts ? pathCarrier(shape.path, cylinders, (p) => startParts[p].within?.includes(shape.submodel) ?? false) : -1;
+    obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : ends >= 0 ? ends : shape.nearPart;
   });
 
   // The friction pins freed so far, so that a part they held can move (see pinsToFree), until

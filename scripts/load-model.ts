@@ -174,9 +174,9 @@ export function readParts(file: string, omr: boolean) {
   let asIs: PlacedPart[] | null = null;
   const partAt = (n: number) => (asIs ??= parseModel(original, isPrimitive, piecesFor(original)).parts)[n]?.name;
   const { text, applied, refused } = applyErrata(original, errata, process.env.KINEBRICK_PROPOSED === '1', partAt);
-  const { parts, paths } = parseModel(text, isPrimitive, piecesFor(text));
+  const { parts, paths, shapes } = parseModel(text, isPrimitive, piecesFor(text));
   markFlexible(parts, table);
-  return { text, table, parts, paths, errata: { applied, refused } };
+  return { text, table, parts, paths, shapes, errata: { applied, refused } };
 }
 
 // The errata for the set a model file is of (data/errata/<set>.json), or null.
