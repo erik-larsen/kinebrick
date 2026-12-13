@@ -30,6 +30,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { LAUNCH, LIBRARY } from './drag.ts';
 import { modelName } from '../green.ts';
+import { functionName } from '../../src/panel-rows.ts';
 
 const base = process.argv[2] ?? 'http://localhost:5174';
 const named = process.argv.slice(3).filter((a) => !a.startsWith('--'));
@@ -62,7 +63,33 @@ const rolls = (set: string) => {
 // model had no ground and was held, and its first wheel turned under Free wheels while it stood still.
 const onWheels = (set: string) =>
   JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions.some((f: { mechanisms?: string[]; skip?: string }) => !f.skip && (f.mechanisms ?? []).some((m) => /^(free-wheels|crawler-tracks|tracks)/.test(m)));
-const sets = setFiles.map((f) => f.replace(/\.json$/, '')).filter((s) => (named.length ? named.includes(s) : rolls(s) || onWheels(s)));
+// --part i/n: every nth set from the ith, for n pages at once.
+const part = /^(\d+)\/(\d+)$/.exec(process.argv.find((a, i) => process.argv[i - 1] === '--part') ?? '');
+const sets = setFiles
+  .map((f) => f.replace(/\.json$/, ''))
+  .filter((s) => (named.length ? named.includes(s) : rolls(s) || onWheels(s)))
+  .filter((_, i) => !part || i % Number(part[2]) === Number(part[1]) - 1);
+// The kinds a row is held to rolling by (the orchestrator's ruling of 2026-12-13): free wheels, tracks,
+// an engine, any drive that reaches the ground wheels. A row of another kind that turns a ground
+// wheel's own joint (a trailer hitch, a king pin, landing gear, a turntable, outriggers, steering,
+// suspension) only carries or swings it: named "turns a wheel, not held to rolling".
+const ROLLING_KINDS = new Set(['free-wheels', 'crawler-tracks', 'piston-engine', 'pull-back-motor', 'driven-rotor', 'chain-drive', 'belt-drive', 'differential', 'electric-motor']);
+const kinds = JSON.parse(readFileSync(join('data', 'mechanisms.json'), 'utf-8')).kinds;
+// Each card row's name (as the card names it, functionName) and whether its kinds hold it to rolling.
+function rowKinds(set: string): Map<string, boolean> {
+  const fns = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions;
+  const out = new Map<string, boolean>();
+  for (const fn of fns) {
+    if (!fn.mechanisms) continue;
+    const held = fn.mechanisms.some((m: string) => ROLLING_KINDS.has(m.split(':')[0].trim()));
+    const name = functionName(fn, kinds);
+    out.set(name, (out.get(name) ?? false) || held);
+  }
+  return out;
+}
+// The record before (the same folder), for the rows that drove then: only those, and rows it hasn't,
+// are played again (the ruling's time: KB_LOCOMOTE_ALLROWS=1 plays every row).
+const recordBefore = (set: string) => (existsSync(join(OUT, `${set}.json`)) ? JSON.parse(readFileSync(join(OUT, `${set}.json`), 'utf-8')) : null);
 console.log(`${sets.length} sets`);
 
 // What the model stands on, as the page has it now: the ground wheels (each by a part of its body,
@@ -327,11 +354,19 @@ const notes = (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll('div, li .note')].filter((d) => d.children.length === 0 && getComputedStyle(d).display !== 'none').map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /^Stopped|can't|jammed|won't/i.test(t)).join(' | ')) as Promise<string>;
 
 // (d): each row of the card, played; those that turn a ground wheel judged.
-async function rows(page: Page, info: Info) {
+async function rows(page: Page, info: Info, set: string) {
   const buttons = 'ul.mechanisms li:not(.cannot) button.play';
   const names: string[] = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((b) => (b as HTMLElement).title.replace(/^(Play|Pause): /, '')), buttons);
   const out: Record<string, unknown>[] = [];
+  const heldTo = rowKinds(set);
+  const last = new Map<string, Record<string, unknown>>(((recordBefore(set)?.rows ?? []) as Record<string, unknown>[]).map((r) => [r.name as string, r]));
   for (const [i, name] of names.entries()) {
+    // Played again only where it turned a ground wheel last time, or is new.
+    const was = last.get(name);
+    if (!process.env.KB_LOCOMOTE_ALLROWS && was && !was.drives && !was.turnsWheel && !was.error) {
+      out.push({ ...was, notPlayed: `turned no ground wheel at ${recordBefore(set)?.commit}` });
+      continue;
+    }
     // Steering turns the wheels on the ground round their kingpins, which rolls them a little; it is
     // not a drive (Erik's (d): Free wheels, tracks, or an engine where it turns the wheels).
     if (/steering/i.test(name)) {
@@ -377,6 +412,11 @@ async function rows(page: Page, info: Info) {
     }
     if (!drives) {
       out.push({ name, drives: false, ...(message ? { said: message } : {}) });
+      continue;
+    }
+    // A ground wheel's joint turned, by a row whose kind is not held to rolling: named, not judged.
+    if (!heldTo.get(name)) {
+      out.push({ name, drives: false, turnsWheel: true, note: 'turns a wheel, not held to rolling' });
       continue;
     }
     while (Date.now() - drives < RUN_MOST_MS) {
@@ -437,7 +477,7 @@ async function testSet(set: string) {
     await stops(page);
     out.motor = { ...(await motor(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
     await reset(page);
-    out.rows = await rows(page, info).catch((e) => [{ error: String(e).slice(0, 200) }]);
+    out.rows = await rows(page, info, set).catch((e) => [{ error: String(e).slice(0, 200) }]);
   } catch (e) {
     errors.push((e as Error).message.split('\n')[0]);
   } finally {
@@ -471,7 +511,7 @@ for (const set of sets) {
   writeFileSync(join(OUT, `${set}.json`), JSON.stringify(recordOut, null, 2) + '\n');
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${way(row)}${row.wheelsStill?.length ? `, wheels still p${row.wheelsStill.join(' p')}` : ''}`);
-  const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted or steering, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
