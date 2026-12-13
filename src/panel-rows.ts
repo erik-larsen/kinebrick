@@ -65,7 +65,9 @@ export type PanelRow = {
   // 2026-12-10: the 8832's swing arm p58, pushed one way by the check, went 0 when its joint was turned).
   pushed?: boolean;
 };
-export type PanelGrey = { n: number; name: string; does: string; why: string };
+// `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
+// 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
+export type PanelGrey = { n: number; name: string; does: string; why: string; hand?: boolean };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
 // record, or "does not play"), listed only for the test itself (option=paneltest).
 export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[] };
@@ -191,7 +193,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const tried = played?.functions.find((f) => f.function === n);
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
     panel.trial.push(row);
-    if (tried) panel.cannot.push({ n, name, does: fn.does, why: `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` });
+    panel.cannot.push({ n, name, does: fn.does, why: tried ? `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` : 'its Play is not tested yet', hand: true });
   });
   for (const group of groups.values()) if (group.length > 1) for (const row of group) row.group = group.map((r) => r.n);
   return panels;

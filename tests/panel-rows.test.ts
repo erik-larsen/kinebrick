@@ -144,9 +144,10 @@ describe('the Mechanisms panel rows', () => {
     const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
     expect(some.rows.map((r) => r.n)).toEqual([1]);
     expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
-    // Greyed with the reason, with Warnings on; one with no record is not.
-    expect(some.cannot.find((g) => g.n === 3)?.why).toBe('it does not play in the viewer yet: the control did not move');
-    expect(some.cannot.some((g) => g.n === 2)).toBe(false);
+    // Greyed with the reason, marked as worked by hand; one with no record too (the orchestrator's
+    // ruling of 2026-12-12: every function of the list not skipped is on the card).
+    expect(some.cannot.find((g) => g.n === 3)).toMatchObject({ why: 'it does not play in the viewer yet: the control did not move', hand: true });
+    expect(some.cannot.find((g) => g.n === 2)).toMatchObject({ why: 'its Play is not tested yet', hand: true });
   });
 
   it('names models as the kept files do', () => {
