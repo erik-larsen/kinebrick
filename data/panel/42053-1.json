@@ -1,25 +1,25 @@
 {
   "set": "42053-1",
-  "commit": "67f2a990",
-  "date": "2026-12-12T11:24:22.004Z",
+  "commit": "05908ed8",
+  "date": "2026-12-13T00:11:13.003Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 5,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "does not play",
-      "reason": "a listed part did not move (p2201, p2222)",
-      "freezeMs": 279,
-      "load": 1.4,
+      "reason": "a listed part did not move (p2201, p2222, p2407); then a listed part did not move (p2201, p2222)",
+      "freezeMs": 280,
+      "load": 1.3,
       "fps": {
-        "median": 33,
-        "worst": 23,
+        "median": 30,
+        "worst": 24,
         "longestMs": 133,
         "pressMs": 39,
-        "steps": 334,
-        "frames": 263,
-        "seconds": 8.3,
-        "calib": 0.98,
+        "steps": 325,
+        "frames": 248,
+        "seconds": 8.5,
+        "calib": 0.97,
         "load": 1.3,
         "cores": 12,
         "pages": 1,
@@ -28,11 +28,11 @@
       "seconds": 21,
       "runs": [
         {
-          "controlMoved": 8.1,
+          "controlMoved": 10.2,
           "moves": [
             [
               2196,
-              10.1
+              9.7
             ],
             [
               2201,
@@ -44,7 +44,7 @@
             ],
             [
               2407,
-              1.1
+              0.9
             ]
           ],
           "stays": [
@@ -61,30 +61,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 279,
-          "load": 1.4,
+          "freezeMs": 280,
+          "load": 1.3,
           "fps": {
-            "median": 33,
-            "worst": 23,
+            "median": 30,
+            "worst": 24,
             "longestMs": 133,
             "pressMs": 39,
-            "steps": 334,
-            "frames": 263,
-            "seconds": 8.3,
-            "calib": 0.98,
+            "steps": 325,
+            "frames": 248,
+            "seconds": 8.5,
+            "calib": 0.97,
             "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a listed part did not move (p2201, p2222)"
+          "reason": "a listed part did not move (p2201, p2222, p2407)"
         },
         {
-          "controlMoved": 10.4,
+          "controlMoved": 9.9,
           "moves": [
             [
               2196,
-              9
+              9.3
             ],
             [
               2201,
@@ -113,18 +113,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 119,
-          "load": 1.5,
+          "freezeMs": 115,
+          "load": 1.2,
           "fps": {
-            "median": 29,
-            "worst": 23,
-            "longestMs": 150,
+            "median": 30,
+            "worst": 24,
+            "longestMs": 117,
             "pressMs": 30,
-            "steps": 310,
-            "frames": 240,
-            "seconds": 8.4,
-            "calib": 0.98,
-            "load": 1.4,
+            "steps": 321,
+            "frames": 250,
+            "seconds": 8.5,
+            "calib": 0.97,
+            "load": 1.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -137,18 +137,18 @@
       "function": 6,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 90,
-      "load": 1.6,
+      "freezeMs": 89,
+      "load": 1.2,
       "fps": {
-        "median": 56,
-        "worst": 55,
+        "median": 57,
+        "worst": 54,
         "longestMs": 67,
-        "pressMs": 0,
-        "steps": 321,
-        "frames": 305,
+        "pressMs": 18,
+        "steps": 323,
+        "frames": 306,
         "seconds": 5.4,
-        "calib": 0.98,
-        "load": 1.6,
+        "calib": 0.97,
+        "load": 1.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -156,23 +156,23 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 44.4,
+          "controlMoved": 50.2,
           "moves": [
             [
               78,
-              49.7
+              49.4
             ],
             [
               66,
-              10.4
+              13.2
             ],
             [
               55,
-              17.8
+              22.7
             ],
             [
               56,
-              17.8
+              22.7
             ]
           ],
           "stays": [
@@ -193,18 +193,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 90,
-          "load": 1.6,
+          "freezeMs": 89,
+          "load": 1.2,
           "fps": {
-            "median": 55,
-            "worst": 53,
-            "longestMs": 83,
+            "median": 57,
+            "worst": 54,
+            "longestMs": 67,
             "pressMs": 18,
-            "steps": 315,
-            "frames": 299,
+            "steps": 323,
+            "frames": 306,
             "seconds": 5.4,
-            "calib": 0.98,
-            "load": 1.6,
+            "calib": 0.97,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -212,23 +212,23 @@
           "reason": null
         },
         {
-          "controlMoved": 50.2,
+          "controlMoved": 49.7,
           "moves": [
             [
               78,
-              48.3
+              47.5
             ],
             [
               66,
-              12.8
+              12.6
             ],
             [
               55,
-              22
+              21.7
             ],
             [
               56,
-              22
+              21.7
             ]
           ],
           "stays": [
@@ -249,18 +249,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 85,
-          "load": 1.6,
+          "freezeMs": 84,
+          "load": 1.2,
           "fps": {
-            "median": 56,
-            "worst": 55,
+            "median": 55,
+            "worst": 54,
             "longestMs": 67,
-            "pressMs": 0,
-            "steps": 321,
-            "frames": 305,
+            "pressMs": 17,
+            "steps": 316,
+            "frames": 300,
             "seconds": 5.4,
-            "calib": 0.98,
-            "load": 1.6,
+            "calib": 0.97,
+            "load": 1.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -273,18 +273,18 @@
       "function": 7,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 383,
-      "load": 1.6,
+      "freezeMs": 377,
+      "load": 1.1,
       "fps": {
-        "median": 56,
+        "median": 59,
         "worst": 55,
         "longestMs": 83,
-        "pressMs": 16,
-        "steps": 307,
-        "frames": 302,
-        "seconds": 5.3,
-        "calib": 0.98,
-        "load": 1.5,
+        "pressMs": 20,
+        "steps": 317,
+        "frames": 312,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -292,11 +292,11 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.6,
+          "controlMoved": 172.9,
           "moves": [
             [
               726,
-              555.6
+              558.9
             ]
           ],
           "stays": [
@@ -313,18 +313,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 83,
-          "load": 1.5,
+          "freezeMs": 84,
+          "load": 1.2,
           "fps": {
-            "median": 56,
+            "median": 59,
             "worst": 55,
             "longestMs": 83,
-            "pressMs": 16,
-            "steps": 307,
-            "frames": 302,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.5,
+            "pressMs": 20,
+            "steps": 317,
+            "frames": 312,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -332,11 +332,11 @@
           "reason": null
         },
         {
-          "controlMoved": 162.1,
+          "controlMoved": 168.3,
           "moves": [
             [
               726,
-              553.2
+              557.1
             ]
           ],
           "stays": [
@@ -353,18 +353,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 383,
-          "load": 1.6,
+          "freezeMs": 377,
+          "load": 1.1,
           "fps": {
             "median": 56,
             "worst": 55,
-            "longestMs": 117,
-            "pressMs": 17,
-            "steps": 302,
-            "frames": 297,
+            "longestMs": 100,
+            "pressMs": 16,
+            "steps": 306,
+            "frames": 301,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.7,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -378,23 +378,23 @@
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
-      "freezeMs": 540,
-      "load": 1.5,
+      "freezeMs": 566,
+      "load": 1.3,
       "fps": {
         "median": 31,
-        "worst": 28,
+        "worst": 30,
         "longestMs": 133,
-        "pressMs": 29,
-        "steps": 192,
-        "frames": 191,
-        "seconds": 6.3,
-        "calib": 0.98,
-        "load": 1.5,
+        "pressMs": 35,
+        "steps": 198,
+        "frames": 197,
+        "seconds": 6.4,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 17,
+      "seconds": 18,
       "runs": [
         {
           "controlMoved": 0,
@@ -413,18 +413,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 540,
-          "load": 1.5,
+          "freezeMs": 566,
+          "load": 1.3,
           "fps": {
             "median": 31,
             "worst": 28,
-            "longestMs": 133,
-            "pressMs": 29,
-            "steps": 192,
-            "frames": 191,
-            "seconds": 6.3,
-            "calib": 0.98,
-            "load": 1.5,
+            "longestMs": 167,
+            "pressMs": 36,
+            "steps": 199,
+            "frames": 198,
+            "seconds": 6.5,
+            "calib": 0.97,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -448,18 +448,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 78,
-          "load": 1.7,
+          "freezeMs": 85,
+          "load": 1.6,
           "fps": {
             "median": 31,
-            "worst": 27,
-            "longestMs": 150,
-            "pressMs": 29,
-            "steps": 193,
-            "frames": 192,
+            "worst": 30,
+            "longestMs": 133,
+            "pressMs": 35,
+            "steps": 198,
+            "frames": 197,
             "seconds": 6.4,
-            "calib": 0.98,
-            "load": 1.7,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -472,18 +472,18 @@
       "function": 9,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 266,
-      "load": 1.5,
+      "freezeMs": 264,
+      "load": 1.4,
       "fps": {
         "median": 60,
         "worst": 59,
-        "longestMs": 33,
-        "pressMs": 18,
+        "longestMs": 32,
+        "pressMs": 19,
         "steps": 315,
         "frames": 315,
         "seconds": 5.3,
-        "calib": 0.98,
-        "load": 1.6,
+        "calib": 0.97,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -491,25 +491,25 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 176.1,
+          "controlMoved": 174.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 82,
-          "load": 1.6,
+          "freezeMs": 84,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 59,
-            "longestMs": 33,
-            "pressMs": 18,
+            "longestMs": 32,
+            "pressMs": 19,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.6,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -517,25 +517,25 @@
           "reason": null
         },
         {
-          "controlMoved": 174.2,
+          "controlMoved": 171.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 266,
-          "load": 1.5,
+          "freezeMs": 264,
+          "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 17,
-            "steps": 315,
-            "frames": 315,
+            "pressMs": 16,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.5,
+            "calib": 0.97,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
