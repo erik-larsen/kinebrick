@@ -969,6 +969,15 @@ export class Kinematics {
       const f = this.frameOf[t.body];
       if (p) lowest.set(f, Math.max(lowest.get(f) ?? -Infinity, p.y));
     }
+    // A detached assembly (Mechanism.detached) stands on the floor beside the main model, so where
+    // one reaches below its tyres the floor is there, and the model comes down onto it (see
+    // settleFooting): the 42058 Stunt Bike, drawn mid-jump with its rear tyre on its ramp (Erik,
+    // 2026-12-12, decision 433 changed for such an assembly). A box that holds a tread's middle is
+    // a tyre's, not a thing apart.
+    const detached = new Set(this.mech.detached ?? []);
+    if (lowest.has(0)) {
+      for (const b of this.mech.looseBoxes ?? []) if (detached.has(b.part) && !this.holdsTread(b)) lowest.set(0, Math.max(lowest.get(0)!, b.lowest ?? b.max.y));
+    }
     for (const f of this.frames) {
       if (lowest.has(f)) continue;
       if (f === 0) this.fixedBody = 0;
@@ -1030,12 +1039,32 @@ export class Kinematics {
       // A loose part whose box holds the wheel's own middle is its tyre (the 42063's tyres read as
       // loose), not a thing it rests on.
       const within = (p: Vector3, min: Vector3, max: Vector3) => p.x >= min.x - GROUND_TOLERANCE && p.x <= max.x + GROUND_TOLERANCE && p.y >= min.y - GROUND_TOLERANCE && p.y <= max.y + GROUND_TOLERANCE && p.z >= min.z - GROUND_TOLERANCE && p.z <= max.z + GROUND_TOLERANCE;
-      const onLoose = (this.mech.looseBoxes ?? []).some(({ min, max }) => own.some((i) => {
+      // A detached assembly (Mechanism.detached) is never a footing: the model settles on the floor
+      // as if it weren't there (Erik, 2026-12-12: "truely detached assemblies"), and rolls.
+      const detached = new Set(this.mech.detached ?? []);
+      const onLoose = (this.mech.looseBoxes ?? []).filter((b) => !detached.has(b.part)).some(({ min, max }) => own.some((i) => {
         const p = this.contactTreads.includes(i) ? this.contactPoint(i) : null;
         const t = this.mech.treads[i];
         return p !== null && within(p, min, max) && !within(t.center.clone().applyMatrix4(this.poses[t.body]), min, max);
       }));
       if (onLoose) continue;
+      // Drawn above the floor, on a detached assembly that reaches below its tyres (see findGround),
+      // the model comes straight down onto the floor first; then it tips onto its footing as below.
+      const lowestTread = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity));
+      if (Number.isFinite(lowestTread) && ground - lowestTread > 1e-6) {
+        const drop = new Matrix4().makeTranslation(0, ground - lowestTread, 0);
+        for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(drop);
+        this.updatePoses();
+        // Where each tread now touches, as findGround keeps it: the roll holds each contact at its
+        // height (a stale one, 1 LDU above the floor, left every roll of the 42080, 42082, 42094,
+        // 42095 and 42121 not back).
+        for (const i of own) {
+          const p = this.contactPoint(i);
+          if (!p) continue;
+          this.contactHeights[i] = p.y;
+          if (Math.abs(p.y - ground) < GROUND_TOLERANCE && !this.contactTreads.includes(i)) this.contactTreads.push(i);
+        }
+      }
       for (let round = 0; round < 4; round++) {
         // The footing is the contacts that bear (see bears): one that can't, the model doesn't stand
         // on. A model standing on none that bear (the 42060 Roadwork Crew, drawn on its arm's two
@@ -4056,6 +4085,11 @@ export class Kinematics {
       if (!best || distance < best.distance) best = { t, n, offset: off.dot(n), curvature, distance };
     }
     return best;
+  }
+
+  // Whether a loose part's box (as built) holds a tread's middle (as built): it is that tyre's.
+  private holdsTread({ min, max }: { min: Vector3; max: Vector3 }): boolean {
+    return this.mech.treads.some(({ center: c }) => c.x >= min.x && c.x <= max.x && c.y >= min.y && c.y <= max.y && c.z >= min.z && c.z <= max.z);
   }
 
   contactPoint(treadIndex: number): Vector3 | null {

@@ -18,6 +18,7 @@ export interface PlacedPart {
   path?: PlacedPath; // the path it's a link (or segment) of, if a path's submodel placed it
   removed?: boolean; // removed by an erratum (see REMOVED): it keeps its number, but isn't there
   flexible?: boolean; // a flexible part drawn as one part (see isFlexible in connections.ts): no collision shape, as a path's part
+  carrier?: number; // a part with no connection data: the part it's fixed to in the real set (see carriers.ts), which it rides on
 }
 
 // Something flexible drawn along a path, as the LDCad program generates it: a chain or track
