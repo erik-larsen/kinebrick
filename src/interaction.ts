@@ -1944,6 +1944,7 @@ export function setUpInteraction(s: InteractionSetup) {
           // it is, where that wheel can turn.
           const rolls = rollingWheel(body);
           if (rolls) wormLocked = s.kin.holdWhatTheDragDoesntNeed(rolls.wheel, () => s.kin.jointMotion(rolls.joint) !== null, rolls.joint);
+          if (rolls) s.kin.holdSteering(() => s.kin.jointMotion(rolls.joint) !== null);
           if (rolls && grabDirections(d) === 0) s.kin.letGoAfterDrag();
           if (directions > 0 && (!rolls || grabDirections(d) === 0)) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
         }

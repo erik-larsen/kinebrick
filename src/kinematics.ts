@@ -2270,6 +2270,17 @@ export class Kinematics {
   // moving the whole truck. A mechanism read afresh from the model moved (a shift, a pin freed) is
   // handed the old one's, by their parts (see steeringParts and keepSteeringParts).
   private keptSteering: Set<number> | null = null;
+  // Holds a car's steering for the drag, where `stillPossible` says the drag can still happen so
+  // (see holdWhatTheDragDoesntNeed): a car pushed along by its body rolls straight (see
+  // rollingMotion in push.ts). Left free, its steering drifted as it rolled, till a linkage met its
+  // stop and every step was refused (the locomotion gate of 2026-12-13: the 42004 pushed back went
+  // 244 LDU, p56 against p81; 992 with its steering held).
+  holdSteering(stillPossible: () => boolean) {
+    const steering = [...this.steeringBodies()].filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+    for (const b of steering) this.drag.held.add(b);
+    if (!stillPossible()) for (const b of steering) this.drag.held.delete(b);
+  }
+
   private steeringBodies(): Set<number> {
     if (!this.keptSteering) {
       // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
