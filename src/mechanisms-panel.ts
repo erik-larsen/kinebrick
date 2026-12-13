@@ -3,8 +3,8 @@
 // the mechanism's control moving as Ctrl-click does (the motor: to the end of its travel, back and
 // on, or turning without end); pause stops it where it is. One plays at a time: the motor is one,
 // so Play on another row, or a Ctrl-click, stops the first. Reset stops it. Clicking a name points
-// the camera at the mechanism's parts. With Warnings on, the mechanisms Kinebrick can't work yet
-// are listed greyed, without a button. Rows with the same control and play (PanelRow.group) share
+// the camera at the mechanism's parts. The mechanisms the card can't play yet are listed greyed,
+// their button off, marked "by hand" where the function works by hand, "not yet" where it doesn't. Rows with the same control and play (PanelRow.group) share
 // one play state: Play on one shows each of them listed as playing, Pause on one pauses all, and
 // they are one row playing (ruled 2026-12-10).
 
@@ -16,6 +16,8 @@ export type PanelHooks = {
   // in "…" (`tell` says later).
   start: (row: PanelRow, tell: (text: string) => void) => string | null;
   pause: (paused: boolean) => void;
+  // Ends the motor at once and for good, playing or paused (another row's Play, see below).
+  stop: () => void;
   running: () => boolean;
   paused: () => boolean;
   motorPart: () => number;
@@ -65,6 +67,11 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
         hooks.pause(!hooks.paused());
         return;
       }
+      // Another row's motor, playing or paused, ends at once and for good: nothing of it may turn
+      // once this row is asked for, while this one waits for its first steps, a shift, friction pins
+      // or the mechanism read afresh (Erik's report of 2026-12-12: the 42029's bonnet, paused, went on
+      // when the bed was played, and the bed did not rise).
+      if (hooks.running() || asked) hooks.stop();
       asked = row;
       const why = hooks.start(row, (text) => tell(row, text));
       if (!hooks.running()) {
@@ -93,11 +100,20 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
   const greyed = panel.cannot.filter((grey) => !rows.some((row) => row.n === grey.n)).map((grey) => {
     const item = document.createElement('li');
     item.className = 'cannot';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'play';
+    button.textContent = PLAY;
+    button.disabled = true;
+    button.title = button.ariaLabel = grey.hand ? `Worked by hand only: ${grey.name}` : `Not yet: ${grey.name}`;
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = grey.name;
     name.title = `${grey.does}\n\nNot yet: ${grey.why}.`;
-    item.append(name);
+    const mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.textContent = grey.hand ? 'by hand' : 'not yet';
+    item.append(button, name, mark);
     list.append(item);
     return item;
   });
@@ -110,14 +126,15 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     }
     if (playing && (!running || hooks.motorPart() !== playing.part)) playing = null;
     for (const [row, button] of buttons) {
-      const shared = !!playing && same(playing.row, row);
+      // A row asked for and still waiting (its first steps, the mechanism read afresh) is marked too.
+      const shared = playing ? same(playing.row, row) : !!asked && same(asked, row);
       const on = shared && !hooks.paused();
       button.textContent = on ? PAUSE : PLAY;
       button.classList.toggle('on', shared);
       button.title = button.ariaLabel = `${on ? 'Pause' : 'Play'}: ${row.name}`;
     }
-    const warn = hooks.warnings();
-    for (const item of greyed) item.hidden = !warn;
+    // Every function the card can't play is listed, marked (the orchestrator's ruling of 2026-12-12).
+    for (const item of greyed) item.hidden = false;
   };
   update();
   return update;
