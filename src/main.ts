@@ -1064,7 +1064,19 @@ async function start() {
       });
       if (box.isEmpty()) return [];
       box.applyMatrix4(placed[i].matrix);
-      return [{ part: i, min: box.min, max: box.max }];
+      // A detached assembly's part: how low its shape reaches, from its points (a box overstates a
+      // tilted part's), for the floor (see Kinematics.findGround); as the scripts read it (looseBoxes).
+      if (!(mech.detached ?? []).includes(i)) return [{ part: i, min: box.min, max: box.max }];
+      let lowest = -Infinity;
+      const p = new Vector3();
+      obj.traverse((o) => {
+        const g = (o as Mesh).geometry;
+        if (!g || !(o as Mesh).isMesh) return;
+        const to = placed[i].matrix.clone().multiply(inverse.clone().multiply(o.matrixWorld));
+        const position = g.getAttribute('position');
+        for (let k = 0; k < position.count; k++) lowest = Math.max(lowest, p.fromBufferAttribute(position, k).applyMatrix4(to).y);
+      });
+      return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);

@@ -57,7 +57,8 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
 }
 
 // Each loose part's box as placed, from its shape (see Mechanism.looseBoxes).
-export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shape: PartMesh[] }[]): { part: number; min: Vector3; max: Vector3 }[] {
+export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shape: PartMesh[] }[]): { part: number; min: Vector3; max: Vector3; lowest?: number }[] {
+  const detached = new Set(mech.detached ?? []);
   return mech.loose.flatMap((i) => {
     const box = new Box3();
     for (const m of shapes[i]?.shape ?? []) {
@@ -66,7 +67,17 @@ export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shap
     }
     if (box.isEmpty()) return [];
     box.applyMatrix4(placed[i].matrix);
-    return [{ part: i, min: box.min, max: box.max }];
+    // A detached assembly's part: how low its shape reaches, from its points (a box overstates a
+    // tilted part's), for the floor (see Kinematics.findGround).
+    if (!detached.has(i)) return [{ part: i, min: box.min, max: box.max }];
+    let lowest = -Infinity;
+    const p = new Vector3();
+    for (const m of shapes[i]?.shape ?? []) {
+      const to = placed[i].matrix.clone().multiply(m.matrix);
+      const position = m.geometry.getAttribute('position');
+      for (let k = 0; k < position.count; k++) lowest = Math.max(lowest, p.fromBufferAttribute(position, k).applyMatrix4(to).y);
+    }
+    return [{ part: i, min: box.min, max: box.max, lowest }];
   });
 }
 
