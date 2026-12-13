@@ -41,6 +41,10 @@ export type PanelRow = {
   held?: number[];
   lifted?: boolean;
   together?: number[];
+  // A free-wheels function's wheels, where it lists several (its controls, the first among them): Play
+  // turns, with the first, each that the model's own motion does not roll (see the card's start in
+  // main.ts): every one with the model lifted, else those off the ground.
+  wheels?: number[];
   // Stage 3: the function needs the air; Play works its valve (see startAir in interaction.ts).
   air?: boolean;
   // The functions of its model with the same control and the same play, this one among them, by
@@ -184,6 +188,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (results[i]?.pushed?.[0] && !results[i].collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0)) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
+      row.others = [];
+    } else if (controls.length > 1 && fn.mechanisms.some((m) => m.split(':')[0] === 'free-wheels')) {
+      // A free-wheels function's wheels (Erik's reports of 2026-12-12: the 42044's front wheel, off the
+      // ground, stood still while the jet rolled; lifted, the 42071 turned one wheel of four).
+      row.wheels = controls;
       row.others = [];
     }
     if (fn.air) row.air = true;

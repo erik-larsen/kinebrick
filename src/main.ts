@@ -1906,7 +1906,14 @@ async function start() {
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
         const go = () => {
-          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? [], row.pushed === true);
+          // A free-wheels row's other wheels that the model's own motion does not roll turn with the first:
+          // all of them lifted, else those whose tread is not on the ground (see PanelRow.wheels).
+          // Only a wheel with a tyre (a tread): wheels with none (the 42071's 57520s) roll on nothing, and the
+          // model is held; turned all together they jammed it, where the first alone plays.
+          const tread = (part: number) => mech.treads.findIndex((t) => t.body === mech.bodyOf[part]);
+          const unrolled = (part: number) => tread(part) >= 0 && (lifted || !kin.contactTreads.includes(tread(part)));
+          const together = row.together ?? (row.wheels ? [row.wheels[0], ...row.wheels.slice(1).filter(unrolled)] : []);
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
         };

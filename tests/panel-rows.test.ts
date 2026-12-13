@@ -131,7 +131,9 @@ describe('the Mechanisms panel rows', () => {
       [6, 'Rack and pinion: left seat', 173],
       [7, 'Hinge: armrest', 425],
     ]);
-    expect(panel.rows[2].others).toEqual(['p342 3739']);
+    // Its two front wheels: a free-wheels row's wheels, of which Play turns those the rolling does not.
+    expect(panel.rows[2].others).toEqual([]);
+    expect(panel.rows[2].wheels).toEqual([340, 342]);
   });
 
   it("lists a function with its button only where the panel's test found it plays (decision 704)", () => {
