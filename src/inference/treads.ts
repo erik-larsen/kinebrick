@@ -4,7 +4,8 @@ import { Vector3 } from 'three';
 import { linkKind, type PlacedPart } from '../ldr.ts';
 import type { Joint, Loop, Tread } from '../mechanism.ts';
 import { stepsFromFrame } from './loops.ts';
-import type { WorldCylinder } from './shared.ts';
+import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+import type { PartShapes } from './ropes.ts';
 
 // A track touches the ground under its wheels, its links reaching `depth` beyond its path: so
 // each wheel of a track rolls on the ground like a tyre that reaches as far. How far below its
@@ -138,4 +139,63 @@ export function findTreads(cyls: WorldCylinder[], bodyOf: number[], roles: strin
     treads.push({ part: c.part, body: bodyOf[c.part], center, axis: c.dir.clone(), radius: sec.radius, ...(roles[c.part] === 'train motor' ? { fixed: true } : {}) });
   }
   return treads;
+}
+
+// A wheel with no tyre (the orchestrator's word of 2026-12-13: what bears on the ground is what
+// touches it, tyre or not): a part that turns on a joint through an axle hole of its own, on a body
+// with no tread, and is round about that axle in the parts' shapes (see PartShapes.round), rolls
+// like a tyre of its largest radius there. Treads came only from LDCad's tyre-shaped cylinders, so
+// the 42071 Dozer Compactor's four compactor wheels (57520), the 8209's tyres drawn with no tread
+// cylinder (32193) and the 8825's round plates had none, the model had no ground and was held, and
+// Free wheels turned its wheels while it stood. Only those at the ground's level touch it (see
+// Kinematics.findGround); a round part higher up, a gear or a pulley, stays a tread that touches
+// nothing. At least BARE_LEAST LDU, so an axle's bush or a pin's head is not one; round means its
+// farthest points in each of BARE_SECTORS sectors round the axle are within BARE_SPREAD of its
+// largest radius: a lever or a beam on the axle reaches only some of them.
+const BARE_LEAST = 8;
+const BARE_SECTORS = 12;
+const BARE_SPREAD = 0.4;
+// How far from level a bare wheel's axle may lean (the sine of the angle, LDraw's y being upright).
+const BARE_LEVEL = 0.3;
+// How far above the ground's level (LDU) a bare wheel's lowest point may be and still bear on it.
+const BARE_GROUND = 2;
+export function bareWheelTreads(parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, treads: Tread[], frames: Set<number>): Tread[] {
+  const out: Tread[] = [];
+  const withTread = new Set(treads.map((t) => t.body));
+  joints.forEach((j) => {
+    if (j.kind !== 'revolute') return;
+    const dir = new Vector3().subVectors(j.to, j.from).normalize();
+    // A wheel rolls on a level axle: a round part on an upright one (a turntable lying flat near the
+    // ground) is not one.
+    if (Math.abs(dir.y) > BARE_LEVEL) return;
+    for (const body of [j.bodyA, j.bodyB]) {
+      if (frames.has(body) || withTread.has(body)) continue;
+      let best: Tread | null = null;
+      parts.forEach((part, i) => {
+        if (bodyOf[i] !== body || part.path) return;
+        const hole = cyls.find((c) => c.part === i && Math.abs(Math.abs(c.dir.dot(dir)) - 1) < 0.01 && new Vector3().subVectors(c.start, j.from).addScaledVector(dir, -new Vector3().subVectors(c.start, j.from).dot(dir)).length() < ALIGN_TOLERANCE);
+        if (!hole) return;
+        const box = shapes.box(i, part.matrix);
+        if (!box) return;
+        const corners = [box.min, box.max].map((p) => new Vector3().subVectors(p, j.from).dot(dir));
+        const along = (corners[0] + corners[1]) / 2;
+        const half = Math.abs(corners[1] - corners[0]) / 2 + 1;
+        const largest = shapes.round(i, part.matrix, j.from, dir, along, half, BARE_SECTORS, Infinity);
+        if (largest === null || largest < BARE_LEAST) return;
+        if (shapes.round(i, part.matrix, j.from, dir, along, half, BARE_SECTORS, BARE_SPREAD * largest) === null) return;
+        if (!best || largest > best.radius) best = { part: i, body, center: j.from.clone().addScaledVector(dir, along), axis: dir.clone(), radius: largest };
+      });
+      if (best) {
+        out.push(best);
+        withTread.add(body);
+      }
+    }
+  });
+  // Only those that reach the ground's level: as low as the lowest tread, or with no tread, the lowest
+  // of them (LDraw's y down), within BARE_GROUND. A tread is never held in a drag (rolling is its
+  // job, see holdWhatTheDragDoesntNeed): made of every gear and pulley higher up, they were left free,
+  // and the push's mix gave them shares (the 42026 pushed 4.8 LDU, where 926 before).
+  const lowest = (t: Tread) => t.center.y + t.radius * Math.sqrt(Math.max(0, 1 - t.axis.y ** 2));
+  const ground = Math.max(...(treads.length ? treads : out).map(lowest));
+  return out.filter((t) => lowest(t) >= ground - BARE_GROUND);
 }
