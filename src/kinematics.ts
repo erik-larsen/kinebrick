@@ -1041,9 +1041,14 @@ export class Kinematics {
         const drop = new Matrix4().makeTranslation(0, ground - lowestTread, 0);
         for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(drop);
         this.updatePoses();
+        // Where each tread now touches, as findGround keeps it: the roll holds each contact at its
+        // height (a stale one, 1 LDU above the floor, left every roll of the 42080, 42082, 42094,
+        // 42095 and 42121 not back).
         for (const i of own) {
           const p = this.contactPoint(i);
-          if (p && Math.abs(p.y - ground) < GROUND_TOLERANCE && !this.contactTreads.includes(i)) this.contactTreads.push(i);
+          if (!p) continue;
+          this.contactHeights[i] = p.y;
+          if (Math.abs(p.y - ground) < GROUND_TOLERANCE && !this.contactTreads.includes(i)) this.contactTreads.push(i);
         }
       }
       for (let round = 0; round < 4; round++) {
