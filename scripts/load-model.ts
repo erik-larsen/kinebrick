@@ -5,6 +5,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
+import { applyCarriers, type Carriers } from '../src/carriers.ts';
 import { ConnectionTable, libraryConnections, markFlexible } from '../src/connections.ts';
 import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
@@ -176,6 +177,10 @@ export function readParts(file: string, omr: boolean) {
   const { text, applied, refused } = applyErrata(original, errata, process.env.KINEBRICK_PROPOSED === '1', partAt);
   const { parts, paths } = parseModel(text, isPrimitive, piecesFor(text));
   markFlexible(parts, table);
+  // The carriers of its parts with no connection data (src/carriers.ts), refused ones reported with the errata's.
+  const set = setOfFile(file);
+  const carriers: Carriers = JSON.parse(readFileSync('data/carriers.json', 'utf-8'));
+  refused.push(...applyCarriers(parts, set ? carriers[set] : null).map((why) => `carrier ${why}`));
   return { text, table, parts, paths, errata: { applied, refused } };
 }
 
