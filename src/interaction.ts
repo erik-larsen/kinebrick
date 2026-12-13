@@ -1839,18 +1839,6 @@ export function setUpInteraction(s: InteractionSetup) {
     });
   }
 
-  // The joint a model's ground wheel turns on, where `body` is the body it stands on and it stands on
-  // tyres or tracks on the ground (not lifted), or -1: its first ground wheel on a joint of its own.
-  function rollingWheel(body: number): { joint: number; wheel: number } | null {
-    if (!s.kin.contactTreads.length || s.kin.options.lifted || body !== s.kin.standingBody(0)) return null;
-    for (const i of s.kin.contactTreads) {
-      const tread = s.mech.treads[i];
-      const link = tread.fixed ? null : s.kin.parentLink(tread.body);
-      if (link) return { joint: link.joint, wheel: tread.body };
-    }
-    return null;
-  }
-
   // Takes the part under a press that is still down again, where the pointer now is, with the
   // mechanism as it now stands: whether there was a part to take. Where the part first pressed and
   // the point grabbed on it (`part`, `grab`, as built) are given, that part at that point, where it
@@ -1939,14 +1927,7 @@ export function setUpInteraction(s: InteractionSetup) {
           wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
         } else {
           const directions = grabDirections(d);
-          // The body a model stands on, pushed while it stands on tyres or tracks, rolls (see
-          // rollingMotion in push.ts): held as a turn of its ground wheel is, as the motor that rolls
-          // it is, where that wheel can turn.
-          const rolls = rollingWheel(body);
-          if (rolls) wormLocked = s.kin.holdWhatTheDragDoesntNeed(rolls.wheel, () => s.kin.jointMotion(rolls.joint) !== null, rolls.joint);
-          if (rolls) s.kin.holdSteering(() => s.kin.jointMotion(rolls.joint) !== null);
-          if (rolls && grabDirections(d) === 0) s.kin.letGoAfterDrag();
-          if (directions > 0 && (!rolls || grabDirections(d) === 0)) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
+          if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
         }
         canMove = moves();
         return canMove || wormLocked;

@@ -75,12 +75,9 @@ describe('a press keeps its answers', () => {
     const tread = mech.treads[kin.contactTreads[0]];
     const dir = new Vector3(0, 1, 0).cross(tread.axis.clone().transformDirection(kin.poses[tread.body])).normalize();
     holdForPush(kin, body, grab);
+    const atStart = order(k.drag.held);
     expect(Kinematics.lastLoopDetour).not.toBeNull();
-    const start = grab.clone().applyMatrix4(kin.poses[body]);
     for (let n = 0; n < 60; n++) expect(pushStep(kin, body, grab, dir, 1)).toBe('moved');
-    // It went: a push of the body it stands on rolls it (rollingMotion in push.ts), so the holds a
-    // press makes there afresh may be the ones it made at the start; the kept answer must be theirs.
-    expect(grab.clone().applyMatrix4(kin.poses[body]).distanceTo(start)).toBeGreaterThan(50);
     holdForPush(kin, body, grab);
     const kept = order(k.drag.held);
     Kinematics.keptAnswers = false;
@@ -90,6 +87,7 @@ describe('a press keeps its answers', () => {
       Kinematics.keptAnswers = true;
     }
     const afresh = order(k.drag.held);
+    expect(afresh).not.toBe(atStart);
     expect(kept).toBe(afresh);
   }, 120_000);
 });

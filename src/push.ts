@@ -161,27 +161,6 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   // drag takes them (see Kinematics.ownMotions): of every motion, a push on the 42006 Excavator's
   // superstructure mixed the machine's roll on its free-running tracks into its slew, and left the
   // tracks run when pushed back.
-  // A model on its tyres or tracks, pushed by the body it stands on, rolls: the motion its ground
-  // wheel's turn makes (the motor's, see rollingMotion), as far as moves the grabbed point the push's
-  // way. The mix of every free motion below gave a share to what the push doesn't need (a steering
-  // linkage spun about its own line, a shock absorber, a part let sink): on 87 of 143 sets the
-  // locomotion gate's push went less than one wheel turn (2026-12-13), where the same models rolled
-  // under their motor. Pushed across the way it rolls, it goes as before.
-  // Its wheel's joint turned as the motor turns it (Kinematics.turnJoint, which closes the loops at
-  // each step): the motion taken a first-order step at a time let the model sink, and a part met
-  // the ground (the 42044's p109 and p56).
-  const roll = rollingMotion(kin, body, g);
-  if (roll && Math.abs(roll.speed.dot(dir)) >= ROLL_ALONG * roll.speed.length()) {
-    const angle = (Math.sign(roll.speed.dot(dir)) * step) / roll.speed.length();
-    const went = kin.turnJoint(roll.joint, angle, allowed);
-    if (Math.abs(went) < Math.abs(angle) * 1e-3) {
-      if (TRACE) trace({ event: 'push blocked', body, limit: kin.atLimit(), rolled: true });
-      return 'blocked';
-    }
-    const now = grab.clone().applyMatrix4(kin.poses[body]).sub(g);
-    if (now.length() > 1e-9) dir.copy(now.normalize());
-    return 'moved';
-  }
   const free = kin.freeMotions();
   const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(free, body, g) : [];
   const motions = kin.freeStill(own.length ? own : free);
@@ -207,28 +186,6 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   const now = grab.clone().applyMatrix4(kin.poses[body]).sub(g);
   if (now.length() > 1e-9) dir.copy(now.normalize());
   return 'moved';
-}
-
-// How near the way a model rolls a push must go for it to roll it (see pushStepWhole): the cosine
-// between the grabbed point's rolling speed and the push.
-const ROLL_ALONG = 0.3;
-
-// The motion of a model rolling on the ground, where `body` is the body it stands on (see
-// Kinematics.standingBody) and it stands on tyres or tracks: its first ground wheel's turn at rate 1
-// (Kinematics.jointMotion, exact, under the drag's holds), the joint, and the speed it gives the point `g`.
-// Null where it isn't on the ground, is lifted, or no ground wheel can turn and move the point.
-export function rollingMotion(kin: Kinematics, body: number, g: Vector3): { joint: number; motion: number[]; speed: Vector3 } | null {
-  if (!kin.contactTreads.length || kin.options.lifted || body !== kin.standingBody(0)) return null;
-  for (const i of kin.contactTreads) {
-    const tread = kin.mech.treads[i];
-    const link = tread.fixed ? null : kin.parentLink(tread.body);
-    if (!link) continue;
-    const motion = kin.jointMotion(link.joint, false);
-    if (!motion) continue;
-    const speed = kin.pointVelocity(motion, body, g);
-    if (speed.length() > 1e-9) return { joint: link.joint, motion, speed };
-  }
-  return null;
 }
 
 // The amounts a_i that make  Σ a_i · columns_i  as close as possible to `target`, slightly
