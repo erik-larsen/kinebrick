@@ -57,7 +57,12 @@ const rolls = (set: string) => {
   const f = join('data', 'viewer', `${set}.json`);
   return existsSync(f) && !!JSON.parse(readFileSync(f, 'utf-8')).roll;
 };
-const sets = setFiles.map((f) => f.replace(/\.json$/, '')).filter((s) => (named.length ? named.includes(s) : rolls(s)));
+// A set whose functions list free wheels or tracks stands on them, whether the viewer finds a tread
+// there or not: the 42071 Dozer Compactor's four tyreless compactor wheels (57520) have none, so the
+// model had no ground and was held, and its first wheel turned under Free wheels while it stood still.
+const onWheels = (set: string) =>
+  JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions.some((f: { mechanisms?: string[]; skip?: string }) => !f.skip && (f.mechanisms ?? []).some((m) => /^(free-wheels|crawler-tracks|tracks)/.test(m)));
+const sets = setFiles.map((f) => f.replace(/\.json$/, '')).filter((s) => (named.length ? named.includes(s) : rolls(s) || onWheels(s)));
 console.log(`${sets.length} sets`);
 
 // What the model stands on, as the page has it now: the ground wheels (each by a part of its body,
@@ -82,14 +87,14 @@ const INFO = `(() => {
 })()`;
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[] };
-type Snap = { at: number[][]; angles: (number | null)[] };
+type Snap = { at: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 const snap = (page: Page, wheels: number[]) =>
   page.evaluate(`(() => {
     const k = window.kinebrick;
     const at = k.matrices().map((m) => [m.elements[12], m.elements[13], m.elements[14]]);
     const angles = ${JSON.stringify(wheels)}.map((p) => { const link = k.kin.parentLink(k.mech.bodyOf[p]); return link ? k.kin.jointAngles[link.joint] : null; });
-    return { at, angles };
+    return { at, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name) };
   })()`) as Promise<Snap>;
 
 const round = (x: number) => Math.round(x * 10) / 10;
@@ -101,7 +106,9 @@ function judge(info: Info, before: Snap, after: Snap, least: number) {
   const skip = new Set(info.skip);
   const behind: number[] = [];
   if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && dist(before.at[i], after.at[i]) < travel / 2) behind.push(i);
-  return { travel: round(travel), least: round(least), behind: behind.slice(0, 8), behindCount: behind.length, passes: travel >= least && behind.length === 0 };
+  // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
+  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} ${round(dist(before.at[i], after.at[i]))}`);
+  return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], behind: named, behindCount: behind.length, passes: travel >= least && behind.length === 0 };
 }
 
 async function waitCaughtUp(page: Page) {
@@ -112,6 +119,13 @@ async function waitCaughtUp(page: Page) {
   }
   return false;
 }
+
+// The stops counted since the last call (see kbStops), most first, and cleared.
+const stops = async (page: Page) =>
+  Object.entries((await page.evaluate('(() => { const s = window.kbStops ?? {}; window.kbStops = {}; return s; })()')) as Record<string, number>)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([pair, n]) => `${pair} ×${n}`);
 
 async function reset(page: Page) {
   await page.keyboard.up('Control').catch(() => {});
@@ -319,6 +333,7 @@ async function rows(page: Page, info: Info) {
       continue;
     }
     await reset(page);
+    await stops(page);
     const before = await snap(page, info.wheels.map((w) => w.part));
     await page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
     const t0 = Date.now();
@@ -366,7 +381,7 @@ async function rows(page: Page, info: Info) {
     const verdict = judge(info, before, now, info.least);
     // Each ground wheel turned at least half as far as rolling that distance turns it.
     const still = info.wheels.flatMap((w, k) => (before.angles[k] === null || now.angles[k] === null || Math.abs(now.angles[k]! - before.angles[k]!) < verdict.travel / w.radius / 2 ? [w.part] : []));
-    out.push({ name, drives: true, seconds: round((Date.now() - drives) / 1000), ...verdict, wheelsStill: still, passes: verdict.passes && still.length === 0 });
+    out.push({ name, drives: true, seconds: round((Date.now() - drives) / 1000), ...verdict, wheelsStill: still, stops: await stops(page), passes: verdict.passes && still.length === 0 });
   }
   return out;
 }
@@ -383,21 +398,38 @@ async function testSet(set: string) {
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     page.on('pageerror', (e) => errors.push(e.message.split('\n')[0]));
-    await page.goto(`${base}/${address}&option=debug${LIBRARY}`);
+    await page.goto(`${base}/${address}&option=debug${process.env.KB_LOCOMOTE_OPTIONS ?? ''}${LIBRARY}`);
     await page.waitForFunction(`!!window.kinebrick && window.kinebrick.kin.poses.length > 0`, null, { timeout: LOAD_MS });
     await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: LOAD_MS });
     out.loadSeconds = round((Date.now() - started) / 1000);
+    // What refuses a step (the viewer's own test, setup.blockedBy: a collision's pair, a slide past its
+    // end, a part below the ground), counted by pair, read and cleared after each way.
+    await page.evaluate(`(() => {
+      const k = window.kinebrick, s = k.setup, w = window;
+      w.kbStops = {};
+      const blockedBy = s.blockedBy;
+      s.blockedBy = () => {
+        const hit = blockedBy();
+        if (hit && Array.isArray(hit)) { const key = hit[0] === hit[1] ? 'ground p' + hit[0] : 'p' + hit[0] + ' ' + k.parts[hit[0]].name + ' / p' + hit[1] + ' ' + k.parts[hit[1]].name; w.kbStops[key] = (w.kbStops[key] ?? 0) + 1; }
+        return hit;
+      };
+    })()`);
     const info = (await page.evaluate(INFO)) as Info | null;
     if (!info) {
       out.ground = null;
+      // Its functions say it stands on wheels or tracks, and the viewer found none on the ground.
+      if (onWheels(set)) out.noGround = 'its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)';
       return out;
     }
     out.ground = { wheels: info.wheels.map((w) => w.part), radius: round(info.radius), least: round(info.least), standingPart: info.standingPart };
-    out.push = await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
+    await stops(page);
+    out.push = { ...(await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
     await reset(page);
-    out.wheel = await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
+    await stops(page);
+    out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
     await reset(page);
-    out.motor = await motor(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
+    await stops(page);
+    out.motor = { ...(await motor(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
     await reset(page);
     out.rows = await rows(page, info).catch((e) => [{ error: String(e).slice(0, 200) }]);
   } catch (e) {
@@ -412,7 +444,7 @@ async function testSet(set: string) {
 
 // A set's verdict: each way that applies passes, or the set is an exception.
 function verdictOf(r: Record<string, any>): { passes: boolean | null; fails: string[] } {
-  if (!r.ground) return { passes: null, fails: [] };
+  if (!r.ground) return r.noGround ? { passes: false, fails: ['no ground'] } : { passes: null, fails: [] };
   const fails: string[] = [];
   for (const way of ['push', 'wheel', 'motor']) if (!r[way]?.passes) fails.push(way);
   for (const row of r.rows ?? []) if (row.drives && !row.passes) fails.push(`row: ${row.name}`);
@@ -434,6 +466,6 @@ for (const set of sets) {
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${way(row)}${row.wheelsStill?.length ? `, wheels still p${row.wheelsStill.join(' p')}` : ''}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? 'stands on no wheels or tracks on the ground' : `push ${way(r.push)}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted or steering, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted or steering, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
