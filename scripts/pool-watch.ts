@@ -158,6 +158,15 @@ export function browserBetween(before: Seen, now: Seen): { used: number; most: n
   return between(before.browserOwn, now.browserOwn);
 }
 
+// Whether a job started a process of its own between two looks. A script that starts a new process
+// for each model (the train drag sweep of 2026-12-12: one of about 5 s for each train) has no
+// process that lives from one look to the next, and the new one has used little at the look: it
+// was told as idle while at work. A hung job starts nothing.
+export function startedBetween(before: Seen, now: Seen): boolean {
+  if (!before.own || !now.own) return false;
+  return Object.keys(now.own).some((pid) => before.own![Number(pid)] === undefined);
+}
+
 function between(before: Record<number, number>, now: Record<number, number>): { used: number; most: number } {
   let used = 0;
   let most = 0;
@@ -184,7 +193,7 @@ export function findings(before: Seen[], now: Seen[], waiting: Waiting[], at: nu
     const quiet = s.progress ? at - s.progress.at : 0;
     const idle = s.progress
       ? quiet > PROGRESS_MIN * 60_000 && `idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and written no progress line for ${minutes(quiet)} min; its last: ${s.progress.line}`
-      : b && used < (IDLE_CPU * seconds) / 600 && browser.most < BUSY * seconds && `idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and its own processes used ${used.toFixed(2)} s of processor time in the last ${Math.round(seconds)} s` + (browser.used >= 1 ? `; its browser used ${browser.used.toFixed(0)} s, which a browser does whether the job works or not` : '');
+      : b && used < (IDLE_CPU * seconds) / 600 && !startedBetween(b, s) && browser.most < BUSY * seconds && `idle: ${s.what} (entry ${s.name}, process ${s.pid}) has run ${age} min and its own processes used ${used.toFixed(2)} s of processor time in the last ${Math.round(seconds)} s` + (browser.used >= 1 ? `; its browser used ${browser.used.toFixed(0)} s, which a browser does whether the job works or not` : '');
     if (idle) out.push(idle);
     else if (at - s.started > LONG_HOURS * 3600_000 && !said.has(s.name)) {
       said.add(s.name);

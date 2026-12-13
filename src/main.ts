@@ -34,6 +34,7 @@ import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
 import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { placements } from './placed.ts';
+import { alongTheGround } from './along-the-ground.ts';
 import { Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushStep } from './push.ts';
@@ -195,6 +196,11 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
+// Whether the model is lifted because a row of the Mechanisms card asked for it, not by the user's
+// own tick of "Lift off the ground": then it is the row's, and a model picked next opens on the
+// ground (Erik's report of 2026-12-12: the 42063's lifted rows left the 42071 he opened next lifted,
+// and its free wheels turned one wheel only).
+let liftedByRow = false;
 // The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
 // holds with the valves' levers where they stand is held so, and a valve's lever down or up drives
 // the cylinders its place feeds (see AirPlay). The set's pairings of hoseless ports are not read
@@ -526,7 +532,7 @@ async function start() {
     missingFiles = result.missing;
     load = () => new Promise((resolve, reject) => loader.parse(result.text, resolve, reject));
   } else {
-    modelText = await (await fetch(MODEL_URL)).text();
+    modelText = await modelFile(MODEL_URL);
     packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
     // A set packed from the OMR's own file is read with the table of the whole library, as its file
     // is read above and by every check and test: data/connections.json holds only the parts of the
@@ -1429,7 +1435,7 @@ async function start() {
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = () => {};
   let undoCardSettings = () => {}; // puts back what the Mechanisms card set (see cardSet), at Reset
-  let resetModel = () => {}; // the model back as loaded, the camera where it is (see reset)
+  let resetModel = (_stay = false) => {}; // the model back as loaded, the camera where it is (see reset)
   // Under it, the Stats card: the model's counts and the readout (see index.html). Both cards
   // start closed.
   const statsCard = new GUI({ title: 'Stats', container: cards });
@@ -1643,7 +1649,9 @@ async function start() {
   };
   // The model lifted off the ground, or set down on it again (see LIFTED): the solver is made
   // afresh with it so, posed as the model now is, with the same parts frozen. Kept in the address.
+  let rowLifts = false; // the control set by a row (see prepareRow), not by hand
   const liftedControl = gui.add(settings, 'lifted').name('Lift off the ground').onChange((on: boolean) => {
+    liftedByRow = on && rowLifts;
     lifted = on;
     const was = kin;
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
@@ -1668,6 +1676,15 @@ async function start() {
   // that drives (the 42100's tracks) is followed as the frame was.
   followedMiddle = ldrawSpace.worldToLocal(new Box3().setFromObject(model).getCenter(new Vector3())); // LDraw coordinates
   const frameMiddleNow = () => followedNow(true);
+  // The camera moved by `moved` with the model's middle, and the grid kept under the model, moved in
+  // whole grid squares so it looks endless and its lines still slide past.
+  const follow = (moved: Vector3) => {
+    camera.position.add(moved);
+    controls.target.add(moved);
+    const { cell, home } = grid.userData;
+    grid.position.x = home.x + Math.round((controls.target.x - home.x) / cell) * cell;
+    grid.position.z = home.z + Math.round((controls.target.z - home.z) / cell) * cell;
+  };
   // A cylinder a lever's place drives that friction pins hold still (the 8464's boom cylinders,
   // fused to the frame by p131 and p143): its pins found by trial and freed as its drive starts, as
   // the check frees them for a lever function (see pinsForDrive), once for each cylinder.
@@ -1697,14 +1714,7 @@ async function start() {
     if (!interaction.motorRunning()) return;
     const before = frameMiddleNow();
     interaction.runMotor(seconds);
-    const moved = frameMiddleNow().sub(before);
-    camera.position.add(moved);
-    controls.target.add(moved);
-    // Keep the grid under the model, moving it in whole grid squares so it looks endless and
-    // its lines still slide past.
-    const { cell, home } = grid.userData;
-    grid.position.x = home.x + Math.round((controls.target.x - home.x) / cell) * cell;
-    grid.position.z = home.z + Math.round((controls.target.z - home.z) / cell) * cell;
+    follow(frameMiddleNow().sub(before));
   };
   showPoses();
 
@@ -1717,14 +1727,24 @@ async function start() {
     controls.update();
   };
   // The model back as loaded, with nothing turning and what the Mechanisms card set put back; the
-  // camera left where it is (Reset puts it back too).
-  resetModel = () => {
+  // camera left where it is (Reset puts it back too). Where `stay`, the model stays where it now
+  // stands on the ground (see alongTheGround), and what is left of its middle's move (a model that
+  // had tipped, now upright as loaded) the camera follows, as it follows the model while a part is
+  // kept turning, so the model's middle stays where it was on the screen. Play on another row of the
+  // Mechanisms card puts the model back as loaded (decision 716): it went back to where it loaded
+  // while the camera stayed where it had followed the model to, and the model went off the screen
+  // (Erik's reports of 2026-12-12: the 42039's V8's row rolled the car 690 LDU, and Play on its
+  // steering's row put it at the screen's edge; the 42063's fork steering tipped the motorbike,
+  // the camera following its middle 170 LDU, and Play on its swing arm's row stood it up again
+  // where it loaded).
+  resetModel = (stay = false) => {
+    const was = stay ? kin.poses[kin.standingBody(0)].clone() : null;
+    const middleWas = followedNow(true);
     interaction.stopMotor();
     undoCardSettings();
     clearFocus();
     turns.length = 0;
     showTurns();
-    grid.position.copy(grid.userData.home);
     partObjects.forEach((obj, i) => {
       obj.matrix.copy(loadedMatrices[i]);
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
@@ -1744,6 +1764,10 @@ async function start() {
     slidMoved = false;
     showSlid();
     read(startParts);
+    if (was) {
+      kin.carry(alongTheGround(was, kin.poses[kin.standingBody(0)]));
+      follow(followedNow(true).sub(middleWas));
+    } else grid.position.copy(grid.userData.home);
     showPoses();
   };
   const unfreezeAll = () => {
@@ -1793,10 +1817,12 @@ async function start() {
   // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
   // else null.
   const prepareRow = (row: PanelRow): Promise<boolean> | null => {
-    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel();
+    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel(true);
     cardSet.row = row.n;
     if (row.lifted && !lifted) {
+      rowLifts = true;
       liftedControl.setValue(true);
+      rowLifts = false;
       cardSet.lifted = true;
     }
     for (const part of row.held ?? []) {
@@ -1963,6 +1989,28 @@ async function start() {
   showFrozen();
 }
 
+// The model file's text (packed/omr/ or models/), read beside the packed file the loader draws: its
+// lines are what the loader's parts are matched with (see loadedLines). An answer that is not the
+// model (an error page, an empty body: no line of a part) is asked for again, from the server, after
+// each wait, then the page says so. Taken as it came, it gave no lines at all, and Erik's 8032 once
+// stopped with "The loader made 67 parts and shapes, of which 0 match the model's lines; from
+// 3795.dat on, none do" (2026-12-12): the 8032's packed file has 67 lines, the first 3795.dat.
+async function modelFile(url: string, waits = [500, 1500]): Promise<string> {
+  let why = '';
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const answer = await fetch(url, attempt ? { cache: 'reload' } : undefined);
+      const text = await answer.text();
+      if (answer.ok && /^\s*1\s/m.test(text)) return text;
+      why = answer.ok ? 'it has no parts' : `the site answered ${answer.status}`;
+    } catch (err) {
+      why = (err as Error).message;
+    }
+    if (attempt >= waits.length) throw new Error(`Couldn't read the model's file after ${attempt + 1} tries (${why}); loading the page again may work`);
+    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+  }
+}
+
 // Point the camera at the model from above and to one side, and put a grid on the ground
 // (or under the model, if nothing touches the ground).
 // Returns the grid.
@@ -2119,6 +2167,8 @@ const filePicker = document.getElementById('file') as HTMLInputElement;
 // the next model has its own.
 function openModel(set: (params: URLSearchParams) => void) {
   for (const name of ['model', 'file', 'scrub', 'turn', 'free', 'autospin', 'show', 'rpm']) params.delete(name);
+  // Nor a lift a row of the card asked for: it was that row's (see liftedByRow).
+  if (liftedByRow) params.delete('lifted');
   set(params);
   window.location.search = address();
 }
