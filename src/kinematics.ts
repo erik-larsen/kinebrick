@@ -4249,6 +4249,31 @@ export class Kinematics {
     });
   }
 
+  // The free motions (as freeMotions: the same ones, in the same order), each as `body`'s six entries
+  // alone: what a point on it does under each, without each whole motion vector made from the tree
+  // basis (fromBasis). The sums are fromBasis's own, in its order, so the entries are the same to
+  // the last digit. A press asks this of the grabbed body for each hold it tries (see pointDirections):
+  // made whole, the 8110 Unimog's 646 motions of 669 bodies took 40 of a frame press's 75 s.
+  freeMotionsOfBody(body: number): number[][] {
+    this.syncHeldColumns();
+    return this.nearOrigin((toModel) => {
+      const basis = this.treeBasis();
+      const support = supportOf(basis);
+      const n = 6 * this.bodyCount;
+      return this.freeMotionsInBasis().map((z) => {
+        const whole = new Array(n).fill(0);
+        for (let k = 0; k < 6; k++) {
+          const r = 6 * body + k;
+          let sum = 0;
+          for (const c of support[r]) sum += basis[r][c] * z[c];
+          whole[r] = sum;
+        }
+        const out = toModel(whole);
+        return out.slice(6 * body, 6 * body + 6);
+      });
+    });
+  }
+
   // The free motions, in the tree basis's coordinates (see treeBasis), far fewer than a motion
   // vector's: the basis is orthonormal, so lengths and angles there are the motions' own, and
   // only the motions a caller ends up with need turning back into motion vectors.
@@ -4290,7 +4315,7 @@ export class Kinematics {
     const n = 6 * this.bodyCount;
     const basis = this.treeBasis();
     const q = basis[0].length;
-    const rows = inBasis(this.buildEquations(null, slip, true), basis);
+    const equations = this.buildEquations(null, slip, true);
     this.scrubNeeded = null;
     this.leastScrub = 0;
     this.slipRows = [];
@@ -4315,15 +4340,30 @@ export class Kinematics {
       basis,
     );
     const springs = grounded ? inBasis(this.springRows(), basis) : [];
-    const every = grounded ? [...rows, ...sideways, ...travel, ...lift, ...rise, ...springs, ...frameStill] : rows;
-    const tied: number[] = [];
-    const free: number[] = [];
-    for (let c = 0; c < q; c++) (every.some((row) => Math.abs(row[c]) >= RANK_TOLERANCE) ? tied : free).push(c);
     // While a drag's holds are chosen, a question that holds more than one asked before is worked
-    // from that one's null spaces (see nullKept, grownNull), on the coordinates some row ties.
+    // from that one's null spaces (see nullKept, grownNull), on the coordinates some row ties: the
+    // kept answer's and those its holds' rows since tie, as no other row changes while they are chosen
+    // (the whole model's rows are then neither turned into the tree basis nor looked over).
     const keep = this.drag.choosingHolds && Kinematics.holdNull;
     const key = keep ? this.nullKey() : '';
-    const known = keep ? this.nullGrown(key, basis, tied, rows, springs, frameStill, grounded) : null;
+    const grown = keep ? this.nullGrown(key, basis, q) : null;
+    let rows: number[][] = [];
+    let tied: number[];
+    if (grown) tied = grown.tied;
+    else {
+      rows = inBasis(equations, basis);
+      const every = grounded ? [...rows, ...sideways, ...travel, ...lift, ...rise, ...springs, ...frameStill] : rows;
+      tied = [];
+      for (let c = 0; c < q; c++) if (every.some((row) => Math.abs(row[c]) >= RANK_TOLERANCE)) tied.push(c);
+    }
+    const tiedSet = new Set(tied);
+    const free: number[] = [];
+    for (let c = 0; c < q; c++) if (!tiedSet.has(c)) free.push(c);
+    const known = grown ? grown.spaces : null;
+    if (grown && Kinematics.nullCheck) {
+      const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
+      this.nullCompare(grown.spaces, on(inBasis(equations, basis)), on(springs), on(frameStill), grounded, tied.length);
+    }
     const raw: Partial<NullSpaces> = {};
     if (free.length === 0) {
       const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw);
@@ -4395,23 +4435,26 @@ export class Kinematics {
     this.nullKept = [entry, ...bases, ...others].slice(0, NULL_KEPT);
   }
 
-  // The three null spaces (see freeMotionsOf) on the coordinates `tied`, from the kept answer with
-  // the most of these holds and none other: its null spaces, on its own tied coordinates, taken onto
-  // these (a coordinate tied only now, by a hold's rows, free till then, joins as its own motion),
-  // and grown by the holds' rows since (see grownNull). Null where none is kept, or a rank there is
+  // The three null spaces (see freeMotionsOf) and the coordinates some row ties, from the kept answer
+  // with the most of these holds and none other: its tied coordinates and those its holds' rows since
+  // tie; its null spaces taken onto these (a coordinate tied only now, free till then, joins as its
+  // own motion), and grown by those rows (see grownNull). Null where none is kept, or a rank there is
   // unclear (then the rows are taken apart afresh).
-  private nullGrown(key: string, basis: number[][], tied: number[], rows: number[][], springs: number[][], frameStill: number[][], grounded: boolean): NullSpaces | null {
+  private nullGrown(key: string, basis: number[][], q: number): { tied: number[]; spaces: NullSpaces } | null {
     const held = this.drag.held;
     const toFrame = this.drag.heldToFrame;
     const within = (a: Set<number>, b: Set<number>) => [...a].every((x) => b.has(x));
-    const at = new Map(tied.map((c, i) => [c, i]));
-    const base = this.nullKept.filter((e) => e.key === key && within(e.held, held) && within(e.toFrame, toFrame) && e.tied.every((c) => at.has(c))).sort((a, b) => b.held.size + b.toFrame.size - a.held.size - a.toFrame.size)[0];
+    const base = this.nullKept.filter((e) => e.key === key && within(e.held, held) && within(e.toFrame, toFrame)).sort((a, b) => b.held.size + b.toFrame.size - a.held.size - a.toFrame.size)[0];
     if (!base) return null;
     const added = new Set([...held].filter((b) => !base.held.has(b)));
     const addedToFrame = new Set([...toFrame].filter((b) => !base.toFrame.has(b)));
-    const h = inBasis(holdRows(this, added, addedToFrame), basis).map((row) => tied.map((c) => row[c]));
+    const hFull = inBasis(holdRows(this, added, addedToFrame), basis);
     const was = new Set(base.tied);
-    const fresh = tied.filter((c) => !was.has(c));
+    const fresh: number[] = [];
+    for (let c = 0; c < q; c++) if (!was.has(c) && hFull.some((row) => Math.abs(row[c]) >= RANK_TOLERANCE)) fresh.push(c);
+    const tied = [...base.tied, ...fresh].sort((a, b) => a - b);
+    const at = new Map(tied.map((c, i) => [c, i]));
+    const h = hFull.map((row) => tied.map((c) => row[c]));
     // Its motions onto these coordinates, and a unit motion for each coordinate tied only now.
     const onto = (list: number[][]) => [
       ...list.map((z) => {
@@ -4433,12 +4476,7 @@ export class Kinematics {
       Kinematics.nullCounts.unclear++;
       return null;
     }
-    const spaces = { motions, onSprings, parked };
-    if (Kinematics.nullCheck) {
-      const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
-      this.nullCompare(spaces, on(rows), on(springs), on(frameStill), grounded, tied.length);
-    }
-    return spaces;
+    return { tied, spaces: { motions, onSprings, parked } };
   }
 
   // With nullCheck: each grown null space against the one taken apart afresh, their dimensions and
