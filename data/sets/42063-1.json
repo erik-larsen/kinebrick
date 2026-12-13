@@ -18,6 +18,7 @@
     "functions": [
       {
         "does": "The handlebars steer the front wheel: the whole front fork turns with them.",
+        "lifted": true,
         "mechanisms": [
           "fork-steering"
         ],
@@ -60,7 +61,7 @@
       {
         "does": "The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall.",
         "mechanisms": [
-          "telelever"
+          "telelever: front"
         ],
         "source": "book: page 107 (the arrow along the front fork)",
         "control": "p157 57515",
@@ -77,7 +78,7 @@
       {
         "does": "The rear wheel has suspension: it rides on a swing arm pivoted under the seat, with a shock absorber between the swing arm and the frame.",
         "mechanisms": [
-          "swing-arm"
+          "swing-arm: rear"
         ],
         "source": "book: page 107 (the arrow at the rear shock absorber)",
         "control": "p72 14720",
@@ -112,21 +113,25 @@
     ]
   },
   "generated": {
-    "commit": "04a55b20",
+    "commit": "e7faa343",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-12",
-    "seconds": 9,
+    "date": "2026-12-13",
+    "seconds": 15,
     "counts": {
       "works": 5,
-      "not back": 3,
+      "not back": 1,
       "torn": 1,
-      "moved whole": 2,
       "skipped": 2
     },
-    "loose": [
-      "p335 11957",
-      "p388 11957"
-    ],
+    "loose": [],
+    "errata": {
+      "applied": [
+        "front-tyre-on-its-rim",
+        "rear-tyre-on-its-rim"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -143,80 +148,79 @@
         "rates": [
           {
             "p386 88517": [
-              1.01,
-              0.000916
+              1,
+              0.155
             ],
             "p345 32278": [
               1,
               44.7
             ],
             "p142 32526": [
-              9.04e-7,
-              3.9e-11
+              0,
+              7.03e-48
             ]
           },
           {
             "p386 88517": [
-              1.01,
-              0.000916
+              1,
+              0.155
             ],
             "p345 32278": [
               1,
               44.7
             ],
             "p142 32526": [
-              0.00000102,
-              3.56e-11
+              0,
+              7.03e-48
             ]
           }
         ],
         "back": [
           [
             [
-              2.98,
-              0.36
+              2.11,
+              1.06
             ],
             [
-              1.76,
-              7.5
+              0.02,
+              0
             ]
           ],
           [
             [
-              1.89,
-              0.75
+              0.02,
+              0
             ],
             [
-              3.02,
-              0.36
+              2.11,
+              1.06
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.07,
-              0.04
+              2.11,
+              1.06
             ],
             [
-              1.02,
-              2.43
+              0.02,
+              0
             ]
           ],
           [
             [
-              1.19,
-              0.61
+              0.02,
+              0
             ],
             [
-              0.07,
-              0.04
+              2.11,
+              1.06
             ]
           ]
         ],
         "strayed": [
-          "p471 24116",
-          "p196 32054",
+          "p423 32054",
           "p422 32054"
         ],
         "stop": [
@@ -273,7 +277,7 @@
             0.37
           ]
         ],
-        "seconds": 3.4
+        "seconds": 4.2
       },
       {
         "result": "works",
@@ -287,22 +291,22 @@
           {
             "p83 6589": [
               1.67,
-              6.91e-13
+              2.55e-13
             ],
             "p23 32269": [
               1.67,
-              3.89e-13
+              3.17e-13
             ],
             "p64 2853": [
               2.78,
-              5.05e-13
+              4.6e-13
             ],
             "p67 2851": [
-              5.62e-8,
+              0,
               15.9
             ],
             "p68 2851": [
-              8.43e-8,
+              0,
               17.1
             ]
           }
@@ -310,31 +314,28 @@
         "back": [
           [
             [
-              0.29,
-              0.03
+              0,
+              0
             ],
             [
-              0.64,
-              0.2
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.04,
+              0,
               0
             ],
             [
-              0.03,
+              0,
               0
             ]
           ]
         ],
-        "strayed": [
-          "p471 24116"
-        ],
-        "seconds": 1.9
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -350,31 +351,28 @@
         "back": [
           [
             [
-              0.7,
-              0.59
+              0,
+              0
             ],
             [
-              0.4,
-              0.41
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.1,
-              0.58
+              0,
+              0
             ],
             [
-              0.07,
-              0.4
+              0,
+              0
             ]
           ]
         ],
-        "strayed": [
-          "p471 24116"
-        ],
-        "seconds": 1.7
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -433,7 +431,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.1
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -502,7 +500,7 @@
             0.17
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.8
       },
       {
         "result": "skipped",
@@ -513,13 +511,13 @@
         "seconds": 0
       }
     ],
-    "peak": 762,
+    "peak": 607,
     "replay": {
-      "code": "93d5393a1014e14a73d5a04255d016ebec523dce43d1e54568b5bd19212db706",
+      "code": "496d4b2c7a17e72f1f69f78b7fd2b968ba134a7d2a9dbec8f0f2e641a369ee0d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3ced9000d077302183e1d61b42a91af0f7fea0c2f1e5e0002471e8c783726c93"
+      "readings": "7f9dee0e68becac928729c20849f2bf066f0fd4ad33d4dd0ed5c6a75eca686ee"
     }
   }
 }

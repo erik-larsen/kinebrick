@@ -26,6 +26,13 @@ describe('errata', () => {
     expect(at(text, 1)).toEqual([40, 8, 0]);
   });
 
+  it('put the right part in a line that names the wrong one, which keeps its number and place (the 42022)', () => {
+    const { text, applied } = applyErrata(MODEL, errata([{ id: 'r', what: 'move', file: 'sub.ldr', line: '1 2 40 0 0 1 0 0 0 1 0 0 0 1 3004.dat', part: 'p1 3004', name: '3010.dat', evidence: '', signedOff: signed }]), false, (n) => parseModel(MODEL).parts[n]?.name);
+    expect(applied).toEqual(['r']);
+    expect(names(text)).toEqual(['3003.dat', '3010.dat', '3001.dat']);
+    expect(at(text, 1)).toEqual(at(MODEL, 1));
+  });
+
   it("move a path's point and cap by their posOri, the rest of the line as it was (decision 524)", () => {
     const point = '0 !LDCAD PATH_POINT [type=bezier] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20]';
     const cap = '0 !LDCAD PATH_CAP [group=start] [color=16] [posOri=0 0 0 1 0 0 0 0 1 0 -1 0] [part=165.dat] [extraLen=8mm]';

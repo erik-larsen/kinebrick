@@ -1,4 +1,4 @@
-# Sprung live axle
+# Sprung live axle suspension
 
 A rigid axle hung on shock absorbers and links, free to tilt and rise. (Suspension.)
 
