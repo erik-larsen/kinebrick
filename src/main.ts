@@ -527,7 +527,7 @@ async function start() {
     missingFiles = result.missing;
     load = () => new Promise((resolve, reject) => loader.parse(result.text, resolve, reject));
   } else {
-    modelText = await (await fetch(MODEL_URL)).text();
+    modelText = await modelFile(MODEL_URL);
     packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
     // A set packed from the OMR's own file is read with the table of the whole library, as its file
     // is read above and by every check and test: data/connections.json holds only the parts of the
@@ -1978,6 +1978,28 @@ async function start() {
   }
   unfreezeButton = gui.add({ unfreezeAll }, 'unfreezeAll').name('Unfreeze all');
   showFrozen();
+}
+
+// The model file's text (packed/omr/ or models/), read beside the packed file the loader draws: its
+// lines are what the loader's parts are matched with (see loadedLines). An answer that is not the
+// model (an error page, an empty body: no line of a part) is asked for again, from the server, after
+// each wait, then the page says so. Taken as it came, it gave no lines at all, and Erik's 8032 once
+// stopped with "The loader made 67 parts and shapes, of which 0 match the model's lines; from
+// 3795.dat on, none do" (2026-12-12): the 8032's packed file has 67 lines, the first 3795.dat.
+async function modelFile(url: string, waits = [500, 1500]): Promise<string> {
+  let why = '';
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const answer = await fetch(url, attempt ? { cache: 'reload' } : undefined);
+      const text = await answer.text();
+      if (answer.ok && /^\s*1\s/m.test(text)) return text;
+      why = answer.ok ? 'it has no parts' : `the site answered ${answer.status}`;
+    } catch (err) {
+      why = (err as Error).message;
+    }
+    if (attempt >= waits.length) throw new Error(`Couldn't read the model's file after ${attempt + 1} tries (${why}); loading the page again may work`);
+    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+  }
 }
 
 // Point the camera at the model from above and to one side, and put a grid on the ground
