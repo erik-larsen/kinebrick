@@ -628,6 +628,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42006-1](#42006-1-grab-shaft-driver-into-cup-p433) | grab-shaft-driver-into-cup-p433 | moves `32209.dat` (in `42006 - 42006.L3B.ldr`) to 7.094692 -360.611504 -263.465767, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42006-1](#42006-1-grab-shaft-driver-into-cup-p434) | grab-shaft-driver-into-cup-p434 | moves `62520.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42006-1](#42006-1-grab-shaft-driver-into-cup-p436) | grab-shaft-driver-into-cup-p436 | moves `62519.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42022-1](#42022-1-right-rear-tyre-is-the-large-one) | right-rear-tyre-is-the-large-one | moves `44309.dat` (in `42022 - Sub 06.ldr`) to where it was | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42038-1](#42038-1-rear-left-tread-on-its-unit) | rear-left-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to -165 161.666 300.4165 | Signed off by Erik, 2026-11-18 |
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
@@ -3212,6 +3213,20 @@ In `42006 - 42006.L3B.ldr` (p436 62519), the line
 ```
 
 is read with its part at 1 -408.715 -303.689, turned to 0.994141 0.00096 0.108085 -0.043053 0.920732 0.387811 -0.099144 -0.390192 0.91538.
+
+### 42022-1: right-rear-tyre-is-the-large-one
+
+Signed off by orchestrator (decision 424), 2026-12-12.
+
+The rear wheels: booklet 2, page 74, step 56 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094195.pdf#page=74) fits two large tyres at the rear and two small ones at the front, and the parts list on page 75 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094195.pdf#page=75) has 2x 4184286 and 2x 6055626. The model file has one large tyre 15413 (p137, left rear) and three small 44309: the right rear tyre p190 is drawn as 44309. Radii from the shapes: 15413 61.8 LDU, 44309 54.0. As drawn, the car stands on three tyres, leaning 2.2 degrees, the left front wheel (p214, its tyre p217) 6.8 LDU off the ground, and that wheel doesn't turn when the car rolls (Erik's report of 2026-12-12: the right front wheel, as he saw it, not turning while the three others do, under Free wheels and under the V6). The line's part is changed to 15413.dat, in its place and orientation as drawn.
+
+In `42022 - Sub 06.ldr` (p190 44309), the line
+
+```
+1 256 60 0 -80 -0.383 -0.924 0 -0.924 0.383 0 0 0 -1 44309.dat
+```
+
+is read with its part at undefined.
 
 ### 42038-1: rear-left-tread-on-its-unit
 
