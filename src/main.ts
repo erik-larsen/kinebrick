@@ -196,6 +196,11 @@ const SCRUB_PARAM = percent(params.get('scrub'));
 // ?lifted=1: the model lifted off the ground, as held in the hand (see Options.lifted in
 // kinematics.ts). Set with the "Lift off the ground" option too.
 const LIFTED = params.get('lifted') === '1';
+// Whether the model is lifted because a row of the Mechanisms card asked for it, not by the user's
+// own tick of "Lift off the ground": then it is the row's, and a model picked next opens on the
+// ground (Erik's report of 2026-12-12: the 42063's lifted rows left the 42071 he opened next lifted,
+// and its free wheels turned one wheel only).
+let liftedByRow = false;
 // The air (decision 513; on by default since decision 574): each pneumatic cylinder that its air
 // holds with the valves' levers where they stand is held so, and a valve's lever down or up drives
 // the cylinders its place feeds (see AirPlay). The set's pairings of hoseless ports are not read
@@ -1644,7 +1649,9 @@ async function start() {
   };
   // The model lifted off the ground, or set down on it again (see LIFTED): the solver is made
   // afresh with it so, posed as the model now is, with the same parts frozen. Kept in the address.
+  let rowLifts = false; // the control set by a row (see prepareRow), not by hand
   const liftedControl = gui.add(settings, 'lifted').name('Lift off the ground').onChange((on: boolean) => {
+    liftedByRow = on && rowLifts;
     lifted = on;
     const was = kin;
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
@@ -1813,7 +1820,9 @@ async function start() {
     if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel(true);
     cardSet.row = row.n;
     if (row.lifted && !lifted) {
+      rowLifts = true;
       liftedControl.setValue(true);
+      rowLifts = false;
       cardSet.lifted = true;
     }
     for (const part of row.held ?? []) {
@@ -2158,6 +2167,8 @@ const filePicker = document.getElementById('file') as HTMLInputElement;
 // the next model has its own.
 function openModel(set: (params: URLSearchParams) => void) {
   for (const name of ['model', 'file', 'scrub', 'turn', 'free', 'autospin', 'show', 'rpm']) params.delete(name);
+  // Nor a lift a row of the card asked for: it was that row's (see liftedByRow).
+  if (liftedByRow) params.delete('lifted');
   set(params);
   window.location.search = address();
 }
