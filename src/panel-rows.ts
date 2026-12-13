@@ -54,6 +54,11 @@ export type PanelRow = {
   // p3789, held to the superstructure by its links' pins, slewed the superstructure and never moved
   // against the cab. Named, not searched for: the search on a cold helper took the 42082 longer
   // than the panel test waits, and the door stood still in the first of its two runs.
+  // Where the check pressed no Shift, the pins it freed for the function's drags (its record's
+  // `freedFor`), as the sweep's drag asks for them: the 42004's backhoe boom pivots on the friction
+  // pin p153, read rigid, so its crank, links and boom made a locked triangle, and Play turned the
+  // knob in the loop's play only (p159 1.1 LDU, where the drag, its pin freed, moved it 20.5). Where
+  // the check pressed Shift, its `shiftPressed` alone, as before: the function came out so.
   shift?: number[];
   // The check worked the control by a push, as the viewer's pointer would (its record's `pushed`):
   // Play keeps the push, and `way` gives only the push's direction, not a turn of the joint (ruled
@@ -82,7 +87,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -169,6 +174,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (frozen.length) row.held = frozen;
     if (fn.lifted) row.lifted = true;
     if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
+    else if (results[i]?.freedFor?.length) row.shift = [...new Set(results[i].freedFor!.map((f) => Number(/^p(\d+)/.exec(f.pin)?.[1])).filter((p) => Number.isInteger(p)))];
     // Pushed only where no collision met the control at once (a collisionStops entry of the first
     // control turned 0 when its parts met): there the viewer's push drags the wrong bodies or does not
     // start, and the joint turned plays (2026-12-11, quiet machine: the 42055 fn9, 42062 fn7 and 42106

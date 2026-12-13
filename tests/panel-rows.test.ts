@@ -32,8 +32,11 @@ describe('the Mechanisms panel rows', () => {
           expect(row.lifted ?? false).toBe(fn.lifted ?? false);
           expect(!!row.held).toBe(!!fn.held);
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
-          // Shift pressed on the control first where the check pressed it (its `shiftPressed`).
-          expect(row.shift ?? []).toEqual(record.generated?.functions?.[row.n - 1]?.shiftPressed ?? []);
+          // Shift pressed on the control first where the check pressed it (its `shiftPressed`); else
+          // the pins the check freed for the function's drags (its `freedFor`), by part number.
+          const checked = record.generated?.functions?.[row.n - 1];
+          const freedFor = [...new Set((checked?.freedFor ?? []).map((f: { pin: string }) => Number(f.pin.split(' ')[0].slice(1))))];
+          expect(row.shift ?? []).toEqual(checked?.shiftPressed?.length ? checked.shiftPressed : freedFor);
           // Pushed on Play where the check pushed it.
           const result = record.generated?.functions?.[row.n - 1];
           expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0));
