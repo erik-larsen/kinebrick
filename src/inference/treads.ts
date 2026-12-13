@@ -155,12 +155,19 @@ export function findTreads(cyls: WorldCylinder[], bodyOf: number[], roles: strin
 const BARE_LEAST = 8;
 const BARE_SECTORS = 12;
 const BARE_SPREAD = 0.4;
+// How far from level a bare wheel's axle may lean (the sine of the angle, LDraw's y being upright).
+const BARE_LEVEL = 0.3;
+// How far above the ground's level (LDU) a bare wheel's lowest point may be and still bear on it.
+const BARE_GROUND = 2;
 export function bareWheelTreads(parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, treads: Tread[], frames: Set<number>): Tread[] {
   const out: Tread[] = [];
   const withTread = new Set(treads.map((t) => t.body));
   joints.forEach((j) => {
     if (j.kind !== 'revolute') return;
     const dir = new Vector3().subVectors(j.to, j.from).normalize();
+    // A wheel rolls on a level axle: a round part on an upright one (a turntable lying flat near the
+    // ground) is not one.
+    if (Math.abs(dir.y) > BARE_LEVEL) return;
     for (const body of [j.bodyA, j.bodyB]) {
       if (frames.has(body) || withTread.has(body)) continue;
       let best: Tread | null = null;
@@ -184,5 +191,11 @@ export function bareWheelTreads(parts: PlacedPart[], bodyOf: number[], joints: J
       }
     }
   });
-  return out;
+  // Only those that reach the ground's level: as low as the lowest tread, or with no tread, the lowest
+  // of them (LDraw's y down), within BARE_GROUND. A tread is never held in a drag (rolling is its
+  // job, see holdWhatTheDragDoesntNeed): made of every gear and pulley higher up, they were left free,
+  // and the push's mix gave them shares (the 42026 pushed 4.8 LDU, where 926 before).
+  const lowest = (t: Tread) => t.center.y + t.radius * Math.sqrt(Math.max(0, 1 - t.axis.y ** 2));
+  const ground = Math.max(...(treads.length ? treads : out).map(lowest));
+  return out.filter((t) => lowest(t) >= ground - BARE_GROUND);
 }

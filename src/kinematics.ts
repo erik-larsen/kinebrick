@@ -6031,7 +6031,9 @@ export class Kinematics {
     const angles = own < 0 ? this.jointAngles.slice() : [];
     const wheels = new Set(this.mech.treads.map((t) => t.body));
     let strays: number[] = [];
-    const heldBefore = new Set(this.drag.held);
+    // The bodies held for a stray share, taken off again after; nothing else of the drag's holds is
+    // touched (a step may choose them afresh: see tests/push-rehold).
+    const added: number[] = [];
     try {
       for (let tries = 0; ; tries++) {
         let past: number[] = [];
@@ -6056,12 +6058,15 @@ export class Kinematics {
         if ((past.length === 0 && strays.length === 0) || tries >= PUSH_END_HOLDS) return first;
         held.push(...past);
         this.pushHeld = new Set(held);
-        for (const b of strays) this.drag.held.add(b);
+        for (const b of strays) if (!this.drag.held.has(b)) {
+          this.drag.held.add(b);
+          added.push(b);
+        }
         strays = [];
       }
     } finally {
       this.pushHeld = new Set();
-      this.drag.held = heldBefore;
+      for (const b of added) this.drag.held.delete(b);
     }
   }
 
