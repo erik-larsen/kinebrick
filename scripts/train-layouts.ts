@@ -34,7 +34,7 @@ import { buildTrack, layOutTrack, railPieces, Track, trackPiece } from '../src/t
 import { ALIGN_TOLERANCE, ANGLE_TOLERANCE } from '../src/inference/shared.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
-import { trainFunctions } from './train-checks.ts';
+import { type TrainFunction, trainFunctions } from './train-checks.ts';
 
 const CSV = 'models/train-sets.csv';
 // The sleepers that single rails (see railPieces) lie on: taken out with them where a layout is
@@ -1169,6 +1169,9 @@ async function makeModel(set: string, name: string, source: string, add: string[
   // wheelset's middle (decision 577), kept, so that a change to the setting shows in the record.
   const offLine = await offLineOf(out);
   if (state) for (const f of functions) if (f.kind === 'run') f.does += `: ${state.does}`;
+  // A function of no train kind (a crossing's barrier, a crane on a wagon: gap 8 of decision 451) is
+  // written by hand, from the booklet, and kept after the train's own.
+  functions.push(...((was.curated?.functions ?? []) as TrainFunction[]).filter((f) => !f.kind));
   writeFileSync(json, JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}), ...(offLine !== null ? { offLine } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n');
   console.log(`${out}: ${laid ? 'laid out' : 'layout made'}, ${known.length + add.length} track pieces, ${made.trains} trains, ${made.moved} lines moved, ${functions.length} functions`);
 }

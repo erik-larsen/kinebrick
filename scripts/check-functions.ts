@@ -2442,12 +2442,25 @@ async function codeDigest(): Promise<string> {
   return digestOf([process.version, text]);
 }
 
+// A train layout: its train's own functions by the train check (see train-checks.ts), the others
+// (`mechanisms`, by their places in its list) as a set's are; their results in the list's order.
+async function checkTrainLayout(set: { set?: string; curated: { model: string; functions: (Fn & { kind?: string })[] }; generated?: { functions?: Checked[] } }, mechanisms: number[]) {
+  const own = set.curated.functions.flatMap((fn, i) => (mechanisms.includes(i) ? [] : [{ fn, i }]));
+  const train = await checkTrainSet({ ...set, curated: { ...set.curated, functions: own.map(({ fn }) => fn) as Parameters<typeof checkTrainSet>[0]['curated']['functions'] } });
+  if (!mechanisms.length) return train;
+  const others = await check({ ...set, curated: { ...set.curated, functions: mechanisms.map((i) => set.curated.functions[i]) }, generated: { functions: mechanisms.map((i) => set.generated?.functions?.[i]).filter((f): f is Checked => !!f) } });
+  const functions: Checked[] = [];
+  own.forEach(({ i }, k) => (functions[i] = train.functions[k] as Checked));
+  mechanisms.forEach((i, k) => (functions[i] = others.functions[k]));
+  return { ...others, counts: countsOf(functions), loose: train.loose, functions };
+}
+
 // Reads a set's models' shapes and kept collision pairs, as a process checking the set needs them.
 async function prepare(set: { curated: { model: string; functions: Fn[] } }, trainSet = false) {
   // Read as the viewer reads the model: a set's file with its signed errata, which may add parts.
   // A train set reads its model and shapes itself (see checkTrainSet).
   if (!trainSet && (locks || stopsReport || collide)) for (const m of new Set<string>([set.curated.model, ...set.curated.functions.flatMap((fn: Fn) => (fn.model ? [fn.model] : []))])) {
-    const read = readParts(m, m.startsWith('omr/'));
+    const read = readParts(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1');
     const shapes = await partShapes(m, read.text, read.parts);
     shapesOf.set(m, shapes);
     // The parts with no shape, each with its reason, so none goes without its collision test unseen;
@@ -2470,9 +2483,14 @@ if (replayAt >= 0) {
 } else if (one >= 0) {
   const set = JSON.parse(readFileSync(args[one + 1], 'utf-8'));
   const trainSet = args[one + 1].startsWith(join('data', 'trains'));
-  await prepare(set, trainSet);
+  // A train layout's functions of no train kind (a crossing's barrier, a crane on a wagon: gap 8 of
+  // decision 451) are checked as a set's are, its model read as the train check reads it (as an
+  // OMR file is, with the whole library's table), and put back among the train's own in the list's order.
+  const mechanisms: number[] = trainSet ? set.curated.functions.flatMap((fn: { kind?: string }, i: number) => (fn.kind ? [] : [i])) : [];
+  if (mechanisms.length) process.env.KINEBRICK_AS_OMR = '1';
+  await prepare(set, trainSet && !mechanisms.length);
   const onlyAt = args.indexOf('--only'); // (internal) only this function, by its place in the list
-  const found = trainSet ? await checkTrainSet(set) : await check(set, onlyAt >= 0 ? Number(args[onlyAt + 1]) : null);
+  const found = trainSet ? await checkTrainLayout(set, mechanisms) : await check(set, onlyAt >= 0 ? Number(args[onlyAt + 1]) : null);
   // With the most memory it took (see check-pool.ts), for the next run to expect. Let the output
   // drain before the process ends: a pipe takes it in pieces.
   process.stdout.write(JSON.stringify({ ...found, peak: peakMb() }), () => process.exit(0));
