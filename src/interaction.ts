@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { rollsAlong, aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -1840,6 +1840,16 @@ export function setUpInteraction(s: InteractionSetup) {
     });
   }
 
+  // The way a model rolls, level (a unit vector, at right angles to its first ground tyre's axle), where
+  // `body` is the body it stands on and it stands on tyres or tracks, not lifted; else null.
+  function rollingWay(body: number): Vector3 | null {
+    if (!s.kin.contactTreads.length || s.kin.options.lifted || body !== s.kin.standingBody(0)) return null;
+    const tread = s.mech.treads[s.kin.contactTreads[0]];
+    const axis = tread.axis.clone().transformDirection(s.kin.poses[tread.body]);
+    const forward = new Vector3(0, 1, 0).cross(axis);
+    return forward.length() > 1e-6 ? forward.normalize() : null;
+  }
+
   // Takes the part under a press that is still down again, where the pointer now is, with the
   // mechanism as it now stands: whether there was a part to take. Where the part first pressed and
   // the point grabbed on it (`part`, `grab`, as built) are given, that part at that point, where it
@@ -1928,7 +1938,16 @@ export function setUpInteraction(s: InteractionSetup) {
           wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
         } else {
           const directions = grabDirections(d);
-          if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
+          // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
+          // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
+          // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
+          // point stayed, they were free, a share of each step's mix of free motions turned them, and
+          // over a stroke they drifted till two parts met (the locomotion gate of 2026-12-14: the
+          // 42050's steering knuckle 0.41 rad, the 42029's and 42000's suspension, 36 sets).
+          const forward = rollingWay(body);
+          const g = grabPoint(d);
+          if (directions > 0 && forward && rollsAlong(s.kin, body, g, forward)) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => rollsAlong(s.kin, body, grabPoint(d), forward));
+          else if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
         }
         canMove = moves();
         return canMove || wormLocked;
