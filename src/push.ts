@@ -19,11 +19,14 @@ import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 // knob, slid up its axle, holds chosen so left the slide stuck.
 export function pointDirections(kin: Kinematics, body: number, g: Vector3): number {
   const basis: Vector3[] = [];
-  const all = kin.freeMotions();
   const standing = body === 0 && kin.groundBody() > 0;
-  const own = standing ? kin.ownMotions(all, body, g) : [];
-  for (const m of standing || own.length ? own : all) {
-    const v = kin.pointVelocity(m, body, g);
+  // Each free motion's speed at the point, from the body's own six entries alone (see
+  // Kinematics.freeMotionsOfBody), but for the frame of a model on a ground body, whose own motions
+  // need the whole of each.
+  const speeds = standing
+    ? kin.ownMotions(kin.freeMotions(), body, g).map((m) => kin.pointVelocity(m, body, g))
+    : kin.freeMotionsOfBody(body).map((e) => new Vector3(e[3], e[4], e[5]).add(new Vector3(e[0], e[1], e[2]).cross(g)));
+  for (const v of speeds) {
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
     if (v.length() > 1e-6) basis.push(v.normalize());
   }
