@@ -352,6 +352,17 @@ export function groupsOf(bodyOf: number[], skip: Set<number>, n: number): Group[
   return made.map(({ first, ...g }) => g);
 }
 
+// How each part sat in its body's frame for one watch (see Collisions.satNow), and a group's sides
+// and tree built then, with its parts on each side (see Collisions.built).
+type Sat = (i: number) => Float64Array;
+type Kept = { onA: number[]; onB: number[]; sides: Pick<Group, 'sideA' | 'sideB' | 'tree' | 'treeOnA'>; sat: Sat };
+
+// A group's key among those kept (see Collisions.built): its first pair, its count of pairs and how
+// many parts are on each side; the parts themselves are compared once a key matches.
+function groupKey(g: Group): string {
+  return `${g.a} ${g.b} ${g.count} ${g.onA.length} ${g.onB.length}`;
+}
+
 // A tree of boxes, each a part's (by its number), for finding the boxes that meet a given box.
 class BoxTree {
   private min: Float64Array;
@@ -736,6 +747,12 @@ export class Collisions {
   private frameOf = new Map<number, number>();
   private framed: Matrix4[] = [];
   private inFrame: (Box3 | undefined)[] = [];
+  // The sides and search trees built for the groups of the last two watches (see watch), each
+  // group's by its parts on each side, with how its parts sat in their bodies' frames then: a group
+  // watched again with the same parts, sitting the same, takes them up rather than building them
+  // again. On the 42100 and the 42082 the first check after Reset built them all afresh, 1.1 to 2.2
+  // s of the first frame of a Play (the frame rate's worst second on 9 of the card's rows).
+  private built = new Map<string, Kept[]>();
   // The pairs, by number (see pairNumber), not watched though on two bodies: near at the start, or
   // connected (see watch).
   private skip = new Set<number>();
@@ -866,6 +883,16 @@ export class Collisions {
   watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[]) {
     this.last = { bodyOf, connected, partMatrices };
     if (this.waiting) return;
+    // What the groups watched until now have built, kept (see built).
+    const satBefore = this.satNow();
+    const before = new Map<string, Kept[]>();
+    for (const g of this.groups) {
+      if (!g.sideA) continue;
+      before.set(groupKey(g), [{ onA: g.onA, onB: g.onB, sides: { sideA: g.sideA, sideB: g.sideB, tree: g.tree, treeOnA: g.treeOnA }, sat: satBefore }]);
+    }
+    for (const [key, list] of this.built) if (!before.has(key)) before.set(key, list.slice(0, 1));
+    else before.get(key)!.push(list[0]);
+    this.built = before;
     const n = this.shapes.length;
     const joined = new Set([...connected].map((key) => key.split(',').map(Number)).map(([a, b]) => pairNumber(a, b, n)));
     const near = new Set(this.candidates(bodyOf, connected, partMatrices).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
@@ -877,6 +904,38 @@ export class Collisions {
     for (let i = n - 1; i >= 0; i--) this.frameOf.set(bodyOf[i], i);
     this.framed = partMatrices;
     this.inFrame = [];
+    // A group with the same parts on each side as one built before, each part sitting in its body's
+    // frame exactly as it did then, takes up what was built: its boxes in those frames are the same
+    // to the last bit, and so is the tree made from them, so check answers as with them built afresh.
+    const satNow = this.satNow();
+    // Whether part i sits as it did for an earlier watch, worked out once a part and watch.
+    const sameAs = new Map<Sat, Uint8Array>();
+    const sitsAsIn = (sat: Sat, i: number) => {
+      let known = sameAs.get(sat);
+      if (!known) sameAs.set(sat, (known = new Uint8Array(n)));
+      if (!known[i]) {
+        const [x, y] = [satNow(i), sat(i)];
+        known[i] = x.every((v, k) => v === y[k]) ? 1 : 2;
+      }
+      return known[i] === 1;
+    };
+    const sameList = (x: number[], y: number[]) => x.length === y.length && x.every((v, k) => v === y[k]);
+    for (const g of this.groups) {
+      for (const was of this.built.get(groupKey(g)) ?? []) {
+        if (!sameList(g.onA, was.onA) || !sameList(g.onB, was.onB)) continue;
+        if (!g.onA.every((i) => sitsAsIn(was.sat, i)) || !g.onB.every((i) => sitsAsIn(was.sat, i))) continue;
+        Object.assign(g, was.sides);
+        break;
+      }
+    }
+  }
+
+  // How each part sits in its body's frame (see bodyBox) as the frames are now, worked out when
+  // first asked for each part and kept.
+  private satNow(): Sat {
+    const [framed, frameOf, bodyOf] = [this.framed, this.frameOf, this.bodyOf];
+    const sat: Float64Array[] = [];
+    return (i: number) => (sat[i] ??= Float64Array.from(framed[frameOf.get(bodyOf[i])!].clone().invert().multiply(framed[i]).elements));
   }
 
   // The pairs of parts that turn face to face on one joint, as "a,b" (the lower first), so aren't

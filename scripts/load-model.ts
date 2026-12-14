@@ -5,6 +5,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
+import { applyCarriers, type Carriers } from '../src/carriers.ts';
 import { ConnectionTable, libraryConnections, markFlexible } from '../src/connections.ts';
 import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
@@ -57,7 +58,8 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
 }
 
 // Each loose part's box as placed, from its shape (see Mechanism.looseBoxes).
-export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shape: PartMesh[] }[]): { part: number; min: Vector3; max: Vector3 }[] {
+export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shape: PartMesh[] }[]): { part: number; min: Vector3; max: Vector3; lowest?: number }[] {
+  const detached = new Set(mech.detached ?? []);
   return mech.loose.flatMap((i) => {
     const box = new Box3();
     for (const m of shapes[i]?.shape ?? []) {
@@ -66,7 +68,17 @@ export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shap
     }
     if (box.isEmpty()) return [];
     box.applyMatrix4(placed[i].matrix);
-    return [{ part: i, min: box.min, max: box.max }];
+    // A detached assembly's part: how low its shape reaches, from its points (a box overstates a
+    // tilted part's), for the floor (see Kinematics.findGround).
+    if (!detached.has(i)) return [{ part: i, min: box.min, max: box.max }];
+    let lowest = -Infinity;
+    const p = new Vector3();
+    for (const m of shapes[i]?.shape ?? []) {
+      const to = placed[i].matrix.clone().multiply(m.matrix);
+      const position = m.geometry.getAttribute('position');
+      for (let k = 0; k < position.count; k++) lowest = Math.max(lowest, p.fromBufferAttribute(position, k).applyMatrix4(to).y);
+    }
+    return [{ part: i, min: box.min, max: box.max, lowest }];
   });
 }
 
@@ -177,9 +189,13 @@ export function readParts(file: string, omr: boolean) {
   let asIs: PlacedPart[] | null = null;
   const partAt = (n: number) => (asIs ??= parseModel(original, isPrimitive, piecesFor(original)).parts)[n]?.name;
   const { text, applied, refused } = applyErrata(original, errata, process.env.KINEBRICK_PROPOSED === '1', partAt);
-  const { parts, paths } = parseModel(text, isPrimitive, piecesFor(text));
+  const { parts, paths, shapes } = parseModel(text, isPrimitive, piecesFor(text));
   markFlexible(parts, table);
-  return { text, table, parts, paths, errata: { applied, refused } };
+  // The carriers of its parts with no connection data (src/carriers.ts), refused ones reported with the errata's.
+  const set = setOfFile(file);
+  const carriers: Carriers = JSON.parse(readFileSync('data/carriers.json', 'utf-8'));
+  refused.push(...applyCarriers(parts, set ? carriers[set] : null).map((why) => `carrier ${why}`));
+  return { text, table, parts, paths, shapes, errata: { applied, refused } };
 }
 
 // The errata for the set a model file is of (data/errata/<set>.json), or null.

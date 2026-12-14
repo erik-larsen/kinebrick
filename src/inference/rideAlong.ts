@@ -88,6 +88,9 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
 }
 
 // Step 5: parts outside the largest group of parts that are attached to each other.
+// A group with a part whose carrier is known by data (PlacedPart.carrier, see carriers.ts) rides
+// on that carrier, before anything below: nearness is no safe guide for a part that only lacks
+// connection data (the 42074's mainsail rode on a piece at the masthead, not on its boom).
 // Loose parts ride along with the part nearest to them: each group of loose parts attached to
 // each other is fixed to the part whose connection point (stud, hole, axle) is nearest one of
 // them, preferring a part of the same submodel (a bucket's plates ride with the bucket, not
@@ -137,6 +140,15 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
   const groups = new Map<number, number[]>();
   for (const i of loose) groups.set(find(i), [...(groups.get(find(i)) ?? []), i]);
   const at = new Map(loose.map((i) => [i, new Vector3().setFromMatrixPosition(parts[i].matrix)]));
+  // A group with a part whose carrier is known (see carriers.ts: the 42074's mainsail, by its boom)
+  // rides on that carrier, wherever it is and whatever the group touches.
+  const byCarrier: Connection[] = [];
+  for (const [g, members] of groups) {
+    const i = members.find((m) => parts[m].carrier !== undefined && !isLoose.has(parts[m].carrier!));
+    if (i === undefined) continue;
+    byCarrier.push({ male: i, female: parts[i].carrier!, kind: 'rigid', from: at.get(i)!.clone(), to: at.get(i)!.clone() });
+    groups.delete(g);
+  }
   // Each remaining group's nearest anchor so far; only the parts given (`among`), if any, are
   // anchors at first: scenery rides with a train track's rails.
   type Best = { part: number; anchor: number; distance: number; raw: number };
@@ -207,7 +219,7 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
     offer(members.flatMap((i) => cylsOf.get(i) ?? []), true);
   }
   for (const b of fixed.values()) weld(b);
-  return welds;
+  return [...byCarrier, ...welds];
 }
 
 // The submodels that are a figure's own: what a figure holds or stands with (a porter's hand

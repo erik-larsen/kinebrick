@@ -1,4 +1,4 @@
-# Bogie
+# Bogie suspension
 
 Two axles or wheels rock together on one pivot, sharing the load. (Suspension.)
 

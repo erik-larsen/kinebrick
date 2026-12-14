@@ -250,7 +250,11 @@ export interface Mechanism {
   // Each loose part's box as placed (model coordinates), where the shapes were known (set by whoever
   // read them, after the reading): a model with a tread whose contact lies in one rests on that part,
   // and isn't settled (see Kinematics.settleFooting).
-  looseBoxes?: { part: number; min: Vector3; max: Vector3 }[];
+  looseBoxes?: { part: number; min: Vector3; max: Vector3; lowest?: number }[]; // lowest: a detached part's lowest point (LDraw y), from its shape's points
+  // The loose parts of a detached assembly (see detachedParts): never a footing, and where one
+  // reaches below the tyres the floor is there (see Kinematics.findGround). Left out of
+  // hand-built mechanisms (tests): none.
+  detached?: number[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];
@@ -539,6 +543,31 @@ export function onCrank(f: ((gear: Gear) => void) | undefined) {
 // The pneumatic parts' roles that count as structure where the frame is chosen (see frameRoles).
 const AIR_STRUCTURE = new Set(['air valve', 'valve lever', 'air cylinder', 'air piston', 'air pump', 'air junction']);
 
+// The loose parts of a detached assembly in the model's file (Erik, 2026-12-12: "truely detached
+// assemblies"): each group of loose parts joined to each other whose every part is in a submodel
+// none of whose parts is fixed to the model (the 42058's and 42059's ramps). The viewer holds such
+// a group still where it meets the ground (findStanding in main.ts); the solver never stands the
+// model on it (see Kinematics.settleFooting). The groups are joined by connections and by what
+// touches as built (`touches`, with loose parts' touches of each other), as the viewer's pieces
+// are. A piece with a part of a submodel that has fixed parts is no such assembly: the 42052's
+// crate hangs on the winch's loose hook.
+function detachedParts(parts: PlacedPart[], connections: Connection[], loose: number[], touches: Map<number, number[]> | null): number[] {
+  const isLoose = new Set(loose);
+  const fixedIn = new Set(parts.flatMap((p, i) => (!isLoose.has(i) && p.submodel ? [p.submodel] : [])));
+  const leader = new Map(loose.map((i) => [i, i]));
+  const find = (i: number): number => {
+    while (leader.get(i) !== i) i = leader.get(i)!;
+    return i;
+  };
+  for (const c of connections) if (isLoose.has(c.male) && isLoose.has(c.female)) leader.set(find(c.male), find(c.female));
+  // With the loose groups each touches as built, as the viewer makes its pieces: the 42052's crate
+  // touches the hook, joined to it by no connection.
+  for (const [a, list] of touches ?? []) for (const b of list) if (isLoose.has(a) && isLoose.has(b)) leader.set(find(a), find(b));
+  const own = (i: number) => !!parts[i].submodel && !fixedIn.has(parts[i].submodel!);
+  const notOwn = new Set(loose.filter((i) => !own(i)).map(find));
+  return loose.filter((i) => !notOwn.has(find(i)));
+}
+
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
@@ -805,6 +834,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   loose.sort((a, b) => a - b);
   // A removed part rides along with what's nearest, as a loose part does, but isn't loose: it isn't there.
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
+  const detached = detachedParts(parts, connections, loose, touching ? touching(parts.map((p) => p.matrix), loose, true) : null);
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
@@ -844,5 +874,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   }
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(track ? { track } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

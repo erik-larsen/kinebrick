@@ -41,6 +41,10 @@ export type PanelRow = {
   held?: number[];
   lifted?: boolean;
   together?: number[];
+  // A free-wheels function's wheels, where it lists several (its controls, the first among them): Play
+  // turns, with the first, each that the model's own motion does not roll (see the card's start in
+  // main.ts): every one with the model lifted, else those off the ground.
+  wheels?: number[];
   // Stage 3: the function needs the air; Play works its valve (see startAir in interaction.ts).
   air?: boolean;
   // The functions of its model with the same control and the same play, this one among them, by
@@ -54,13 +58,20 @@ export type PanelRow = {
   // p3789, held to the superstructure by its links' pins, slewed the superstructure and never moved
   // against the cab. Named, not searched for: the search on a cold helper took the 42082 longer
   // than the panel test waits, and the door stood still in the first of its two runs.
+  // Where the check pressed no Shift, the pins it freed for the function's drags (its record's
+  // `freedFor`), as the sweep's drag asks for them: the 42004's backhoe boom pivots on the friction
+  // pin p153, read rigid, so its crank, links and boom made a locked triangle, and Play turned the
+  // knob in the loop's play only (p159 1.1 LDU, where the drag, its pin freed, moved it 20.5). Where
+  // the check pressed Shift, its `shiftPressed` alone, as before: the function came out so.
   shift?: number[];
   // The check worked the control by a push, as the viewer's pointer would (its record's `pushed`):
   // Play keeps the push, and `way` gives only the push's direction, not a turn of the joint (ruled
   // 2026-12-10: the 8832's swing arm p58, pushed one way by the check, went 0 when its joint was turned).
   pushed?: boolean;
 };
-export type PanelGrey = { n: number; name: string; does: string; why: string };
+// `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
+// 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
+export type PanelGrey = { n: number; name: string; does: string; why: string; hand?: boolean };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
 // record, or "does not play"), listed only for the test itself (option=paneltest).
 export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[] };
@@ -82,7 +93,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -169,6 +180,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (frozen.length) row.held = frozen;
     if (fn.lifted) row.lifted = true;
     if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
+    else if (results[i]?.freedFor?.length) row.shift = [...new Set(results[i].freedFor!.map((f) => Number(/^p(\d+)/.exec(f.pin)?.[1])).filter((p) => Number.isInteger(p)))];
     // Pushed only where no collision met the control at once (a collisionStops entry of the first
     // control turned 0 when its parts met): there the viewer's push drags the wrong bodies or does not
     // start, and the joint turned plays (2026-12-11, quiet machine: the 42055 fn9, 42062 fn7 and 42106
@@ -176,6 +188,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (results[i]?.pushed?.[0] && !results[i].collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0)) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
+      row.others = [];
+    } else if (controls.length > 1 && fn.mechanisms.some((m) => m.split(':')[0] === 'free-wheels')) {
+      // A free-wheels function's wheels (Erik's reports of 2026-12-12: the 42044's front wheel, off the
+      // ground, stood still while the jet rolled; lifted, the 42071 turned one wheel of four).
+      row.wheels = controls;
       row.others = [];
     }
     if (fn.air) row.air = true;
@@ -185,7 +202,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const tried = played?.functions.find((f) => f.function === n);
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
     panel.trial.push(row);
-    if (tried) panel.cannot.push({ n, name, does: fn.does, why: `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` });
+    panel.cannot.push({ n, name, does: fn.does, why: tried ? `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` : 'its Play is not tested yet', hand: true });
   });
   for (const group of groups.values()) if (group.length > 1) for (const row of group) row.group = group.map((r) => r.n);
   return panels;

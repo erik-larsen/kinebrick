@@ -120,7 +120,7 @@
       #cards.bottom .lil-gui.root.stats:not(.closed) #readout { width: 0; }
       /* The Mechanisms card, under Options for a set's model (see src/mechanisms-panel.ts): a row
          for each mechanism, its play button and its name, which points the camera at it; under a
-         row, why it can't move, if it can't; greyed, with Warnings on, those Kinebrick can't work. */
+         row, why it can't move, if it can't; greyed, those the card can't play yet. */
       /* As wide as the other cards (Erik, 2026-12-10); a name too long for it is cut short with
          an ellipsis (see .name below); what the mechanism does is in its tooltip. */
       ul.mechanisms { list-style: none; margin: 0; padding: 4px 6px 6px; max-height: 50vh; overflow-y: auto; }
@@ -131,7 +131,12 @@
       ul.mechanisms .name { cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       ul.mechanisms .name:hover { text-decoration: underline; }
       ul.mechanisms .note { grid-column: 2; color: #a33; font-size: 11px; white-space: normal; }
-      ul.mechanisms li.cannot { grid-template-columns: 1fr; padding-left: 30px; }
+      /* A mechanism the card can't play yet: its button off, its name greyed, a short mark after it
+         ("by hand": it works when dragged; "not yet": it doesn't), why in the name's tooltip. */
+      ul.mechanisms li.cannot { grid-template-columns: auto 1fr auto; }
+      ul.mechanisms li.cannot button.play { opacity: 0.35; cursor: default; }
+      ul.mechanisms li.cannot button.play:hover { background: var(--widget-color); }
+      ul.mechanisms li.cannot .mark { color: #9aa1ad; font-size: 11px; white-space: nowrap; }
       ul.mechanisms [hidden] { display: none; }
       ul.mechanisms li.cannot .name { color: #9aa1ad; cursor: help; }
       ul.mechanisms li.cannot .name:hover { text-decoration: none; }
