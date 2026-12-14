@@ -663,21 +663,26 @@ export function trainCars(mech: { joints: Joint[]; bodies: unknown[] }): (body: 
 // body is the car's: the 4525's excavator stands on its turntable on the road-rail truck that holds
 // the wheels, and a drag of the excavator turned it on its turntable, the truck hardly moving; the
 // 7936's top likewise. A coach's body is joined to two bogies, and stays the car's.)
-export function carBody(mech: { track?: unknown; riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[] }, body: number): boolean {
+// (A path's parts (a rope's segments) are not counted, and where the body with most parts is joined to
+// no wheelset's holder but to exactly one body that is joined to one, that body is the car's: the
+// 7817's crane, 1,004 parts of which 942 are its rope's segments, stands on the wagon's base, which
+// holds the two wheel blocks; a drag of the crane turned it on its turntable.)
+export function carBody(mech: { track?: unknown; riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[]; roles?: string[] }, body: number): boolean {
   if (!trainOnTrack(mech) || body === 0) return false;
   return [...carBodies(mech).values()].includes(body);
 }
 
 // Each car's own body (see carBody), by car (see trainCars).
-export function carBodies(mech: { riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[] }): Map<number, number> {
+export function carBodies(mech: { riders?: Rider[]; joints: Joint[]; bodies: { parts: number[] }[]; roles?: string[] }): Map<number, number> {
   const riders = new Set((mech.riders ?? []).map((r) => r.body));
   const find = trainCars(mech);
   const cars = new Set([...riders].map(find));
   const main = new Map<number, number>();
-  mech.bodies.forEach((b, i) => {
+  const size = (b: number) => mech.bodies[b].parts.filter((p) => mech.roles?.[p] !== 'path').length;
+  mech.bodies.forEach((_, i) => {
     if (i === 0 || riders.has(i) || !cars.has(find(i))) return;
     const was = main.get(find(i));
-    if (was === undefined || b.parts.length > mech.bodies[was].parts.length) main.set(find(i), i);
+    if (was === undefined || size(i) > size(was)) main.set(find(i), i);
   });
   const near = new Map<number, Set<number>>();
   for (const j of mech.joints) {
@@ -691,6 +696,9 @@ export function carBodies(mech: { riders?: Rider[]; joints: Joint[]; bodies: { p
     if (carriers.has(b)) continue;
     const on = [...(near.get(b) ?? [])].filter((x) => carriers.has(x));
     if (on.length === 1) main.set(car, on[0]);
+    if (on.length) continue;
+    const holders = [...(near.get(b) ?? [])].filter((x) => !riders.has(x) && [...(near.get(x) ?? [])].some((y) => carriers.has(y)));
+    if (holders.length === 1) main.set(car, holders[0]);
   }
   return main;
 }
