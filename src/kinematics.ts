@@ -56,6 +56,9 @@ const TURN_STOP_TOLERANCE = 1e-4;
 // How many times one push step is solved again with more slides held at their ends (see
 // pushStepHoldingEnds; decision 517).
 const PUSH_END_HOLDS = 4;
+// How far out along each of a pushed body's axes its move is measured, for a whole model pushed by its
+// frame (see pushStepHoldingEnds), in LDU.
+const PUSH_END_REACH = 100;
 // How near an end of its travel a slide must rest, in LDU, before a push step, to be held there
 // when the step is refused (see pushStepHoldingEnds): the 8862's cylinders, built fully in, rest
 // at it, or 1.5e-3 LDU off it after a step; a push step (1 LDU at the grabbed point) moves a slide
@@ -6026,8 +6029,15 @@ export class Kinematics {
   // pushed into its own cylinder's end, swung the whole boom, and the way back left it 203 LDU off).
   // So a slide the push itself drives to its end still stops it, as before: held, the part's own
   // joint can't go on, and the first refusal is the answer. It stops a step short of the end, or
-  // less, as before; nothing brings it to the exact end. Not for a part that hangs on no joint (a
-  // whole model pushed).
+  // less, as before; nothing brings it to the exact end. For a part that hangs on no joint (a whole
+  // model pushed by its frame), the try with slides held stands only if it moves the part the way the
+  // refused try did, at least half as far (its body's move at its middle and a reach out along each
+  // of its axes): the rule was not tried for one, and a slide resting at its end as built refused
+  // every step, so the model never rolled (the 42029's slide 178, the 8820's 25: the locomotion
+  // gate of 2026-12-12). And for one, a slide the step carried past its end from further along its
+  // travel is held too: a whole model's push moves the model, and its suspension's share in the mix
+  // is stray (the 42052's axle p666 in p669, built at its end, 0.01 LDU inside the range's margin,
+  // and the 42036's shock p228 in p227, built 1 LDU short of its end, refused every step).
   // A real share of a loop in the push's least-squares mix, not rounding: the 8862 Backhoe's boom,
   // pushed up, turned the stick's cylinder, built fully in, in by 1.6e-3 LDU (B2a), and every step
   // was refused, so the boom never moved; pushed back down in the check, it brought the stick's
@@ -6036,35 +6046,61 @@ export class Kinematics {
   // decision 192), but only after a refusal, so a push that stands is as it was.
   pushStepHoldingEnds<R>(body: number, take: (allowed: () => boolean) => R, allowed: () => boolean, stood: (result: R) => boolean): R {
     const link = this.parentLink(body);
-    if (!link) return take(allowed);
-    const own = link.joint;
-    const from = this.jointAngles[own];
-    let turned = 0;
+    // How far the step has gone: the turn of the joint the part hangs on, or for a part on no joint,
+    // its body's move (see above); a later try goes the first's way, at least half as far.
+    const own = link ? link.joint : -1;
+    const from = own >= 0 ? this.jointAngles[own] : 0;
+    const reach = [new Vector3(), new Vector3(PUSH_END_REACH, 0, 0), new Vector3(0, PUSH_END_REACH, 0), new Vector3(0, 0, PUSH_END_REACH)];
+    const startPose = this.poses[body].clone();
+    const went = (): number[] =>
+      own >= 0 ? [this.jointAngles[own] - from] : reach.flatMap((p) => p.clone().applyMatrix4(this.poses[body]).sub(p.clone().applyMatrix4(startPose)).toArray());
+    const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+    let turned: number[] = [];
     const held: number[] = [];
     let first: R | null = null;
+    // A whole model pushed: the joints its refused step turned that no tyre or track turns on (a
+    // steering link spun about its own line, which moves the grabbed point not at all, but has a share
+    // in the push's least-squares mix), held for the next try, as a pushed model only rolls. Not
+    // where the try then fails: that answer is the first's.
+    const angles = own < 0 ? this.jointAngles.slice() : [];
+    const wheels = new Set(this.mech.treads.map((t) => t.body));
+    let strays: number[] = [];
+    // The bodies held for a stray share, taken off again after; nothing else of the drag's holds is
+    // touched (a step may choose them afresh: see tests/push-rehold).
+    const added: number[] = [];
     try {
       for (let tries = 0; ; tries++) {
         let past: number[] = [];
         const resting = this.slidesNearEnds(PUSH_END_REST);
         const result = take(() => {
-          const now = this.jointAngles[own] - from;
-          if (tries > 0 && !(now * turned > 0 && Math.abs(now) >= Math.abs(turned) / 2)) {
+          const now = went();
+          if (tries > 0 && !(dot(now, turned) > 0 && dot(now, turned) >= dot(turned, turned) / 2)) {
             past = [];
             return false;
           }
           const ok = allowed();
           if (tries === 0) turned = now;
-          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j) && resting.includes(j));
+          if (tries === 0 && !ok && own < 0)
+            strays = this.mech.joints.flatMap((j, i) => (Math.abs(this.jointAngles[i] - angles[i]) > 1e-6 && this.parentLink(j.bodyB)?.joint === i && !wheels.has(j.bodyB) && !this.drag.held.has(j.bodyB) ? [j.bodyB] : []));
+          // A whole model pushed: any slide the step carried past an end is a stray share of the mix
+          // (the push moves the model, not its suspension), resting there or not.
+          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j) && (own < 0 || resting.includes(j)));
           return ok;
         });
         if (stood(result)) return result;
         first ??= result;
-        if (past.length === 0 || tries >= PUSH_END_HOLDS) return first;
+        if ((past.length === 0 && strays.length === 0) || tries >= PUSH_END_HOLDS) return first;
         held.push(...past);
         this.pushHeld = new Set(held);
+        for (const b of strays) if (!this.drag.held.has(b)) {
+          this.drag.held.add(b);
+          added.push(b);
+        }
+        strays = [];
       }
     } finally {
       this.pushHeld = new Set();
+      for (const b of added) this.drag.held.delete(b);
     }
   }
 
