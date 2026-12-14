@@ -1,25 +1,25 @@
 {
   "set": "852-1",
-  "commit": "fa39747dc",
-  "date": "2026-12-13T20:36:28.557Z",
+  "commit": "9e7655ca6",
+  "date": "2026-12-14T06:40:33.541Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/852-Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 151,
-      "load": 1.2,
+      "freezeMs": 96,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 21,
-        "steps": 320,
-        "frames": 320,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.2,
+        "pressMs": 8,
+        "steps": 322,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.96,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,11 +27,11 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 175.7,
+          "controlMoved": 175.1,
           "moves": [
             [
               253,
-              172.7
+              172.6
             ],
             [
               282,
@@ -39,11 +39,11 @@
             ],
             [
               229,
-              175.7
+              169.2
             ],
             [
               230,
-              175.7
+              169.2
             ]
           ],
           "stays": [
@@ -64,18 +64,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 151,
-          "load": 1.2,
+          "freezeMs": 96,
+          "load": 1.5,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 21,
+            "worst": 59,
+            "longestMs": 32,
+            "pressMs": 20,
             "steps": 320,
             "frames": 320,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.2,
+            "calib": 0.96,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -83,23 +83,23 @@
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 168.3,
           "moves": [
             [
               253,
-              171.4
+              173.2
             ],
             [
               282,
-              558.5
+              559
             ],
             [
               229,
-              174
+              168.3
             ],
             [
               230,
-              174
+              168.3
             ]
           ],
           "stays": [
@@ -120,18 +120,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 61,
-          "load": 1.1,
+          "freezeMs": 43,
+          "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.1,
+            "pressMs": 8,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.96,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -143,19 +143,18 @@
     {
       "function": 2,
       "model": "models/852-Helicopter.mpd",
-      "verdict": "does not play",
-      "reason": "the control did not move",
-      "freezeMs": 72,
-      "load": 1.4,
+      "verdict": "plays",
+      "freezeMs": 48,
+      "load": 1.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
-        "steps": 2,
-        "frames": 324,
-        "seconds": 5.4,
-        "calib": 0.97,
+        "pressMs": 8,
+        "steps": 923,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.96,
         "load": 1.4,
         "cores": 12,
         "pages": 1,
@@ -164,27 +163,27 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 28.4,
           "moves": [
             [
               9,
-              0
+              28.4
             ],
             [
               23,
-              0
+              48.3
             ],
             [
               60,
-              0
+              32.4
             ],
             [
               184,
-              0
+              32.5
             ],
             [
               282,
-              0
+              47.4
             ]
           ],
           "stays": [
@@ -202,86 +201,86 @@
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 72,
-          "load": 1.4,
-          "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 11,
-            "steps": 2,
-            "frames": 323,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": "the control did not move"
-        },
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              9,
-              0
-            ],
-            [
-              23,
-              0
-            ],
-            [
-              60,
-              0
-            ],
-            [
-              184,
-              0
-            ],
-            [
-              282,
-              0
-            ]
-          ],
-          "stays": [
-            [
-              253,
-              0
-            ],
-            [
-              143,
-              0
-            ],
-            [
-              229,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 53,
-          "load": 1.4,
+          "freezeMs": 41,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 2,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 0.97,
+            "pressMs": 8,
+            "steps": 923,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.96,
             "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "the control did not move"
+          "reason": null
+        },
+        {
+          "controlMoved": 28.2,
+          "moves": [
+            [
+              9,
+              28.2
+            ],
+            [
+              23,
+              47.9
+            ],
+            [
+              60,
+              32.2
+            ],
+            [
+              184,
+              32.2
+            ],
+            [
+              282,
+              47.1
+            ]
+          ],
+          "stays": [
+            [
+              253,
+              0
+            ],
+            [
+              143,
+              0
+            ],
+            [
+              229,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 48,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 920,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.96,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
         }
       ]
     }

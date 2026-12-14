@@ -1,7 +1,7 @@
 {
   "set": "8466-1",
-  "commit": "fa39747dc",
-  "date": "2026-12-13T20:33:33.181Z",
+  "commit": "9e7655ca6",
+  "date": "2026-12-14T06:37:38.841Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
@@ -9,26 +9,61 @@
       "model": "omr/8466-1 4 X 4 Off-Roader.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p274)",
-      "freezeMs": 541,
-      "load": 2.1,
+      "freezeMs": 274,
+      "load": 1.1,
       "fps": {
-        "median": 51,
-        "worst": 47,
-        "longestMs": 117,
-        "pressMs": 39,
-        "steps": 297,
-        "frames": 279,
-        "seconds": 5.6,
+        "median": 49,
+        "worst": 42,
+        "longestMs": 167,
+        "pressMs": 45,
+        "steps": 315,
+        "frames": 302,
+        "seconds": 6.5,
         "calib": 0.97,
-        "load": 2.1,
+        "load": 1.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 246.9,
+          "controlMoved": 246.7,
+          "moves": [
+            [
+              257,
+              335.5
+            ],
+            [
+              274,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 274,
+          "load": 1.1,
+          "fps": {
+            "median": 43,
+            "worst": 38,
+            "longestMs": 233,
+            "pressMs": 40,
+            "steps": 298,
+            "frames": 285,
+            "seconds": 6.7,
+            "calib": 0.97,
+            "load": 1.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p274)"
+        },
+        {
+          "controlMoved": 246.8,
           "moves": [
             [
               257,
@@ -44,53 +79,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 541,
-          "load": 2.1,
-          "fps": {
-            "median": 51,
-            "worst": 47,
-            "longestMs": 117,
-            "pressMs": 39,
-            "steps": 297,
-            "frames": 279,
-            "seconds": 5.6,
-            "calib": 0.97,
-            "load": 2.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": "a listed part did not move (p274)"
-        },
-        {
-          "controlMoved": 246.3,
-          "moves": [
-            [
-              257,
-              336.5
-            ],
-            [
-              274,
-              0
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
           "freezeMs": 176,
-          "load": 1.8,
+          "load": 1.1,
           "fps": {
-            "median": 52,
-            "worst": 47,
-            "longestMs": 117,
-            "pressMs": 46,
-            "steps": 310,
-            "frames": 294,
-            "seconds": 5.8,
+            "median": 49,
+            "worst": 42,
+            "longestMs": 167,
+            "pressMs": 45,
+            "steps": 315,
+            "frames": 302,
+            "seconds": 6.5,
             "calib": 0.97,
-            "load": 1.8,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
