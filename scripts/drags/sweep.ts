@@ -180,7 +180,8 @@ const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85
 // committed while it goes on).
 const commit = process.env.KB_SWEEP_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
 process.env.KB_SWEEP_COMMIT = commit;
-const setFile = (set: string) => `data/sets/${set}.json`;
+// A set's record; a train layout's in data/trains (gap 8 of decision 451: its functions of no train kind).
+const setFile = (set: string) => (existsSync(`data/sets/${set}.json`) ? `data/sets/${set}.json` : `data/trains/${set}.json`);
 // The viewers a function opened for itself (not part A's kept ones), closed by sweepSet if the
 // function fails: a part B viewer left open kept its process from ending (the 42037's function 4,
 // whose process then stood idle until the hung-task check found it).
@@ -382,6 +383,8 @@ async function sweepSet(set: string) {
     const stored = data.generated.functions[i];
     const g = foundOf(stored);
     if (g?.result !== 'works') continue;
+    // A train's own function (track, run, switch, stop, drag) is the train sweep's (train-drag.ts).
+    if (fn.kind) continue;
     if (onlyQuiet && !onlyQuiet.has(i + 1)) continue;
     if (only && !only.has(`${set} ${i + 1}`)) continue;
     const fnStarted = Date.now();
@@ -1548,7 +1551,7 @@ function judgedByHand(fn: any, line: Record<string, any>): Record<string, any> {
 function checkStopsOf(key: string): number[][] {
   if (!checkStopsRead.has(key)) {
     const [set, n] = key.split(' ');
-    const file = `data/sets/${set}.json`;
+    const file = setFile(set);
     const stored = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')).generated?.functions?.[Number(n) - 1] : undefined;
     checkStopsRead.set(key, (stored ? foundOf(stored)?.collisionStops : undefined) ?? []);
   }
