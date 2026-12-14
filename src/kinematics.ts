@@ -2126,7 +2126,33 @@ export class Kinematics {
     }
     // Not within a turn, which chooses holds afresh where it is stuck (see turnJointNearOrigin).
     if (joint >= 0 && !this.wsActive && this.turnWay === 0 && this.loneFor(grabbed, joint)) return this.loneGrab(grabbed, joint, stillPossible);
-    return this.holdsToday(grabbed, stillPossible, joint);
+    this.pushedToRoll = rolling && joint < 0;
+    try {
+      return this.holdsToday(grabbed, stillPossible, joint);
+    } finally {
+      this.pushedToRoll = false;
+    }
+  }
+
+  // Set while a press on the body a model stands on, on the ground, chooses its holds (see
+  // holdTrackFrames).
+  private pushedToRoll = false;
+
+  // A push that rolls the model holds each track's frame against the model's frame, where the push
+  // can still go so: a body whose every tread is the end of a track's run on what carries it (see
+  // Tread.roll), on a pivot. Taken for a wheel, it was never held (see chooseHolds), and the 42038's
+  // two track units off the ground swung on their pivots as the push went back, till a sprocket met
+  // the ground 26 LDU on (the locomotion gate of 2026-12-14). Held as other bodies are, against what
+  // they turn on, they turned with it: their pivots are their drive hubs' axles, which turn as the
+  // model rolls, and both ways met the ground. Held against the frame, it goes 467 LDU back, 334 on.
+  private holdTrackFrames(stillPossible: () => boolean) {
+    const runs = new Map<number, boolean>();
+    for (const t of this.mech.treads) runs.set(t.body, (runs.get(t.body) ?? true) && t.roll !== undefined);
+    for (const [body, all] of runs) {
+      if (!all || this.parentJoint[body] < 0 || this.frozen.has(body) || this.drag.held.has(body) || this.drag.heldToFrame.has(body)) continue;
+      this.drag.heldToFrame.add(body);
+      if (!stillPossible()) this.drag.heldToFrame.delete(body);
+    }
   }
 
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
@@ -2249,6 +2275,7 @@ export class Kinematics {
       return wormLocked;
     }
     this.chooseHolds(grabbed, stillPossible);
+    if (this.pushedToRoll) this.holdTrackFrames(stillPossible);
     return wormLocked;
   }
 
