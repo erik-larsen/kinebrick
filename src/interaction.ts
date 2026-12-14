@@ -1909,7 +1909,12 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part that turns like a knob is turned; anything else (a frame, a piston, a connecting
     // rod) is pushed.
     const link = s.kin.parentLink(body);
-    const joint = link && s.kin.turnsLikeAKnob(body) ? link.joint : -1;
+    // But the body a model stands on, on the ground, is pushed where it can roll (see rollsAlong): an
+    // undercarriage on its turntable turned like a knob, so the 42006's, 8270's or 8837's tracks could
+    // not be pushed along at all (the locomotion gate, 2026-12-14).
+    const rollWay = rollingWay(body);
+    const pushedToRoll = rollWay !== null && rollsAlong(s.kin, body, hit.point.clone(), rollWay);
+    const joint = link && s.kin.turnsLikeAKnob(body) && !pushedToRoll ? link.joint : -1;
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
@@ -1927,7 +1932,12 @@ export function setUpInteraction(s: InteractionSetup) {
     let wormLocked = false;
     // A part that hangs on a hinge whose hinge has no exact motion can't start a push where it
     // hangs: it's held, perhaps by friction pins, as the check has it (see Kinematics.hingeStuck).
-    const hingeStuck = d.joint < 0 && s.kin.hingeStuck(body, [grabStart]);
+    // Not the body a model stands on, where it can roll (see rollsAlong): pressed, it rolls the
+    // model, whatever hinge it hangs on. Taken for stuck on its hinge, the 8273's chassis waited for
+    // a search for pins, and a push in the meantime went nowhere (the locomotion gate, 2026-12-14).
+    const forwardNow = rollingWay(body);
+    const rolls = forwardNow !== null && rollsAlong(s.kin, body, grabPoint(d), forwardNow);
+    const hingeStuck = d.joint < 0 && !rolls && s.kin.hingeStuck(body, [grabStart]);
     // An exact motion only: play is the last resort, after friction pins (see below).
     const moves = () => (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
     let canMove = false;

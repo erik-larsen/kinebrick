@@ -2048,7 +2048,11 @@ export class Kinematics {
   private holdWhatTheDragDoesntNeedWhole(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     // Least motion for a push (see Options.leastPush): a push of a part that hangs on a turning
     // joint is held as a drag that turns that joint, and its steps are chosen by the tiers.
-    if (joint < 0 && this.options.leastPush && this.options.leastMotion) {
+    // Not the body a model stands on, on the ground: pushed, it rolls the model (see rollsAlong in
+    // push.ts); held as a turn of its hinge, the 8273's chassis turned on it and went 41 LDU of a
+    // stroke's 200 (the locomotion gate of 2026-12-14).
+    const rolling = this.contactTreads.length > 0 && !this.options.lifted && grabbed === this.standingBody(0);
+    if (joint < 0 && this.options.leastPush && this.options.leastMotion && !rolling) {
       const link = this.parentLink(grabbed);
       if (link && this.mech.joints[link.joint].kind === 'revolute') joint = link.joint;
     }
