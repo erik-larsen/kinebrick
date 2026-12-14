@@ -518,7 +518,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     if (!stopping) return true;
     const now = matricesNow();
-    const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
+    // (On a train layout, the ground is the table under the track, as the viewer has it: the 7936's
+    // barrier arms, whose counterweights dip below the rail heads as they lift, met the rail heads'
+    // height at 28 degrees.)
+    const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, mech.track ? () => stopping!.table(startMatrices) : (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
     return hit === null;
   };
