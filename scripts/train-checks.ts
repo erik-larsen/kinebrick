@@ -668,7 +668,10 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
   const own = mech.bodies[body].parts;
   const grab = own.reduce((sum, p) => sum.add(new Vector3().setFromMatrixPosition(parts[p].matrix)), new Vector3()).divideScalar(own.length);
   const at = () => grab.clone().applyMatrix4(poses[body]);
-  // Each part's place against its car's body with most parts (the track's parts left out).
+  // Each part's place against its car's own body (see carBody in src/track.ts), or, for what is no
+  // car's, against its group's body with most parts (the track's parts left out). Against the body
+  // with most parts, the 7817's crane (942 of its 1,004 parts its rope's segments), the wagon it
+  // turns on read as moved some 300 LDU wherever the crane turned.
   const find = trainCars(mech);
   const leader = new Map<number, number>();
   mech.bodies.forEach((b, i) => {
@@ -676,6 +679,7 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
     const was = leader.get(car);
     if (was === undefined || b.parts.length > mech.bodies[was].parts.length) leader.set(car, i);
   });
+  for (const [car, b] of carBodies(mech)) leader.set(car, b);
   // (Not the parts of a wheelset: it turns about its axle, and a part off the axle goes round with it,
   // the 10277's towball pins (6628) that its side rods ride on, 36.8 LDU from where they started
   // where the drag, ended at a buffer, left the wheels turned otherwise.)
