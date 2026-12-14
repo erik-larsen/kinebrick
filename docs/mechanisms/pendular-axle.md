@@ -1,4 +1,4 @@
-# Pendular axle
+# Pendular axle suspension
 
 A rigid axle swings side to side on a central pivot or turntable. (Suspension.)
 

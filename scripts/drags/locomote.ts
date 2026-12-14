@@ -33,7 +33,8 @@ import { modelName } from '../green.ts';
 import { functionName } from '../../src/panel-rows.ts';
 
 const base = process.argv[2] ?? 'http://localhost:5174';
-const named = process.argv.slice(3).filter((a) => !a.startsWith('--'));
+// The sets named: every argument but an option and the value an option takes (--part's).
+const named = process.argv.slice(3).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--part');
 const OUT = process.env.KB_LOCOMOTE_OUT ?? join('data', 'locomotion');
 const LOAD_MS = 600_000;
 const POLL_MS = 250;

@@ -1,0 +1,19 @@
+{
+  "set": "42022-1",
+  "entries": [
+    {
+      "id": "right-rear-tyre-is-the-large-one",
+      "what": "move",
+      "file": "42022 - Sub 06.ldr",
+      "line": "1 256 60 0 -80 -0.383 -0.924 0 -0.924 0.383 0 0 0 -1 44309.dat",
+      "part": "p190 44309",
+      "name": "15413.dat",
+      "evidence": "The rear wheels: booklet 2, page 74, step 56 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094195.pdf#page=74) fits two large tyres at the rear and two small ones at the front, and the parts list on page 75 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094195.pdf#page=75) has 2x 4184286 and 2x 6055626. The model file has one large tyre 15413 (p137, left rear) and three small 44309: the right rear tyre p190 is drawn as 44309. Radii from the shapes: 15413 61.8 LDU, 44309 54.0. As drawn, the car stands on three tyres, leaning 2.2 degrees, the left front wheel (p214, its tyre p217) 6.8 LDU off the ground, and that wheel doesn't turn when the car rolls (Erik's report of 2026-12-12: the right front wheel, as he saw it, not turning while the three others do, under Free wheels and under the V6). The line's part is changed to 15413.dat, in its place and orientation as drawn.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-12",
+        "words": "Accepted under decision 424: booklet 2 page 74 step 56 fits two large tyres at the rear, the parts list on page 75 has two of each, the file has one 15413 and three 44309; the right rear 44309 in Sub 06, line 291, must be 15413."
+      }
+    }
+  ]
+}

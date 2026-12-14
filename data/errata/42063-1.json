@@ -1,0 +1,41 @@
+{
+  "set": "42063-1",
+  "entries": [
+    {
+      "id": "front-tyre-on-its-rim",
+      "what": "move",
+      "file": "42063 - frontfork.ldr",
+      "line": "1 256 40 -30 -140 0 0 1 1 0 0 0 1 0 11957.dat",
+      "part": "p388 11957",
+      "position": [
+        40,
+        -20,
+        -140
+      ],
+      "evidence": "The front wheel: the rim 88517 (p386, radius 94 LDU) and the tyre 11957 (radius 125.9) are both centred on their origins with the axle along their local z, so the tyre's place is its rim's. The model file puts the tyre 10 LDU off its rim, across the axle (line 12088 at 40 -30 -140, the rim on line 12086 at 40 -20 -140): a white gap shows between tyre and rim, and the wheel rides up and down as it rolls (Erik's report of 2026-12-12). Moved onto its rim, its turn as drawn.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-12",
+        "words": "Accepted under decision 424: the wheel 88517 and the tyre 11957 are both centred on their origins with the axle along local z, so a tyre's place must be its wheel's; the front tyre sits 10 LDU off its wheel and the rear 3.46, across the axle."
+      }
+    },
+    {
+      "id": "rear-tyre-on-its-rim",
+      "what": "move",
+      "file": "42063 - bike.ldr",
+      "line": "1 256 0 25.653 300.717 0 0 1 0.99 0.139 0 -0.139 0.99 0 11957.dat",
+      "part": "p335 11957",
+      "position": [
+        0,
+        27.823,
+        298.023
+      ],
+      "evidence": "The rear wheel: as the front's, the tyre 11957 belongs at its rim 88517's place (p334, line 12507 at 0 27.823 298.023); the model file puts it 3.46 LDU off, across the axle (line 12508 at 0 25.653 300.717). Moved onto its rim, its turn as drawn; with front-tyre-on-its-rim.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-12",
+        "words": "Accepted under decision 424: the wheel 88517 and the tyre 11957 are both centred on their origins with the axle along local z, so a tyre's place must be its wheel's; the front tyre sits 10 LDU off its wheel and the rear 3.46, across the axle."
+      }
+    }
+  ]
+}

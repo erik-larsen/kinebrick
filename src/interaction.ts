@@ -1342,6 +1342,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorDirection = way ?? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1);
     motorReversed = false;
     motorMoved = false;
+    motorDeadStart = null; // (a start kept from the motor before: another run's)
     motorPush = null;
     setMotor(part);
     motorTogether = togetherBodies;

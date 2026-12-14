@@ -32,8 +32,11 @@ describe('the Mechanisms panel rows', () => {
           expect(row.lifted ?? false).toBe(fn.lifted ?? false);
           expect(!!row.held).toBe(!!fn.held);
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
-          // Shift pressed on the control first where the check pressed it (its `shiftPressed`).
-          expect(row.shift ?? []).toEqual(record.generated?.functions?.[row.n - 1]?.shiftPressed ?? []);
+          // Shift pressed on the control first where the check pressed it (its `shiftPressed`); else
+          // the pins the check freed for the function's drags (its `freedFor`), by part number.
+          const checked = record.generated?.functions?.[row.n - 1];
+          const freedFor = [...new Set((checked?.freedFor ?? []).map((f: { pin: string }) => Number(f.pin.split(' ')[0].slice(1))))];
+          expect(row.shift ?? []).toEqual(checked?.shiftPressed?.length ? checked.shiftPressed : freedFor);
           // Pushed on Play where the check pushed it.
           const result = record.generated?.functions?.[row.n - 1];
           expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0));
@@ -128,7 +131,9 @@ describe('the Mechanisms panel rows', () => {
       [6, 'Rack and pinion: left seat', 173],
       [7, 'Hinge: armrest', 425],
     ]);
-    expect(panel.rows[2].others).toEqual(['p342 3739']);
+    // Its two front wheels: a free-wheels row's wheels, of which Play turns those the rolling does not.
+    expect(panel.rows[2].others).toEqual([]);
+    expect(panel.rows[2].wheels).toEqual([340, 342]);
   });
 
   it("lists a function with its button only where the panel's test found it plays (decision 704)", () => {
@@ -141,9 +146,10 @@ describe('the Mechanisms panel rows', () => {
     const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
     expect(some.rows.map((r) => r.n)).toEqual([1]);
     expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
-    // Greyed with the reason, with Warnings on; one with no record is not.
-    expect(some.cannot.find((g) => g.n === 3)?.why).toBe('it does not play in the viewer yet: the control did not move');
-    expect(some.cannot.some((g) => g.n === 2)).toBe(false);
+    // Greyed with the reason, marked as worked by hand; one with no record too (the orchestrator's
+    // ruling of 2026-12-12: every function of the list not skipped is on the card).
+    expect(some.cannot.find((g) => g.n === 3)).toMatchObject({ why: 'it does not play in the viewer yet: the control did not move', hand: true });
+    expect(some.cannot.find((g) => g.n === 2)).toMatchObject({ why: 'its Play is not tested yet', hand: true });
   });
 
   it('names models as the kept files do', () => {

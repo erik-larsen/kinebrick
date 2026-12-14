@@ -25,6 +25,7 @@
 // waiting meanwhile. So no build here goes by any other rule than the page's.
 
 import { parseModel } from './ldr.ts';
+import { applyCarriers } from './carriers.ts';
 import { inferMechanism, Mechanism } from './mechanism.ts';
 import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
@@ -74,9 +75,11 @@ function handle(message: any) {
 
 function answer(message: any) {
   if (message.model) {
-    const { text, primitives, pieces, table, roles } = message.model;
+    const { text, primitives, pieces, table, roles, carriers } = message.model;
     const primitiveSet = new Set(primitives);
     const { parts, paths } = parseModel(text, (name) => primitiveSet.has(name), (name) => pieces[name] ?? null);
+    // As the page reads them (see carriers.ts).
+    applyCarriers(parts, carriers);
     allFree = inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching);
     model = { parts, table, roles, paths };
   } else if (message.ask !== undefined) {
