@@ -34,6 +34,10 @@ const STEEPEST = (85 * Math.PI) / 180;
 const UP = new Vector3(0, 1, 0);
 
 type Place = { eye: Vector3; look: Vector3 };
+// A train driven from its view: its leading wheelset's part, middle and axle (world coordinates), the
+// way the view looks along the track (level), and the switch the train comes to next that way, if
+// any (its part), however far: on the switch test's oval the one switch was 3,000 LDU on.
+export type Driving = { part: number; middle: Vector3; axis: Vector3; ahead: Vector3; switchAhead: () => number | null };
 
 // A view's name as the address gives it (?view=, see main.ts): "Minifig 3" is minifig3.
 export const viewKey = (name: string) => name.toLowerCase().replace(/ /g, '');
@@ -53,6 +57,8 @@ export class Views {
   private yaw = 0;
   private pitch = 0;
   private looking: { pointer: number; x: number; y: number } | null = null;
+  // Each train view's train, for driving it from the view (see driving).
+  private drives = new Map<string, () => Driving | null>();
 
   constructor(
     mech: Mechanism,
@@ -66,7 +72,12 @@ export class Views {
     heads.forEach((part, k) => this.add(`Minifig ${k + 1}`, () => this.minifigPlace(part)));
     // The trains: each with a train view (numbered when there are more than one).
     const trains = trainsOf(mech).filter((t) => t.riders.length);
-    trains.forEach((train, k) => this.add(trains.length > 1 ? `Train ${k + 1}` : 'Train', this.trainPlace(mech, train, heads)));
+    trains.forEach((train, k) => {
+      const name = trains.length > 1 ? `Train ${k + 1}` : 'Train';
+      const { place, drive } = this.trainPlace(mech, train, heads);
+      this.add(name, place);
+      this.drives.set(name, drive);
+    });
     // The Views card's row (see index.html): home (Default), the previous and the next view in the
     // dropdown (round from its last to its first), and the dropdown, Default at its top.
     this.menu.append(new Option('Default', ''), ...this.names.map((name) => new Option(name, name)));
@@ -105,6 +116,12 @@ export class Views {
   // True in a view other than Default: parts aren't hovered or picked then (see interaction.ts).
   inView() {
     return this.chosen !== '';
+  }
+
+  // In a train's view, that train, to drive from the cab (see main.ts): its leading wheelset, and
+  // the switch next ahead of it; null in any other view, or before its train is on its track.
+  driving(): Driving | null {
+    return this.drives.get(this.chosen)?.() ?? null;
   }
 
   private add(name: string, place: () => Place) {
@@ -170,14 +187,14 @@ export class Views {
 
   // Just in front of a train's leading car, looking the way the train goes. The train leads with
   // one end or the other: with the end whose wheelset last moved outwards, away from the train.
-  private trainPlace(mech: Mechanism, train: ReturnType<typeof trainsOf>[number], heads: number[]): () => Place {
+  private trainPlace(mech: Mechanism, train: ReturnType<typeof trainsOf>[number], heads: number[]): { place: () => Place; drive: () => Driving | null } {
     // Each wheelset's middle, carried by one of its body's parts, in that part's own coordinates
     // (from where the part was as built: its startMatrix, see main.ts).
     const middles = train.riders.map((r) => {
       const part = mech.bodies[r.body].parts[0];
       const obj = this.partObjects[part];
       const built: Matrix4 = obj.userData.startMatrix ?? obj.matrix;
-      return { obj, local: r.center.clone().applyMatrix4(built.clone().invert()) };
+      return { obj, local: r.center.clone().applyMatrix4(built.clone().invert()), axis: r.axis.clone().transformDirection(built.clone().invert()) };
     });
     const middleNow = (k: number) => {
       middles[k].obj.updateWorldMatrix(true, false);
@@ -218,11 +235,42 @@ export class Views {
     };
     let leading = 0;
     let last = ends.map(middleNow);
-    return () => {
+    let lastAhead = new Vector3(1, 0, 0);
+    // The way along the track from the leading wheelset that goes ahead: 1 or -1 (see Track.walk).
+    const wayAhead = (front: Vector3, ahead: Vector3): { line: number; s: number; dir: number } | null => {
+      const place = track?.placeOf(mech.riders!.indexOf(train.riders[ends[leading]]));
+      if (!track || !place) return null;
+      const built: Matrix4 = ground.userData.startMatrix ?? ground.matrix;
+      const frame = ground.matrix.clone().multiply(built.clone().invert());
+      ground.updateWorldMatrix(true, false);
+      const along = (d: number) => {
+        const to = track.walk(place.line, place.s, d);
+        return track.pointAt(to.line, to.s).point.applyMatrix4(frame).applyMatrix4(ground.parent!.matrixWorld).sub(front).dot(ahead);
+      };
+      return { ...place, dir: along(20) >= along(-20) ? 1 : -1 };
+    };
+    const drive = (): Driving | null => {
+      const front = middleNow(ends[leading]);
+      const rider = train.riders[ends[leading]];
+      const obj = middles[ends[leading]].obj;
+      obj.updateWorldMatrix(true, false);
+      const ahead = lastAhead.clone();
+      return {
+        part: mech.bodies[rider.body].parts[0],
+        middle: front,
+        axis: middles[ends[leading]].axis.clone().transformDirection(obj.matrixWorld),
+        ahead,
+        switchAhead: () => {
+          const way = wayAhead(front, ahead);
+          return way && track ? track.nextSwitch(way.line, way.s, way.dir, Infinity) : null;
+        },
+      };
+    };
+    const place = () => {
       const now = ends.map(middleNow);
       // Which way each end faces, outwards, level (a lone wheelset faces across its axle).
       const outwards = ends.map((e, i) => {
-        const out = nextTo[i] === undefined ? train.riders[e].axis.clone().transformDirection(middles[e].obj.matrixWorld).cross(new Vector3(0, 1, 0)) : now[i].clone().sub(middleNow(nextTo[i]));
+        const out = nextTo[i] === undefined ? middles[e].axis.clone().transformDirection(middles[e].obj.matrixWorld).cross(new Vector3(0, 1, 0)) : now[i].clone().sub(middleNow(nextTo[i]));
         return out.setY(0).normalize();
       });
       const moved = now.map((p, i) => p.clone().sub(last[i]).dot(outwards[i]));
@@ -230,6 +278,7 @@ export class Views {
       last = now;
       const front = now[leading];
       const ahead = outwards[leading];
+      lastAhead = ahead.clone();
       // The leading car: the train's parts near its leading wheelset, ahead of its far side.
       let reach = 0;
       let top = front.y;
@@ -253,5 +302,6 @@ export class Views {
       const eye = front.clone().addScaledVector(ahead, reach + AHEAD).setY(height);
       return { eye, look: eye.clone().addScaledVector(ahead, LOOK_AHEAD) };
     };
+    return { place, drive };
   }
 }

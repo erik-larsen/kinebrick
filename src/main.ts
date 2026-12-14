@@ -1560,6 +1560,12 @@ async function start() {
     if (name) params.set('view', viewKey(name));
     else params.delete('view');
     history.replaceState(null, '', address());
+    // In a train's view, the keys that drive it (see the keydown handler below), said for a while.
+    if (/^Train\b/.test(name)) {
+      const keys = '↑ go · ↓ stop, or back · Space: the switch ahead · Esc: leave the view';
+      summary.textContent = keys;
+      setTimeout(() => summary.textContent === keys && (summary.textContent = ''), 6000);
+    }
   };
   // Where the cards at the upper right would cover the card at the upper left (on a phone),
   // they go to the bottom, side by side (see #cards.bottom in index.html). Options tells: it's
@@ -1752,6 +1758,54 @@ async function start() {
       .catch((err) => console.warn('switch forms', err))
       .finally(() => summary.textContent?.startsWith('Fetching parts') && (summary.textContent = ''));
   const interaction = setUpInteraction(setup);
+  // Driving from a train's view (gap 7 of decision 451): in a view a click looks round, so the keys
+  // drive. Up starts the train the way the view looks; Down stops it, or, stopped, starts it back
+  // (the view turns round with it, see views.ts); Space throws the switch the train comes to next.
+  // Not while a box is being typed in or the model menu is open.
+  const say = (text: string) => {
+    summary.textContent = text;
+    setTimeout(() => summary.textContent === text && (summary.textContent = ''), 3000);
+  };
+  window.addEventListener('keydown', (e) => {
+    if (!['ArrowUp', 'ArrowDown', ' '].includes(e.key) || (e.target as Element).closest?.('input, select, textarea, #model')) return;
+    const train = views.driving();
+    if (!train) return;
+    e.preventDefault();
+    if (e.key === ' ') {
+      const part = train.switchAhead();
+      say(part === null ? 'No switch ahead of the train' : (setup.flipSwitch?.(part) ?? 'No switch ahead of the train'));
+      return;
+    }
+    // A train paused at a stop track (see Track.stopReached) goes on with Up, as Play starts it.
+    if (interaction.motorRunning() && interaction.motorPaused()) {
+      if (e.key === 'ArrowUp') {
+        interaction.pauseMotor(false);
+        say('The train goes on · ↓ to stop');
+      } else {
+        interaction.stopMotor();
+        say('The train stopped');
+      }
+      return;
+    }
+    const running = interaction.motorRunning();
+    if (running) {
+      if (e.key === 'ArrowDown') {
+        interaction.stopMotor();
+        say('The train stopped');
+      }
+      return;
+    }
+    // The leading wheel kept going so that the train goes the way wanted, seen from a point beside
+    // and behind it. Turned, a wheel turning about `axis` carries its middle along axis × up, and it
+    // turns counter-clockwise as seen from that side of its axle where that goes the way wanted;
+    // kept moving as a push instead (see startPush in interaction.ts), it goes away from the point,
+    // so the point is behind it too. Each kind reads only its own part of the point's place.
+    const way = e.key === 'ArrowUp' ? 1 : -1;
+    const side = Math.sign(train.axis.clone().cross(new Vector3(0, 1, 0)).dot(train.ahead)) * way || 1;
+    const from = train.middle.clone().addScaledVector(train.axis, 100 * side).addScaledVector(train.ahead, -100 * way);
+    const why = interaction.startMotor(train.part, from, false);
+    say(why ?? (way > 0 ? 'The train goes ahead · ↓ to stop' : 'The train goes back · ↓ to stop'));
+  });
   // Said plainly, for a moment, now that it can be played with (see PLAY_SOON).
   summary.textContent = PLAY_NOW;
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);

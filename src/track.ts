@@ -442,6 +442,32 @@ export class Track {
     Track.onSwitched?.(sw.part);
   }
 
+  // The switch a train going from `s` along `line`, the way `dir` says (1 or -1, as walk gives it),
+  // comes to next within `most` (LDU): the part of the first switch whose lines it enters, or that
+  // sends it on at a line's end. Not one it stands on now. Null at a buffer, or none so near.
+  nextSwitch(line: number, s: number, dir: number, most: number): number | null {
+    let left = most;
+    for (let hop = 0; hop < 1000; hop++) {
+      if (hop > 0) {
+        const on = this.switches.find((x) => x.lines.includes(line));
+        if (on) return on.part;
+      }
+      const length = this.lines[line].length;
+      left -= dir > 0 ? length - s : s;
+      if (left < 0) return null;
+      const end = dir > 0 ? 1 : 0;
+      const ends = this.links[line][end];
+      const at = ends.length > 1 ? this.switches.find((x) => x.lines.includes(ends[0][0])) : undefined;
+      if (at) return at.part;
+      const next = this.beyond(line, end);
+      if (!next) return null;
+      line = next[0];
+      dir = next[1] === 0 ? 1 : -1;
+      s = dir > 0 ? 0 : this.lines[line].length;
+    }
+    return null;
+  }
+
   // The line a train goes on to past one end of a line, or null at a buffer (a dead end): the
   // other piece's line that meets it there, or of a switch's two, the one its state picks.
   beyond(line: number, end: number): [number, number] | null {
