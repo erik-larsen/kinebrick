@@ -10,7 +10,8 @@
 // as people read it and as a second check. An entry whose line isn't found exactly once, or whose
 // number no longer names that part, is refused, not applied, and the refusal is reported.
 //
-// No part number moves: a move changes a line in place; an added line goes after the model's last
+// No part number moves: a move changes a line in place (its place, its orientation, or the part it
+// places, `name`); an added line goes after the model's last
 // part, the pieces of a split part included (see ADDED in ldr.ts); a removed line is commented out
 // (see REMOVED in ldr.ts), the parts it placed keeping their numbers, marked removed: drawn as
 // nothing, with no connection points, never loose.
@@ -38,6 +39,7 @@ export interface Erratum {
   part?: string; // move, remove: the part number the line gives today, e.g. "p1059 15458"
   position?: [number, number, number]; // move: where the line places its part now
   orientation?: number[]; // move: its orientation's nine numbers, if that changes too
+  name?: string; // move: the part's file the line places, if that changes (a part the file names wrongly, the right one put in its place)
   lines?: string[]; // add: the lines added to the main model
   within?: { file: string; line: string }; // move, remove: only `file` as placed by this line of this parent file ("" for the main model)
   evidence: string; // the booklet's page and step, or the probe's numbers
@@ -149,6 +151,7 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
     const tokens = target[found[0]].trim().split(/\s+/);
     if (e.position) [tokens[2], tokens[3], tokens[4]] = e.position.map(String);
     if (e.orientation) tokens.splice(5, 9, ...e.orientation.map(String));
+    if (e.name) tokens.splice(14, tokens.length - 14, e.name);
     target[found[0]] = tokens.join(' ');
     applied.push(e.id);
   }

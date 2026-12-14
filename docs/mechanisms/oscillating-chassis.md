@@ -1,4 +1,4 @@
-# Oscillating chassis
+# Oscillating chassis suspension
 
 The chassis is split into front and rear halves that twist against each other about a lengthwise pivot, so all the wheels stay on rough ground. (Suspension.)
 

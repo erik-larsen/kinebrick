@@ -49,6 +49,7 @@ import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from 
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
 import { KeptReadings, readingKey } from './readings.ts';
+import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
@@ -74,6 +75,8 @@ import titlesUrl from '../packed/titles.json?url';
 import packedModels from '../packed/models.json';
 import notMovingYet from '../data/not-moving-yet.json';
 import workingSets from '../data/working-sets.json';
+import carrierFile from '../data/carriers.json';
+import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
 // Each set's errata (src/errata.ts), by file name.
 const errataFiles = import.meta.glob('../data/errata/*.json', { eager: true, import: 'default' }) as Record<string, Errata>;
 
@@ -547,6 +550,11 @@ async function start() {
   const primitives = new Set(packed?.primitives ?? []);
   const { parts: startParts, shapes: drawnShapes, paths } = parseModel(modelText, (name) => primitives.has(name), (name) => packed?.pieces[name] ?? null);
   markFlexible(startParts, table);
+  // The carriers of a set's parts with no connection data (see carriers.ts), by the OMR file's
+  // part numbers: a set's file beside the page, or one packed from the OMR's file.
+  const carrierSet = FILE ? (readAsSet ? setOfFile(FILE) : null) : FROM_OMR ? setOfName(MODEL) : null;
+  const carrierRefused = applyCarriers(startParts, carrierSet ? (carrierFile as Carriers)[carrierSet] : null);
+  if (carrierRefused.length) console.warn(`Carriers refused for ${carrierSet}: ${carrierRefused.join('; ')}`);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
   const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
@@ -697,9 +705,19 @@ async function start() {
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
   const startPaths = paths.map((path) => path.points.map(copyPoint));
+  // A path's drawn shape (a flexible axle, a hose, a cable) whose submodel places no part follows the
+  // part one of its ends sits in (see shapeCarrier.ts), not the part nearest where it is placed: the 42026's flexible
+  // axles followed a front wheel's part and turned with it. Not a string's (it is drawn as the
+  // mechanism's string goes) nor a band's (carried by its first wheel, below).
+  const stringPathsNow = new Set(mech.strings.map((st) => st.path.points[0].center.toArray().join()));
+  const cylinders = drawnShapes.some((shape) => shape.path && !shape.path.looped) ? carrierCylinders(startParts, table) : [];
   shapeObjects.forEach((obj, i) => {
-    const band = mech.loops.find((loop) => !loop.links.length && loop.path === drawnShapes[i].path);
-    obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : drawnShapes[i].nearPart;
+    const shape = drawnShapes[i];
+    const band = mech.loops.find((loop) => !loop.links.length && loop.path === shape.path);
+    // Only where its submodel places no part: one that does follows its own first part (a hose's cap).
+    const placesParts = startParts.some((p) => p.within?.includes(shape.submodel));
+    const ends = shape.path && !shape.path.looped && !stringPathsNow.has(shape.path.points[0].center.toArray().join()) && !placesParts ? pathCarrier(shape.path, cylinders, (p) => startParts[p].within?.includes(shape.submodel) ?? false) : -1;
+    obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : ends >= 0 ? ends : shape.nearPart;
   });
 
   // The friction pins freed so far, so that a part they held can move (see pinsToFree), until
@@ -746,7 +764,7 @@ async function start() {
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles } });
+    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null } });
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
@@ -972,14 +990,31 @@ async function start() {
     };
     requestAnimationFrame(() => setTimeout(slice, 0));
   };
-  // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17):
-  // a loose group that touches nothing of the model as built and meets the ground lies beside the
-  // model (the 42083's start key, which rode on a rear wheel), so it rides on nothing that moves.
+  // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17).
+  // A detached assembly in a model's file is truly detached (Erik, 2026-12-12): a loose piece that
+  // meets the ground and is an assembly of its own stays where it was built, on the ground, as one
+  // piece, whatever the model does, also where the model stands on it or touches it. Nothing tests
+  // it against the model: the truck may pass through the ramp. The 42058 Stunt Bike's ramp, its
+  // rear wheel drawn above it, was given to the nearest connection point, a bush on that wheel's
+  // axle (see rideAlong), and went round with it under Play; the 42059 Stunt Truck's, to its frame,
+  // and went along as the truck rolled.
+  // A piece is a group of loose parts joined to each other, with every such group it touches as
+  // built: the ramp's own piece and its beams touch, joined by no connection. It is an assembly of
+  // its own where each of its parts is in a submodel none of whose parts is fixed to the model (the
+  // ramps, the 42082's outrigger pads, the 42129's flags). The 42052's crate, an assembly of its own
+  // standing on the ground, hangs on the winch's hook, a loose part of the winch's submodel: it
+  // rides on the hook, and the winch lifts it.
+  // As before, a group of loose parts that touches nothing as built and meets the ground lies beside
+  // the model (the 42083's start key, which rode on a rear wheel), whatever its submodel.
+  // A loose tyre (a piece whose box holds a wheel's middle, as the 42063's tyres read as loose: see
+  // Kinematics.settleFooting) is no piece apart: it turns with its wheel.
+  // Nor is a piece with a part whose carrier is known (see carriers.ts): it rides on its carrier.
   // Found once the pairs that touch as built are all known (a kept file; see keptPairs.ts).
   const standing = new Map<number, Matrix4>();
 
-  // The loose groups that touch nothing (no pair of `near` joins one to a part outside it) and
-  // meet the ground, as the model now stands: their parts, each where it now is.
+  // The loose pieces that stand, as the model now stands: their parts, each where it was built.
+  // Where it now is was after the settle had moved its parts: the 42059's ramp beams, read as
+  // bodies of their own on its pins, stood 6.2 LDU from where they were built.
   function findStanding(near: [number, number][]) {
     standing.clear();
     if (!collisions || kin.groundY === null || !mech.loose.length) return;
@@ -990,14 +1025,27 @@ async function start() {
       return i;
     };
     for (const c of mech.connections) if (loose.has(c.male) && loose.has(c.female)) leader.set(find(c.male), find(c.female));
-    const groups = new Map<number, number[]>();
-    for (const i of mech.loose) groups.set(find(i), [...(groups.get(find(i)) ?? []), i]);
-    const touching = new Set<number>();
-    for (const [a, b] of near) if (loose.has(a) !== loose.has(b) || (loose.has(a) && find(a) !== find(b))) for (const i of [a, b]) if (loose.has(i)) touching.add(find(i));
+    const group = new Map(mech.loose.map((i) => [i, find(i)]));
+    const touchesModel = new Set<number>();
+    for (const [a, b] of near) {
+      if (loose.has(a) && loose.has(b)) leader.set(find(a), find(b));
+      else if (loose.has(a) || loose.has(b)) touchesModel.add(loose.has(a) ? a : b);
+    }
+    const pieces = new Map<number, number[]>();
+    for (const i of mech.loose) pieces.set(find(i), [...(pieces.get(find(i)) ?? []), i]);
+    // The submodels with a part that isn't loose.
+    const fixedIn = new Set(startParts.flatMap((p, i) => (!loose.has(i) && p.submodel ? [p.submodel] : [])));
+    const ownAssembly = (members: number[]) => members.every((i) => !!startParts[i].submodel && !fixedIn.has(startParts[i].submodel!));
+    const touchesNothing = (members: number[]) => new Set(members.map((i) => group.get(i))).size === 1 && !members.some((i) => touchesModel.has(i));
+    const boxes = new Map((mech.looseBoxes ?? []).map((b) => [b.part, b]));
+    const holdsWheel = (i: number) => {
+      const b = boxes.get(i);
+      return !!b && mech.treads.some(({ center: c }) => c.x >= b.min.x && c.x <= b.max.x && c.y >= b.min.y && c.y <= b.max.y && c.z >= b.min.z && c.z <= b.max.z);
+    };
     const now = partMatrices();
-    for (const [g, members] of groups) {
-      if (touching.has(g) || !members.some((i) => collisions!.meetsGround(i, now[i], kin.groundY!))) continue;
-      for (const i of members) standing.set(i, now[i]);
+    for (const members of pieces.values()) {
+      if (!(ownAssembly(members) || touchesNothing(members)) || members.some(holdsWheel) || members.some((i) => startParts[i].carrier !== undefined) || !members.some((i) => collisions!.meetsGround(i, now[i], kin.groundY!))) continue;
+      for (const i of members) standing.set(i, startParts[i].matrix.clone());
     }
   }
 
@@ -1033,7 +1081,19 @@ async function start() {
       });
       if (box.isEmpty()) return [];
       box.applyMatrix4(placed[i].matrix);
-      return [{ part: i, min: box.min, max: box.max }];
+      // A detached assembly's part: how low its shape reaches, from its points (a box overstates a
+      // tilted part's), for the floor (see Kinematics.findGround); as the scripts read it (looseBoxes).
+      if (!(mech.detached ?? []).includes(i)) return [{ part: i, min: box.min, max: box.max }];
+      let lowest = -Infinity;
+      const p = new Vector3();
+      obj.traverse((o) => {
+        const g = (o as Mesh).geometry;
+        if (!g || !(o as Mesh).isMesh) return;
+        const to = placed[i].matrix.clone().multiply(inverse.clone().multiply(o.matrixWorld));
+        const position = g.getAttribute('position');
+        for (let k = 0; k < position.count; k++) lowest = Math.max(lowest, p.fromBufferAttribute(position, k).applyMatrix4(to).y);
+      });
+      return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
@@ -1600,8 +1660,12 @@ async function start() {
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
   showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
   // The camera as it was always first pointed, unless the user has moved it while the model was
-  // being read (see aimAtShown); the grid on the ground either way.
-  const untouched = camera.position.equals(shownCamera.position) && controls.target.equals(shownCamera.target);
+  // being read (see aimAtShown); the grid on the ground either way. Unmoved within a millionth of an
+  // LDU: the camera's controls work its place out afresh each frame, which changes its last digits
+  // (2.3e-13 LDU on the 42039, in 169 places of 200 tried), so an exact test always found it moved
+  // and the camera kept the framing the model was first shown with, whatever had moved since.
+  const unmoved = (a: Vector3, b: Vector3) => a.distanceTo(b) < 1e-6;
+  const untouched = unmoved(camera.position, shownCamera.position) && unmoved(controls.target, shownCamera.target);
   scene.remove(firstGrid);
   const grid = frameCamera(model, kin.groundY, untouched);
   if (untouched) aimAtShown();
@@ -1923,7 +1987,17 @@ async function start() {
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
         const go = () => {
-          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, row.together ?? [], row.pushed === true);
+          // A free-wheels row's other wheels turn with the first where the model's own motion rolls none
+          // of them: lifted (see PanelRow.wheels). On the ground the first wheel alone is turned, as before,
+          // and the rolling turns the wheels in contact: turning with it the wheels that do not touch
+          // jammed the 9394 (three wheels, "the control did not move", decision 742's gate), so the
+          // 42044's front wheel, 1.18 LDU above the ground, stands still again until that is mended.
+          // Only a wheel with a tyre (a tread): wheels with none (the 42071's 57520s) roll on nothing, and the
+          // model is held; turned all together they jammed it, where the first alone plays.
+          const tread = (part: number) => mech.treads.findIndex((t) => t.body === mech.bodyOf[part]);
+          const unrolled = (part: number) => tread(part) >= 0 && lifted;
+          const together = row.together ?? (row.wheels ? [row.wheels[0], ...row.wheels.slice(1).filter(unrolled)] : []);
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
         };
@@ -1951,6 +2025,7 @@ async function start() {
         return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
+      stop: () => interaction.stopMotor(),
       running: () => interaction.motorRunning(),
       paused: () => interaction.motorPaused(),
       motorPart: () => interaction.motorPart(),
@@ -2163,8 +2238,8 @@ document.getElementById('model')!.addEventListener('keydown', (e) => {
 });
 const filePicker = document.getElementById('file') as HTMLInputElement;
 
-// Switching model keeps the options, except tyre scrub, turned parts, spinning and spin speed:
-// the next model has its own.
+// Switching model keeps the options, except tyre scrub, turned parts, spinning and spin speed, and a
+// lift a card's row asked for: the next model has its own.
 function openModel(set: (params: URLSearchParams) => void) {
   for (const name of ['model', 'file', 'scrub', 'turn', 'free', 'autospin', 'show', 'rpm']) params.delete(name);
   // Nor a lift a row of the card asked for: it was that row's (see liftedByRow).

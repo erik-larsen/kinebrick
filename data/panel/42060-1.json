@@ -1,26 +1,25 @@
 {
   "set": "42060-1",
-  "commit": "05908ed8",
-  "date": "2026-12-13T00:24:41.229Z",
+  "commit": "9e7655ca6",
+  "date": "2026-12-14T04:01:20.731Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42060-1 Roadwork Crew.mpd",
-      "verdict": "does not play",
-      "reason": "it stopped at an end without turning back; then the control did not move",
-      "freezeMs": 151,
-      "load": 2.4,
+      "verdict": "plays",
+      "freezeMs": 145,
+      "load": 1.9,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 8,
-        "steps": 66,
-        "frames": 318,
-        "seconds": 5.3,
-        "calib": 0.98,
-        "load": 2.3,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 63,
+        "steps": 327,
+        "frames": 315,
+        "seconds": 5.4,
+        "calib": 0.99,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -28,19 +27,19 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 3.8,
+          "controlMoved": 132.7,
           "moves": [
             [
               159,
-              2.1
+              49.8
             ],
             [
               173,
-              2.1
+              49.8
             ],
             [
               172,
-              1.9
+              45.9
             ]
           ],
           "stays": [
@@ -49,116 +48,22 @@
               0
             ]
           ],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 151,
-          "load": 2.4,
-          "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 15,
-            "steps": 106,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": "it stopped at an end without turning back"
-        },
-        {
-          "controlMoved": 0.5,
-          "moves": [
-            [
-              159,
-              0.3
-            ],
-            [
-              173,
-              0.3
-            ],
-            [
-              172,
-              0.3
-            ]
-          ],
-          "stays": [
-            [
-              156,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 52,
-          "load": 2.3,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 8,
-            "steps": 66,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": "the control did not move"
-        }
-      ]
-    },
-    {
-      "function": 3,
-      "model": "omr/42060-1 Roadwork Crew.mpd",
-      "verdict": "plays",
-      "freezeMs": 51,
-      "load": 2.2,
-      "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 12,
-        "steps": 314,
-        "frames": 314,
-        "seconds": 5.2,
-        "calib": 0.98,
-        "load": 2.3,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false
-      },
-      "seconds": 14,
-      "runs": [
-        {
-          "controlMoved": 172.7,
-          "moves": [],
-          "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 49,
-          "load": 2.2,
+          "freezeMs": 145,
+          "load": 1.9,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 12,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2.3,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 63,
+            "steps": 327,
+            "frames": 315,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -166,25 +71,119 @@
           "reason": null
         },
         {
-          "controlMoved": 166.9,
+          "controlMoved": 134.1,
+          "moves": [
+            [
+              159,
+              50.1
+            ],
+            [
+              173,
+              50.1
+            ],
+            [
+              172,
+              46.2
+            ]
+          ],
+          "stays": [
+            [
+              156,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 77,
+          "load": 1.9,
+          "fps": {
+            "median": 59,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 55,
+            "steps": 322,
+            "frames": 310,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42060-1 Roadwork Crew.mpd",
+      "verdict": "plays",
+      "freezeMs": 71,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 51,
-          "load": 2.2,
+          "freezeMs": 71,
+          "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 9,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 46,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2.2,
+            "calib": 0.99,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -197,18 +196,18 @@
       "function": 4,
       "model": "omr/42060-1 Roadwork Crew.mpd",
       "verdict": "plays",
-      "freezeMs": 38,
-      "load": 2.2,
+      "freezeMs": 49,
+      "load": 1.6,
       "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 10,
+        "median": 59,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 11,
         "steps": 363,
         "frames": 315,
         "seconds": 5.3,
-        "calib": 0.98,
-        "load": 2.4,
+        "calib": 0.99,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -220,7 +219,7 @@
           "moves": [
             [
               202,
-              43.7
+              42.1
             ]
           ],
           "stays": [],
@@ -228,18 +227,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 38,
-          "load": 2.2,
+          "freezeMs": 49,
+          "load": 1.6,
           "fps": {
-            "median": 60,
+            "median": 59,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 13,
-            "steps": 360,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2.2,
+            "pressMs": 11,
+            "steps": 363,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -247,11 +246,11 @@
           "reason": null
         },
         {
-          "controlMoved": 17.8,
+          "controlMoved": 18,
           "moves": [
             [
               202,
-              43.8
+              43.9
             ]
           ],
           "stays": [],
@@ -259,18 +258,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 36,
-          "load": 2.4,
+          "freezeMs": 41,
+          "load": 1.5,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 10,
-            "steps": 363,
-            "frames": 315,
+            "median": 59,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 8,
+            "steps": 359,
+            "frames": 311,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2.4,
+            "calib": 0.99,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -283,34 +282,34 @@
       "function": 5,
       "model": "omr/42060-1 Roadwork Crew.mpd",
       "verdict": "plays",
-      "freezeMs": 55,
-      "load": 2,
+      "freezeMs": 61,
+      "load": 1.4,
       "fps": {
         "median": 59,
         "worst": 58,
         "longestMs": 33,
-        "pressMs": 2,
-        "steps": 323,
-        "frames": 311,
+        "pressMs": 7,
+        "steps": 322,
+        "frames": 310,
         "seconds": 5.3,
-        "calib": 0.98,
-        "load": 2.2,
+        "calib": 0.99,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 86.9,
+          "controlMoved": 88,
           "moves": [
             [
               244,
-              4.3
+              4.4
             ],
             [
               277,
-              9.6
+              9.7
             ]
           ],
           "stays": [
@@ -323,18 +322,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 40,
-          "load": 2.2,
+          "freezeMs": 42,
+          "load": 1.5,
           "fps": {
             "median": 59,
             "worst": 58,
             "longestMs": 33,
-            "pressMs": 2,
-            "steps": 323,
-            "frames": 311,
+            "pressMs": 7,
+            "steps": 322,
+            "frames": 310,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2.2,
+            "calib": 0.99,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -342,7 +341,7 @@
           "reason": null
         },
         {
-          "controlMoved": 81.3,
+          "controlMoved": 91,
           "moves": [
             [
               244,
@@ -363,18 +362,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 55,
-          "load": 2,
+          "freezeMs": 61,
+          "load": 1.4,
           "fps": {
-            "median": 59,
+            "median": 58,
             "worst": 58,
             "longestMs": 33,
-            "pressMs": 7,
+            "pressMs": 6,
             "steps": 322,
             "frames": 310,
-            "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2.2,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -388,23 +387,23 @@
       "model": "omr/42060-1 Roadwork Crew.mpd",
       "verdict": "does not play",
       "reason": "the control did not move",
-      "freezeMs": 60,
-      "load": 2.3,
+      "freezeMs": 95,
+      "load": 1.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
+        "pressMs": 11,
         "steps": 1,
-        "frames": 314,
-        "seconds": 5.2,
-        "calib": 0.98,
-        "load": 2.3,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 1.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 0,
@@ -414,18 +413,18 @@
           "kept": false,
           "alone": true,
           "notes": [],
-          "freezeMs": 60,
-          "load": 2.3,
+          "freezeMs": 63,
+          "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 11,
             "steps": 1,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2.3,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -440,18 +439,18 @@
           "kept": false,
           "alone": true,
           "notes": [],
-          "freezeMs": 43,
-          "load": 2.5,
+          "freezeMs": 95,
+          "load": 1.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
+            "pressMs": 10,
             "steps": 1,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2.3,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
