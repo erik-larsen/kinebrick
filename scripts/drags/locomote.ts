@@ -144,17 +144,22 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 
 // How far the body the model stands on went between two snaps, and the parts left behind.
 // A part is left behind where it is more than half the travel off where the body the model stands on
-// would carry it, moved as that body moved (its measured part's matrix after, times the inverse of
-// before): a model that turns as it rolls moves its far parts more or less than its middle, as one.
+// would carry it, both moved as that body moved (its measured part's matrix after, times the inverse
+// of before) and moved as far as that part went, in a straight line: a model that turns as it rolls
+// moves its far parts more or less than its middle, as one (the 42094's 127 parts, by the straight
+// line), and a trailer on its hitch follows where its truck went without turning as the truck turned
+// (the 42106's 33 parts, by the carry). A part left where it was is off by the whole travel both ways.
 function judge(info: Info, before: Snap, after: Snap, least: number) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const skip = new Set(info.skip);
   const behind: number[] = [];
   const carry = new Matrix4().fromArray(after.frame).multiply(new Matrix4().fromArray(before.frame).invert());
   const carried = (p: number[]) => new Vector3(p[0], p[1], p[2]).applyMatrix4(carry).toArray();
-  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && dist(carried(before.at[i]), after.at[i]) > travel / 2) behind.push(i);
+  const shift = [0, 1, 2].map((k) => after.at[info.standingPart][k] - before.at[info.standingPart][k]);
+  const off = (i: number) => Math.min(dist(carried(before.at[i]), after.at[i]), dist(before.at[i].map((x, k) => x + shift[k]), after.at[i]));
+  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && off(i) > travel / 2) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
-  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(dist(carried(before.at[i]), after.at[i]))} off`);
+  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(off(i))} off`);
   return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], behind: named, behindCount: behind.length, passes: travel >= least && behind.length === 0 };
 }
 
@@ -235,9 +240,10 @@ const screenOf = (page: Page, p: number[]) =>
 // (a): the push, each way along the way it rolls (forward, then back after Reset): a model that rolls
 // rolls both ways. Passes where both do; `travel` is the forward way's, `back` the other's.
 async function push(page: Page, info: Info) {
-  const forward = await pushWay(page, info, 1);
+  // Each way's stops with it.
+  const forward = { ...(await pushWay(page, info, 1)), stops: await stops(page) };
   await reset(page);
-  const back = await pushWay(page, info, -1);
+  const back = { ...(await pushWay(page, info, -1)), stops: await stops(page) };
   return { ...forward, back, passes: !!(forward as { passes?: boolean }).passes && !!(back as { passes?: boolean }).passes };
 }
 
@@ -489,7 +495,7 @@ async function testSet(set: string) {
     measuredPart = info.standingPart;
     out.ground = { wheels: info.wheels.map((w) => w.part), radius: round(info.radius), least: round(info.least), standingPart: info.standingPart, notMeasured: info.skip.length };
     await stops(page);
-    out.push = { ...(await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
+    out.push = await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
     await reset(page);
     await stops(page);
     out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
