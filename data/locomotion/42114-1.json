@@ -1,11 +1,11 @@
 {
   "set": "42114-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:54:28.081Z",
-  "load": 4.9,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:01:36.010Z",
+  "load": 4.2,
   "model": "42114-1 6x6 Volvo Articulated Hauler",
   "opened": "file",
-  "loadSeconds": 1.9,
+  "loadSeconds": 2,
   "ground": {
     "wheels": [
       4620,
@@ -16,19 +16,21 @@
     ],
     "radius": 118.2,
     "least": 742.4,
-    "standingPart": 428
+    "standingPart": 428,
+    "notMeasured": 19
   },
   "push": {
     "part": 3302,
     "way": 1,
     "strokeLdu": 1484.9,
     "caughtUp": true,
-    "travel": 2.4,
+    "travel": 2.3,
     "least": 742.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
       "part": 3302,
       "way": -1,
@@ -39,9 +41,9 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 4620,
@@ -60,38 +62,42 @@
   "motor": {
     "part": 4620,
     "started": true,
-    "seconds": 20.8,
-    "travel": 8.8,
+    "seconds": 20.9,
+    "travel": 5.9,
     "least": 742.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p2151 60483.dat / p2562 32523.dat ×119",
-      "p2154 60483.dat / p2553 32523.dat ×111",
-      "p2154 60483.dat / p2552 18651.dat ×28"
+      "p2154 60483.dat / p2553 32523.dat ×112",
+      "p2151 60483.dat / p2562 32523.dat ×84",
+      "p2151 60483.dat / p2561 18651.dat ×20"
     ]
   },
   "rows": [
     {
       "name": "Differential: centre",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Sequential gearbox: 3 speeds and reverse",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Oscillating chassis suspension",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Crank and link: hub switch",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 62.6,
+  "seconds": 48.5,
   "passes": false,
   "fails": [
     "push",

@@ -1,8 +1,8 @@
 {
   "set": "8851-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:11:53.104Z",
-  "load": 3.2,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:15:52.434Z",
+  "load": 4.6,
   "model": "8851-Excavator",
   "opened": "model",
   "loadSeconds": 0.6,
@@ -16,32 +16,34 @@
     ],
     "radius": 51.2,
     "least": 321.7,
-    "standingPart": 852
+    "standingPart": 852,
+    "notMeasured": 125
   },
   "push": {
-    "part": 136,
+    "part": 867,
     "way": 1,
     "strokeLdu": 643.4,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 742.3,
     "least": 321.7,
     "standingBody": 9,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
-      "part": 136,
+      "part": 867,
       "way": -1,
       "strokeLdu": 643.4,
       "caughtUp": true,
-      "travel": 0,
+      "travel": 529.1,
       "least": 321.7,
       "standingBody": 9,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 920,
@@ -60,41 +62,37 @@
   "motor": {
     "part": 920,
     "started": true,
-    "seconds": 20.3,
-    "travel": 1,
+    "seconds": 20.2,
+    "travel": 0.3,
     "least": 321.7,
     "standingBody": 9,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p891 3703.dat / p893 3702.dat ×1122"
+      "p891 3703.dat / p893 3702.dat ×1072"
     ]
   },
   "rows": [
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Pneumatic cylinder: stick",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Pneumatic cylinder: bucket",
-      "drives": false
-    },
-    {
-      "name": "Turntable: cab",
       "drives": false,
-      "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 56.5,
+  "seconds": 37.6,
   "passes": false,
   "fails": [
-    "push",
     "wheel",
     "motor"
   ]

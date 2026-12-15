@@ -1,11 +1,11 @@
 {
   "set": "42050-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:38:05.715Z",
-  "load": 3.5,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:49:10.071Z",
+  "load": 3.7,
   "model": "42050-1 Drag Racer",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       865,
@@ -14,41 +14,44 @@
     ],
     "radius": 104.3,
     "least": 655.3,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 18
   },
   "push": {
     "part": 173,
     "way": 1,
     "strokeLdu": 1310.7,
     "caughtUp": true,
-    "travel": 225.4,
+    "travel": 232.4,
     "least": 655.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p410 3706.dat / p416 32278.dat ×102"
+    ],
     "back": {
       "part": 173,
       "way": -1,
       "strokeLdu": 1310.7,
       "caughtUp": true,
-      "travel": 34.7,
+      "travel": 37.5,
       "least": 655.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p405 60484.dat / p411 59443.dat ×117",
-      "p410 3706.dat / p416 32278.dat ×93"
-    ]
+      "passes": false,
+      "stops": [
+        "p405 60484.dat / p411 59443.dat ×122"
+      ]
+    }
   },
   "wheel": {
     "part": 872,
     "wheelTurned": 16.8,
     "caughtUp": true,
-    "travel": 1040,
+    "travel": 1037.8,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -60,7 +63,7 @@
     "part": 872,
     "started": true,
     "seconds": 7.4,
-    "travel": 680.7,
+    "travel": 680.2,
     "least": 655.3,
     "standingBody": 0,
     "behind": [],
@@ -73,7 +76,7 @@
       "name": "Piston engine: V8",
       "drives": true,
       "seconds": 4.1,
-      "travel": 668.5,
+      "travel": 666.1,
       "least": 655.3,
       "standingBody": 0,
       "behind": [],
@@ -84,17 +87,19 @@
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: wheelie",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 6.7,
-      "travel": 662.2,
+      "travel": 665.8,
       "least": 655.3,
       "standingBody": 0,
       "behind": [],
@@ -104,7 +109,7 @@
       "stops": []
     }
   ],
-  "seconds": 49.7,
+  "seconds": 45.8,
   "passes": false,
   "fails": [
     "push"

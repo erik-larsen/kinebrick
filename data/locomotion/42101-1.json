@@ -1,8 +1,8 @@
 {
   "set": "42101-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:52:35.828Z",
-  "load": 5.2,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:59:26.492Z",
+  "load": 4.6,
   "model": "42101-1 Buggy",
   "opened": "file",
   "loadSeconds": 0.5,
@@ -14,40 +14,40 @@
     ],
     "radius": 38,
     "least": 238.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 90,
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 813.9,
+    "travel": 889.2,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 90,
       "way": -1,
       "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 316.8,
+      "travel": 325.5,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": [
-      "p50 16646.dat / p109 32013.dat ×812"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 62,
-    "wheelTurned": 34.4,
+    "wheelTurned": 32.7,
     "caughtUp": true,
-    "travel": 1307.4,
+    "travel": 1244.5,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -59,7 +59,7 @@
     "part": 62,
     "started": true,
     "seconds": 4.5,
-    "travel": 251.5,
+    "travel": 251.6,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -70,13 +70,14 @@
   "rows": [
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 251.1,
+      "travel": 252.6,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -87,10 +88,11 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 27.1,
+  "seconds": 26.1,
   "passes": true,
   "fails": []
 }

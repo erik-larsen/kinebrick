@@ -1,8 +1,8 @@
 {
   "set": "42042-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:37:46.742Z",
-  "load": 4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:48:46.384Z",
+  "load": 3.5,
   "model": "42042-1 Crawler Crane",
   "opened": "file",
   "loadSeconds": 1.7,
@@ -16,32 +16,34 @@
     ],
     "radius": 15,
     "least": 94.2,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 93
   },
   "push": {
-    "part": 1063,
+    "part": 428,
     "way": 1,
     "strokeLdu": 188.5,
     "caughtUp": true,
-    "travel": 0.4,
+    "travel": 187.7,
     "least": 94.2,
     "standingBody": 1,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
-      "part": 1063,
+      "part": 428,
       "way": -1,
       "strokeLdu": 188.5,
       "caughtUp": true,
-      "travel": 0,
+      "travel": 106.1,
       "least": 94.2,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 245,
@@ -58,8 +60,8 @@
   "motor": {
     "part": 245,
     "started": true,
-    "seconds": 4.5,
-    "travel": 99.4,
+    "seconds": 4.4,
+    "travel": 97.6,
     "least": 94.2,
     "standingBody": 1,
     "behind": [],
@@ -70,13 +72,14 @@
   "rows": [
     {
       "name": "Electric motor: PF L",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Crawler tracks: driven by the motor",
       "drives": true,
-      "seconds": 20.1,
-      "travel": 68.3,
+      "seconds": 20.2,
+      "travel": 68.7,
       "least": 94.2,
       "standingBody": 1,
       "behind": [],
@@ -89,17 +92,19 @@
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: claws",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Crawler tracks: free",
       "drives": true,
       "seconds": 1.1,
-      "travel": 106.7,
+      "travel": 107.9,
       "least": 94.2,
       "standingBody": 1,
       "behind": [],
@@ -111,10 +116,9 @@
       "stops": []
     }
   ],
-  "seconds": 134.3,
+  "seconds": 81.5,
   "passes": false,
   "fails": [
-    "push",
     "row: Crawler tracks: driven by the motor",
     "row: Crawler tracks: free"
   ]

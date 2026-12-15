@@ -1,8 +1,8 @@
 {
   "set": "8204-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:16:04.530Z",
-  "load": 4.2,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:17:34.496Z",
+  "load": 3.7,
   "model": "8204-1 Sky Flyer 1",
   "opened": "file",
   "loadSeconds": 0.4,
@@ -12,7 +12,8 @@
     ],
     "radius": 18,
     "least": 113.1,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 2
   },
   "push": {
     "part": 5,
@@ -25,21 +26,22 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "ground p5 ×104"
+    ],
     "back": {
       "part": 5,
       "way": -1,
       "strokeLdu": 226.2,
       "caughtUp": true,
-      "travel": 218.9,
+      "travel": 215.1,
       "least": 113.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": [
-      "ground p5 ×104"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 16,
@@ -57,7 +59,7 @@
     "part": 16,
     "started": true,
     "seconds": 4.5,
-    "travel": 119.2,
+    "travel": 118.7,
     "least": 113.1,
     "standingBody": 0,
     "behind": [],
@@ -68,10 +70,11 @@
   "rows": [
     {
       "name": "Driven rotor: propeller",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 51,
+  "seconds": 20.5,
   "passes": false,
   "fails": [
     "push"

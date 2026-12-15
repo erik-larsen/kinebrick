@@ -1,8 +1,8 @@
 {
   "set": "42057-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:40:01.370Z",
-  "load": 3.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:50:24.237Z",
+  "load": 4.2,
   "model": "42057-1 Ultralight Helicopter",
   "opened": "file",
   "loadSeconds": 0.6,
@@ -14,7 +14,8 @@
     ],
     "radius": 29.7,
     "least": 186.5,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 3
   },
   "push": {
     "part": 130,
@@ -27,6 +28,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 130,
       "way": -1,
@@ -37,15 +39,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 7,
     "wheelTurned": 15.1,
     "caughtUp": true,
-    "travel": 447.6,
+    "travel": 446.9,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -57,7 +59,7 @@
     "part": 7,
     "started": true,
     "seconds": 4.6,
-    "travel": 198.2,
+    "travel": 197.4,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -68,21 +70,24 @@
   "rows": [
     {
       "name": "Piston engine: 3 cylinders",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Control surfaces: rudder",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: joystick",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.6,
-      "travel": 208.4,
+      "seconds": 4.5,
+      "travel": 208.3,
       "least": 186.5,
       "standingBody": 0,
       "behind": [],
@@ -92,7 +97,7 @@
       "stops": []
     }
   ],
-  "seconds": 37.1,
+  "seconds": 27.7,
   "passes": true,
   "fails": []
 }

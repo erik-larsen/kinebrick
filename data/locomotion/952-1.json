@@ -1,8 +1,8 @@
 {
   "set": "952-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:17:41.304Z",
-  "load": 2.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:20:12.020Z",
+  "load": 3.3,
   "model": "952-Tractor",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -15,38 +15,40 @@
     ],
     "radius": 102.7,
     "least": 645.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 213,
     "way": 1,
     "strokeLdu": 804.1,
     "caughtUp": true,
-    "travel": 576.6,
+    "travel": 576.5,
     "least": 402,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 213,
       "way": -1,
       "strokeLdu": 804.1,
       "caughtUp": true,
-      "travel": 1702.7,
+      "travel": 1704.1,
       "least": 402,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 147,
-    "wheelTurned": 34.5,
+    "wheelTurned": 32.8,
     "caughtUp": true,
-    "travel": 1873.4,
+    "travel": 1778.3,
     "least": 340.8,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 147,
     "started": true,
     "seconds": 8.1,
-    "travel": 649.7,
+    "travel": 652,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -69,7 +71,8 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Power take-off",
@@ -81,7 +84,7 @@
       "name": "Free wheels: tractor front",
       "drives": true,
       "seconds": 7.6,
-      "travel": 649.6,
+      "travel": 649.9,
       "least": 645.4,
       "standingBody": 0,
       "behind": [],
@@ -92,7 +95,8 @@
     },
     {
       "name": "Three-point hitch",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Power take-off: harrow",
@@ -102,14 +106,16 @@
     },
     {
       "name": "Power take-off: harrow rotors",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels: harrow",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 71.5,
+  "seconds": 34.4,
   "passes": true,
   "fails": []
 }

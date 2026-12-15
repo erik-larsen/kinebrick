@@ -1,11 +1,11 @@
 {
   "set": "42036-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:34:25.381Z",
-  "load": 2.8,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:46:31.553Z",
+  "load": 3.9,
   "model": "42036-1 Street Motorcycle",
   "opened": "file",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       119,
@@ -13,41 +13,40 @@
     ],
     "radius": 118.9,
     "least": 746.9,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 33
   },
   "push": {
     "part": 362,
     "way": 1,
     "strokeLdu": 1029.2,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 2008.3,
     "least": 514.6,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 362,
       "way": -1,
       "strokeLdu": 1029.2,
       "caughtUp": true,
-      "travel": 40.1,
+      "travel": 686.2,
       "least": 514.6,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p228 2910.dat / p227 2909.dat ×120",
-      "p225 62462.dat / p232 88516.dat ×115"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 118,
-    "wheelTurned": 30.6,
+    "wheelTurned": 29.6,
     "caughtUp": true,
-    "travel": 3632.6,
+    "travel": 3513.4,
     "least": 746.9,
     "standingBody": 0,
     "behind": [],
@@ -59,7 +58,7 @@
     "part": 118,
     "started": true,
     "seconds": 4.6,
-    "travel": 793.9,
+    "travel": 799.5,
     "least": 746.9,
     "standingBody": 0,
     "behind": [],
@@ -72,7 +71,7 @@
       "name": "Piston engine: 4 cylinders",
       "drives": true,
       "seconds": 4.1,
-      "travel": 794.5,
+      "travel": 800.6,
       "least": 746.9,
       "standingBody": 0,
       "behind": [],
@@ -83,17 +82,19 @@
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: kickstand",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 794.6,
+      "travel": 797.7,
       "least": 746.9,
       "standingBody": 0,
       "behind": [],
@@ -103,9 +104,7 @@
       "stops": []
     }
   ],
-  "seconds": 37.1,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 40.5,
+  "passes": true,
+  "fails": []
 }

@@ -1,8 +1,8 @@
 {
   "set": "42062-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:41:51.628Z",
-  "load": 4.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:52:32.364Z",
+  "load": 4.5,
   "model": "42062-1 Container Yard",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -21,10 +21,11 @@
     ],
     "radius": 46,
     "least": 289,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 301
   },
   "push": {
-    "part": 344,
+    "part": 11,
     "way": 1,
     "strokeLdu": 578.1,
     "caughtUp": true,
@@ -34,8 +35,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
-      "part": 344,
+      "part": 11,
       "way": -1,
       "strokeLdu": 578.1,
       "caughtUp": true,
@@ -44,13 +46,9 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p403 3749.dat / p411 53585.dat ×358",
-      "p309 2780.dat / p623 2780.dat ×226",
-      "p402 3749.dat / p411 53585.dat ×75"
-    ]
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 176,
@@ -64,47 +62,50 @@
     "passes": false,
     "stops": [
       "p309 2780.dat / p623 2780.dat ×1",
-      "p315 64179.dat / p623 2780.dat ×1"
+      "p315 64179.dat / p626 64179.dat ×1"
     ]
   },
   "motor": {
     "part": 176,
     "started": true,
     "seconds": 5.2,
-    "travel": 295.3,
+    "travel": 294.5,
     "least": 289,
     "standingBody": 0,
     "behind": [
-      "p320 44294.dat b61 0",
-      "p321 6629.dat b61 0",
-      "p322 6536.dat b61 0",
-      "p323 6629.dat b61 0",
-      "p324 60485.dat b61 0",
-      "p325 18654.dat b62 0",
-      "p326 87082.dat b61 0",
-      "p327 87082.dat b61 0"
+      "p610 43093.dat b106 went 0, 294.5 off",
+      "p611 43093.dat b107 went 0, 294.5 off",
+      "p612 43093.dat b108 went 0, 294.5 off",
+      "p613 43093.dat b109 went 0, 294.5 off",
+      "p624 64782.dat b110 went 0, 294.5 off",
+      "p625 64782.dat b111 went 0, 294.5 off",
+      "p627 43093.dat b112 went 0, 294.5 off",
+      "p628 43093.dat b113 went 0, 294.5 off"
     ],
-    "behindCount": 311,
+    "behindCount": 10,
     "passes": false,
     "stops": []
   },
   "rows": [
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion: boom extension",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: spreader",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 20.1,
+      "seconds": 20.2,
       "travel": 0,
       "least": 289,
       "standingBody": 0,
@@ -113,11 +114,11 @@
       "passes": false,
       "wheelsStill": [],
       "stops": [
-        "p290 41239.dat / p604 56891.dat ×10"
+        "p290 41239.dat / p604 56891.dat ×12"
       ]
     }
   ],
-  "seconds": 58.7,
+  "seconds": 43.2,
   "passes": false,
   "fails": [
     "push",

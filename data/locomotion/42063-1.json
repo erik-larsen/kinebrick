@@ -1,8 +1,8 @@
 {
   "set": "42063-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:41:52.176Z",
-  "load": 4.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:51:50.511Z",
+  "load": 4.6,
   "model": "42063-1 BMW R 1200 GS Adventure",
   "opened": "model",
   "loadSeconds": 0.8,
@@ -13,41 +13,42 @@
     ],
     "radius": 125.9,
     "least": 791,
-    "standingPart": 210
+    "standingPart": 210,
+    "notMeasured": 0
   },
   "push": {
     "part": 210,
     "way": 1,
     "strokeLdu": 1425.9,
     "caughtUp": true,
-    "travel": 69,
+    "travel": 915.5,
     "least": 712.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 210,
       "way": -1,
       "strokeLdu": 1162.4,
       "caughtUp": true,
-      "travel": 3.9,
+      "travel": 1271,
       "least": 581.2,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p198 4254.dat / p197 4255.dat ×120",
-      "p119 32524.dat / p195 3713.dat ×114"
-    ]
+      "passes": true,
+      "stops": [
+        "ground p426 ×24"
+      ]
+    }
   },
   "wheel": {
     "part": 88,
-    "wheelTurned": 25,
+    "wheelTurned": 27,
     "caughtUp": true,
-    "travel": 3148.9,
+    "travel": 3395.6,
     "least": 791,
     "standingBody": 0,
     "behind": [],
@@ -59,7 +60,7 @@
     "part": 88,
     "started": true,
     "seconds": 4.6,
-    "travel": 856.8,
+    "travel": 854.3,
     "least": 791,
     "standingBody": 0,
     "behind": [],
@@ -70,13 +71,27 @@
   "rows": [
     {
       "name": "Fork steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+    },
+    {
+      "name": "Piston engine: boxer, 2 cylinders",
+      "drives": true,
+      "seconds": 4.1,
+      "travel": 846.9,
+      "least": 791,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 855.2,
+      "travel": 850.8,
       "least": 791,
       "standingBody": 0,
       "behind": [],
@@ -87,16 +102,16 @@
     },
     {
       "name": "Telelever suspension: front",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 31.6,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 44.1,
+  "passes": true,
+  "fails": []
 }

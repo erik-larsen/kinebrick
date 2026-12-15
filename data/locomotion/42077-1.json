@@ -1,11 +1,11 @@
 {
   "set": "42077-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:46:57.399Z",
-  "load": 3.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:54:37.567Z",
+  "load": 3.9,
   "model": "42077-1 Rally Car",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       1079,
@@ -15,34 +15,34 @@
     ],
     "radius": 86.1,
     "least": 541.1,
-    "standingPart": 7
+    "standingPart": 7,
+    "notMeasured": 21
   },
   "push": {
     "part": 422,
     "way": 1,
     "strokeLdu": 1082.2,
     "caughtUp": true,
-    "travel": 758.8,
+    "travel": 800,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 422,
       "way": -1,
       "strokeLdu": 1082.2,
       "caughtUp": true,
-      "travel": 24.1,
+      "travel": 1690.9,
       "least": 541.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p93 4254.dat / p1084 4255.dat ×117"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1079,
@@ -52,8 +52,8 @@
   "motor": {
     "part": 1079,
     "started": true,
-    "seconds": 20.6,
-    "travel": 448.4,
+    "seconds": 20.4,
+    "travel": 383.6,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
@@ -64,21 +64,23 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: rear body",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 55.4,
+  "seconds": 48.2,
   "passes": false,
   "fails": [
-    "push",
     "wheel",
     "motor"
   ]

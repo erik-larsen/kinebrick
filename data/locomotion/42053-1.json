@@ -1,8 +1,8 @@
 {
   "set": "42053-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:39:42.571Z",
-  "load": 3.6,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:50:31.125Z",
+  "load": 3.9,
   "model": "42053-1 Volvo EW160E",
   "opened": "model",
   "loadSeconds": 1,
@@ -15,41 +15,40 @@
     ],
     "radius": 71,
     "least": 446.1,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 89
   },
   "push": {
     "part": 267,
     "way": 1,
     "strokeLdu": 892.2,
     "caughtUp": true,
-    "travel": 7,
+    "travel": 1103.5,
     "least": 446.1,
     "standingBody": 1,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 267,
       "way": -1,
       "strokeLdu": 892.2,
       "caughtUp": true,
-      "travel": 21,
+      "travel": 685.3,
       "least": 446.1,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p1964 32056.dat / p2636 63869.dat ×81",
-      "p1968 6536.dat / p2629 32316.dat ×68"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 2694,
     "wheelTurned": 16.3,
     "caughtUp": true,
-    "travel": 1156.1,
+    "travel": 1160.5,
     "least": 446.1,
     "standingBody": 1,
     "behind": [],
@@ -60,8 +59,8 @@
   "motor": {
     "part": 2694,
     "started": true,
-    "seconds": 4.8,
-    "travel": 503.3,
+    "seconds": 4.4,
+    "travel": 451.4,
     "least": 446.1,
     "standingBody": 1,
     "behind": [],
@@ -72,21 +71,24 @@
   "rows": [
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Turntable: upper body",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.3,
-      "travel": 476.6,
+      "travel": 480.3,
       "least": 446.1,
       "standingBody": 1,
       "behind": [],
@@ -96,9 +98,7 @@
       "stops": []
     }
   ],
-  "seconds": 40.2,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 32.1,
+  "passes": true,
+  "fails": []
 }

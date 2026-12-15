@@ -1,11 +1,11 @@
 {
   "set": "8261-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:03:55.983Z",
-  "load": 4.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:09:13.045Z",
+  "load": 4.3,
   "model": "8261-1 Rally Truck",
   "opened": "model",
-  "loadSeconds": 0.4,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       195,
@@ -15,40 +15,40 @@
     ],
     "radius": 71,
     "least": 446.1,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 1
   },
   "push": {
     "part": 13,
     "way": 1,
     "strokeLdu": 591,
     "caughtUp": true,
-    "travel": 414.2,
+    "travel": 414.5,
     "least": 295.5,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 13,
       "way": -1,
       "strokeLdu": 584.3,
       "caughtUp": true,
-      "travel": 1123.7,
+      "travel": 1229.3,
       "least": 292.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": [
-      "p3 4254.dat / p198 4255.dat ×1063"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 195,
-    "wheelTurned": 21.4,
+    "wheelTurned": 21.3,
     "caughtUp": true,
-    "travel": 1518.3,
+    "travel": 1510.3,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -60,7 +60,7 @@
     "part": 195,
     "started": true,
     "seconds": 4.5,
-    "travel": 470.6,
+    "travel": 471.7,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -71,17 +71,19 @@
   "rows": [
     {
       "name": "Linkage steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 471.6,
+      "travel": 472.1,
       "least": 446.1,
       "standingBody": 0,
       "behind": [],
@@ -91,7 +93,7 @@
       "stops": []
     }
   ],
-  "seconds": 27.5,
+  "seconds": 25.7,
   "passes": true,
   "fails": []
 }

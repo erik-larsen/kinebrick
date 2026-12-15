@@ -1,8 +1,8 @@
 {
   "set": "8270-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:17:34.814Z",
-  "load": 2.9,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:18:55.469Z",
+  "load": 3.6,
   "model": "8270-1 Rough Terrain Crane",
   "opened": "file",
   "loadSeconds": 0.5,
@@ -15,38 +15,49 @@
     ],
     "radius": 38,
     "least": 238.8,
-    "standingPart": 61
+    "standingPart": 61,
+    "notMeasured": 2
   },
   "push": {
-    "part": 0,
+    "part": 80,
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 368,
     "least": 238.8,
     "standingBody": 7,
-    "behind": [],
-    "behindCount": 0,
+    "behind": [
+      "p6 2825.dat b0 went 567.3, 202 off",
+      "p7 32064b.dat b0 went 574.5, 221.8 off",
+      "p8 3706.dat b0 went 566, 198 off",
+      "p9 32123a.dat b0 went 570.1, 210 off",
+      "p18 6536.dat b0 went 566, 198 off",
+      "p20 2825.dat b0 went 567.5, 202 off",
+      "p21 32123a.dat b0 went 570.5, 210 off",
+      "p22 59426.dat b1 went 616, 248 off"
+    ],
+    "behindCount": 23,
     "passes": false,
+    "stops": [],
     "back": {
-      "part": 0,
+      "part": 80,
       "way": -1,
       "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 0,
+      "travel": 660.7,
       "least": 238.8,
       "standingBody": 7,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 97,
     "wheelTurned": 17.9,
     "caughtUp": true,
-    "travel": 678.9,
+    "travel": 679,
     "least": 238.8,
     "standingBody": 7,
     "behind": [],
@@ -58,7 +69,7 @@
     "part": 97,
     "started": true,
     "seconds": 4.5,
-    "travel": 252.4,
+    "travel": 251.6,
     "least": 238.8,
     "standingBody": 7,
     "behind": [],
@@ -69,13 +80,14 @@
   "rows": [
     {
       "name": "Winch: hook",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 252.5,
+      "travel": 251.4,
       "least": 238.8,
       "standingBody": 7,
       "behind": [],
@@ -85,7 +97,7 @@
       "stops": []
     }
   ],
-  "seconds": 34.4,
+  "seconds": 25.4,
   "passes": false,
   "fails": [
     "push"

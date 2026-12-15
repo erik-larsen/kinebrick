@@ -1,8 +1,8 @@
 {
   "set": "8865-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:13:24.006Z",
-  "load": 4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:17:15.744Z",
+  "load": 4.7,
   "model": "8865-Test Car",
   "opened": "model",
   "loadSeconds": 0.9,
@@ -15,7 +15,8 @@
     ],
     "radius": 102.7,
     "least": 645.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 449,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 449,
       "way": -1,
@@ -38,15 +40,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 901,
     "wheelTurned": 19.4,
     "caughtUp": true,
-    "travel": 1995.1,
+    "travel": 1990.5,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -57,8 +59,8 @@
   "motor": {
     "part": 901,
     "started": true,
-    "seconds": 4.3,
-    "travel": 650.4,
+    "seconds": 4.2,
+    "travel": 648.3,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -69,13 +71,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: V4",
       "drives": true,
       "seconds": 4.2,
-      "travel": 682.5,
+      "travel": 689.8,
       "least": 645.4,
       "standingBody": 0,
       "behind": [],
@@ -86,14 +89,16 @@
     },
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Posable joint: backrests and headrests",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 48.2,
+  "seconds": 46,
   "passes": true,
   "fails": []
 }

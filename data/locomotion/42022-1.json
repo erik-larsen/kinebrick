@@ -1,8 +1,8 @@
 {
   "set": "42022-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:33:34.103Z",
-  "load": 2.9,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:44:47.816Z",
+  "load": 2.7,
   "model": "42022-1 Hot Rod",
   "opened": "model",
   "loadSeconds": 0.5,
@@ -15,38 +15,40 @@
     ],
     "radius": 61.9,
     "least": 389,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 1
   },
   "push": {
     "part": 124,
     "way": 1,
     "strokeLdu": 778.1,
     "caughtUp": true,
-    "travel": 1289.7,
+    "travel": 1288.6,
     "least": 389,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 124,
       "way": -1,
       "strokeLdu": 778.1,
       "caughtUp": true,
-      "travel": 528.4,
+      "travel": 528.7,
       "least": 389,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 136,
-    "wheelTurned": 34.4,
+    "wheelTurned": 33.1,
     "caughtUp": true,
-    "travel": 2127.7,
+    "travel": 2046.7,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 136,
     "started": true,
     "seconds": 4.6,
-    "travel": 414.1,
+    "travel": 413.7,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -69,13 +71,14 @@
   "rows": [
     {
       "name": "Linkage steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: V6",
       "drives": true,
       "seconds": 4.6,
-      "travel": 436.8,
+      "travel": 436.7,
       "least": 389,
       "standingBody": 0,
       "behind": [],
@@ -88,7 +91,7 @@
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 413.7,
+      "travel": 411.6,
       "least": 389,
       "standingBody": 0,
       "behind": [],
@@ -99,10 +102,11 @@
     },
     {
       "name": "Crank and link: body panels",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 50.8,
+  "seconds": 47.2,
   "passes": true,
   "fails": []
 }

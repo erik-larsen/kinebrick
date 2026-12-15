@@ -1,11 +1,11 @@
 {
   "set": "42035-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:35:13.295Z",
-  "load": 4.3,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:46:16.821Z",
+  "load": 4.1,
   "model": "42035-1 Mining Truck",
   "opened": "model",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       350,
@@ -15,38 +15,40 @@
     ],
     "radius": 61.9,
     "least": 389,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 33
   },
   "push": {
     "part": 132,
     "way": 1,
     "strokeLdu": 636.5,
     "caughtUp": true,
-    "travel": 441.5,
+    "travel": 441.1,
     "least": 318.2,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 132,
       "way": -1,
       "strokeLdu": 610,
       "caughtUp": true,
-      "travel": 1230.3,
+      "travel": 1228,
       "least": 305,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 350,
-    "wheelTurned": 28.1,
+    "wheelTurned": 29.1,
     "caughtUp": true,
-    "travel": 1737.8,
+    "travel": 1801.7,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 350,
     "started": true,
     "seconds": 4.6,
-    "travel": 411,
+    "travel": 412.2,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -69,13 +71,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine",
       "drives": true,
       "seconds": 4.1,
-      "travel": 413.7,
+      "travel": 413.3,
       "least": 389,
       "standingBody": 0,
       "behind": [],
@@ -86,7 +89,8 @@
     },
     {
       "name": "Free wheels: left rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels: front",
@@ -103,10 +107,11 @@
     },
     {
       "name": "Crank and link: dump body",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 36.5,
+  "seconds": 32.6,
   "passes": true,
   "fails": []
 }

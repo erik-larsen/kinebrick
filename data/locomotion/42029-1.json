@@ -1,8 +1,8 @@
 {
   "set": "42029-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:33:19.590Z",
-  "load": 3.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:45:25.490Z",
+  "load": 3.4,
   "model": "42029-1 Customized Pick up Truck",
   "opened": "model",
   "loadSeconds": 1.3,
@@ -15,41 +15,40 @@
     ],
     "radius": 102.3,
     "least": 642.9,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 1
   },
   "push": {
     "part": 244,
     "way": 1,
     "strokeLdu": 1238,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 2372.5,
     "least": 619,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 244,
       "way": -1,
       "strokeLdu": 1238,
       "caughtUp": true,
-      "travel": 0,
+      "travel": 823.2,
       "least": 619,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p733 60485.dat / p720 32184.dat ×120",
-      "p733 60485.dat / p722 32184.dat ×120"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1143,
     "wheelTurned": 15.9,
     "caughtUp": true,
-    "travel": 1626,
+    "travel": 1625.3,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +60,7 @@
     "part": 1143,
     "started": true,
     "seconds": 4.3,
-    "travel": 649.3,
+    "travel": 654.4,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
@@ -72,17 +71,19 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: V6",
       "drives": true,
       "seconds": 4.3,
-      "travel": 695,
+      "travel": 694.2,
       "least": 642.9,
       "standingBody": 0,
       "behind": [],
@@ -95,7 +96,7 @@
       "name": "Differential",
       "drives": true,
       "seconds": 4.2,
-      "travel": 686.2,
+      "travel": 689.9,
       "least": 642.9,
       "standingBody": 0,
       "behind": [],
@@ -106,24 +107,26 @@
     },
     {
       "name": "Function selector: 2 functions",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: bed",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: bonnet",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 63.2,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 62.4,
+  "passes": true,
+  "fails": []
 }

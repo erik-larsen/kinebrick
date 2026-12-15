@@ -1,8 +1,8 @@
 {
   "set": "8081-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:00:02.331Z",
-  "load": 4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:05:49.053Z",
+  "load": 3.6,
   "model": "8081-1 Extreme Cruiser",
   "opened": "file",
   "loadSeconds": 0.9,
@@ -15,41 +15,40 @@
     ],
     "radius": 85.7,
     "least": 538.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 3
   },
   "push": {
     "part": 380,
     "way": 1,
     "strokeLdu": 1076.7,
     "caughtUp": true,
-    "travel": 1,
+    "travel": 2049.1,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 380,
       "way": -1,
       "strokeLdu": 1076.7,
       "caughtUp": true,
-      "travel": 22.9,
+      "travel": 752.4,
       "least": 538.4,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p127 4254.dat / p590 4255.dat ×120",
-      "p209 4254.dat / p594 4255.dat ×117"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 583,
-    "wheelTurned": 23.6,
+    "wheelTurned": 24.1,
     "caughtUp": true,
-    "travel": 2025.2,
+    "travel": 2068.3,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +60,7 @@
     "part": 583,
     "started": true,
     "seconds": 4.6,
-    "travel": 586.4,
+    "travel": 583.3,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
@@ -72,13 +71,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: V4",
       "drives": true,
       "seconds": 4.1,
-      "travel": 551.4,
+      "travel": 549.6,
       "least": 538.4,
       "standingBody": 0,
       "behind": [],
@@ -89,28 +89,31 @@
     },
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: bonnet",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: doors",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Double wishbone suspension",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 38.6,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 34.3,
+  "passes": true,
+  "fails": []
 }

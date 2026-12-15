@@ -1,8 +1,8 @@
 {
   "set": "9393-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:15:01.963Z",
-  "load": 4.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:18:19.094Z",
+  "load": 3.4,
   "model": "9393-1 Tractor",
   "opened": "file",
   "loadSeconds": 0.7,
@@ -15,7 +15,8 @@
     ],
     "radius": 85.7,
     "least": 538.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 135,
@@ -28,6 +29,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p343 32017.dat / p351 32017.dat ×117"
+    ],
     "back": {
       "part": 135,
       "way": -1,
@@ -38,12 +42,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p344 32017.dat / p352 32017.dat ×123",
-      "p343 32017.dat / p351 32017.dat ×117"
-    ]
+      "passes": false,
+      "stops": [
+        "p344 32017.dat / p352 32017.dat ×123"
+      ]
+    }
   },
   "wheel": {
     "part": 280,
@@ -57,44 +60,48 @@
     "passes": false,
     "stops": [
       "p342 32017.dat / p343 32017.dat ×13",
-      "p342 32017.dat / p350 32017.dat ×3"
+      "p342 32017.dat / p350 32017.dat ×4"
     ]
   },
   "motor": {
     "part": 280,
     "started": true,
-    "seconds": 20.5,
-    "travel": 48.6,
+    "seconds": 20.4,
+    "travel": 14.1,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p342 32017.dat / p343 32017.dat ×135",
-      "p339 32002.dat / p343 32017.dat ×56",
+      "p342 32017.dat / p343 32017.dat ×154",
+      "p339 32002.dat / p343 32017.dat ×32",
       "p344 32017.dat / p352 32017.dat ×3"
     ]
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 41.7,
+  "seconds": 37.6,
   "passes": false,
   "fails": [
     "push",

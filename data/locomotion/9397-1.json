@@ -1,8 +1,8 @@
 {
   "set": "9397-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:33:07.239Z",
-  "load": 1.5,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:30:41.008Z",
+  "load": 2.1,
   "model": "9397-1 Logging Truck",
   "opened": "model",
   "loadSeconds": 1,
@@ -15,7 +15,8 @@
     ],
     "radius": 78.3,
     "least": 492,
-    "standingPart": 472
+    "standingPart": 472,
+    "notMeasured": 22
   },
   "push": {
     "part": 807,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 807,
       "way": -1,
@@ -38,9 +40,9 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1454,
@@ -57,8 +59,8 @@
   "motor": {
     "part": 1454,
     "started": true,
-    "seconds": 4.6,
-    "travel": 513,
+    "seconds": 4.5,
+    "travel": 500,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -69,25 +71,29 @@
   "rows": [
     {
       "name": "Electric motor: PF M",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: container tipper",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: plough",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: 4 cylinders",
       "drives": true,
-      "seconds": 4.3,
-      "travel": 550.4,
+      "seconds": 3.8,
+      "travel": 499.7,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -98,10 +104,11 @@
     },
     {
       "name": "Free wheels",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 170,
+  "seconds": 98.4,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "42006-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:32:43.195Z",
-  "load": 2.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:44:00.593Z",
+  "load": 2.6,
   "model": "42006-1 Excavator",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       109,
@@ -17,38 +17,49 @@
     ],
     "radius": 46.9,
     "least": 294.8,
-    "standingPart": 31
+    "standingPart": 31,
+    "notMeasured": 87
   },
   "push": {
-    "part": 352,
+    "part": 375,
     "way": 1,
     "strokeLdu": 589.7,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 489.6,
     "least": 294.8,
     "standingBody": 10,
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
-      "part": 352,
+      "part": 375,
       "way": -1,
       "strokeLdu": 589.7,
       "caughtUp": true,
-      "travel": 0,
+      "travel": 425.3,
       "least": 294.8,
       "standingBody": 10,
-      "behind": [],
-      "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "behind": [
+        "p423 87082.dat b70 went 1430.7, 239.6 off",
+        "p427 59443.dat b72 went 1377.2, 225.1 off",
+        "p429 4519.dat b72 went 1430.7, 239.6 off",
+        "p430 6589.dat b72 went 1453.9, 245.8 off",
+        "p458 62274c01.dat b77 went 1477.6, 252.2 off",
+        "p486 32209.dat b81 went 1502.4, 258.8 off",
+        "p487 32056.dat b81 went 1539.4, 267.7 off",
+        "p488 32073.dat b81 went 1603, 285.9 off"
+      ],
+      "behindCount": 127,
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 110,
     "wheelTurned": 51.6,
     "caughtUp": true,
-    "travel": 243.6,
+    "travel": 243.7,
     "least": 291.9,
     "standingBody": 10,
     "behind": [],
@@ -63,51 +74,36 @@
     "travel": 298.6,
     "least": 294.8,
     "standingBody": 10,
-    "behind": [
-      "p8 32526.dat b1 148.3",
-      "p9 60485.dat b2 55.5",
-      "p10 6553.dat b2 55.5",
-      "p24 60483.dat b2 0.9",
-      "p25 32316.dat b7 37",
-      "p26 3673.dat b2 18.5",
-      "p27 3673.dat b7 77.2",
-      "p28 3673.dat b7 75.4"
-    ],
-    "behindCount": 35,
-    "passes": false,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
     {
       "name": "Function selector: 3 functions",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: stick",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
       "seconds": 9.7,
-      "travel": 298.2,
+      "travel": 298.4,
       "least": 294.8,
       "standingBody": 10,
-      "behind": [
-        "p7 32526.dat b1 148.1",
-        "p14 60485.dat b3 55.5",
-        "p15 6553.dat b3 55.5",
-        "p17 32316.dat b4 37",
-        "p18 3673.dat b4 18.5",
-        "p19 3673.dat b4 75.3",
-        "p20 3673.dat b4 77.1",
-        "p21 60483.dat b3 0.9"
-      ],
-      "behindCount": 59,
+      "behind": [],
+      "behindCount": 0,
       "passes": false,
       "wheelsStill": [
         109,
@@ -118,12 +114,11 @@
       "stops": []
     }
   ],
-  "seconds": 92.3,
+  "seconds": 47.4,
   "passes": false,
   "fails": [
     "push",
     "wheel",
-    "motor",
     "row: Crawler tracks"
   ]
 }

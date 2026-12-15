@@ -1,11 +1,11 @@
 {
   "set": "42040-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:34:17.999Z",
-  "load": 2.8,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:45:46.489Z",
+  "load": 3.3,
   "model": "42040-1 Fire Plane",
   "opened": "file",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       174,
@@ -14,7 +14,8 @@
     ],
     "radius": 29.7,
     "least": 186.5,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 8
   },
   "push": {
     "part": 442,
@@ -27,6 +28,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 442,
       "way": -1,
@@ -37,15 +39,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 171,
     "wheelTurned": 13.1,
     "caughtUp": true,
-    "travel": 389.4,
+    "travel": 389.6,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -57,7 +59,7 @@
     "part": 171,
     "started": true,
     "seconds": 4.6,
-    "travel": 199.1,
+    "travel": 199.7,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -68,17 +70,19 @@
   "rows": [
     {
       "name": "Piston engine",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Control surfaces: elevator",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 5.6,
-      "travel": 198.1,
+      "travel": 190.5,
       "least": 186.5,
       "standingBody": 0,
       "behind": [],
@@ -88,7 +92,7 @@
       "stops": []
     }
   ],
-  "seconds": 34.4,
+  "seconds": 27.7,
   "passes": true,
   "fails": []
 }

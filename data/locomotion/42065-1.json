@@ -1,8 +1,8 @@
 {
   "set": "42065-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:42:18.645Z",
-  "load": 3.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:52:59.447Z",
+  "load": 3.9,
   "model": "42065-1 RC Tracked Racer",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -13,7 +13,8 @@
     ],
     "radius": 25,
     "least": 157.1,
-    "standingPart": 5
+    "standingPart": 5,
+    "notMeasured": 80
   },
   "push": {
     "part": 676,
@@ -26,6 +27,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
       "part": 676,
       "way": -1,
@@ -36,15 +38,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 688,
     "wheelTurned": 13.8,
     "caughtUp": true,
-    "travel": 345.5,
+    "travel": 345.4,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
@@ -56,7 +58,7 @@
     "part": 688,
     "started": true,
     "seconds": 4.6,
-    "travel": 168.2,
+    "travel": 169.1,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
@@ -67,13 +69,14 @@
   "rows": [
     {
       "name": "Skid steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
       "seconds": 2,
-      "travel": 162.6,
+      "travel": 162.8,
       "least": 157.1,
       "standingBody": 0,
       "behind": [],
@@ -83,7 +86,7 @@
       "stops": []
     }
   ],
-  "seconds": 26.9,
+  "seconds": 27,
   "passes": false,
   "fails": [
     "push"

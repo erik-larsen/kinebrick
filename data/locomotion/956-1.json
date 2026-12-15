@@ -1,8 +1,8 @@
 {
   "set": "956-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:33:53.030Z",
-  "load": 1.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:31:16.630Z",
+  "load": 2.5,
   "model": "956-Auto Chassis",
   "opened": "model",
   "loadSeconds": 0.6,
@@ -14,19 +14,21 @@
     ],
     "radius": 102.7,
     "least": 645.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 55,
     "way": 1,
     "strokeLdu": 1290.8,
     "caughtUp": true,
-    "travel": 2056.5,
+    "travel": 2068.5,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 55,
       "way": -1,
@@ -37,29 +39,29 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 341,
-    "wheelTurned": 29.8,
+    "wheelTurned": 29.7,
     "caughtUp": true,
-    "travel": 3061.8,
+    "travel": 3048.1,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
     "stops": [
-      "p523 3666.dat / p612 3709b.dat ×3"
+      "p523 3666.dat / p612 3709b.dat ×2"
     ]
   },
   "motor": {
     "part": 341,
     "started": true,
     "seconds": 4.6,
-    "travel": 690.9,
+    "travel": 688.4,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -72,13 +74,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: 4 cylinders",
       "drives": true,
       "seconds": 4.1,
-      "travel": 657.2,
+      "travel": 699.9,
       "least": 645.4,
       "standingBody": 0,
       "behind": [],
@@ -93,7 +96,7 @@
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 690.6,
+      "travel": 691.6,
       "least": 645.4,
       "standingBody": 0,
       "behind": [],
@@ -106,18 +109,21 @@
     },
     {
       "name": "Rack and pinion: right seat",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion: left seat",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: armrest",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 45.7,
+  "seconds": 35.6,
   "passes": true,
   "fails": []
 }

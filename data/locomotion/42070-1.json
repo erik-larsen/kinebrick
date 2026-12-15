@@ -1,11 +1,11 @@
 {
   "set": "42070-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:44:56.393Z",
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:53:48.114Z",
   "load": 4.1,
   "model": "42070-1 6x6 All Terrain Tow Truck",
   "opened": "file",
-  "loadSeconds": 2,
+  "loadSeconds": 1.9,
   "ground": {
     "wheels": [
       2368,
@@ -17,7 +17,8 @@
     ],
     "radius": 133.9,
     "least": 841.3,
-    "standingPart": 26
+    "standingPart": 26,
+    "notMeasured": 53
   },
   "push": {
     "part": 2238,
@@ -30,6 +31,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 2238,
       "way": -1,
@@ -40,9 +42,9 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 2367,
@@ -59,8 +61,8 @@
   "motor": {
     "part": 2367,
     "started": true,
-    "seconds": 4.6,
-    "travel": 920.5,
+    "seconds": 4.7,
+    "travel": 927.6,
     "least": 841.3,
     "standingBody": 0,
     "behind": [],
@@ -71,38 +73,41 @@
   "rows": [
     {
       "name": "Differential: centre",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
-    },
-    {
-      "name": "Function selector: drive or crane",
-      "drives": false
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Function selector: crane functions",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Winch: hook",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Pendular axle suspension: rear axles",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 107.1,
+  "seconds": 80.1,
   "passes": true,
   "fails": []
 }

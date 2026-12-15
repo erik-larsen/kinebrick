@@ -1,11 +1,11 @@
 {
   "set": "42066-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:43:09.258Z",
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:52:27.956Z",
   "load": 4,
   "model": "42066-1 Air Race Jet",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       402,
@@ -14,42 +14,40 @@
     ],
     "radius": 38,
     "least": 238.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 86
   },
   "push": {
     "part": 654,
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 1.4,
+    "travel": 441.5,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 654,
       "way": -1,
       "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 2.4,
+      "travel": 565.3,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p173 59443.dat / p295 41239.dat ×240",
-      "p192 32526.dat / p295 41239.dat ×122",
-      "p191 6628.dat / p295 41239.dat ×120"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 413,
     "wheelTurned": 13.2,
     "caughtUp": true,
-    "travel": 501,
+    "travel": 500.9,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +59,7 @@
     "part": 413,
     "started": true,
     "seconds": 4.7,
-    "travel": 264.3,
+    "travel": 263.7,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -72,17 +70,19 @@
   "rows": [
     {
       "name": "Slip clutch",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Control surfaces: rudders",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.2,
-      "travel": 248.4,
+      "seconds": 4.1,
+      "travel": 247.8,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -93,12 +93,11 @@
     },
     {
       "name": "Hinge: canopy",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 77,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 37.4,
+  "passes": true,
+  "fails": []
 }

@@ -1,8 +1,8 @@
 {
   "set": "8202-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:01:53.646Z",
-  "load": 3.3,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:05:29.416Z",
+  "load": 3.6,
   "model": "8202-1 Bungee Chopper",
   "opened": "file",
   "loadSeconds": 0.5,
@@ -12,7 +12,8 @@
     ],
     "radius": 38,
     "least": 238.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 5,
@@ -25,6 +26,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p14 3713.dat / p45 32013.dat ×46"
+    ],
     "back": {
       "part": 5,
       "way": -1,
@@ -35,12 +39,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "ground p58 ×232",
-      "p14 3713.dat / p45 32013.dat ×46"
-    ]
+      "passes": false,
+      "stops": [
+        "ground p58 ×232"
+      ]
+    }
   },
   "wheel": {
     "part": 66,
@@ -53,31 +56,32 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p29 32009.dat / p49 32013.dat ×39"
+      "p29 32009.dat / p49 32013.dat ×24"
     ]
   },
   "motor": {
     "part": 66,
     "started": true,
-    "seconds": 20.1,
-    "travel": 46.8,
+    "seconds": 20.2,
+    "travel": 48.5,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p14 3713.dat / p45 32013.dat ×54",
+      "p14 3713.dat / p45 32013.dat ×53",
       "p29 32009.dat / p49 32013.dat ×53"
     ]
   },
   "rows": [
     {
       "name": "Free wheels",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 66.5,
+  "seconds": 36,
   "passes": false,
   "fails": [
     "push",

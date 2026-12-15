@@ -1,8 +1,8 @@
 {
   "set": "8416-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:19:13.117Z",
-  "load": 1.6,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:20:30.064Z",
+  "load": 2.8,
   "model": "8416-1 Forklift",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -15,7 +15,8 @@
     ],
     "radius": 86.2,
     "least": 541.5,
-    "standingPart": 308
+    "standingPart": 308,
+    "notMeasured": 93
   },
   "push": {
     "part": 630,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 630,
       "way": -1,
@@ -38,15 +40,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 710,
-    "wheelTurned": 28.8,
+    "wheelTurned": 28.2,
     "caughtUp": true,
-    "travel": 2485.6,
+    "travel": 2428.6,
     "least": 541.5,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 710,
     "started": true,
     "seconds": 4.6,
-    "travel": 582.2,
+    "travel": 577.8,
     "least": 541.5,
     "standingBody": 0,
     "behind": [],
@@ -69,13 +71,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering: rear wheels",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 547.7,
+      "travel": 550.4,
       "least": 541.5,
       "standingBody": 0,
       "behind": [],
@@ -86,10 +89,11 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 32.3,
+  "seconds": 32.4,
   "passes": true,
   "fails": []
 }

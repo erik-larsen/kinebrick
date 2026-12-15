@@ -1,8 +1,8 @@
 {
   "set": "42099-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:51:25.614Z",
-  "load": 5.8,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:58:55.723Z",
+  "load": 4.6,
   "model": "42099-1 4x4 X-treme Off-Roader",
   "opened": "file",
   "loadSeconds": 1.6,
@@ -15,7 +15,8 @@
     ],
     "radius": 133.9,
     "least": 841.3,
-    "standingPart": 140
+    "standingPart": 140,
+    "notMeasured": 103
   },
   "push": {
     "part": 1149,
@@ -28,6 +29,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p445 6558.dat / p604 11478.dat ×120"
+    ],
     "back": {
       "part": 1149,
       "way": -1,
@@ -38,13 +42,12 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p445 6558.dat / p604 11478.dat ×120",
-      "p604 11478.dat / p876 32278.dat ×119",
-      "p464 18654.dat / p604 11478.dat ×1"
-    ]
+      "passes": false,
+      "stops": [
+        "p604 11478.dat / p876 32278.dat ×119",
+        "p464 18654.dat / p604 11478.dat ×1"
+      ]
+    }
   },
   "wheel": {
     "part": 1861,
@@ -63,8 +66,8 @@
   },
   "motor": {
     "part": 1861,
-    "started": true,
-    "seconds": 20.4,
+    "started": false,
+    "seconds": 0.5,
     "travel": 0,
     "least": 841.3,
     "standingBody": 0,
@@ -72,34 +75,38 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p472 74695.dat / p604 11478.dat ×79",
-      "p609 74695.dat / p620 32316.dat ×64",
-      "p462 63869.dat / p604 11478.dat ×19"
+      "p462 63869.dat / p604 11478.dat ×3",
+      "p472 74695.dat / p604 11478.dat ×1"
     ]
   },
   "rows": [
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Differential: front",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Differential: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 53.2,
+  "seconds": 28.6,
   "passes": false,
   "fails": [
     "push",

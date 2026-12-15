@@ -1,8 +1,8 @@
 {
   "set": "8448-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:19:59.479Z",
-  "load": 1.6,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:21:16.020Z",
+  "load": 2.2,
   "model": "8448-Super Car",
   "opened": "model",
   "loadSeconds": 1.5,
@@ -15,40 +15,40 @@
     ],
     "radius": 102,
     "least": 640.9,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 3
   },
   "push": {
     "part": 738,
     "way": 1,
     "strokeLdu": 1281.8,
     "caughtUp": true,
-    "travel": 10.3,
+    "travel": 1901.8,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 738,
       "way": -1,
       "strokeLdu": 1281.8,
       "caughtUp": true,
-      "travel": 881.8,
+      "travel": 919.2,
       "least": 640.9,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": [
-      "p369 4254.dat / p368 4255.dat ×182"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 474,
-    "wheelTurned": 18.7,
+    "wheelTurned": 18.6,
     "caughtUp": true,
-    "travel": 1905.2,
+    "travel": 1900.2,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
@@ -60,7 +60,7 @@
     "part": 474,
     "started": true,
     "seconds": 4.2,
-    "travel": 642.5,
+    "travel": 645.8,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
@@ -71,13 +71,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: V8",
       "drives": true,
       "seconds": 4.2,
-      "travel": 683.7,
+      "travel": 680.1,
       "least": 640.9,
       "standingBody": 0,
       "behind": [],
@@ -87,17 +88,21 @@
       "stops": []
     },
     {
+      "name": "Driving-ring gearbox",
+      "drives": false
+    },
+    {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Pop-up headlights",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 46.3,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 45.9,
+  "passes": true,
+  "fails": []
 }

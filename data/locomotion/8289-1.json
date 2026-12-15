@@ -1,11 +1,11 @@
 {
   "set": "8289-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:06:08.822Z",
-  "load": 4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:10:46.745Z",
+  "load": 3.8,
   "model": "8289-1 Fire Truck",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       534,
@@ -15,7 +15,8 @@
     ],
     "radius": 71,
     "least": 446.1,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 1
   },
   "push": {
     "part": 145,
@@ -28,25 +29,26 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 145,
       "way": -1,
       "strokeLdu": 892.2,
       "caughtUp": true,
-      "travel": 1251.3,
+      "travel": 1253.8,
       "least": 446.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 534,
-    "wheelTurned": 27.3,
+    "wheelTurned": 28.4,
     "caughtUp": true,
-    "travel": 1938.5,
+    "travel": 2018.8,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -57,8 +59,8 @@
   "motor": {
     "part": 534,
     "started": true,
-    "seconds": 4.7,
-    "travel": 489.1,
+    "seconds": 4.6,
+    "travel": 487.1,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -69,17 +71,19 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.2,
-      "travel": 462.7,
+      "seconds": 4.1,
+      "travel": 460.8,
       "least": 446.1,
       "standingBody": 0,
       "behind": [],
@@ -90,10 +94,11 @@
     },
     {
       "name": "Free wheels: hose reels",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 60.4,
+  "seconds": 29.2,
   "passes": true,
   "fails": []
 }

@@ -1,8 +1,8 @@
 {
   "set": "42064-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:44:14.502Z",
-  "load": 4.2,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:52:41.159Z",
+  "load": 4.3,
   "model": "42064-1 Ocean Explorer",
   "opened": "file",
   "loadSeconds": 1.4,
@@ -16,7 +16,8 @@
     ],
     "radius": 19,
     "least": 119.4,
-    "standingPart": 4
+    "standingPart": 4,
+    "notMeasured": 0
   },
   "push": {
     "part": 833,
@@ -27,17 +28,18 @@
     "least": 119.4,
     "standingBody": 0,
     "behind": [
-      "p1125 3705.dat b102 0",
-      "p1126 30367c.dat b102 0",
-      "p1127 30367c.dat b102 0",
-      "p1128 3941.dat b102 0",
-      "p1129 3941.dat b102 0",
-      "p1130 572a.dat b102 0",
-      "p1131 572a.dat b102 0",
-      "p1132 3705.dat b103 0"
+      "p1125 3705.dat b102 went 0, 247.6 off",
+      "p1126 30367c.dat b102 went 0, 247.6 off",
+      "p1127 30367c.dat b102 went 0, 247.6 off",
+      "p1128 3941.dat b102 went 0, 247.6 off",
+      "p1129 3941.dat b102 went 0, 247.6 off",
+      "p1130 572a.dat b102 went 0, 247.6 off",
+      "p1131 572a.dat b102 went 0, 247.6 off",
+      "p1132 3705.dat b103 went 0, 247.6 off"
     ],
     "behindCount": 14,
     "passes": false,
+    "stops": [],
     "back": {
       "part": 833,
       "way": -1,
@@ -47,19 +49,19 @@
       "least": 119.4,
       "standingBody": 0,
       "behind": [
-        "p1125 3705.dat b102 0",
-        "p1126 30367c.dat b102 0",
-        "p1127 30367c.dat b102 0",
-        "p1128 3941.dat b102 0",
-        "p1129 3941.dat b102 0",
-        "p1130 572a.dat b102 0",
-        "p1131 572a.dat b102 0",
-        "p1132 3705.dat b103 0"
+        "p1125 3705.dat b102 went 0, 215.6 off",
+        "p1126 30367c.dat b102 went 0, 215.6 off",
+        "p1127 30367c.dat b102 went 0, 215.6 off",
+        "p1128 3941.dat b102 went 0, 215.6 off",
+        "p1129 3941.dat b102 went 0, 215.6 off",
+        "p1130 572a.dat b102 went 0, 215.6 off",
+        "p1131 572a.dat b102 went 0, 215.6 off",
+        "p1132 3705.dat b103 went 0, 215.6 off"
       ],
       "behindCount": 14,
-      "passes": false
-    },
-    "stops": []
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 204,
@@ -77,7 +79,7 @@
     "part": 204,
     "started": true,
     "seconds": 4.7,
-    "travel": 129.3,
+    "travel": 132.1,
     "least": 119.4,
     "standingBody": 0,
     "behind": [],
@@ -90,7 +92,7 @@
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.2,
-      "travel": 129.9,
+      "travel": 122.2,
       "least": 119.4,
       "standingBody": 0,
       "behind": [],
@@ -101,18 +103,21 @@
     },
     {
       "name": "Driven rotor: propellers",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hangs free: hook",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 70.1,
+  "seconds": 32.4,
   "passes": false,
   "fails": [
     "push"

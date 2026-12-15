@@ -1,8 +1,8 @@
 {
   "set": "42095-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:54:21.886Z",
-  "load": 4.8,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:01:10.800Z",
+  "load": 4.1,
   "model": "42095-1 Remote-Controlled Stunt Racer",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -13,47 +13,40 @@
     ],
     "radius": 70.1,
     "least": 440.5,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 76
   },
   "push": {
     "part": 361,
     "way": 1,
     "strokeLdu": 880.9,
     "caughtUp": true,
-    "travel": 1285.6,
+    "travel": 50.3,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
       "part": 361,
       "way": -1,
       "strokeLdu": 880.9,
       "caughtUp": true,
-      "travel": 649.6,
+      "travel": 115.9,
       "least": 440.5,
       "standingBody": 0,
-      "behind": [
-        "p229 6558.dat b0 321.8",
-        "p250 32524.dat b8 304",
-        "p252 6558.dat b8 268.7",
-        "p253 6558.dat b8 202.9",
-        "p262 2780.dat b0 322.8",
-        "p301 32526.dat b0 321.8",
-        "p302 6558.dat b0 160.8",
-        "p303 2780.dat b0 180.1"
-      ],
-      "behindCount": 73,
-      "passes": false
-    },
-    "stops": []
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 335,
-    "wheelTurned": 22.5,
+    "wheelTurned": 23.5,
     "caughtUp": true,
-    "travel": 45.1,
+    "travel": 29,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
@@ -64,8 +57,8 @@
   "motor": {
     "part": 335,
     "started": true,
-    "seconds": 20.5,
-    "travel": 90.9,
+    "seconds": 20,
+    "travel": 81.2,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
@@ -77,8 +70,8 @@
     {
       "name": "Crawler tracks: left",
       "drives": true,
-      "seconds": 20.5,
-      "travel": 101.3,
+      "seconds": 20,
+      "travel": 92.4,
       "least": 440.5,
       "standingBody": 0,
       "behind": [],
@@ -93,7 +86,7 @@
       "name": "Crawler tracks: right",
       "drives": true,
       "seconds": 20.5,
-      "travel": 296,
+      "travel": 297.2,
       "least": 440.5,
       "standingBody": 0,
       "behind": [],
@@ -106,10 +99,11 @@
     },
     {
       "name": "Free wheels",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 121.9,
+  "seconds": 88.8,
   "passes": false,
   "fails": [
     "push",

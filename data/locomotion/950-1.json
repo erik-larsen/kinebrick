@@ -1,8 +1,8 @@
 {
   "set": "950-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:17:44.494Z",
-  "load": 2.5,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:18:22.609Z",
+  "load": 3.2,
   "model": "950-Fork Lift",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -15,38 +15,40 @@
     ],
     "radius": 54.2,
     "least": 340.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 26,
     "way": 1,
     "strokeLdu": 681.7,
     "caughtUp": true,
-    "travel": 1117.7,
+    "travel": 1121.1,
     "least": 340.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 26,
       "way": -1,
       "strokeLdu": 681.7,
       "caughtUp": true,
-      "travel": 486.7,
+      "travel": 487.2,
       "least": 340.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 106,
-    "wheelTurned": 26.9,
+    "wheelTurned": 27,
     "caughtUp": true,
-    "travel": 1461.5,
+    "travel": 1462.1,
     "least": 340.8,
     "standingBody": 0,
     "behind": [],
@@ -57,8 +59,8 @@
   "motor": {
     "part": 106,
     "started": true,
-    "seconds": 4.6,
-    "travel": 362.2,
+    "seconds": 4.5,
+    "travel": 359.2,
     "least": 340.8,
     "standingBody": 0,
     "behind": [],
@@ -69,17 +71,19 @@
   "rows": [
     {
       "name": "Rack and pinion: forks",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 360.4,
+      "travel": 360.8,
       "least": 340.8,
       "standingBody": 0,
       "behind": [],
@@ -90,10 +94,11 @@
     },
     {
       "name": "For show: levers",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 31.9,
+  "seconds": 25.4,
   "passes": true,
   "fails": []
 }

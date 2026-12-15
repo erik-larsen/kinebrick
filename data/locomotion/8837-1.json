@@ -1,8 +1,8 @@
 {
   "set": "8837-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:09:43.897Z",
-  "load": 3.2,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:14:01.943Z",
+  "load": 3,
   "model": "8837-1 Pneumatic Excavator",
   "opened": "file",
   "loadSeconds": 0.6,
@@ -15,38 +15,40 @@
     ],
     "radius": 54,
     "least": 339.3,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 1
   },
   "push": {
-    "part": 150,
+    "part": 1,
     "way": 1,
-    "strokeLdu": 660.7,
+    "strokeLdu": 678.6,
     "caughtUp": true,
-    "travel": 0,
-    "least": 330.3,
+    "travel": 1103.7,
+    "least": 339.3,
     "standingBody": 1,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
-      "part": 150,
+      "part": 1,
       "way": -1,
-      "strokeLdu": 639.4,
+      "strokeLdu": 624,
       "caughtUp": true,
-      "travel": 0,
-      "least": 319.7,
+      "travel": 531.4,
+      "least": 312,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 22,
     "wheelTurned": 26.8,
     "caughtUp": true,
-    "travel": 1447,
+    "travel": 1446.9,
     "least": 339.3,
     "standingBody": 1,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 22,
     "started": true,
     "seconds": 4.6,
-    "travel": 359.3,
+    "travel": 359.4,
     "least": 339.3,
     "standingBody": 1,
     "behind": [],
@@ -69,17 +71,19 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Turntable",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.1,
-      "travel": 358.7,
+      "seconds": 4,
+      "travel": 358.6,
       "least": 339.3,
       "standingBody": 1,
       "behind": [],
@@ -89,9 +93,7 @@
       "stops": []
     }
   ],
-  "seconds": 38,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 26.4,
+  "passes": true,
+  "fails": []
 }

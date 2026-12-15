@@ -1,8 +1,8 @@
 {
   "set": "42049-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:39:02.285Z",
-  "load": 3.5,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:49:58.992Z",
+  "load": 4.3,
   "model": "42049-1 Mine Loader",
   "opened": "file",
   "loadSeconds": 0.9,
@@ -15,7 +15,8 @@
     ],
     "radius": 78.3,
     "least": 492,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 8
   },
   "push": {
     "part": 447,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 447,
       "way": -1,
@@ -38,15 +40,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 466,
-    "wheelTurned": 23.9,
+    "wheelTurned": 23.8,
     "caughtUp": true,
-    "travel": 1870.5,
+    "travel": 1863.2,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 466,
     "started": true,
     "seconds": 4.6,
-    "travel": 535.1,
+    "travel": 539.2,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -69,17 +71,19 @@
   "rows": [
     {
       "name": "Articulated steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive: claw",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: 2 cylinders",
       "drives": true,
       "seconds": 4.1,
-      "travel": 525.4,
+      "travel": 505.9,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -92,7 +96,7 @@
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 525.1,
+      "travel": 530.9,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -102,7 +106,7 @@
       "stops": []
     }
   ],
-  "seconds": 44.8,
+  "seconds": 41.8,
   "passes": true,
   "fails": []
 }

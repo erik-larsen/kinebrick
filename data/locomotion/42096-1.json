@@ -1,8 +1,8 @@
 {
   "set": "42096-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:52:08.706Z",
-  "load": 4.9,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:59:00.337Z",
+  "load": 4.6,
   "model": "42096-1 Porsche 911 RSR",
   "opened": "file",
   "loadSeconds": 1.8,
@@ -15,41 +15,40 @@
     ],
     "radius": 86.1,
     "least": 541.1,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 10
   },
   "push": {
     "part": 452,
     "way": 1,
     "strokeLdu": 1082.2,
     "caughtUp": true,
-    "travel": 12.4,
+    "travel": 850.8,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 452,
       "way": -1,
       "strokeLdu": 1082.2,
       "caughtUp": true,
-      "travel": 8.4,
+      "travel": 1739.3,
       "least": 541.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p239 4254.dat / p240 4255.dat ×119",
-      "ground p576 ×117"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1684,
-    "wheelTurned": 15.7,
+    "wheelTurned": 14.8,
     "caughtUp": true,
-    "travel": 1351.2,
+    "travel": 1274.8,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +60,7 @@
     "part": 1684,
     "started": true,
     "seconds": 4.4,
-    "travel": 567.5,
+    "travel": 562.1,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
@@ -74,7 +73,7 @@
       "name": "Piston engine: flat 6",
       "drives": true,
       "seconds": 4.3,
-      "travel": 586.5,
+      "travel": 587.9,
       "least": 541.1,
       "standingBody": 0,
       "behind": [],
@@ -85,20 +84,21 @@
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: doors",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Double wishbone suspension",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 51.3,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 55.3,
+  "passes": true,
+  "fails": []
 }

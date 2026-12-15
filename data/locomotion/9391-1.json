@@ -1,8 +1,8 @@
 {
   "set": "9391-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:29:39.730Z",
-  "load": 1.4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:28:35.751Z",
+  "load": 1.2,
   "model": "9391-1 Crawler Crane (Tracked Crane)",
   "opened": "model",
   "loadSeconds": 0.5,
@@ -16,7 +16,8 @@
     ],
     "radius": 22.9,
     "least": 144,
-    "standingPart": 5
+    "standingPart": 5,
+    "notMeasured": 68
   },
   "push": {
     "part": 857,
@@ -29,6 +30,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
       "part": 857,
       "way": -1,
@@ -39,9 +41,9 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": false,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 860,
@@ -50,53 +52,38 @@
     "travel": 316.8,
     "least": 131.6,
     "standingBody": 0,
-    "behind": [
-      "p1 32556.dat b2 140.8",
-      "p14 4519.dat b12 0",
-      "p15 63869.dat b12 0",
-      "p16 32525.dat b13 35.2",
-      "p17 32556.dat b14 49.8",
-      "p18 32556.dat b15 49.8",
-      "p21 63869.dat b18 70.4",
-      "p22 4519.dat b18 70.4"
-    ],
-    "behindCount": 28,
-    "passes": false,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 860,
     "started": true,
     "seconds": 5.7,
-    "travel": 153.5,
+    "travel": 153,
     "least": 144,
     "standingBody": 0,
-    "behind": [
-      "p1 32556.dat b2 68.2",
-      "p14 4519.dat b12 0",
-      "p15 63869.dat b12 0",
-      "p16 32525.dat b13 17.1",
-      "p17 32556.dat b14 24.1",
-      "p18 32556.dat b15 24.1",
-      "p21 63869.dat b18 34.1",
-      "p22 4519.dat b18 34.1"
-    ],
-    "behindCount": 28,
-    "passes": false,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
     {
       "name": "Turntable",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Winch: hook",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Crawler tracks",
@@ -116,12 +103,10 @@
       "stops": []
     }
   ],
-  "seconds": 55.5,
+  "seconds": 45.4,
   "passes": false,
   "fails": [
     "push",
-    "wheel",
-    "motor",
     "row: Crawler tracks"
   ]
 }

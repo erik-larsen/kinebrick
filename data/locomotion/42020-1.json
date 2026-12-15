@@ -1,8 +1,8 @@
 {
   "set": "42020-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:31:39.660Z",
-  "load": 2.4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:43:52.647Z",
+  "load": 2.8,
   "model": "42020-1 Twin-rotor Helicopter",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -15,7 +15,8 @@
     ],
     "radius": 19,
     "least": 119.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 116,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 116,
       "way": -1,
@@ -38,9 +40,9 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 53,
@@ -58,7 +60,7 @@
     "part": 53,
     "started": true,
     "seconds": 4.5,
-    "travel": 125.4,
+    "travel": 125.9,
     "least": 119.4,
     "standingBody": 0,
     "behind": [],
@@ -69,13 +71,14 @@
   "rows": [
     {
       "name": "Driven rotor: twin rotors",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 125.5,
+      "travel": 126.3,
       "least": 119.4,
       "standingBody": 0,
       "behind": [],
@@ -99,10 +102,11 @@
     },
     {
       "name": "Hangs free",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 52.7,
+  "seconds": 46.4,
   "passes": false,
   "fails": [
     "row: Free wheels: castor"

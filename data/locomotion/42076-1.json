@@ -1,11 +1,11 @@
 {
   "set": "42076-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:47:22.587Z",
-  "load": 3.5,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:55:09.881Z",
+  "load": 3.9,
   "model": "42076-1 Hovercraft",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       196,
@@ -14,7 +14,8 @@
     ],
     "radius": 38,
     "least": 238.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 130
   },
   "push": {
     "part": 294,
@@ -27,6 +28,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p177 32123a.dat / p189 32449.dat ×118"
+    ],
     "back": {
       "part": 294,
       "way": -1,
@@ -37,12 +41,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p177 32123a.dat / p183 32449.dat ×149",
-      "p177 32123a.dat / p189 32449.dat ×118"
-    ]
+      "passes": false,
+      "stops": [
+        "p177 32123a.dat / p183 32449.dat ×149"
+      ]
+    }
   },
   "wheel": {
     "part": 194,
@@ -55,22 +58,22 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p177 32123a.dat / p189 32449.dat ×27"
+      "p177 32123a.dat / p189 32449.dat ×25"
     ]
   },
   "motor": {
     "part": 194,
     "started": true,
-    "seconds": 20.1,
-    "travel": 4.4,
+    "seconds": 20,
+    "travel": 4.5,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p177 32123a.dat / p183 32449.dat ×58",
-      "p177 32123a.dat / p189 32449.dat ×48"
+      "p177 32123a.dat / p183 32449.dat ×57",
+      "p177 32123a.dat / p189 32449.dat ×45"
     ]
   },
   "rows": [
@@ -78,7 +81,7 @@
       "name": "Driven rotor: propellers",
       "drives": true,
       "seconds": 4.1,
-      "travel": 246.6,
+      "travel": 245.2,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -89,22 +92,26 @@
     },
     {
       "name": "Swivelling axle steering: propeller pods and wheels",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: ramp",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels: fans",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 113.9,
+  "seconds": 49.5,
   "passes": false,
   "fails": [
     "push",

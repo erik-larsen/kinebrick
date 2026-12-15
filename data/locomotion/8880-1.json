@@ -1,11 +1,11 @@
 {
   "set": "8880-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:15:23.357Z",
-  "load": 4.3,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:16:04.766Z",
+  "load": 4.7,
   "model": "8880-Super Car",
   "opened": "model",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.5,
   "ground": {
     "wheels": [
       1402,
@@ -15,7 +15,8 @@
     ],
     "radius": 101.4,
     "least": 637,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 21
   },
   "push": {
     "part": 1137,
@@ -28,6 +29,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p398 2907.dat / p435 6540b.dat ×120"
+    ],
     "back": {
       "part": 1137,
       "way": -1,
@@ -38,18 +42,17 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p398 2907.dat / p435 6540b.dat ×120",
-      "p114 6536.dat / p333 6538a.dat ×120"
-    ]
+      "passes": false,
+      "stops": [
+        "p114 6536.dat / p333 6538a.dat ×120"
+      ]
+    }
   },
   "wheel": {
     "part": 1401,
-    "wheelTurned": 17,
+    "wheelTurned": 17.2,
     "caughtUp": true,
-    "travel": 1721.3,
+    "travel": 1746.5,
     "least": 637,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +64,7 @@
     "part": 1401,
     "started": true,
     "seconds": 4.4,
-    "travel": 653.6,
+    "travel": 650.5,
     "least": 637,
     "standingBody": 0,
     "behind": [],
@@ -74,7 +77,7 @@
       "name": "Differential: centre and both axles",
       "drives": true,
       "seconds": 4.3,
-      "travel": 689,
+      "travel": 697.6,
       "least": 637,
       "standingBody": 0,
       "behind": [],
@@ -86,8 +89,8 @@
     {
       "name": "Piston engine: V8, by the wheels",
       "drives": true,
-      "seconds": 4.4,
-      "travel": 709.2,
+      "seconds": 4.3,
+      "travel": 704.5,
       "least": 637,
       "standingBody": 0,
       "behind": [],
@@ -98,22 +101,26 @@
     },
     {
       "name": "Rack and pinion steering: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering: knob on top",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Pop-up headlights",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: V8, by the fan",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 59.9,
+  "seconds": 48.4,
   "passes": false,
   "fails": [
     "push"

@@ -1,8 +1,8 @@
 {
   "set": "8260-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:03:51.447Z",
-  "load": 3.7,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:06:53.152Z",
+  "load": 4.1,
   "model": "8260-1 Tractor",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -14,38 +14,40 @@
     ],
     "radius": 53.5,
     "least": 336.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 43,
     "way": 1,
     "strokeLdu": 511.4,
     "caughtUp": true,
-    "travel": 357.5,
+    "travel": 357.6,
     "least": 255.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 43,
       "way": -1,
       "strokeLdu": 511.4,
       "caughtUp": true,
-      "travel": 1089.6,
+      "travel": 1089.5,
       "least": 255.7,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 102,
-    "wheelTurned": 33.6,
+    "wheelTurned": 32.9,
     "caughtUp": true,
-    "travel": 1277.9,
+    "travel": 1248.8,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -57,7 +59,7 @@
     "part": 102,
     "started": true,
     "seconds": 6.1,
-    "travel": 338.3,
+    "travel": 338,
     "least": 336.4,
     "standingBody": 0,
     "behind": [],
@@ -68,17 +70,19 @@
   "rows": [
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Posable joint: bucket",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.5,
-      "travel": 374,
+      "travel": 374.4,
       "least": 336.4,
       "standingBody": 0,
       "behind": [],
@@ -89,10 +93,11 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 60.8,
+  "seconds": 27.1,
   "passes": true,
   "fails": []
 }

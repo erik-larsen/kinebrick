@@ -1,8 +1,8 @@
 {
   "set": "8848-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:10:56.553Z",
-  "load": 2.4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:15:14.749Z",
+  "load": 3.9,
   "model": "8848-Power Truck",
   "opened": "model",
   "loadSeconds": 0.6,
@@ -15,7 +15,8 @@
     ],
     "radius": 80,
     "least": 502.7,
-    "standingPart": 8
+    "standingPart": 8,
+    "notMeasured": 7
   },
   "push": {
     "part": 292,
@@ -28,6 +29,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p1 4143.dat / p47 3707.dat ×120"
+    ],
     "back": {
       "part": 292,
       "way": -1,
@@ -38,18 +42,17 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p1 4143.dat / p47 3707.dat ×120",
-      "p0 73071.dat / p47 3707.dat ×115"
-    ]
+      "passes": false,
+      "stops": [
+        "p0 73071.dat / p47 3707.dat ×115"
+      ]
+    }
   },
   "wheel": {
     "part": 388,
     "wheelTurned": 0.5,
     "caughtUp": true,
-    "travel": 41.3,
+    "travel": 41.2,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -62,25 +65,26 @@
   "motor": {
     "part": 388,
     "started": true,
-    "seconds": 20.3,
-    "travel": 29.2,
+    "seconds": 20.4,
+    "travel": 29.1,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p1 4143.dat / p47 3707.dat ×105",
-      "p0 73071.dat / p47 3707.dat ×100"
+      "p1 4143.dat / p47 3707.dat ×111",
+      "p0 73071.dat / p47 3707.dat ×106"
     ]
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 36.3,
+  "seconds": 36.5,
   "passes": false,
   "fails": [
     "push",

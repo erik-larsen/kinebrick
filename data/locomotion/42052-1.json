@@ -1,11 +1,11 @@
 {
   "set": "42052-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:39:42.549Z",
-  "load": 3.6,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:49:15.499Z",
+  "load": 3.7,
   "model": "42052-1 Heavy Lift Helicopter",
   "opened": "file",
-  "loadSeconds": 1.2,
+  "loadSeconds": 1.5,
   "ground": {
     "wheels": [
       1187,
@@ -15,34 +15,34 @@
     ],
     "radius": 38,
     "least": 238.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 38
   },
   "push": {
     "part": 81,
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 523.4,
+    "travel": 526.1,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 81,
       "way": -1,
       "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 425.3,
+      "travel": 426.7,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": [
-      "p666 87083.dat / p669 6536.dat ×420"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1185,
@@ -60,7 +60,7 @@
     "part": 1185,
     "started": true,
     "seconds": 5.7,
-    "travel": 252.1,
+    "travel": 250.6,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -71,25 +71,29 @@
   "rows": [
     {
       "name": "Electric motor: PF M",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Driven rotor: coaxial rotors",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive: rear ramp",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive: winch",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 5.7,
-      "travel": 261.7,
+      "seconds": 5.2,
+      "travel": 241.2,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -99,7 +103,7 @@
       "stops": []
     }
   ],
-  "seconds": 88.6,
+  "seconds": 30.4,
   "passes": true,
   "fails": []
 }

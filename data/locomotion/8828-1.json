@@ -1,8 +1,8 @@
 {
   "set": "8828-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:23:14.595Z",
-  "load": 1.8,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:23:32.896Z",
+  "load": 1,
   "model": "8828-1 Front End Loader",
   "opened": "file",
   "loadSeconds": 0.4,
@@ -15,7 +15,8 @@
     ],
     "radius": 61,
     "least": 383.3,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 4
   },
   "push": {
     "part": 89,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 89,
       "way": -1,
@@ -38,15 +40,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 170,
-    "wheelTurned": 33.5,
+    "wheelTurned": 33.4,
     "caughtUp": true,
-    "travel": 2043.6,
+    "travel": 2037.4,
     "least": 383.3,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +60,7 @@
     "part": 170,
     "started": true,
     "seconds": 4.6,
-    "travel": 410.5,
+    "travel": 410.8,
     "least": 383.3,
     "standingBody": 0,
     "behind": [],
@@ -69,17 +71,19 @@
   "rows": [
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Rack and pinion steering: rear wheels",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 408.7,
+      "travel": 411.2,
       "least": 383.3,
       "standingBody": 0,
       "behind": [],
@@ -89,7 +93,7 @@
       "stops": []
     }
   ],
-  "seconds": 29.6,
+  "seconds": 26.3,
   "passes": true,
   "fails": []
 }

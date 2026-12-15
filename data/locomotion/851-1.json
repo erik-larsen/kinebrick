@@ -1,11 +1,11 @@
 {
   "set": "851-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:08:40.846Z",
-  "load": 2.9,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:10:27.543Z",
+  "load": 3.9,
   "model": "851-1 Tractor",
   "opened": "model",
-  "loadSeconds": 0.4,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       252,
@@ -17,38 +17,40 @@
     ],
     "radius": 102.7,
     "least": 645.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 2
   },
   "push": {
     "part": 209,
     "way": 1,
     "strokeLdu": 762,
     "caughtUp": true,
-    "travel": 582.3,
+    "travel": 582.5,
     "least": 381,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 209,
       "way": -1,
       "strokeLdu": 762,
       "caughtUp": true,
-      "travel": 1731.9,
+      "travel": 1732.6,
       "least": 381,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 252,
-    "wheelTurned": 36.7,
+    "wheelTurned": 36.8,
     "caughtUp": true,
-    "travel": 3767.8,
+    "travel": 3779.5,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -60,7 +62,7 @@
     "part": 252,
     "started": true,
     "seconds": 4.6,
-    "travel": 683.5,
+    "travel": 682.3,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -71,7 +73,8 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Power take-off: rotary harrow",
@@ -83,7 +86,7 @@
       "name": "Free wheels",
       "drives": true,
       "seconds": 8.1,
-      "travel": 670,
+      "travel": 671.2,
       "least": 645.4,
       "standingBody": 0,
       "behind": [],
@@ -91,9 +94,13 @@
       "passes": true,
       "wheelsStill": [],
       "stops": []
+    },
+    {
+      "name": "Three-point hitch",
+      "lifted": true
     }
   ],
-  "seconds": 30.5,
+  "seconds": 31.2,
   "passes": true,
   "fails": []
 }

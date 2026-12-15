@@ -1,11 +1,11 @@
 {
   "set": "41999-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:31:10.880Z",
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:43:13.099Z",
   "load": 2.3,
   "model": "41999-1 4 x 4 Crawler Exclusive Edition",
   "opened": "file",
-  "loadSeconds": 1.7,
+  "loadSeconds": 1.6,
   "ground": {
     "wheels": [
       1540,
@@ -15,35 +15,34 @@
     ],
     "radius": 118.4,
     "least": 743.7,
-    "standingPart": 4
+    "standingPart": 4,
+    "notMeasured": 25
   },
   "push": {
     "part": 1241,
     "way": 1,
     "strokeLdu": 1216.4,
     "caughtUp": true,
-    "travel": 12.5,
+    "travel": 2458.2,
     "least": 608.2,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 1241,
       "way": -1,
       "strokeLdu": 1216.4,
       "caughtUp": true,
-      "travel": 115.5,
+      "travel": 858.4,
       "least": 608.2,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p1557 2910.dat / p1555 2909.dat ×117",
-      "p1561 2910.dat / p1559 2909.dat ×100"
-    ]
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1540,
@@ -62,32 +61,33 @@
   "motor": {
     "part": 1540,
     "started": true,
-    "seconds": 20.4,
-    "travel": 7.6,
+    "seconds": 20.6,
+    "travel": 7.8,
     "least": 743.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p351 32054.dat / p362 2780.dat ×296",
-      "p342 32054.dat / p363 2780.dat ×287"
+      "p351 32054.dat / p362 2780.dat ×301",
+      "p342 32054.dat / p363 2780.dat ×286"
     ]
   },
   "rows": [
     {
       "name": "Differential",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 80,
+  "seconds": 52.9,
   "passes": false,
   "fails": [
-    "push",
     "wheel",
     "motor"
   ]

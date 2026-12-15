@@ -1,11 +1,11 @@
 {
   "set": "9396-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:16:29.691Z",
-  "load": 4.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:19:37.510Z",
+  "load": 3.1,
   "model": "9396-1 Helicopter",
   "opened": "file",
-  "loadSeconds": 1.6,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       38,
@@ -13,7 +13,8 @@
     ],
     "radius": 22,
     "least": 138.3,
-    "standingPart": 163
+    "standingPart": 163,
+    "notMeasured": 0
   },
   "push": {
     "part": 1094,
@@ -26,6 +27,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p78 60483.dat / p314 3705.dat ×152"
+    ],
     "back": {
       "part": 1094,
       "way": -1,
@@ -36,12 +40,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "ground p1190 ×210",
-      "p78 60483.dat / p314 3705.dat ×152"
-    ]
+      "passes": false,
+      "stops": [
+        "ground p1190 ×210"
+      ]
+    }
   },
   "wheel": {
     "error": "no ground wheel found on the screen",
@@ -54,13 +57,14 @@
   "rows": [
     {
       "name": "Winch: hook",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.3,
-      "travel": 153.4,
+      "seconds": 4.2,
+      "travel": 152,
       "least": 138.3,
       "standingBody": 0,
       "behind": [],
@@ -70,7 +74,7 @@
       "stops": []
     }
   ],
-  "seconds": 87.6,
+  "seconds": 78.3,
   "passes": false,
   "fails": [
     "push",

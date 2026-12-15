@@ -1,8 +1,8 @@
 {
   "set": "9394-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:30:17.202Z",
-  "load": 1.4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:29:02.563Z",
+  "load": 1.1,
   "model": "9394-1 Jet Plane",
   "opened": "file",
   "loadSeconds": 0.7,
@@ -12,7 +12,8 @@
     ],
     "radius": 22,
     "least": 138.3,
-    "standingPart": 390
+    "standingPart": 390,
+    "notMeasured": 45
   },
   "push": {
     "part": 397,
@@ -25,6 +26,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "ground p64 ×99"
+    ],
     "back": {
       "part": 397,
       "way": -1,
@@ -35,12 +39,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "ground p94 ×118",
-      "ground p64 ×99"
-    ]
+      "passes": false,
+      "stops": [
+        "ground p94 ×118"
+      ]
+    }
   },
   "wheel": {
     "part": 57,
@@ -58,7 +61,7 @@
     "part": 57,
     "started": true,
     "seconds": 4.6,
-    "travel": 151,
+    "travel": 151.1,
     "least": 138.3,
     "standingBody": 0,
     "behind": [],
@@ -69,21 +72,24 @@
   "rows": [
     {
       "name": "Swing wings",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Retractable landing gear",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Control surfaces: tailplanes",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 142.8,
+      "travel": 142.2,
       "least": 138.3,
       "standingBody": 0,
       "behind": [],
@@ -93,7 +99,7 @@
       "stops": []
     }
   ],
-  "seconds": 37.4,
+  "seconds": 26.7,
   "passes": false,
   "fails": [
     "push"

@@ -1,11 +1,11 @@
 {
   "set": "9395-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:17:12.527Z",
-  "load": 3.5,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:17:57.140Z",
+  "load": 3.7,
   "model": "9395-1 Pick-Up Tow Truck",
   "opened": "file",
-  "loadSeconds": 1.1,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       934,
@@ -15,7 +15,8 @@
     ],
     "radius": 78.3,
     "least": 492,
-    "standingPart": 131
+    "standingPart": 131,
+    "notMeasured": 53
   },
   "push": {
     "part": 260,
@@ -28,6 +29,7 @@
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [],
     "back": {
       "part": 260,
       "way": -1,
@@ -38,15 +40,15 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 930,
     "wheelTurned": 14.1,
     "caughtUp": true,
-    "travel": 1101.4,
+    "travel": 1105.3,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -57,8 +59,8 @@
   "motor": {
     "part": 930,
     "started": true,
-    "seconds": 4.4,
-    "travel": 518.2,
+    "seconds": 4.5,
+    "travel": 520.6,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -69,13 +71,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine",
       "drives": true,
-      "seconds": 4.2,
-      "travel": 537.2,
+      "seconds": 4.3,
+      "travel": 545.7,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -87,8 +90,8 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.2,
-      "travel": 541.7,
+      "seconds": 4.3,
+      "travel": 549.6,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -98,7 +101,7 @@
       "stops": []
     }
   ],
-  "seconds": 70.9,
+  "seconds": 74.3,
   "passes": true,
   "fails": []
 }

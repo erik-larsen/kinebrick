@@ -1,8 +1,8 @@
 {
   "set": "8820-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:08:13.675Z",
-  "load": 3,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:12:44.695Z",
+  "load": 3.5,
   "model": "8820-1 Mountain Rambler",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -15,41 +15,45 @@
     ],
     "radius": 35,
     "least": 219.9,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 1
   },
   "push": {
     "part": 19,
     "way": 1,
     "strokeLdu": 439.8,
     "caughtUp": true,
-    "travel": 612.5,
+    "travel": 449.5,
     "least": 219.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
+    "stops": [
+      "p16 2792.dat / p25 2790a.dat ×49"
+    ],
     "back": {
       "part": 19,
       "way": -1,
       "strokeLdu": 439.8,
       "caughtUp": true,
-      "travel": 313.3,
+      "travel": 291.5,
       "least": 219.9,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true
-    },
-    "stops": [
-      "p114 3707.dat / p94 3651.dat ×728",
-      "p114 3707.dat / p93 3651.dat ×430"
-    ]
+      "passes": true,
+      "stops": [
+        "p16 2792.dat / p25 2790a.dat ×468",
+        "p2 3895.dat / p11 4261.dat ×162"
+      ]
+    }
   },
   "wheel": {
     "part": 126,
-    "wheelTurned": 26.8,
+    "wheelTurned": 24.3,
     "caughtUp": true,
-    "travel": 938.3,
+    "travel": 852.2,
     "least": 219.9,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +65,7 @@
     "part": 126,
     "started": true,
     "seconds": 4.5,
-    "travel": 232.4,
+    "travel": 231.7,
     "least": 219.9,
     "standingBody": 0,
     "behind": [],
@@ -72,17 +76,19 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 231.5,
+      "travel": 232.7,
       "least": 219.9,
       "standingBody": 0,
       "behind": [],
@@ -92,7 +98,7 @@
       "stops": []
     }
   ],
-  "seconds": 27.5,
+  "seconds": 26.7,
   "passes": true,
   "fails": []
 }

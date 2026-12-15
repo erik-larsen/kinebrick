@@ -1,11 +1,11 @@
 {
   "set": "42120-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:55:29.820Z",
-  "load": 5.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:01:59.412Z",
+  "load": 3.8,
   "model": "42120-1 Rescue Hovercraft",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       115,
@@ -13,7 +13,8 @@
     ],
     "radius": 19,
     "least": 119.4,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 5
   },
   "push": {
     "part": 237,
@@ -26,6 +27,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "ground p190 ×111"
+    ],
     "back": {
       "part": 237,
       "way": -1,
@@ -36,12 +40,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "ground p53 ×119",
-      "ground p190 ×111"
-    ]
+      "passes": false,
+      "stops": [
+        "ground p53 ×119"
+      ]
+    }
   },
   "wheel": {
     "error": "no ground wheel found on the screen",
@@ -54,17 +57,19 @@
   "rows": [
     {
       "name": "Driven rotor: fans",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Driven detail: beacon",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 129,
+      "travel": 128.4,
       "least": 119.4,
       "standingBody": 0,
       "behind": [],
@@ -75,10 +80,11 @@
     },
     {
       "name": "Free wheels: fan",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 61.6,
+  "seconds": 23.3,
   "passes": false,
   "fails": [
     "push",

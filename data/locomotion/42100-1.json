@@ -1,11 +1,11 @@
 {
   "set": "42100-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:57:20.760Z",
-  "load": 4,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:03:47.201Z",
+  "load": 5.1,
   "model": "42100-1 Liebherr R 9800",
   "opened": "file",
-  "loadSeconds": 3.3,
+  "loadSeconds": 3,
   "ground": {
     "wheels": [
       47,
@@ -16,38 +16,40 @@
     ],
     "radius": 25,
     "least": 157.1,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 226
   },
   "push": {
-    "part": 2431,
+    "part": 1340,
     "way": 1,
     "strokeLdu": 314.2,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 83.8,
     "least": 157.1,
     "standingBody": 1,
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [],
     "back": {
-      "part": 2431,
+      "part": 1340,
       "way": -1,
       "strokeLdu": 314.2,
       "caughtUp": true,
-      "travel": 0,
+      "travel": 332.8,
       "least": 157.1,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": []
+      "passes": true,
+      "stops": []
+    }
   },
   "wheel": {
     "part": 1346,
     "wheelTurned": 0,
     "caughtUp": true,
-    "travel": 80.6,
+    "travel": 81.1,
     "least": 88,
     "standingBody": 1,
     "behind": [],
@@ -59,7 +61,7 @@
     "part": 1346,
     "started": true,
     "seconds": 1.9,
-    "travel": 190.2,
+    "travel": 185.6,
     "least": 157.1,
     "standingBody": 1,
     "behind": [],
@@ -70,18 +72,21 @@
   "rows": [
     {
       "name": "Slip clutch",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Linear actuator: stick",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 178.8,
+  "seconds": 156.3,
   "passes": false,
   "fails": [
     "push",

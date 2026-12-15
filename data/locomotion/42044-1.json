@@ -1,11 +1,11 @@
 {
   "set": "42044-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:37:38.270Z",
-  "load": 4.1,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:48:12.633Z",
+  "load": 3.8,
   "model": "42044-1 Display Team Jet",
   "opened": "model",
-  "loadSeconds": 0.4,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       107,
@@ -13,7 +13,8 @@
     ],
     "radius": 22,
     "least": 138.3,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 58,
@@ -26,6 +27,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "ground p109 ×240"
+    ],
     "back": {
       "part": 58,
       "way": -1,
@@ -36,12 +40,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "ground p109 ×240",
-      "ground p56 ×196"
-    ]
+      "passes": false,
+      "stops": [
+        "ground p56 ×196"
+      ]
+    }
   },
   "wheel": {
     "part": 107,
@@ -59,7 +62,7 @@
     "part": 107,
     "started": true,
     "seconds": 4.5,
-    "travel": 145.5,
+    "travel": 145.6,
     "least": 138.3,
     "standingBody": 0,
     "behind": [],
@@ -70,17 +73,19 @@
   "rows": [
     {
       "name": "Crank and link: landing gear",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: canopy",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4,
-      "travel": 146.4,
+      "travel": 145.7,
       "least": 138.3,
       "standingBody": 0,
       "behind": [],
@@ -90,7 +95,7 @@
       "stops": []
     }
   ],
-  "seconds": 32.2,
+  "seconds": 25.9,
   "passes": false,
   "fails": [
     "push"

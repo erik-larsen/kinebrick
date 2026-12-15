@@ -1,8 +1,8 @@
 {
   "set": "42043-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T02:36:45.428Z",
-  "load": 4.6,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:47:53.744Z",
+  "load": 3.9,
   "model": "42043-1 Mercedes-Benz Arocs 3245",
   "opened": "file",
   "loadSeconds": 2.1,
@@ -19,19 +19,23 @@
     ],
     "radius": 78.3,
     "least": 492,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 16
   },
   "push": {
     "part": 2391,
     "way": 1,
     "strokeLdu": 983.9,
     "caughtUp": true,
-    "travel": 137.5,
+    "travel": 137.7,
     "least": 492,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p6169 42043 - 18943.dat / p7053 64782.dat ×104"
+    ],
     "back": {
       "part": 2391,
       "way": -1,
@@ -42,12 +46,11 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p5178 18940.dat / p5209 32526.dat ×119",
-      "p6169 42043 - 18943.dat / p7053 64782.dat ×106"
-    ]
+      "passes": false,
+      "stops": [
+        "p5178 18940.dat / p5209 32526.dat ×119"
+      ]
+    }
   },
   "wheel": {
     "part": 2214,
@@ -64,8 +67,8 @@
   "motor": {
     "part": 2214,
     "started": true,
-    "seconds": 4.7,
-    "travel": 538.7,
+    "seconds": 4.4,
+    "travel": 503.8,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -76,25 +79,29 @@
   "rows": [
     {
       "name": "Pneumatic pump",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Turntable: crane",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Multi-axle steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "For show: steering wheel",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: 6 cylinders",
       "drives": true,
-      "seconds": 3.9,
-      "travel": 498.2,
+      "seconds": 3.8,
+      "travel": 496,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -105,14 +112,16 @@
     },
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Hinge: doors",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 147.4,
+  "seconds": 127.2,
   "passes": false,
   "fails": [
     "push",

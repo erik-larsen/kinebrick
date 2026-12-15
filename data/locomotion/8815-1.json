@@ -1,8 +1,8 @@
 {
   "set": "8815-1",
-  "commit": "60b0c8fb2",
-  "date": "2026-12-15T03:10:16.180Z",
-  "load": 2.9,
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T15:11:56.568Z",
+  "load": 3.7,
   "model": "8815-1 Speedway Bandit",
   "opened": "model",
   "loadSeconds": 0.3,
@@ -15,7 +15,8 @@
     ],
     "radius": 31,
     "least": 194.8,
-    "standingPart": 0
+    "standingPart": 0,
+    "notMeasured": 0
   },
   "push": {
     "part": 58,
@@ -28,6 +29,9 @@
     "behind": [],
     "behindCount": 0,
     "passes": false,
+    "stops": [
+      "p10 2852.dat / p22 2850a.dat ×114"
+    ],
     "back": {
       "part": 58,
       "way": -1,
@@ -38,18 +42,18 @@
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false
-    },
-    "stops": [
-      "p10 2852.dat / p22 2850a.dat ×286",
-      "p15 3894.dat / p23 4274.dat ×26"
-    ]
+      "passes": false,
+      "stops": [
+        "p10 2852.dat / p22 2850a.dat ×172",
+        "p15 3894.dat / p23 4274.dat ×26"
+      ]
+    }
   },
   "wheel": {
     "part": 65,
-    "wheelTurned": 30.5,
+    "wheelTurned": 30.3,
     "caughtUp": true,
-    "travel": 944.3,
+    "travel": 939.3,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -61,7 +65,7 @@
     "part": 65,
     "started": true,
     "seconds": 4.5,
-    "travel": 204.8,
+    "travel": 205.3,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -72,13 +76,14 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     },
     {
       "name": "Piston engine: 1 cylinder",
       "drives": true,
       "seconds": 4,
-      "travel": 205.4,
+      "travel": 206,
       "least": 194.8,
       "standingBody": 0,
       "behind": [],
@@ -102,10 +107,11 @@
     },
     {
       "name": "Hinge: number board",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
     }
   ],
-  "seconds": 33.9,
+  "seconds": 30.6,
   "passes": false,
   "fails": [
     "push"
