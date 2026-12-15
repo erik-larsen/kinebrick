@@ -2591,7 +2591,18 @@ export class Kinematics {
     }
     // A string's pulleys aren't held either: they turn as it runs round them.
     const pulleys = new Set((this.mech.strings ?? []).flatMap((s) => s.pulleys.flatMap((w) => (w.joint >= 0 ? [w.body] : []))));
-    const candidates = this.order.filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.frozen.has(b) && !wheels.has(b) && !pulleys.has(b) && !resting.has(b));
+    // A push that rolls the model doesn't hold a differential, as the reading names it
+    // (Mechanism.differentials): its planet gears, its side gears or its casing. With a bent
+    // universal joint in a closed drive line, the two shafts don't turn at the same rate at each
+    // instant, and the differentials must take that up (decision 746). The 8110's front shaft,
+    // joined by its erratum, closed the line from front wheels to rear through three differentials;
+    // its push held their three planet gears (p8, p970, p591) and stuck after 74 LDU, with no motion
+    // left; free, it rolls 800 LDU each way. Its planets alone left free, the search held a casing
+    // instead in 8 of the 43 sets it reached, or a casing and both side gears (the 42125's), each
+    // locking its differential as well. Only the rolling push: a hand on a single part keeps "a
+    // planet gear before its differential".
+    const planets = this.pushedToRoll ? new Set((this.mech.differentials ?? []).flatMap((d) => [d.casing, ...d.sides, ...d.satellites])) : new Set<number>();
+    const candidates = this.order.filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.frozen.has(b) && !wheels.has(b) && !pulleys.has(b) && !resting.has(b) && !planets.has(b));
     // On a car standing on its tyres, what steers it first: turning a wheel rolls the car,
     // rather than steering it (a steered wheel turns, too, as it swings round its pivot). Then
     // friction pins, then the deepest parts; but with drivenLast (see chooseDragHolds), what a

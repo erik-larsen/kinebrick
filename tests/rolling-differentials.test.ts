@@ -1,0 +1,28 @@
+import { existsSync } from 'node:fs';
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import { rollsAlong } from '../src/push.ts';
+
+// Decision 746: the reading names each differential's planet gears (Mechanism.differentials), and a
+// push that rolls the model on its standing body holds no part of a differential (its planets, side
+// gears or casing); a hand on a single part still may.
+
+const unimog = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
+
+describe('a rolling push leaves the differentials free', () => {
+  it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's three differentials, and its rolling push", async () => {
+    const m = await loadModel(unimog, true);
+    const planets = (m.mech.differentials ?? []).map((d) => d.satellites.map((b) => m.mech.bodies[b].parts.join('+')).join(','));
+    // The centre one at the gearbox (p8), the rear (p591) and the front (p970), each a 12 tooth bevel.
+    expect(planets.sort()).toEqual(['591', '8', '970']);
+    const kin = new Kinematics(m.mech, { lifted: false });
+    const body = kin.standingBody(0);
+    const tread = m.mech.treads[kin.contactTreads[0]];
+    const forward = new Vector3(0, 1, 0).cross(tread.axis.clone().transformDirection(kin.poses[tread.body])).normalize();
+    const grab = new Vector3().setFromMatrixPosition(m.parts[m.mech.bodies[body].parts[0]].matrix);
+    kin.holdWhatTheDragDoesntNeed(body, () => rollsAlong(kin, body, grab, forward));
+    for (const d of m.mech.differentials ?? []) for (const b of [d.casing, ...d.sides, ...d.satellites]) expect(kin.drag.held.has(b)).toBe(false);
+  });
+});
