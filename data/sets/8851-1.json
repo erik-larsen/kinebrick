@@ -147,7 +147,7 @@
           "turntable: cab"
         ],
         "source": "book: steps 7-8 and 13 (a turntable, held by a threaded axle and nut); that it slews by hand is inferred",
-        "control": "p852 3738",
+        "control": "p1095 3001",
         "moves": [
           "p1095 3001 against p852 3738"
         ],
@@ -159,8 +159,8 @@
         "note": "On the ground the undercarriage stands (the ground body, decision 717) and the cab slews on it, so the cab is measured against the undercarriage's p852 3738; lifted, the frame (the cab) would stay and the undercarriage turn instead. The sprocket gears p908 and p909 stay against the turntable as the undercarriage stands. The threaded axle p872 8851-73485 and its nuts are loose parts.",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-10",
-          "words": "decision 734: the same fault as the turntable Erik reported on 2026-12-10; the function is no longer lifted and measures the cab against the undercarriage"
+          "date": "2026-12-15",
+          "words": "decision 744: the control is a part of the cab (p1095 3001), which a hand takes to slew it; the control was the undercarriage's p852 3738, the body the model stands on, and a push on that body now rolls the model. Before, decision 734: the function is no longer lifted and measures the cab against the undercarriage"
         }
       },
       {
@@ -185,9 +185,9 @@
     ]
   },
   "generated": {
-    "commit": "3a1f5e0b2",
+    "commit": "543127af3",
     "freeParts": "wheels",
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "seconds": 3,
     "counts": {
       "works": 4,
@@ -257,7 +257,7 @@
             ]
           }
         ],
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -297,7 +297,7 @@
             ]
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -337,7 +337,7 @@
             ]
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "skipped",
@@ -347,8 +347,8 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.8,
+            -0.8
           ]
         ],
         "rates": [
@@ -366,8 +366,8 @@
               0
             ],
             "p1038 3703": [
-              8.43e-8,
-              1.88e-13
+              0.00000159,
+              4.46e-12
             ]
           }
         ],
@@ -395,7 +395,16 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "stop": [
+          [
+            "stuck",
+            "stuck"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -599,16 +608,16 @@
             0.1
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       }
     ],
-    "peak": 426,
+    "peak": 483,
     "replay": {
-      "code": "80c67b163024a42ce6f8a3f6c0134d4b3792a96eadcfb841b3fd9eb58820fb82",
+      "code": "5151fbefddb5dc73291fac4cd2500dcad8cf2011e6f976d8639162d97be5617d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8d2fc68a9c07164e4fd641cc74a058675ea64ac12d7ecab52b481785e653651b"
+      "readings": "4785669c26436da965525324aaf59bfc300ee64e7bd253972aa7c2ae0d7e9c9f"
     }
   }
 }
