@@ -1,0 +1,112 @@
+{
+  "set": "42060-1",
+  "commit": "a9ce2d81f",
+  "date": "2026-12-15T14:51:06.326Z",
+  "load": 5.2,
+  "model": "42060-1 Roadwork Crew",
+  "opened": "file",
+  "loadSeconds": 0.7,
+  "ground": {
+    "wheels": [
+      226,
+      227
+    ],
+    "radius": 22,
+    "least": 138.2,
+    "standingPart": 0,
+    "notMeasured": 48
+  },
+  "push": {
+    "part": 193,
+    "way": 1,
+    "strokeLdu": 276.5,
+    "caughtUp": true,
+    "travel": 7.5,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "p202 41239.dat / p304 48989.dat ×116"
+    ],
+    "back": {
+      "part": 193,
+      "way": -1,
+      "strokeLdu": 276.5,
+      "caughtUp": true,
+      "travel": 2.8,
+      "least": 138.2,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": [
+        "ground p197 ×119"
+      ]
+    }
+  },
+  "wheel": {
+    "part": 226,
+    "wheelTurned": 13.3,
+    "caughtUp": true,
+    "travel": 292.4,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 226,
+    "started": true,
+    "seconds": 4.6,
+    "travel": 146.9,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Crank and link: tipper",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+    },
+    {
+      "name": "Free wheels",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+    },
+    {
+      "name": "Hinge: trailer hitch",
+      "drives": true,
+      "seconds": 20.4,
+      "travel": 0,
+      "least": 138.2,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "wheelsStill": [],
+      "stops": [
+        "p159 32525.dat / p294 30394.dat ×140",
+        "p173 32525.dat / p294 30394.dat ×134"
+      ]
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+    }
+  ],
+  "seconds": 42,
+  "passes": false,
+  "fails": [
+    "push",
+    "row: Hinge: trailer hitch"
+  ]
+}
