@@ -83,7 +83,35 @@
         "stays": [
           "p1109 2850a"
         ],
-        "note": "With the front drive shaft joined by its erratum (decision 746), turning one wheel leaves the front differential's housing still, and the function reads partly: before the erratum the front shaft was joined to nothing, so its works rested on a broken drive line. Each wheel turned with the other three held, as the truck stands on them, was tried on 2026-12-15 and jams: the front wheels at 0.07 radians, the rear wheels at once."
+        "note": "Worked lifted, each wheel turned with the other three held (decision 746): on the ground a wheel cannot turn while the other three are held, and with nothing held each differential lets a wheel turn alone. The front axle's left universal joint is added by an erratum; without it the front wheels drove nothing.",
+        "lifted": true,
+        "held": {
+          "p1437 44772": [
+            "p1438 44772",
+            "p1439 44772",
+            "p1440 44772"
+          ],
+          "p1438 44772": [
+            "p1437 44772",
+            "p1439 44772",
+            "p1440 44772"
+          ],
+          "p1439 44772": [
+            "p1437 44772",
+            "p1438 44772",
+            "p1440 44772"
+          ],
+          "p1440 44772": [
+            "p1437 44772",
+            "p1438 44772",
+            "p1439 44772"
+          ]
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-15",
+          "words": "decision 746: worked lifted, each wheel turned with the other three held, where before the wheels were turned on the ground with nothing held. On the ground a wheel cannot turn while the other three are held, and with nothing held the differentials let a wheel turn alone, so the drive line was not proved. Lifted and held, each wheel must turn its differential's housing and the engine. The solver owner proposed it; I ran the set by name before the merge."
+        }
       },
       {
         "does": "Each axle's differential lets its two wheels turn at different speeds round corners.",

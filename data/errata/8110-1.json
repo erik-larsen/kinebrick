@@ -85,6 +85,21 @@
         "date": "2026-12-15",
         "words": "decision 746: the front axle is placed turned 0.087 about x at the joint's middle, and the joint's front half and its axle 3 were left straight, so the joiner at the end of the front axle's drive shaft was 6 LDU off the axle's line and the front shaft drove nothing; both parts are turned with the axle, as the file's rear joint is (book 1, page 84, step 63)"
       }
+    },
+    {
+      "id": "front-left-steering-universal-joint",
+      "what": "add",
+      "lines": [
+        "1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62520.dat",
+        "1 71 -60 60.88 279.04 0 0 -1 -0.996 0.087 0 0.087 0.996 0 62520.dat",
+        "1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62519.dat"
+      ],
+      "evidence": "The front axle (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) has a universal joint on its right steering pivot only: its lines 10867 to 10869 place two ends 62520 and a centre 62519 at 80 0 240, between the right side gear's axle 3 (line 10847, at 40 0 240) and the right portal input, the axle 3 with stud (line 10931, at 120 0 240), on the right knuckle's pivot (world x 100). At -80 0 240, on the left knuckle's pivot (world x -60), between the left side gear's axle 3 (line 10846) and the left portal input (line 10898, at -120 0 240), there is nothing: the two axles end 20 LDU apart. So the left front wheel drives nothing, and with the left side gear free, nor does the right: function 3 turned lifted, each wheel with the other three held, left the front housing p969 still. The parts list has 7 universal joints, element 4525904 (book 5, page 38, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=38); the file has 5 whole and a lone end, 6 with the crane shaft's erratum, 7 with this one. Book 1 draws no universal joint going onto the front axle on either side (pages 73 to 79): the differential's side shafts are two black axles 4 (step 3, page 73, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=73), and each hub gets an axle 3 with a smooth joiner and a 16 tooth gear (hub step 3, built twice, page 77, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=77), fixed to the axle in step 12 (page 79, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=79), where the file has grey axles 3 as side shafts and an axle 3 with stud in each hub. So the file's front axle is not built as the booklet draws it on either side, and its right joint is the file author's own. The joint is added as the mirror of the file's right side, so that the left wheel is joined to the differential as the right is; the part is the file's own, not read from the booklet. The three lines are the right joint's, turned half round about the vertical (the left knuckle mirrors the right) and placed through line 454: world -60 60.88 279.04. With them, function 3 so worked works: each wheel turns 1.5 radians both ways, the front housing at 0.5 for each, and drives the engine (the check's --one with --proposed, 2026-12-15).",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-15",
+        "words": "decision 746: the file joins the right front wheel to the differential by a universal joint on the steering pivot and leaves the left side open, 20 LDU between the two axle ends; the left joint is added as the mirror of the right. The parts list has 7 universal joints (book 5, page 38) and the file had 6 with the crane shaft's. The booklet's drawings of the front axle (book 1, pages 73 to 79) show no such joint on either side, so the part is the file's own on the right and not read from the booklet. I checked the count, the pages and the three lines' places."
+      }
     }
   ]
 }
