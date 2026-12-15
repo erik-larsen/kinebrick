@@ -1,0 +1,121 @@
+{
+  "set": "42042-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T02:37:46.742Z",
+  "load": 4,
+  "model": "42042-1 Crawler Crane",
+  "opened": "file",
+  "loadSeconds": 1.7,
+  "ground": {
+    "wheels": [
+      245,
+      252,
+      0,
+      277,
+      270
+    ],
+    "radius": 15,
+    "least": 94.2,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 1063,
+    "way": 1,
+    "strokeLdu": 188.5,
+    "caughtUp": true,
+    "travel": 0.4,
+    "least": 94.2,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 1063,
+      "way": -1,
+      "strokeLdu": 188.5,
+      "caughtUp": true,
+      "travel": 0,
+      "least": 94.2,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 245,
+    "wheelTurned": 12.6,
+    "caughtUp": true,
+    "travel": 189.4,
+    "least": 94.2,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 245,
+    "started": true,
+    "seconds": 4.5,
+    "travel": 99.4,
+    "least": 94.2,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Electric motor: PF L",
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks: driven by the motor",
+      "drives": true,
+      "seconds": 20.1,
+      "travel": 68.3,
+      "least": 94.2,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "wheelsStill": [
+        0
+      ],
+      "stops": []
+    },
+    {
+      "name": "Worm drive",
+      "drives": false
+    },
+    {
+      "name": "Linear actuator: claws",
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks: free",
+      "drives": true,
+      "seconds": 1.1,
+      "travel": 106.7,
+      "least": 94.2,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "wheelsStill": [
+        0
+      ],
+      "stops": []
+    }
+  ],
+  "seconds": 134.3,
+  "passes": false,
+  "fails": [
+    "push",
+    "row: Crawler tracks: driven by the motor",
+    "row: Crawler tracks: free"
+  ]
+}

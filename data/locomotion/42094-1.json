@@ -1,0 +1,153 @@
+{
+  "set": "42094-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T02:50:32.350Z",
+  "load": 6.2,
+  "model": "42094-1 Tracked Loader",
+  "opened": "model",
+  "loadSeconds": 1,
+  "ground": {
+    "wheels": [
+      1310,
+      1285,
+      1142,
+      1345,
+      1207
+    ],
+    "radius": 50,
+    "least": 314.2,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 1112,
+    "way": 1,
+    "strokeLdu": 628.3,
+    "caughtUp": true,
+    "travel": 503.7,
+    "least": 314.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 1112,
+      "way": -1,
+      "strokeLdu": 628.3,
+      "caughtUp": true,
+      "travel": 428.4,
+      "least": 314.2,
+      "standingBody": 0,
+      "behind": [
+        "p55 4519.dat b0 191.6",
+        "p57 32034.dat b0 191.8",
+        "p58 4519.dat b18 191.8",
+        "p59 59443.dat b18 191.8",
+        "p60 18575.dat b18 191.8",
+        "p61 42094 - 33299a.dat b0 203.6",
+        "p72 4519.dat b18 191.8",
+        "p73 59443.dat b18 191.8"
+      ],
+      "behindCount": 127,
+      "passes": false
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 1290,
+    "wheelTurned": 18,
+    "caughtUp": true,
+    "travel": 345.4,
+    "least": 314.2,
+    "standingBody": 0,
+    "behind": [
+      "p70 41239.dat b0 165.5",
+      "p265 43857.dat b13 165.5",
+      "p267 74695.dat b13 164.2",
+      "p896 22961.dat b13 160.4",
+      "p934 2853.dat b44 157.6",
+      "p936 2853.dat b44 157.6",
+      "p937 6536.dat b44 151.5",
+      "p938 4274.dat b44 164.5"
+    ],
+    "behindCount": 65,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 1290,
+    "started": true,
+    "seconds": 9,
+    "travel": 321.5,
+    "least": 314.2,
+    "standingBody": 0,
+    "behind": [
+      "p70 41239.dat b0 154",
+      "p265 43857.dat b13 154",
+      "p267 74695.dat b13 152.9",
+      "p896 22961.dat b13 149.3",
+      "p934 2853.dat b44 146.7",
+      "p936 2853.dat b44 146.7",
+      "p937 6536.dat b44 141",
+      "p938 4274.dat b44 153.1"
+    ],
+    "behindCount": 65,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Linear actuator: arm",
+      "drives": false
+    },
+    {
+      "name": "Turntable: cab",
+      "drives": false
+    },
+    {
+      "name": "Winch: hook",
+      "drives": false
+    },
+    {
+      "name": "Driving-ring gearbox: fast and slow, free",
+      "drives": false
+    },
+    {
+      "name": "Hinge: grab",
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 8.4,
+      "travel": 315.8,
+      "least": 314.2,
+      "standingBody": 0,
+      "behind": [
+        "p66 41239.dat b0 151.3",
+        "p899 22961.dat b13 146.7",
+        "p965 2853.dat b45 144.1",
+        "p967 2853.dat b45 144.1",
+        "p968 6536.dat b45 138.5",
+        "p969 4274.dat b45 150.4",
+        "p971 32054.dat b51 153.6",
+        "p972 41678.dat b52 146.4"
+      ],
+      "behindCount": 70,
+      "passes": false,
+      "wheelsStill": [
+        1310,
+        1285,
+        1142
+      ],
+      "stops": []
+    }
+  ],
+  "seconds": 98.5,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor",
+    "row: Crawler tracks"
+  ]
+}

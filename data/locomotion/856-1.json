@@ -1,0 +1,98 @@
+{
+  "set": "856-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T03:09:42.191Z",
+  "load": 3.1,
+  "model": "856-Bulldozer",
+  "opened": "model",
+  "loadSeconds": 0.5,
+  "ground": {
+    "wheels": [
+      260,
+      10,
+      310,
+      9
+    ],
+    "radius": 51.2,
+    "least": 321.7,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 185,
+    "way": 1,
+    "strokeLdu": 643.4,
+    "caughtUp": true,
+    "travel": 478.5,
+    "least": 321.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "back": {
+      "part": 185,
+      "way": -1,
+      "strokeLdu": 643.4,
+      "caughtUp": true,
+      "travel": 959.2,
+      "least": 321.7,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 12,
+    "wheelTurned": 3.4,
+    "caughtUp": true,
+    "travel": 84.4,
+    "least": 321.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 12,
+    "started": true,
+    "seconds": 20.3,
+    "travel": 83.5,
+    "least": 321.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Rack and pinion: bucket",
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 20.3,
+      "travel": 100.5,
+      "least": 321.7,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "wheelsStill": [
+        310,
+        9
+      ],
+      "stops": []
+    }
+  ],
+  "seconds": 61.3,
+  "passes": false,
+  "fails": [
+    "wheel",
+    "motor",
+    "row: Crawler tracks"
+  ]
+}

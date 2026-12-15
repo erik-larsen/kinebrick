@@ -1,0 +1,130 @@
+{
+  "set": "42080-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T02:48:27.138Z",
+  "load": 4.6,
+  "model": "42080-1 Forest Machine",
+  "opened": "file",
+  "loadSeconds": 1.3,
+  "ground": {
+    "wheels": [
+      1074,
+      1076,
+      1078,
+      1080,
+      1082,
+      1084,
+      1086,
+      1088
+    ],
+    "radius": 71,
+    "least": 446.1,
+    "standingPart": 271
+  },
+  "push": {
+    "part": 295,
+    "way": 1,
+    "strokeLdu": 892.2,
+    "caughtUp": true,
+    "travel": 145.5,
+    "least": 446.1,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 295,
+      "way": -1,
+      "strokeLdu": 892.2,
+      "caughtUp": true,
+      "travel": 711.4,
+      "least": 446.1,
+      "standingBody": 0,
+      "behind": [
+        "p1220 165.dat b0 353.3",
+        "p1222 166.dat b0 349.1",
+        "p1223 166.dat b0 346.7",
+        "p1224 166.dat b0 345.3",
+        "p1225 166.dat b0 344.5",
+        "p1226 166.dat b0 344.1",
+        "p1227 166.dat b0 344",
+        "p1228 166.dat b0 344.2"
+      ],
+      "behindCount": 56,
+      "passes": false
+    },
+    "stops": [
+      "p610 87082.dat / p997 32054.dat ×32"
+    ]
+  },
+  "wheel": {
+    "part": 1074,
+    "wheelTurned": 15.5,
+    "caughtUp": true,
+    "travel": 1097.6,
+    "least": 446.1,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 1074,
+    "started": true,
+    "seconds": 4.3,
+    "travel": 448.3,
+    "least": 446.1,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: gripper arms",
+      "drives": false
+    },
+    {
+      "name": "Turntable: cab and boom",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Articulated steering",
+      "steering": true
+    },
+    {
+      "name": "Turntable: harvester head",
+      "drives": false
+    },
+    {
+      "name": "Free wheels: saw blade",
+      "drives": false
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 4.3,
+      "travel": 481.3,
+      "least": 446.1,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    }
+  ],
+  "seconds": 89.7,
+  "passes": false,
+  "fails": [
+    "push"
+  ]
+}

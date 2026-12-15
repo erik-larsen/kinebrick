@@ -1,0 +1,106 @@
+{
+  "set": "42060-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T02:41:20.484Z",
+  "load": 4.1,
+  "model": "42060-1 Roadwork Crew",
+  "opened": "file",
+  "loadSeconds": 0.8,
+  "ground": {
+    "wheels": [
+      226,
+      227
+    ],
+    "radius": 22,
+    "least": 138.2,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 193,
+    "way": 1,
+    "strokeLdu": 276.5,
+    "caughtUp": true,
+    "travel": 23,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 193,
+      "way": -1,
+      "strokeLdu": 276.5,
+      "caughtUp": true,
+      "travel": 0.8,
+      "least": 138.2,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false
+    },
+    "stops": [
+      "ground p197 ×120",
+      "p159 32525.dat / p294 30394.dat ×100"
+    ]
+  },
+  "wheel": {
+    "part": 226,
+    "wheelTurned": 13.3,
+    "caughtUp": true,
+    "travel": 292.5,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 226,
+    "started": true,
+    "seconds": 4.6,
+    "travel": 147,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Crank and link: tipper",
+      "drives": false
+    },
+    {
+      "name": "Free wheels",
+      "drives": false
+    },
+    {
+      "name": "Hinge: trailer hitch",
+      "drives": true,
+      "seconds": 20.3,
+      "travel": 0,
+      "least": 138.2,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "wheelsStill": [],
+      "stops": [
+        "p159 32525.dat / p294 30394.dat ×138",
+        "p173 32525.dat / p294 30394.dat ×131"
+      ]
+    },
+    {
+      "name": "Worm drive",
+      "drives": false
+    }
+  ],
+  "seconds": 79,
+  "passes": false,
+  "fails": [
+    "push",
+    "row: Hinge: trailer hitch"
+  ]
+}

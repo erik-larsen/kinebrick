@@ -1,0 +1,129 @@
+{
+  "set": "42121-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T03:03:34.948Z",
+  "load": 3.7,
+  "model": "42121-1 Heavy Duty Excavator",
+  "opened": "file",
+  "loadSeconds": 1,
+  "ground": {
+    "wheels": [
+      332,
+      322,
+      271,
+      404,
+      394
+    ],
+    "radius": 20.8,
+    "least": 130.7,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 520,
+    "way": 1,
+    "strokeLdu": 261.4,
+    "caughtUp": true,
+    "travel": 288.9,
+    "least": 130.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "back": {
+      "part": 520,
+      "way": -1,
+      "strokeLdu": 261.4,
+      "caughtUp": true,
+      "travel": 219.5,
+      "least": 130.7,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 325,
+    "wheelTurned": 16.9,
+    "caughtUp": true,
+    "travel": 175.2,
+    "least": 130.7,
+    "standingBody": 0,
+    "behind": [
+      "p18 3069b.dat b0 86.2",
+      "p159 26287.dat b0 43",
+      "p166 18651.dat b0 71.8",
+      "p167 42121 - 65304.dat b27 77.3",
+      "p168 42121 - 65304.dat b28 77.3",
+      "p257 43093.dat b33 86.1",
+      "p259 32054.dat b33 43.1",
+      "p260 24116.dat b35 43.1"
+    ],
+    "behindCount": 52,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 325,
+    "started": true,
+    "seconds": 8.2,
+    "travel": 131.9,
+    "least": 130.7,
+    "standingBody": 0,
+    "behind": [
+      "p18 3069b.dat b0 64.9",
+      "p159 26287.dat b0 32.4",
+      "p166 18651.dat b0 54",
+      "p167 42121 - 65304.dat b27 58.2",
+      "p168 42121 - 65304.dat b28 58.2",
+      "p257 43093.dat b33 64.8",
+      "p259 32054.dat b33 32.4",
+      "p260 24116.dat b35 32.4"
+    ],
+    "behindCount": 52,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Turntable: superstructure",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 7.7,
+      "travel": 131.9,
+      "least": 130.7,
+      "standingBody": 0,
+      "behind": [
+        "p18 3069b.dat b0 64.9",
+        "p159 26287.dat b0 32.4",
+        "p166 18651.dat b0 54",
+        "p167 42121 - 65304.dat b27 58.2",
+        "p168 42121 - 65304.dat b28 58.2",
+        "p257 43093.dat b33 64.8",
+        "p259 32054.dat b33 32.4",
+        "p260 24116.dat b35 32.4"
+      ],
+      "behindCount": 52,
+      "passes": false,
+      "wheelsStill": [
+        271,
+        404,
+        394
+      ],
+      "stops": []
+    }
+  ],
+  "seconds": 44.6,
+  "passes": false,
+  "fails": [
+    "wheel",
+    "motor",
+    "row: Crawler tracks"
+  ]
+}

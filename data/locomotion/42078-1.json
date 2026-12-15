@@ -1,0 +1,149 @@
+{
+  "set": "42078-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T02:47:27.503Z",
+  "load": 3.3,
+  "model": "42078-1 Mack Anthem",
+  "opened": "file",
+  "loadSeconds": 2.2,
+  "ground": {
+    "wheels": [
+      197,
+      200,
+      203,
+      206,
+      503,
+      513,
+      1891,
+      1893,
+      1895,
+      1897
+    ],
+    "radius": 61.9,
+    "least": 389,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 2231,
+    "way": 1,
+    "strokeLdu": 778.1,
+    "caughtUp": true,
+    "travel": 14.7,
+    "least": 389,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 2231,
+      "way": -1,
+      "strokeLdu": 778.1,
+      "caughtUp": true,
+      "travel": 24,
+      "least": 389,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false
+    },
+    "stops": [
+      "p466 2819.dat / p1056 3034.dat ×126",
+      "p466 2819.dat / p867 6632.dat ×124"
+    ]
+  },
+  "wheel": {
+    "part": 196,
+    "wheelTurned": 11,
+    "caughtUp": true,
+    "travel": 697.8,
+    "least": 389,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 196,
+    "started": true,
+    "seconds": 20.6,
+    "travel": 10.3,
+    "least": 389,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Linkage steering",
+      "steering": true
+    },
+    {
+      "name": "Piston engine: 6 cylinders",
+      "drives": true,
+      "seconds": 4.4,
+      "travel": 389.7,
+      "least": 389,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    },
+    {
+      "name": "Free wheels: front",
+      "drives": true,
+      "seconds": 10,
+      "travel": 400,
+      "least": 389,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    },
+    {
+      "name": "Hinge: doors",
+      "drives": false
+    },
+    {
+      "name": "Hinge: king pin",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Crank and link: landing gear",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Slide: crane legs",
+      "drives": false
+    },
+    {
+      "name": "Free wheels: trailer",
+      "drives": true,
+      "seconds": 5.8,
+      "travel": 408.9,
+      "least": 389,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    }
+  ],
+  "seconds": 145.5,
+  "passes": false,
+  "fails": [
+    "push",
+    "motor"
+  ]
+}

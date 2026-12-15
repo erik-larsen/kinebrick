@@ -1,0 +1,114 @@
+{
+  "set": "8259-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T03:17:00.365Z",
+  "load": 3.6,
+  "model": "8259-1 Mini Bulldozer",
+  "opened": "file",
+  "loadSeconds": 0.4,
+  "ground": {
+    "wheels": [
+      76,
+      2,
+      0,
+      102,
+      25
+    ],
+    "radius": 21.7,
+    "least": 136.3,
+    "standingPart": 101
+  },
+  "push": {
+    "part": 161,
+    "way": 1,
+    "strokeLdu": 272.7,
+    "caughtUp": true,
+    "travel": 555.2,
+    "least": 136.3,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "back": {
+      "part": 161,
+      "way": -1,
+      "strokeLdu": 241.6,
+      "caughtUp": true,
+      "travel": 185.1,
+      "least": 120.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 46,
+    "wheelTurned": 31.7,
+    "caughtUp": true,
+    "travel": 117.1,
+    "least": 136.3,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 46,
+    "started": true,
+    "seconds": 4,
+    "travel": 151,
+    "least": 136.3,
+    "standingBody": 0,
+    "behind": [
+      "p15 59443.dat b3 66.1",
+      "p17 44294.dat b4 64",
+      "p18 32184.dat b4 64",
+      "p19 32073.dat b3 69.8",
+      "p20 32140.dat b1 65.2",
+      "p21 2780.dat b1 35.3",
+      "p22 2780.dat b1 44.6",
+      "p23 6558.dat b1 26.3"
+    ],
+    "behindCount": 33,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 3.5,
+      "travel": 150.9,
+      "least": 136.3,
+      "standingBody": 0,
+      "behind": [
+        "p15 59443.dat b3 66",
+        "p17 44294.dat b4 64",
+        "p18 32184.dat b4 64",
+        "p19 32073.dat b3 69.8",
+        "p20 32140.dat b1 65.1",
+        "p21 2780.dat b1 35.3",
+        "p22 2780.dat b1 44.6",
+        "p23 6558.dat b1 26.3"
+      ],
+      "behindCount": 33,
+      "passes": false,
+      "wheelsStill": [
+        0,
+        102,
+        25
+      ],
+      "stops": []
+    }
+  ],
+  "seconds": 24.4,
+  "passes": false,
+  "fails": [
+    "wheel",
+    "motor",
+    "row: Crawler tracks"
+  ]
+}

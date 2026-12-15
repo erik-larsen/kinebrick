@@ -1,0 +1,129 @@
+{
+  "set": "42006-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T02:32:43.195Z",
+  "load": 2.7,
+  "model": "42006-1 Excavator",
+  "opened": "file",
+  "loadSeconds": 0.9,
+  "ground": {
+    "wheels": [
+      109,
+      120,
+      91,
+      72,
+      154,
+      60
+    ],
+    "radius": 46.9,
+    "least": 294.8,
+    "standingPart": 31
+  },
+  "push": {
+    "part": 352,
+    "way": 1,
+    "strokeLdu": 589.7,
+    "caughtUp": true,
+    "travel": 0,
+    "least": 294.8,
+    "standingBody": 10,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 352,
+      "way": -1,
+      "strokeLdu": 589.7,
+      "caughtUp": true,
+      "travel": 0,
+      "least": 294.8,
+      "standingBody": 10,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 110,
+    "wheelTurned": 51.6,
+    "caughtUp": true,
+    "travel": 243.6,
+    "least": 291.9,
+    "standingBody": 10,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 110,
+    "started": true,
+    "seconds": 10.2,
+    "travel": 298.6,
+    "least": 294.8,
+    "standingBody": 10,
+    "behind": [
+      "p8 32526.dat b1 148.3",
+      "p9 60485.dat b2 55.5",
+      "p10 6553.dat b2 55.5",
+      "p24 60483.dat b2 0.9",
+      "p25 32316.dat b7 37",
+      "p26 3673.dat b2 18.5",
+      "p27 3673.dat b7 77.2",
+      "p28 3673.dat b7 75.4"
+    ],
+    "behindCount": 35,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Function selector: 3 functions",
+      "drives": false
+    },
+    {
+      "name": "Linear actuator: boom",
+      "drives": false
+    },
+    {
+      "name": "Linear actuator: stick",
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 9.7,
+      "travel": 298.2,
+      "least": 294.8,
+      "standingBody": 10,
+      "behind": [
+        "p7 32526.dat b1 148.1",
+        "p14 60485.dat b3 55.5",
+        "p15 6553.dat b3 55.5",
+        "p17 32316.dat b4 37",
+        "p18 3673.dat b4 18.5",
+        "p19 3673.dat b4 75.3",
+        "p20 3673.dat b4 77.1",
+        "p21 60483.dat b3 0.9"
+      ],
+      "behindCount": 59,
+      "passes": false,
+      "wheelsStill": [
+        109,
+        120,
+        91,
+        60
+      ],
+      "stops": []
+    }
+  ],
+  "seconds": 92.3,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor",
+    "row: Crawler tracks"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "set": "8063-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T03:00:47.123Z",
+  "load": 3.1,
+  "model": "8063-1 Tractor with Trailer",
+  "opened": "file",
+  "loadSeconds": 1.1,
+  "ground": {
+    "wheels": [
+      703,
+      707,
+      1127,
+      1129,
+      1131,
+      1133
+    ],
+    "radius": 118.4,
+    "least": 743.7,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 593,
+    "way": 1,
+    "strokeLdu": 1487.4,
+    "caughtUp": true,
+    "travel": 2441.3,
+    "least": 743.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "back": {
+      "part": 593,
+      "way": -1,
+      "strokeLdu": 1487.4,
+      "caughtUp": true,
+      "travel": 1057.8,
+      "least": 743.7,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 703,
+    "wheelTurned": 4.1,
+    "caughtUp": true,
+    "travel": 627.3,
+    "least": 743.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 703,
+    "started": true,
+    "seconds": 3.7,
+    "travel": 845.6,
+    "least": 743.7,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Rack and pinion steering",
+      "steering": true
+    },
+    {
+      "name": "For show: steering wheel",
+      "steering": true
+    },
+    {
+      "name": "Differential",
+      "lifted": true
+    },
+    {
+      "name": "Free wheels: front",
+      "drives": false
+    },
+    {
+      "name": "Power take-off: lever",
+      "drives": false
+    },
+    {
+      "name": "Power take-off: driven by the wheels",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Free wheels: trailer",
+      "drives": true,
+      "seconds": 5.2,
+      "travel": 762.5,
+      "least": 743.7,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    }
+  ],
+  "seconds": 77.4,
+  "passes": false,
+  "fails": [
+    "wheel"
+  ]
+}

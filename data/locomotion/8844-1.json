@@ -1,0 +1,109 @@
+{
+  "set": "8844-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T03:25:38.788Z",
+  "load": 1.1,
+  "model": "8844-Helicopter",
+  "opened": "model",
+  "loadSeconds": 0.4,
+  "ground": {
+    "wheels": [
+      271,
+      280,
+      285
+    ],
+    "radius": 31,
+    "least": 194.8,
+    "standingPart": 0
+  },
+  "push": {
+    "part": 107,
+    "way": 1,
+    "strokeLdu": 389.6,
+    "caughtUp": true,
+    "travel": 335.9,
+    "least": 194.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "back": {
+      "part": 107,
+      "way": -1,
+      "strokeLdu": 389.6,
+      "caughtUp": true,
+      "travel": 436.4,
+      "least": 194.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 270,
+    "wheelTurned": 13.2,
+    "caughtUp": true,
+    "travel": 409.7,
+    "least": 194.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 270,
+    "started": true,
+    "seconds": 4.7,
+    "travel": 210.5,
+    "least": 194.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Retractable landing gear",
+      "drives": true,
+      "seconds": 20.5,
+      "travel": 37.7,
+      "least": 194.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "wheelsStill": [],
+      "stops": [
+        "p70 3705.dat / p94 3069b.dat ×161",
+        "p78 3713.dat / p274 4273a.dat ×112",
+        "p76 3713.dat / p265 4273a.dat ×56"
+      ]
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 4.1,
+      "travel": 210.3,
+      "least": 194.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    },
+    {
+      "name": "Free wheels: engines",
+      "drives": false
+    }
+  ],
+  "seconds": 78.2,
+  "passes": false,
+  "fails": [
+    "row: Retractable landing gear"
+  ]
+}

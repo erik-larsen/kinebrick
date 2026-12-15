@@ -1,0 +1,101 @@
+{
+  "set": "8851-1",
+  "commit": "60b0c8fb2",
+  "date": "2026-12-15T03:11:53.104Z",
+  "load": 3.2,
+  "model": "8851-Excavator",
+  "opened": "model",
+  "loadSeconds": 0.6,
+  "ground": {
+    "wheels": [
+      919,
+      898,
+      852,
+      974,
+      899
+    ],
+    "radius": 51.2,
+    "least": 321.7,
+    "standingPart": 852
+  },
+  "push": {
+    "part": 136,
+    "way": 1,
+    "strokeLdu": 643.4,
+    "caughtUp": true,
+    "travel": 0,
+    "least": 321.7,
+    "standingBody": 9,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "back": {
+      "part": 136,
+      "way": -1,
+      "strokeLdu": 643.4,
+      "caughtUp": true,
+      "travel": 0,
+      "least": 321.7,
+      "standingBody": 9,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false
+    },
+    "stops": []
+  },
+  "wheel": {
+    "part": 920,
+    "wheelTurned": 0.1,
+    "caughtUp": true,
+    "travel": 3.2,
+    "least": 321.7,
+    "standingBody": 9,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "p891 3703.dat / p893 3702.dat ×13"
+    ]
+  },
+  "motor": {
+    "part": 920,
+    "started": true,
+    "seconds": 20.3,
+    "travel": 1,
+    "least": 321.7,
+    "standingBody": 9,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "p891 3703.dat / p893 3702.dat ×1122"
+    ]
+  },
+  "rows": [
+    {
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: stick",
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: bucket",
+      "drives": false
+    },
+    {
+      "name": "Turntable: cab",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    }
+  ],
+  "seconds": 56.5,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor"
+  ]
+}
