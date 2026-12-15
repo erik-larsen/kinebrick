@@ -2716,7 +2716,17 @@ export class Kinematics {
     // degrees in the push and met a beam (p503 against p506) after 23 LDU, where it rolled 2,457
     // with its planets held. Held first, the loops leave the shaft to turn, as a rolled car's must;
     // the 42070 rolls 2,457 again, and the 42124, whose tie rods met the frame, 2,184 (2026-12-15).
-    if (this.pushedToRoll && !this.drag.turning) this.holdAllThatRoll(this.turnedByAMotion(looped()), stillPossible);
+    // Not where those holds turn the joints far more for each LDU than the push would without them,
+    // measured as holdLoops measures its own (see LOOP_DETOUR): they're let go, and the push goes on
+    // as before (the 8815's engine, its rod and crank held first, stuck after 1 LDU of its 300).
+    if (this.pushedToRoll && !this.drag.turning) {
+      const free = this.freeMotions();
+      const tried = this.turnedByAMotion(looped());
+      const before = new Set(this.drag.held);
+      this.holdAllThatRoll(tried, stillPossible);
+      const taken = tried.filter((b) => this.drag.held.has(b) && !before.has(b));
+      if (taken.length && this.loopHoldsDetour(free, grabbed, taken)) for (const b of taken) this.drag.held.delete(b);
+    }
     for (let i = 0, size = HOLDS_BLOCK; i < candidates.length; ) {
       const block = candidates.slice(i, i + size);
       i += block.length;
@@ -2749,6 +2759,32 @@ export class Kinematics {
 
   // Whether the last holdLoops let its holds go for their detour (see holdLoops).
   private loopsLetGoNow = false;
+
+  // Whether holding `bodies` (parts of closed loops) has a push of `grabbed` turn the model's joints
+  // more than LOOP_DETOUR times as much for each LDU as without them, in the free motions `free`
+  // (see holdLoops, whose measure this is).
+  private loopHoldsDetour(free: number[][], grabbed: number, bodies: number[]): boolean {
+    const ruledOut: number[][] = [];
+    for (const b of bodies) {
+      for (const row of holdRows(this, new Set([b]), new Set())) {
+        const entries = row.entries();
+        const u = free.map((m) => entries.reduce((sum, [i, v]) => sum + v * m[i], 0));
+        const size = Math.sqrt(dot(u, u));
+        for (let pass = 0; pass < 2; pass++) {
+          for (const e of ruledOut) {
+            const x = dot(u, e);
+            for (let i = 0; i < u.length; i++) u[i] -= x * e[i];
+          }
+        }
+        const left = Math.sqrt(dot(u, u));
+        if (size < EPSILON || left < RANK_TOLERANCE * size) continue;
+        ruledOut.push(u.map((x) => x / left));
+      }
+    }
+    if (ruledOut.length === 0) return false;
+    const [loose, held] = this.pushSizes(free, grabbed, ruledOut);
+    return loose > 0 && held > LOOP_DETOUR * loose;
+  }
 
   // Of `bodies`, those whose hold some free motion breaks: one whose parent joint none of them turns
   // (its hold's rows, against every free motion, under EPSILON) is left out.

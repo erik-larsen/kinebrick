@@ -10,6 +10,7 @@ import { pushStep, rollsAlong } from '../src/push.ts';
 // press, and its loop may need it as soon as the model has moved.
 
 const buggy = 'omr/8841-1 Dune Buggy - Desert Racer.mpd';
+const bandit = 'omr/8815-1 Speedway Bandit.mpd';
 
 // Pushes the standing body along its first tread's rolling way, in steps of 2 LDU; how far it went.
 async function rolled(file: string, way: number, steps: number): Promise<number> {
@@ -32,5 +33,12 @@ describe('a rolling push holds only the loop parts a motion turns', () => {
   it.skipIf(!existsSync(buggy) || !existsSync('ldraw/parts'))('the 8841 rolls 100 LDU each way', async () => {
     expect(await rolled(buggy, 1, 50)).toBeGreaterThan(99);
     expect(await rolled(buggy, -1, 50)).toBeGreaterThan(99);
+  });
+  // The loop holds a rolling push takes first are let go where they turn the joints far more for
+  // each LDU than the push would without them, as holdLoops' own are: the 8815's engine, its rod
+  // and crank held first, stuck after 1 LDU.
+  it.skipIf(!existsSync(bandit) || !existsSync('ldraw/parts'))('the 8815 rolls 100 LDU each way', async () => {
+    expect(await rolled(bandit, 1, 50)).toBeGreaterThan(99);
+    expect(await rolled(bandit, -1, 50)).toBeGreaterThan(99);
   });
 });
