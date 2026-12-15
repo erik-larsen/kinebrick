@@ -2708,6 +2708,15 @@ export class Kinematics {
       if (!kept) this.drag.held.delete(body);
       return kept && shaftCouldStay;
     };
+    const looped = () => candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
+    // A push that rolls the model holds the parts of closed loops first, where it still rolls (see
+    // holdAllThatRoll below), and the rest after: with the differentials left free, a part held
+    // before them can leave a loop unable to be held. The 42070's drive shaft on its swing arm (body
+    // 74) was held first; its rear walking beams (bodies 84 and 85) then couldn't be, swung 29
+    // degrees in the push and met a beam (p503 against p506) after 23 LDU, where it rolled 2,457
+    // with its planets held. Held first, the loops leave the shaft to turn, as a rolled car's must;
+    // the 42070 rolls 2,457 again, and the 42124, whose tie rods met the frame, 2,184 (2026-12-15).
+    if (this.pushedToRoll && !this.drag.turning) this.holdAllThatRoll(this.turnedByAMotion(looped()), stillPossible);
     for (let i = 0, size = HOLDS_BLOCK; i < candidates.length; ) {
       const block = candidates.slice(i, i + size);
       i += block.length;
@@ -2722,7 +2731,6 @@ export class Kinematics {
     // doesn't turn at straight ahead but must as soon as the wheels do), which isn't held here, nor
     // what the push can't hold above (a tyre, a pulley, a resting part). Loops held whole as one were
     // tried: the 42070's are one group of 120 bodies by their shared pins, with its steering in it.
-    const looped = () => candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
     if (!this.drag.turning) this.holdLoops(grabbed, looped(), stillPossible);
     // A push that rolls the model holds those holdLoops left free where it still rolls: holdLoops
     // keeps a hold only where the grabbed body keeps every way it had, as a push of a part needs, but
