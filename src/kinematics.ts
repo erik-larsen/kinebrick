@@ -502,6 +502,9 @@ class Drag {
   // Bodies held against the frame rather than against what they turn on (which the drag turns):
   // an assembly hanging on a driven axle stays level, not carried round.
   heldToFrame = new Set<number>();
+  // Roots held (in `held`) on what carries them rather than still in the world, for a push that rolls
+  // the model (see holdRootsCarried): each with the body that carries it.
+  carried = new Map<number, number>();
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
@@ -2167,6 +2170,44 @@ export class Kinematics {
     if (!stillPossible()) this.drag.heldToFrame.delete(grabbed);
   }
 
+  // And each root that hangs on nothing but its string, or on nothing, carried with what it hangs
+  // from (the body before its pulley on the string) or its model's frame, where the push can still go
+  // so: joined to the model by no joint, it had no motion with it, and stayed where it was. The
+  // 7817's hook block (body 23, on its crane's string over the jib's pulley) stayed as the wagon was
+  // pushed, and the string drew the crane round on its turntable, 1,001 of its parts 210 LDU off;
+  // the 42064's two buoys (bodies 102, 103) stayed as the ship went 248 LDU (the locomotion gate of
+  // 2026-12-14). Not a loose part, which lies where it lies.
+  private holdRootsCarried(stillPossible: () => boolean) {
+    for (const root of this.rootPoses.keys()) {
+      const by = this.carrierOf(root);
+      if (by === null || by === root || this.frozen.has(root) || this.drag.held.has(root)) continue;
+      this.drag.held.add(root);
+      this.drag.carried.set(root, by);
+      if (stillPossible()) continue;
+      this.drag.held.delete(root);
+      this.drag.carried.delete(root);
+    }
+  }
+
+  // What carries a root joined to the model by no joint (see holdRootsCarried): a hook, the body it
+  // hangs from on its string; else its model's frame. Null for a frame, a mount's rider, a loose part,
+  // and a body anything else ties: a joint, a universal joint's coupling (its end turns with its
+  // shaft: carried, the 8466's and 42064's drive shafts would be held), a gear, a loop's wheel or a
+  // screw.
+  private carrierOf(root: number): number | null {
+    const m = this.mech;
+    if (this.frames.includes(root) || this.mounts.has(root) || m.joints.some((j) => j.bodyA === root || j.bodyB === root)) return null;
+    if (m.couplings.some((c) => c.bodyA === root || c.bodyB === root) || m.gears.some((g) => g.body === root)) return null;
+    if (m.loops.some((l) => l.wheels.some((w) => w.body === root) || l.carriers.includes(root)) || m.screws.some((x) => x.input === root || x.piston === root)) return null;
+    const s = (this.mech.strings ?? []).find((x) => x.hook?.body === root);
+    if (s) {
+      const h = s.hook!.pulley;
+      return (h > 0 ? s.pulleys[h - 1].body : (s.drum?.body ?? s.start?.body)) ?? null;
+    }
+    if (this.mech.bodies[root].parts.some((p) => this.mech.loose.includes(p))) return null;
+    return this.frameOf[root];
+  }
+
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
@@ -2290,6 +2331,7 @@ export class Kinematics {
     if (this.pushedToRoll) {
       this.holdTrackFrames(stillPossible);
       this.holdStandingOnFrame(grabbed, stillPossible);
+      this.holdRootsCarried(stillPossible);
     }
     return wormLocked;
   }
