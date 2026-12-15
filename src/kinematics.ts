@@ -2719,13 +2719,31 @@ export class Kinematics {
     // 8110's cab, its frame, tilting on its four hinges, bodies 376, 377, 406, 418) was left free, the
     // push's mix of free motions tipped it, and the push stopped at once, the cab against the chassis
     // (p1685 against p1446; the locomotion gate of 2026-12-14). Tried whole, then in halves. Not
-    // where holdLoops let its holds go for their detour (the 9396's, ruled 2026-12-12).
-    if (this.pushedToRoll && !this.drag.turning && !this.loopsLetGoNow) this.holdAllThatRoll(looped(), stillPossible);
+    // where holdLoops let its holds go for their detour (the 9396's, ruled 2026-12-12). Only a part
+    // whose joint some free motion turns (see turnedByAMotion): a joint none turns is held for nothing
+    // at this instant, and its loop may still need it the moment the model has moved (the 8841's
+    // axle p25, joint 3: held, the push stuck after its first step of 2 LDU; free, it turns 0.07
+    // radians in 40 LDU).
+    if (this.pushedToRoll && !this.drag.turning && !this.loopsLetGoNow) this.holdAllThatRoll(this.turnedByAMotion(looped()), stillPossible);
     return [0, ...this.mounts.keys(), ...candidates];
   }
 
   // Whether the last holdLoops let its holds go for their detour (see holdLoops).
   private loopsLetGoNow = false;
+
+  // Of `bodies`, those whose hold some free motion breaks: one whose parent joint none of them turns
+  // (its hold's rows, against every free motion, under EPSILON) is left out.
+  private turnedByAMotion(bodies: number[]): number[] {
+    if (bodies.length === 0) return bodies;
+    const free = this.freeMotions();
+    return bodies.filter((b) => {
+      for (const row of holdRows(this, new Set([b]), new Set())) {
+        const entries = row.entries();
+        for (const m of free) if (Math.abs(entries.reduce((sum, [i, v]) => sum + v * m[i], 0)) >= EPSILON) return true;
+      }
+      return false;
+    });
+  }
 
   // Holds `bodies` where the drag is still possible with them held: all at once, else each half so.
   private holdAllThatRoll(bodies: number[], stillPossible: () => boolean) {
