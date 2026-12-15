@@ -33,6 +33,23 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
   return basis.length;
 }
 
+// Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is
+// held now: the part of `forward` that the point's speeds under the free motions span is nearly all of
+// it (ROLLS_ALONG). For a push of the body a model stands on, on the ground (see interaction.ts): a
+// hold that leaves it a way to roll is kept.
+const ROLLS_ALONG = 0.99;
+export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: Vector3): boolean {
+  const basis: Vector3[] = [];
+  for (const m of kin.freeMotions()) {
+    const v = kin.pointVelocity(m, body, g);
+    for (const b of basis) v.addScaledVector(b, -v.dot(b));
+    if (v.length() > 1e-6) basis.push(v.normalize());
+  }
+  const along = new Vector3();
+  for (const b of basis) along.addScaledVector(b, b.dot(forward));
+  return along.length() >= ROLLS_ALONG;
+}
+
 // Holds what a push of a body by the point `grab` (in the body's own coordinates) doesn't need,
 // chosen afresh where the model stands now: the holds kept before (another drag's, or the push's
 // own, chosen where it was) are let go first, and the point's ways are counted without them.

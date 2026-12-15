@@ -28,6 +28,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
+import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
 import { modelName } from '../green.ts';
 import { functionName } from '../../src/panel-rows.ts';
@@ -110,32 +111,55 @@ const INFO = `(() => {
     wheels.push({ part, radius: t.rollRadius ?? t.radius, track: t.track ?? null });
   }
   const standing = kin.standingBody(0);
-  const skip = new Set([...mech.loops.flatMap((l) => l.links), ...mech.loose]);
+  // Not measured for being left behind: a track's links, loose parts, and a model of its own in the
+  // same file (another frame), unless it hangs on a string from this one (a hook block on its rope
+  // goes where the crane goes).
+  const own = kin.frameOf[standing];
+  const frames = new Set([own]);
+  for (const str of mech.strings ?? []) {
+    const from = str.drum ? str.drum.body : str.start ? str.start.body : str.end.body;
+    const hung = str.hook ? str.hook.body : str.end.body;
+    if (kin.frameOf[from] === own) frames.add(kin.frameOf[hung]);
+  }
+  const elsewhere = mech.bodyOf.flatMap((b, i) => (frames.has(kin.frameOf[b]) ? [] : [i]));
+  const skip = new Set([...mech.loops.flatMap((l) => l.links), ...mech.loose, ...elsewhere]);
   return { wheels, radius, least: 2 * Math.PI * radius, standingPart: mech.bodies[standing].parts[0], skip: [...skip] };
 })()`;
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[] };
-type Snap = { at: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[] };
+type Snap = { at: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
+// The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
+let measuredPart = 0;
 const snap = (page: Page, wheels: number[]) =>
   page.evaluate(`(() => {
     const k = window.kinebrick;
     const at = k.matrices().map((m) => [m.elements[12], m.elements[13], m.elements[14]]);
     const angles = ${JSON.stringify(wheels)}.map((p) => { const link = k.kin.parentLink(k.mech.bodyOf[p]); return link ? k.kin.jointAngles[link.joint] : null; });
-    return { at, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name) };
+    return { at, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
   })()`) as Promise<Snap>;
 
 const round = (x: number) => Math.round(x * 10) / 10;
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 // How far the body the model stands on went between two snaps, and the parts left behind.
+// A part is left behind where it is more than half the travel off where the body the model stands on
+// would carry it, both moved as that body moved (its measured part's matrix after, times the inverse
+// of before) and moved as far as that part went, in a straight line: a model that turns as it rolls
+// moves its far parts more or less than its middle, as one (the 42094's 127 parts, by the straight
+// line), and a trailer on its hitch follows where its truck went without turning as the truck turned
+// (the 42106's 33 parts, by the carry). A part left where it was is off by the whole travel both ways.
 function judge(info: Info, before: Snap, after: Snap, least: number) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const skip = new Set(info.skip);
   const behind: number[] = [];
-  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && dist(before.at[i], after.at[i]) < travel / 2) behind.push(i);
+  const carry = new Matrix4().fromArray(after.frame).multiply(new Matrix4().fromArray(before.frame).invert());
+  const carried = (p: number[]) => new Vector3(p[0], p[1], p[2]).applyMatrix4(carry).toArray();
+  const shift = [0, 1, 2].map((k) => after.at[info.standingPart][k] - before.at[info.standingPart][k]);
+  const off = (i: number) => Math.min(dist(carried(before.at[i]), after.at[i]), dist(before.at[i].map((x, k) => x + shift[k]), after.at[i]));
+  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && off(i) > travel / 2) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
-  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} ${round(dist(before.at[i], after.at[i]))}`);
+  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(off(i))} off`);
   return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], behind: named, behindCount: behind.length, passes: travel >= least && behind.length === 0 };
 }
 
@@ -216,19 +240,19 @@ const screenOf = (page: Page, p: number[]) =>
 // (a): the push, each way along the way it rolls (forward, then back after Reset): a model that rolls
 // rolls both ways. Passes where both do; `travel` is the forward way's, `back` the other's.
 async function push(page: Page, info: Info) {
-  const forward = await pushWay(page, info, 1);
+  // Each way's stops with it.
+  const forward = { ...(await pushWay(page, info, 1)), stops: await stops(page) };
   await reset(page);
-  const back = await pushWay(page, info, -1);
+  const back = { ...(await pushWay(page, info, -1)), stops: await stops(page) };
   return { ...forward, back, passes: !!(forward as { passes?: boolean }).passes && !!(back as { passes?: boolean }).passes };
 }
 
 async function pushWay(page: Page, info: Info, sign: 1 | -1) {
-  // The body it stands on, but where a press turns that body (an undercarriage on its turntable,
-  // see takePart in interaction.ts), the frame, as claude/roll-grab has the sweep's roll.
+  // The body it stands on (the ground body, or the frame), which a press pushes to roll it (see
+  // takePart in interaction.ts), its undercarriage on a turntable too.
   const bodiesOf = (await page.evaluate(`(() => {
-    const k = window.kinebrick, kin = k.kin, ground = kin.groundBody();
-    const turned = ground > 0 && kin.parentLink(ground) !== null && kin.turnsLikeAKnob(ground);
-    return (ground > 0 && !turned ? [ground] : kin.frames).map((b) => k.mech.bodies[b].parts[0]);
+    const k = window.kinebrick, kin = k.kin;
+    return [k.mech.bodies[kin.standingBody(0)].parts[0]];
   })()`)) as number[];
   const hit = await aimAt(page, bodiesOf, null);
   if (!hit) return { error: 'no part of the body it stands on found on the screen' };
@@ -468,9 +492,10 @@ async function testSet(set: string) {
       if (onWheels(set)) out.noGround = 'its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)';
       return out;
     }
-    out.ground = { wheels: info.wheels.map((w) => w.part), radius: round(info.radius), least: round(info.least), standingPart: info.standingPart };
+    measuredPart = info.standingPart;
+    out.ground = { wheels: info.wheels.map((w) => w.part), radius: round(info.radius), least: round(info.least), standingPart: info.standingPart, notMeasured: info.skip.length };
     await stops(page);
-    out.push = { ...(await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
+    out.push = await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
     await reset(page);
     await stops(page);
     out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
