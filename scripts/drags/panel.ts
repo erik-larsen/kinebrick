@@ -129,7 +129,11 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   freeze = 0;
   await timed(v.page.click('#reset', { timeout: ANSWER_MS }));
   await wait(v, 300);
-  let control = await watch(v, row.control, -1);
+  // A control that is a part of the frame cannot move against the frame (the 8851's cab, which a
+  // hand slews on the undercarriage, 15 December 2026), so where the row lists its control as a
+  // part that moves against another, the control is measured against that part.
+  const own = row.moves.find(([p, a]) => p === row.control && a >= 0);
+  let control = await watch(v, row.control, own ? own[1] : -1);
   // A motor's housing does not turn, so a row whose control is a motor (role 'motor') has the part
   // the motor keeps turning measured in its place: its output, as interaction.motorPart() names it
   // once the motor runs (34 of the 71 rows that read "the control did not move" on 2026-12-10 were
