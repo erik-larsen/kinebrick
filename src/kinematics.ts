@@ -2155,6 +2155,18 @@ export class Kinematics {
     }
   }
 
+  // And the body pushed, where it isn't its model's frame (a superstructure slewing over it, see
+  // groundBody), against the frame, where the push can still go so: neither can be held against its
+  // parent as other bodies are (the body pushed is what the drag moves, the frame has no parent),
+  // so the turntable between them stayed free, the push's mix of free motions turned it, and the
+  // 8270's superstructure went 567 LDU where its chassis went 368 (the locomotion gate of
+  // 2026-12-14).
+  private holdStandingOnFrame(grabbed: number, stillPossible: () => boolean) {
+    if (this.parentJoint[grabbed] < 0 || this.frozen.has(grabbed) || this.drag.held.has(grabbed) || this.drag.heldToFrame.has(grabbed)) return;
+    this.drag.heldToFrame.add(grabbed);
+    if (!stillPossible()) this.drag.heldToFrame.delete(grabbed);
+  }
+
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
@@ -2275,7 +2287,10 @@ export class Kinematics {
       return wormLocked;
     }
     this.chooseHolds(grabbed, stillPossible);
-    if (this.pushedToRoll) this.holdTrackFrames(stillPossible);
+    if (this.pushedToRoll) {
+      this.holdTrackFrames(stillPossible);
+      this.holdStandingOnFrame(grabbed, stillPossible);
+    }
     return wormLocked;
   }
 
