@@ -502,6 +502,9 @@ class Drag {
   // Bodies held against the frame rather than against what they turn on (which the drag turns):
   // an assembly hanging on a driven axle stays level, not carried round.
   heldToFrame = new Set<number>();
+  // Roots held (in `held`) on what carries them rather than still in the world, for a push that rolls
+  // the model (see holdRootsCarried): each with the body that carries it.
+  carried = new Map<number, number>();
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
@@ -696,7 +699,7 @@ export class Kinematics {
   // The pushes whose loop holds were let go for their detour, or that could hold none (see
   // holdLoops), for this reading: for the grabbed body, the parts of loops it would have tried, the
   // frozen bodies, the fixed body and the scrub, as a key, and the state they were found in.
-  private loopsLetGo = new Map<number, { key: string; state: KinematicsState }>();
+  private loopsLetGo = new Map<number, { key: string; state: KinematicsState; detour: boolean }>();
   // The free motions freeMotionsKept last found, and what they were found for (see there).
   private freeKept: { key: string; state: KinematicsState; drag: Drag; motions: number[][]; found: [number | null, number, number[][]] } | null = null;
   private aheadKept: { joint: number; way: number; motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean; endHeld: number[]; state: KinematicsState; drag: Drag; frozen: string; fixedBody: number; scrub: number } | null = null;
@@ -2155,6 +2158,56 @@ export class Kinematics {
     }
   }
 
+  // And the body pushed, where it isn't its model's frame (a superstructure slewing over it, see
+  // groundBody), against the frame, where the push can still go so: neither can be held against its
+  // parent as other bodies are (the body pushed is what the drag moves, the frame has no parent),
+  // so the turntable between them stayed free, the push's mix of free motions turned it, and the
+  // 8270's superstructure went 567 LDU where its chassis went 368 (the locomotion gate of
+  // 2026-12-14).
+  private holdStandingOnFrame(grabbed: number, stillPossible: () => boolean) {
+    if (this.parentJoint[grabbed] < 0 || this.frozen.has(grabbed) || this.drag.held.has(grabbed) || this.drag.heldToFrame.has(grabbed)) return;
+    this.drag.heldToFrame.add(grabbed);
+    if (!stillPossible()) this.drag.heldToFrame.delete(grabbed);
+  }
+
+  // And each root that hangs on nothing but its string, or on nothing, carried with what it hangs
+  // from (the body before its pulley on the string) or its model's frame, where the push can still go
+  // so: joined to the model by no joint, it had no motion with it, and stayed where it was. The
+  // 7817's hook block (body 23, on its crane's string over the jib's pulley) stayed as the wagon was
+  // pushed, and the string drew the crane round on its turntable, 1,001 of its parts 210 LDU off;
+  // the 42064's two buoys (bodies 102, 103) stayed as the ship went 248 LDU (the locomotion gate of
+  // 2026-12-14). Not a loose part, which lies where it lies.
+  private holdRootsCarried(stillPossible: () => boolean) {
+    for (const root of this.rootPoses.keys()) {
+      const by = this.carrierOf(root);
+      if (by === null || by === root || this.frozen.has(root) || this.drag.held.has(root)) continue;
+      this.drag.held.add(root);
+      this.drag.carried.set(root, by);
+      if (stillPossible()) continue;
+      this.drag.held.delete(root);
+      this.drag.carried.delete(root);
+    }
+  }
+
+  // What carries a root joined to the model by no joint (see holdRootsCarried): a hook, the body it
+  // hangs from on its string; else its model's frame. Null for a frame, a mount's rider, a loose part,
+  // and a body anything else ties: a joint, a universal joint's coupling (its end turns with its
+  // shaft: carried, the 8466's and 42064's drive shafts would be held), a gear, a loop's wheel or a
+  // screw.
+  private carrierOf(root: number): number | null {
+    const m = this.mech;
+    if (this.frames.includes(root) || this.mounts.has(root) || m.joints.some((j) => j.bodyA === root || j.bodyB === root)) return null;
+    if (m.couplings.some((c) => c.bodyA === root || c.bodyB === root) || m.gears.some((g) => g.body === root)) return null;
+    if (m.loops.some((l) => l.wheels.some((w) => w.body === root) || l.carriers.includes(root)) || m.screws.some((x) => x.input === root || x.piston === root)) return null;
+    const s = (this.mech.strings ?? []).find((x) => x.hook?.body === root);
+    if (s) {
+      const h = s.hook!.pulley;
+      return (h > 0 ? s.pulleys[h - 1].body : (s.drum?.body ?? s.start?.body)) ?? null;
+    }
+    if (this.mech.bodies[root].parts.some((p) => this.mech.loose.includes(p))) return null;
+    return this.frameOf[root];
+  }
+
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
@@ -2275,7 +2328,11 @@ export class Kinematics {
       return wormLocked;
     }
     this.chooseHolds(grabbed, stillPossible);
-    if (this.pushedToRoll) this.holdTrackFrames(stillPossible);
+    if (this.pushedToRoll) {
+      this.holdTrackFrames(stillPossible);
+      this.holdStandingOnFrame(grabbed, stillPossible);
+      this.holdRootsCarried(stillPossible);
+    }
     return wormLocked;
   }
 
@@ -2654,8 +2711,50 @@ export class Kinematics {
     // doesn't turn at straight ahead but must as soon as the wheels do), which isn't held here, nor
     // what the push can't hold above (a tyre, a pulley, a resting part). Loops held whole as one were
     // tried: the 42070's are one group of 120 bodies by their shared pins, with its steering in it.
-    if (!this.drag.turning) this.holdLoops(grabbed, candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b)), stillPossible);
+    const looped = () => candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
+    if (!this.drag.turning) this.holdLoops(grabbed, looped(), stillPossible);
+    // A push that rolls the model holds those holdLoops left free where it still rolls: holdLoops
+    // keeps a hold only where the grabbed body keeps every way it had, as a push of a part needs, but
+    // a push that rolls the model needs only the roll, and a way of the grabbed body's own (the
+    // 8110's cab, its frame, tilting on its four hinges, bodies 376, 377, 406, 418) was left free, the
+    // push's mix of free motions tipped it, and the push stopped at once, the cab against the chassis
+    // (p1685 against p1446; the locomotion gate of 2026-12-14). Tried whole, then in halves. Not
+    // where holdLoops let its holds go for their detour (the 9396's, ruled 2026-12-12). Only a part
+    // whose joint some free motion turns (see turnedByAMotion): a joint none turns is held for nothing
+    // at this instant, and its loop may still need it the moment the model has moved (the 8841's
+    // axle p25, joint 3: held, the push stuck after its first step of 2 LDU; free, it turns 0.07
+    // radians in 40 LDU).
+    if (this.pushedToRoll && !this.drag.turning && !this.loopsLetGoNow) this.holdAllThatRoll(this.turnedByAMotion(looped()), stillPossible);
     return [0, ...this.mounts.keys(), ...candidates];
+  }
+
+  // Whether the last holdLoops let its holds go for their detour (see holdLoops).
+  private loopsLetGoNow = false;
+
+  // Of `bodies`, those whose hold some free motion breaks: one whose parent joint none of them turns
+  // (its hold's rows, against every free motion, under EPSILON) is left out.
+  private turnedByAMotion(bodies: number[]): number[] {
+    if (bodies.length === 0) return bodies;
+    const free = this.freeMotions();
+    return bodies.filter((b) => {
+      for (const row of holdRows(this, new Set([b]), new Set())) {
+        const entries = row.entries();
+        for (const m of free) if (Math.abs(entries.reduce((sum, [i, v]) => sum + v * m[i], 0)) >= EPSILON) return true;
+      }
+      return false;
+    });
+  }
+
+  // Holds `bodies` where the drag is still possible with them held: all at once, else each half so.
+  private holdAllThatRoll(bodies: number[], stillPossible: () => boolean) {
+    if (bodies.length === 0) return;
+    for (const b of bodies) this.drag.held.add(b);
+    if (stillPossible()) return;
+    for (const b of bodies) this.drag.held.delete(b);
+    if (bodies.length === 1) return;
+    const half = Math.ceil(bodies.length / 2);
+    this.holdAllThatRoll(bodies.slice(0, half), stillPossible);
+    this.holdAllThatRoll(bodies.slice(half), stillPossible);
   }
 
   // The parts of closed loops a push holds (see chooseHolds), `looped` in the order to try them. Only
@@ -2684,6 +2783,7 @@ export class Kinematics {
   // the first LDU, and the roll stuck at 168 LDU, where without them it went 300.
   private holdLoops(grabbed: number, looped: number[], stillPossible: () => boolean) {
     Kinematics.lastLoopDetour = null;
+    this.loopsLetGoNow = false;
     if (looped.length === 0) return;
     // A push whose loop holds were let go for their detour before, in this reading, with the same
     // parts to try, lets them go again without working them out (the orchestrator's ruling of
@@ -2693,7 +2793,10 @@ export class Kinematics {
     // from it), and a press after the model has moved works them out afresh.
     const key = [looped.join(), [...this.frozen].join(), this.fixedBody, this.scrub].join('|');
     const letGo = this.loopsLetGo.get(grabbed);
-    if (Kinematics.keptAnswers && letGo && letGo.key === key && Kinematics.sameState(letGo.state, this.snapshot())) return;
+    if (Kinematics.keptAnswers && letGo && letGo.key === key && Kinematics.sameState(letGo.state, this.snapshot())) {
+      this.loopsLetGoNow = letGo.detour;
+      return;
+    }
     const state = this.snapshot();
     const free = this.freeMotions();
     const ruledOut: number[][] = [];
@@ -2757,7 +2860,8 @@ export class Kinematics {
       Kinematics.lastLoopDetour = { loose, held, chosen: chosen.length };
       if (!(loose > 0 && held > LOOP_DETOUR * loose)) return false;
       for (const b of chosen) this.drag.held.delete(b);
-      this.loopsLetGo.set(grabbed, { key, state });
+      this.loopsLetGo.set(grabbed, { key, state, detour: true });
+      this.loopsLetGoNow = true;
       return true;
     };
     if (chosen.length === 0 || detoured() || stillPossible()) return;
@@ -2797,7 +2901,7 @@ export class Kinematics {
     // Where no block could be held, that is kept as a detour is: the 8110's frame, 576 parts of loops,
     // none of which it can push with held, asked 138 questions for that at each press.
     if (chosen.length > 0) detoured();
-    else this.loopsLetGo.set(grabbed, { key, state });
+    else this.loopsLetGo.set(grabbed, { key, state, detour: false });
   }
 
   // For probes: the last push's loop holds (see holdLoops), their measure without and with them;

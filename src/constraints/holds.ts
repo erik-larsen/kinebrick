@@ -41,8 +41,9 @@ export function holdRows(solver: Kinematics, fixed: Set<number>, toFrame: Set<nu
       rows.push(row);
     } else {
       // Held still altogether: a root body (the frame), or a body that only slides or swivels
-      // on another (see mounts), on that.
-      const mount = body === solver.fixedBody ? undefined : solver.mounts.get(body);
+      // on another (see mounts), on that, or a root a push carries (see holdRootsCarried) on
+      // what carries it.
+      const mount = body === solver.fixedBody ? undefined : (solver.mounts.get(body) ?? solver.drag.carried.get(body));
       for (let k = 0; k < 6; k++) {
         const row = new BodyRow(n);
         row.set(6 * body + k, 1);
