@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -11,6 +11,8 @@ import { pushStep, rollsAlong } from '../src/push.ts';
 
 const buggy = 'omr/8841-1 Dune Buggy - Desert Racer.mpd';
 const bandit = 'omr/8815-1 Speedway Bandit.mpd';
+const loader = 'omr/42049-1 Mine Loader.mpd';
+const combine = 'omr/8274-1 Combine Harvester.mpd';
 
 // Pushes the standing body along its first tread's rolling way, in steps of 2 LDU; how far it went.
 async function rolled(file: string, way: number, steps: number): Promise<number> {
@@ -40,5 +42,24 @@ describe('a rolling push holds only the loop parts a motion turns', () => {
   it.skipIf(!existsSync(bandit) || !existsSync('ldraw/parts'))('the 8815 rolls 100 LDU each way', async () => {
     expect(await rolled(bandit, 1, 50)).toBeGreaterThan(99);
     expect(await rolled(bandit, -1, 50)).toBeGreaterThan(99);
+  });
+  // A loop part on an axle that must turn as the model rolls isn't held on it first: held so, it
+  // turned with the axle, and the push stopped where it met the model (the 42049's beam p237 against
+  // p190, the 8274's p178 against p0, after about 10 LDU, decision 746's gate). Held against the
+  // frame, as before the loops were held first, it stays still against them.
+  it.skipIf(!existsSync(loader) || !existsSync(combine) || !existsSync('ldraw/parts'))('the 42049 and 8274 roll 20 LDU with no beam turning on its axle', async () => {
+    for (const [file, pushed, a, b] of [[loader, 447, 190, 237], [combine, 557, 0, 178]] as const) {
+      const m = await loadModel(file, true);
+      const kin = new Kinematics(m.mech, { lifted: false });
+      const body = m.mech.bodyOf[pushed];
+      const tread = m.mech.treads[kin.contactTreads[0]];
+      const forward = new Vector3(0, 1, 0).cross(tread.axis.clone().transformDirection(kin.poses[tread.body])).normalize();
+      const grab = new Vector3().setFromMatrixPosition(m.parts[pushed].matrix).applyMatrix4(kin.poses[body].clone().invert());
+      kin.holdWhatTheDragDoesntNeed(body, () => rollsAlong(kin, body, grab.clone().applyMatrix4(kin.poses[body]), forward));
+      const turn = () => new Quaternion().setFromRotationMatrix(kin.poses[m.mech.bodyOf[a]].clone().invert().multiply(kin.poses[m.mech.bodyOf[b]]));
+      const before = turn();
+      for (let n = 0; n < 10; n++) expect(pushStep(kin, body, grab, forward, 2)).toBe('moved');
+      expect(before.angleTo(turn())).toBeLessThan(0.01);
+    }
   });
 });
