@@ -1,8 +1,8 @@
 {
   "set": "8844-1",
-  "commit": "8549fc1f9",
-  "date": "2026-12-16T12:28:58.098Z",
-  "load": 1.6,
+  "commit": "9f964e243",
+  "date": "2026-12-16T14:29:09.455Z",
+  "load": 1.1,
   "model": "8844-Helicopter",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -58,8 +58,8 @@
   "motor": {
     "part": 270,
     "started": true,
-    "seconds": 4.7,
-    "travel": 210.6,
+    "seconds": 4.6,
+    "travel": 209.8,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -72,24 +72,27 @@
       "name": "Retractable landing gear",
       "drives": true,
       "seconds": 20.5,
-      "travel": 14,
+      "travel": 53.7,
       "least": 194.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
-      "wheelsStill": [],
+      "wheelsStill": [
+        271,
+        280
+      ],
       "stops": [
-        "p70 3705.dat / p94 3069b.dat ×175",
-        "p76 3713.dat / p265 4273a.dat ×117",
-        "p78 3713.dat / p274 4273a.dat ×34"
+        "p70 3705.dat / p94 3069b.dat ×176",
+        "p78 3713.dat / p274 4273a.dat ×106",
+        "p76 3713.dat / p265 4273a.dat ×63"
       ]
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 211.2,
+      "travel": 210.3,
       "least": 194.8,
       "standingBody": 0,
       "behind": [],
@@ -101,7 +104,7 @@
     {
       "name": "Free wheels: engines",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 651b856cf"
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
     }
   ],
   "seconds": 47.4,
