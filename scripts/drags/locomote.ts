@@ -137,18 +137,42 @@ const INFO_FOR = (stand: string) => `((standOf) => {
   // hitch, a joint turning about the up axis that doesn't steer, on the way from such a wheel to the
   // standing body. Each of its parts is judged by its own travel, not by the standing body's carry: a
   // trailer reversed at an angle jackknifes (the 42106's), and the push stopping there is a stop.
+  // A joint is a hitch only where (a) both sides stand on ground treads of their own (a turntable
+  // with every tread under it is none), and (b) its axis lies more than HITCH_RADII tread radii from
+  // the middle of the ground treads under it: a trailer's wheels lie far from its hitch, a steering
+  // knuckle's, a fork's, a swivel axle's or a turntable's at or around its axis. HITCH_RADII = 3 is
+  // picked: in Node (2026-12-16) the 24 joints in 12 sets that the test took without (b) and that
+  // aren't a trailer's were 1.14 radii at most (knuckles of the 42023, 42054, 42070, 42078, 42081, 42082 and 8810, the
+  // 42066's nose wheel, the 8826's fork, the 9395's and 9397's front steering, the 42121's
+  // turntable at 0), the five that are were 4.98 at least (the 42114's articulation 4.98, the
+  // 8063's drawbar 8.70, the 42106's hitch 9.47, the 42062's coupling 11.05, the 42078's king pin
+  // 15.18).
+  const HITCH_RADII = 3;
   const steering = kin.steeringBodies();
-  const hitches = new Set();
+  const beneath = new Map();
+  let treads = 0;
   for (const i of kin.contactTreads) {
-    let body = mech.treads[i].body, hitch = -1;
+    if (mech.treads[i].fixed) continue;
+    treads++;
+    let body = mech.treads[i].body, hitch = -1, joint = -1;
     for (let link = kin.parentLink(body); link; link = kin.parentLink(body)) {
       const j = mech.joints[link.joint];
       const axis = j.to.clone().sub(j.from).normalize();
-      if (j.kind === 'revolute' && Math.abs(axis.y) > 0.9 && !steering.has(body)) hitch = body;
+      if (j.kind === 'revolute' && Math.abs(axis.y) > 0.9 && !steering.has(body)) [hitch, joint] = [body, link.joint];
       body = link.parent;
       if (body === standing) break;
     }
-    if (body === standing && hitch >= 0) hitches.add(hitch);
+    if (body === standing && hitch >= 0) beneath.set(hitch, { joint, treads: [...(beneath.get(hitch)?.treads ?? []), i] });
+  }
+  const hitches = new Set();
+  for (const [hitch, h] of beneath) {
+    if (h.treads.length >= treads) continue;
+    const j = mech.joints[h.joint], pose = kin.poses[kin.parentLink(hitch).parent];
+    const from = j.from.clone().applyMatrix4(pose), axis = j.to.clone().sub(j.from).transformDirection(pose);
+    const centers = h.treads.map((i) => mech.treads[i].center.clone().applyMatrix4(kin.poses[mech.treads[i].body]));
+    const middle = centers.reduce((a, c) => a.add(c), centers[0].clone().multiplyScalar(0)).multiplyScalar(1 / centers.length).sub(from);
+    const off = middle.sub(axis.clone().multiplyScalar(middle.dot(axis))).length();
+    if (off > HITCH_RADII * Math.max(...h.treads.map((i) => mech.treads[i].rollRadius ?? mech.treads[i].radius))) hitches.add(hitch);
   }
   const under = (b) => { for (let x = b, link = kin.parentLink(x); ; x = link.parent, link = kin.parentLink(x)) { if (hitches.has(x)) return true; if (!link || x === standing) return false; } };
   const towed = mech.bodyOf.flatMap((b, i) => (!skip.has(i) && under(b) ? [i] : []));
