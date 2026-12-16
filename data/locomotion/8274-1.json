@@ -1,11 +1,11 @@
 {
   "set": "8274-1",
-  "commit": "651b856cf",
-  "date": "2026-12-16T04:16:46.911Z",
-  "load": 2.8,
+  "commit": "8549fc1f9",
+  "date": "2026-12-16T12:43:30.031Z",
+  "load": 1.3,
   "model": "8274-1 Combine Harvester",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       965,
@@ -23,32 +23,36 @@
     "way": 1,
     "strokeLdu": 1285.7,
     "caughtUp": true,
-    "travel": 956.1,
+    "travel": 8,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": [],
+    "passes": false,
+    "stops": [
+      "p0 32278.dat / p178 40490.dat ×124"
+    ],
     "back": {
       "part": 557,
       "way": -1,
       "strokeLdu": 1285.7,
       "caughtUp": true,
-      "travel": 1975.6,
+      "travel": 3,
       "least": 642.9,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "p128 32054.dat / p152 32056.dat ×122"
+      ]
     }
   },
   "wheel": {
     "part": 965,
-    "wheelTurned": 20,
+    "wheelTurned": 19.5,
     "caughtUp": true,
-    "travel": 1422.5,
+    "travel": 1386.1,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -60,7 +64,7 @@
     "part": 965,
     "started": true,
     "seconds": 6.2,
-    "travel": 651,
+    "travel": 650.9,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
@@ -72,18 +76,18 @@
     {
       "name": "Rack and pinion steering: rear wheels",
       "steering": true,
-      "notPlayed": "turned no ground wheel at a9ce2d81f"
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
     },
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at a9ce2d81f"
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 5.7,
-      "travel": 648.6,
+      "seconds": 6.2,
+      "travel": 679.4,
       "least": 642.9,
       "standingBody": 0,
       "behind": [],
@@ -93,7 +97,9 @@
       "stops": []
     }
   ],
-  "seconds": 35.4,
-  "passes": true,
-  "fails": []
+  "seconds": 32,
+  "passes": false,
+  "fails": [
+    "push"
+  ]
 }

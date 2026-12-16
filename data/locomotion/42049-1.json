@@ -1,11 +1,11 @@
 {
   "set": "42049-1",
-  "commit": "651b856cf",
-  "date": "2026-12-16T03:46:00.105Z",
-  "load": 4.5,
+  "commit": "8549fc1f9",
+  "date": "2026-12-16T12:38:29.949Z",
+  "load": 2.7,
   "model": "42049-1 Mine Loader",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.7,
   "ground": {
     "wheels": [
       466,
@@ -23,32 +23,36 @@
     "way": 1,
     "strokeLdu": 983.9,
     "caughtUp": true,
-    "travel": 1283.1,
+    "travel": 12,
     "least": 492,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": [],
+    "passes": false,
+    "stops": [
+      "p190 40490.dat / p237 32525.dat ×123"
+    ],
     "back": {
       "part": 447,
       "way": -1,
       "strokeLdu": 983.9,
       "caughtUp": true,
-      "travel": 650.9,
+      "travel": 12,
       "least": 492,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "p190 40490.dat / p237 32525.dat ×123"
+      ]
     }
   },
   "wheel": {
     "part": 466,
-    "wheelTurned": 23.7,
+    "wheelTurned": 25.8,
     "caughtUp": true,
-    "travel": 1852.5,
+    "travel": 2019.8,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -59,8 +63,8 @@
   "motor": {
     "part": 466,
     "started": true,
-    "seconds": 4.7,
-    "travel": 538.2,
+    "seconds": 4.6,
+    "travel": 528,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -72,18 +76,18 @@
     {
       "name": "Articulated steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at a9ce2d81f"
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
     },
     {
       "name": "Worm drive: claw",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a9ce2d81f"
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
     },
     {
       "name": "Piston engine: 2 cylinders",
       "drives": true,
       "seconds": 4.1,
-      "travel": 506.1,
+      "travel": 500.4,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -96,7 +100,7 @@
       "name": "Free wheels",
       "drives": true,
       "seconds": 4.1,
-      "travel": 528.8,
+      "travel": 499.4,
       "least": 492,
       "standingBody": 0,
       "behind": [],
@@ -106,7 +110,9 @@
       "stops": []
     }
   ],
-  "seconds": 40.9,
-  "passes": true,
-  "fails": []
+  "seconds": 33.9,
+  "passes": false,
+  "fails": [
+    "push"
+  ]
 }
