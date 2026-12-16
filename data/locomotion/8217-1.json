@@ -1,16 +1,102 @@
 {
   "set": "8217-1",
-  "commit": "a9ce2d81f",
-  "date": "2026-12-15T15:17:34.890Z",
-  "load": 3.7,
+  "commit": "651b856cf",
+  "date": "2026-12-16T04:14:44.255Z",
+  "load": 3.9,
   "model": "8217-1 The Wasp",
   "opened": "model",
   "loadSeconds": 0.3,
-  "ground": null,
-  "noGround": "its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)",
-  "seconds": 0.3,
+  "ground": {
+    "wheels": [
+      1
+    ],
+    "radius": 25,
+    "least": 157.1,
+    "standingPart": 2,
+    "notMeasured": 4
+  },
+  "push": {
+    "part": 24,
+    "way": 1,
+    "strokeLdu": 314.2,
+    "caughtUp": true,
+    "travel": 13.7,
+    "least": 157.1,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "ground p50 ×234"
+    ],
+    "back": {
+      "part": 24,
+      "way": -1,
+      "strokeLdu": 314.2,
+      "caughtUp": true,
+      "travel": 78.4,
+      "least": 157.1,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": [
+        "ground p50 ×168"
+      ]
+    }
+  },
+  "wheel": {
+    "part": 1,
+    "wheelTurned": 14.6,
+    "caughtUp": true,
+    "travel": 364.7,
+    "least": 157.1,
+    "standingBody": 0,
+    "behind": [
+      "p54 3737.dat b2 went 563.4, 220.2 off",
+      "p55 32123b.dat b2 went 716.6, 381 off",
+      "p57 3737.dat b2 went 213.3, 220.2 off",
+      "p58 32123b.dat b2 went 207, 381 off"
+    ],
+    "behindCount": 4,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 1,
+    "started": true,
+    "seconds": 4.5,
+    "travel": 165.4,
+    "least": 157.1,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Driven rotor: main rotor",
+      "drives": true,
+      "seconds": 4,
+      "travel": 165.7,
+      "least": 157.1,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    },
+    {
+      "name": "Free wheels: tail rotor",
+      "drives": false
+    }
+  ],
+  "seconds": 28.3,
   "passes": false,
   "fails": [
-    "no ground"
+    "push",
+    "wheel"
   ]
 }
