@@ -1,16 +1,99 @@
 {
   "set": "42071-1",
-  "commit": "a9ce2d81f",
-  "date": "2026-12-15T14:53:28.405Z",
-  "load": 4.7,
+  "commit": "9f964e243",
+  "date": "2026-12-16T13:55:32.142Z",
+  "load": 4.8,
   "model": "42071-1 Dozer Compactor",
   "opened": "model",
   "loadSeconds": 0.5,
-  "ground": null,
-  "noGround": "its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)",
-  "seconds": 0.5,
-  "passes": false,
-  "fails": [
-    "no ground"
-  ]
+  "ground": {
+    "wheels": [
+      133,
+      135,
+      138,
+      140
+    ],
+    "radius": 77,
+    "least": 483.8,
+    "standingPart": 0,
+    "notMeasured": 0
+  },
+  "push": {
+    "part": 12,
+    "way": 1,
+    "strokeLdu": 789.2,
+    "caughtUp": true,
+    "travel": 1400.4,
+    "least": 394.6,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": [],
+    "back": {
+      "part": 12,
+      "way": -1,
+      "strokeLdu": 798.3,
+      "caughtUp": true,
+      "travel": 472.4,
+      "least": 399.2,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "stops": []
+    }
+  },
+  "wheel": {
+    "part": 133,
+    "wheelTurned": 23.4,
+    "caughtUp": true,
+    "travel": 1799.2,
+    "least": 483.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 133,
+    "started": true,
+    "seconds": 4.6,
+    "travel": 511.6,
+    "least": 483.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Articulated steering",
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 8549fc1f9"
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 4,
+      "travel": 511.7,
+      "least": 483.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    }
+  ],
+  "seconds": 25.7,
+  "passes": true,
+  "fails": []
 }

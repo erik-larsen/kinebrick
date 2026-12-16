@@ -178,9 +178,11 @@ function judge(info: Info, before: Snap, after: Snap, least: number) {
   const carried = (p: number[]) => new Vector3(p[0], p[1], p[2]).applyMatrix4(carry).toArray();
   const shift = [0, 1, 2].map((k) => after.at[info.standingPart][k] - before.at[info.standingPart][k]);
   const off = (i: number) => Math.min(dist(carried(before.at[i]), after.at[i]), dist(before.at[i].map((x, k) => x + shift[k]), after.at[i]));
-  // A towed part (see INFO) is left behind where its own travel is under half the standing body's.
+  // A towed part (see INFO) is left behind only where its own travel is under half the standing
+  // body's and it is also off its built place by half that travel: the hitch test still takes a
+  // turntable for a hitch (the 42121), whose lower body rolls rigidly with the rest.
   const towed = new Set(info.towed ?? []);
-  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 : off(i) > travel / 2);
+  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > travel / 2 : off(i) > travel / 2);
   if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
   const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(off(i))} off`);

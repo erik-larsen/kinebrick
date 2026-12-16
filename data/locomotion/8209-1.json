@@ -1,16 +1,88 @@
 {
   "set": "8209-1",
-  "commit": "a9ce2d81f",
-  "date": "2026-12-15T15:05:49.824Z",
-  "load": 3.6,
+  "commit": "9f964e243",
+  "date": "2026-12-16T14:09:40.303Z",
+  "load": 4.1,
   "model": "8209-1 Future F1",
   "opened": "file",
   "loadSeconds": 0.4,
-  "ground": null,
-  "noGround": "its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)",
-  "seconds": 0.4,
-  "passes": false,
-  "fails": [
-    "no ground"
-  ]
+  "ground": {
+    "wheels": [
+      45,
+      46,
+      47
+    ],
+    "radius": 26,
+    "least": 163.4,
+    "standingPart": 0,
+    "notMeasured": 0
+  },
+  "push": {
+    "part": 14,
+    "way": 1,
+    "strokeLdu": 326.7,
+    "caughtUp": true,
+    "travel": 579.7,
+    "least": 163.4,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": [],
+    "back": {
+      "part": 14,
+      "way": -1,
+      "strokeLdu": 326.7,
+      "caughtUp": true,
+      "travel": 220.9,
+      "least": 163.4,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "stops": []
+    }
+  },
+  "wheel": {
+    "part": 45,
+    "wheelTurned": 29.2,
+    "caughtUp": true,
+    "travel": 759,
+    "least": 163.4,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 45,
+    "started": true,
+    "seconds": 4.5,
+    "travel": 172.3,
+    "least": 163.4,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 4,
+      "travel": 172.1,
+      "least": 163.4,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "wheelsStill": [],
+      "stops": []
+    }
+  ],
+  "seconds": 25.3,
+  "passes": true,
+  "fails": []
 }

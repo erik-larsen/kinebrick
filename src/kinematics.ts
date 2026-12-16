@@ -2719,9 +2719,14 @@ export class Kinematics {
     // Not where those holds turn the joints far more for each LDU than the push would without them,
     // measured as holdLoops measures its own (see LOOP_DETOUR): they're let go, and the push goes on
     // as before (the 8815's engine, its rod and crank held first, stuck after 1 LDU of its 300).
+    // Nor a part that turns on the line of a shaft that must turn as the model rolls (an axle, a
+    // differential's side gear): held on it, it turned with it, where the parts after hold it against
+    // the frame (see tryOne). The 42049's beam p237 on its axle, the 8274's p178 on a side gear and
+    // the 42024's four long pins p281 to p284, with its beam p279, turned 11 to 19 degrees in 20 LDU, and the push stopped
+    // after 8 to 12 LDU where each met the model (decision 746's gate, 2026-12-16).
     if (this.pushedToRoll && !this.drag.turning) {
       const free = this.freeMotions();
-      const tried = this.turnedByAMotion(looped());
+      const tried = this.turnedByAMotion(looped()).filter((b) => !this.sharesAxisWithShaft(b) || shaftCouldStayStill(this.parentLink(b)!.parent));
       const before = new Set(this.drag.held);
       this.holdAllThatRoll(tried, stillPossible);
       const taken = tried.filter((b) => this.drag.held.has(b) && !before.has(b));
