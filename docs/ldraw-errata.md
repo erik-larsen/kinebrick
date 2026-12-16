@@ -557,8 +557,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-half) | front-drive-shaft-joint-tilt-half | moves `62520.dat` to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-axle) | front-drive-shaft-joint-tilt-axle | moves `4519.dat` to 20 43.486 79.848, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
-| [8110-1](#8110-1-front-left-steering-universal-joint) | front-left-steering-universal-joint | adds 3 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8110-1](#8110-1-front-steering-rack-left-leg) | front-steering-rack-left-leg | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-16 |
+| [8110-1](#8110-1-front-left-steering-universal-joint) | front-left-steering-universal-joint | adds 3 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
@@ -2213,6 +2213,18 @@ In the main model (p17 4519), the line
 
 is read with its part at 20 43.486 79.848, turned to 0 0 -1 0.087 0.996 0 0.996 -0.087 0.
 
+### 8110-1: front-steering-rack-left-leg
+
+Signed off by orchestrator (decision 424), 2026-12-16.
+
+Book 2, step 21 of the front axle (page 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6013912.pdf#page=50) puts the steering rack 87761 on the axle with a red axle 2 in each of its two perpendicular connectors 42003, and two tan axles 3 with stud 6587, one hanging from each connector's pin hole down into a steering arm's long pin 32054, so the rack hangs on both hub arms. The model (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) places only the right one, its line 11000 (1 28 -80 -20 200 0 -1 0 -1 0 0 0 0 -1 6587.dat, p1085, world -60 37.48 240.94, into the right arm's pin p1055 at -60). The left one, the mirror at world x 100, goes from the left connector p1083 (at 80, its pin hole at 100) into the left arm's pin p1057 (at 100 77.3 237.5). With only the right leg the rack could swing about it, so the reading guided it along a slide on the axle frame (racks.ts), which held it straight across the truck while the right arm's pin, 35 LDU in front of its kingpin, must move 35(1 - cos θ) LDU along it: the steering (function 1) stopped at 0.400 of its control's turn on the ground, the hubs at 0.148. Hung on both legs the rack needs no guide: in Node the control turns 1.0 (the probe's 20 steps), both hubs to 0.383, on the ground and lifted.
+
+Added to the main model:
+
+```
+1 28 100 37.48 240.94 0 -1 0 -0.996 0 -0.087 0.087 0 -0.996 6587.dat
+```
+
 ### 8110-1: front-left-steering-universal-joint
 
 Signed off by orchestrator (decision 424), 2026-12-15.
@@ -2225,18 +2237,6 @@ Added to the main model:
 1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62520.dat
 1 71 -60 60.88 279.04 0 0 -1 -0.996 0.087 0 0.087 0.996 0 62520.dat
 1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62519.dat
-```
-
-### 8110-1: front-steering-rack-left-leg
-
-Signed off by orchestrator (decision 424), 2026-12-16.
-
-Book 2, step 21 of the front axle (page 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6013912.pdf#page=50) puts the steering rack 87761 on the axle with a red axle 2 in each of its two perpendicular connectors 42003, and two tan axles 3 with stud 6587, one hanging from each connector's pin hole down into a steering arm's long pin 32054, so the rack hangs on both hub arms. The model (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) places only the right one, its line 11000 (1 28 -80 -20 200 0 -1 0 -1 0 0 0 0 -1 6587.dat, p1085, world -60 37.48 240.94, into the right arm's pin p1055 at -60). The left one, the mirror at world x 100, goes from the left connector p1083 (at 80, its pin hole at 100) into the left arm's pin p1057 (at 100 77.3 237.5). With only the right leg the rack could swing about it, so the reading guided it along a slide on the axle frame (racks.ts), which held it straight across the truck while the right arm's pin, 35 LDU in front of its kingpin, must move 35(1 - cos θ) LDU along it: the steering (function 1) stopped at 0.400 of its control's turn on the ground, the hubs at 0.148. Hung on both legs the rack needs no guide: in Node the control turns 1.0 (the probe's 20 steps), both hubs to 0.383, on the ground and lifted.
-
-Added to the main model:
-
-```
-1 28 100 37.48 240.94 0 -1 0 -0.996 0 -0.087 0.087 0 -0.996 6587.dat
 ```
 
 ### 8258-1: front-drive-gear-4-high
