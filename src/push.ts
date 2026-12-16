@@ -37,11 +37,35 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
 // held now: the part of `forward` that the point's speeds under the free motions span is nearly all of
 // it (ROLLS_ALONG). For a push of the body a model stands on, on the ground (see interaction.ts): a
 // hold that leaves it a way to roll is kept.
+// Only by the mixes of free motions that don't tip the body (turn it about a level axis, x or z, as
+// LDraw's y is up): rolling on the ground, it goes along and may turn about the upright, as it steers,
+// but doesn't tip. Counted by every motion, a swing of the body on a hinge passed for a roll where
+// the point grabbed was near the hinge's axis and went forward with it: the 8110's frame, pressed
+// 10 LDU from the axis of its four hinges at the cab, so held its drive train, which with its left
+// front universal joint the roll turns, and its push went nowhere (decision 748's left joint).
 const ROLLS_ALONG = 0.99;
+const TIPS = 1e-9;
 export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: Vector3): boolean {
+  const motions = kin.freeMotions();
+  // How much each motion tips the body about x and about z, as two rows over the motions, made
+  // orthonormal: the mixes that don't tip it are those with no part along either.
+  const rows: number[][] = [];
+  for (const axis of [0, 2]) {
+    const row = motions.map((m) => m[6 * body + axis]);
+    for (const q of rows) {
+      const d = row.reduce((sum, x, i) => sum + x * q[i], 0);
+      for (let i = 0; i < row.length; i++) row[i] -= d * q[i];
+    }
+    const length = Math.hypot(...row);
+    if (length > TIPS) rows.push(row.map((x) => x / length));
+  }
+  const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
+  // Each row's mix of the speeds, taken off each motion's speed in its share.
+  const rowSpeeds = rows.map((q) => speeds.reduce((sum, v, i) => sum.addScaledVector(v, q[i]), new Vector3()));
   const basis: Vector3[] = [];
-  for (const m of kin.freeMotions()) {
-    const v = kin.pointVelocity(m, body, g);
+  for (let i = 0; i < speeds.length; i++) {
+    const v = speeds[i].clone();
+    rows.forEach((q, r) => v.addScaledVector(rowSpeeds[r], -q[i]));
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
     if (v.length() > 1e-6) basis.push(v.normalize());
   }

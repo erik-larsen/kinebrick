@@ -7066,8 +7066,29 @@ export class Kinematics {
     // tyres round together) still keeps it.
     const rocks = steers && this.options.lifted && this.drag.steering!.has(grabbed) && Math.abs(axisOf(this.mech.joints[joint].from, this.mech.joints[joint].to).transformDirection(this.poses[this.mech.joints[joint].bodyA]).dot(DOWN)) < LEVEL_AXIS;
     const keepSteering = steers && !rocks && ![...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && this.drag.steering!.has(b));
-    const steering = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0).map((b) => this.parentJoint[b]) : [];
-    const steered = (z: number[]) => steering.map((j) => rateOf(z, j));
+    const steeringBodies = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0) : [];
+    // Each by its joint's turning, but a body that turns on something neither steering nor its frame:
+    // by its own turning about that joint's axis against its frame, as the hand holds the steering
+    // against the chassis. Counted by its joint, the 8110's steering column connector on a drive
+    // axle (it rides on the axle, which the drive spins), turned as the model rolled straight, so a
+    // drag of a ground wheel steered rather than roll straight, till the left front leg met the axle
+    // frame (with its left front universal joint, which locks the drive with the tyres held, so the
+    // connector counts as steering).
+    const steeringAxes = steeringBodies.map((b) => {
+      const link = this.parentLink(b)!;
+      const own = this.drag.steering!.has(link.parent) || link.parent === this.frameOf[b];
+      const j = this.mech.joints[link.joint];
+      return own ? null : axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
+    });
+    const steered = (z: number[]) => {
+      const w = steeringAxes.some((d) => d) ? turning(z) : null;
+      return steeringBodies.map((b, i) => {
+        const d = steeringAxes[i];
+        if (!d || !w) return rateOf(z, this.parentJoint[b]);
+        const f = this.frameOf[b];
+        return d.x * (w[3 * b] - w[3 * f]) + d.y * (w[3 * b + 1] - w[3 * f + 1]) + d.z * (w[3 * b + 2] - w[3 * f + 2]);
+      });
+    };
     // Friction pins, and motors' outputs, which their gearboxes hold (see chooseHolds).
     const stiff = this.mech.joints.flatMap((j, i) => ((j.stiff || j.motor) && j.kind === 'revolute' && i !== joint ? [i] : []));
     // And slides that springs hold at rest (see Joint.springHeld), by how fast they slide: given
