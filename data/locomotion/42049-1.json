@@ -1,11 +1,11 @@
 {
   "set": "42049-1",
-  "commit": "cf8e71328",
-  "date": "2026-12-16T15:31:27.452Z",
-  "load": 4.8,
+  "commit": "5d4fb45db",
+  "date": "2026-12-16T17:26:55.791Z",
+  "load": 5.4,
   "model": "42049-1 Mine Loader",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       466,
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 466,
-    "wheelTurned": 24.3,
+    "wheelTurned": 23.5,
     "caughtUp": true,
-    "travel": 1900.5,
+    "travel": 1836.1,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -59,8 +59,8 @@
   "motor": {
     "part": 466,
     "started": true,
-    "seconds": 4.7,
-    "travel": 539,
+    "seconds": 4.6,
+    "travel": 538.5,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -72,15 +72,33 @@
     {
       "name": "Articulated steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 9f964e243"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Worm drive: claw",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 9f964e243"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Piston engine: 2 cylinders",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 467,
+      "rolled": 260.7,
+      "halfTurn": 246,
+      "travel": 260.7,
+      "least": 195.5,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
@@ -96,27 +114,9 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
-    },
-    {
-      "name": "Free wheels",
-      "drives": true,
-      "seconds": 2,
-      "verdict": "passes",
-      "tread": 466,
-      "rolled": 283.7,
-      "halfTurn": 246,
-      "travel": 283.7,
-      "least": 212.8,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true
     }
   ],
-  "seconds": 37.5,
+  "seconds": 37.6,
   "passes": true,
   "fails": []
 }

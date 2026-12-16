@@ -1,11 +1,11 @@
 {
   "set": "8217-1",
-  "commit": "cf8e71328",
-  "date": "2026-12-16T16:17:03.681Z",
-  "load": 1.5,
+  "commit": "5d4fb45db",
+  "date": "2026-12-16T17:57:11.028Z",
+  "load": 5.8,
   "model": "8217-1 The Wasp",
   "opened": "model",
-  "loadSeconds": 0.3,
+  "loadSeconds": 0.4,
   "ground": {
     "wheels": [
       1
@@ -49,32 +49,24 @@
     "part": 1,
     "wheelTurned": 14.6,
     "caughtUp": true,
-    "travel": 364.6,
+    "travel": 364.7,
     "least": 157.1,
     "standingBody": 0,
-    "behind": [
-      "p54 3737.dat b2 went 563.3, 220.1 off",
-      "p55 32123b.dat b2 went 716.5, 381 off",
-      "p57 3737.dat b2 went 213.3, 220.1 off",
-      "p58 32123b.dat b2 went 207.1, 381 off"
-    ],
-    "behindCount": 4,
-    "passes": false,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 1,
     "started": true,
-    "seconds": 4.6,
-    "travel": 167.9,
+    "seconds": 4.5,
+    "travel": 166.1,
     "least": 157.1,
     "standingBody": 0,
-    "behind": [
-      "p55 32123b.dat b2 went 174.8, 96.4 off",
-      "p58 32123b.dat b2 went 210.7, 96.4 off"
-    ],
-    "behindCount": 2,
-    "passes": false,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
@@ -82,26 +74,19 @@
       "name": "Driven rotor: main rotor",
       "drives": true,
       "seconds": 2,
-      "verdict": "fails",
+      "verdict": "passes",
       "tread": 1,
-      "rolled": 90.6,
+      "rolled": 90,
       "halfTurn": 78.5,
-      "travel": 90.6,
-      "least": 68,
+      "travel": 90,
+      "least": 67.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
-      "behind": [
-        "p54 3737.dat b2 went 165.9, 252.4 off",
-        "p55 32123b.dat b2 went 349.6, 436.9 off",
-        "p56 6538b.dat b2 went 36.8, 58.3 off",
-        "p57 3737.dat b2 went 341.1, 252.4 off",
-        "p58 32123b.dat b2 went 525.3, 436.9 off",
-        "p59 6538b.dat b2 went 147.9, 58.3 off"
-      ],
-      "behindCount": 6,
+      "behind": [],
+      "behindCount": 0,
       "stops": [],
-      "passes": false
+      "passes": true
     },
     {
       "name": "Free wheels: tail rotor",
@@ -109,12 +94,9 @@
       "notPlayed": "turned no ground wheel at cf8e71328"
     }
   ],
-  "seconds": 23.4,
+  "seconds": 23.3,
   "passes": false,
   "fails": [
-    "push",
-    "wheel",
-    "motor",
-    "row: Driven rotor: main rotor"
+    "push"
   ]
 }
