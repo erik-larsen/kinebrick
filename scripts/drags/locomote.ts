@@ -12,11 +12,14 @@
 //       model stands on the ground (Free wheels, the tracks, an engine the wheels run, a drive to the
 //       wheels: found by trying each row), played; a row that lifts the model is named and left out.
 //
-// A way passes where the body the model stands on travels at least LEAST: one turn of its largest
-// ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half the
-// stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
-// least half as far as that body). For (d) each ground wheel must also turn at least half as far as
-// rolling that distance turns it. A set listed in data/locomotion/exceptions.json (with what locks it
+// A way (a) to (c) passes where the body the model stands on travels at least LEAST: one turn of its
+// largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
+// the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
+// least half as far as that body). A row (d) is judged by whether the model goes with its wheel (the
+// orchestrator's ruling of 2026-12-15): the ground tread it rolls furthest, by the solver's own
+// figure, must roll at least half a turn (run on up to ROW_LONG_MS, else "not judged", which doesn't
+// pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that far at the
+// point over its middle, with no part of that body's model left behind. A set listed in data/locomotion/exceptions.json (with what locks it
 // and the booklet's page) is named, not failed. A set's record is written to data/locomotion (or
 // KB_LOCOMOTE_OUT) as it ends.
 //
@@ -28,7 +31,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
 import { modelName } from '../green.ts';
 import { functionName } from '../../src/panel-rows.ts';
@@ -45,6 +48,13 @@ const STROKE_MS = 2000;
 const CATCH_MS = 60_000;
 // The most (c) and (d) run for, once going.
 const RUN_MOST_MS = 20_000;
+// A row (d) runs on to this where its tread has not rolled half a turn in RUN_MOST_MS (a drive geared
+// far down), and is "not judged" at it. A row passes where the body its tread stands on goes at least
+// ROW_SHARE of what the tread rolled (the solver's own figure), at the point over the tread's middle:
+// a tyre's goes all of it, a track's 1.12 to 1.18 (its end wheel further from where a one-track
+// drive pivots the model than its run on the ground), in Node on the ten rows of 2026-12-15.
+const ROW_LONG_MS = 60_000;
+const ROW_SHARE = 0.75;
 // The most (d) waits for a row to show any motion (its first steps and pin search included), and
 // then how long a ground wheel has to start turning for the row to count as one that turns it, and
 // by how much.
@@ -97,7 +107,7 @@ console.log(`${sets.length} sets`);
 // What the model stands on, as the page has it now: the ground wheels (each by a part of its body,
 // so they are found again after the mechanism is read afresh), the body it stands on and the part
 // its travel is measured by, LEAST, and the parts not measured for being left behind.
-const INFO = `(() => {
+const INFO_FOR = (stand: string) => `((standOf) => {
   const k = window.kinebrick, kin = k.kin, mech = k.mech;
   if (!kin.contactTreads.length || kin.frameFixed()) return null;
   const wheels = [];
@@ -110,7 +120,7 @@ const INFO = `(() => {
     const part = mech.bodyOf[t.part] === t.body ? t.part : mech.bodies[t.body].parts[0];
     wheels.push({ part, radius: t.rollRadius ?? t.radius, track: t.track ?? null });
   }
-  const standing = kin.standingBody(0);
+  const standing = standOf === null ? kin.standingBody(0) : mech.bodyOf[standOf];
   // Not measured for being left behind: a track's links, loose parts, and a model of its own in the
   // same file (another frame), unless it hangs on a string from this one (a hook block on its rope
   // goes where the crane goes).
@@ -143,7 +153,8 @@ const INFO = `(() => {
   const under = (b) => { for (let x = b, link = kin.parentLink(x); ; x = link.parent, link = kin.parentLink(x)) { if (hitches.has(x)) return true; if (!link || x === standing) return false; } };
   const towed = mech.bodyOf.flatMap((b, i) => (!skip.has(i) && under(b) ? [i] : []));
   return { wheels, radius, least: 2 * Math.PI * radius, standingPart: mech.bodies[standing].parts[0], skip: [...skip], towed };
-})()`;
+})(${stand})`;
+const INFO = INFO_FOR('null');
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[] };
 type Snap = { at: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
@@ -157,6 +168,40 @@ const snap = (page: Page, wheels: number[]) =>
     const angles = ${JSON.stringify(wheels)}.map((p) => { const link = k.kin.parentLink(k.mech.bodyOf[p]); return link ? k.kin.jointAngles[link.joint] : null; });
     return { at, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
   })()`) as Promise<Snap>;
+
+// Each ground tread as the solver has it now, by a part of its body (found again after the parts are
+// read afresh): how far the solver has rolled it (Kinematics.treadTravel), its middle, the body it
+// stands on (a part of it, and that body's place), the radius it rolls at, and what shows it turning
+// on the screen: its part's place, or for a track's wheel a link's.
+type Tread = { part: number; rolled: number; center: number[]; standPart: number; stand: number[]; radius: number; shown: number[]; track: boolean };
+const treadSnap = (page: Page) =>
+  page.evaluate(`(() => {
+    const k = window.kinebrick, kin = k.kin, mech = k.mech, m = k.matrices();
+    return kin.contactTreads.flatMap((i) => {
+      const t = mech.treads[i];
+      if (t.fixed) return [];
+      const part = mech.bodyOf[t.part] === t.body ? t.part : mech.bodies[t.body].parts[0];
+      const stand = kin.standingBody(t.body);
+      const link = t.track !== undefined ? mech.loops[t.track]?.links?.[0] : undefined;
+      const shown = link !== undefined ? m[link] : m[part];
+      return [{ part, rolled: kin.treadTravel[i] ?? 0, center: t.center.clone().applyMatrix4(kin.poses[t.body]).toArray(), standPart: mech.bodies[stand].parts[0], stand: Array.from(kin.poses[stand].elements), radius: t.rollRadius ?? t.radius, shown: Array.from(shown.elements), track: t.track !== undefined }];
+    });
+  })()`) as Promise<Tread[]>;
+
+// A row's measure (the orchestrator's ruling of 2026-12-15): the tread the row rolled furthest, by
+// the solver's own figure; how far the body it stands on went at the point over its middle; and
+// whether it turned on the screen (its part's turn, or for a track a link's move).
+function rowMeasure(before: Tread[], now: Tread[]) {
+  const pairs = now.flatMap((t) => { const b = before.find((x) => x.part === t.part); return b ? [{ b, t, rolled: Math.abs(t.rolled - b.rolled) }] : []; });
+  const top = pairs.sort((x, y) => y.rolled - x.rolled)[0];
+  if (!top) return null;
+  const { b, t } = top;
+  const over = new Vector3(...(b.center as [number, number, number])).applyMatrix4(new Matrix4().fromArray(b.stand).invert()).applyMatrix4(new Matrix4().fromArray(t.stand));
+  const travel = over.distanceTo(new Vector3(...(b.center as [number, number, number])));
+  const q = (e: number[]) => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(e));
+  const seen = t.track ? dist(b.shown.slice(12, 15), t.shown.slice(12, 15)) > 0.5 : q(b.shown).angleTo(q(t.shown)) > 0.01;
+  return { part: t.part, standPart: t.standPart, rolled: top.rolled, halfTurn: Math.PI * t.radius, travel, share: top.rolled > 1e-6 ? travel / top.rolled : 0, seen, standBefore: b.stand, standAfter: t.stand };
+}
 
 const round = (x: number) => Math.round(x * 10) / 10;
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -425,6 +470,7 @@ async function rows(page: Page, info: Info, set: string) {
     await reset(page);
     await stops(page);
     const before = await snap(page, info.wheels.map((w) => w.part));
+    const treadsBefore = await treadSnap(page);
     await page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
     const t0 = Date.now();
     let started = 0;
@@ -468,15 +514,44 @@ async function rows(page: Page, info: Info, set: string) {
       out.push({ name, drives: false, turnsWheel: true, note: 'turns a wheel, not held to rolling' });
       continue;
     }
-    while (Date.now() - drives < RUN_MOST_MS) {
+    // Run until the tread it rolls furthest has rolled half a turn, by the solver's own figure: up to
+    // RUN_MOST_MS, then on up to ROW_LONG_MS for a row geared down (the 8054's belt), and "not judged"
+    // at that limit, which doesn't pass.
+    let measure = rowMeasure(treadsBefore, await treadSnap(page));
+    while (Date.now() - drives < ROW_LONG_MS && !(measure && measure.rolled >= measure.halfTurn)) {
       await page.waitForTimeout(500);
-      now = await snap(page, info.wheels.map((w) => w.part));
-      if (dist(before.at[info.standingPart], now.at[info.standingPart]) >= info.least) break;
+      measure = rowMeasure(treadsBefore, await treadSnap(page));
     }
-    const verdict = judge(info, before, now, info.least);
-    // Each ground wheel turned at least half as far as rolling that distance turns it.
-    const still = info.wheels.flatMap((w, k) => (before.angles[k] === null || now.angles[k] === null || Math.abs(now.angles[k]! - before.angles[k]!) < verdict.travel / w.radius / 2 ? [w.part] : []));
-    out.push({ name, drives: true, seconds: round((Date.now() - drives) / 1000), ...verdict, wheelsStill: still, stops: await stops(page), passes: verdict.passes && still.length === 0 });
+    const seconds = round((Date.now() - drives) / 1000);
+    now = await snap(page, info.wheels.map((w) => w.part));
+    if (!measure) {
+      out.push({ name, drives: true, seconds, passes: false, why: 'no ground tread found again' });
+      continue;
+    }
+    // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
+    const rowInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
+    const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0);
+    const notJudged = measure.rolled < measure.halfTurn;
+    const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
+    out.push({
+      name,
+      drives: true,
+      seconds,
+      verdict: notJudged ? 'not judged' : passes ? 'passes' : 'fails',
+      tread: measure.part,
+      rolled: round(measure.rolled),
+      halfTurn: round(measure.halfTurn),
+      travel: round(measure.travel),
+      least: round(ROW_SHARE * measure.rolled),
+      share: Math.round(measure.share * 100) / 100,
+      seen: measure.seen,
+      standingBody: verdict.standingBody,
+      behind: verdict.behind,
+      behindCount: verdict.behindCount,
+      ...(notJudged ? { why: `rolled ${round(measure.rolled)} of half a turn, ${round(measure.halfTurn)} LDU, in ${seconds} s` } : !measure.seen ? { why: 'tread did not move on screen' } : {}),
+      stops: await stops(page),
+      passes,
+    });
   }
   return out;
 }
@@ -560,7 +635,8 @@ for (const set of sets) {
   const recordOut = { set, commit, date: new Date().toISOString(), load: round(loadavg()[0]), ...r, passes: v.passes, fails: v.fails, ...(excepted ? { exception: exceptions[set] } : {}) };
   writeFileSync(join(OUT, `${set}.json`), JSON.stringify(recordOut, null, 2) + '\n');
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
-  const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${way(row)}${row.wheelsStill?.length ? `, wheels still p${row.wheelsStill.join(' p')}` : ''}`);
+  const rowWay = (row: any) => (row.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
+  const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
   console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
