@@ -85,6 +85,19 @@
         "date": "2026-12-15",
         "words": "decision 746: the front axle is placed turned 0.087 about x at the joint's middle, and the joint's front half and its axle 3 were left straight, so the joiner at the end of the front axle's drive shaft was 6 LDU off the axle's line and the front shaft drove nothing; both parts are turned with the axle, as the file's rear joint is (book 1, page 84, step 63)"
       }
+    },
+    {
+      "id": "front-steering-rack-left-leg",
+      "what": "add",
+      "lines": [
+        "1 28 100 37.48 240.94 0 -1 0 -0.996 0 -0.087 0.087 0 -0.996 6587.dat"
+      ],
+      "evidence": "Book 2, step 21 of the front axle (page 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6013912.pdf#page=50) puts the steering rack 87761 on the axle with a red axle 2 in each of its two perpendicular connectors 42003, and two tan axles 3 with stud 6587, one hanging from each connector's pin hole down into a steering arm's long pin 32054, so the rack hangs on both hub arms. The model (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) places only the right one, its line 11000 (1 28 -80 -20 200 0 -1 0 -1 0 0 0 0 -1 6587.dat, p1085, world -60 37.48 240.94, into the right arm's pin p1055 at -60). The left one, the mirror at world x 100, goes from the left connector p1083 (at 80, its pin hole at 100) into the left arm's pin p1057 (at 100 77.3 237.5). With only the right leg the rack could swing about it, so the reading guided it along a slide on the axle frame (racks.ts), which held it straight across the truck while the right arm's pin, 35 LDU in front of its kingpin, must move 35(1 - cos θ) LDU along it: the steering (function 1) stopped at 0.400 of its control's turn on the ground, the hubs at 0.148. Hung on both legs the rack needs no guide: in Node the control turns 1.0 (the probe's 20 steps), both hubs to 0.383, on the ground and lifted.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-16",
+        "words": "decision 748: the left tan axle 3 with stud of the steering rack, a 6587, is missing from the file; booklet 2 page 50, step 21, lists two and draws one hanging from each of the rack's connectors into a hub arm's pin, and the file has the right one alone, with every other part of the step on both sides. Added as the right one's partner across the axle. The solver owner found it; I read the page and the file's lines."
+      }
     }
   ]
 }
