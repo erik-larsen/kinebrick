@@ -52,7 +52,7 @@
       {
         "does": "The nose wheels' strut turns on a vertical axle, so the front wheels castor.",
         "mechanisms": [
-          "free-wheels: castor"
+          "hinge: castor"
         ],
         "source": "inferred: the strut (step 24's subassembly) sits on an upright axle in two bushes; the book draws no arrow for it",
         "control": "p83 87083",
@@ -63,7 +63,12 @@
         "stays": [
           "p52 42610",
           "p55 42610"
-        ]
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-15",
+          "words": "decision 747: the kind is a hinge, the strut swivelling on its upright axle, where before a free-wheels kind. The rolling of the four wheels is function 2; this function is the swivel, which no ground wheel's rolling proves, so the locomotion test names its row and does not hold it to rolling. The solver owner proposed it; I read the entry."
+        }
       },
       {
         "does": "The small bent liftarm with two half-beams under the tail hangs on a pin and swings.",
@@ -81,10 +86,10 @@
     ]
   },
   "generated": {
-    "commit": "512bb15c8",
+    "commit": "cf8e71328",
     "freeParts": "wheels",
     "date": "2026-12-16",
-    "seconds": 3,
+    "seconds": 2,
     "counts": {
       "works": 4,
       "pivoted": 1
@@ -205,7 +210,7 @@
             "p89 32270"
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -323,7 +328,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -382,7 +387,7 @@
           "rise": 0,
           "tyre": "p56 50951"
         },
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -446,13 +451,13 @@
         "seconds": 0
       }
     ],
-    "peak": 330,
+    "peak": 343,
     "replay": {
-      "code": "65293a0efdeb506c5cd014993d0022a07b74bfcc8c89b62da3575e8efd02e959",
+      "code": "d22821c23240cc058bb9c3515a80527f09743eaec07fa212f1f093299298c01e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b6a1ad118854450371fbdee23a25c852381c3da1aad1fecc0aa8a0a8d80ebbe0"
+      "readings": "16c18d61ae873104f040072eed544fefddeea168508b8dc8b01054a0f6b3fd15"
     }
   }
 }

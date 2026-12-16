@@ -4,14 +4,14 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 74 of the 186 surveyed sets, by 126 functions. Kinebrick: 71 works, 28 partly, 21 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 72 works, 28 partly, 21 no, 2 skipped, 4 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 2 of 9 | 1 of 18 | 10 of 32 | 11 of 23 | 38 of 83 | 12 of 21 |
-| Functions | 2 | 1 | 15 | 25 | 63 | 20 |
+| Sets | 2 of 9 | 1 of 18 | 10 of 32 | 11 of 23 | 39 of 83 | 12 of 21 |
+| Functions | 2 | 1 | 15 | 25 | 64 | 20 |
 
 ## Details
 
@@ -62,6 +62,7 @@ Each detail by the set it first appears in.
 | body | 2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) | 2 |
 | stick | 2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe) | 1 |
 | backhoe swing | 2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe) | 1 |
+| castor | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
 | canopy | 2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1) | 3 |
 | kickstand | 2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1) | 1 |
 | cab top | 2015, [42038 Arctic Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42038-1) | 1 |
@@ -249,6 +250,10 @@ Each detail by the set it first appears in.
 
 - *stick:* The black gear at the top of the boom swings the backhoe's stick (dipper) in and out; it is a handle on the stick's pivot axle. (works)
 - *backhoe swing:* The backhoe swings from side to side by hand on its upright axle p147. (works)
+
+**2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter)**
+
+- *castor:* The nose wheels' strut turns on a vertical axle, so the front wheels castor. (works)
 
 **2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1)**
 

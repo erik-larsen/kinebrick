@@ -1,11 +1,11 @@
 {
   "set": "8217-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T14:21:19.613Z",
-  "load": 3,
+  "commit": "5d4fb45db",
+  "date": "2026-12-16T17:57:11.028Z",
+  "load": 5.8,
   "model": "8217-1 The Wasp",
   "opened": "model",
-  "loadSeconds": 0.3,
+  "loadSeconds": 0.4,
   "ground": {
     "wheels": [
       1
@@ -52,20 +52,15 @@
     "travel": 364.7,
     "least": 157.1,
     "standingBody": 0,
-    "behind": [
-      "p54 3737.dat b2 went 563.4, 220.2 off",
-      "p55 32123b.dat b2 went 716.6, 381 off",
-      "p57 3737.dat b2 went 213.3, 220.2 off",
-      "p58 32123b.dat b2 went 207, 381 off"
-    ],
-    "behindCount": 4,
-    "passes": false,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 1,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "travel": 166.1,
     "least": 157.1,
     "standingBody": 0,
@@ -78,26 +73,30 @@
     {
       "name": "Driven rotor: main rotor",
       "drives": true,
-      "seconds": 4,
-      "travel": 166.1,
-      "least": 157.1,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 1,
+      "rolled": 90,
+      "halfTurn": 78.5,
+      "travel": 90,
+      "least": 67.5,
+      "share": 1,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "wheelsStill": [],
-      "stops": []
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Free wheels: tail rotor",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     }
   ],
-  "seconds": 25.2,
+  "seconds": 23.3,
   "passes": false,
   "fails": [
-    "push",
-    "wheel"
+    "push"
   ]
 }

@@ -1,8 +1,8 @@
 {
   "set": "42094-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T14:01:52.651Z",
-  "load": 3.8,
+  "commit": "5d4fb45db",
+  "date": "2026-12-16T17:35:26.322Z",
+  "load": 6.1,
   "model": "42094-1 Tracked Loader",
   "opened": "model",
   "loadSeconds": 1,
@@ -36,7 +36,7 @@
       "way": -1,
       "strokeLdu": 628.3,
       "caughtUp": true,
-      "travel": 427.7,
+      "travel": 428,
       "least": 314.2,
       "standingBody": 0,
       "behind": [],
@@ -47,21 +47,21 @@
   },
   "wheel": {
     "part": 1290,
-    "wheelTurned": 17.7,
+    "wheelTurned": 8,
     "caughtUp": true,
-    "travel": 345.6,
+    "travel": 227.4,
     "least": 314.2,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
+    "passes": false,
     "stops": []
   },
   "motor": {
     "part": 1290,
     "started": true,
-    "seconds": 8.8,
-    "travel": 318.8,
+    "seconds": 8.6,
+    "travel": 314.5,
     "least": 314.2,
     "standingBody": 0,
     "behind": [],
@@ -73,49 +73,62 @@
     {
       "name": "Linear actuator: arm",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Turntable: cab",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Winch: hook",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Driving-ring gearbox: fast and slow, free",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Hinge: grab",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 8.3,
-      "travel": 314.8,
-      "least": 314.2,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 1207,
+      "rolled": 168.8,
+      "halfTurn": 157.1,
+      "travel": 197.2,
+      "least": 126.6,
+      "share": 1.17,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        1310,
-        1285,
-        1142
+      "slips": [
+        {
+          "part": 1142,
+          "rolled": 168.8,
+          "travel": 97.2
+        },
+        {
+          "part": 1142,
+          "rolled": 168.8,
+          "travel": 97.2
+        }
       ],
-      "stops": []
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 49.1,
+  "seconds": 47,
   "passes": false,
   "fails": [
-    "row: Crawler tracks"
+    "wheel"
   ]
 }

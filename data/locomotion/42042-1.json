@@ -1,11 +1,11 @@
 {
   "set": "42042-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T13:50:47.077Z",
-  "load": 3.7,
+  "commit": "5d4fb45db",
+  "date": "2026-12-16T17:25:51.381Z",
+  "load": 4.8,
   "model": "42042-1 Crawler Crane",
   "opened": "file",
-  "loadSeconds": 1.6,
+  "loadSeconds": 1.8,
   "ground": {
     "wheels": [
       245,
@@ -36,7 +36,7 @@
       "way": -1,
       "strokeLdu": 188.5,
       "caughtUp": true,
-      "travel": 105.6,
+      "travel": 105.7,
       "least": 94.2,
       "standingBody": 1,
       "behind": [],
@@ -60,8 +60,8 @@
   "motor": {
     "part": 245,
     "started": true,
-    "seconds": 4.4,
-    "travel": 99,
+    "seconds": 4.5,
+    "travel": 99.7,
     "least": 94.2,
     "standingBody": 1,
     "behind": [],
@@ -73,53 +73,56 @@
     {
       "name": "Electric motor: PF L",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Crawler tracks: driven by the motor",
       "drives": true,
-      "seconds": 20.4,
-      "travel": 69.2,
-      "least": 94.2,
+      "seconds": 13.3,
+      "verdict": "passes",
+      "tread": 252,
+      "rolled": 47.2,
+      "halfTurn": 47.1,
+      "travel": 47.2,
+      "least": 35.4,
+      "share": 1,
+      "seen": true,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        0
-      ],
-      "stops": []
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Worm drive",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Linear actuator: claws",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at cf8e71328"
     },
     {
       "name": "Crawler tracks: free",
       "drives": true,
-      "seconds": 1.1,
-      "travel": 105.9,
-      "least": 94.2,
+      "seconds": 0.5,
+      "verdict": "passes",
+      "tread": 252,
+      "rolled": 68.7,
+      "halfTurn": 47.1,
+      "travel": 68.7,
+      "least": 51.6,
+      "share": 1,
+      "seen": true,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        0
-      ],
-      "stops": []
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 82.1,
-  "passes": false,
-  "fails": [
-    "row: Crawler tracks: driven by the motor",
-    "row: Crawler tracks: free"
-  ]
+  "seconds": 77.5,
+  "passes": true,
+  "fails": []
 }
