@@ -1,8 +1,8 @@
 {
   "set": "8844-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T14:29:09.455Z",
-  "load": 1.1,
+  "commit": "cf8e71328",
+  "date": "2026-12-16T16:07:30.121Z",
+  "load": 1.8,
   "model": "8844-Helicopter",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -58,8 +58,8 @@
   "motor": {
     "part": 270,
     "started": true,
-    "seconds": 4.6,
-    "travel": 209.8,
+    "seconds": 4.7,
+    "travel": 210.4,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -71,43 +71,50 @@
     {
       "name": "Retractable landing gear",
       "drives": true,
-      "seconds": 20.5,
-      "travel": 53.7,
-      "least": 194.8,
+      "seconds": 35.4,
+      "verdict": "fails",
+      "tread": 285,
+      "rolled": 101.7,
+      "halfTurn": 97.4,
+      "travel": 33.9,
+      "least": 76.3,
+      "share": 0.33,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        271,
-        280
-      ],
       "stops": [
-        "p70 3705.dat / p94 3069b.dat ×176",
-        "p78 3713.dat / p274 4273a.dat ×106",
-        "p76 3713.dat / p265 4273a.dat ×63"
-      ]
+        "p70 3705.dat / p94 3069b.dat ×284",
+        "p78 3713.dat / p274 4273a.dat ×186",
+        "p76 3713.dat / p265 4273a.dat ×102"
+      ],
+      "passes": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4.1,
-      "travel": 210.3,
-      "least": 194.8,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 280,
+      "rolled": 113.3,
+      "halfTurn": 97.4,
+      "travel": 113.3,
+      "least": 85,
+      "share": 1,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "wheelsStill": [],
-      "stops": []
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Free wheels: engines",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     }
   ],
-  "seconds": 47.4,
+  "seconds": 60.2,
   "passes": false,
   "fails": [
     "row: Retractable landing gear"

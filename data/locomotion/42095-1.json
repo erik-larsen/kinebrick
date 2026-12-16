@@ -1,11 +1,11 @@
 {
   "set": "42095-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T14:03:11.408Z",
-  "load": 4.3,
+  "commit": "cf8e71328",
+  "date": "2026-12-16T15:42:33.418Z",
+  "load": 4.8,
   "model": "42095-1 Remote-Controlled Stunt Racer",
   "opened": "file",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       231,
@@ -21,7 +21,7 @@
     "way": 1,
     "strokeLdu": 880.9,
     "caughtUp": true,
-    "travel": 50.9,
+    "travel": 50.3,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
@@ -44,9 +44,9 @@
   },
   "wheel": {
     "part": 335,
-    "wheelTurned": 22.6,
+    "wheelTurned": 23.3,
     "caughtUp": true,
-    "travel": 43.3,
+    "travel": 32,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
@@ -58,7 +58,7 @@
     "part": 335,
     "started": true,
     "seconds": 20.5,
-    "travel": 91,
+    "travel": 92.3,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
@@ -70,46 +70,51 @@
     {
       "name": "Crawler tracks: left",
       "drives": true,
-      "seconds": 20.4,
-      "travel": 100.6,
-      "least": 440.5,
+      "seconds": 1.5,
+      "verdict": "passes",
+      "tread": 0,
+      "rolled": 199.9,
+      "halfTurn": 44,
+      "travel": 205.5,
+      "least": 149.9,
+      "share": 1.03,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        271
-      ],
-      "stops": []
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Crawler tracks: right",
       "drives": true,
-      "seconds": 20.5,
-      "travel": 296.6,
-      "least": 440.5,
+      "seconds": 0.5,
+      "verdict": "fails",
+      "tread": 0,
+      "rolled": 94.5,
+      "halfTurn": 44,
+      "travel": 30.2,
+      "least": 70.9,
+      "share": 0.32,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        231
-      ],
-      "stops": []
+      "stops": [],
+      "passes": false
     },
     {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     }
   ],
-  "seconds": 89.5,
+  "seconds": 51.9,
   "passes": false,
   "fails": [
     "push",
     "wheel",
     "motor",
-    "row: Crawler tracks: left",
     "row: Crawler tracks: right"
   ]
 }

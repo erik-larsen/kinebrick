@@ -1,8 +1,8 @@
 {
   "set": "8245-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T14:10:51.190Z",
-  "load": 4.5,
+  "commit": "cf8e71328",
+  "date": "2026-12-16T15:47:33.194Z",
+  "load": 4.1,
   "model": "8245-1 Robot's Revenge",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -62,7 +62,7 @@
   "motor": {
     "part": 29,
     "started": true,
-    "seconds": 20.5,
+    "seconds": 20.4,
     "travel": 0,
     "least": 238.8,
     "standingBody": 0,
@@ -70,81 +70,87 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p38 6578.dat / p244 6553.dat ×8"
+      "p38 6578.dat / p244 6553.dat ×6"
     ]
   },
   "rows": [
     {
       "name": "Free wheels: buggy",
       "drives": true,
-      "seconds": 20.3,
-      "travel": 0,
-      "least": 238.8,
-      "standingBody": 0,
+      "seconds": 6.5,
+      "verdict": "passes",
+      "tread": 29,
+      "rolled": 119.4,
+      "halfTurn": 119.4,
+      "travel": 118.7,
+      "least": 89.6,
+      "share": 0.99,
+      "seen": true,
+      "standingBody": 1,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [],
       "stops": [
         "p38 6578.dat / p244 6553.dat ×10"
-      ]
+      ],
+      "passes": true
     },
     {
       "name": "Pull-back motor: rubber band",
       "drives": true,
-      "seconds": 4.6,
-      "travel": 267.8,
-      "least": 238.8,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 281,
+      "rolled": 121.5,
+      "halfTurn": 119.4,
+      "travel": 121.5,
+      "least": 91.1,
+      "share": 1,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        29,
-        38
-      ],
-      "stops": []
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Free wheels: tail",
       "drives": true,
-      "seconds": 5.1,
-      "travel": 253.9,
-      "least": 238.8,
+      "seconds": 2.5,
+      "verdict": "passes",
+      "tread": 279,
+      "rolled": 135.6,
+      "halfTurn": 119.4,
+      "travel": 135.6,
+      "least": 101.7,
+      "share": 1,
+      "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [
-        29,
-        38
-      ],
-      "stops": []
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Hinge: head",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     },
     {
       "name": "Hinge: arms",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     },
     {
       "name": "Hangs free: foot",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     }
   ],
-  "seconds": 70.8,
+  "seconds": 51.6,
   "passes": false,
   "fails": [
     "push",
     "wheel",
-    "motor",
-    "row: Free wheels: buggy",
-    "row: Pull-back motor: rubber band",
-    "row: Free wheels: tail"
+    "motor"
   ]
 }

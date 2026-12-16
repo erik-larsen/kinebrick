@@ -1,8 +1,8 @@
 {
   "set": "42060-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T13:53:30.898Z",
-  "load": 3.8,
+  "commit": "cf8e71328",
+  "date": "2026-12-16T15:33:50.733Z",
+  "load": 3.9,
   "model": "42060-1 Roadwork Crew",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -62,7 +62,7 @@
     "part": 226,
     "started": true,
     "seconds": 4.6,
-    "travel": 146.3,
+    "travel": 146.4,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
@@ -74,36 +74,51 @@
     {
       "name": "Crank and link: tipper",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     },
     {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     },
     {
       "name": "Hinge: trailer hitch",
       "drives": true,
-      "seconds": 20.3,
+      "seconds": 60.4,
+      "verdict": "not judged",
+      "tread": 226,
+      "rolled": 6.2,
+      "halfTurn": 69.1,
       "travel": 0,
-      "least": 138.2,
+      "least": 4.7,
+      "share": 0,
+      "seen": true,
       "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "passes": false,
-      "wheelsStill": [],
+      "behind": [
+        "p202 41239.dat b20 went 10.9, 10.9 off",
+        "p203 6558.dat b20 went 6.2, 6.2 off",
+        "p204 6558.dat b20 went 20.3, 20.3 off",
+        "p205 32140.dat b20 went 15.7, 15.7 off",
+        "p206 6558.dat b20 went 18.8, 18.8 off",
+        "p207 42060 - 32523p01.dat b20 went 17.2, 17.2 off",
+        "p208 44294.dat b20 went 15.6, 15.6 off",
+        "p209 32140.dat b20 went 15.7, 15.7 off"
+      ],
+      "behindCount": 115,
+      "why": "rolled 6.2 of half a turn, 69.1 LDU, in 60.4 s",
       "stops": [
-        "p159 32525.dat / p294 30394.dat ×139",
-        "p173 32525.dat / p294 30394.dat ×130"
-      ]
+        "p173 32525.dat / p294 30394.dat ×393",
+        "p159 32525.dat / p294 30394.dat ×388"
+      ],
+      "passes": false
     },
     {
       "name": "Worm drive",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     }
   ],
-  "seconds": 42,
+  "seconds": 82.1,
   "passes": false,
   "fails": [
     "push",

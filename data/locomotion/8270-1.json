@@ -1,11 +1,11 @@
 {
   "set": "8270-1",
-  "commit": "9f964e243",
-  "date": "2026-12-16T14:22:46.704Z",
-  "load": 3.5,
+  "commit": "cf8e71328",
+  "date": "2026-12-16T16:01:24.886Z",
+  "load": 1.7,
   "model": "8270-1 Rough Terrain Crane",
   "opened": "file",
-  "loadSeconds": 0.5,
+  "loadSeconds": 0.4,
   "ground": {
     "wheels": [
       97,
@@ -48,7 +48,7 @@
     "part": 97,
     "wheelTurned": 17.9,
     "caughtUp": true,
-    "travel": 679.3,
+    "travel": 679,
     "least": 238.8,
     "standingBody": 7,
     "behind": [],
@@ -59,8 +59,8 @@
   "motor": {
     "part": 97,
     "started": true,
-    "seconds": 4.5,
-    "travel": 251.6,
+    "seconds": 4.6,
+    "travel": 254.8,
     "least": 238.8,
     "standingBody": 7,
     "behind": [],
@@ -72,23 +72,28 @@
     {
       "name": "Winch: hook",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 8549fc1f9"
+      "notPlayed": "turned no ground wheel at 9f964e243"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 4,
-      "travel": 251.7,
-      "least": 238.8,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 98,
+      "rolled": 138.8,
+      "halfTurn": 119.4,
+      "travel": 138.8,
+      "least": 104.1,
+      "share": 1,
+      "seen": true,
       "standingBody": 7,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "wheelsStill": [],
-      "stops": []
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 31.8,
+  "seconds": 30.1,
   "passes": true,
   "fails": []
 }
