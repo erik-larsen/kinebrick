@@ -16,10 +16,11 @@
 // largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
 // the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
 // least half as far as that body). A row (d) is judged by whether the model goes with its wheel (the
-// orchestrator's ruling of 2026-12-15): the ground tread it rolls furthest, by the solver's own
-// figure, must roll at least half a turn (run on up to ROW_LONG_MS, else "not judged", which doesn't
-// pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that far at the
-// point over its middle, with no part of that body's model left behind. A set listed in data/locomotion/exceptions.json (with what locks it
+// orchestrator's rulings of 2026-12-15 and 2026-12-16): the largest ground tread it rolls, by the
+// solver's own figure, must roll at least half a turn (run on up to ROW_LONG_MS, else "not judged",
+// which doesn't pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that
+// far at the point over its middle, with no part of that body's model left behind; each other tread
+// it rolls whose body doesn't go about as far is noted as slipping, not judged. A set listed in data/locomotion/exceptions.json (with what locks it
 // and the booklet's page) is named, not failed. A set's record is written to data/locomotion (or
 // KB_LOCOMOTE_OUT) as it ends.
 //
@@ -55,6 +56,11 @@ const RUN_MOST_MS = 20_000;
 // drive pivots the model than its run on the ground), in Node on the ten rows of 2026-12-15.
 const ROW_LONG_MS = 60_000;
 const ROW_SHARE = 0.75;
+// A ground tread counts as rolled by a row from this far (LDU, the solver's figure); another tread is
+// noted as slipping where its rolled length and its body's travel over its middle differ by more than
+// ROW_SLIP of what it rolled (the orchestrator's ruling of 2026-12-16).
+const ROW_ROLLED = 1;
+const ROW_SLIP = 0.25;
 // The most (d) waits for a row to show any motion (its first steps and pin search included), and
 // then how long a ground wheel has to start turning for the row to count as one that turns it, and
 // by how much.
@@ -181,7 +187,7 @@ const INFO_FOR = (stand: string) => `((standOf) => {
 const INFO = INFO_FOR('null');
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[] };
-type Snap = { at: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
+type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 // The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
 let measuredPart = 0;
@@ -189,8 +195,27 @@ const snap = (page: Page, wheels: number[]) =>
   page.evaluate(`(() => {
     const k = window.kinebrick;
     const at = k.matrices().map((m) => [m.elements[12], m.elements[13], m.elements[14]]);
+    // Each part's place on the axis it spins about, for a row's left-behind test (see judge): from
+    // its body up, across each revolute joint with no ground tread hanging below it but on the body
+    // itself, the point on the joint's axis nearest the part (a rotor's blade, a harrow's tines, a
+    // wheel's rim go round that point). A turn about the axis leaves the point where it is, so it is
+    // a point of the body the chain stops at, whenever it is taken.
+    const kin = k.kin, mech = k.mech;
+    const carries = new Set();
+    for (const i of kin.contactTreads) for (let l = kin.parentLink(mech.treads[i].body); l; l = kin.parentLink(l.parent)) carries.add(l.parent);
+    const axisAt = at.map((q, i) => {
+      let b = mech.bodyOf[i], p = null;
+      if (b === undefined || b < 0) return q;
+      for (let l = kin.parentLink(b); l && mech.joints[l.joint].kind === 'revolute' && !carries.has(b); b = l.parent, l = kin.parentLink(b)) {
+        const j = mech.joints[l.joint], pose = kin.poses[l.parent];
+        const a = j.from.clone().applyMatrix4(pose), d = j.to.clone().applyMatrix4(pose).sub(a).normalize();
+        const x = p ?? a.clone().set(q[0], q[1], q[2]);
+        p = a.clone().addScaledVector(d, x.clone().sub(a).dot(d));
+      }
+      return p ? [p.x, p.y, p.z] : q;
+    });
     const angles = ${JSON.stringify(wheels)}.map((p) => { const link = k.kin.parentLink(k.mech.bodyOf[p]); return link ? k.kin.jointAngles[link.joint] : null; });
-    return { at, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
+    return { at, axisAt, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
   })()`) as Promise<Snap>;
 
 // Each ground tread as the solver has it now, by a part of its body (found again after the parts are
@@ -212,19 +237,34 @@ const treadSnap = (page: Page) =>
     });
   })()`) as Promise<Tread[]>;
 
-// A row's measure (the orchestrator's ruling of 2026-12-15): the tread the row rolled furthest, by
-// the solver's own figure; how far the body it stands on went at the point over its middle; and
-// whether it turned on the screen (its part's turn, or for a track a link's move).
-function rowMeasure(before: Tread[], now: Tread[]) {
-  const pairs = now.flatMap((t) => { const b = before.find((x) => x.part === t.part); return b ? [{ b, t, rolled: Math.abs(t.rolled - b.rolled) }] : []; });
-  const top = pairs.sort((x, y) => y.rolled - x.rolled)[0];
-  if (!top) return null;
-  const { b, t } = top;
+// A row's measure (the orchestrator's rulings of 2026-12-15 and 2026-12-16): each ground tread the
+// row rolled (by the solver's own figure, at least ROW_ROLLED LDU), how far the body it stands on went
+// at the point over its middle, and whether it turned on the screen (its part's turn, or for a track
+// a link's move). The row is judged on the largest of them (rolling radius) that rolled at least half
+// a turn, the one rolled furthest of equal ones; none such, the largest that rolled, as not judged. A
+// small roller the solver turns faster than the ground goes is a fault of its own, not a failure of
+// the model to go with its drive: judged on the furthest, the 42094's Crawler tracks row read 0.58 on
+// its roller p1142 in two runs of three, 1.17 on its sprocket p1345 in the third. Each other tread is
+// noted as slipping where its rolled length and that travel differ by more than ROW_SLIP of it.
+function treadMeasure(b: Tread, t: Tread) {
+  const rolled = Math.abs(t.rolled - b.rolled);
   const over = new Vector3(...(b.center as [number, number, number])).applyMatrix4(new Matrix4().fromArray(b.stand).invert()).applyMatrix4(new Matrix4().fromArray(t.stand));
   const travel = over.distanceTo(new Vector3(...(b.center as [number, number, number])));
   const q = (e: number[]) => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(e));
   const seen = t.track ? dist(b.shown.slice(12, 15), t.shown.slice(12, 15)) > 0.5 : q(b.shown).angleTo(q(t.shown)) > 0.01;
-  return { part: t.part, standPart: t.standPart, rolled: top.rolled, halfTurn: Math.PI * t.radius, travel, share: top.rolled > 1e-6 ? travel / top.rolled : 0, seen, standBefore: b.stand, standAfter: t.stand };
+  return { part: t.part, standPart: t.standPart, radius: t.radius, rolled, halfTurn: Math.PI * t.radius, travel, share: rolled > 1e-6 ? travel / rolled : 0, seen, standBefore: b.stand, standAfter: t.stand };
+}
+function rowMeasure(before: Tread[], now: Tread[]) {
+  const all = now.flatMap((t) => { const b = before.find((x) => x.part === t.part); return b ? [treadMeasure(b, t)] : []; }).filter((m) => m.rolled >= ROW_ROLLED);
+  if (!all.length) return null;
+  // Largest first (radii equal to a tenth of an LDU), then furthest rolled.
+  const order = (x: { radius: number; rolled: number }, y: { radius: number; rolled: number }) => Math.round(y.radius * 10) - Math.round(x.radius * 10) || y.rolled - x.rolled;
+  const eligible = all.filter((m) => m.rolled >= m.halfTurn).sort(order);
+  const chosen = eligible[0] ?? [...all].sort(order)[0];
+  // Done once the largest tread rolling has rolled half a turn (a small roller gets there first).
+  const done = chosen.rolled >= chosen.halfTurn && Math.round(chosen.radius * 10) >= Math.round(Math.max(...all.map((m) => m.radius)) * 10);
+  const slips = all.filter((m) => m !== chosen && Math.abs(m.rolled - m.travel) > ROW_SLIP * m.rolled).map((m) => ({ part: m.part, rolled: round(m.rolled), travel: round(m.travel) }));
+  return { ...chosen, done, slips };
 }
 
 const round = (x: number) => Math.round(x * 10) / 10;
@@ -239,6 +279,15 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 // (the 42106's 33 parts, by the carry). A part left where it was is off by the whole travel both ways.
 // But a towed part (see INFO) by its own travel alone (decision 746): the 42106's trailer, built
 // swung 30 degrees, jackknifes as its truck reverses, and its parts were 230 to 300 LDU off the carry.
+// Each part that isn't towed is judged at its place on the axis it spins about (see snap's axisAt):
+// a part going round with the wheels far from its axis was further off its carried place than half
+// the travel, though it went with the model, as the angle it stopped at had it: a row judged after
+// half a turn of its tread (the 851's harrow on its power take-off in two runs of four, the 8217's
+// main rotor, gate 747), and the 8217's wheel and motor ways (its rotor's parts 94 to 381 LDU off).
+// A trailer on its own wheels, swinging on its hitch, is still judged part by part. A part is off
+// by at least LEFT_MOST LDU to be left behind, for a row whose body didn't go at all (the 42060's
+// hitch), where rounding put the rest 0.0 off.
+const LEFT_MOST = 1;
 function judge(info: Info, before: Snap, after: Snap, least: number) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const skip = new Set(info.skip);
@@ -246,15 +295,18 @@ function judge(info: Info, before: Snap, after: Snap, least: number) {
   const carry = new Matrix4().fromArray(after.frame).multiply(new Matrix4().fromArray(before.frame).invert());
   const carried = (p: number[]) => new Vector3(p[0], p[1], p[2]).applyMatrix4(carry).toArray();
   const shift = [0, 1, 2].map((k) => after.at[info.standingPart][k] - before.at[info.standingPart][k]);
-  const off = (i: number) => Math.min(dist(carried(before.at[i]), after.at[i]), dist(before.at[i].map((x, k) => x + shift[k]), after.at[i]));
+  const offAt = (b: number[], a: number[]) => Math.min(dist(carried(b), a), dist(b.map((x, k) => x + shift[k]), a));
+  const off = (i: number) => offAt(before.at[i], after.at[i]);
+  const offOnAxis = (i: number) => (before.axisAt?.[i] && after.axisAt?.[i] ? offAt(before.axisAt[i], after.axisAt[i]) : off(i));
   // A towed part (see INFO) is left behind only where its own travel is under half the standing
   // body's and it is also off its built place by half that travel: the hitch test still takes a
   // turntable for a hitch (the 42121), whose lower body rolls rigidly with the rest.
   const towed = new Set(info.towed ?? []);
-  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > travel / 2 : off(i) > travel / 2);
+  const bar = Math.max(travel / 2, LEFT_MOST);
+  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > bar : offOnAxis(i) > bar);
   if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
-  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(off(i))} off`);
+  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(towed.has(i) ? off(i) : offOnAxis(i))} off`);
   return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], behind: named, behindCount: behind.length, passes: travel >= least && behind.length === 0 };
 }
 
@@ -540,11 +592,11 @@ async function rows(page: Page, info: Info, set: string) {
       out.push({ name, drives: false, turnsWheel: true, note: 'turns a wheel, not held to rolling' });
       continue;
     }
-    // Run until the tread it rolls furthest has rolled half a turn, by the solver's own figure: up to
-    // RUN_MOST_MS, then on up to ROW_LONG_MS for a row geared down (the 8054's belt), and "not judged"
-    // at that limit, which doesn't pass.
+    // Run until the largest tread it rolls has rolled half a turn, by the solver's own figure (see
+    // rowMeasure): up to RUN_MOST_MS, then on up to ROW_LONG_MS for a row geared down (the 8054's
+    // belt), and "not judged" at that limit where no tread it rolls has, which doesn't pass.
     let measure = rowMeasure(treadsBefore, await treadSnap(page));
-    while (Date.now() - drives < ROW_LONG_MS && !(measure && measure.rolled >= measure.halfTurn)) {
+    while (Date.now() - drives < ROW_LONG_MS && !measure?.done) {
       await page.waitForTimeout(500);
       measure = rowMeasure(treadsBefore, await treadSnap(page));
     }
@@ -575,6 +627,7 @@ async function rows(page: Page, info: Info, set: string) {
       behind: verdict.behind,
       behindCount: verdict.behindCount,
       ...(notJudged ? { why: `rolled ${round(measure.rolled)} of half a turn, ${round(measure.halfTurn)} LDU, in ${seconds} s` } : !measure.seen ? { why: 'tread did not move on screen' } : {}),
+      ...(measure.slips.length ? { slips: measure.slips } : {}),
       stops: await stops(page),
       passes,
     });
@@ -661,7 +714,7 @@ for (const set of sets) {
   const recordOut = { set, commit, date: new Date().toISOString(), load: round(loadavg()[0]), ...r, passes: v.passes, fails: v.fails, ...(excepted ? { exception: exceptions[set] } : {}) };
   writeFileSync(join(OUT, `${set}.json`), JSON.stringify(recordOut, null, 2) + '\n');
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
-  const rowWay = (row: any) => (row.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
+  const rowWay = (row: any) => (row.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
   console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
