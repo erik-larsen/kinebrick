@@ -279,12 +279,16 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 // (the 42106's 33 parts, by the carry). A part left where it was is off by the whole travel both ways.
 // But a towed part (see INFO) by its own travel alone (decision 746): the 42106's trailer, built
 // swung 30 degrees, jackknifes as its truck reverses, and its parts were 230 to 300 LDU off the carry.
-// A row (byAxis) judges each part that isn't towed at its place on the axis it spins about (see
-// snap's axisAt): judged after half a turn of its tread, a short way, a part going round with the
-// wheels far from its axis was further off its carried place than half the travel, though it went
-// with the model (the 851's harrow on its power take-off in two runs of four, the 8217's main rotor,
-// gate 747). A trailer on its own wheels, swinging on its hitch, is still judged part by part.
-function judge(info: Info, before: Snap, after: Snap, least: number, byAxis = false) {
+// Each part that isn't towed is judged at its place on the axis it spins about (see snap's axisAt):
+// a part going round with the wheels far from its axis was further off its carried place than half
+// the travel, though it went with the model, as the angle it stopped at had it: a row judged after
+// half a turn of its tread (the 851's harrow on its power take-off in two runs of four, the 8217's
+// main rotor, gate 747), and the 8217's wheel and motor ways (its rotor's parts 94 to 381 LDU off).
+// A trailer on its own wheels, swinging on its hitch, is still judged part by part. A part is off
+// by at least LEFT_MOST LDU to be left behind, for a row whose body didn't go at all (the 42060's
+// hitch), where rounding put the rest 0.0 off.
+const LEFT_MOST = 1;
+function judge(info: Info, before: Snap, after: Snap, least: number) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const skip = new Set(info.skip);
   const behind: number[] = [];
@@ -293,12 +297,13 @@ function judge(info: Info, before: Snap, after: Snap, least: number, byAxis = fa
   const shift = [0, 1, 2].map((k) => after.at[info.standingPart][k] - before.at[info.standingPart][k]);
   const offAt = (b: number[], a: number[]) => Math.min(dist(carried(b), a), dist(b.map((x, k) => x + shift[k]), a));
   const off = (i: number) => offAt(before.at[i], after.at[i]);
-  const offOnAxis = (i: number) => (byAxis && before.axisAt?.[i] && after.axisAt?.[i] ? offAt(before.axisAt[i], after.axisAt[i]) : off(i));
+  const offOnAxis = (i: number) => (before.axisAt?.[i] && after.axisAt?.[i] ? offAt(before.axisAt[i], after.axisAt[i]) : off(i));
   // A towed part (see INFO) is left behind only where its own travel is under half the standing
   // body's and it is also off its built place by half that travel: the hitch test still takes a
   // turntable for a hitch (the 42121), whose lower body rolls rigidly with the rest.
   const towed = new Set(info.towed ?? []);
-  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > travel / 2 : offOnAxis(i) > travel / 2);
+  const bar = Math.max(travel / 2, LEFT_MOST);
+  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > bar : offOnAxis(i) > bar);
   if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
   const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(towed.has(i) ? off(i) : offOnAxis(i))} off`);
@@ -603,7 +608,7 @@ async function rows(page: Page, info: Info, set: string) {
     }
     // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
     const rowInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
-    const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0, true);
+    const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0);
     const notJudged = measure.rolled < measure.halfTurn;
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     out.push({
