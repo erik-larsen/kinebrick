@@ -2591,7 +2591,18 @@ export class Kinematics {
     }
     // A string's pulleys aren't held either: they turn as it runs round them.
     const pulleys = new Set((this.mech.strings ?? []).flatMap((s) => s.pulleys.flatMap((w) => (w.joint >= 0 ? [w.body] : []))));
-    const candidates = this.order.filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.frozen.has(b) && !wheels.has(b) && !pulleys.has(b) && !resting.has(b));
+    // A push that rolls the model doesn't hold a differential, as the reading names it
+    // (Mechanism.differentials): its planet gears, its side gears or its casing. With a bent
+    // universal joint in a closed drive line, the two shafts don't turn at the same rate at each
+    // instant, and the differentials must take that up (decision 746). The 8110's front shaft,
+    // joined by its erratum, closed the line from front wheels to rear through three differentials;
+    // its push held their three planet gears (p8, p970, p591) and stuck after 74 LDU, with no motion
+    // left; free, it rolls 800 LDU each way. Its planets alone left free, the search held a casing
+    // instead in 8 of the 43 sets it reached, or a casing and both side gears (the 42125's), each
+    // locking its differential as well. Only the rolling push: a hand on a single part keeps "a
+    // planet gear before its differential".
+    const planets = this.pushedToRoll ? new Set((this.mech.differentials ?? []).flatMap((d) => [d.casing, ...d.sides, ...d.satellites])) : new Set<number>();
+    const candidates = this.order.filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.frozen.has(b) && !wheels.has(b) && !pulleys.has(b) && !resting.has(b) && !planets.has(b));
     // On a car standing on its tyres, what steers it first: turning a wheel rolls the car,
     // rather than steering it (a steered wheel turns, too, as it swings round its pivot). Then
     // friction pins, then the deepest parts; but with drivenLast (see chooseDragHolds), what a
@@ -2697,6 +2708,25 @@ export class Kinematics {
       if (!kept) this.drag.held.delete(body);
       return kept && shaftCouldStay;
     };
+    const looped = () => candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
+    // A push that rolls the model holds the parts of closed loops first, where it still rolls (see
+    // holdAllThatRoll below), and the rest after: with the differentials left free, a part held
+    // before them can leave a loop unable to be held. The 42070's drive shaft on its swing arm (body
+    // 74) was held first; its rear walking beams (bodies 84 and 85) then couldn't be, swung 29
+    // degrees in the push and met a beam (p503 against p506) after 23 LDU, where it rolled 2,457
+    // with its planets held. Held first, the loops leave the shaft to turn, as a rolled car's must;
+    // the 42070 rolls 2,457 again, and the 42124, whose tie rods met the frame, 2,184 (2026-12-15).
+    // Not where those holds turn the joints far more for each LDU than the push would without them,
+    // measured as holdLoops measures its own (see LOOP_DETOUR): they're let go, and the push goes on
+    // as before (the 8815's engine, its rod and crank held first, stuck after 1 LDU of its 300).
+    if (this.pushedToRoll && !this.drag.turning) {
+      const free = this.freeMotions();
+      const tried = this.turnedByAMotion(looped());
+      const before = new Set(this.drag.held);
+      this.holdAllThatRoll(tried, stillPossible);
+      const taken = tried.filter((b) => this.drag.held.has(b) && !before.has(b));
+      if (taken.length && this.loopHoldsDetour(free, grabbed, taken)) for (const b of taken) this.drag.held.delete(b);
+    }
     for (let i = 0, size = HOLDS_BLOCK; i < candidates.length; ) {
       const block = candidates.slice(i, i + size);
       i += block.length;
@@ -2711,7 +2741,6 @@ export class Kinematics {
     // doesn't turn at straight ahead but must as soon as the wheels do), which isn't held here, nor
     // what the push can't hold above (a tyre, a pulley, a resting part). Loops held whole as one were
     // tried: the 42070's are one group of 120 bodies by their shared pins, with its steering in it.
-    const looped = () => candidates.filter((b) => !steering.has(b) && this.inLoop(this.parentJoint[b]) && !this.mech.joints[this.parentJoint[b]].motor && !this.drag.held.has(b) && !this.drag.heldToFrame.has(b));
     if (!this.drag.turning) this.holdLoops(grabbed, looped(), stillPossible);
     // A push that rolls the model holds those holdLoops left free where it still rolls: holdLoops
     // keeps a hold only where the grabbed body keeps every way it had, as a push of a part needs, but
@@ -2730,6 +2759,32 @@ export class Kinematics {
 
   // Whether the last holdLoops let its holds go for their detour (see holdLoops).
   private loopsLetGoNow = false;
+
+  // Whether holding `bodies` (parts of closed loops) has a push of `grabbed` turn the model's joints
+  // more than LOOP_DETOUR times as much for each LDU as without them, in the free motions `free`
+  // (see holdLoops, whose measure this is).
+  private loopHoldsDetour(free: number[][], grabbed: number, bodies: number[]): boolean {
+    const ruledOut: number[][] = [];
+    for (const b of bodies) {
+      for (const row of holdRows(this, new Set([b]), new Set())) {
+        const entries = row.entries();
+        const u = free.map((m) => entries.reduce((sum, [i, v]) => sum + v * m[i], 0));
+        const size = Math.sqrt(dot(u, u));
+        for (let pass = 0; pass < 2; pass++) {
+          for (const e of ruledOut) {
+            const x = dot(u, e);
+            for (let i = 0; i < u.length; i++) u[i] -= x * e[i];
+          }
+        }
+        const left = Math.sqrt(dot(u, u));
+        if (size < EPSILON || left < RANK_TOLERANCE * size) continue;
+        ruledOut.push(u.map((x) => x / left));
+      }
+    }
+    if (ruledOut.length === 0) return false;
+    const [loose, held] = this.pushSizes(free, grabbed, ruledOut);
+    return loose > 0 && held > LOOP_DETOUR * loose;
+  }
 
   // Of `bodies`, those whose hold some free motion breaks: one whose parent joint none of them turns
   // (its hold's rows, against every free motion, under EPSILON) is left out.

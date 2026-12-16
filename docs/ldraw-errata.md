@@ -555,6 +555,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8049-1](#8049-1-hose-lq6-segment-28-bore) | hose-lq6-segment-28-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8110-1](#8110-1-crane-shaft-universal-joint-whole) | crane-shaft-universal-joint-whole | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
+| [8110-1](#8110-1-front-drive-shaft-joint-tilt-half) | front-drive-shaft-joint-tilt-half | moves `62520.dat` to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
+| [8110-1](#8110-1-front-drive-shaft-joint-tilt-axle) | front-drive-shaft-joint-tilt-axle | moves `4519.dat` to 20 43.486 79.848, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
@@ -2180,6 +2182,34 @@ In the main model (p756 32494), the line
 ```
 
 is read with its part at 20 -60 -460.
+
+### 8110-1: front-drive-shaft-joint-tilt-half
+
+Signed off by orchestrator (decision 424), 2026-12-15.
+
+Book 1, step 63 (page 84, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=84) pushes the front axle's drive shaft, its axle joiner first, onto the axle 3 that sticks out of the universal joint put on the front of the gearbox in step 5 (page 9, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=9). The main model places the front axle (line 454, 8110 - axleFront.ldr) at the joint's middle, 20 40 40, turned 0.087 about x (rows 1 0 0, 0 0.996 0.087, 0 -0.087 0.996), so its drive shaft leans down to the joint; but the joint's front end, line 27 (p14 62520), and the axle 3 in it, line 30 (p17 4519), stay straight along z. The joiner p960 59443 at the shaft's end is then 6 LDU off the axle's line and 5 degrees across it, no joint is made, and the joint's front end with its axle (body 10) hangs on the joint alone: a push of the truck swings it into the frame's beams (p17 against p1001 and p983, the locomotion gate: 23.8 LDU each way), and the front differential is not linked to the drive (function 3: both differentials linked, permanent four-wheel drive). The file's other drive-shaft joint, lines 40 to 43 at 20 40 -160, turns its far end and its axle 3 by the same 0.087. Turned as the front axle is, about the joint's middle: this end keeps its place.
+
+In the main model (p14 62520), the line
+
+```
+1 71 20 40 40 0 1 0 -1 0 0 0 0 1 62520.dat
+```
+
+is read with its part at undefined, turned to 0 1 0 -0.996 0 0.087 0.087 0 0.996.
+
+### 8110-1: front-drive-shaft-joint-tilt-axle
+
+Signed off by orchestrator (decision 424), 2026-12-15.
+
+With front-drive-shaft-joint-tilt-half: the axle 3 in the joint's front end, turned with it about the joint's middle (20 40 40) as the front axle is (line 454). Its far end comes to 20 46.1 109.7, the middle of the joiner p960 59443 on the front axle's drive shaft (Book 1, step 63, page 84, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=84), whose other half holds the axle 5 p959; as drawn it is 6 LDU below the joiner's line. The place is the line's own 20 40 80 turned so: 20 43.486 79.848, as line 43 places the rear shaft's axle 3 at 20 43.486 -199.848.
+
+In the main model (p17 4519), the line
+
+```
+1 71 20 40 80 0 0 -1 0 1 0 1 0 0 4519.dat
+```
+
+is read with its part at 20 43.486 79.848, turned to 0 0 -1 0.087 0.996 0 0.996 -0.087 0.
 
 ### 8258-1: front-drive-gear-4-high
 

@@ -123,10 +123,29 @@ const INFO = `(() => {
   }
   const elsewhere = mech.bodyOf.flatMap((b, i) => (frames.has(kin.frameOf[b]) ? [] : [i]));
   const skip = new Set([...mech.loops.flatMap((l) => l.links), ...mech.loose, ...elsewhere]);
-  return { wheels, radius, least: 2 * Math.PI * radius, standingPart: mech.bodies[standing].parts[0], skip: [...skip] };
+  // Towed (decision 746): what stands on ground wheels of its own and hangs on the standing body by a
+  // hitch, a joint turning about the up axis that doesn't steer, on the way from such a wheel to the
+  // standing body. Each of its parts is judged by its own travel, not by the standing body's carry: a
+  // trailer reversed at an angle jackknifes (the 42106's), and the push stopping there is a stop.
+  const steering = kin.steeringBodies();
+  const hitches = new Set();
+  for (const i of kin.contactTreads) {
+    let body = mech.treads[i].body, hitch = -1;
+    for (let link = kin.parentLink(body); link; link = kin.parentLink(body)) {
+      const j = mech.joints[link.joint];
+      const axis = j.to.clone().sub(j.from).normalize();
+      if (j.kind === 'revolute' && Math.abs(axis.y) > 0.9 && !steering.has(body)) hitch = body;
+      body = link.parent;
+      if (body === standing) break;
+    }
+    if (body === standing && hitch >= 0) hitches.add(hitch);
+  }
+  const under = (b) => { for (let x = b, link = kin.parentLink(x); ; x = link.parent, link = kin.parentLink(x)) { if (hitches.has(x)) return true; if (!link || x === standing) return false; } };
+  const towed = mech.bodyOf.flatMap((b, i) => (!skip.has(i) && under(b) ? [i] : []));
+  return { wheels, radius, least: 2 * Math.PI * radius, standingPart: mech.bodies[standing].parts[0], skip: [...skip], towed };
 })()`;
 
-type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[] };
+type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[] };
 type Snap = { at: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 // The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
@@ -149,6 +168,8 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 // moves its far parts more or less than its middle, as one (the 42094's 127 parts, by the straight
 // line), and a trailer on its hitch follows where its truck went without turning as the truck turned
 // (the 42106's 33 parts, by the carry). A part left where it was is off by the whole travel both ways.
+// But a towed part (see INFO) by its own travel alone (decision 746): the 42106's trailer, built
+// swung 30 degrees, jackknifes as its truck reverses, and its parts were 230 to 300 LDU off the carry.
 function judge(info: Info, before: Snap, after: Snap, least: number) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const skip = new Set(info.skip);
@@ -157,7 +178,10 @@ function judge(info: Info, before: Snap, after: Snap, least: number) {
   const carried = (p: number[]) => new Vector3(p[0], p[1], p[2]).applyMatrix4(carry).toArray();
   const shift = [0, 1, 2].map((k) => after.at[info.standingPart][k] - before.at[info.standingPart][k]);
   const off = (i: number) => Math.min(dist(carried(before.at[i]), after.at[i]), dist(before.at[i].map((x, k) => x + shift[k]), after.at[i]));
-  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && off(i) > travel / 2) behind.push(i);
+  // A towed part (see INFO) is left behind where its own travel is under half the standing body's.
+  const towed = new Set(info.towed ?? []);
+  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 : off(i) > travel / 2);
+  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
   const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(off(i))} off`);
   return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], behind: named, behindCount: behind.length, passes: travel >= least && behind.length === 0 };
