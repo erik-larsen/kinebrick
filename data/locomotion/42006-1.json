@@ -1,8 +1,8 @@
 {
   "set": "42006-1",
-  "commit": "a9ce2d81f",
-  "date": "2026-12-15T14:44:00.593Z",
-  "load": 2.6,
+  "commit": "651b856cf",
+  "date": "2026-12-16T03:40:07.339Z",
+  "load": 3,
   "model": "42006-1 Excavator",
   "opened": "file",
   "loadSeconds": 1,
@@ -30,28 +30,19 @@
     "standingBody": 10,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": [],
     "back": {
       "part": 375,
       "way": -1,
       "strokeLdu": 589.7,
       "caughtUp": true,
-      "travel": 425.3,
+      "travel": 425.6,
       "least": 294.8,
       "standingBody": 10,
-      "behind": [
-        "p423 87082.dat b70 went 1430.7, 239.6 off",
-        "p427 59443.dat b72 went 1377.2, 225.1 off",
-        "p429 4519.dat b72 went 1430.7, 239.6 off",
-        "p430 6589.dat b72 went 1453.9, 245.8 off",
-        "p458 62274c01.dat b77 went 1477.6, 252.2 off",
-        "p486 32209.dat b81 went 1502.4, 258.8 off",
-        "p487 32056.dat b81 went 1539.4, 267.7 off",
-        "p488 32073.dat b81 went 1603, 285.9 off"
-      ],
-      "behindCount": 127,
-      "passes": false,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
       "stops": []
     }
   },
@@ -70,8 +61,8 @@
   "motor": {
     "part": 110,
     "started": true,
-    "seconds": 10.2,
-    "travel": 298.6,
+    "seconds": 10.3,
+    "travel": 298.9,
     "least": 294.8,
     "standingBody": 10,
     "behind": [],
@@ -83,23 +74,27 @@
     {
       "name": "Function selector: 3 functions",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+      "notPlayed": "turned no ground wheel at a9ce2d81f"
     },
     {
       "name": "Linear actuator: boom",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+      "notPlayed": "turned no ground wheel at a9ce2d81f"
     },
     {
       "name": "Linear actuator: stick",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 60b0c8fb2"
+      "notPlayed": "turned no ground wheel at a9ce2d81f"
+    },
+    {
+      "name": "Turntable",
+      "drives": false
     },
     {
       "name": "Crawler tracks",
       "drives": true,
       "seconds": 9.7,
-      "travel": 298.4,
+      "travel": 297.8,
       "least": 294.8,
       "standingBody": 10,
       "behind": [],
@@ -114,10 +109,9 @@
       "stops": []
     }
   ],
-  "seconds": 47.4,
+  "seconds": 52.1,
   "passes": false,
   "fails": [
-    "push",
     "wheel",
     "row: Crawler tracks"
   ]

@@ -1,38 +1,38 @@
 {
   "set": "8110-1",
-  "commit": "a9ce2d81f",
-  "date": "2026-12-15T16:21:24.952Z",
+  "commit": "651b856cf",
+  "date": "2026-12-16T05:31:38.578Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p1438 by 3.6, p1439 by 3.6); then it stopped at an end without turning back",
-      "freezeMs": 11142,
-      "load": 1.5,
+      "reason": "a part listed to stay moved (p1438 by 1.7, p1439 by 1.7); then a part listed to stay moved (p1438 by 2.1, p1439 by 2)",
+      "freezeMs": 11094,
+      "load": 1.4,
       "fps": {
         "median": 1,
         "worst": 0,
-        "longestMs": 12000,
-        "pressMs": 17,
-        "steps": 49,
-        "frames": 208,
-        "seconds": 78.1,
-        "calib": 0.98,
-        "load": 1.6,
+        "longestMs": 11916,
+        "pressMs": 18,
+        "steps": 58,
+        "frames": 205,
+        "seconds": 83.9,
+        "calib": 0.97,
+        "load": 1.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 164,
+      "seconds": 185,
       "runs": [
         {
-          "controlMoved": 55.7,
+          "controlMoved": 60,
           "moves": [
             [
               1498,
-              55.7
+              60
             ],
             [
               1088,
@@ -62,41 +62,41 @@
           "stays": [
             [
               1438,
-              3.6
+              1.7
             ],
             [
               1439,
-              3.6
+              1.7
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 11142,
-          "load": 1.5,
+          "freezeMs": 11049,
+          "load": 1.3,
           "fps": {
             "median": 1,
             "worst": 0,
-            "longestMs": 12000,
-            "pressMs": 17,
-            "steps": 49,
-            "frames": 208,
-            "seconds": 78.1,
-            "calib": 0.98,
-            "load": 1.6,
+            "longestMs": 11916,
+            "pressMs": 18,
+            "steps": 58,
+            "frames": 205,
+            "seconds": 83.9,
+            "calib": 0.97,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a part listed to stay moved (p1438 by 3.6, p1439 by 3.6)"
+          "reason": "a part listed to stay moved (p1438 by 1.7, p1439 by 1.7)"
         },
         {
-          "controlMoved": 60.4,
+          "controlMoved": 57.1,
           "moves": [
             [
               1498,
-              60.4
+              57.1
             ],
             [
               1088,
@@ -126,34 +126,34 @@
           "stays": [
             [
               1438,
-              6.7
+              2.1
             ],
             [
               1439,
-              6.8
+              2
             ]
           ],
           "paused": 0,
-          "kept": false,
+          "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 11126,
-          "load": 1.8,
+          "freezeMs": 11094,
+          "load": 1.4,
           "fps": {
-            "median": 0,
+            "median": 1,
             "worst": 0,
-            "longestMs": 11933,
-            "pressMs": 451,
-            "steps": 35,
-            "frames": 217,
-            "seconds": 73.9,
-            "calib": 0.98,
-            "load": 1.8,
+            "longestMs": 11900,
+            "pressMs": 447,
+            "steps": 56,
+            "frames": 216,
+            "seconds": 95.3,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "it stopped at an end without turning back"
+          "reason": "a part listed to stay moved (p1438 by 2.1, p1439 by 2)"
         }
       ]
     },
@@ -161,18 +161,18 @@
       "function": 2,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 7257,
-      "load": 2,
+      "freezeMs": 7300,
+      "load": 1.4,
       "fps": {
-        "median": 46,
-        "worst": 41,
+        "median": 48,
+        "worst": 43,
         "longestMs": 117,
-        "pressMs": 11,
-        "steps": 244,
-        "frames": 244,
-        "seconds": 5.4,
-        "calib": 0.98,
-        "load": 2.3,
+        "pressMs": 14,
+        "steps": 249,
+        "frames": 249,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -180,51 +180,25 @@
       "seconds": 50,
       "runs": [
         {
-          "controlMoved": 177.4,
+          "controlMoved": 179.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7197,
-          "load": 2.3,
+          "freezeMs": 7210,
+          "load": 1.6,
           "fps": {
-            "median": 46,
-            "worst": 41,
-            "longestMs": 117,
-            "pressMs": 11,
-            "steps": 244,
-            "frames": 244,
-            "seconds": 5.4,
-            "calib": 0.98,
-            "load": 2.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 174.1,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 7160,
-          "load": 2.1,
-          "fps": {
-            "median": 47,
-            "worst": 40,
+            "median": 48,
+            "worst": 43,
             "longestMs": 117,
             "pressMs": 14,
-            "steps": 243,
-            "frames": 243,
-            "seconds": 5.4,
-            "calib": 0.98,
-            "load": 2.2,
+            "steps": 249,
+            "frames": 249,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -232,25 +206,51 @@
           "reason": null
         },
         {
-          "controlMoved": 174.3,
+          "controlMoved": 174.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7257,
-          "load": 2,
+          "freezeMs": 7238,
+          "load": 1.6,
+          "fps": {
+            "median": 46,
+            "worst": 42,
+            "longestMs": 117,
+            "pressMs": 14,
+            "steps": 246,
+            "frames": 246,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 170.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 7300,
+          "load": 1.4,
           "fps": {
             "median": 49,
             "worst": 1,
-            "longestMs": 1000,
-            "pressMs": 61,
-            "steps": 230,
-            "frames": 228,
+            "longestMs": 983,
+            "pressMs": 62,
+            "steps": 235,
+            "frames": 233,
             "seconds": 6.7,
-            "calib": 0.98,
-            "load": 2,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -264,23 +264,23 @@
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "does not play",
       "reason": "after row 7, a listed part did not move (p1133, p1136)",
-      "freezeMs": 13605,
+      "freezeMs": 13366,
       "load": 1.4,
       "fps": {
-        "median": 4,
+        "median": 5,
         "worst": 0,
-        "longestMs": 8750,
-        "pressMs": 518,
+        "longestMs": 8733,
+        "pressMs": 522,
         "steps": 118,
-        "frames": 130,
-        "seconds": 34.4,
-        "calib": 0.98,
-        "load": 2.1,
+        "frames": 131,
+        "seconds": 34.1,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 150,
+      "seconds": 164,
       "runs": [
         {
           "controlMoved": 178.5,
@@ -320,18 +320,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7881,
-          "load": 1.9,
+          "freezeMs": 7850,
+          "load": 1.6,
           "fps": {
-            "median": 4,
+            "median": 5,
             "worst": 0,
-            "longestMs": 8750,
-            "pressMs": 518,
+            "longestMs": 8733,
+            "pressMs": 522,
             "steps": 118,
-            "frames": 130,
-            "seconds": 34.4,
-            "calib": 0.98,
-            "load": 2.1,
+            "frames": 131,
+            "seconds": 34.1,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -376,18 +376,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7884,
-          "load": 2,
+          "freezeMs": 7873,
+          "load": 1.8,
           "fps": {
-            "median": 4,
+            "median": 5,
             "worst": 0,
             "longestMs": 8766,
-            "pressMs": 521,
+            "pressMs": 531,
             "steps": 118,
             "frames": 130,
-            "seconds": 34.3,
-            "calib": 0.98,
-            "load": 2.1,
+            "seconds": 33.8,
+            "calib": 0.97,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -432,18 +432,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 13605,
+          "freezeMs": 13366,
           "load": 1.4,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 13783,
-            "pressMs": 63,
-            "steps": 27,
-            "frames": 187,
-            "seconds": 64.3,
-            "calib": 0.98,
-            "load": 1.6,
+            "longestMs": 13533,
+            "pressMs": 60,
+            "steps": 31,
+            "frames": 188,
+            "seconds": 79,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -456,23 +456,23 @@
       "function": 4,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 15552,
-      "load": 1.8,
+      "freezeMs": 16597,
+      "load": 1.9,
       "fps": {
-        "median": 5,
+        "median": 4,
         "worst": 0,
-        "longestMs": 8783,
-        "pressMs": 520,
+        "longestMs": 8766,
+        "pressMs": 521,
         "steps": 54,
         "frames": 66,
-        "seconds": 20.1,
-        "calib": 0.98,
+        "seconds": 20.2,
+        "calib": 0.97,
         "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 138,
+      "seconds": 135,
       "runs": [
         {
           "controlMoved": 179.5,
@@ -491,17 +491,17 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7920,
+          "freezeMs": 7881,
           "load": 1.5,
           "fps": {
-            "median": 5,
+            "median": 4,
             "worst": 0,
-            "longestMs": 8783,
-            "pressMs": 520,
+            "longestMs": 8766,
+            "pressMs": 521,
             "steps": 54,
             "frames": 66,
-            "seconds": 20.1,
-            "calib": 0.98,
+            "seconds": 20.2,
+            "calib": 0.97,
             "load": 1.5,
             "cores": 12,
             "pages": 1,
@@ -526,18 +526,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 7887,
-          "load": 1.6,
+          "freezeMs": 7911,
+          "load": 1.4,
           "fps": {
             "median": 4,
             "worst": 0,
-            "longestMs": 8750,
-            "pressMs": 514,
+            "longestMs": 8783,
+            "pressMs": 524,
             "steps": 54,
             "frames": 66,
-            "seconds": 20.1,
-            "calib": 0.98,
-            "load": 1.6,
+            "seconds": 20.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -561,18 +561,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 15552,
-          "load": 1.8,
+          "freezeMs": 16597,
+          "load": 1.9,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 15566,
-            "pressMs": 61,
-            "steps": 30,
-            "frames": 164,
-            "seconds": 81.6,
-            "calib": 0.98,
-            "load": 1.9,
+            "longestMs": 16599,
+            "pressMs": 70,
+            "steps": 29,
+            "frames": 173,
+            "seconds": 77.7,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -585,30 +585,30 @@
       "function": 6,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 4577,
-      "load": 1.5,
+      "freezeMs": 4508,
+      "load": 1.7,
       "fps": {
-        "median": 34,
-        "worst": 0,
-        "longestMs": 2000,
-        "pressMs": 600,
-        "steps": 176,
-        "frames": 188,
-        "seconds": 7.4,
-        "calib": 0.98,
+        "median": 35,
+        "worst": 1,
+        "longestMs": 1983,
+        "pressMs": 603,
+        "steps": 186,
+        "frames": 199,
+        "seconds": 7.5,
+        "calib": 0.97,
         "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 50,
+      "seconds": 49,
       "runs": [
         {
-          "controlMoved": 179.5,
+          "controlMoved": 177.5,
           "moves": [
             [
               241,
-              161.2
+              176.4
             ]
           ],
           "stays": [],
@@ -616,18 +616,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1031,
-          "load": 1.6,
+          "freezeMs": 1093,
+          "load": 1.8,
           "fps": {
-            "median": 34,
+            "median": 31,
             "worst": 0,
-            "longestMs": 2000,
-            "pressMs": 600,
-            "steps": 176,
-            "frames": 188,
-            "seconds": 7.4,
-            "calib": 0.98,
-            "load": 1.7,
+            "longestMs": 2050,
+            "pressMs": 610,
+            "steps": 165,
+            "frames": 177,
+            "seconds": 7.5,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -635,11 +635,11 @@
           "reason": null
         },
         {
-          "controlMoved": 169,
+          "controlMoved": 164.3,
           "moves": [
             [
               241,
-              161
+              177.7
             ]
           ],
           "stays": [],
@@ -647,18 +647,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4577,
-          "load": 1.5,
+          "freezeMs": 4508,
+          "load": 1.7,
           "fps": {
-            "median": 30,
-            "worst": 0,
-            "longestMs": 2067,
-            "pressMs": 675,
-            "steps": 165,
-            "frames": 178,
-            "seconds": 7.8,
-            "calib": 0.98,
-            "load": 1.5,
+            "median": 35,
+            "worst": 1,
+            "longestMs": 1983,
+            "pressMs": 603,
+            "steps": 186,
+            "frames": 199,
+            "seconds": 7.5,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -678,18 +678,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3821,
-          "load": 1.3,
+          "freezeMs": 3628,
+          "load": 2.3,
           "fps": {
             "median": 2,
             "worst": 0,
-            "longestMs": 2350,
+            "longestMs": 2367,
             "pressMs": 63,
             "steps": 31,
-            "frames": 42,
-            "seconds": 14,
-            "calib": 0.98,
-            "load": 1.3,
+            "frames": 41,
+            "seconds": 13.8,
+            "calib": 0.97,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -702,18 +702,18 @@
       "function": 7,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 4334,
-      "load": 1.6,
+      "freezeMs": 4448,
+      "load": 2.1,
       "fps": {
         "median": 4,
         "worst": 0,
         "longestMs": 1967,
-        "pressMs": 4,
-        "steps": 194,
-        "frames": 196,
+        "pressMs": 6,
+        "steps": 197,
+        "frames": 198,
         "seconds": 13.9,
-        "calib": 0.98,
-        "load": 1.4,
+        "calib": 0.97,
+        "load": 2.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -721,15 +721,63 @@
       "seconds": 42,
       "runs": [
         {
-          "controlMoved": 127.3,
+          "controlMoved": 172.1,
           "moves": [
             [
               4019,
-              176.3
+              174.3
             ],
             [
               4001,
-              174.8
+              172.7
+            ],
+            [
+              4029,
+              85.3
+            ],
+            [
+              4030,
+              85.9
+            ]
+          ],
+          "stays": [
+            [
+              2216,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 3865,
+          "load": 2.1,
+          "fps": {
+            "median": 4,
+            "worst": 0,
+            "longestMs": 1967,
+            "pressMs": 6,
+            "steps": 197,
+            "frames": 198,
+            "seconds": 13.9,
+            "calib": 0.97,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 128.3,
+          "moves": [
+            [
+              4019,
+              176.4
+            ],
+            [
+              4001,
+              176.9
             ],
             [
               4029,
@@ -750,66 +798,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3698,
-          "load": 1.5,
+          "freezeMs": 4448,
+          "load": 2.1,
           "fps": {
-            "median": 4,
+            "median": 16,
             "worst": 0,
-            "longestMs": 1967,
-            "pressMs": 4,
-            "steps": 194,
-            "frames": 196,
-            "seconds": 13.9,
-            "calib": 0.98,
-            "load": 1.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 174.3,
-          "moves": [
-            [
-              4019,
-              165.2
-            ],
-            [
-              4001,
-              178
-            ],
-            [
-              4029,
-              87.4
-            ],
-            [
-              4030,
-              88
-            ]
-          ],
-          "stays": [
-            [
-              2216,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 4334,
-          "load": 1.6,
-          "fps": {
-            "median": 11,
-            "worst": 0,
-            "longestMs": 1967,
+            "longestMs": 2017,
             "pressMs": 7,
-            "steps": 186,
-            "frames": 188,
-            "seconds": 13.2,
-            "calib": 0.98,
-            "load": 1.8,
+            "steps": 197,
+            "frames": 198,
+            "seconds": 12.8,
+            "calib": 0.97,
+            "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -822,38 +822,38 @@
       "function": 8,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 8258,
-      "load": 1.9,
+      "freezeMs": 6947,
+      "load": 2.8,
       "fps": {
-        "median": 14,
+        "median": 5,
         "worst": 0,
-        "longestMs": 2083,
-        "pressMs": 5,
-        "steps": 178,
+        "longestMs": 4050,
+        "pressMs": 6,
+        "steps": 177,
         "frames": 191,
-        "seconds": 20,
-        "calib": 0.98,
-        "load": 1.9,
+        "seconds": 22.9,
+        "calib": 0.97,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 62,
+      "seconds": 64,
       "runs": [
         {
-          "controlMoved": 165.6,
+          "controlMoved": 168,
           "moves": [
             [
               767,
-              154.6
+              151.6
             ],
             [
               2199,
-              177.6
+              175
             ],
             [
               2172,
-              163.3
+              169.8
             ],
             [
               2216,
@@ -878,18 +878,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3722,
-          "load": 1.9,
+          "freezeMs": 4047,
+          "load": 2.6,
           "fps": {
-            "median": 14,
+            "median": 5,
             "worst": 0,
-            "longestMs": 2083,
-            "pressMs": 5,
-            "steps": 178,
+            "longestMs": 4050,
+            "pressMs": 6,
+            "steps": 177,
             "frames": 191,
-            "seconds": 20,
-            "calib": 0.98,
-            "load": 1.9,
+            "seconds": 22.9,
+            "calib": 0.97,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -897,19 +897,19 @@
           "reason": null
         },
         {
-          "controlMoved": 173.9,
+          "controlMoved": 171.8,
           "moves": [
             [
               767,
-              162.4
+              153.7
             ],
             [
               2199,
-              172.8
+              177
             ],
             [
               2172,
-              174.5
+              164.1
             ],
             [
               2216,
@@ -934,18 +934,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 8258,
-          "load": 1.9,
+          "freezeMs": 6947,
+          "load": 2.8,
           "fps": {
-            "median": 6,
+            "median": 5,
             "worst": 0,
-            "longestMs": 5050,
-            "pressMs": 6,
-            "steps": 175,
-            "frames": 189,
-            "seconds": 23,
-            "calib": 0.98,
-            "load": 1.9,
+            "longestMs": 5467,
+            "pressMs": 8,
+            "steps": 178,
+            "frames": 191,
+            "seconds": 23.4,
+            "calib": 0.97,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -958,34 +958,34 @@
       "function": 9,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 24163,
-      "load": 2.7,
+      "freezeMs": 21579,
+      "load": 2.6,
       "fps": {
-        "median": 1,
+        "median": 0,
         "worst": 0,
-        "longestMs": 10616,
-        "pressMs": 6,
-        "steps": 49,
-        "frames": 189,
-        "seconds": 61.6,
-        "calib": 0.98,
-        "load": 2.5,
+        "longestMs": 10583,
+        "pressMs": 11,
+        "steps": 43,
+        "frames": 184,
+        "seconds": 61.1,
+        "calib": 0.97,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 158,
+      "seconds": 153,
       "runs": [
         {
-          "controlMoved": 20.3,
+          "controlMoved": 19.8,
           "moves": [
             [
               422,
-              21.5
+              22.9
             ],
             [
               730,
-              22.3
+              22.9
             ]
           ],
           "stays": [
@@ -1002,18 +1002,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 10454,
-          "load": 2.5,
+          "freezeMs": 10408,
+          "load": 2,
           "fps": {
-            "median": 1,
+            "median": 0,
             "worst": 0,
-            "longestMs": 10616,
-            "pressMs": 6,
-            "steps": 49,
-            "frames": 189,
-            "seconds": 61.6,
-            "calib": 0.98,
-            "load": 2.5,
+            "longestMs": 10583,
+            "pressMs": 11,
+            "steps": 43,
+            "frames": 184,
+            "seconds": 61.1,
+            "calib": 0.97,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1021,15 +1021,15 @@
           "reason": null
         },
         {
-          "controlMoved": 20.3,
+          "controlMoved": 19.8,
           "moves": [
             [
               422,
-              22.3
+              22.5
             ],
             [
               730,
-              23
+              22.5
             ]
           ],
           "stays": [
@@ -1046,17 +1046,17 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 24163,
-          "load": 2.7,
+          "freezeMs": 21579,
+          "load": 2.6,
           "fps": {
             "median": 0,
             "worst": 0,
             "longestMs": 10633,
             "pressMs": 9,
-            "steps": 45,
-            "frames": 184,
-            "seconds": 61.6,
-            "calib": 0.98,
+            "steps": 41,
+            "frames": 183,
+            "seconds": 58.8,
+            "calib": 0.97,
             "load": 2.6,
             "cores": 12,
             "pages": 1,
@@ -1070,34 +1070,34 @@
       "function": 10,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 23918,
-      "load": 2.3,
+      "freezeMs": 21950,
+      "load": 1.8,
       "fps": {
         "median": 0,
         "worst": 0,
-        "longestMs": 10650,
-        "pressMs": 6,
-        "steps": 41,
-        "frames": 155,
-        "seconds": 55.4,
-        "calib": 0.98,
-        "load": 2.5,
+        "longestMs": 10600,
+        "pressMs": 2,
+        "steps": 40,
+        "frames": 168,
+        "seconds": 56,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 161,
+      "seconds": 162,
       "runs": [
         {
           "controlMoved": 19.8,
           "moves": [
             [
               422,
-              22.8
+              22.6
             ],
             [
               730,
-              22.8
+              22.6
             ]
           ],
           "stays": [],
@@ -1105,18 +1105,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 21588,
-          "load": 2.5,
+          "freezeMs": 21950,
+          "load": 1.8,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 10650,
-            "pressMs": 6,
-            "steps": 41,
-            "frames": 155,
-            "seconds": 55.4,
-            "calib": 0.98,
-            "load": 2.5,
+            "longestMs": 10600,
+            "pressMs": 2,
+            "steps": 40,
+            "frames": 168,
+            "seconds": 56,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1132,7 +1132,7 @@
             ],
             [
               730,
-              22.5
+              22.4
             ]
           ],
           "stays": [],
@@ -1140,18 +1140,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 23918,
-          "load": 2.3,
+          "freezeMs": 21624,
+          "load": 2.5,
           "fps": {
-            "median": 0,
+            "median": 1,
             "worst": 0,
             "longestMs": 10600,
-            "pressMs": 7,
-            "steps": 40,
-            "frames": 159,
-            "seconds": 55.9,
-            "calib": 0.98,
-            "load": 2.3,
+            "pressMs": 9,
+            "steps": 42,
+            "frames": 158,
+            "seconds": 51.8,
+            "calib": 0.97,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1164,18 +1164,18 @@
       "function": 11,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 22927,
-      "load": 1.8,
+      "freezeMs": 23560,
+      "load": 2.7,
       "fps": {
         "median": 0,
         "worst": 0,
-        "longestMs": 11100,
-        "pressMs": 9,
+        "longestMs": 11166,
+        "pressMs": 6,
         "steps": 22,
         "frames": 27,
         "seconds": 46,
-        "calib": 0.98,
-        "load": 1.9,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -1201,23 +1201,23 @@
               "up"
             ],
             "strokes": [
-              15557,
-              18624
+              15529,
+              18555
             ],
             "timedOut": false
           },
-          "freezeMs": 21580,
+          "freezeMs": 21467,
           "load": 1.8,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 11100,
-            "pressMs": 9,
+            "longestMs": 11166,
+            "pressMs": 6,
             "steps": 22,
             "frames": 27,
             "seconds": 46,
-            "calib": 0.98,
-            "load": 1.9,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1243,23 +1243,23 @@
               "up"
             ],
             "strokes": [
-              15584,
-              18695
+              15580,
+              18544
             ],
             "timedOut": false
           },
-          "freezeMs": 22927,
-          "load": 1.8,
+          "freezeMs": 23560,
+          "load": 2.7,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 11166,
-            "pressMs": 8,
+            "longestMs": 11200,
+            "pressMs": 4,
             "steps": 22,
             "frames": 27,
-            "seconds": 46.2,
-            "calib": 0.98,
-            "load": 1.7,
+            "seconds": 46,
+            "calib": 0.97,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1272,23 +1272,23 @@
       "function": 12,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 23242,
-      "load": 2,
+      "freezeMs": 23063,
+      "load": 1.8,
       "fps": {
         "median": 0,
         "worst": 0,
-        "longestMs": 10683,
+        "longestMs": 10633,
         "pressMs": 8,
         "steps": 22,
         "frames": 42,
-        "seconds": 78.4,
-        "calib": 0.98,
+        "seconds": 78.1,
+        "calib": 0.97,
         "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 217,
+      "seconds": 216,
       "runs": [
         {
           "controlMoved": 30,
@@ -1309,22 +1309,22 @@
               "up"
             ],
             "strokes": [
-              19401,
-              51554
+              19318,
+              51300
             ],
             "timedOut": false
           },
-          "freezeMs": 23242,
-          "load": 2,
+          "freezeMs": 23063,
+          "load": 1.8,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 10683,
+            "longestMs": 10633,
             "pressMs": 8,
             "steps": 22,
             "frames": 42,
-            "seconds": 78.4,
-            "calib": 0.98,
+            "seconds": 78.1,
+            "calib": 0.97,
             "load": 1.9,
             "cores": 12,
             "pages": 1,
@@ -1351,23 +1351,23 @@
               "up"
             ],
             "strokes": [
-              19400,
-              51634
+              19415,
+              51383
             ],
             "timedOut": false
           },
-          "freezeMs": 15880,
-          "load": 2.4,
+          "freezeMs": 15790,
+          "load": 2.1,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 10583,
-            "pressMs": 4,
+            "longestMs": 10600,
+            "pressMs": 6,
             "steps": 22,
             "frames": 42,
-            "seconds": 78.4,
-            "calib": 0.98,
-            "load": 2.5,
+            "seconds": 78,
+            "calib": 0.97,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1380,23 +1380,23 @@
       "function": 13,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 15751,
-      "load": 2.2,
+      "freezeMs": 15683,
+      "load": 1.7,
       "fps": {
         "median": 0,
         "worst": 0,
-        "longestMs": 8850,
-        "pressMs": 10,
+        "longestMs": 8816,
+        "pressMs": 2,
         "steps": 22,
         "frames": 37,
-        "seconds": 63.4,
-        "calib": 0.98,
-        "load": 2.2,
+        "seconds": 62.7,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 174,
+      "seconds": 173,
       "runs": [
         {
           "controlMoved": 30,
@@ -1412,23 +1412,23 @@
               "up"
             ],
             "strokes": [
-              21545,
-              31715
+              21385,
+              31474
             ],
             "timedOut": false
           },
-          "freezeMs": 15751,
-          "load": 2.2,
+          "freezeMs": 15683,
+          "load": 1.7,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 8850,
-            "pressMs": 10,
+            "longestMs": 8816,
+            "pressMs": 2,
             "steps": 22,
             "frames": 37,
-            "seconds": 63.4,
-            "calib": 0.98,
-            "load": 2.2,
+            "seconds": 62.7,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1449,23 +1449,23 @@
               "up"
             ],
             "strokes": [
-              21488,
-              31679
+              21369,
+              31737
             ],
             "timedOut": false
           },
-          "freezeMs": 8841,
-          "load": 2,
+          "freezeMs": 8782,
+          "load": 1.5,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 8833,
-            "pressMs": 10,
+            "longestMs": 8783,
+            "pressMs": 9,
             "steps": 22,
             "frames": 37,
-            "seconds": 63.3,
-            "calib": 0.98,
-            "load": 2.1,
+            "seconds": 63,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1478,23 +1478,23 @@
       "function": 14,
       "model": "omr/8110-1 Mercedes-Benz Unimog U 400.mpd",
       "verdict": "plays",
-      "freezeMs": 25132,
-      "load": 1.6,
+      "freezeMs": 17384,
+      "load": 1.3,
       "fps": {
         "median": 0,
         "worst": 0,
-        "longestMs": 25232,
-        "pressMs": 598,
-        "steps": 30,
-        "frames": 166,
-        "seconds": 80.5,
-        "calib": 0.98,
-        "load": 1.6,
+        "longestMs": 20366,
+        "pressMs": 597,
+        "steps": 47,
+        "frames": 158,
+        "seconds": 78.3,
+        "calib": 0.97,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 208,
+      "seconds": 192,
       "runs": [
         {
           "controlMoved": 83.3,
@@ -1504,18 +1504,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 25132,
-          "load": 1.6,
+          "freezeMs": 17241,
+          "load": 1.5,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 25232,
-            "pressMs": 598,
-            "steps": 30,
-            "frames": 166,
-            "seconds": 80.5,
-            "calib": 0.98,
-            "load": 1.6,
+            "longestMs": 20366,
+            "pressMs": 597,
+            "steps": 47,
+            "frames": 158,
+            "seconds": 78.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1530,18 +1530,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 17258,
-          "load": 2.1,
+          "freezeMs": 17384,
+          "load": 1.3,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 17416,
-            "pressMs": 595,
+            "longestMs": 17549,
+            "pressMs": 603,
             "steps": 37,
-            "frames": 174,
-            "seconds": 62.2,
-            "calib": 0.98,
-            "load": 2.1,
+            "frames": 148,
+            "seconds": 59.5,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -1549,25 +1549,25 @@
           "reason": null
         },
         {
-          "controlMoved": 83.3,
+          "controlMoved": 82.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 12533,
-          "load": 1.7,
+          "freezeMs": 12618,
+          "load": 1.4,
           "fps": {
             "median": 0,
             "worst": 0,
-            "longestMs": 12700,
-            "pressMs": 51,
-            "steps": 17,
-            "frames": 128,
-            "seconds": 36.3,
-            "calib": 0.98,
-            "load": 1.8,
+            "longestMs": 12783,
+            "pressMs": 60,
+            "steps": 19,
+            "frames": 129,
+            "seconds": 37.4,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
