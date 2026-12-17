@@ -104,6 +104,11 @@ const LIFT = 0.05;
 // How far a steered tyre's contact may be from the upright axis it steers on, and still pivot on
 // the ground about it (see steeringPivot): a stud.
 const PIVOT_REACH = 20;
+// How far behind (or ahead of) the upright joint it turns on a tyre's contact may lie, along the way it
+// rolls, before a parked motion that moves it sideways is judged for its scrub (see Slip.far): a nose
+// wheel's castor (the 42020's trails 20 LDU), not a towed unit swinging on its hitch (the 42106's
+// trailer, 360 LDU) or an articulated frame (60 LDU and more).
+const PARKED_REACH = 30;
 // How far loop closing may move any joint from where a step's motion had it going, as a
 // fraction of the step's largest joint turn, before the step counts as past a dead point (see
 // turnJoint). Steps short of one need a few percent at most.
@@ -486,6 +491,9 @@ export interface Slip<R = Row> {
   travel: R[]; // how fast each tyre's hub travels along the way it rolls
   lift: R[]; // how fast each tyre's contact point rises or sinks
   rise: R[]; // how fast the frame rises or sinks over each tyre's hub, on its suspension
+  // For each of `sideways`, whether its tyre is far: in the model that stands still for the parked
+  // motions (see freeMotionsApart), on an upright joint whose axis it trails by more than PARKED_REACH.
+  far?: boolean[];
 }
 
 // What a search for a turn's motion depends on besides the mechanism (see Kinematics.searchInputs).
@@ -567,6 +575,8 @@ export class Kinematics {
   // front wheels turned alike, say) roll at a bigger steering angle; but too much would let a
   // car with no steering at all turn, its tyres scrubbing round.
   scrub = DEFAULT_SCRUB;
+  // See PARKED_REACH (for tyres.ts).
+  readonly parkedReach = PARKED_REACH;
   // Its switches (see Options): those of experiments when it was made, unless it was given others.
   options: Options;
 
@@ -3600,7 +3610,7 @@ export class Kinematics {
     // round on them, its drive train held, where rolling straight would turn it. Without the twist, the 42094
     // Tracked Loader's sprocket drag held its other track's road wheel axle (p1204), which turns as that track
     // rolls, and so turned on the spot about that track.
-    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 7);
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 8);
     const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
     if (!z) return [];
     const c = Math.abs(rate(z));
@@ -4654,6 +4664,7 @@ export class Kinematics {
     this.leastScrub = 0;
     this.slipRows = [];
     const [sideways, travel, lift, rise] = [slip.sideways, slip.travel, slip.lift, slip.rise].map((r) => inBasis(r, basis));
+    const far = sideways.filter((_, i) => slip.far?.[i]);
     // Whether anything stands on the ground with slip: every tread on the ground, tyre or track, has a
     // row for its lift, where a tyre has one for scrubbing sideways and a track one for its middle's
     // (see tyres). Asked of the sideways rows, when a track's were its average kept exactly, a model
@@ -4700,12 +4711,12 @@ export class Kinematics {
     }
     const raw: Partial<NullSpaces> = {};
     if (free.length === 0) {
-      const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw);
+      const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw, far);
       if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
       return out;
     }
     const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
-    const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw);
+    const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw, on(far));
     if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
     const back = (z: number[]) => {
       const out = new Array(q).fill(0);
@@ -4833,7 +4844,7 @@ export class Kinematics {
   // the springs and the frame kept still, in those coordinates.
   // `known`: the three null spaces below, worked out already (see grownNull); `raw` is given them as
   // used, for nullKept.
-  private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}): [number[][], number[][]] {
+  private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}, far: number[][] = []): [number[][], number[][]] {
     const motions = known ? known.motions : orthonormalize(nullSpace(rows, q));
     raw.motions = motions;
     raw.onSprings = raw.parked = motions;
@@ -4846,7 +4857,19 @@ export class Kinematics {
     const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
     raw.onSprings = onSprings;
     raw.parked = parked;
-    const keptParked = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    const keptLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    // And of those, exactly the ones that move no far tyre sideways (see Slip.far): a parked car is
+    // steered about its kingpins, its contacts carried round them, but a trailer swinging on its hitch
+    // while the truck stands drags its tyres sideways, which their grip doesn't let it do. Kept, it
+    // joined the truck's roll (see the joined motions below), and the least motion took the swing to
+    // keep the hitch still: the 42106's towed unit, drawn at 30 degrees, was dragged rigidly behind
+    // the truck, its tyres scrubbing 107 LDU sideways over a wheel's turn and the truck turning 5
+    // degrees; the 8063's trailer, its tractor turning 60.7 degrees and its tyres scrubbing 955 LDU;
+    // the 42080's push stopped at 270 of 300 LDU. Left out, the swing is judged with the roll, as
+    // rolling is: the trailer follows its hitch as it rolls, and none of them scrubs.
+    const keptParked = far.length && keptLift.length
+      ? orthonormalize(nullSpace(far.map((row) => keptLift.map((m) => row.reduce((sum, x, i) => sum + x * m[i], 0))), keptLift.length).map((y) => combine(keptLift, y)))
+      : keptLift;
     // The rest of the motions, with the parked ones taken out, judged as rolling. Taking them
     // out first keeps the two sets apart: joined afterwards, a rolling motion that's nearly a
     // parked one would leave a sliver that, scaled up, is a bogus motion (lifting the car).
@@ -7364,7 +7387,14 @@ export class Kinematics {
       const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
       return speeds.map((v) => v - mean);
     });
-    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    // First, every other model in the file kept where it stands: one the drag isn't joined to doesn't move
+    // with it (each frame is a model of its own, see frames). Measured against the frame, as the tiers
+    // below are, a model rolled along with the dragged one at no cost: the 42062 Container Yard's second
+    // vehicle, its wheels across the truck's, was carried 36.7 of the truck's 38 LDU, sliding sideways.
+    const ownFrame = this.frameOf[this.mech.joints[joint].bodyA];
+    const others = this.frames.filter((f) => f !== ownFrame);
+    const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
+    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // For each track with two or more contacts on the ground, each contact's sideways speed as a row in

@@ -99,7 +99,16 @@ export function tyres(solver: Kinematics, eq: Equations) {
       // closing the loops: how far it stands off the rail head.
       add(along(p, DOWN), (solver.groundY ?? p.y) - p.y);
     } else if (slip) {
-      if (tread.track === undefined) slip.sideways.push(pivoting(along(p, sideways), sideways));
+      if (tread.track === undefined) {
+        slip.sideways.push(pivoting(along(p, sideways), sideways));
+        // Whether it's far (see Slip.far): in the model that stands still for the parked motions, on an
+        // upright joint it trails by more than PARKED_REACH.
+        const ground = solver.groundBody();
+        const up = solver.frameOf[tread.body] === solver.frameOf[ground > 0 ? ground : 0] ? solver.uprightJoint(i) : null;
+        const off = up ? p.clone().sub(up.at) : null;
+        if (up && off) off.addScaledVector(up.axis, -off.dot(up.axis));
+        (slip.far ??= []).push(!!off && Math.abs(off.dot(forward)) > solver.parkedReach);
+      }
       slip.travel.push(along(hub, forward));
       slip.lift.push(pivoting(along(p, DOWN), DOWN));
       const rise = new BodyRow(n);
