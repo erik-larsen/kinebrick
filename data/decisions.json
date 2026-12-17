@@ -5,10 +5,10 @@
       "moved": "2026-12-08"
     },
     "preview": {
-      "works": 780,
-      "partly": 220,
-      "no": 64,
-      "functions": 1225
+      "works": 783,
+      "partly": 217,
+      "no": 65,
+      "functions": 1226
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
     "pages": [
@@ -83,7 +83,7 @@
   "coming": [
     {
       "title": "Your walkthrough of 12 December: what is still open",
-      "what": "Highest, by your word: every model on tyres or tracks must move when pushed, dragged by a wheel, driven, or played by a row that turns its ground wheels, with a gate for it. The gate is built and since 14 December (decision 743) it is part of the rule for green. Since 16 December (decision 747) 111 of 175 sets pass all four tests where 81 at first, and 12 sets that were green still wait for it (the menu has 50 models; it had 62 before the rule). The push by hand fails on 38 sets, the wheel drag on 28, the motor on 20, and a card row on 2 where 21: the measure of card rows is truer now. Since decision 748 (16 December) the 8110's steering rack has its missing part and its steering comes back both ways. Held: the 8110's left front universal joint, which makes the left front wheel drive. The solver owner found why it stopped the model rolling when pushed and made two solver mends, but my gate of them on all sets (16 December, evening) was stopped with losses: six sets lost their push (42037, 42066, 42077, 42096, 42107, 8826) and two turntable functions got worse (42053 function 7, 42080 function 4). Nothing of it is in preview; the solver owner is mending it, and the gate then runs again. Then: the 42024's wheel drag that stops on two beams, the 42094's unsteady wheel drag, rollers and trailer wheels that turn at the wrong rate (42094, 42095, 8063, 42107), the 42078's unsteady motor, and steering that rolls driven wheels (42082, 42115, 42022). Traced, not built: the 42037's lopsided suspension and its rows; the 8012's elbow and knees (a hose welds the elbow; ruled: a hose is no rigid link); the 8835's cab hinge and chain; the 856's hidden row; winches with a dead string (22 of 30 functions name only the drum); two tractor hitches under Play (851, 8859); the 850's handwheel (not ruled: the worker's account and the file do not agree); a row's first step counted from where a selector stands (42039); five failing row switches. Low priority by your word: hoses and strings drawn whole; click hinges resting at their tooth steps; all outriggers or shutters moving together."
+      "what": "Highest, by your word: every model on tyres or tracks must move when pushed, dragged by a wheel, driven, or played by a row that turns its ground wheels, with a gate for it. The gate is built and since 14 December (decision 743) it is part of the rule for green. Since 17 December (decision 749) 112 of 175 sets pass all four tests where 81 at first, and 12 sets that were green still wait for it (the menu has 50 models; it had 62 before the rule). The push by hand fails on 38 sets, the wheel drag on 27, the motor on 19, and a card row on 2 where 21: the measure of card rows is truer now. Since decision 749 (17 December) the 8110 has its steering rack's missing part and its left front universal joint: the steering comes back both ways, the left front wheel drives, and the model still rolls when pushed, dragged or driven. Then: the 42024's wheel drag that stops on two beams, the 42094's unsteady wheel drag, rollers and trailer wheels that turn at the wrong rate (42094, 42095, 8063, 42107), the 42078's unsteady motor, and steering that rolls driven wheels (42082, 42115, 42022). Traced, not built: the 42037's lopsided suspension and its rows; the 8012's elbow and knees (a hose welds the elbow; ruled: a hose is no rigid link); the 8835's cab hinge and chain; the 856's hidden row; winches with a dead string (22 of 30 functions name only the drum); two tractor hitches under Play (851, 8859); the 850's handwheel (not ruled: the worker's account and the file do not agree); a row's first step counted from where a selector stands (42039); five failing row switches. Low priority by your word: hoses and strings drawn whole; click hinges resting at their tooth steps; all outriggers or shutters moving together."
     },
     {
       "title": "Speed and feel: most of it is done and in main; three pieces are not built (state of 10 December)",
@@ -1743,6 +1743,11 @@
       "date": "2026-12-16",
       "n": "748",
       "what": "The 8110 Unimog's steering rack now hangs on both hub arms: the model file left out the left of two small axles (booklet 2, page 50, step 21, read by Claude), and an erratum adds it. The steering function now comes back to its start both ways (0.07 and 0.05 LDU off where 10.5 to 141.5). Nothing else differs: the model still rolls when pushed, dragged by a wheel or driven, every swept function is shown as before, and all counts stay (780 functions work, 47 green sets, 50 models in the menu). Held back from the same branch: the left front universal joint. It makes the left front wheel drive, but by the solver owner's viewer runs the model then no longer rolls when pushed, so it waits until that is found and mended. Also in: a part an erratum adds is numbered after every other part, so it moves no other part's number."
+    },
+    {
+      "date": "2026-12-17",
+      "n": "749",
+      "what": "The 8110 Unimog's left front wheel now drives: the model file had no universal joint on the left steering pivot, and an erratum adds it as the mirror of the right one (signed by Claude). Two solver mends came with it, so that the model still rolls when pushed and a wheel drag rolls straight. A first gate of the branch on 16 December was stopped: six other sets lost their push and two turntable functions got worse. The solver owner mended both faults, and the second gate on every set shows no loss: no function worse but one on the 8110 itself (its suspension function reads no where partly; the partly was a false reading), no locomotion test lost, no swept verdict and no Play row lost. Gains: the 8110's engine function works with all four wheels, its steering row now plays, and the 42075 now moves when dragged by a wheel or driven. The 8110's two differentials are now two functions, front and rear, so that each has its own card row (1,226 functions). Counts: 783 functions work, 217 partly, 65 no; 112 of 175 sets pass the locomotion gate; 47 green sets and 50 models in the menu, unchanged."
     }
   ]
 }

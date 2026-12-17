@@ -1,8 +1,8 @@
 {
   "set": "8844-1",
-  "commit": "615af9be1",
-  "date": "2026-12-17T03:24:48.443Z",
-  "load": 1.6,
+  "commit": "b4f8dc20b",
+  "date": "2026-12-17T04:44:26.745Z",
+  "load": 1.1,
   "model": "8844-Helicopter",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -59,7 +59,7 @@
     "part": 270,
     "started": true,
     "seconds": 4.7,
-    "travel": 212.9,
+    "travel": 211.6,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -74,19 +74,31 @@
       "seconds": 34.9,
       "verdict": "fails",
       "tread": 285,
-      "rolled": 100.2,
+      "rolled": 99.2,
       "halfTurn": 97.4,
-      "travel": 28.5,
-      "least": 75.2,
-      "share": 0.28,
+      "travel": 35.1,
+      "least": 74.4,
+      "share": 0.35,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
+      "slips": [
+        {
+          "part": 271,
+          "rolled": 24.5,
+          "travel": 35
+        },
+        {
+          "part": 280,
+          "rolled": 24.1,
+          "travel": 35.2
+        }
+      ],
       "stops": [
-        "p70 3705.dat / p94 3069b.dat ×288",
-        "p78 3713.dat / p274 4273a.dat ×214",
-        "p76 3713.dat / p265 4273a.dat ×88"
+        "p70 3705.dat / p94 3069b.dat ×293",
+        "p78 3713.dat / p274 4273a.dat ×186",
+        "p76 3713.dat / p265 4273a.dat ×103"
       ],
       "passes": false
     },
@@ -95,11 +107,11 @@
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 271,
-      "rolled": 113.2,
+      "tread": 280,
+      "rolled": 113.4,
       "halfTurn": 97.4,
-      "travel": 113.2,
-      "least": 84.9,
+      "travel": 113.4,
+      "least": 85,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -111,10 +123,10 @@
     {
       "name": "Free wheels: engines",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5d4fb45db"
+      "notPlayed": "turned no ground wheel at 615af9be1"
     }
   ],
-  "seconds": 59.8,
+  "seconds": 59.7,
   "passes": false,
   "fails": [
     "row: Retractable landing gear"
