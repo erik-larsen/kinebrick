@@ -7066,8 +7066,33 @@ export class Kinematics {
     // tyres round together) still keeps it.
     const rocks = steers && this.options.lifted && this.drag.steering!.has(grabbed) && Math.abs(axisOf(this.mech.joints[joint].from, this.mech.joints[joint].to).transformDirection(this.poses[this.mech.joints[joint].bodyA]).dot(DOWN)) < LEVEL_AXIS;
     const keepSteering = steers && !rocks && ![...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && this.drag.steering!.has(b));
-    const steering = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0).map((b) => this.parentJoint[b]) : [];
-    const steered = (z: number[]) => steering.map((j) => rateOf(z, j));
+    const steeringBodies = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0) : [];
+    // Each by its joint's turning, but a body that turns on a shaft, on the shaft's own line, by its
+    // own turning about that line against what the shaft turns in (its housing): as the hand holds
+    // the steering against the chassis, not against the shaft. Counted by its joint, the 8110's
+    // steering column connector on a drive axle (it rides on the axle, which the drive spins), turned
+    // as the model rolled straight, so a drag of a ground wheel steered rather than roll straight,
+    // till the left front leg met the axle frame (with its left front universal joint, which locks
+    // the drive with the tyres held, so the connector counts as steering). Against its frame rather
+    // than its housing, steering slewed with the 42053's upper body, which is the frame there (the
+    // model is placed from it) while the chassis stands, and the 42080's cab didn't come back
+    // (gate 749).
+    const steeringAxes = steeringBodies.map((b) => {
+      const link = this.parentLink(b)!;
+      const housing = this.housing(b);
+      if (this.drag.steering!.has(link.parent) || housing === link.parent) return null;
+      const j = this.mech.joints[link.joint];
+      return { axis: axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]), housing };
+    });
+    const steered = (z: number[]) => {
+      const w = steeringAxes.some((d) => d) ? turning(z) : null;
+      return steeringBodies.map((b, i) => {
+        const a = steeringAxes[i];
+        if (!a || !w) return rateOf(z, this.parentJoint[b]);
+        const { axis: d, housing: h } = a;
+        return d.x * (w[3 * b] - w[3 * h]) + d.y * (w[3 * b + 1] - w[3 * h + 1]) + d.z * (w[3 * b + 2] - w[3 * h + 2]);
+      });
+    };
     // Friction pins, and motors' outputs, which their gearboxes hold (see chooseHolds).
     const stiff = this.mech.joints.flatMap((j, i) => ((j.stiff || j.motor) && j.kind === 'revolute' && i !== joint ? [i] : []));
     // And slides that springs hold at rest (see Joint.springHeld), by how fast they slide: given

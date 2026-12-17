@@ -37,17 +37,35 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
 // held now: the part of `forward` that the point's speeds under the free motions span is nearly all of
 // it (ROLLS_ALONG). For a push of the body a model stands on, on the ground (see interaction.ts): a
 // hold that leaves it a way to roll is kept.
+// Only by mixes of free motions that go along without tipping the body much: each motion counted by
+// its point's speed and by how fast it tips the body (turns it about a level axis, x or z, as LDraw's
+// y is up) times TIP_LENGTH, so a mix that tips the body as fast as a swing about an axis TIP_LENGTH
+// from the point counts as much tipping as going along. Rolling on the ground, a body goes along and
+// may turn about the upright, as it steers, and tips only as much as its tyres or treads aren't quite
+// level (about 1e-4 radians per LDU it goes, the 42066's). Counted by its speed alone, a swing of the
+// body on a hinge passed for a roll where the point grabbed was near the hinge's axis and went forward
+// with it: the 8110's frame, pressed 10 LDU from the axis of its four hinges at the cab (0.1 radians
+// per LDU), so held its drive train, which with its left front universal joint the roll turns, and its
+// push went nowhere (decision 748's left joint). Counted by any tipping at all, the 42037's, 42066's,
+// 42077's, 42096's, 42107's and 8826's rolls didn't count, and their pushes went nowhere (gate 749).
 const ROLLS_ALONG = 0.99;
+const TIP_LENGTH = 20;
 export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: Vector3): boolean {
-  const basis: Vector3[] = [];
+  const basis: number[][] = [];
   for (const m of kin.freeMotions()) {
-    const v = kin.pointVelocity(m, body, g);
-    for (const b of basis) v.addScaledVector(b, -v.dot(b));
-    if (v.length() > 1e-6) basis.push(v.normalize());
+    const s = kin.pointVelocity(m, body, g);
+    const v = [s.x, s.y, s.z, TIP_LENGTH * m[6 * body], TIP_LENGTH * m[6 * body + 2]];
+    for (const b of basis) {
+      const d = v.reduce((sum, x, i) => sum + x * b[i], 0);
+      for (let i = 0; i < 5; i++) v[i] -= d * b[i];
+    }
+    const length = Math.hypot(...v);
+    if (length > 1e-6) basis.push(v.map((x) => x / length));
   }
-  const along = new Vector3();
-  for (const b of basis) along.addScaledVector(b, b.dot(forward));
-  return along.length() >= ROLLS_ALONG;
+  // How much of `forward` (with no tipping) the mixes reach.
+  let along = 0;
+  for (const b of basis) along += (b[0] * forward.x + b[1] * forward.y + b[2] * forward.z) ** 2;
+  return Math.sqrt(along) >= ROLLS_ALONG;
 }
 
 // Holds what a push of a body by the point `grab` (in the body's own coordinates) doesn't need,
