@@ -1,11 +1,11 @@
 {
   "set": "42078-1",
-  "commit": "b4f8dc20b",
-  "date": "2026-12-17T04:14:03.256Z",
-  "load": 5.2,
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T22:04:15.402Z",
+  "load": 2.8,
   "model": "42078-1 Mack Anthem",
   "opened": "file",
-  "loadSeconds": 2.4,
+  "loadSeconds": 1.8,
   "ground": {
     "wheels": [
       197,
@@ -36,7 +36,7 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p466 2819.dat / p1056 3034.dat ×126"
+      "p466 2819.dat / p1056 3034.dat ×127"
     ],
     "back": {
       "part": 2231,
@@ -50,15 +50,15 @@
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "p466 2819.dat / p867 6632.dat ×124"
+        "p466 2819.dat / p867 6632.dat ×125"
       ]
     }
   },
   "wheel": {
     "part": 196,
-    "wheelTurned": 13.2,
+    "wheelTurned": 9.9,
     "caughtUp": true,
-    "travel": 836.5,
+    "travel": 628,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -69,31 +69,31 @@
   "motor": {
     "part": 196,
     "started": true,
-    "seconds": 6.4,
-    "travel": 427.1,
+    "seconds": 20.6,
+    "travel": 59.6,
     "least": 389,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
+    "passes": false,
     "stops": []
   },
   "rows": [
     {
       "name": "Linkage steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 615af9be1"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Piston engine: 6 cylinders",
       "drives": true,
-      "seconds": 2.8,
+      "seconds": 2.7,
       "verdict": "passes",
       "tread": 1897,
-      "rolled": 205.5,
+      "rolled": 206.5,
       "halfTurn": 194.5,
-      "travel": 205.5,
-      "least": 154.1,
+      "travel": 206.5,
+      "least": 154.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -105,13 +105,13 @@
     {
       "name": "Free wheels: front",
       "drives": true,
-      "seconds": 12.9,
+      "seconds": 4.1,
       "verdict": "passes",
       "tread": 1897,
-      "rolled": 233.4,
+      "rolled": 217.6,
       "halfTurn": 194.5,
-      "travel": 239.7,
-      "least": 175,
+      "travel": 223.5,
+      "least": 163.2,
       "share": 1.03,
       "seen": true,
       "standingBody": 0,
@@ -123,7 +123,7 @@
     {
       "name": "Hinge: doors",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 615af9be1"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Hinge: king pin",
@@ -140,18 +140,18 @@
     {
       "name": "Slide: crane legs",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 615af9be1"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Free wheels: trailer",
       "drives": true,
       "seconds": 3.2,
       "verdict": "passes",
-      "tread": 503,
-      "rolled": 204.3,
+      "tread": 197,
+      "rolled": 200.5,
       "halfTurn": 194.5,
-      "travel": 204.3,
-      "least": 153.2,
+      "travel": 200.5,
+      "least": 150.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -161,9 +161,10 @@
       "passes": true
     }
   ],
-  "seconds": 149.6,
+  "seconds": 104.1,
   "passes": false,
   "fails": [
-    "push"
+    "push",
+    "motor"
   ]
 }

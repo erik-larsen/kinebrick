@@ -1,11 +1,11 @@
 {
   "set": "42094-1",
-  "commit": "5d4fb45db",
-  "date": "2026-12-16T17:35:26.322Z",
-  "load": 6.1,
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T21:50:16.029Z",
+  "load": 8,
   "model": "42094-1 Tracked Loader",
   "opened": "model",
-  "loadSeconds": 1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       1310,
@@ -47,21 +47,21 @@
   },
   "wheel": {
     "part": 1290,
-    "wheelTurned": 8,
+    "wheelTurned": 15.1,
     "caughtUp": true,
-    "travel": 227.4,
+    "travel": 754.3,
     "least": 314.2,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 1290,
     "started": true,
-    "seconds": 8.6,
-    "travel": 314.5,
+    "seconds": 4.3,
+    "travel": 314.9,
     "least": 314.2,
     "standingBody": 0,
     "behind": [],
@@ -73,62 +73,48 @@
     {
       "name": "Linear actuator: arm",
       "drives": false,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Turntable: cab",
       "drives": false,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Winch: hook",
       "drives": false,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Driving-ring gearbox: fast and slow, free",
       "drives": false,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Hinge: grab",
       "drives": false,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 1207,
-      "rolled": 168.8,
+      "tread": 1285,
+      "rolled": 167.6,
       "halfTurn": 157.1,
-      "travel": 197.2,
-      "least": 126.6,
-      "share": 1.17,
+      "travel": 167.6,
+      "least": 125.7,
+      "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "slips": [
-        {
-          "part": 1142,
-          "rolled": 168.8,
-          "travel": 97.2
-        },
-        {
-          "part": 1142,
-          "rolled": 168.8,
-          "travel": 97.2
-        }
-      ],
       "stops": [],
       "passes": true
     }
   ],
-  "seconds": 47,
-  "passes": false,
-  "fails": [
-    "wheel"
-  ]
+  "seconds": 36.9,
+  "passes": true,
+  "fails": []
 }

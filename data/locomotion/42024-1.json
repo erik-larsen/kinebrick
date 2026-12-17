@@ -1,11 +1,11 @@
 {
   "set": "42024-1",
-  "commit": "b4f8dc20b",
-  "date": "2026-12-17T04:02:04.841Z",
-  "load": 5,
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T22:02:31.263Z",
+  "load": 3.2,
   "model": "42024-1 Container Truck",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       237,
@@ -25,7 +25,7 @@
     "way": 1,
     "strokeLdu": 778.1,
     "caughtUp": true,
-    "travel": 608.1,
+    "travel": 603.3,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -48,53 +48,64 @@
   },
   "wheel": {
     "part": 236,
-    "wheelTurned": 0.2,
+    "wheelTurned": 29.7,
     "caughtUp": true,
-    "travel": 14.6,
+    "travel": 1836.9,
     "least": 389,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p2 32278.dat / p279 32525.dat ×22"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 236,
     "started": true,
-    "seconds": 20.2,
-    "travel": 1.3,
+    "seconds": 4.7,
+    "travel": 428.4,
     "least": 389,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p2 32278.dat / p279 32525.dat ×422"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 615af9be1"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Linear actuator: container arms",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 615af9be1"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Linear actuator: stabiliser legs",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 615af9be1"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 238,
+      "rolled": 206.2,
+      "halfTurn": 194.5,
+      "travel": 206.2,
+      "least": 154.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 41.3,
-  "passes": false,
-  "fails": [
-    "wheel",
-    "motor"
-  ]
+  "seconds": 30.4,
+  "passes": true,
+  "fails": []
 }
