@@ -3492,10 +3492,12 @@ export class Kinematics {
     const tier: Tier = { cost: (z) => cands.map((j, k) => weight[k] * this.basisJointRate(z, j, basis, rateOf)), sparse: true };
     // Before that, the tiers that come before turning in the drag's own choice (see leastTiers): what's mounted
     // on the car, its steering, friction pins, the housing, a car on two tyres kept from turning, and a ground
-    // body kept from turning (see groundBody). The rule takes the place of the turning tiers only: else the 42123
-    // McLaren Senna GTR, on two of its tyres, slid and swung round on them, its drive train held, where rolling
-    // straight would turn it.
-    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 6);
+    // body kept from turning (see groundBody), and, in a ground wheel's drag, the tracks' twist. The rule takes
+    // the place of the turning tiers only: else the 42123 McLaren Senna GTR, on two of its tyres, slid and swung
+    // round on them, its drive train held, where rolling straight would turn it. Without the twist, the 42094
+    // Tracked Loader's sprocket drag held its other track's road wheel axle (p1204), which turns as that track
+    // rolls, and so turned on the spot about that track.
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 7);
     const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
     if (!z) return [];
     const c = Math.abs(rate(z));
@@ -7238,7 +7240,43 @@ export class Kinematics {
     const { bodyA: dragA, bodyB: dragB } = this.mech.joints[joint];
     const rolls = this.contactTreads.some((i) => this.mech.treads[i].body === dragA || this.mech.treads[i].body === dragB);
     const groundTurning = (z: number[]) => (ground > 0 && !rolls ? [0, 1, 2].map((k) => dot(basis[6 * ground + k], z)) : []);
-    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    // In that drag, each track's twist on the ground: its contacts' sideways speeds, less their
+    // average, which is the track's middle's scrub (see tyres). A track skids sideways freely so that a
+    // model can turn on its tracks, and its middle's scrub is the only row that costs it; so turning on
+    // the spot about one track's middle cost nothing, where rolling the other, free track turned its
+    // sprocket and idlers against the frame (tier 4): the 42094 Tracked Loader, one sprocket turned two
+    // turns, turned 128 degrees on the spot and went 311 LDU, where it should roll straight. Its own
+    // tier, before tier 4, so that the drag rolls the free track rather than skid both round.
+    const twists = rolls ? this.trackTwistRows(basis) : [];
+    const twisting = (z: number[]) => twists.flatMap((rows) => {
+      const speeds = rows.map((row) => dot(row, z));
+      const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+      return speeds.map((v) => v - mean);
+    });
+    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+  }
+
+  // For each track with two or more contacts on the ground, each contact's sideways speed as a row in
+  // the tree basis's coordinates (sideways as tyres takes it, the track's first contact's axis setting
+  // the sign). See leastTiers' twisting.
+  private trackTwistRows(basis: number[][]): number[][][] {
+    const n = 6 * this.bodyCount;
+    const tracks = new Map<number, { axis: Vector3; rows: BodyRow[] }>();
+    for (const i of this.contactTreads) {
+      const tread = this.mech.treads[i];
+      if (tread.track === undefined) continue;
+      const p = this.contactPoint(i);
+      if (!p) continue;
+      const axis = tread.axis.clone().transformDirection(this.poses[tread.body]);
+      const first = tracks.get(tread.track)?.axis;
+      if (first && axis.dot(first) < 0) axis.negate();
+      const sideways = new Vector3().crossVectors(new Vector3().crossVectors(DOWN, axis).normalize(), DOWN).normalize();
+      const row = new BodyRow(n);
+      for (let k = 0; k < 3; k++) addPointVelocity(row, tread.body, p, k, sideways.getComponent(k));
+      if (!tracks.has(tread.track)) tracks.set(tread.track, { axis, rows: [] });
+      tracks.get(tread.track)!.rows.push(row);
+    }
+    return [...tracks.values()].filter((t) => t.rows.length > 1).map((t) => inBasis(t.rows, basis));
   }
 
   // The radius of the circle the frame's origin is driving round right now, Infinity when
