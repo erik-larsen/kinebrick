@@ -558,6 +558,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-half) | front-drive-shaft-joint-tilt-half | moves `62520.dat` to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-axle) | front-drive-shaft-joint-tilt-axle | moves `4519.dat` to 20 43.486 79.848, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8110-1](#8110-1-front-steering-rack-left-leg) | front-steering-rack-left-leg | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-16 |
+| [8110-1](#8110-1-front-left-steering-universal-joint) | front-left-steering-universal-joint | adds 3 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
@@ -2222,6 +2223,20 @@ Added to the main model:
 
 ```
 1 28 100 37.48 240.94 0 -1 0 -0.996 0 -0.087 0.087 0 -0.996 6587.dat
+```
+
+### 8110-1: front-left-steering-universal-joint
+
+Signed off by orchestrator (decision 424), 2026-12-15.
+
+The front axle (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) has a universal joint on its right steering pivot only: its lines 10867 to 10869 place two ends 62520 and a centre 62519 at 80 0 240, between the right side gear's axle 3 (line 10847, at 40 0 240) and the right portal input, the axle 3 with stud (line 10931, at 120 0 240), on the right knuckle's pivot (world x 100). At -80 0 240, on the left knuckle's pivot (world x -60), between the left side gear's axle 3 (line 10846) and the left portal input (line 10898, at -120 0 240), there is nothing: the two axles end 20 LDU apart. So the left front wheel drives nothing, and with the left side gear free, nor does the right: function 3 turned lifted, each wheel with the other three held, left the front housing p969 still. The parts list has 7 universal joints, element 4525904 (book 5, page 38, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=38); the file has 5 whole and a lone end, 6 with the crane shaft's erratum, 7 with this one. Book 1 draws no universal joint going onto the front axle on either side (pages 73 to 79): the differential's side shafts are two black axles 4 (step 3, page 73, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=73), and each hub gets an axle 3 with a smooth joiner and a 16 tooth gear (hub step 3, built twice, page 77, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=77), fixed to the axle in step 12 (page 79, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=79), where the file has grey axles 3 as side shafts and an axle 3 with stud in each hub. So the file's front axle is not built as the booklet draws it on either side, and its right joint is the file author's own. The joint is added as the mirror of the file's right side, so that the left wheel is joined to the differential as the right is; the part is the file's own, not read from the booklet. The three lines are the right joint's, turned half round about the vertical (the left knuckle mirrors the right) and placed through line 454: world -60 60.88 279.04. With them, function 3 so worked works: each wheel turns 1.5 radians both ways, the front housing at 0.5 for each, and drives the engine (the check's --one with --proposed, 2026-12-15).
+
+Added to the main model:
+
+```
+1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62520.dat
+1 71 -60 60.88 279.04 0 0 -1 -0.996 0.087 0 0.087 0.996 0 62520.dat
+1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62519.dat
 ```
 
 ### 8258-1: front-drive-gear-4-high
