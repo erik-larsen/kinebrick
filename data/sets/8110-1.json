@@ -114,32 +114,27 @@
         }
       },
       {
-        "does": "Each axle's differential lets its two wheels turn at different speeds round corners.",
+        "does": "The front axle's differential lets its two wheels turn at different speeds round corners.",
         "mechanisms": [
-          "differential"
+          "differential: front"
         ],
-        "source": "book: book 1 (front and rear differentials)",
+        "source": "book: book 1 (front differential)",
         "control": [
-          "p1437 44772",
-          "p1438 44772"
+          "p1437 44772"
         ],
         "moves": [
-          "p969 62821",
-          "p590 62821"
+          "p969 62821"
         ],
         "lifted": true,
         "held": {
           "p1437 44772": [
             "p1440 44772"
-          ],
-          "p1438 44772": [
-            "p1439 44772"
           ]
         },
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-15",
-          "words": "decision 749: worked lifted, a wheel turned with the same axle's other wheel held, and the two differential housings as the parts that must move, where before a wheel was turned on the ground with nothing held and the side gears were the parts that must move. With the other wheel held its side gear stays still, and the housing turns at half the wheel's rate. The solver owner proposed it; I ran the set by name before the merge."
+          "date": "2026-12-16",
+          "words": "decision 749: the front differential as a function of its own, where one function held both axles' differentials with a wheel of each as its controls. A card row turns one control, so the row of the two together could show one housing only. Worked lifted, a wheel turned with the same axle's other wheel held, the differential's housing as the part that must move: with the other wheel held its side gear stays still, and the housing turns at half the wheel's rate. The held form is the solver owner's proposal; the split is mine."
         }
       },
       {
@@ -404,6 +399,30 @@
           "by": "orchestrator (decision 424)",
           "date": "2026-12-04",
           "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
+      },
+      {
+        "does": "The rear axle's differential lets its two wheels turn at different speeds round corners.",
+        "mechanisms": [
+          "differential: rear"
+        ],
+        "source": "book: book 1 (rear differential)",
+        "control": [
+          "p1438 44772"
+        ],
+        "moves": [
+          "p590 62821"
+        ],
+        "lifted": true,
+        "held": {
+          "p1438 44772": [
+            "p1439 44772"
+          ]
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-16",
+          "words": "decision 749: the rear differential as a function of its own, where one function held both axles' differentials with a wheel of each as its controls. A card row turns one control, so the row of the two together could show one housing only. Worked lifted, a wheel turned with the same axle's other wheel held, the differential's housing as the part that must move: with the other wheel held its side gear stays still, and the housing turns at half the wheel's rate. The held form is the solver owner's proposal; the split is mine."
         }
       }
     ],
