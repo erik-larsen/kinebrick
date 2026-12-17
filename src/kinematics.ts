@@ -166,6 +166,9 @@ type Pivots = { leaves: Set<number>; groups: Map<number, { carrier: number; root
 // The most bodies a group hanging free on an upright pivot may have (see leafBodies): a bound on the search, not a
 // rule; the largest found in the stored functions has 35 (the 42062's body 26).
 const HANGING_MOST = 400;
+// The most bodies a group bridging a level line may have (see levelGroups): a bound on the search; the largest
+// found in the stored functions has 8 (the 42095's).
+const LEVEL_GROUP_MOST = 12;
 // Whether an axis (a direction) is upright for the upright pivot (see leafBodies) and for the count of
 // off-balance holds (decision 492): nearer the upright than the level, |axis . DOWN| > √½ (decision 501).
 // No angle between is more than a choice: what decides in the real model is the pivot's friction
@@ -634,6 +637,7 @@ export class Kinematics {
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
+  private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -2374,6 +2378,93 @@ export class Kinematics {
     } finally {
       this.restore(now);
     }
+  }
+
+  // The bodies of the groups that bridge a level line as built: bodies joined among themselves, and to the
+  // rest of the model only by turning joints on one level line (a wheel's axle line), to two or more bodies
+  // that turn on it (both hubs of an axle), with a body balanced on its joint to one of them (a long pin in a
+  // hub: see leastTiers); none of them tied (a gear, a coupling, a rest, a tread, an air part: what sets its
+  // motion otherwise), none the frame, at most LEVEL_GROUP_MOST. The 42024 Container Truck's beams on long
+  // pins across each rear axle. Found once, as built, as leafBodies are.
+  private levelGroups(): Set<number> {
+    const now = this.snapshot();
+    this.jointAngles = this.mech.joints.map(() => 0);
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    this.updatePoses();
+    try {
+      return this.findLevelGroups();
+    } finally {
+      this.restore(now);
+    }
+  }
+
+  private findLevelGroups(): Set<number> {
+    const mech = this.mech;
+    const out = new Set<number>();
+    if (!mech.centers) return out;
+    const tied = new Set<number>([0]);
+    mech.roles.forEach((r, i) => {
+      if (r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(mech.bodyOf[i]);
+    });
+    for (const g of mech.gears) tied.add(g.body);
+    for (const c of mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
+    for (const r of mech.rests ?? []) tied.add(r.body);
+    for (const t of mech.treads) tied.add(t.body);
+    const next = new Map<number, number[]>();
+    mech.joints.forEach((j, k) => {
+      next.set(j.bodyA, [...(next.get(j.bodyA) ?? []), k]);
+      next.set(j.bodyB, [...(next.get(j.bodyB) ?? []), k]);
+    });
+    const lineOf = (j: Joint) => ({ at: j.from.clone().applyMatrix4(this.poses[j.bodyA]), d: axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]) });
+    const onLine = (l: { at: Vector3; d: Vector3 }, j: Joint) => {
+      if (j.kind !== 'revolute') return false;
+      const o = lineOf(j);
+      if (Math.abs(o.d.dot(l.d)) < 0.99) return false;
+      const off = o.at.sub(l.at);
+      return off.sub(l.d.clone().multiplyScalar(off.dot(l.d))).length() < 1;
+    };
+    const balanced = (b: number, k: number) => {
+      const j = mech.joints[k];
+      const { at, d } = lineOf(j);
+      const off = mech.centers![b].clone().applyMatrix4(this.poses[b]).sub(at);
+      return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE;
+    };
+    mech.joints.forEach((joint) => {
+      if (joint.kind !== 'revolute') return;
+      const line = lineOf(joint);
+      if (upright(line.d)) return;
+      for (const start of [joint.bodyA, joint.bodyB]) {
+        if (tied.has(start) || out.has(start)) continue;
+        const members = new Set([start]);
+        const todo = [start];
+        const outer: number[] = [];
+        let free = true;
+        while (todo.length && free) {
+          const x = todo.pop()!;
+          for (const k of next.get(x) ?? []) {
+            const j = mech.joints[k];
+            const y = j.bodyA === x ? j.bodyB : j.bodyA;
+            if (members.has(y)) continue;
+            if (onLine(line, j)) {
+              outer.push(k);
+              continue;
+            }
+            if (tied.has(y) || members.size >= LEVEL_GROUP_MOST) {
+              free = false;
+              break;
+            }
+            members.add(y);
+            todo.push(y);
+          }
+        }
+        if (!free || members.size < 2) continue;
+        const outside = new Set(outer.map((k) => (members.has(mech.joints[k].bodyA) ? mech.joints[k].bodyB : mech.joints[k].bodyA)));
+        if (outside.size < 2) continue;
+        if (!outer.some((k) => { const m = members.has(mech.joints[k].bodyA) ? mech.joints[k].bodyA : mech.joints[k].bodyB; return balanced(m, k); })) continue;
+        for (const m of members) out.add(m);
+      }
+    });
+    return out;
   }
 
   private findLeafBodies(): Pivots {
@@ -7128,6 +7219,7 @@ export class Kinematics {
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
     const leaves = this.pivotLeaves ??= this.leafBodies();
     const grabbedGroup = leaves.groups.get(grabbed)?.root ?? -1;
+    const level = this.levelGrouped ??= this.levelGroups();
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -7139,6 +7231,13 @@ export class Kinematics {
       // pivot counts as it did before groups (see leaves).
       const group = leaves.groups.get(b);
       if (group && group.root !== grabbedGroup) return group.carrier;
+      // A body of a group bridging a level line (see levelGroups), against the frame, all of it: what the
+      // group is joined to turns on that line under it, and the group's own weight keeps it level. Its
+      // pins, balanced on the line, counted against what they turn in, and the beam between them against
+      // the frame, so the least turning swung the beam two thirds of the way round with the wheels: the
+      // 42024 Container Truck's long pins in its rear hubs, a beam across them, swung into the chassis
+      // beam p2 as the wheels turned, and its wheel and motor ways stopped.
+      if (level.has(b)) return 0;
       const j = this.mech.joints[link.joint];
       if (j.kind !== 'revolute') return 0;
       if (couplings.has(b)) return link.parent;
