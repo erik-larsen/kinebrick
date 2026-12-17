@@ -2461,6 +2461,18 @@ export class Kinematics {
         const outside = new Set(outer.map((k) => (members.has(mech.joints[k].bodyA) ? mech.joints[k].bodyB : mech.joints[k].bodyA)));
         if (outside.size < 2) continue;
         if (!outer.some((k) => { const m = members.has(mech.joints[k].bodyA) ? mech.joints[k].bodyA : mech.joints[k].bodyB; return balanced(m, k); })) continue;
+        // And a member off the line that spans two others of the group, as the 42024's beam spans its two
+        // pins: a part hanging from one member only (a round plate on a pin's end, as on the 9395's and
+        // the 9397's hinge pins) is the group's own decoration, carried as its member turns. Without this,
+        // the 9397's tipper, its hinge pin and three plates weighed against the frame, played at half its
+        // frame rate (14 frames a second where 29), and the 9395's winch came back further out of place.
+        const spans = [...members].some((m) => {
+          const c = mech.centers![m].clone().applyMatrix4(this.poses[m]).sub(line.at);
+          if (c.sub(line.d.clone().multiplyScalar(c.dot(line.d))).length() < BALANCE) return false;
+          const others = new Set((next.get(m) ?? []).map((k) => (mech.joints[k].bodyA === m ? mech.joints[k].bodyB : mech.joints[k].bodyA)).filter((y) => y !== m && members.has(y)));
+          return others.size >= 2;
+        });
+        if (!spans) continue;
         for (const m of members) out.add(m);
       }
     });
