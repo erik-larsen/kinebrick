@@ -1,11 +1,11 @@
 {
   "set": "42107-1",
-  "commit": "5d4fb45db",
-  "date": "2026-12-16T17:36:57.559Z",
-  "load": 5.8,
+  "commit": "fa9b6473e",
+  "date": "2026-12-17T02:19:33.951Z",
+  "load": 2.7,
   "model": "42107-1 Ducati Panigale V4 R",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       379,
@@ -21,48 +21,50 @@
     "way": 1,
     "strokeLdu": 1149.5,
     "caughtUp": true,
-    "travel": 1674,
+    "travel": 4.4,
     "least": 574.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
+    "passes": false,
     "stops": [
-      "ground p18 ×18"
+      "p284 4254.dat / p640 4255.dat ×120"
     ],
     "back": {
       "part": 196,
       "way": -1,
       "strokeLdu": 1060.2,
       "caughtUp": true,
-      "travel": 727.6,
+      "travel": 18.3,
       "least": 530.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "ground p11 ×118"
+      ]
     }
   },
   "wheel": {
     "part": 375,
     "wheelTurned": 3.1,
     "caughtUp": true,
-    "travel": 364.7,
+    "travel": 364.8,
     "least": 746.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p131 41677.dat / p289 94925.dat ×23"
+      "p131 41677.dat / p289 94925.dat ×24"
     ]
   },
   "motor": {
     "part": 375,
     "started": true,
     "seconds": 4.7,
-    "travel": 814,
+    "travel": 812.1,
     "least": 747.7,
     "standingBody": 0,
     "behind": [],
@@ -74,40 +76,48 @@
     {
       "name": "Sequential gearbox: 2 speeds",
       "drives": false,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at fa9b6473e"
     },
     {
       "name": "Swing arm suspension: rear",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at fa9b6473e"
     },
     {
       "name": "Fork steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at fa9b6473e"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 2.5,
       "verdict": "passes",
       "tread": 522,
-      "rolled": 463.8,
+      "rolled": 374.5,
       "halfTurn": 373.9,
-      "travel": 569.8,
-      "least": 347.9,
-      "share": 1.23,
+      "travel": 480.9,
+      "least": 280.9,
+      "share": 1.28,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
+      "slips": [
+        {
+          "part": 379,
+          "rolled": 374.5,
+          "travel": 480.9
+        }
+      ],
       "stops": [],
       "passes": true
     }
   ],
-  "seconds": 32.7,
+  "seconds": 26.2,
   "passes": false,
   "fails": [
+    "push",
     "wheel"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "set": "42037-1",
-  "commit": "5d4fb45db",
-  "date": "2026-12-16T17:23:08.468Z",
-  "load": 4.6,
+  "commit": "fa9b6473e",
+  "date": "2026-12-17T02:17:06.397Z",
+  "load": 3,
   "model": "42037-1 Formula Off-Roader",
   "opened": "model",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.7,
   "ground": {
     "wheels": [
       489,
@@ -23,27 +23,30 @@
     "way": 1,
     "strokeLdu": 1048.6,
     "caughtUp": true,
-    "travel": 667,
+    "travel": 42.1,
     "least": 524.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
+    "passes": false,
     "stops": [
-      "p66 11949.dat / p89 11478.dat ×7"
+      "p249 32184.dat / p257 6628.dat ×109",
+      "p250 32184.dat / p262 6628.dat ×4"
     ],
     "back": {
       "part": 418,
       "way": -1,
       "strokeLdu": 1048.6,
       "caughtUp": true,
-      "travel": 775.1,
+      "travel": 294.5,
       "least": 524.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "p292 4254.dat / p291 4255.dat ×70"
+      ]
     }
   },
   "wheel": {
@@ -54,36 +57,41 @@
   "motor": {
     "part": 489,
     "started": true,
-    "seconds": 6.2,
-    "said": "Stopped: it's jammed",
-    "travel": 186.6,
+    "seconds": 11.3,
+    "said": "Stopped: it ran into something, both ways",
+    "travel": 204.3,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
-    "stops": []
+    "stops": [
+      "p66 11949.dat / p88 11478.dat ×29",
+      "p49 32526.dat / p91 2739a.dat ×17",
+      "p66 11949.dat / p89 11478.dat ×14"
+    ]
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at fa9b6473e"
     },
     {
       "name": "Double wishbone suspension: front",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at fa9b6473e"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at cf8e71328"
+      "notPlayed": "turned no ground wheel at fa9b6473e"
     }
   ],
-  "seconds": 41,
+  "seconds": 27.7,
   "passes": false,
   "fails": [
+    "push",
     "wheel",
     "motor"
   ]
