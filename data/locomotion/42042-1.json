@@ -1,0 +1,128 @@
+{
+  "set": "42042-1",
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T19:59:28.070Z",
+  "load": 6.4,
+  "model": "42042-1 Crawler Crane",
+  "opened": "file",
+  "loadSeconds": 1.6,
+  "ground": {
+    "wheels": [
+      245,
+      252,
+      0,
+      277,
+      270
+    ],
+    "radius": 15,
+    "least": 94.2,
+    "standingPart": 0,
+    "notMeasured": 93
+  },
+  "push": {
+    "part": 428,
+    "way": 1,
+    "strokeLdu": 188.5,
+    "caughtUp": true,
+    "travel": 187.7,
+    "least": 94.2,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": [],
+    "back": {
+      "part": 428,
+      "way": -1,
+      "strokeLdu": 188.5,
+      "caughtUp": true,
+      "travel": 105.8,
+      "least": 94.2,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "stops": []
+    }
+  },
+  "wheel": {
+    "part": 245,
+    "wheelTurned": 12.6,
+    "caughtUp": true,
+    "travel": 189.4,
+    "least": 94.2,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 245,
+    "started": true,
+    "seconds": 4.5,
+    "travel": 100.3,
+    "least": 94.2,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Electric motor: PF L",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Crawler tracks: driven by the motor",
+      "drives": true,
+      "seconds": 13.7,
+      "verdict": "passes",
+      "tread": 245,
+      "rolled": 47.9,
+      "halfTurn": 47.1,
+      "travel": 47.9,
+      "least": 35.9,
+      "share": 1,
+      "seen": true,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Linear actuator: claws",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Crawler tracks: free",
+      "drives": true,
+      "seconds": 0.5,
+      "verdict": "passes",
+      "tread": 245,
+      "rolled": 68.8,
+      "halfTurn": 47.1,
+      "travel": 68.8,
+      "least": 51.6,
+      "share": 1,
+      "seen": true,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    }
+  ],
+  "seconds": 77.8,
+  "passes": true,
+  "fails": []
+}

@@ -4,14 +4,14 @@ Lets two shafts driven by one turn at different speeds, as the wheels on an axle
 
 First appears in 1981, in [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck) and [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor): The rear axle has a differential, so as it rolls round a bend each rear wheel can turn at its own speed.
 
-Used in 47 of the 186 surveyed sets, by 78 functions. Kinebrick: 61 works, 15 partly, 1 no, 1 skipped.
+Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 63 works, 14 partly, 1 no, 1 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
 | Sets | 0 of 9 | 3 of 18 | 4 of 32 | 6 of 23 | 25 of 83 | 9 of 21 |
-| Functions | 0 | 6 | 6 | 12 | 38 | 16 |
+| Functions | 0 | 6 | 6 | 12 | 39 | 16 |
 
 ## Details
 
@@ -21,8 +21,8 @@ Each detail by the set it first appears in.
 |---|---|---|
 | centre and both axles | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 1 |
 | centre | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 4 |
-| front | 2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) | 1 |
-| rear | 2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) | 1 |
+| front | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 2 |
+| rear | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 2 |
 | front, rear and centre | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
 
 ## Sets
@@ -98,7 +98,8 @@ Each detail by the set it first appears in.
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 
 - Rolling the truck turns the four-cylinder engine: both axles' differentials are linked by shafts with universal joints (permanent four-wheel drive), and the drive turns the crankshaft, so the pistons pump up and down. (works)
-- Each axle's differential lets its two wheels turn at different speeds round corners. (works)
+- *front:* The front axle's differential lets its two wheels turn at different speeds round corners. (works)
+- *rear:* The rear axle's differential lets its two wheels turn at different speeds round corners. (works)
 
 **2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
 
@@ -159,7 +160,7 @@ Each detail by the set it first appears in.
 
 **2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
 
-- Pushed along, the rear wheels drive the two cylinder engine under the bonnet: a differential on the rear axle turns a drive shaft with a universal joint forward to the front, where a 20 tooth gear turns the crankshaft and the two pistons slide in and out of their cylinders. (partly)
+- Pushed along, the rear wheels drive the two cylinder engine under the bonnet: a differential on the rear axle turns a drive shaft with a universal joint forward to the front, where a 20 tooth gear turns the crankshaft and the two pistons slide in and out of their cylinders. (works)
 
 **2018, [42077 Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42077-1)**
 

@@ -1,0 +1,128 @@
+{
+  "set": "42055-1",
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T20:01:08.155Z",
+  "load": 5.6,
+  "model": "42055-1 Bucket Wheel Excavator",
+  "opened": "file",
+  "loadSeconds": 2.8,
+  "ground": {
+    "wheels": [
+      295,
+      298,
+      301,
+      304,
+      936,
+      924
+    ],
+    "radius": 61.9,
+    "least": 389,
+    "standingPart": 418,
+    "notMeasured": 745
+  },
+  "push": {
+    "part": 785,
+    "way": 1,
+    "strokeLdu": 778.1,
+    "caughtUp": true,
+    "travel": 461.8,
+    "least": 389,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [],
+    "back": {
+      "part": 785,
+      "way": -1,
+      "strokeLdu": 778.1,
+      "caughtUp": true,
+      "travel": 101.1,
+      "least": 389,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": [
+        "p295 15413.dat / p3621 6020.dat ×71",
+        "p294 56145.dat / p3621 6020.dat ×68"
+      ]
+    }
+  },
+  "wheel": {
+    "part": 295,
+    "wheelTurned": 0.6,
+    "caughtUp": true,
+    "travel": 0,
+    "least": 389,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 295,
+    "started": true,
+    "seconds": 20.6,
+    "travel": 0,
+    "least": 389,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Turntable: discharge belt",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Catch: discharge belt",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Linear actuator: boom",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Rack and pinion steering",
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Crank and link: dump body",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2.1,
+      "verdict": "passes",
+      "tread": 298,
+      "rolled": 243,
+      "halfTurn": 194.5,
+      "travel": 243,
+      "least": 182.2,
+      "share": 1,
+      "seen": true,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    }
+  ],
+  "seconds": 95.5,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor"
+  ]
+}

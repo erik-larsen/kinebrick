@@ -55,6 +55,21 @@ describe('the Working sets menu', () => {
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
   });
 
+  it('holds a set back that stands on tyres or tracks and fails the locomotion gate, or was not tested by it', () => {
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    const rolled = { ...sweep, roll: { ...frames(40), part: 0, moved: 120 } };
+    const menu = { models: [{ model: 'x', rows: [] }] };
+    // Not asked, or a model that stands on no tyres or tracks (the sweep did not roll it).
+    expect(statusOf(record, rolled, null, menu).bucket).toBe(4);
+    expect(statusOf(record, sweep, null, menu, null).bucket).toBe(4);
+    expect(statusOf(record, rolled, null, menu, null).locomotion).toEqual(['not tested for locomotion']);
+    expect(statusOf(record, rolled, null, menu, { passes: true, fails: [] }).bucket).toBe(4);
+    expect(statusOf(record, rolled, null, menu, { passes: false, fails: ['push'] }).bucket).toBe(3);
+    expect(statusOf(record, rolled, null, menu, { passes: false, fails: ['push'] }).locomotion).toEqual(['locomotion: push']);
+    // Named in data/locomotion/exceptions.json: not failed.
+    expect(statusOf(record, rolled, null, menu, { passes: false, fails: ['push'], exception: 'locked by its brake (booklet page 40)' }).bucket).toBe(4);
+  });
+
   it("holds a set back that fails the menu's test, or was not tested from the menu (decision 739)", () => {
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
     const row = (passes: boolean) => ({ name: 'Rudder', passes, why: passes ? null : "it said: This part can't move", moved: passes ? 12 : 0 });

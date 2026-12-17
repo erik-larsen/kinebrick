@@ -126,9 +126,28 @@ export function findMeshes(gears: Gear[]): Mesh[] {
 // The side gears are two bodies turning in the casing on one line; the satellites, the bodies
 // turning in the casing that mesh with both. Only a differential's: gears elsewhere keep every mesh.
 export function satelliteMeshesKept(meshes: Mesh[], gears: Gear[], joints: Joint[], roles: string[], bodyOf: number[]): Mesh[] {
-  const casings = new Set(bodyOf.filter((_, i) => roles[i] === 'differential'));
-  if (casings.size === 0) return meshes;
   const drop = new Set<Mesh>();
+  const pair = (m: Mesh, a: number, b: number) => m.kind === 'bevel' && ((gears[m.gearA].body === a && gears[m.gearB].body === b) || (gears[m.gearA].body === b && gears[m.gearB].body === a));
+  for (const d of findDifferentials(meshes, gears, joints, roles, bodyOf)) {
+    for (const sat of d.satellites.slice(1)) for (const m of meshes) if (pair(m, sat, d.sides[1])) drop.add(m);
+  }
+  return drop.size ? meshes.filter((m) => !drop.has(m)) : meshes;
+}
+
+// A differential as the reading finds it (see satelliteMeshesKept): its casing's body (a part whose
+// role is `differential`), its two side gears' bodies, turning in the casing on one line, and its
+// satellites' (the planet gears'), the bodies turning in the casing that mesh with both. Found from
+// every mesh, before satelliteMeshesKept drops the redundant ones. Kept on the mechanism
+// (Mechanism.differentials), so that what a differential's planet gears are is the reading's word.
+export interface Differential {
+  casing: number;
+  sides: [number, number];
+  satellites: number[];
+}
+
+export function findDifferentials(meshes: Mesh[], gears: Gear[], joints: Joint[], roles: string[], bodyOf: number[]): Differential[] {
+  const casings = new Set(bodyOf.filter((_, i) => roles[i] === 'differential'));
+  const found: Differential[] = [];
   const bodyA = (m: Mesh) => gears[m.gearA].body;
   const bodyB = (m: Mesh) => gears[m.gearB].body;
   for (const casing of casings) {
@@ -140,17 +159,17 @@ export function satelliteMeshesKept(meshes: Mesh[], gears: Gear[], joints: Joint
       if (other !== casing && !axis.has(other)) axis.set(other, new Vector3().subVectors(j.to, j.from).normalize());
     }
     const inside = meshes.filter((m) => m.kind === 'bevel' && axis.has(bodyA(m)) && axis.has(bodyB(m)));
-    const meshed = (a: number, b: number) => inside.filter((m) => (bodyA(m) === a && bodyB(m) === b) || (bodyA(m) === b && bodyB(m) === a));
+    const meshed = (a: number, b: number) => inside.some((m) => (bodyA(m) === a && bodyB(m) === b) || (bodyA(m) === b && bodyB(m) === a));
     const turning = [...axis.keys()].sort((a, b) => a - b);
     for (const [k, s1] of turning.entries()) {
       for (const s2 of turning.slice(k + 1)) {
         if (new Vector3().crossVectors(axis.get(s1)!, axis.get(s2)!).length() > 0.01) continue;
-        const satellites = turning.filter((b) => b !== s1 && b !== s2 && meshed(b, s1).length > 0 && meshed(b, s2).length > 0);
-        for (const sat of satellites.slice(1)) for (const m of meshed(sat, s2)) drop.add(m);
+        const satellites = turning.filter((b) => b !== s1 && b !== s2 && meshed(b, s1) && meshed(b, s2));
+        if (satellites.length) found.push({ casing, sides: [s1, s2], satellites });
       }
     }
   }
-  return drop.size ? meshes.filter((m) => !drop.has(m)) : meshes;
+  return found;
 }
 
 // Spur gears on parallel axes mesh when their teeth are the same size, line up along the
