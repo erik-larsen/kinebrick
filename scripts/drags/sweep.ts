@@ -92,6 +92,9 @@ const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under
 const RATE_RULE = 'rate: under 1 degree predicted by the check\'s rate, half of it counts as moved';
 const TENTH_RULE = 'tenth: a part listed to stay counts as moved by hand only at a tenth of the least-moved listed part';
 const MAX_STEP = 0.035; // radians: the solver's largest turn step (MAX_TURN_STEP in kinematics.ts)
+// Radians: how near the check's travel a turn that the check ends at a joint's limit counts as having
+// reached it, whatever the viewer met there (the orchestrator's ruling of 2026-12-17 on the 42054).
+const LIMIT_MARGIN = 0.005;
 const MOTOR_MOST_MS = 60_000;
 const B_MOTOR_MS = 10_000; // the most part B leaves a motor running (see isMotor below)
 // The roll (see rollMeasure): pixels, in ms, and the most it waits for the viewer to catch up.
@@ -921,7 +924,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // Against the step past the check's stop too, where it was made (see beyond): went the whole
         // of the check's travel and stopped in that step, the turn fell short of what it was asked.
         const askedAll = asked + (r.past !== null ? beyond : 0);
-        const fellShort = Math.abs(went) < askedAll - 1e-3;
+        // But not where the check went the whole way (its stop is 'limit') and the turn ended short of the
+        // check's travel by less than LIMIT_MARGIN: the parts met at the end of the travel, and whether the
+        // viewer's last step sees them meet is a matter of its rounding (the 42054's function 3, its lever
+        // at 1.438 of 1.44 rad, p700 against p1318: a stop in four sweeps, none in two). A turn that went
+        // the check's travel and stopped in the step past it (see beyond) still stops there.
+        const atLimit = g.stop?.[ci]?.[wi] === 'limit' && Math.abs(went) >= checkTurned - LIMIT_MARGIN && Math.abs(went) < checkTurned - 1e-3;
+        const fellShort = Math.abs(went) < askedAll - 1e-3 && !atLimit;
         const stops = fellShort ? seen : [];
         const passed = fellShort ? [] : seen;
         stops.forEach((s) => stopsA.add(s));
