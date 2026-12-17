@@ -32,8 +32,13 @@ describe('856 Bulldozer', () => {
     expect(kin.groundY).toBeCloseTo(-14 + 51.2 + 8, 4);
   });
 
-  it("a turn of one track's gear moves that track 51.2 LDU round per radian, turning its other gear alike, and the bulldozer turns, its tracks skidding", () => {
+  // A hand that turns one track's gear with the other track free rolls the bulldozer on, as a push
+  // would, and does not spin it on the spot round the other track (the orchestrator's ruling of
+  // 2026-12-17 on the 42094, which turned 128 degrees there): the other track goes round alike.
+  it("a turn of one track's gear moves that track 51.2 LDU round per radian, turning its other gear alike, and the bulldozer rolls on 51.2 LDU, straight, its other track going round with it", () => {
     kin.reset();
+    const at = () => new Vector3().setFromMatrixPosition(kin.poses[0]);
+    const start = at();
     const loop = mech.loops[0];
     const [front, back] = loop.wheels;
     const joint = kin.parentLink(front.body)!.joint;
@@ -42,7 +47,10 @@ describe('856 Bulldozer', () => {
     kin.letGoAfterDrag();
     expect(Math.abs(kin.loopTravel(0))).toBeCloseTo(51.2, 3);
     expect(kin.jointAngles[back.joint]).toBeCloseTo(kin.jointAngles[front.joint], 6);
-    expect(Math.abs(yaw())).toBeGreaterThan(0.05);
+    expect(Math.abs(yaw())).toBeLessThan(1e-6);
+    expect(at().distanceTo(start)).toBeCloseTo(51.2, 3);
+    const other = mech.loops.findIndex((l, i) => i !== 0 && l.depth !== null);
+    expect(Math.abs(kin.loopTravel(other))).toBeCloseTo(51.2, 3);
   });
 
   it('its links go round with it: moved one link (16 LDU) along, each lands where its neighbour was', () => {

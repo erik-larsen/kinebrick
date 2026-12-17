@@ -166,6 +166,9 @@ type Pivots = { leaves: Set<number>; groups: Map<number, { carrier: number; root
 // The most bodies a group hanging free on an upright pivot may have (see leafBodies): a bound on the search, not a
 // rule; the largest found in the stored functions has 35 (the 42062's body 26).
 const HANGING_MOST = 400;
+// The most bodies a group bridging a level line may have (see levelGroups): a bound on the search; the largest
+// found in the stored functions has 8 (the 42095's).
+const LEVEL_GROUP_MOST = 12;
 // Whether an axis (a direction) is upright for the upright pivot (see leafBodies) and for the count of
 // off-balance holds (decision 492): nearer the upright than the level, |axis . DOWN| > √½ (decision 501).
 // No angle between is more than a choice: what decides in the real model is the pivot's friction
@@ -634,6 +637,7 @@ export class Kinematics {
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
+  private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
   private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
   private loopJoints: Set<number> | null = null;
@@ -2376,6 +2380,105 @@ export class Kinematics {
     }
   }
 
+  // The bodies of the groups that bridge a level line as built: bodies joined among themselves, and to the
+  // rest of the model only by turning joints on one level line (a wheel's axle line), to two or more bodies
+  // that turn on it (both hubs of an axle), with a body balanced on its joint to one of them (a long pin in a
+  // hub: see leastTiers); none of them tied (a gear, a coupling, a rest, a tread, an air part: what sets its
+  // motion otherwise), none the frame, at most LEVEL_GROUP_MOST. The 42024 Container Truck's beams on long
+  // pins across each rear axle. Found once, as built, as leafBodies are.
+  private levelGroups(): Set<number> {
+    const now = this.snapshot();
+    this.jointAngles = this.mech.joints.map(() => 0);
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    this.updatePoses();
+    try {
+      return this.findLevelGroups();
+    } finally {
+      this.restore(now);
+    }
+  }
+
+  private findLevelGroups(): Set<number> {
+    const mech = this.mech;
+    const out = new Set<number>();
+    if (!mech.centers) return out;
+    const tied = new Set<number>([0]);
+    mech.roles.forEach((r, i) => {
+      if (r === 'air valve' || r === 'air cylinder' || r === 'air pump' || r === 'air junction') tied.add(mech.bodyOf[i]);
+    });
+    for (const g of mech.gears) tied.add(g.body);
+    for (const c of mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
+    for (const r of mech.rests ?? []) tied.add(r.body);
+    for (const t of mech.treads) tied.add(t.body);
+    const next = new Map<number, number[]>();
+    mech.joints.forEach((j, k) => {
+      next.set(j.bodyA, [...(next.get(j.bodyA) ?? []), k]);
+      next.set(j.bodyB, [...(next.get(j.bodyB) ?? []), k]);
+    });
+    const lineOf = (j: Joint) => ({ at: j.from.clone().applyMatrix4(this.poses[j.bodyA]), d: axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]) });
+    const onLine = (l: { at: Vector3; d: Vector3 }, j: Joint) => {
+      if (j.kind !== 'revolute') return false;
+      const o = lineOf(j);
+      if (Math.abs(o.d.dot(l.d)) < 0.99) return false;
+      const off = o.at.sub(l.at);
+      return off.sub(l.d.clone().multiplyScalar(off.dot(l.d))).length() < 1;
+    };
+    const balanced = (b: number, k: number) => {
+      const j = mech.joints[k];
+      const { at, d } = lineOf(j);
+      const off = mech.centers![b].clone().applyMatrix4(this.poses[b]).sub(at);
+      return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE;
+    };
+    mech.joints.forEach((joint) => {
+      if (joint.kind !== 'revolute') return;
+      const line = lineOf(joint);
+      if (upright(line.d)) return;
+      for (const start of [joint.bodyA, joint.bodyB]) {
+        if (tied.has(start) || out.has(start)) continue;
+        const members = new Set([start]);
+        const todo = [start];
+        const outer: number[] = [];
+        let free = true;
+        while (todo.length && free) {
+          const x = todo.pop()!;
+          for (const k of next.get(x) ?? []) {
+            const j = mech.joints[k];
+            const y = j.bodyA === x ? j.bodyB : j.bodyA;
+            if (members.has(y)) continue;
+            if (onLine(line, j)) {
+              outer.push(k);
+              continue;
+            }
+            if (tied.has(y) || members.size >= LEVEL_GROUP_MOST) {
+              free = false;
+              break;
+            }
+            members.add(y);
+            todo.push(y);
+          }
+        }
+        if (!free || members.size < 2) continue;
+        const outside = new Set(outer.map((k) => (members.has(mech.joints[k].bodyA) ? mech.joints[k].bodyB : mech.joints[k].bodyA)));
+        if (outside.size < 2) continue;
+        if (!outer.some((k) => { const m = members.has(mech.joints[k].bodyA) ? mech.joints[k].bodyA : mech.joints[k].bodyB; return balanced(m, k); })) continue;
+        // And a member off the line that spans two others of the group, as the 42024's beam spans its two
+        // pins: a part hanging from one member only (a round plate on a pin's end, as on the 9395's and
+        // the 9397's hinge pins) is the group's own decoration, carried as its member turns. Without this,
+        // the 9397's tipper, its hinge pin and three plates weighed against the frame, played at half its
+        // frame rate (14 frames a second where 29), and the 9395's winch came back further out of place.
+        const spans = [...members].some((m) => {
+          const c = mech.centers![m].clone().applyMatrix4(this.poses[m]).sub(line.at);
+          if (c.sub(line.d.clone().multiplyScalar(c.dot(line.d))).length() < BALANCE) return false;
+          const others = new Set((next.get(m) ?? []).map((k) => (mech.joints[k].bodyA === m ? mech.joints[k].bodyB : mech.joints[k].bodyA)).filter((y) => y !== m && members.has(y)));
+          return others.size >= 2;
+        });
+        if (!spans) continue;
+        for (const m of members) out.add(m);
+      }
+    });
+    return out;
+  }
+
   private findLeafBodies(): Pivots {
     // A body with a pneumatic part with a port (a valve, cylinder, pump or junction) is tied by its hoses
     // to the rest of the air system, whatever its joints say. Counted as free, the 42053 Volvo EW160E's
@@ -3492,10 +3595,12 @@ export class Kinematics {
     const tier: Tier = { cost: (z) => cands.map((j, k) => weight[k] * this.basisJointRate(z, j, basis, rateOf)), sparse: true };
     // Before that, the tiers that come before turning in the drag's own choice (see leastTiers): what's mounted
     // on the car, its steering, friction pins, the housing, a car on two tyres kept from turning, and a ground
-    // body kept from turning (see groundBody). The rule takes the place of the turning tiers only: else the 42123
-    // McLaren Senna GTR, on two of its tyres, slid and swung round on them, its drive train held, where rolling
-    // straight would turn it.
-    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 6);
+    // body kept from turning (see groundBody), and, in a ground wheel's drag, the tracks' twist. The rule takes
+    // the place of the turning tiers only: else the 42123 McLaren Senna GTR, on two of its tyres, slid and swung
+    // round on them, its drive train held, where rolling straight would turn it. Without the twist, the 42094
+    // Tracked Loader's sprocket drag held its other track's road wheel axle (p1204), which turns as that track
+    // rolls, and so turned on the spot about that track.
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 7);
     const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
     if (!z) return [];
     const c = Math.abs(rate(z));
@@ -7128,6 +7233,7 @@ export class Kinematics {
     const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
     const leaves = this.pivotLeaves ??= this.leafBodies();
     const grabbedGroup = leaves.groups.get(grabbed)?.root ?? -1;
+    const level = this.levelGrouped ??= this.levelGroups();
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -7139,6 +7245,13 @@ export class Kinematics {
       // pivot counts as it did before groups (see leaves).
       const group = leaves.groups.get(b);
       if (group && group.root !== grabbedGroup) return group.carrier;
+      // A body of a group bridging a level line (see levelGroups), against the frame, all of it: what the
+      // group is joined to turns on that line under it, and the group's own weight keeps it level. Its
+      // pins, balanced on the line, counted against what they turn in, and the beam between them against
+      // the frame, so the least turning swung the beam two thirds of the way round with the wheels: the
+      // 42024 Container Truck's long pins in its rear hubs, a beam across them, swung into the chassis
+      // beam p2 as the wheels turned, and its wheel and motor ways stopped.
+      if (level.has(b)) return 0;
       const j = this.mech.joints[link.joint];
       if (j.kind !== 'revolute') return 0;
       if (couplings.has(b)) return link.parent;
@@ -7238,7 +7351,43 @@ export class Kinematics {
     const { bodyA: dragA, bodyB: dragB } = this.mech.joints[joint];
     const rolls = this.contactTreads.some((i) => this.mech.treads[i].body === dragA || this.mech.treads[i].body === dragB);
     const groundTurning = (z: number[]) => (ground > 0 && !rolls ? [0, 1, 2].map((k) => dot(basis[6 * ground + k], z)) : []);
-    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    // In that drag, each track's twist on the ground: its contacts' sideways speeds, less their
+    // average, which is the track's middle's scrub (see tyres). A track skids sideways freely so that a
+    // model can turn on its tracks, and its middle's scrub is the only row that costs it; so turning on
+    // the spot about one track's middle cost nothing, where rolling the other, free track turned its
+    // sprocket and idlers against the frame (tier 4): the 42094 Tracked Loader, one sprocket turned two
+    // turns, turned 128 degrees on the spot and went 311 LDU, where it should roll straight. Its own
+    // tier, before tier 4, so that the drag rolls the free track rather than skid both round.
+    const twists = rolls ? this.trackTwistRows(basis) : [];
+    const twisting = (z: number[]) => twists.flatMap((rows) => {
+      const speeds = rows.map((row) => dot(row, z));
+      const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+      return speeds.map((v) => v - mean);
+    });
+    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+  }
+
+  // For each track with two or more contacts on the ground, each contact's sideways speed as a row in
+  // the tree basis's coordinates (sideways as tyres takes it, the track's first contact's axis setting
+  // the sign). See leastTiers' twisting.
+  private trackTwistRows(basis: number[][]): number[][][] {
+    const n = 6 * this.bodyCount;
+    const tracks = new Map<number, { axis: Vector3; rows: BodyRow[] }>();
+    for (const i of this.contactTreads) {
+      const tread = this.mech.treads[i];
+      if (tread.track === undefined) continue;
+      const p = this.contactPoint(i);
+      if (!p) continue;
+      const axis = tread.axis.clone().transformDirection(this.poses[tread.body]);
+      const first = tracks.get(tread.track)?.axis;
+      if (first && axis.dot(first) < 0) axis.negate();
+      const sideways = new Vector3().crossVectors(new Vector3().crossVectors(DOWN, axis).normalize(), DOWN).normalize();
+      const row = new BodyRow(n);
+      for (let k = 0; k < 3; k++) addPointVelocity(row, tread.body, p, k, sideways.getComponent(k));
+      if (!tracks.has(tread.track)) tracks.set(tread.track, { axis, rows: [] });
+      tracks.get(tread.track)!.rows.push(row);
+    }
+    return [...tracks.values()].filter((t) => t.rows.length > 1).map((t) => inBasis(t.rows, basis));
   }
 
   // The radius of the circle the frame's origin is driving round right now, Infinity when
