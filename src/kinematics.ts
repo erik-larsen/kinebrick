@@ -104,6 +104,9 @@ const LIFT = 0.05;
 // How far a steered tyre's contact may be from the upright axis it steers on, and still pivot on
 // the ground about it (see steeringPivot): a stud.
 const PIVOT_REACH = 20;
+// How far above the ground a tyre may hang, once its model has settled onto its footing, and still bear
+// as if on it (see bearHangingTyres): a tyre drawn as built, which the real model's play brings down.
+const HANGING_BEARS = 20;
 // How far loop closing may move any joint from where a step's motion had it going, as a
 // fraction of the step's largest joint turn, before the step counts as past a dead point (see
 // turnJoint). Steps short of one need a few percent at most.
@@ -736,6 +739,7 @@ export class Kinematics {
     this.findMounts();
     this.reset();
     this.settleFooting();
+    this.bearHangingTyres();
     // With centres (see onAxis), where each tyre touches the ground at the start is where it
     // touches with its centre on its axle's axis, so that settling doesn't move the car at once.
     if (this.options.centres) {
@@ -1104,6 +1108,49 @@ export class Kinematics {
   // a wheelie) is drawn standing on both, as the built model rests; the 42022 Hot Rod, on one rear
   // tyre (its others drawn 8 and 28 LDU up), tips onto its other rear tyre, then nose down onto
   // its fronts. The pose it settles in is where it starts, and where reset puts it.
+  // A tyre that still hangs above the ground once its model has settled onto its footing (see
+  // settleFooting), within HANGING_BEARS, on a body that has no complete footing of its own on the
+  // tyres it carries, bears as if it were on the ground: it gets a contact at its own lowest point,
+  // held at that height as every contact is (see contactHeights), with the rows a ground tyre has.
+  // Nothing is moved or drawn differently, and its rolling radius stays its own. The orchestrator's
+  // rule of 2026-12-17: the 8063 Tractor's front tyres (45982, radius 102.3) hang 16 LDU because its
+  // rear tyres (54120) are 118.4 on axles at the same height, as the booklet builds it, and the real
+  // tractor stands nose-down on all four, its hitch's pins taking the slack. Hanging, the tractor
+  // stood on its rear axle and the trailer's hitch and turned about the hitch: a ground wheel turned
+  // once turned it 60.7 degrees, its trailer's tyres scrubbing 955 LDU (5.7 degrees and 100 LDU
+  // bearing). The 42060 Roadwork Crew, standing on its arm's two small wheels with its own four 4 LDU
+  // up, and the 42044 Display Team Jet, its nose wheel 1.2 LDU up, tipped over when pushed (42.3 and
+  // 145.8 degrees, in Node; straight on, bearing). Only where the body carrying the tyre (the body its
+  // own turns on) lacks a complete footing on the tyres it carries: the 42114's rear unit stands on
+  // three of its four, the fourth 1.9 LDU up, and bearing too it jammed the unit (its push went 5 of
+  // 300 LDU). Not a track (its run's ends hang by design), and whatever settleFooting's bears test
+  // says: that test asks whether the model may be tipped onto a tyre, and this moves nothing (the
+  // 42044's nose tyre, which it says can't bear, is what stops the tip). Reach as built: 9 tyres of the
+  // 8063, 42060, 42044 and 9397 (npx tsx scripts/hanging-tyres.ts).
+  private bearHangingTyres() {
+    if (this.options.lifted) return;
+    const added: number[] = [];
+    const carrierOf = (k: number) => this.parentLink(this.mech.treads[k].body)?.parent ?? this.mech.treads[k].body;
+    this.mech.treads.forEach((t, i) => {
+      if (t.fixed || t.track !== undefined || this.contactTreads.includes(i)) return;
+      const ground = this.frameGrounds.get(this.frameOf[t.body]);
+      const p = this.contactPoint(i);
+      if (ground === undefined || !p) return;
+      const gap = ground - p.y; // LDraw's y points down
+      if (gap <= 0 || gap > HANGING_BEARS) return;
+      const carrier = carrierOf(i);
+      const carried = this.mech.treads.map((_, k) => k).filter((k) => carrierOf(k) === carrier);
+      const at = carried.filter((k) => this.contactTreads.includes(k) && !added.includes(k)).map((k) => this.contactPoint(k)).filter((q): q is Vector3 => q !== null);
+      if (at.length >= 3 && this.footingComplete(carried, at)) return;
+      this.contactHeights[i] = p.y;
+      this.contactTreads.push(i);
+      added.push(i);
+    });
+    this.hangingBears = added;
+  }
+  // The treads bearHangingTyres made contacts of.
+  hangingBears: number[] = [];
+
   private settleFooting() {
     if (this.options.lifted) return;
     const built = this.poses.map((pose) => pose.clone());
