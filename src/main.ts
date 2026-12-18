@@ -1464,6 +1464,7 @@ async function start() {
       at: new Vector3().setFromMatrixPosition(now[slider.part].matrix).applyMatrix4(kin.poses[0]),
       dir: slideDirection(now, table, slider).transformDirection(kin.poses[0]),
       position: sliderPosition(now, table, slider),
+      built: sliderPosition(startParts, table, slider),
       positions: slider.positions,
     };
   }

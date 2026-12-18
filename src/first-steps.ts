@@ -86,7 +86,11 @@ export function shiftOrTurnFirst(k: any, part: number, by: number, target: numbe
 export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number): Generator<void, boolean> {
   const slide = k.setup.slideOf?.(part);
   if (slide) {
-    const wanted = target !== null ? k.placeToward(part, target) : slide.position + by;
+    // `by` is counted from where the ring stood in the model as loaded (`built`), as the check and
+    // the sweep work every first step from the model as loaded, not from where the ring stands now:
+    // the 42039's functions 8 and 9 set one ring by 10 and by -10, and with the ring already slid
+    // (by hand, the card's own reset not due), the step landed in neutral or in the other gear.
+    const wanted = target !== null ? k.placeToward(part, target) : (slide.built ?? slide.position) + by;
     const nearest = slide.positions.reduce((best: number, p: number) => (Math.abs(p - wanted) < Math.abs(best - wanted) ? p : best));
     if (Math.abs(nearest - slide.position) < 1e-6) return false;
     // A ring a changeover catch holds: slid by hand in the viewer, it goes back where the catch's
