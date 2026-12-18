@@ -1,0 +1,48 @@
+{
+ "set": "8835-1",
+ "model": "models/8835-Forklift.mpd",
+ "bodies": 26,
+ "parts": 235,
+ "counts": {
+  "falls": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "worm": 1,
+  "chain's hook": 1
+ },
+ "falls": [
+  {
+   "key": "falls: p205 3700 on p205 3700 in p206 3705",
+   "kind": "falls",
+   "parts": [
+    "p205 3700",
+    "p218 4276b"
+   ],
+   "partCount": 2,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p205 3700",
+    "on": "p206 3705"
+   },
+   "way": [
+    -0.4,
+    0.92,
+    0
+   ],
+   "rate": 0.13,
+   "travel": 8,
+   "drop": 1.03,
+   "turned": 9.8,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?model=8835-Forklift&show=205,218&autospin=205,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}

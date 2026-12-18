@@ -1,0 +1,52 @@
+{
+ "set": "42072-1",
+ "model": "omr/42072-1 WHACK!.mpd",
+ "bodies": 7,
+ "parts": 134,
+ "counts": {
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 2,
+  "motor": 1,
+  "pin with friction read as free": 1
+ },
+ "falls": [
+  {
+   "key": "settles: p49 32140 on p49 32140 in p40 44294",
+   "kind": "settles",
+   "parts": [
+    "p49 32140",
+    "p50 6558",
+    "p51 18654"
+   ],
+   "partCount": 4,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p49 32140",
+    "on": "p40 44294"
+   },
+   "way": [
+    0,
+    0.56,
+    -0.83
+   ],
+   "rate": 0.07,
+   "travel": 4,
+   "drop": 0.25,
+   "turned": 3.9,
+   "asOne": 1,
+   "stopped": {
+    "after": 5,
+    "by": "p48 32054 and p49 32140"
+   },
+   "link": "http://localhost:5174/?file=omr/42072-1+WHACK!.mpd&show=49,50,51,52&autospin=49,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}

@@ -1,0 +1,89 @@
+{
+ "set": "8880-1",
+ "model": "models/8880-Super Car.mpd",
+ "bodies": 126,
+ "parts": 1419,
+ "counts": {
+  "rests": 4,
+  "settles": 2
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "spring": 8,
+  "universal joint's middle": 10,
+  "coupling's middle": 10
+ },
+ "falls": [
+  {
+   "key": "settles: p928 4263 on p928 4263 in p934 6553",
+   "kind": "settles",
+   "parts": [
+    "p928 4263",
+    "p929 4070",
+    "p930 4070"
+   ],
+   "partCount": 8,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p928 4263",
+    "on": "p934 6553"
+   },
+   "way": [
+    0.2,
+    0.69,
+    0.69
+   ],
+   "rate": 0.28,
+   "travel": 2,
+   "drop": 0.56,
+   "turned": 1.4,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p936 3020 and p842 3702"
+   },
+   "link": "http://localhost:5174/?model=8880-Super+Car&show=928,929,930,931,932,933,936,937&autospin=928,paused",
+   "sort": {
+    "as": "right as built",
+    "why": "a pop-up headlamp pod: it turns 1.4 degrees and lies on the brick under it"
+   }
+  },
+  {
+   "key": "settles: p938 4263 on p938 4263 in p944 6553",
+   "kind": "settles",
+   "parts": [
+    "p938 4263",
+    "p939 4070",
+    "p940 4070"
+   ],
+   "partCount": 8,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p938 4263",
+    "on": "p944 6553"
+   },
+   "way": [
+    -0.2,
+    0.69,
+    0.69
+   ],
+   "rate": 0.28,
+   "travel": 2,
+   "drop": 0.56,
+   "turned": 1.4,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p946 3020 and p837 3702"
+   },
+   "link": "http://localhost:5174/?model=8880-Super+Car&show=938,939,940,941,942,943,946,947&autospin=938,paused",
+   "sort": {
+    "as": "right as built",
+    "why": "a pop-up headlamp pod: it turns 1.4 degrees and lies on the brick under it"
+   }
+  }
+ ],
+ "apart": []
+}

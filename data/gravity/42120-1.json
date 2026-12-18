@@ -1,0 +1,51 @@
+{
+ "set": "42120-1",
+ "model": "omr/42120-1 Rescue Hovercraft.mpd",
+ "bodies": 72,
+ "parts": 968,
+ "counts": {
+  "the model settles": 1
+ },
+ "holds": {
+  "tread on the ground": 2,
+  "pin with friction read as free": 45
+ },
+ "falls": [
+  {
+   "key": "the model settles: p0 4519 on p107 32449 in p111 32556",
+   "kind": "the model settles",
+   "parts": [
+    "p0 4519",
+    "p1 42120 - 65304",
+    "p2 42120 - 65304"
+   ],
+   "partCount": 962,
+   "bodies": 68,
+   "joint": {
+    "kind": "revolute",
+    "part": "p107 32449",
+    "on": "p111 32556"
+   },
+   "way": [
+    0,
+    0.85,
+    0.53
+   ],
+   "rate": 0.22,
+   "travel": 3,
+   "drop": 0.65,
+   "turned": 0.4,
+   "asOne": 68,
+   "stopped": {
+    "after": 4,
+    "by": "the ground under p53 2815"
+   },
+   "link": "http://localhost:5174/?file=omr/42120-1+Rescue+Hovercraft.mpd&show=53&autospin=53,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "the model as a whole comes down 0.65 LDU, stopped by the ground under p53 2815: tyres drawn above the ground (the solver owner's scan knows the 42060 and the 42044)"
+   }
+  }
+ ],
+ "apart": []
+}

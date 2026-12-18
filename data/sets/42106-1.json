@@ -35,6 +35,7 @@
         ]
       },
       {
+        "name": "Free wheels: truck",
         "does": "The truck's four wheels roll freely; there's no drive. The two rear wheels turn together on one axle; each front wheel turns on its own short axle in its steering knuckle.",
         "mechanisms": [
           "free-wheels"
@@ -82,6 +83,7 @@
         "note": "inferred: which of the trailer's parts are the legs, from their place under its front (body of p2084, p2089, p2095); the book doesn't show how the gear drives them"
       },
       {
+        "name": "Free wheels: trailer",
         "does": "The trailer's two wheels roll freely together on one axle line.",
         "mechanisms": [
           "free-wheels"
@@ -120,6 +122,7 @@
         "skip": "a spring motor only matters under force"
       },
       {
+        "name": "Free wheels: bike",
         "does": "The bike's front wheel rolls freely on its axle in the fork.",
         "mechanisms": [
           "free-wheels"
@@ -157,10 +160,11 @@
     ]
   },
   "generated": {
-    "commit": "154113e05",
+    "commit": "6494a0cba",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-18",
-    "seconds": 11,
+    "seconds": 7,
     "counts": {
       "works": 8,
       "skipped": 1,
@@ -273,7 +277,7 @@
             1.02
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -391,7 +395,7 @@
           [],
           []
         ],
-        "seconds": 4.4
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -457,7 +461,7 @@
             0.59
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -487,7 +491,7 @@
             ],
             "p2136 55982": [
               0,
-              1.94e-11
+              1.93e-11
             ]
           }
         ],
@@ -549,7 +553,7 @@
             "for": "p2085 32270"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -615,7 +619,7 @@
           [],
           []
         ],
-        "seconds": 2.2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -629,27 +633,27 @@
           {
             "p2190 94925": [
               1,
-              1.61e-12
+              1.48e-12
             ],
             "p2193 18946": [
               1,
-              1.47e-12
+              1.76e-12
             ],
             "p2189 94925": [
               1,
-              1.41e-12
+              1.31e-12
             ],
             "p2188 55013": [
               1,
-              1.19e-12
+              1.1e-12
             ],
             "p2178 12799": [
               0,
-              6.23e-13
+              6.26e-13
             ],
             "p2222 56145": [
               0,
-              5.16e-13
+              5.38e-13
             ]
           }
         ],
@@ -677,7 +681,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -718,7 +722,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "not checked",
@@ -826,16 +830,16 @@
             0
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       }
     ],
-    "peak": 772,
+    "peak": 778,
     "replay": {
-      "code": "eca64f4b7e25e1cf7a1c81d598632e2c6887462491c442e249e3f2ddad5536aa",
+      "code": "e3e495d0e77e4aceda1f08a7bb584ac585be7e9f50a8ae780a25c157e3d4cc7a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "da92244053dbd477155ee6d2753b70118f070cd0c460fdb33cdeda0923f73d88"
+      "readings": "cf85ffe43a29c4d55ec52bf304440a71219df3dde89bc35bc838295940798206"
     }
   }
 }

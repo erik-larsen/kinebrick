@@ -1,0 +1,56 @@
+{
+ "set": "42075-1",
+ "model": "omr/42075-1 First Responder.mpd",
+ "bodies": 73,
+ "parts": 516,
+ "counts": {
+  "slight": 9,
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "spring": 1,
+  "string's drum": 1,
+  "pin with friction read as free": 42,
+  "universal joint's middle": 1,
+  "coupling's middle": 1
+ },
+ "falls": [
+  {
+   "key": "settles: p183 11214 on p182 87082 in p175 32278",
+   "kind": "settles",
+   "parts": [
+    "p183 11214",
+    "p184 59443",
+    "p186 3737"
+   ],
+   "partCount": 9,
+   "bodies": 4,
+   "joint": {
+    "kind": "revolute",
+    "part": "p182 87082",
+    "on": "p175 32278"
+   },
+   "way": [
+    0,
+    1,
+    0.05
+   ],
+   "rate": 0.48,
+   "travel": 5,
+   "drop": 2.38,
+   "turned": 1.1,
+   "asOne": 4,
+   "stopped": {
+    "after": 6,
+    "by": "p175 32278 and p189 4032b"
+   },
+   "link": "http://localhost:5174/?file=omr/42075-1+First+Responder.mpd&show=183,184,186,187,188,189,190,182,185&autospin=182,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}
