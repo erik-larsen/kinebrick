@@ -20,6 +20,7 @@
  },
  "falls": [
   {
+   "key": "settles: p313 6536 on p300 32556 in p312 60483",
    "kind": "settles",
    "parts": [
     "p313 6536",
@@ -46,9 +47,14 @@
     "after": 6,
     "by": "p78 60483 and p314 3705"
    },
-   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=313,314,300&autospin=300,paused"
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=313,314,300&autospin=300,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
   },
   {
+   "key": "settles: p319 6536 on p318 32556 in p317 60483",
    "kind": "settles",
    "parts": [
     "p319 6536",
@@ -75,9 +81,14 @@
     "after": 6,
     "by": "p91 60483 and p320 3705"
    },
-   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=319,320,318&autospin=318,paused"
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=319,320,318&autospin=318,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
   },
   {
+   "key": "falls: p1388 32271 on p1393 3749 in p1278 41239",
    "kind": "falls",
    "parts": [
     "p1388 32271",
@@ -102,34 +113,14 @@
    "turned": 1.8,
    "asOne": 7,
    "stopped": null,
-   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=1388,1392,1393,1389,1391,1394,1386,1387,1390,1395,1396,1397,1398&autospin=1393,paused"
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=1388,1392,1393,1389,1391,1394,1386,1387,1390,1395,1396,1397,1398&autospin=1393,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p1397 32054 and hole of p1465 32524 lie the same way, 1.7 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
   },
   {
-   "kind": "geared",
-   "parts": [
-    "p1039 32140"
-   ],
-   "partCount": 7,
-   "bodies": 5,
-   "joint": {
-    "kind": "revolute",
-    "part": "p1039 32140",
-    "on": "p1037 87083"
-   },
-   "way": [
-    -0.86,
-    0.51,
-    0
-   ],
-   "rate": 0.12,
-   "travel": 8,
-   "drop": 0.98,
-   "turned": 3.5,
-   "asOne": 1,
-   "stopped": null,
-   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=1039,1042,1043,457,1040,1044,1045&autospin=1039,paused"
-  },
-  {
+   "key": "the model settles: p163 40490 on p34 32556 in p36 42610",
    "kind": "the model settles",
    "parts": [
     "p163 40490",
@@ -154,7 +145,39 @@
    "turned": 0.3,
    "asOne": 332,
    "stopped": null,
-   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=163,164,167,168,1074,1075,1076,1077,1078,1079,1080,1081,1082,1083,1084,1085,1086,1089,1090,1091,1092,1093,1094,1095,1096,1097,1099,1100,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1164,1171,1172,1173,1174,1175,1176,1181,1182,1183,1184,1185,1186,1187,1190,1191,1203,1205,1206,1207,1208,1226,1229,1230,1231,1232,0,1,2,3,4,5,6,7,8,14,15&autospin=34,paused"
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=163,164,167,168,1074,1075,1076,1077,1078,1079,1080,1081,1082,1083,1084,1085,1086,1089,1090,1091,1092,1093,1094,1095,1096,1097,1099,1100,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1164,1171,1172,1173,1174,1175,1176,1181,1182,1183,1184,1185,1186,1187,1190,1191,1203,1205,1206,1207,1208,1226,1229,1230,1231,1232,0,1,2,3,4,5,6,7,8,14,15&autospin=34,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "the model as a whole comes down 2.13 LDU, stopped by nothing within the trial: tyres drawn above the ground (the solver owner's scan knows the 42060 and the 42044)"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "geared: p1039 32140 on p1039 32140 in p1037 87083",
+   "kind": "geared",
+   "parts": [
+    "p1039 32140"
+   ],
+   "partCount": 7,
+   "bodies": 5,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1039 32140",
+    "on": "p1037 87083"
+   },
+   "way": [
+    -0.86,
+    0.51,
+    0
+   ],
+   "rate": 0.12,
+   "travel": 8,
+   "drop": 0.98,
+   "turned": 3.5,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=1039,1042,1043,457,1040,1044,1045&autospin=1039,paused"
   }
  ]
 }

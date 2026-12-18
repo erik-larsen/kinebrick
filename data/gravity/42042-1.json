@@ -1,0 +1,91 @@
+{
+ "set": "42042-1",
+ "model": "omr/42042-1 Crawler Crane.mpd",
+ "bodies": 243,
+ "parts": 1401,
+ "counts": {
+  "falls": 1,
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 5,
+  "motor": 1,
+  "stiff joint": 8,
+  "selector's catch": 2,
+  "worm": 2,
+  "screw": 1,
+  "pin with friction read as free": 156,
+  "universal joint's middle": 1,
+  "coupling's middle": 1
+ },
+ "falls": [
+  {
+   "key": "falls: p1196 32278 on p906 44294 in p480 32278",
+   "kind": "falls",
+   "parts": [
+    "p1196 32278",
+    "p1197 2780",
+    "p1198 6629"
+   ],
+   "partCount": 277,
+   "bodies": 100,
+   "joint": {
+    "kind": "revolute",
+    "part": "p906 44294",
+    "on": "p480 32278"
+   },
+   "way": [
+    0,
+    0.86,
+    -0.51
+   ],
+   "rate": 0.08,
+   "travel": 8,
+   "drop": 0.6,
+   "turned": 0.1,
+   "asOne": 59,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42042-1+Crawler+Crane.mpd&show=1196,1197,1198,1199,1200,1201,1202,1207,1208,1209,1210,1211,1212,1213,1214,1215,1216,1217,1218,1219,1220,1221,1222,1223,1224,1225,1226,1227,1228,1229,1230,1231,1232,1233,1337,1339,1340,1353,906,907,908,909,910,913,914,915,924,1138,1139,1140,1141,1142,1143,1144,1160,1161,1162,1163,1164,1165,1191,1365,1366,1367,1368,1370,1371,1372,1373,1375,1376,1377,1378,1380,1381,1382,1383,1388,1389,1327&autospin=906,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (277 parts in 100 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  },
+  {
+   "key": "settles: p964 4274 on p964 4274 in p963 32126",
+   "kind": "settles",
+   "parts": [
+    "p964 4274",
+    "p965 32126",
+    "p966 3707"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p964 4274",
+    "on": "p963 32126"
+   },
+   "way": [
+    0,
+    1,
+    0
+   ],
+   "rate": 0.31,
+   "travel": 4,
+   "drop": 1.22,
+   "turned": 1.3,
+   "asOne": 1,
+   "stopped": {
+    "after": 5,
+    "by": "p966 3707 and p969 4519"
+   },
+   "link": "http://localhost:5174/?file=omr/42042-1+Crawler+Crane.mpd&show=964,965,966&autospin=964,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p966 3707 and hole of p971 32039 lie the same way, 2.0 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  }
+ ],
+ "apart": []
+}

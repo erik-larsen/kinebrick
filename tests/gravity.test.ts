@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { gravityFalls } from '../scripts/gravity-fall.ts';
+import { compare } from '../scripts/gravity.ts';
 import { loadModel, readParts } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
 import type { Joint, Mechanism } from '../src/mechanism.ts';
@@ -60,6 +61,21 @@ describe('the gravity trial on a hinge made by hand', () => {
     const found = gravityFalls(mech, parts, null);
     expect(found.falls).toEqual([]);
     expect(found.holds).toEqual({ 'stiff joint': 1 });
+  });
+});
+
+describe("a run against the set's stored lines", () => {
+  it('names the lines that are new and those that are gone, by key', () => {
+    const stored = [{ key: 'falls: p1 a on p2 b in p3 c' }, { key: 'settles: p4 d on nothing' }];
+    const now = [{ key: 'falls: p1 a on p2 b in p3 c' }, { key: 'tips: p9 e on p8 f in p7 g' }];
+    const { fresh, gone } = compare(stored, now);
+    expect([...fresh]).toEqual(['tips: p9 e on p8 f in p7 g']);
+    expect(gone).toEqual(['settles: p4 d on nothing']);
+  });
+
+  it('takes every line as new where the stored file has none, or lines without keys', () => {
+    expect(compare([], [{ key: 'a' }]).fresh.size).toBe(1);
+    expect(compare([{}], [{ key: 'a' }])).toEqual({ fresh: new Set(['a']), gone: [] });
   });
 });
 

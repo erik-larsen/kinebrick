@@ -1,0 +1,86 @@
+{
+ "set": "42006-1",
+ "model": "omr/42006-1 Excavator.mpd",
+ "bodies": 123,
+ "parts": 768,
+ "counts": {
+  "slight": 11,
+  "settles": 1,
+  "falls": 1
+ },
+ "holds": {
+  "tread on the ground": 6,
+  "stiff joint": 7,
+  "selector's catch": 2,
+  "screw": 3,
+  "pin with friction read as free": 49,
+  "universal joint's middle": 2,
+  "coupling's middle": 4
+ },
+ "falls": [
+  {
+   "key": "settles: p471 41239 on p471 41239 in p469 32073",
+   "kind": "settles",
+   "parts": [
+    "p471 41239"
+   ],
+   "partCount": 2,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p471 41239",
+    "on": "p469 32073"
+   },
+   "way": [
+    0,
+    0.38,
+    -0.92
+   ],
+   "rate": 0.2,
+   "travel": 3,
+   "drop": 0.59,
+   "turned": 0.7,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p393 92906 and p471 41239"
+   },
+   "link": "http://localhost:5174/?file=omr/42006-1+Excavator.mpd&show=471,472&autospin=471,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p473 4519 and hole of p471 41239 lie the same way, 3.0 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  },
+  {
+   "key": "falls: p474 41239 on p474 41239 in p473 4519",
+   "kind": "falls",
+   "parts": [
+    "p474 41239"
+   ],
+   "partCount": 1,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p474 41239",
+    "on": "p473 4519"
+   },
+   "way": [
+    0,
+    0.38,
+    -0.92
+   ],
+   "rate": 0.18,
+   "travel": 8,
+   "drop": 1.53,
+   "turned": 1.8,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42006-1+Excavator.mpd&show=474&autospin=474,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p472 87082 and hole of p474 41239 lie the same way, 3.0 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  }
+ ],
+ "apart": []
+}

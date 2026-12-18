@@ -1,0 +1,50 @@
+{
+ "set": "8024-1",
+ "model": "models/8024-Universal Set.mpd",
+ "bodies": 22,
+ "parts": 261,
+ "counts": {
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4
+ },
+ "falls": [
+  {
+   "key": "settles: p149 3701 on p150 3701 in p140 3706",
+   "kind": "settles",
+   "parts": [
+    "p149 3701",
+    "p150 3701",
+    "p230 3021"
+   ],
+   "partCount": 14,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p150 3701",
+    "on": "p140 3706"
+   },
+   "way": [
+    0,
+    0.94,
+    0.35
+   ],
+   "rate": 0.36,
+   "travel": 2,
+   "drop": 0.73,
+   "turned": 0.6,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p50 3023 and p234 3738"
+   },
+   "link": "http://localhost:5174/?model=8024-Universal+Set&show=149,150,230,231,232,233,234,235,236,237,238,146,147,148&autospin=150,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}

@@ -1,0 +1,88 @@
+{
+ "set": "42111-1",
+ "model": "omr/42111-1 Dom's Dodge Charger.mpd",
+ "bodies": 150,
+ "parts": 1080,
+ "counts": {
+  "slight": 6,
+  "settles": 1,
+  "falls": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "spring": 4,
+  "pin with friction read as free": 70,
+  "universal joint's middle": 1,
+  "coupling's middle": 1
+ },
+ "falls": [
+  {
+   "key": "settles: p781 32009 on p781 32009 in p785 3705",
+   "kind": "settles",
+   "parts": [
+    "p781 32009",
+    "p782 2780",
+    "p783 2780"
+   ],
+   "partCount": 4,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p781 32009",
+    "on": "p785 3705"
+   },
+   "way": [
+    0,
+    0.99,
+    0.13
+   ],
+   "rate": 0.35,
+   "travel": 5,
+   "drop": 1.76,
+   "turned": 1.8,
+   "asOne": 1,
+   "stopped": {
+    "after": 6,
+    "by": "p206 2780 and p784 32009"
+   },
+   "link": "http://localhost:5174/?file=omr/42111-1+Dom's+Dodge+Charger.mpd&show=781,782,783,784&autospin=781,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "falls: p951 87994 on p953 48729b in p905 26287",
+   "kind": "falls",
+   "parts": [
+    "p951 87994",
+    "p952 23443",
+    "p953 48729b"
+   ],
+   "partCount": 6,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p953 48729b",
+    "on": "p905 26287"
+   },
+   "way": [
+    0,
+    0.79,
+    0.61
+   ],
+   "rate": 0.16,
+   "travel": 8,
+   "drop": 1.23,
+   "turned": 5.8,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42111-1+Dom's+Dodge+Charger.mpd&show=951,952,953,956,957,958&autospin=953,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}

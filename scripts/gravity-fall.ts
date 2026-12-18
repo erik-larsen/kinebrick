@@ -24,7 +24,8 @@
 // 4. The group is then moved along that motion in small steps, and after each step the collision
 //    test is asked, also of the pairs of parts that touch as built (which the viewer's test leaves
 //    out), and the ground. A group stopped within REST of travel lies on something: it is held.
-//    A hook block that only swings under its string is not listed either.
+//    A hook block that only swings under its string is not listed either, nor is a small body
+//    on one joint that a string's end is tied to.
 // 5. A group that falls only while a rubber band or a hose is taken as slack, or only by turning a
 //    gear train, goes in a list of its own.
 // 6. Last, the model as a whole: in 1 to 5 the frame is held, so a model drawn with some tyres above
@@ -238,6 +239,15 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
   }
   for (const l of mech.loops) for (const h of l.hooks ?? []) hold("chain's hook", holdJoint(h.joint));
 
+  // The same for every coupling the reading made (a universal joint, a grooved ball in a wheel hub's
+  // socket, whose turning alone it ties): the two shafts stay together at its middle. A half shaft
+  // between two of them is otherwise held nowhere, or by one end only.
+  for (const c of mech.couplings) {
+    if (c.bodyA === c.bodyB) continue;
+    const at = c.center.clone().applyMatrix4(kin.poses[c.bodyA]);
+    hold("coupling's middle", [0, 1, 2].map((k) => (m: number[]) => kin.pointVelocity(m, c.bodyA, at).sub(kin.pointVelocity(m, c.bodyB, at)).getComponent(k)));
+  }
+
   // Taken as slack at first, then held: each rubber band's bodies welded to each other, and the
   // bodies each hose (a flexible part, a pneumatic hose, a path that is neither loop nor string)
   // joins. A group that falls only until these hold goes in the list "band or hose".
@@ -334,7 +344,11 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
   // What hangs on a string: each string's hook, and every body joined to nothing but such bodies
   // (the rest of a hook block). A group of these alone only swings to plumb under its pulley: the
   // string carries it, so it is not listed.
-  const hanging = new Set(mech.strings.flatMap((s) => (s.hook ? [s.hook.body] : [])));
+  // And the body a string's end is tied to, where that is a small body of its own on one joint (the
+  // cross block at the 8258's boom tip): the string's pull holds it.
+  const jointsOf = (b: number) => mech.joints.filter((j) => j.bodyA === b || j.bodyB === b).length;
+  const tiedTo = mech.strings.flatMap((s) => [s.end.body, ...(s.start ? [s.start.body] : [])]).filter((b) => !kin.frames.includes(b) && jointsOf(b) === 1);
+  const hanging = new Set([...mech.strings.flatMap((s) => (s.hook ? [s.hook.body] : [])), ...tiedTo]);
   for (let grew = hanging.size > 0; grew; ) {
     grew = false;
     for (let b = 1; b < n; b++) {
@@ -505,8 +519,11 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
   const falls: Fall[] = [];
   const already = new Set<number>();
   for (const [motions, kind] of [[level2, 'falls'], [level1, 'geared'], [level0, 'band or hose']] as [number[][], Kind][]) {
+    const before = unlisted.length;
     const found = fallsOf(motions, kind, already);
     for (const f of found) for (const b of f.bodies) already.add(b);
+    // What was left off for a reason that holds at every level is not asked again, nor counted twice.
+    for (const u of unlisted.slice(before)) if (u.why !== 'slight') for (const b of u.bodies) already.add(b);
     falls.push(...found);
   }
   // The model as a whole (see 6 at the top). Every group with a way down of its own, listed or
