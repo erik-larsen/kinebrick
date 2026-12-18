@@ -2375,6 +2375,14 @@ export class Kinematics {
         if (this.parentJoint[parent] < 0 || this.drag.held.has(parent) || this.frozen.has(parent)) this.drag.held.add(body);
       }
       if (this.options.reach) this.drag.outOfReach = this.outOfReach(grabbed);
+      // A drag that rolls the model and keeps its steering (see leastTiers) holds the steering's
+      // input still: the user set the steering, and a roll must not turn it back (the orchestrator's
+      // ruling of 2026-12-18). Where the drag can't go so, they're let go, as before. See steeringInput.
+      if (this.contactTreads.length > 0 && !this.options.lifted && this.dragRolls()) {
+        const input = this.steeringInput(grabbed).filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+        for (const b of input) this.drag.held.add(b);
+        if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
+      }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
       // it still anyway.
@@ -2458,6 +2466,39 @@ export class Kinematics {
       this.holdRootsCarried(stillPossible);
     }
     return wormLocked;
+  }
+
+  // The steering's input, for a drag of `grabbed` that keeps the steering (see leastTiers: its gears
+  // reach no steering body): the bodies tied by gears, universal joints or chains to a steering body
+  // (see steeringBodies) or to a body one joint from one (a rack hung on a knuckle, a tie rod's rack),
+  // and the input of a linear actuator whose piston is one of those. Not a steering body itself (the
+  // tiers keep those), not a body with a tyre, not a frame, and nothing tied to `grabbed`'s own gears.
+  // The 8849 Tractor's front axle rocks on its steering shaft (b11), whose pinions slide the rack on
+  // its tie rod: the shaft turning with the axle is a steering motion that moves neither knuckle against
+  // the axle, so the tiers, which keep the knuckles, didn't see it; least scrub took it into the roll,
+  // and the steering, set to 1.5, went back to 0.66 over 150 steps of a rear wheel.
+  steeringInput(grabbed: number): number[] {
+    const steering = this.steeringBodies();
+    const driven = this.gearedTo(grabbed, true);
+    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    const tyred = new Set(this.mech.treads.map((t) => t.body));
+    const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b);
+    const seeds = new Set(steering);
+    for (const j of this.mech.joints) {
+      if (steering.has(j.bodyA) && !out(j.bodyB)) seeds.add(j.bodyB);
+      if (steering.has(j.bodyB) && !out(j.bodyA)) seeds.add(j.bodyA);
+    }
+    const input = new Set<number>();
+    const tie = (b: number) => {
+      const tied = this.gearedTo(b, true);
+      if (tied.size > 1) for (const t of tied) if (!out(t)) input.add(t);
+    };
+    for (const b of seeds) tie(b);
+    for (const screw of this.mech.screws ?? []) if (seeds.has(screw.piston) && !out(screw.input)) {
+      input.add(screw.input);
+      tie(screw.input);
+    }
+    return [...input].filter((b) => this.parentJoint[b] >= 0);
   }
 
   // A press's question (see holdWhatTheDragDoesntNeed), its answers kept for the press: asked again
