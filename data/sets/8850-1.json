@@ -127,16 +127,14 @@
     ]
   },
   "generated": {
-    "commit": "9906ad42c",
+    "commit": "6542d8c23",
     "freeParts": "wheels",
-    "date": "2026-12-17",
-    "seconds": 8,
+    "date": "2026-12-18",
+    "seconds": 6,
     "counts": {
-      "works": 5,
+      "works": 2,
       "pivoted": 1,
-      "not back": 4,
-      "moved whole": 4,
-      "partly": 1,
+      "partly": 4,
       "no": 2
     },
     "loose": [],
@@ -147,7 +145,19 @@
         "v6-piston-onto-its-rod-246",
         "v6-piston-onto-its-rod-249",
         "v6-rod-onto-its-bore-242",
-        "v6-piston-onto-its-rod-242"
+        "v6-piston-onto-its-rod-242",
+        "crank-p240-onto-the-axle",
+        "crank-p243-onto-the-axle",
+        "crank-pin-p244-onto-the-axle",
+        "crank-p247-onto-the-axle",
+        "crank-p248-onto-the-axle",
+        "end-axle-p251-onto-the-axle",
+        "rod-p241-with-its-pin",
+        "rod-p245-with-its-pin",
+        "rod-p246-with-its-pin",
+        "rod-p249-with-its-pin",
+        "rod-p250-with-its-pin",
+        "v6-piston-onto-its-rod-250"
       ],
       "refused": []
     },
@@ -164,7 +174,7 @@
           {
             "p33 4261 against p0 3702": [
               0.256,
-              6.05e-32
+              0
             ],
             "p29 4261 against p0 3702": [
               0.256,
@@ -232,50 +242,50 @@
         "seconds": 0.4
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.27,
+            -0.07
           ],
           [
-            1.5,
-            -1.5
+            0.27,
+            -0.07
           ]
         ],
         "rates": [
           {
             "p76 73071 against p0 3702": [
               1,
-              2.78e-13
+              4.54e-13
             ]
           },
           {
             "p76 73071 against p0 3702": [
               1,
-              4.82e-13
+              4.26e-13
             ]
           }
         ],
         "back": [
           [
             [
-              0.03,
-              1.56
+              0,
+              0.13
             ],
             [
-              0.03,
-              1.56
+              0,
+              0.01
             ]
           ],
           [
             [
-              0.03,
-              1.56
+              0,
+              0.13
             ],
             [
-              0.03,
-              1.56
+              0,
+              0.01
             ]
           ]
         ],
@@ -283,26 +293,33 @@
           [
             [
               0,
-              1.56
+              0.13
             ],
             [
               0,
-              1.56
+              0.01
             ]
           ],
           [
             [
               0,
-              1.56
+              0.13
             ],
             [
               0,
-              1.56
+              0.01
             ]
           ]
         ],
-        "strayed": [
-          "p92 3647"
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
         ],
         "movedBy": [
           [
@@ -312,60 +329,91 @@
             "p76 73071 against p0 3702"
           ]
         ],
-        "seconds": 0.9
+        "cause": "stopped-endless",
+        "detail": "p346 4266: p248 2853 against p305 3710",
+        "collisionStops": [
+          [
+            0,
+            1,
+            248,
+            305,
+            0.27,
+            0.27
+          ],
+          [
+            0,
+            -1,
+            248,
+            294,
+            0.07,
+            0.07
+          ],
+          [
+            1,
+            1,
+            248,
+            305,
+            0.27,
+            0.27
+          ],
+          [
+            1,
+            -1,
+            248,
+            294,
+            0.07,
+            0.07
+          ]
+        ],
+        "seconds": 0.7
       },
       {
         "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.27,
+            -0.07
           ]
-        ],
-        "still": [
-          "p240 2853 against p0 3702",
-          "p252 2851 against p0 3702",
-          "p255 2851 against p0 3702"
         ],
         "rates": [
           {
             "p21 3708 against p0 3702": [
               2,
-              3.27e-14
+              6.56e-15
             ],
             "p264 4019 against p0 3702": [
               2,
-              3.32e-14
+              1.31e-14
             ],
             "p240 2853 against p0 3702": [
-              0,
-              0
+              2,
+              1.31e-14
             ],
             "p252 2851 against p0 3702": [
               0,
-              9.47e-15
+              5.3
             ],
             "p255 2851 against p0 3702": [
               0,
-              2.37e-15
+              18.1
             ]
           }
         ],
         "expected": [
           {
-            "p252 2851 against p0 3702": 0,
-            "p255 2851 against p0 3702": 0
+            "p252 2851 against p0 3702": 5.3,
+            "p255 2851 against p0 3702": 18.1
           }
         ],
         "back": [
           [
             [
-              0.03,
-              1.56
+              0,
+              0.13
             ],
             [
-              0.03,
-              1.56
+              0,
+              0.01
             ]
           ]
         ],
@@ -373,49 +421,67 @@
           [
             [
               0,
-              1.56
+              0.13
             ],
             [
               0,
-              1.56
+              0.01
             ]
           ]
         ],
-        "strayed": [
-          "p92 3647"
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "judged": [
-          0
+        "cause": "stopped-endless",
+        "detail": "p346 4266: p248 2853 against p305 3710",
+        "collisionStops": [
+          [
+            0,
+            1,
+            248,
+            305,
+            0.27,
+            0.27
+          ],
+          [
+            0,
+            -1,
+            248,
+            294,
+            0.07,
+            0.07
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p240 2853 against p0 3702",
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.27,
+            -0.1
           ]
         ],
         "rates": [
           {
             "p94 3737 against p0 3702": [
-              6.03,
-              3.39e-14
+              6.4,
+              2.51e-13
             ]
           }
         ],
         "back": [
           [
             [
-              0.03,
-              1.56
+              0,
+              0.13
             ],
             [
-              0.03,
-              1.56
+              0,
+              0.01
             ]
           ]
         ],
@@ -423,29 +489,52 @@
           [
             [
               0,
-              1.56
+              0.13
             ],
             [
               0,
-              1.56
+              0.01
             ]
           ]
         ],
-        "strayed": [
-          "p92 3647"
-        ],
-        "seconds": 0.5
-      },
-      {
-        "result": "works",
-        "turned": [
+        "stop": [
           [
-            1.5,
-            -1.5
+            "limit",
+            "limit"
+          ]
+        ],
+        "cause": "stopped-endless",
+        "detail": "p346 4266: p248 2853 against p305 3710",
+        "collisionStops": [
+          [
+            0,
+            1,
+            248,
+            305,
+            0.27,
+            0.27
           ],
           [
-            1.5,
-            -1.5
+            0,
+            -1,
+            248,
+            294,
+            0.1,
+            0.1
+          ]
+        ],
+        "seconds": 0.3
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            0.27,
+            -0.07
+          ],
+          [
+            0.27,
+            -0.07
           ]
         ],
         "rates": [
@@ -455,22 +544,22 @@
         "back": [
           [
             [
-              0.03,
-              1.56
+              0,
+              0.13
             ],
             [
-              0.03,
-              1.56
+              0,
+              0.01
             ]
           ],
           [
             [
-              0.03,
-              1.56
+              0,
+              0.13
             ],
             [
-              0.03,
-              1.56
+              0,
+              0.01
             ]
           ]
         ],
@@ -478,32 +567,75 @@
           [
             [
               0,
-              1.56
+              0.13
             ],
             [
               0,
-              1.56
+              0.01
             ]
           ],
           [
             [
               0,
-              1.56
+              0.13
             ],
             [
               0,
-              1.56
+              0.01
             ]
           ]
         ],
-        "strayed": [
-          "p92 3647"
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
         ],
         "movedBy": [
           [],
           []
         ],
-        "seconds": 0.8
+        "cause": "stopped-endless",
+        "detail": "p342 4266: p248 2853 against p305 3710",
+        "collisionStops": [
+          [
+            0,
+            1,
+            248,
+            305,
+            0.27,
+            0.27
+          ],
+          [
+            0,
+            -1,
+            248,
+            294,
+            0.07,
+            0.07
+          ],
+          [
+            1,
+            1,
+            248,
+            305,
+            0.27,
+            0.27
+          ],
+          [
+            1,
+            -1,
+            248,
+            294,
+            0.07,
+            0.07
+          ]
+        ],
+        "seconds": 0.7
       },
       {
         "result": "no",
@@ -611,7 +743,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p139 2825 against p0 3702",
-        "seconds": 1.4
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -648,7 +780,7 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "no",
@@ -660,34 +792,34 @@
         ],
         "why": [
           "p339 3702 against p0 3702 pushed +y moved 22.61 LDU",
-          "p339 3702 against p0 3702 pushed -y moved 22.7 LDU",
-          "p339 3702 against p0 3702 pushed +z moved 17.53 LDU",
+          "p339 3702 against p0 3702 pushed -y moved 22.69 LDU",
+          "p339 3702 against p0 3702 pushed +z moved 17.54 LDU",
           "p339 3702 against p0 3702 pushed -z moved 16.9 LDU",
-          "p340 3702 against p0 3702 pushed +y moved 22.75 LDU",
-          "p340 3702 against p0 3702 pushed -y moved 22.92 LDU",
+          "p340 3702 against p0 3702 pushed +y moved 22.74 LDU",
+          "p340 3702 against p0 3702 pushed -y moved 22.91 LDU",
           "p340 3702 against p0 3702 pushed +z moved 17.77 LDU",
-          "p340 3702 against p0 3702 pushed -z moved 17.11 LDU",
+          "p340 3702 against p0 3702 pushed -z moved 17.12 LDU",
           "p329 3673 against p0 3702 pushed +y moved 22.5 LDU",
-          "p329 3673 against p0 3702 pushed -y moved 22.91 LDU",
-          "p329 3673 against p0 3702 pushed +z moved 16.9 LDU",
+          "p329 3673 against p0 3702 pushed -y moved 22.9 LDU",
+          "p329 3673 against p0 3702 pushed +z moved 16.91 LDU",
           "p329 3673 against p0 3702 pushed -z moved 16.47 LDU",
           "p330 3673 against p0 3702 pushed +y moved 22.5 LDU",
-          "p330 3673 against p0 3702 pushed -y moved 22.92 LDU",
-          "p330 3673 against p0 3702 pushed +z moved 16.93 LDU",
-          "p330 3673 against p0 3702 pushed -z moved 16.5 LDU"
+          "p330 3673 against p0 3702 pushed -y moved 22.91 LDU",
+          "p330 3673 against p0 3702 pushed +z moved 16.94 LDU",
+          "p330 3673 against p0 3702 pushed -z moved 16.51 LDU"
         ],
         "cause": "rigid-moves",
         "detail": "p339 3702 against p0 3702",
-        "seconds": 2.1
+        "seconds": 1.8
       }
     ],
-    "peak": 360,
+    "peak": 358,
     "replay": {
-      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
+      "code": "eca64f4b7e25e1cf7a1c81d598632e2c6887462491c442e249e3f2ddad5536aa",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "bf11abc24e0a7a093901f6ce4fb9734c3d081063784fecb58827ca0cf1751d89"
+      "readings": "49768b2f7c3cb8d8977d9c2301a2fa18242bec148a35bc985364144cc959022d"
     }
   }
 }
