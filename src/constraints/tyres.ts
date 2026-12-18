@@ -27,6 +27,8 @@ export function tyres(solver: Kinematics, eq: Equations) {
   const pivots = solver.contactTreads.length > 0 && solver.dragSteers();
   // How many tyres on the ground each upright joint carries (see uprightJoint), for the far tyres below:
   // asked when a first tyre is.
+  // Whether the drag rolls the model (see dragRolls), asked when a first tyre is.
+  let rolls: boolean | undefined;
   let unitSizes: Map<number, number> | null = null;
   const unitSize = (joint: number) => {
     if (!unitSizes) {
@@ -40,6 +42,8 @@ export function tyres(solver: Kinematics, eq: Equations) {
     return unitSizes.get(joint) ?? 0;
   };
   for (const i of solver.contactTreads) {
+    // A hanging tyre bears only in a drag that rolls the model (see Kinematics.bearsNow).
+    if (solver.hangingBears.length && solver.hangingBears.includes(i) && !(rolls ??= solver.dragRolls())) continue;
     const p = solver.contactPoint(i);
     if (!p) continue;
     const tread = solver.mech.treads[i];
@@ -118,10 +122,11 @@ export function tyres(solver: Kinematics, eq: Equations) {
         // Whether it's far (see Slip.far): in the model that stands still for the parked motions, on an
         // upright joint it trails by more than PARKED_REACH, one that swings a unit (two tyres on the ground or more:
         // a trailer, an articulated frame's half; not a steering knuckle, which the tree may reach through a
-        // steering arm's pin, as the 42129's, 60 LDU behind its tyre) and that the drag doesn't work (see dragWorks).
+        // steering arm's pin, as the 42129's, 60 LDU behind its tyre) and that the drag doesn't work (see dragWorks),
+        // in a drag that rolls the model (see dragRolls).
         const ground = solver.groundBody();
         const upright = solver.frameOf[tread.body] === solver.frameOf[ground > 0 ? ground : 0] ? solver.uprightJoint(i) : null;
-        const up = upright && unitSize(upright.joint) >= 2 && !solver.dragWorks(upright.joint, upright.body) ? upright : null;
+        const up = upright && unitSize(upright.joint) >= 2 && (rolls ??= solver.dragRolls()) && !solver.dragWorks(upright.joint, upright.body) ? upright : null;
         const off = up ? p.clone().sub(up.at) : null;
         if (up && off) off.addScaledVector(up.axis, -off.dot(up.axis));
         (slip.far ??= []).push(!!off && Math.abs(off.dot(forward)) > solver.parkedReach);
