@@ -32,6 +32,19 @@ describe('hanging tyres that bear', () => {
     expect(Math.abs(heading() - h0)).toBeLessThan(10);
   });
 
+  it.skipIf(!ready || !existsSync(tractor))("the 8063's steering knob steers its front tyres without rocking the front axle: they stay 16 LDU up, as no rolling drag bears them", async () => {
+    const { mech } = await loadModel(tractor, true);
+    const kin = new Kinematics(mech, { lifted: false });
+    const gap = (part: number) => kin.groundOf(mech.bodyOf[part])! - kin.contactPoint(mech.treads.findIndex((t) => t.part === part))!.y;
+    const body = mech.bodyOf[499];
+    const link = kin.parentLink(body)!;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
+    let went = 0;
+    for (let k = 0; k < 15; k++) went += kin.turnJoint(link.joint, 0.1, () => true);
+    expect(went).toBeCloseTo(1.5, 6);
+    for (const p of [702, 705]) expect(gap(p)).toBeCloseTo(16, 0);
+  });
+
   it.skipIf(!ready || !existsSync(hauler))("the 42114 Hauler's rear tyre p4626, 1.9 LDU up, doesn't: its unit stands on its other three", async () => {
     const { mech } = await loadModel(hauler, true);
     const kin = new Kinematics(mech, { lifted: false });

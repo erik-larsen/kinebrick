@@ -2666,7 +2666,25 @@ export class Kinematics {
   // handed the old one's, by their parts (see steeringParts and keepSteeringParts).
   private keptSteering: Set<number> | null = null;
   private steeringBodies(): Set<number> {
-    if (!this.keptSteering) {
+    // The hanging tyres (see bearHangingTyres) count only in a drag where they bear (see bearsNow).
+    if (this.hangingBears.length && !this.dragRolls()) {
+      if (!this.keptSteeringHung) {
+        const all = this.contactTreads;
+        this.contactTreads = all.filter((i) => !this.hangingBears.includes(i));
+        try {
+          this.keptSteeringHung = this.steeringAsBuilt();
+        } finally {
+          this.contactTreads = all;
+        }
+      }
+      return this.keptSteeringHung;
+    }
+    if (!this.keptSteering) this.keptSteering = this.steeringAsBuilt();
+    return this.keptSteering;
+  }
+  private keptSteeringHung: Set<number> | null = null;
+  private steeringAsBuilt(): Set<number> {
+    {
       // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
       // cars on its rails, closing the loops, which asks for these again).
       const now = this.snapshot();
@@ -2674,12 +2692,11 @@ export class Kinematics {
       for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
       this.updatePoses();
       try {
-        this.keptSteering = this.findSteeringBodies();
+        return this.findSteeringBodies();
       } finally {
         this.restore(now);
       }
     }
-    return this.keptSteering;
   }
 
   // The kept steering bodies' parts, to hand to a solver of the mechanism read afresh.
