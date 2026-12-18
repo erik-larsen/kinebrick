@@ -6093,6 +6093,19 @@ export class Kinematics {
       if ((this.options.loopPlay ? !this.withinPlay() : gap > (played ? PLAY : DEAD_POINT_GAP)) || (strayed.length && !(fromPlay && !ownTurnLost && !flipped))) {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
+        // A bigger step than usual (a motor's) may just be too big to follow: taken in the usual
+        // steps, it may go. Only those can tell a dead point, and only those say anything by the
+        // joints that stray, so it is taken so before the rules below. Taken after them, a motor's
+        // frame that spanned the dead point of the 851's three-point hitch strayed, the strayed
+        // joints' bodies (4, 5 and 6) were held for the rest of its Play, and the hitch went on past
+        // the dead point another way, swinging p245 and p309, which stay (27 and 122 LDU; one Play in
+        // two with frames of uneven length, 2026-12-17).
+        if (Math.abs(step) > MAX_TURN_STEP + 1e-12) {
+          const done = this.turnJointPlain(joint, step, allowed, MAX_TURN_STEP);
+          turned += done;
+          if (Math.abs(done - step) > 1e-12) return turned;
+          continue;
+        }
         // Least motion: a step that kept the tyres from scrubbing (see chooseMotion) may have
         // held only to first order (the 42037 Formula Off-Roader's front tyre, neither rolling
         // nor scrubbing); the drag goes on without that preference.
@@ -6115,8 +6128,6 @@ export class Kinematics {
           if (bodies.length && this.jointMotion(joint, false)) continue;
           for (const b of bodies) this.drag.held.delete(b);
         }
-        // A bigger step than usual (a motor's) may just be too big to follow: taken in the
-        // usual steps, it may go. Only those can tell a dead point.
         // A step on play refused with slides held at their ends, where without them the joint
         // has an exact motion: they hold it at the end of its travel, not at a dead point (the
         // 42124 Off-Road Buggy's front suspension, its shock absorber at an end).
@@ -6130,11 +6141,7 @@ export class Kinematics {
             break;
           }
         }
-        if (Math.abs(step) <= MAX_TURN_STEP + 1e-12) return stop(turned);
-        const done = this.turnJointPlain(joint, step, allowed, MAX_TURN_STEP);
-        turned += done;
-        if (Math.abs(done - step) > 1e-12) return turned;
-        continue;
+        return stop(turned);
       }
       // A step that left a slide past an end of its travel that its motion didn't push past it
       // (closing the loops did, to second order: the 9397's plough, 3.5×10⁻⁴ LDU): undone, the
