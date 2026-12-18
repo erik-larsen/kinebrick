@@ -104,6 +104,37 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: numb
   return v.length() < 1e-6 ? null : v.normalize();
 }
 
+// How far from a part's middle a card row's push may grab it instead (LDU), as the check's GRAB.
+export const PUSH_GRAB = 10;
+
+// Where a Mechanisms card row that pushes its control grabs it, where the part's middle is no
+// place to push it from: a wheel's middle is on the axle it spins on, and no push there turns it
+// (the 42037's function 2, one rear wheel turned with the car lifted: Play started a push that
+// went nowhere, 18 December 2026). As the check grabs a pushed control (grabOf in
+// scripts/check-functions.ts): of the six points PUSH_GRAB from the middle along the part's own
+// axes (`axes`, unit vectors as the part now stands), the one that goes fastest as the part's own
+// joint turns, and the way the joint carries it. Null where the middle itself goes at least a
+// tenth as fast as that point (it is grabbed by its middle, as before), where the joint can't
+// turn, or where it moves none of the points. `middle` and the grab are in the model's
+// coordinates, where the part now is.
+export function grabOffAxle(kin: Kinematics, body: number, middle: Vector3, axes: Vector3[]): { grab: Vector3; dir: Vector3 } | null {
+  const joint = kin.parentLink(body)?.joint;
+  if (joint === undefined) return null;
+  const motion = kin.jointMotion(joint, false);
+  if (!motion) return null;
+  let grab: Vector3 | null = null;
+  let fastest = new Vector3();
+  for (const axis of axes) {
+    for (const way of [1, -1]) {
+      const point = middle.clone().addScaledVector(axis, way * PUSH_GRAB);
+      const v = kin.pointVelocity(motion, body, point);
+      if (v.length() > Math.max(fastest.length(), 1e-6) + 1e-9) [grab, fastest] = [point, v];
+    }
+  }
+  if (!grab || kin.pointVelocity(motion, body, middle).length() >= 0.1 * fastest.length()) return null;
+  return { grab, dir: fastest.normalize() };
+}
+
 // The joints between a body and what its model stands on (see Kinematics.standingBody), nearest the
 // body first, but its own joint: up the tree from it to where the standing body's chain meets it,
 // then down that chain. Where the model stands on its frame, the joints up to the frame, as before;
