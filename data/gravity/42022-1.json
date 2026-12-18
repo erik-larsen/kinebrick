@@ -1,0 +1,84 @@
+{
+ "set": "42022-1",
+ "model": "omr/42022-1 Hot Rod.mpd",
+ "bodies": 51,
+ "parts": 414,
+ "counts": {
+  "settles": 1,
+  "geared": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "pin with friction read as free": 10
+ },
+ "falls": [
+  {
+   "key": "settles: p399 32271 on p409 87083 in p75 32140",
+   "kind": "settles",
+   "parts": [
+    "p399 32271",
+    "p400 32271",
+    "p401 64683"
+   ],
+   "partCount": 46,
+   "bodies": 4,
+   "joint": {
+    "kind": "revolute",
+    "part": "p409 87083",
+    "on": "p75 32140"
+   },
+   "way": [
+    0,
+    0.91,
+    -0.41
+   ],
+   "rate": 0.33,
+   "travel": 5,
+   "drop": 1.65,
+   "turned": 1.7,
+   "asOne": 1,
+   "stopped": {
+    "after": 6,
+    "by": "p79 4274 and p402 64391"
+   },
+   "link": "http://localhost:5174/?file=omr/42022-1+Hot+Rod.mpd&show=399,400,401,402,405,406,407,408,409,410,411,412,413,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,390,391,392,393,394,395,396,388,397,403,389,398,404&autospin=409,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (46 parts in 4 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "geared: p138 4519 on p138 4519 in p27 32034",
+   "kind": "geared",
+   "parts": [
+    "p138 4519",
+    "p139 4519",
+    "p140 32072"
+   ],
+   "partCount": 23,
+   "bodies": 5,
+   "joint": {
+    "kind": "revolute",
+    "part": "p138 4519",
+    "on": "p27 32034"
+   },
+   "way": [
+    -0.15,
+    0.94,
+    -0.29
+   ],
+   "rate": 0.07,
+   "travel": 2,
+   "drop": 0.14,
+   "turned": 0.2,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p61 32293 and p202 40490"
+   },
+   "link": "http://localhost:5174/?file=omr/42022-1+Hot+Rod.mpd&show=138,139,140,141,142,143,144,145,146,169,170,171,172,173,174,175,176,177,178,179,219,220,61&autospin=138,paused"
+  }
+ ]
+}

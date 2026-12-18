@@ -1,0 +1,112 @@
+{
+ "set": "8844-1",
+ "model": "models/8844-Helicopter.mpd",
+ "bodies": 39,
+ "parts": 303,
+ "counts": {
+  "slight": 5,
+  "settles": 1,
+  "falls": 1,
+  "geared": 1
+ },
+ "holds": {
+  "tread on the ground": 3
+ },
+ "falls": [
+  {
+   "key": "settles: p13 3702 on p13 3702 in p19 3737",
+   "kind": "settles",
+   "parts": [
+    "p13 3702"
+   ],
+   "partCount": 2,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p13 3702",
+    "on": "p19 3737"
+   },
+   "way": [
+    0,
+    0.47,
+    -0.89
+   ],
+   "rate": 0.2,
+   "travel": 7,
+   "drop": 1.45,
+   "turned": 2.8,
+   "asOne": 2,
+   "stopped": {
+    "after": 8,
+    "by": "p22 3702 and p82 3648a"
+   },
+   "link": "http://localhost:5174/?model=8844-Helicopter&show=13,22&autospin=13,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p84 3707 and hole of p13 3702 lie the same way, 1.1 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  },
+  {
+   "key": "falls: p26 3704 on p28 3651 in p29 3673",
+   "kind": "falls",
+   "parts": [
+    "p26 3704",
+    "p27 3713",
+    "p28 3651"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p28 3651",
+    "on": "p29 3673"
+   },
+   "way": [
+    0,
+    0.99,
+    0.14
+   ],
+   "rate": 0.34,
+   "travel": 8,
+   "drop": 2.69,
+   "turned": 8.2,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?model=8844-Helicopter&show=26,27,28&autospin=28,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "geared: p132 3705 on p132 3705 in p129 3703",
+   "kind": "geared",
+   "parts": [
+    "p132 3705",
+    "p133 4185a",
+    "p134 3650b"
+   ],
+   "partCount": 10,
+   "bodies": 3,
+   "joint": {
+    "kind": "revolute",
+    "part": "p132 3705",
+    "on": "p129 3703"
+   },
+   "way": [
+    0,
+    0.9,
+    0.44
+   ],
+   "rate": 0.06,
+   "travel": 8,
+   "drop": 0.49,
+   "turned": 3.6,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?model=8844-Helicopter&show=132,133,134,139,143,144,145,146,135,140&autospin=132,paused"
+  }
+ ]
+}

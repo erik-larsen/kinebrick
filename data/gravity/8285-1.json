@@ -1,0 +1,220 @@
+{
+ "set": "8285-1",
+ "model": "omr/8285-1 Tow Truck.mpd",
+ "bodies": 200,
+ "parts": 2343,
+ "counts": {
+  "slight": 9,
+  "hangs on a string": 1,
+  "falls": 2,
+  "settles": 1,
+  "geared": 2,
+  "tips": 1
+ },
+ "holds": {
+  "tread on the ground": 6,
+  "spring": 10,
+  "stiff joint": 1,
+  "air cylinder": 1,
+  "worm": 2,
+  "string's drum": 1,
+  "pin with friction read as free": 131
+ },
+ "falls": [
+  {
+   "key": "falls: p559 6587 on p559 6587 in p530 32278",
+   "kind": "falls",
+   "parts": [
+    "p559 6587",
+    "p562 6536",
+    "p563 2780"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p559 6587",
+    "on": "p530 32278"
+   },
+   "way": [
+    0,
+    0.9,
+    -0.43
+   ],
+   "rate": 0.05,
+   "travel": 8,
+   "drop": 0.44,
+   "turned": 10.1,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/8285-1+Tow+Truck.mpd&show=559,562,563&autospin=559,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "falls: p560 6587 on p560 6587 in p498 32278",
+   "kind": "falls",
+   "parts": [
+    "p560 6587",
+    "p561 6536",
+    "p564 2780"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p560 6587",
+    "on": "p498 32278"
+   },
+   "way": [
+    0,
+    0.9,
+    -0.43
+   ],
+   "rate": 0.05,
+   "travel": 8,
+   "drop": 0.44,
+   "turned": 10.1,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/8285-1+Tow+Truck.mpd&show=560,561,564&autospin=560,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "settles: p2025 44294 on p2025 44294 in p2012 32009",
+   "kind": "settles",
+   "parts": [
+    "p2025 44294",
+    "p2026 32056",
+    "p2027 6575"
+   ],
+   "partCount": 5,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p2025 44294",
+    "on": "p2012 32009"
+   },
+   "way": [
+    0,
+    0.98,
+    0.18
+   ],
+   "rate": 0.1,
+   "travel": 3,
+   "drop": 0.29,
+   "turned": 2.5,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p1992 32181c05 and p2027 6575"
+   },
+   "link": "http://localhost:5174/?file=omr/8285-1+Tow+Truck.mpd&show=2025,2026,2027,2028,2029&autospin=2025,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "tips: p1074 3707 on p1074 3707 in p1072 32140",
+   "kind": "tips",
+   "parts": [
+    "p1074 3707",
+    "p1075 32034",
+    "p1076 3707"
+   ],
+   "partCount": 105,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1074 3707",
+    "on": "p1072 32140"
+   },
+   "way": [
+    0,
+    0.5,
+    0.87
+   ],
+   "rate": 0.04,
+   "travel": 8,
+   "drop": 0.32,
+   "turned": 3.2,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/8285-1+Tow+Truck.mpd&show=1074,1075,1076,1167,1168,1169,1170,1176,1177,1207,1208,1241,1242,1243,1244,1245,1246,1247,1248,1249,1250,1251,1252,1253,1254,1255,1256,1257,1258,1259,1260,1261,1262,1263,1264,1265,1300,1301,1302,1303,1304,1305,1306,1307,1308,1309,1310,1311,1312,1313,1314,1315,1316,1317,1318,1319,1320,1325,1326,1363,1364,1365,1366,1367,1368,1369,1370,1371,1372,1373,1374,1375,1376,1377,1378,1379,1380,1381,1382,1383&autospin=1074,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (105 parts in 1 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "geared: p2154 42003 on p2154 42003 in p102 3737",
+   "kind": "geared",
+   "parts": [
+    "p2154 42003",
+    "p2155 2780",
+    "p2156 32062"
+   ],
+   "partCount": 4,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p2154 42003",
+    "on": "p102 3737"
+   },
+   "way": [
+    0,
+    0.43,
+    -0.9
+   ],
+   "rate": 0.16,
+   "travel": 3,
+   "drop": 0.51,
+   "turned": 2.8,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p2140 32278 and p2154 42003"
+   },
+   "link": "http://localhost:5174/?file=omr/8285-1+Tow+Truck.mpd&show=2154,2155,2156,2157&autospin=2154,paused"
+  },
+  {
+   "key": "geared: p2229 41669 on p2232 42003 in p99 3707",
+   "kind": "geared",
+   "parts": [
+    "p2229 41669",
+    "p2230 32062",
+    "p2231 2780"
+   ],
+   "partCount": 4,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p2232 42003",
+    "on": "p99 3707"
+   },
+   "way": [
+    0,
+    0.43,
+    -0.9
+   ],
+   "rate": 0.16,
+   "travel": 3,
+   "drop": 0.51,
+   "turned": 2.8,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p2214 32278 and p2232 42003"
+   },
+   "link": "http://localhost:5174/?file=omr/8285-1+Tow+Truck.mpd&show=2229,2230,2231,2232&autospin=2232,paused"
+  }
+ ]
+}

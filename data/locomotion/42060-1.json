@@ -1,48 +1,50 @@
 {
   "set": "42060-1",
-  "commit": "875f1dbcd",
-  "date": "2026-12-17T20:02:54.902Z",
-  "load": 3.4,
+  "commit": "8ee0019dd",
+  "date": "2026-12-18T11:55:59.754Z",
+  "load": 1.5,
   "model": "42060-1 Roadwork Crew",
   "opened": "file",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       226,
-      227
+      227,
+      195,
+      197,
+      199,
+      201
     ],
-    "radius": 22,
-    "least": 138.2,
+    "radius": 38,
+    "least": 238.8,
     "standingPart": 0,
     "notMeasured": 48
   },
   "push": {
     "part": 193,
     "way": 1,
-    "strokeLdu": 276.5,
+    "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 7.5,
-    "least": 138.2,
+    "travel": 742.2,
+    "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
-    "stops": [
-      "p202 41239.dat / p304 48989.dat ×116"
-    ],
+    "stops": [],
     "back": {
       "part": 193,
       "way": -1,
-      "strokeLdu": 276.5,
+      "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 2.8,
-      "least": 138.2,
+      "travel": 20.8,
+      "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "ground p197 ×119"
+        "p202 41239.dat / p304 48989.dat ×119"
       ]
     }
   },
@@ -61,9 +63,9 @@
   "motor": {
     "part": 226,
     "started": true,
-    "seconds": 4.6,
-    "travel": 147.1,
-    "least": 138.2,
+    "seconds": 7.8,
+    "travel": 252.2,
+    "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
@@ -74,58 +76,32 @@
     {
       "name": "Crank and link: tipper",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "Hinge: trailer hitch",
       "drives": true,
-      "seconds": 60.4,
-      "verdict": "not judged",
-      "tread": 227,
-      "rolled": 12.1,
-      "halfTurn": 69.1,
-      "travel": 0,
-      "least": 9.1,
-      "share": 0,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [
-        "p202 41239.dat b20 went 21.2, 21.2 off",
-        "p203 6558.dat b20 went 12.1, 12.1 off",
-        "p204 6558.dat b20 went 39.4, 39.4 off",
-        "p205 32140.dat b20 went 30.5, 30.5 off",
-        "p206 6558.dat b20 went 36.5, 36.5 off",
-        "p207 42060 - 32523p01.dat b20 went 33.4, 33.4 off",
-        "p208 44294.dat b20 went 30.3, 30.3 off",
-        "p209 32140.dat b20 went 30.5, 30.5 off"
-      ],
-      "behindCount": 115,
-      "why": "rolled 12.1 of half a turn, 69.1 LDU, in 60.4 s",
-      "slips": [
-        {
-          "part": 226,
-          "rolled": 12.1,
-          "travel": 0
-        }
-      ],
-      "stops": [
-        "p173 32525.dat / p294 30394.dat ×397",
-        "p159 32525.dat / p294 30394.dat ×393"
-      ],
-      "passes": false
+      "seconds": 60.2,
+      "passes": false,
+      "why": "no ground tread found again"
     },
     {
       "name": "Worm drive",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
+    },
+    {
+      "name": "Posable joint: bucket",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     }
   ],
-  "seconds": 81.9,
+  "seconds": 85.1,
   "passes": false,
   "fails": [
     "push",

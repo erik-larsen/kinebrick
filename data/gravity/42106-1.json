@@ -1,0 +1,53 @@
+{
+ "set": "42106-1",
+ "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
+ "bodies": 53,
+ "parts": 2257,
+ "counts": {
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "spring": 1,
+  "motor": 1,
+  "pin with friction read as free": 37
+ },
+ "falls": [
+  {
+   "key": "settles: p2162 32271 on p2179 32271 in p2164 87082",
+   "kind": "settles",
+   "parts": [
+    "p2162 32271",
+    "p2163 18651",
+    "p2165 6558"
+   ],
+   "partCount": 94,
+   "bodies": 12,
+   "joint": {
+    "kind": "revolute",
+    "part": "p2179 32271",
+    "on": "p2164 87082"
+   },
+   "way": [
+    0.13,
+    0.97,
+    0.22
+   ],
+   "rate": 0.29,
+   "travel": 4,
+   "drop": 1.17,
+   "turned": 0.7,
+   "asOne": 11,
+   "stopped": {
+    "after": 5,
+    "by": "p2064 6558 and p2197 44309"
+   },
+   "link": "http://localhost:5174/?file=omr/42106-1+Stunt+Show+Truck+&+Bike.mpd&show=2162,2163,2165,2166,2167,2168,2169,2170,2171,2172,2173,2174,2175,2176,2177,2178,2179,2180,2181,2182,2183,2184,2185,2186,2204,2205,2206,2207,2208,2209,2210,2211,2212,2213,2214,2215,2216,2217,2225,2229,2230,2231,2237,2238,2239,2240,2241,2244,2245,2246,2250,2251,2252,2253,2254,2255,2256,2190,2191,2195,2196,2197,2198,2199,2203,2218,2219,2220,2221,2222,2223,2224,2226,2194,2200,2201,2188,2189,2202,2193&autospin=2179,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (94 parts in 12 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": []
+}

@@ -1,11 +1,11 @@
 {
   "set": "8063-1",
-  "commit": "875f1dbcd",
-  "date": "2026-12-17T20:14:56.746Z",
-  "load": 6.1,
+  "commit": "8ee0019dd",
+  "date": "2026-12-18T11:48:52.236Z",
+  "load": 2,
   "model": "8063-1 Tractor with Trailer",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       703,
@@ -13,7 +13,9 @@
       1127,
       1129,
       1131,
-      1133
+      1133,
+      702,
+      705
     ],
     "radius": 118.4,
     "least": 743.7,
@@ -48,21 +50,21 @@
   },
   "wheel": {
     "part": 703,
-    "wheelTurned": 4,
+    "wheelTurned": 24.9,
     "caughtUp": true,
-    "travel": 621.9,
+    "travel": 2947.4,
     "least": 743.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 703,
     "started": true,
-    "seconds": 3.3,
-    "travel": 744.1,
+    "seconds": 4.2,
+    "travel": 745.6,
     "least": 743.7,
     "standingBody": 0,
     "behind": [],
@@ -74,27 +76,27 @@
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "Free wheels: front",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "Power take-off: lever",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
       "name": "Power take-off: driven by the wheels",
@@ -105,42 +107,23 @@
     {
       "name": "Free wheels: trailer",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 3.1,
       "verdict": "passes",
-      "tread": 707,
-      "rolled": 391.4,
+      "tread": 703,
+      "rolled": 387.3,
       "halfTurn": 371.9,
-      "travel": 389.2,
-      "least": 293.6,
-      "share": 0.99,
+      "travel": 387.3,
+      "least": 290.5,
+      "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "slips": [
-        {
-          "part": 1127,
-          "rolled": 280.3,
-          "travel": 432.3
-        },
-        {
-          "part": 1129,
-          "rolled": 280.3,
-          "travel": 379.4
-        },
-        {
-          "part": 1131,
-          "rolled": 375.5,
-          "travel": 498.5
-        }
-      ],
       "stops": [],
       "passes": true
     }
   ],
-  "seconds": 44.6,
-  "passes": false,
-  "fails": [
-    "wheel"
-  ]
+  "seconds": 43.8,
+  "passes": true,
+  "fails": []
 }
