@@ -220,6 +220,10 @@ export interface Mesh {
   kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown' | 'internal';
 }
 
+// The parts that never stop a motion (see Collisions.ignored): the loose parts, and those that ride
+// on a part hanging on a string (Mechanism.riding).
+export const neverStops = (mech: { loose: number[]; riding?: number[] }): Set<number> => new Set([...mech.loose, ...(mech.riding ?? [])]);
+
 export interface Mechanism {
   roles: string[]; // role of each part
   bodyOf: number[]; // body index of each part
@@ -235,6 +239,11 @@ export interface Mechanism {
   // everything outside the largest group of parts attached to each other. Usually a sign
   // that a part is in the wrong place.
   loose: number[];
+  // The parts that ride on a part hanging on a string (see buildMechanism): not loose, since they
+  // hang with it, but where they sit against it is as much a guess as a loose part's, and a load
+  // that hangs on a string is pushed aside, so they never stop a motion either (see neverStops).
+  // Only where there are some.
+  riding?: number[];
   // Each model's frame, the main model's (body 0) first, then each further model the file
   // holds standing on its own (a set's second vehicle: see secondModels): the body with the most
   // parts in it. `carried`: each model carried on the main model or hitched to it (see
@@ -722,7 +731,11 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // Helicopter thread a small steering wheel on the winch's string and tie the hook under it; the
   // file's rope ends at the wheel, so the wheel is what hangs (see hangingParts), and the hook, joined
   // to nothing, rode on the wheel as a loose part: it moved with it, but a function that named it
-  // was counted as naming a loose part. A group: loose parts joined to each other.
+  // was counted as naming a loose part. A group: loose parts joined to each other. They are kept
+  // apart (Mechanism.riding), as they still never stop a motion: the 42038 Arctic Truck's barrel
+  // under its hook, no longer loose, stopped the crane's slew after 0.37 rad against a pin of the
+  // truck, where a load that hangs on a string is pushed aside.
+  const ridingOnHung: number[] = [];
   {
     const isLoose = new Set(loose);
     const leader = new Map(loose.map((i) => [i, i]));
@@ -735,6 +748,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     for (let i = loose.length - 1; i >= 0; i--) {
       if (!riders.has(find(loose[i]))) continue;
       hanging.add(loose[i]);
+      ridingOnHung.unshift(loose[i]);
       loose.splice(i, 1);
     }
   }
@@ -861,5 +875,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   }
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(differentials.length ? { differentials } : {}), loose, ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(differentials.length ? { differentials } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { neverStops } from '../src/mechanism.ts';
 
 // A loose group that rides on a part hanging on a string hangs with it, and isn't counted loose
 // (buildMechanism in src/mechanism.ts). Both helicopters thread a small steering wheel on the winch's
@@ -20,5 +21,10 @@ describe('a loose part that rides on a part hanging on a string', () => {
         expect([part, mech.loose.includes(part)]).toEqual([part, false]);
       }
       expect(mech.loose.includes(wheel)).toBe(false);
+      // Kept apart, as parts that still never stop a motion (a load on a string is pushed aside).
+      for (const part of riders) expect([part, mech.riding?.includes(part)]).toEqual([part, true]);
+      expect(mech.riding?.includes(wheel)).toBe(false);
+      for (const part of riders) expect(neverStops(mech).has(part)).toBe(true);
+      expect(neverStops(mech).has(wheel)).toBe(false);
     });
 });
