@@ -18,6 +18,7 @@
     "functions": [
       {
         "does": "The knob on the upright post behind the cab steers the front wheels: a bevel gear at its foot turns a long shaft forward along the chassis, whose knob gears turn a short arm that pushes the steering link across to both front wheels.",
+        "lifted": true,
         "mechanisms": [
           "linkage-steering"
         ],
@@ -89,10 +90,10 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 7,
+    "date": "2026-12-17",
+    "seconds": 8,
     "counts": {
       "works": 4,
       "not back": 1,
@@ -101,6 +102,12 @@
     "loose": [
       "p101 6141"
     ],
+    "errata": {
+      "applied": [
+        "right-rear-tyre-is-the-large-one"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -114,11 +121,11 @@
           {
             "p140 32072": [
               0.6,
-              3.42e-13
+              0
             ],
             "p169 32072": [
               0.6,
-              4.11e-13
+              0
             ],
             "p61 32293": [
               0.0625,
@@ -133,12 +140,12 @@
               11.2
             ],
             "p136 56145": [
-              4.68e-8,
-              2.93e-14
+              0,
+              6.12e-39
             ],
             "p181 56145": [
-              4.68e-8,
-              7.84e-14
+              0,
+              6.12e-39
             ]
           }
         ],
@@ -199,7 +206,7 @@
             0.9
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -213,15 +220,15 @@
           {
             "p231 32270": [
               1,
-              1.81e-13
+              9.85e-14
             ],
             "p340 10928": [
               1,
-              4.3e-13
+              7.61e-14
             ],
             "p297 10928": [
               1,
-              4.45e-13
+              1.19e-13
             ],
             "p299 2852": [
               0.0924,
@@ -232,12 +239,12 @@
               10
             ],
             "p314 2851 against p306 2850": [
-              1.4e-7,
+              2.81e-8,
               9.21
             ],
             "p306 2850 against p0 99008": [
-              1.12e-7,
-              7.08e-13
+              0,
+              0
             ]
           }
         ],
@@ -273,7 +280,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -365,7 +372,7 @@
           [],
           []
         ],
-        "seconds": 3.1
+        "seconds": 5
       },
       {
         "result": "works",
@@ -435,16 +442,16 @@
             0
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       }
     ],
-    "peak": 472,
+    "peak": 404,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "947557e7a674feb7352a9dab1b67a1e8a74dee9878a092b5481b135f0108859d"
+      "readings": "9ff66101ad36577f539059890fd7c9cb1fd13f0bd04cbc6c71d47693abda05b5"
     }
   }
 }

@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import { configDefaults } from 'vitest/config';
+import { panelsPlugin } from './src/panels-plugin.ts';
 
 export default defineConfig({
   // Relative paths, so the built site works wherever it's served from (such as
@@ -16,6 +17,8 @@ export default defineConfig({
   // Serve a plain 404 for missing files, rather than the page itself.
   appType: 'mpa',
   plugins: [
+    // The Mechanisms panel's data, from the sets' records (see src/panels-plugin.ts).
+    panelsPlugin(import.meta.dirname),
     {
       // The dev server serves a file whose name has a # or an & in it (the 42125 Ferrari 488 GTE AF
       // CORSE #51's; the 42106 Stunt Show Truck & Bike's): the viewer asks for it with the # written

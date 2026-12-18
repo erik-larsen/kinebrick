@@ -1,8 +1,8 @@
 {
   "set": "8848-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:46:11.332Z",
-  "load": 4.5,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:32:25.088Z",
+  "load": 3.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,28 @@
     "settle": true
   },
   "parts": 367,
-  "seconds": 18,
+  "seconds": 24,
   "functions": [
     {
       "function": 1,
       "does": "The steering wheel on top of the cab turns the front wheels: its column's bevel gear turns a shaft with an 8 tooth gear that drives a rack on a tie plate between the two steering arms.",
       "verdict": "shown",
-      "msOneCall": 11,
-      "msNextCall": 2,
+      "fps": {
+        "median": 59.9,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 16,
+        "steps": 217,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 1.1,
+        "load": 4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 16,
+      "msNextCall": 3,
       "msPerStep": 2,
       "time": {
         "open": 2,
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 91,
-          "msOneCall": 11,
+          "ms": 105,
+          "msOneCall": 16,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -68,9 +82,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
-          "msOneCall": 2,
-          "msNextCall": 2,
+          "ms": 55,
+          "msOneCall": 3,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p386 4266": [
@@ -102,6 +116,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 16,
+            "steps": 217,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 1.1,
+            "load": 4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -160,15 +188,29 @@
           "stops": []
         }
       ],
-      "seconds": 11
+      "seconds": 12
     },
     {
       "function": 4,
       "does": "The yellow lever on the right of the steering wheel tips the body: a link from it turns a 24 tooth gear like a crank, whose axle's other 24 tooth gear turns the 8 tooth gears on the cross axle under the body, and they push two racks that lift the body on struts about its hinge at the back.",
       "verdict": "shown",
-      "msOneCall": 17,
-      "msNextCall": 9,
-      "msPerStep": 5,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 21,
+        "steps": 27,
+        "frames": 142,
+        "seconds": 2.4,
+        "calib": 1.08,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 18,
+      "msNextCall": 11,
+      "msPerStep": 6,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -195,9 +237,9 @@
           "way": 1,
           "asked": 0.4,
           "went": 0.4,
-          "ms": 69,
-          "msOneCall": 17,
-          "msNextCall": 9,
+          "ms": 78,
+          "msOneCall": 18,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p328 3028": [
@@ -233,7 +275,7 @@
           "went": 0,
           "ms": 8,
           "msOneCall": 4,
-          "msNextCall": 8,
+          "msNextCall": 7,
           "stops": [
             "171/328"
           ],
@@ -271,6 +313,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 21,
+            "steps": 27,
+            "frames": 142,
+            "seconds": 2.4,
+            "calib": 1.08,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -283,8 +339,8 @@
             }
           ],
           "controlWent": [
-            5.23,
-            30.65
+            5.38,
+            31.54
           ],
           "moved": [
             "p328 3028",
@@ -294,20 +350,20 @@
           ],
           "went": {
             "p328 3028": [
-              111.11,
-              51.82
+              115.61,
+              54.09
             ],
             "p114 3743": [
-              40.01,
-              0.05
+              41.68,
+              0.2
             ],
             "p121 3743": [
-              40,
-              0.05
+              41.68,
+              0.2
             ],
             "p127 3737": [
               0,
-              130.72
+              120.97
             ]
           },
           "staysWent": {
@@ -323,7 +379,6 @@
           "staysMoved": [],
           "stops": [
             "173/209",
-            "171/328",
             "167/173"
           ]
         }
@@ -341,5 +396,28 @@
       },
       "seconds": 7
     }
-  ]
+  ],
+  "roll": {
+    "part": 292,
+    "name": "3034.dat",
+    "way": [
+      0.896,
+      -0.444
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 50,
+    "pressMs": 16,
+    "steps": 107,
+    "frames": 242,
+    "seconds": 4.1,
+    "calib": 1.02,
+    "load": 3.9,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 41.342,
+    "caughtUp": true,
+    "ms": 4067
+  }
 }

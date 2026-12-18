@@ -8,15 +8,64 @@ import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
-// In how many independent directions a point on a body can move.
+// In how many independent directions a point on a body can move. For the frame of a model that
+// stands on a ground body (decision 717), by the motions that leave that body where it is, if any
+// moves the point (see Kinematics.ownMotions): counted by every motion, the holds a push chooses by
+// it held a slewing machine's turntable, its free-running tracks giving the point the same
+// directions by carrying the whole machine (the 42006 Excavator's superstructure, pushed, rolled
+// away rather than slewed). Only those, with no fall-back to every motion where none moves the
+// point: the 8270 Rough Terrain Crane's whole roll gave its frame's point the one direction its slew
+// had, so the holds froze the slew and its push found no motion. Only the frame's: for the 8837's
+// knob, slid up its axle, holds chosen so left the slide stuck.
 export function pointDirections(kin: Kinematics, body: number, g: Vector3): number {
   const basis: Vector3[] = [];
-  for (const m of kin.freeMotions()) {
-    const v = kin.pointVelocity(m, body, g);
+  const standing = body === 0 && kin.groundBody() > 0;
+  // Each free motion's speed at the point, from the body's own six entries alone (see
+  // Kinematics.freeMotionsOfBody), but for the frame of a model on a ground body, whose own motions
+  // need the whole of each.
+  const speeds = standing
+    ? kin.ownMotions(kin.freeMotions(), body, g).map((m) => kin.pointVelocity(m, body, g))
+    : kin.freeMotionsOfBody(body).map((e) => new Vector3(e[3], e[4], e[5]).add(new Vector3(e[0], e[1], e[2]).cross(g)));
+  for (const v of speeds) {
     for (const b of basis) v.addScaledVector(b, -v.dot(b));
     if (v.length() > 1e-6) basis.push(v.normalize());
   }
   return basis.length;
+}
+
+// Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is
+// held now: the part of `forward` that the point's speeds under the free motions span is nearly all of
+// it (ROLLS_ALONG). For a push of the body a model stands on, on the ground (see interaction.ts): a
+// hold that leaves it a way to roll is kept.
+// Only by mixes of free motions that go along without tipping the body much: each motion counted by
+// its point's speed and by how fast it tips the body (turns it about a level axis, x or z, as LDraw's
+// y is up) times TIP_LENGTH, so a mix that tips the body as fast as a swing about an axis TIP_LENGTH
+// from the point counts as much tipping as going along. Rolling on the ground, a body goes along and
+// may turn about the upright, as it steers, and tips only as much as its tyres or treads aren't quite
+// level (about 1e-4 radians per LDU it goes, the 42066's). Counted by its speed alone, a swing of the
+// body on a hinge passed for a roll where the point grabbed was near the hinge's axis and went forward
+// with it: the 8110's frame, pressed 10 LDU from the axis of its four hinges at the cab (0.1 radians
+// per LDU), so held its drive train, which with its left front universal joint the roll turns, and its
+// push went nowhere (decision 748's left joint). Counted by any tipping at all, the 42037's, 42066's,
+// 42077's, 42096's, 42107's and 8826's rolls didn't count, and their pushes went nowhere (gate 749).
+const ROLLS_ALONG = 0.99;
+const TIP_LENGTH = 20;
+export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: Vector3): boolean {
+  const basis: number[][] = [];
+  for (const m of kin.freeMotions()) {
+    const s = kin.pointVelocity(m, body, g);
+    const v = [s.x, s.y, s.z, TIP_LENGTH * m[6 * body], TIP_LENGTH * m[6 * body + 2]];
+    for (const b of basis) {
+      const d = v.reduce((sum, x, i) => sum + x * b[i], 0);
+      for (let i = 0; i < 5; i++) v[i] -= d * b[i];
+    }
+    const length = Math.hypot(...v);
+    if (length > 1e-6) basis.push(v.map((x) => x / length));
+  }
+  // How much of `forward` (with no tipping) the mixes reach.
+  let along = 0;
+  for (const b of basis) along += (b[0] * forward.x + b[1] * forward.y + b[2] * forward.z) ** 2;
+  return Math.sqrt(along) >= ROLLS_ALONG;
 }
 
 // Holds what a push of a body by the point `grab` (in the body's own coordinates) doesn't need,
@@ -40,15 +89,68 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3): numbe
 // other parts (the 42021 Snowmobile's handlebars, which swung its skis round with them).
 // Against the frame, so that a motion that turns the joint by swinging the rest of the model
 // round the part still shows the way the part goes on its joint.
-export function wayOnJoint(kin: Kinematics, body: number, g: Vector3): Vector3 | null {
-  const link = kin.parentLink(body);
-  if (!link) return null;
+// `aim`: another joint to follow round instead of the body's own, for a push that works on the
+// aim joint (see aimJoint).
+export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): Vector3 | null {
+  const joint = aim ?? kin.parentLink(body)?.joint;
+  if (joint === undefined) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
   // way to aim one, and on a big model each takes seconds to find.
-  const motion = kin.jointMotionForAim(link.joint);
+  const motion = kin.jointMotionForAim(joint);
   if (!motion) return null;
-  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, 0, g));
+  // Against the frame (body 0), or what the main model stands on (decision 717).
+  const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
+  const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, against, g));
   return v.length() < 1e-6 ? null : v.normalize();
+}
+
+// The joints between a body and what its model stands on (see Kinematics.standingBody), nearest the
+// body first, but its own joint: up the tree from it to where the standing body's chain meets it,
+// then down that chain. Where the model stands on its frame, the joints up to the frame, as before;
+// where it stands on a ground body (decision 717), past the frame and down to that body: for a
+// slewing machine's superstructure, its turntable first.
+export function jointsToStanding(kin: Kinematics, body: number): number[] {
+  const standing = kin.standingBody(body);
+  // The standing body's chain up to the root: each body, and the joint above each.
+  const chainBodies = [standing];
+  const chainJoints: number[] = [];
+  for (let link = kin.parentLink(standing); link; link = kin.parentLink(link.parent)) {
+    chainJoints.push(link.joint);
+    chainBodies.push(link.parent);
+  }
+  // Up from the body, its own joint left out, to a body on that chain (or to its own root).
+  const up: number[] = [];
+  let at = body;
+  while (!chainBodies.includes(at)) {
+    const link = kin.parentLink(at);
+    if (!link) return up;
+    if (at !== body) up.push(link.joint);
+    at = link.parent;
+  }
+  // Then down the chain from there to the standing body, nearest first.
+  return [...up, ...chainJoints.slice(0, chainBodies.indexOf(at)).reverse()];
+}
+
+// The aim joint (decision 712): for a pushed part whose own joint has no exact motion (the tree
+// made it a pin that a loop locks, or the push's holds do), the nearest joint up its chain whose
+// exact motion moves the point `g` (where it is now) against the model's frame; -1 if none. A
+// hand on such a part moves what the nearest free pivot above it carries: the 852 Helicopter's
+// control stick, on a pin its linkage locks, swings with its cross shaft; the 42108 Mobile
+// Crane's handle, on a crank pin, slews the superstructure on its turntable. Not merely the
+// nearest joint with a motion: often that one turns about an axis through the point and doesn't
+// move it (the 42108's j79, below the turntable). The frame itself is never moved by it, so such
+// a push never carries the whole model.
+// Against what the model stands on (decision 717): where that is a ground body, the joints down
+// to it count too (see jointsToStanding), so that a slewing machine's superstructure, pushed, slews
+// on its turntable over its undercarriage, the frame being the superstructure itself.
+export function aimJoint(kin: Kinematics, body: number, g: Vector3): number {
+  const standing = kin.standingBody(body);
+  if (body === standing) return -1;
+  for (const j of jointsToStanding(kin, body)) {
+    const motion = kin.jointMotion(j, false);
+    if (motion && kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, standing, g)).length() > 1e-6) return j;
+  }
+  return -1;
 }
 
 // One step of a push: moves the mechanism so that the point `grab` of a body (given on the body
@@ -92,8 +194,14 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   if (kin.pushesByTiers(body)) return kin.pushStepByTiers(body, grab, dir, step, allowed);
   const g = grab.clone().applyMatrix4(kin.poses[body]);
   // The free-parts rule (see Options.freeParts): the motions that leave the joints the push doesn't
-  // drive still, where any does.
-  const motions = kin.freeStill(kin.freeMotions());
+  // drive still, where any does. For the frame of a model that stands on a ground body (decision
+  // 717), of the motions that leave that body where it is, where any moves the point, as the viewer's
+  // drag takes them (see Kinematics.ownMotions): of every motion, a push on the 42006 Excavator's
+  // superstructure mixed the machine's roll on its free-running tracks into its slew, and left the
+  // tracks run when pushed back.
+  const free = kin.freeMotions();
+  const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(free, body, g) : [];
+  const motions = kin.freeStill(own.length ? own : free);
   const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
   const amounts = motions.length ? leastSquares(speeds, dir) : null;
   const move = new Vector3();
@@ -119,15 +227,23 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
 }
 
 // The amounts a_i that make  Σ a_i · columns_i  as close as possible to `target`, slightly
-// damped so a motion that barely shows on screen doesn't get a huge amount.
-export function leastSquares(columns: (Vector2 | Vector3)[], target: Vector2 | Vector3): number[] | null {
+// damped so a motion that barely shows on screen doesn't get a huge amount. `relative`: damped by
+// a thousandth of the largest column's square where that is less than a thousandth outright, for the push's longer
+// steps (see PUSH_STEP_MOST in interaction.ts), which a cap on the step's length bounds: a motion
+// of a model with a large drive train moves the grabbed point little for its size (the 42129's roll
+// moved the point 0.002 px on the screen a unit), and damped outright each step closed a quarter
+// of a pixel of a 59 px gap. Never more than a thousandth outright, so that on a model of a usual
+// size (a column of 20 px a unit, damped by its square 400 times as much) the push mixes its
+// motions as its 1 LDU steps do.
+export function leastSquares(columns: (Vector2 | Vector3)[], target: Vector2 | Vector3, relative = false): number[] | null {
   const dot = (u: Vector2 | Vector3, v: Vector2 | Vector3) => u.toArray().reduce((sum: number, x: number, i: number) => sum + x * v.toArray()[i], 0);
   const k = columns.length;
   const a: number[][] = [];
   const b: number[] = [];
+  const damping = relative ? Math.min(1e-3, 1e-3 * Math.max(...columns.map((c) => dot(c, c)))) : 1e-3;
   for (let i = 0; i < k; i++) {
     a.push([]);
-    for (let j = 0; j < k; j++) a[i].push(dot(columns[i], columns[j]) + (i === j ? 1e-3 : 0));
+    for (let j = 0; j < k; j++) a[i].push(dot(columns[i], columns[j]) + (i === j ? damping : 0));
     b.push(dot(columns[i], target));
   }
   // Gaussian elimination on the small k × k system.

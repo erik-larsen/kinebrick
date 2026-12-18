@@ -1,8 +1,8 @@
 {
   "set": "42092-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:37:14.851Z",
-  "load": 5.2,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:19:23.496Z",
+  "load": 4.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,28 @@
     "settle": true
   },
   "parts": 322,
-  "seconds": 56,
+  "seconds": 57,
   "functions": [
     {
       "function": 1,
       "does": "The 12 tooth gear under the belly spins the main rotor on its upright shaft, and a 20 tooth bevel gear on that shaft drives a long shaft down the tail to bevel gears at its end, which spin the tail rotor.",
       "verdict": "shown",
-      "msOneCall": 12,
-      "msNextCall": 1,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
+        "steps": 237,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 1.02,
+        "load": 4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 11,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
-          "msOneCall": 12,
+          "ms": 63,
+          "msOneCall": 11,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -72,9 +86,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
+          "ms": 40,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p314 62743": [
@@ -110,6 +124,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
+            "steps": 237,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 1.02,
+            "load": 4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -179,6 +207,20 @@
       "function": 2,
       "does": "The tan gear beside the winch drum, high on the left side behind the cockpit, winds the winch, raising and lowering the stretcher on its string over the pulley at the end of the winch's arm.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 165,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 1,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 16,
       "msNextCall": 3,
       "msPerStep": 3,
@@ -208,7 +250,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 0.628,
-          "ms": 58,
+          "ms": 64,
           "msOneCall": 16,
           "msNextCall": 3,
           "stops": [
@@ -230,9 +272,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 60,
+          "ms": 56,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p309 61510": [
@@ -252,6 +294,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 165,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -315,9 +371,23 @@
       "function": 3,
       "does": "The 12 tooth gear high on the right side turns the winch too: it is on a cross axle whose other end's 12 tooth gear meshes with the tan gear on the drum.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 2,
-      "msPerStep": 4,
+      "fps": {
+        "median": 59.9,
+        "worst": 58.8,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 170,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 1,
+        "load": 3.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 13,
+      "msNextCall": 3,
+      "msPerStep": 3,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -329,7 +399,7 @@
       "stop": {
         "control": "p291 32270",
         "way": -1,
-        "went": -0.628,
+        "went": -0.637,
         "asked": 1.5,
         "by": [
           "307/310"
@@ -344,9 +414,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 93,
-          "msOneCall": 15,
-          "msNextCall": 2,
+          "ms": 82,
+          "msOneCall": 13,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p309 61510": [
@@ -367,8 +437,8 @@
           "control": "p291 32270",
           "way": -1,
           "asked": 1.5,
-          "went": -0.628,
-          "ms": 68,
+          "went": -0.637,
+          "ms": 62,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [
@@ -377,11 +447,11 @@
           "moved": {
             "p309 61510": [
               0,
-              35.98
+              36.48
             ],
             "p312 6589": [
               0,
-              35.98
+              36.48
             ],
             "p198 32270": [
               0,
@@ -396,6 +466,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58.8,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 170,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -451,7 +535,7 @@
         {
           "control": "p291 32270",
           "judged": "stands",
-          "why": "stopped at -0.628 rad (307/310); kinds winch: stretcher"
+          "why": "stopped at -0.637 rad (307/310); kinds winch: stretcher"
         }
       ],
       "stopVerdict": "shown",
@@ -464,8 +548,22 @@
       "function": 5,
       "does": "The two rear doors swing open sideways.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 136,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 1,
+        "load": 3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 8,
-      "msNextCall": 4,
+      "msNextCall": 3,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -494,7 +592,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 40,
+          "ms": 36,
           "msOneCall": 8,
           "msNextCall": 1,
           "stops": [],
@@ -505,9 +603,9 @@
           "way": -1,
           "asked": 1.5,
           "went": 0,
-          "ms": 4,
+          "ms": 5,
           "msOneCall": 1,
-          "msNextCall": 4,
+          "msNextCall": 3,
           "stops": [
             "95/118"
           ],
@@ -518,7 +616,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 3,
+          "ms": 2,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [
@@ -531,7 +629,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 26,
+          "ms": 22,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -544,6 +642,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 136,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -567,7 +679,7 @@
           ],
           "controlWent": [
             0,
-            90.1
+            89.98
           ],
           "moved": [],
           "went": {},
@@ -583,6 +695,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 116,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -635,5 +761,6 @@
       },
       "seconds": 22
     }
-  ]
+  ],
+  "roll": null
 }

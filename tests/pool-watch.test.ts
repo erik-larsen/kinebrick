@@ -43,6 +43,16 @@ describe('the hung-task check', () => {
     expect(findings([before], [{ ...before, own: { 42208: 10, 500: 2950.1 } }], [], at, 600)).toHaveLength(1);
   });
 
+  it('does not call a job idle that started a process of its own since the look before', () => {
+    // The train drag sweep on 2026-12-12: a shell script that starts a new process for each train.
+    // At the look its newest child had used 0.19 s, the script itself 0.11 s in 25 minutes.
+    const before: Seen = { ...job(0.3), own: { 42208: 0.1, 600: 0.2 } };
+    const now: Seen = { ...job(0.3), own: { 42208: 0.11, 725: 0.19 } };
+    expect(findings([before], [now], [], at, 600)).toEqual([]);
+    // The same processes as before and none at work: idle.
+    expect(findings([before], [{ ...before, own: { 42208: 0.11, 600: 0.2 } }], [], at, 600)).toHaveLength(1);
+  });
+
   it("does not call a job idle while one process of its browser is at work on a long step", () => {
     // A sweep on 2026-11-29: its script waited (0.88 s in 600 s) for the page's search for a camera
     // place, which kept the browser's renderer at a whole core. The browser was new since the look
@@ -76,6 +86,16 @@ describe('the hung-task check', () => {
     expect(findings([job(100, 100)], [stuck], [], at, 600)[0]).toBe(`idle: sweep 41999-1 (entry 42071-0.json, process 42208) has run 20 min and written no progress line for 16 min; its last: ${line}`);
     // Seen once only: its lines are enough to tell.
     expect(findings([], [stuck], [], at, 600)).toHaveLength(1);
+  });
+
+  it('passes a card test at work by its row lines, though its processes and browser are quiet', () => {
+    // panel.ts on 2026-12-09: its driver 0.64 s in 600 s and its browser 6 s, at work (an idle
+    // alarm four times that day, before it wrote progress lines).
+    const line = '2026-12-09T20:50:00.000Z 42121-1 fn2 Turntable';
+    const quiet = (p: Seen['progress']): Seen => ({ ...job(20.64, 6), what: 'panel freeze proof', ...(p ? { progress: p } : {}) });
+    expect(findings([job(20, 0)], [quiet(undefined)], [], at, 600)[0]).toMatch(/^idle: panel freeze proof .* used 0\.64 s/);
+    expect(findings([job(20, 0)], [quiet({ at: at - 2 * 60_000, line })], [], at, 600)).toEqual([]);
+    expect(findings([job(20, 0)], [quiet({ at: at - 16 * 60_000, line })], [], at, 600)[0]).toMatch(/^idle: panel freeze proof .* written no progress line for 16 min; its last: 2026-12-09T20:50:00\.000Z 42121-1 fn2 Turntable$/);
   });
 
   it('leaves out an entry that is allowed', () => {

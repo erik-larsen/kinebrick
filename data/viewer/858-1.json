@@ -1,8 +1,8 @@
 {
   "set": "858-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:17:26.081Z",
-  "load": 5.7,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T00:30:50.084Z",
+  "load": 4.3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,28 @@
     "settle": true
   },
   "parts": 242,
-  "seconds": 100,
+  "seconds": 98,
   "functions": [
     {
       "function": 1,
       "does": "2-cycle engine: turning the hand wheel, the 24 tooth gear beside the engine with a pin for a handle, turns the crankshaft through a rubber band, about 2.9 times as fast, so its one piston runs up and down.",
       "verdict": "shown",
-      "msOneCall": 9,
-      "msNextCall": 2,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 209,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 0.99,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 5,
+      "msNextCall": 1,
       "msPerStep": 0,
       "time": {
         "open": 1,
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 29,
-          "msOneCall": 9,
-          "msNextCall": 2,
+          "ms": 25,
+          "msOneCall": 5,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p7 3705": [
@@ -56,8 +70,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 15,
-          "msOneCall": 1,
+          "ms": 9,
+          "msOneCall": 0,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -78,6 +92,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 209,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -128,11 +156,25 @@
       "function": 2,
       "does": "Boxer engine: turning the crank, the 40 tooth gear on the end of the crankshaft, with a pin for a handle, turns the crankshaft, so its six pistons run in and out, three each side.",
       "verdict": "shown",
-      "msOneCall": 9,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 203,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 0.97,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 8,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -147,9 +189,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 57,
-          "msOneCall": 9,
-          "msNextCall": 2,
+          "ms": 44,
+          "msOneCall": 8,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p67 3652": [
@@ -183,9 +225,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 34,
+          "ms": 27,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p67 3652": [
@@ -221,6 +263,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 203,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -291,7 +347,21 @@
       "function": 3,
       "does": "Inline engine: pins on the camshaft's gears lift the three push rods in turn, and each rod tips its valve's rocker on the axle across the top of the cylinders; between pins, each rod drops back onto the plate it stands through, and its rocker onto the rod, or the studs below.",
       "verdict": "shown",
-      "msOneCall": 8,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 203,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 4.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 7,
       "msNextCall": 2,
       "msPerStep": 1,
       "time": {
@@ -310,9 +380,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 56,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "ms": 45,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p138 3706": [
@@ -330,7 +400,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 35,
+          "ms": 26,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -352,6 +422,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 203,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -402,9 +486,23 @@
       "function": 4,
       "does": "Inline engine: turning the crank, the 40 tooth gear on the end of the crankshaft, with a pin for a handle, turns the crankshaft, so its three pistons run up and down.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 4,
-      "msPerStep": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 226,
+        "frames": 253,
+        "seconds": 4.2,
+        "calib": 0.99,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 12,
+      "msNextCall": 3,
+      "msPerStep": 2,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -421,9 +519,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 128,
-          "msOneCall": 15,
-          "msNextCall": 4,
+          "ms": 105,
+          "msOneCall": 12,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p23 3652": [
@@ -445,9 +543,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 97,
-          "msOneCall": 3,
-          "msNextCall": 4,
+          "ms": 79,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p23 3652": [
@@ -471,6 +569,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 226,
+            "frames": 253,
+            "seconds": 4.2,
+            "calib": 0.99,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -526,9 +638,23 @@
       "function": 5,
       "does": "Inline engine: as the crankshaft turns, rubber bands from its belt wheels turn the fan and the distributor's axle.",
       "verdict": "shown",
-      "msOneCall": 13,
-      "msNextCall": 4,
-      "msPerStep": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 226,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 0.99,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 12,
+      "msNextCall": 3,
+      "msPerStep": 2,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -545,9 +671,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 123,
-          "msOneCall": 13,
-          "msNextCall": 4,
+          "ms": 106,
+          "msOneCall": 12,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p110 3749": [
@@ -565,7 +691,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 96,
+          "ms": 78,
           "msOneCall": 2,
           "msNextCall": 3,
           "stops": [],
@@ -587,6 +713,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 226,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.99,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -637,9 +777,23 @@
       "function": 6,
       "does": "Inline engine: the crankshaft's four 24 tooth gears turn the camshaft's four beside them, at the same speed.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 4,
-      "msPerStep": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 226,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 3.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 12,
+      "msNextCall": 3,
+      "msPerStep": 2,
       "time": {
         "open": 1,
         "collisions": 0,
@@ -656,9 +810,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 130,
-          "msOneCall": 15,
-          "msNextCall": 4,
+          "ms": 105,
+          "msOneCall": 12,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p32 3708": [
@@ -672,9 +826,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 103,
+          "ms": 78,
           "msOneCall": 2,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p32 3708": [
@@ -690,6 +844,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 226,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 3.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -735,11 +903,25 @@
       "function": 7,
       "does": "Inline engine: pins on the camshaft's gears lift the three push rods in turn, and each rod tips its valve's rocker on the axle across the top of the cylinders; between pins, each rod drops back onto the plate it stands through, and its rocker onto the rod, or the studs below.",
       "verdict": "shown",
-      "msOneCall": 15,
-      "msNextCall": 4,
-      "msPerStep": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 226,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.99,
+        "load": 3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 12,
+      "msNextCall": 3,
+      "msPerStep": 2,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -754,9 +936,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 134,
-          "msOneCall": 15,
-          "msNextCall": 4,
+          "ms": 106,
+          "msOneCall": 12,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p157 3706": [
@@ -790,9 +972,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 117,
-          "msOneCall": 3,
-          "msNextCall": 4,
+          "ms": 79,
+          "msOneCall": 2,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p157 3706": [
@@ -828,6 +1010,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 226,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.99,
+            "load": 3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -898,11 +1094,25 @@
       "function": 8,
       "does": "V-6 engine: turning the crank, the 40 tooth gear on the end of the crankshaft, with a pin for a handle, turns the crankshaft, so its six pistons run in and out of the two cylinder banks, which stay where they are: an axle across their tops and the engine block hold them in a V.",
       "verdict": "shown",
-      "msOneCall": 11,
-      "msNextCall": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 229,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 8,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -917,9 +1127,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 69,
-          "msOneCall": 11,
-          "msNextCall": 3,
+          "ms": 50,
+          "msOneCall": 8,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p16 3652": [
@@ -961,9 +1171,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
+          "ms": 33,
           "msOneCall": 1,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p16 3652": [
@@ -1007,6 +1217,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 229,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -1086,11 +1310,25 @@
       "function": 9,
       "does": "V-6 engine: as the crankshaft turns, rubber bands from its belt wheels turn the fan and the long axle along the engine's side.",
       "verdict": "shown",
-      "msOneCall": 9,
-      "msNextCall": 4,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 229,
+        "frames": 243,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 8,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -1105,9 +1343,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 61,
-          "msOneCall": 9,
-          "msNextCall": 3,
+          "ms": 52,
+          "msOneCall": 8,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p158 3749": [
@@ -1125,9 +1363,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
+          "ms": 36,
           "msOneCall": 1,
-          "msNextCall": 4,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p158 3749": [
@@ -1147,6 +1385,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 229,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -1193,5 +1445,6 @@
       ],
       "seconds": 11
     }
-  ]
+  ],
+  "roll": null
 }

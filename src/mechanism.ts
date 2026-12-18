@@ -17,11 +17,13 @@ import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts'
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
 import { findConnections } from './inference/fits.ts';
-import { findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
+import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
+import { bracePins } from './inference/bracePins.ts';
+import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
@@ -192,6 +194,7 @@ export interface Gear {
   apex: number; // bevel teeth: distance from center to the tip of the pitch cone
   crown: number; // crown teeth facing +1 (along axis) or -1, their pitch plane through center; 0 for none
   worm: number; // a worm: its thread's advance per turn (right-handed about axis), else 0
+  internal?: boolean; // a ring whose teeth face inward (a turntable base's), radius its pitch radius
   // A rack: the way its teeth face, else null. For a rack, center is the middle of its pitch
   // line, axis the way that line runs, length its length, and radius 0; or for a round rack (its
   // teeth rings round a bar, facing every way, as on the 2790 steering rack), the middle of the
@@ -207,10 +210,14 @@ export interface Gear {
 //   rack   a spur gear (gearA) whose pitch circle touches a rack's pitch line (gearB)
 //   crown  a crown gear (gearA) and a spur gear (gearB) whose axle crosses the crown gear's at
 //          right angles, its pitch circle touching the crown gear's pitch plane
+//   internal  a ring whose teeth face inward (gearA, a turntable base's) and a spur gear inside
+//          it (gearB) on a parallel axle, the ring's pitch radius less the gear's from it: the
+//          teeth touch beyond the gear, at the ring's pitch radius, and both turn the same way
+//          (decision 682)
 export interface Mesh {
   gearA: number; // index into gears
   gearB: number;
-  kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown';
+  kind: 'spur' | 'bevel' | 'worm' | 'rack' | 'crown' | 'internal';
 }
 
 export interface Mechanism {
@@ -222,6 +229,8 @@ export interface Mechanism {
   treads: Tread[];
   gears: Gear[];
   meshes: Mesh[];
+  // Each differential the reading found, with its planet gears (see findDifferentials); only where there are some.
+  differentials?: Differential[];
   // Parts not attached to the rest of the model (by any connection, gear meshes aside):
   // everything outside the largest group of parts attached to each other. Usually a sign
   // that a part is in the wrong place.
@@ -242,7 +251,11 @@ export interface Mechanism {
   // Each loose part's box as placed (model coordinates), where the shapes were known (set by whoever
   // read them, after the reading): a model with a tread whose contact lies in one rests on that part,
   // and isn't settled (see Kinematics.settleFooting).
-  looseBoxes?: { part: number; min: Vector3; max: Vector3 }[];
+  looseBoxes?: { part: number; min: Vector3; max: Vector3; lowest?: number }[]; // lowest: a detached part's lowest point (LDraw y), from its shape's points
+  // The loose parts of a detached assembly (see detachedParts): never a footing, and where one
+  // reaches below the tyres the floor is there (see Kinematics.findGround). Left out of
+  // hand-built mechanisms (tests): none.
+  detached?: number[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];
@@ -530,6 +543,31 @@ export function onCrank(f: ((gear: Gear) => void) | undefined) {
 // The pneumatic parts' roles that count as structure where the frame is chosen (see frameRoles).
 const AIR_STRUCTURE = new Set(['air valve', 'valve lever', 'air cylinder', 'air piston', 'air pump', 'air junction']);
 
+// The loose parts of a detached assembly in the model's file (Erik, 2026-12-12: "truely detached
+// assemblies"): each group of loose parts joined to each other whose every part is in a submodel
+// none of whose parts is fixed to the model (the 42058's and 42059's ramps). The viewer holds such
+// a group still where it meets the ground (findStanding in main.ts); the solver never stands the
+// model on it (see Kinematics.settleFooting). The groups are joined by connections and by what
+// touches as built (`touches`, with loose parts' touches of each other), as the viewer's pieces
+// are. A piece with a part of a submodel that has fixed parts is no such assembly: the 42052's
+// crate hangs on the winch's loose hook.
+function detachedParts(parts: PlacedPart[], connections: Connection[], loose: number[], touches: Map<number, number[]> | null): number[] {
+  const isLoose = new Set(loose);
+  const fixedIn = new Set(parts.flatMap((p, i) => (!isLoose.has(i) && p.submodel ? [p.submodel] : [])));
+  const leader = new Map(loose.map((i) => [i, i]));
+  const find = (i: number): number => {
+    while (leader.get(i) !== i) i = leader.get(i)!;
+    return i;
+  };
+  for (const c of connections) if (isLoose.has(c.male) && isLoose.has(c.female)) leader.set(find(c.male), find(c.female));
+  // With the loose groups each touches as built, as the viewer makes its pieces: the 42052's crate
+  // touches the hook, joined to it by no connection.
+  for (const [a, list] of touches ?? []) for (const b of list) if (isLoose.has(a) && isLoose.has(b)) leader.set(find(a), find(b));
+  const own = (i: number) => !!parts[i].submodel && !fixedIn.has(parts[i].submodel!);
+  const notOwn = new Set(loose.filter((i) => !own(i)).map(find));
+  return loose.filter((i) => !notOwn.has(find(i)));
+}
+
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
@@ -728,6 +766,18 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
 
   // 4. Joints, then put on one line where built a hair out of it.
   const joints = withoutSlidesOnCouplers(findJoints(connections, bodyOf));
+  // A rod drawn a little short of the pin it pushes is joined to it (see rodPins).
+  const rodPinned = rodPins(cyls, connections, bodyOf, joints);
+  if (rodPinned.length) {
+    connections.push(...rodPinned);
+    joints.push(...findJoints(rodPinned, bodyOf));
+  }
+  // A brace whose free hole misses its pin by a hair is joined to it (see bracePins).
+  const bracePinned = bracePins(cyls, connections, bodyOf, joints);
+  if (bracePinned.length) {
+    connections.push(...bracePinned);
+    joints.push(...findJoints(bracePinned, bodyOf));
+  }
   lineUpAxles(joints);
   lineUpBalls(joints);
 
@@ -735,7 +785,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const treads = findTreads(cyls, bodyOf, roles);
   const riders = rails.length ? findRiders(treads) : [];
   const gears = findGears(cyls, bodyOf);
-  const meshes = satelliteMeshesKept(findMeshes(gears), gears, joints, roles, bodyOf);
+  const allMeshes = findMeshes(gears);
+  const differentials = findDifferentials(allMeshes, gears, joints, roles, bodyOf);
+  const meshes = satelliteMeshesKept(allMeshes, gears, joints, roles, bodyOf);
   // After lineUpBalls: dropBallsInBearings and findCouplings find a nudged ball's joint where
   // lineUpBalls has put it.
   dropBallsInBearings(joints, joined, roles, bodyOf);
@@ -748,6 +800,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   loose.sort((a, b) => a - b);
   // A removed part rides along with what's nearest, as a loose part does, but isn't loose: it isn't there.
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
+  const detached = detachedParts(parts, connections, loose, touching ? touching(parts.map((p) => p.matrix), loose, true) : null);
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
@@ -787,5 +840,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   }
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, loose, frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(differentials.length ? { differentials } : {}), loose, ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

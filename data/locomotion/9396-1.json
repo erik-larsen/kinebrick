@@ -1,0 +1,91 @@
+{
+  "set": "9396-1",
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T20:29:52.240Z",
+  "load": 6.1,
+  "model": "9396-1 Helicopter",
+  "opened": "file",
+  "loadSeconds": 1.4,
+  "ground": {
+    "wheels": [
+      38,
+      39
+    ],
+    "radius": 22,
+    "least": 138.3,
+    "standingPart": 163,
+    "notMeasured": 0
+  },
+  "push": {
+    "part": 1094,
+    "way": 1,
+    "strokeLdu": 276.5,
+    "caughtUp": true,
+    "travel": 113,
+    "least": 138.3,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "p478 32526.dat / p482 32523.dat ×135",
+      "p78 60483.dat / p314 3705.dat ×110"
+    ],
+    "back": {
+      "part": 1094,
+      "way": -1,
+      "strokeLdu": 276.5,
+      "caughtUp": true,
+      "travel": 214.7,
+      "least": 138.3,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "stops": [
+        "p483 32523.dat / p512 32526.dat ×349",
+        "p314 3705.dat / p332 87079.dat ×4"
+      ]
+    }
+  },
+  "wheel": {
+    "error": "no ground wheel found on the screen",
+    "stops": []
+  },
+  "motor": {
+    "error": "no ground wheel found on the screen",
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Winch: hook",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2.1,
+      "verdict": "passes",
+      "tread": 38,
+      "rolled": 81.3,
+      "halfTurn": 69.1,
+      "travel": 81.3,
+      "least": 61,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    }
+  ],
+  "seconds": 83.2,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor"
+  ]
+}

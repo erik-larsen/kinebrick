@@ -1,7 +1,7 @@
 {
   "set": "852-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:46:26.302Z",
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:23:10.749Z",
   "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
@@ -11,17 +11,31 @@
     "settle": true
   },
   "parts": 339,
-  "seconds": 11,
+  "seconds": 52,
   "functions": [
     {
       "function": 1,
       "does": "The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.",
       "verdict": "shown",
-      "msOneCall": 15,
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 17,
+        "steps": 232,
+        "frames": 244,
+        "seconds": 4.1,
+        "calib": 1.05,
+        "load": 4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 17,
       "msNextCall": 3,
       "msPerStep": 2,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 89,
-          "msOneCall": 15,
+          "ms": 95,
+          "msOneCall": 17,
           "msNextCall": 3,
           "stops": [],
           "moved": {
@@ -76,8 +90,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 52,
-          "msOneCall": 2,
+          "ms": 49,
+          "msOneCall": 3,
           "msNextCall": 2,
           "stops": [],
           "moved": {
@@ -118,6 +132,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 232,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 1.05,
+            "load": 4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -131,12 +159,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 144.243
+              "wayOff": 23.745
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 144.243
+              "wayOff": 23.745
             }
           ],
           "controlWent": [
@@ -186,6 +214,491 @@
         }
       ],
       "seconds": 11
+    },
+    {
+      "function": 2,
+      "does": "The two control sticks in front of the seats, on one cross shaft, raise and lower the collar on the rotor mast: two bellcranks under the floor push two rods up behind the seats, and short links from the collar's spinning half twist both rotor blades, changing their pitch together.",
+      "verdict": "shown",
+      "fps": {
+        "median": 59.8,
+        "worst": 53,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 268,
+        "frames": 236,
+        "seconds": 4.1,
+        "calib": 1.08,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 0,
+      "msNextCall": 0,
+      "msPerStep": null,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 19
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p37 3707",
+          "way": 1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p9 3706": [
+              0,
+              0
+            ],
+            "p23 3701": [
+              0,
+              0
+            ],
+            "p60 3707": [
+              0,
+              0
+            ],
+            "p184 3709b": [
+              0,
+              0
+            ],
+            "p282 3034 against p253 3708": [
+              0,
+              0
+            ],
+            "p253 3708": [
+              0,
+              0
+            ],
+            "p143 3736": [
+              0,
+              0
+            ],
+            "p229 3650a": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p37 3707",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p9 3706": [
+              0,
+              0
+            ],
+            "p23 3701": [
+              0,
+              0
+            ],
+            "p60 3707": [
+              0,
+              0
+            ],
+            "p184 3709b": [
+              0,
+              0
+            ],
+            "p282 3034 against p253 3708": [
+              0,
+              0
+            ],
+            "p253 3708": [
+              0,
+              0
+            ],
+            "p143 3736": [
+              0,
+              0
+            ],
+            "p229 3650a": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p41 3707",
+          "way": 1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p9 3706": [
+              0,
+              0
+            ],
+            "p23 3701": [
+              0,
+              0
+            ],
+            "p60 3707": [
+              0,
+              0
+            ],
+            "p184 3709b": [
+              0,
+              0
+            ],
+            "p282 3034 against p253 3708": [
+              0,
+              0
+            ],
+            "p253 3708": [
+              0,
+              0
+            ],
+            "p143 3736": [
+              0,
+              0
+            ],
+            "p229 3650a": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p41 3707",
+          "way": -1,
+          "asked": 1.5,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p9 3706": [
+              0,
+              0
+            ],
+            "p23 3701": [
+              0,
+              0
+            ],
+            "p60 3707": [
+              0,
+              0
+            ],
+            "p184 3709b": [
+              0,
+              0
+            ],
+            "p282 3034 against p253 3708": [
+              0,
+              0
+            ],
+            "p253 3708": [
+              0,
+              0
+            ],
+            "p143 3736": [
+              0,
+              0
+            ],
+            "p229 3650a": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p37 3707",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 55,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 212,
+            "frames": 227,
+            "seconds": 3.9,
+            "calib": 1.02,
+            "load": 4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            }
+          ],
+          "controlWent": [
+            24.45,
+            28.31
+          ],
+          "moved": [
+            "p9 3706",
+            "p23 3701",
+            "p60 3707",
+            "p184 3709b",
+            "p282 3034 against p253 3708"
+          ],
+          "went": {
+            "p9 3706": [
+              0,
+              28.31
+            ],
+            "p23 3701": [
+              18.02,
+              48.04
+            ],
+            "p60 3707": [
+              32.27,
+              3.11
+            ],
+            "p184 3709b": [
+              32.32,
+              0
+            ],
+            "p282 3034 against p253 3708": [
+              35.23,
+              47.2
+            ]
+          },
+          "staysWent": {
+            "p253 3708": [
+              0,
+              0
+            ],
+            "p143 3736": [
+              0,
+              0
+            ],
+            "p229 3650a": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "262/280",
+            "255/259"
+          ]
+        },
+        {
+          "control": "p41 3707",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 53,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 268,
+            "frames": 236,
+            "seconds": 4.1,
+            "calib": 1.08,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            },
+            {
+              "kind": "push",
+              "amount": 1
+            }
+          ],
+          "controlWent": [
+            24.22,
+            28.03
+          ],
+          "moved": [
+            "p9 3706",
+            "p23 3701",
+            "p60 3707",
+            "p184 3709b",
+            "p282 3034 against p253 3708"
+          ],
+          "went": {
+            "p9 3706": [
+              0,
+              28.03
+            ],
+            "p23 3701": [
+              17.85,
+              47.57
+            ],
+            "p60 3707": [
+              31.97,
+              3.02
+            ],
+            "p184 3709b": [
+              32.01,
+              0
+            ],
+            "p282 3034 against p253 3708": [
+              34.88,
+              46.71
+            ]
+          },
+          "staysWent": {
+            "p253 3708": [
+              0,
+              0
+            ],
+            "p143 3736": [
+              0,
+              0
+            ],
+            "p229 3650a": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "262/280",
+            "255/259"
+          ]
+        }
+      ],
+      "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "stopsJudged": [
+        {
+          "control": "p37 3707",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 28.31 degrees by hand (262/280, 255/259); kinds rotor-pitch: collective"
+        },
+        {
+          "control": "p41 3707",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 28.03 degrees by hand (262/280, 255/259); kinds rotor-pitch: collective"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 21
+    },
+    {
+      "function": 3,
+      "does": "The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.",
+      "verdict": "shown",
+      "why": "moved on play only, not counted: p309 3703 1.14 LDU",
+      "rigid": true,
+      "B": [
+        {
+          "part": "p308 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p309 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0.72,
+              "onPlay": 0.0083
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 1.14,
+              "onPlay": 0.0131
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        }
+      ],
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "reach": 0,
+        "B": 18
+      },
+      "seconds": 19
     }
-  ]
+  ],
+  "roll": null
 }

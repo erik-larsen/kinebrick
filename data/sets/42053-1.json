@@ -118,15 +118,19 @@
         ],
         "source": "book: step 90 (page 46, the turntable), step 209 (page 123, the upper body set on it); inferred: that it slews by hand, since nothing drives the turntable and the overview pages don't show it",
         "control": "p284 18939",
-        "lifted": true,
         "moves": [
-          "p0 92907"
+          "p726 32316 against p0 92907"
         ],
         "stays": [
           "p66 87761 against p0 92907",
           "p55 59426 against p0 92907"
         ],
-        "note": "slewing mustn't steer: the steering shaft lies wholly in the chassis. lifted: on the floor slewing turns the chassis on its wheels (the upper body is the frame), so its front wheels roll; held in the hand, it slews alone."
+        "note": "slewing mustn't steer: the steering shaft lies wholly in the chassis. On the ground the chassis stands (the ground body, decision 717) and the upper body slews on it, so the upper body is measured against the chassis p0 92907; lifted, the frame (the upper body) would stay and the chassis turn instead.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 734: Erik reported on 2026-12-10 that Play turned the wheeled chassis and not the upper body; the function is no longer lifted and measures the upper body against the chassis"
+        }
       },
       {
         "does": "The two rear outriggers swing down from the chassis' back corners onto their feet, and a grey liftarm on each folds over to lock it down.",
@@ -134,12 +138,21 @@
           "hinge: outriggers",
           "catch: outriggers"
         ],
-        "source": "book: page 219, function E (1: the leg swung down, 2: the grey liftarm locking it); steps 30-34 (pages 15-17); inferred: which parts are the leg and which the lock",
+        "source": "book: page 219, function E (1: the leg swung down, 2: the grey liftarm locking it); steps 49-56 (pages 24-26: the outrigger built twice and added to the chassis's rear); inferred: which parts are the leg and which the lock",
         "control": [
-          "p182 43857",
-          "p183 43857"
+          "p154 32316",
+          "p169 32316"
         ],
-        "note": "the grey locking liftarms are p160 6632 and p175 6632 (inferred)"
+        "moves": [
+          "p182 43857 against p0 92907",
+          "p183 43857 against p0 92907"
+        ],
+        "note": "each leg is the 5L beam (p154, p169 32316) with its foot, swinging on its blue friction pin (p152, p167 6558) in the outrigger's L-liftarm; the 2L beams p182 and p183 ride on the legs; the grey locking liftarms are p160 6632 and p175 6632 (inferred)",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 726: the controls are the legs themselves (the 5L beams), as function E on page 219 and steps 52 to 55 on pages 24 and 25 draw them; the 2L beams listed before ride on the legs and have no joint of their own. Decision 717 stands: each leg must swing against the chassis"
+        }
       },
       {
         "does": "The four wheels roll freely; there is no drive.",
@@ -162,14 +175,13 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 24,
+    "date": "2026-12-17",
+    "seconds": 18,
     "counts": {
       "skipped": 4,
-      "works": 4,
-      "no": 1
+      "works": 5
     },
     "loose": [
       "p412 42053 - 26288-p2",
@@ -313,7 +325,7 @@
             ],
             "p285 42053 - 18938": [
               0,
-              3.74e-125
+              4.59e-40
             ],
             "p756 2730": [
               0,
@@ -362,7 +374,7 @@
             "for": "p2207 32270"
           }
         ],
-        "seconds": 4.1
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -376,10 +388,10 @@
           {
             "p78 32270": [
               1,
-              8.2e-15
+              0
             ],
             "p66 87761": [
-              9.73e-8,
+              4.84e-8,
               15.3
             ],
             "p55 59426": [
@@ -400,7 +412,7 @@
             ],
             "p284 18939": [
               0,
-              3.41e-31
+              1.06e-31
             ]
           }
         ],
@@ -452,7 +464,7 @@
             0.87
           ]
         ],
-        "seconds": 2.5
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -464,17 +476,17 @@
         ],
         "rates": [
           {
-            "p0 92907": [
+            "p726 32316 against p0 92907": [
               1,
-              100
+              280
             ],
             "p66 87761 against p0 92907": [
-              2.81e-8,
-              3.36e-13
+              0,
+              1.87e-13
             ],
             "p55 59426 against p0 92907": [
               0,
-              3.25e-13
+              2.78e-13
             ]
           }
         ],
@@ -502,23 +514,41 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 3
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
+            1.5,
             0
           ],
           [
-            0,
+            1.5,
             0
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p182 43857 against p0 92907": [
+              1,
+              50
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          },
+          {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              1,
+              50
+            ]
+          }
         ],
         "back": [
           [
@@ -566,28 +596,52 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            null,
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            null,
+            "limit"
           ]
         ],
-        "pushed": [
-          true,
-          true
-        ],
+        "freed": 1,
         "movedBy": [
-          [],
-          []
+          [
+            "p182 43857 against p0 92907"
+          ],
+          [
+            "p183 43857 against p0 92907"
+          ]
         ],
-        "judged": [
-          0,
-          0
+        "collisionStops": [
+          [
+            0,
+            -1,
+            154,
+            191,
+            0,
+            0
+          ],
+          [
+            1,
+            -1,
+            169,
+            185,
+            0,
+            0
+          ]
         ],
-        "cause": "stopped-early",
-        "seconds": 3.8
+        "freedFor": [
+          {
+            "pin": "p152 6558",
+            "for": "p154 32316"
+          },
+          {
+            "pin": "p167 6558",
+            "for": "p169 32316"
+          }
+        ],
+        "seconds": 2
       },
       {
         "result": "works",
@@ -705,16 +759,16 @@
           [],
           []
         ],
-        "seconds": 10
+        "seconds": 7.1
       }
     ],
-    "peak": 856,
+    "peak": 1048,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "95428657164108cb485c02dc7ba65f23a4211054f0aa00ec88695865b1d8c22e"
+      "readings": "2ccd2bd5381c37cdea0c9cd13f6a57ce32a41d2ea864cb3d6f6544bcf3cb8356"
     }
   }
 }

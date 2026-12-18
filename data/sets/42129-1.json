@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42129-1-1.pdf (one book; the function page is page 372, driven from the Control+ app)",
     "functions": [
       {
+        "name": "Differential: centre, driven",
         "does": "The two L drive motors drive all four wheels: their 24 tooth gears both turn the centre differential, which sends drive forward and back along shafts with CV joints to a differential in each axle, and each wheel turns through a planetary portal hub that gears it down.",
         "mechanisms": [
           "electric-motor: L",
@@ -36,6 +37,7 @@
         "note": "The motors are single parts; their 24 tooth gears (p483 3648b, p484 3648b) are what they turn."
       },
       {
+        "name": "Differential: centre, axles apart",
         "does": "The centre differential lets the front and rear axles turn at different speeds while it's unlocked: with the truck lifted, the motors still and one front wheel held, turning the other front wheel turns the rear axle's drive the opposite way.",
         "mechanisms": [
           "differential: centre"
@@ -155,10 +157,10 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 100,
+    "date": "2026-12-17",
+    "seconds": 87,
     "counts": {
       "works": 7,
       "not back": 1,
@@ -336,7 +338,7 @@
             "p2932 42129 - 69912"
           ]
         ],
-        "seconds": 20
+        "seconds": 17.3
       },
       {
         "result": "works",
@@ -386,7 +388,7 @@
             ]
           ]
         ],
-        "seconds": 9.2
+        "seconds": 7.1
       },
       {
         "result": "works",
@@ -474,13 +476,13 @@
             "p2934 42129 - 69912 against p1032 65414"
           ]
         ],
-        "seconds": 17.8
+        "seconds": 13.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.2,
+            0.22,
             -3.5
           ]
         ],
@@ -492,11 +494,11 @@
             ],
             "p1064 35188": [
               0.267,
-              1.52e-11
+              1.42e-11
             ],
             "p513 18947 against p468 6573": [
               0,
-              4.13e-31
+              3.97e-31
             ],
             "p1030 18947 against p1032 65414": [
               0,
@@ -545,26 +547,26 @@
             1,
             20,
             519,
-            0.2,
-            0.2
+            0.23,
+            0.22
           ],
           [
             0,
             1,
             20,
             519,
-            0.2,
-            0.2
+            0.23,
+            0.22
           ]
         ],
-        "seconds": 35.8
+        "seconds": 33.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.27,
-            -0.27
+            0.28,
+            -0.28
           ]
         ],
         "rates": [
@@ -578,32 +580,32 @@
               11.7
             ],
             "p1351 46490c02": [
-              0.271,
-              13.5
+              0.273,
+              13.6
             ]
           }
         ],
         "back": [
           [
             [
-              0.17,
-              0.1
+              0.18,
+              0.11
             ],
             [
-              0.17,
-              0.1
+              0.18,
+              0.11
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.17,
-              0.1
+              0.18,
+              0.11
             ],
             [
-              0.17,
-              0.1
+              0.18,
+              0.11
             ]
           ]
         ],
@@ -619,49 +621,49 @@
             1,
             1345,
             1351,
-            0.27,
-            0.27
+            0.28,
+            0.28
           ],
           [
             0,
             -1,
             1344,
             1348,
-            0.27,
-            0.27
+            0.28,
+            0.28
           ]
         ],
-        "seconds": 3.7
+        "seconds": 2.8
       },
       {
         "result": "works",
         "turned": [
           [
             0.03,
-            -0.13
+            -0.15
           ],
           [
-            0.03,
+            0.06,
             -0.1
           ]
         ],
         "rates": [
           {
             "p1309 65414": [
-              0.0469,
-              79.9
+              0.0471,
+              80
             ],
             "p1032 65414": [
-              0.00375,
-              0.000295
+              0.00376,
+              0.000296
             ],
             "p1379 4254 against p1380 4255": [
-              0.141,
-              77.6
+              0.144,
+              77.7
             ],
             "p1215 4254 against p1216 4255": [
-              4.47e-7,
-              0.000279
+              6.98e-7,
+              0.00028
             ]
           },
           {
@@ -690,14 +692,14 @@
               0
             ],
             [
-              8.18,
-              4.49
+              7.2,
+              3.92
             ]
           ],
           [
             [
               0,
-              0
+              0.01
             ],
             [
               0,
@@ -712,14 +714,14 @@
               0
             ],
             [
-              8.18,
-              4.49
+              7.2,
+              3.92
             ]
           ],
           [
             [
               0,
-              0
+              0.01
             ],
             [
               0,
@@ -756,20 +758,20 @@
             -1,
             1715,
             1820,
-            0.13,
-            0.13
+            0.15,
+            0.15
           ],
           [
             1,
             1,
             830,
             1303,
-            0.03,
-            0.03
+            0.06,
+            0.06
           ]
         ],
-        "onPlay": 0.27,
-        "seconds": 8.3
+        "onPlay": 0.32,
+        "seconds": 8.5
       },
       {
         "result": "skipped",
@@ -779,8 +781,8 @@
         "result": "works",
         "turned": [
           [
-            0.53,
-            -0.13
+            0.54,
+            -0.15
           ]
         ],
         "rates": [
@@ -827,28 +829,28 @@
             1,
             1879,
             1935,
-            0.53,
-            0.53
+            0.54,
+            0.54
           ],
           [
             0,
             -1,
             1935,
             2287,
-            0.13,
-            0.13
+            0.15,
+            0.15
           ]
         ],
-        "seconds": 2.4
+        "seconds": 2.5
       }
     ],
-    "peak": 1403,
+    "peak": 2238,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0a0e427f564bd4fda33846c8187cea4c8c6722407af45b41bc54b3e8670321f8"
+      "readings": "03c771e4c485ea2d0458229bff8b927a3c6feddb90101d6263e31f76f5982ea2"
     }
   }
 }

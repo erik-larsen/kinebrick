@@ -109,6 +109,7 @@
         ]
       },
       {
+        "name": "Differential: rear",
         "does": "The rear differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way.",
         "mechanisms": [
           "differential"
@@ -130,6 +131,7 @@
         "note": "the drive is held, as the function says (\"with the drive held\"): the drive shaft's rear crown gear p31 (function 3's \"a 24-tooth crown gear on the drive shaft\") is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
+        "name": "Differential: front",
         "does": "The front differential does the same for the front wheels.",
         "mechanisms": [
           "differential"
@@ -228,13 +230,13 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 7,
+    "date": "2026-12-17",
+    "seconds": 9,
     "counts": {
-      "partly": 4,
-      "works": 3,
+      "partly": 3,
+      "works": 4,
       "skipped": 1
     },
     "loose": [
@@ -391,7 +393,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.3
+        "seconds": 1.2
       },
       {
         "result": "partly",
@@ -410,11 +412,11 @@
           {
             "p569 2995": [
               1,
-              3.79e-13
+              1.98e-13
             ],
             "p8 4019": [
               1,
-              7.58e-14
+              2.65e-13
             ],
             "p31 3650a": [
               0.667,
@@ -422,15 +424,15 @@
             ],
             "p69 3712": [
               0.667,
-              7.58e-14
+              3.79e-14
             ],
             "p132 3650a": [
               0.667,
-              7.58e-14
+              3.79e-14
             ],
             "p126 4019": [
               1,
-              6.44e-13
+              4.67e-13
             ],
             "p427 2854": [
               0,
@@ -438,11 +440,11 @@
             ],
             "p437 2851": [
               0,
-              3.79e-14
+              0
             ],
             "p449 2851": [
               0,
-              3.79e-14
+              0
             ]
           }
         ],
@@ -618,12 +620,12 @@
           {
             "place": "down",
             "drove": {
-              "p201 2793c03": 22.34,
-              "p202 2793c03": 22.34
+              "p201 2793c03": 68,
+              "p202 2793c03": 68
             },
             "stopped": {
-              "p201 2793c03": "blocked: p205 32002 meets p578 2796c01",
-              "p202 2793c03": "blocked: p205 32002 meets p578 2796c01"
+              "p201 2793c03": "end",
+              "p202 2793c03": "end"
             },
             "movedParts": [
               "p234 3702",
@@ -636,8 +638,8 @@
           {
             "place": "up",
             "drove": {
-              "p201 2793c03": -22.34,
-              "p202 2793c03": -22.34
+              "p201 2793c03": -68,
+              "p202 2793c03": -68
             },
             "stopped": {
               "p201 2793c03": "end",
@@ -652,57 +654,54 @@
             ]
           }
         ],
-        "seconds": 1.7
+        "seconds": 3.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.52,
             -0.52
           ]
         ],
-        "still": [
-          "p558 32030 against p234 3702"
-        ],
         "air": [
           {
             "place": "down",
             "drove": {
-              "p203 2793c03": 2.11
+              "p203 2793c03": 5.04
             },
             "stopped": {
-              "p203 2793c03": "blocked: p203 2793c03 meets p247 4519"
+              "p203 2793c03": "blocked: p558 32030 goes below the ground"
             },
             "movedParts": [
+              "p558 32030 against p234 3702",
               "p203 2793c03"
             ]
           },
           {
             "place": "up",
             "drove": {
-              "p203 2793c03": -2.11
+              "p203 2793c03": -5.04
             },
             "stopped": {
               "p203 2793c03": "end"
             },
             "movedParts": [
+              "p558 32030 against p234 3702",
               "p203 2793c03"
             ]
           }
         ],
-        "cause": "not-driven",
-        "detail": "p558 32030 against p234 3702",
-        "seconds": 0.2
+        "seconds": 0.5
       }
     ],
-    "peak": 435,
+    "peak": 700,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "039c14716164a6fe0d832ae82086769d5e25739f3c0fc099a5ef591c049758d9"
+      "readings": "d5e22bdaf9ca716882f6e393ea41b6be006d8425b32e1fb4e0264c15cea59a6f"
     }
   }
 }

@@ -1,4 +1,4 @@
-# Trailing arms
+# Trailing arm suspension
 
 Each wheel rides on an arm of its own, pivoting ahead of it. (Suspension.)
 

@@ -17,7 +17,7 @@ import { applyErrata } from '../src/errata.ts';
 import { readErrata } from './load-model.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { libraryConnections } from '../src/connections.ts';
+import { libraryConnections, markFlexible } from '../src/connections.ts';
 import { parseModel } from '../src/ldr.ts';
 import { inferMechanism, libraryName } from '../src/mechanism.ts';
 import { touchingFrom } from '../src/collisions.ts';
@@ -71,8 +71,8 @@ for (const file of files) {
     const { text } = applyErrata(original, readErrata(join(OMR_DIR, file)), false, (n) => (asIsParts ??= asIs())[n]?.name);
     const { parts: read, paths } = parseModel(text, (name) => primitives.has(name), piecesOf);
     // Parts the file brings with it under its own names, read as the library's (see libraryName).
-    const parts = read.map((p) => ({ ...p, name: libraryName(p.name, table) }));
-    const mech = inferMechanism(parts, table, roles, paths, new Set(), false, null, new Set(), touchingFrom((await partShapes(join(OMR_DIR, file), text, parts)).map((s, i) => (parts[i]?.path ? [] : s.shape))));
+    const parts = markFlexible(read.map((p) => ({ ...p, name: libraryName(p.name, table) })), table);
+    const mech = inferMechanism(parts, table, roles, paths, new Set(), false, null, new Set(), touchingFrom((await partShapes(join(OMR_DIR, file), text, parts)).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s.shape))));
     const loose = new Set(mech.loose);
     parts.forEach((p, i) => {
       const s = statsOf(p.name);

@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 - *rubber band:* The robot's rubber-band motor: rolling the robot on its two big wheels turns the purple reel inside it, through an 8-tooth gear on the wheel axle and a 24-tooth gear on the reel's axle, so the reel makes a third of a turn for each turn of the wheels. (works)
 - *rubber band:* The long white rubber band runs from the reel along the purple tail, round the pulleys at the tail's tip, and back to a towball. Pulling the robot back winds it onto the reel; let go, it unwinds and drives the robot forward at the buggy. (skipped)
 
-**2014, [42026 Black Champion Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42026-1)**
+**2014, [42026 Black Champion Racer](https://erik-larsen.github.io/kinebrick/?model=42026-1%20Black%20Champion%20Racer)**
 
 - The two big rear wheels turn together on their axle, which runs through the pull-back motor at the back. (works)
 - Pull the racer back along the floor and let go: the pull-back motor's spring drives the rear wheels and it races forward. (skipped)
@@ -38,27 +38,27 @@ Each detail by the set it first appears in.
 - The two big rear wheels turn together on their axle, which runs through the pull-back motor in the tail. (works)
 - Pull the car back along the floor and let go: the pull-back motor's spring drives the rear wheels and the car shoots forward. (skipped)
 
-**2015, [42034 Quad Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42034-1)**
+**2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike)**
 
 - The two rear wheels turn together on their axle, which runs through the pull-back motor at the back. (works)
 - Pull the quad back along the floor and let go: the pull-back motor's spring drives the rear wheels and it races forward. (skipped)
 
-**2016, [42046 Getaway Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42046-1)**
+**2016, [42046 Getaway Racer](https://erik-larsen.github.io/kinebrick/?model=42046-1%20Getaway%20Racer)**
 
 - The rear wheels' 12-long axle runs through the pull-back motor under the back of the car, so the rear wheels roll, turning the motor's axle with them. (works)
 - The pull-back motor: pull the car backwards along the ground and let go, and its spring drives the rear wheels so the car races forward. (skipped)
 
-**2016, [42047 Police Interceptor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42047-1)**
+**2016, [42047 Police Interceptor](https://erik-larsen.github.io/kinebrick/?model=42047-1%20Police%20Interceptor)**
 
 - The rear wheels' 12-long axle runs through the pull-back motor at the back of the chassis, so the rear wheels roll, turning the motor's axle with them. (works)
 - The pull-back motor: pull the car backwards along the ground and let go, and its spring drives the rear wheels so the car races forward. (skipped)
 
-**2017, [42058 Stunt Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42058-1)**
+**2017, [42058 Stunt Bike](https://erik-larsen.github.io/kinebrick/?model=42058-1%20Stunt%20Bike)**
 
 - Pull the bike back and let go: the pull-back motor drives the rear wheel through three 16 tooth gears, the middle one an idler, and the bike races forward. (works)
 - The pull-back motor's spring winds up as the bike is pulled back and drives it forward when let go. (skipped)
 
-**2017, [42059 Stunt Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42059-1)**
+**2017, [42059 Stunt Truck](https://erik-larsen.github.io/kinebrick/?model=42059-1%20Stunt%20Truck)**
 
 - Pull the truck back and let go: the pull-back motor at the back turns the rear axle, a 12 long axle straight through it carrying both rear wheels, and the truck races forward. (works)
 - The pull-back motor's spring winds up as the truck is pulled back and drives it forward when let go. (skipped)

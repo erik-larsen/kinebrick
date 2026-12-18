@@ -2,7 +2,7 @@
 
 Handlebars turn the whole fork with its wheel or ski, as on a motorbike. (Steering.)
 
-First appears in 1991, in [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1) and [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1): The handlebars steer the front wheel: the whole front fork, with its two long fork legs, headlight and handlebars, turns on a 4-long axle pushed down through the frame's motorcycle steering head.
+First appears in 1991, in [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer) and [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1): The handlebars steer the front wheel: the whole front fork, with its two long fork legs, headlight and handlebars, turns on a 4-long axle pushed down through the frame's motorcycle steering head.
 
 Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 3 partly, 1 no.
 
@@ -15,7 +15,7 @@ Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 3 partly
 
 ## Sets
 
-**1991, [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1)**
+**1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer)**
 
 - The handlebars steer the front wheel: the whole front fork, with its two long fork legs, headlight and handlebars, turns on a 4-long axle pushed down through the frame's motorcycle steering head. (works)
 
@@ -31,7 +31,7 @@ Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 3 partly
 
 - The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin). (partly)
 
-**1998, [8218 Trike Tourer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8218-1)**
+**1998, [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer)**
 
 - The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right. (works)
 
@@ -39,7 +39,7 @@ Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 3 partly
 
 - The handlebars steer the front fork and wheel. (partly)
 
-**2017, [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1)**
+**2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
 - The handlebars steer the front wheel: the whole front fork turns with them. (works)
 

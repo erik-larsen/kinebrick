@@ -1,8 +1,8 @@
 {
   "set": "42063-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:29:27.020Z",
-  "load": 5,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:09:29.584Z",
+  "load": 4.2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,36 @@
     "settle": true
   },
   "parts": 598,
-  "seconds": 68,
+  "seconds": 69,
   "functions": [
     {
       "function": 1,
       "does": "The handlebars steer the front wheel: the whole front fork turns with them.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 57.8,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 303,
+        "frames": 227,
+        "seconds": 3.8,
+        "calib": 1.01,
+        "load": 4.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 24
+        "B": 18
       },
       "stop": null,
       "stops": [],
@@ -34,7 +48,7 @@
         {
           "control": "p418 32016",
           "way": 1,
-          "asked": 0.36,
+          "asked": 0.37,
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
@@ -106,7 +120,7 @@
         {
           "control": "p419 32016",
           "way": -1,
-          "asked": 0.36,
+          "asked": 0.37,
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
@@ -134,6 +148,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58.8,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 350,
+            "frames": 227,
+            "seconds": 3.9,
+            "calib": 1.02,
+            "load": 4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -154,8 +182,8 @@
             }
           ],
           "controlWent": [
-            19.95,
-            21.36
+            19.75,
+            21.14
           ],
           "moved": [
             "p386 88517",
@@ -163,12 +191,12 @@
           ],
           "went": {
             "p386 88517": [
-              0,
-              119.55
+              2.24,
+              21.14
             ],
             "p345 32278": [
-              16.58,
-              21.36
+              16.41,
+              21.14
             ]
           },
           "staysWent": {
@@ -181,7 +209,9 @@
           "stops": [
             "178/364",
             "178/363",
-            "ground: p426"
+            "164/163",
+            "404/367",
+            "157/407"
           ]
         },
         {
@@ -189,6 +219,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57.8,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 303,
+            "frames": 227,
+            "seconds": 3.8,
+            "calib": 1.01,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -209,8 +253,8 @@
             }
           ],
           "controlWent": [
-            20.02,
-            21.44
+            20.01,
+            21.43
           ],
           "moved": [
             "p386 88517",
@@ -218,12 +262,12 @@
           ],
           "went": {
             "p386 88517": [
-              0,
-              39.03
+              3.73,
+              21.43
             ],
             "p345 32278": [
-              16.64,
-              21.44
+              16.63,
+              21.43
             ]
           },
           "staysWent": {
@@ -234,20 +278,54 @@
           },
           "staysMoved": [],
           "stops": [
+            "164/163",
             "178/363",
-            "178/364"
+            "178/364",
+            "404/367"
           ]
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 28
+      "stopsJudged": [
+        {
+          "control": "p418 32016",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 21.14 degrees by hand (178/364, 178/363, 164/163, 404/367, 157/407); kinds fork-steering"
+        },
+        {
+          "control": "p419 32016",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 21.43 degrees by hand (164/163, 178/363, 178/364, 404/367); kinds fork-steering"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 22
     },
     {
       "function": 2,
       "does": "Pushing the bike along turns the boxer engine: the rear wheel's 20 tooth bevel gear turns a 12 tooth bevel gear on a drive shaft that runs forward along the swing arm through two universal joints, and a 20 and 12 tooth gear pair turns the crankshaft, so the two pistons slide in and out of their cylinders on either side of the bike.",
       "verdict": "shown",
-      "msOneCall": 39,
-      "msNextCall": 12,
+      "fps": {
+        "median": 58,
+        "worst": 53,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 291,
+        "frames": 294,
+        "seconds": 5.2,
+        "calib": 1.03,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 36,
+      "msNextCall": 9,
       "msPerStep": 7,
       "time": {
         "open": 2,
@@ -255,7 +333,7 @@
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 11
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -265,9 +343,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 312,
-          "msOneCall": 39,
-          "msNextCall": 12,
+          "ms": 324,
+          "msOneCall": 36,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p83 6589": [
@@ -297,9 +375,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 259,
-          "msOneCall": 9,
-          "msNextCall": 10,
+          "ms": 258,
+          "msOneCall": 7,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p83 6589": [
@@ -331,6 +409,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 53,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 291,
+            "frames": 294,
+            "seconds": 5.2,
+            "calib": 1.03,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -344,17 +436,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 144.288
+              "wayOff": 82.599
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 144.288
+              "wayOff": 82.599
             }
           ],
           "controlWent": [
             0,
-            146.31
+            143.72
           ],
           "moved": [
             "p83 6589",
@@ -366,22 +458,22 @@
           "went": {
             "p83 6589": [
               0,
-              132.93
+              129.33
             ],
             "p23 32269": [
               0,
-              132.93
+              129.33
             ],
             "p64 2853": [
               0,
-              173.91
+              176.49
             ],
             "p67 2851": [
-              19.96,
+              19.99,
               0
             ],
             "p68 2851": [
-              19.93,
+              19.98,
               0
             ]
           },
@@ -390,15 +482,29 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 13
     },
     {
       "function": 3,
       "does": "The front wheel rolls freely.",
       "verdict": "shown",
-      "msOneCall": 41,
-      "msNextCall": 10,
-      "msPerStep": 11,
+      "fps": {
+        "median": 58,
+        "worst": 57,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 241,
+        "frames": 280,
+        "seconds": 4.8,
+        "calib": 1.04,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 43,
+      "msNextCall": 9,
+      "msPerStep": 13,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -415,9 +521,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 515,
-          "msOneCall": 41,
-          "msNextCall": 10,
+          "ms": 607,
+          "msOneCall": 43,
+          "msNextCall": 9,
           "stops": [],
           "moved": {}
         },
@@ -426,7 +532,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 227,
+          "ms": 262,
           "msOneCall": 7,
           "msNextCall": 9,
           "stops": [],
@@ -439,6 +545,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 241,
+            "frames": 280,
+            "seconds": 4.8,
+            "calib": 1.04,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -452,17 +572,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 0.114
+              "wayOff": 0.138
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 0.114
+              "wayOff": 0.138
             }
           ],
           "controlWent": [
             0,
-            105.67
+            103.99
           ],
           "moved": [],
           "went": {},
@@ -477,6 +597,20 @@
       "function": 4,
       "does": "The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 57.7,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 47,
+        "frames": 105,
+        "seconds": 1.8,
+        "calib": 1.01,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -546,22 +680,36 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57.7,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 47,
+            "frames": 105,
+            "seconds": 1.8,
+            "calib": 1.01,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 174.345
+              "wayOff": 174.319
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 174.345
+              "wayOff": 174.319
             }
           ],
           "controlWent": [
             0,
-            14.44
+            14.48
           ],
           "moved": [
             "p386 88517",
@@ -569,12 +717,12 @@
           ],
           "went": {
             "p386 88517": [
-              26.5,
-              4.74
+              26.6,
+              4.75
             ],
             "p164 4254": [
-              10.05,
-              0.73
+              10.09,
+              0.74
             ]
           },
           "staysWent": {
@@ -591,12 +739,26 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "seconds": 7
     },
     {
       "function": 5,
       "does": "The rear wheel has suspension: it rides on a swing arm pivoted under the seat, with a shock absorber between the swing arm and the frame.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 57.8,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 50,
+        "frames": 105,
+        "seconds": 1.8,
+        "calib": 1,
+        "load": 4.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -666,21 +828,35 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57.8,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 50,
+            "frames": 105,
+            "seconds": 1.8,
+            "calib": 1,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 2.123
+              "wayOff": 2.074
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 2.123
+              "wayOff": 2.074
             }
           ],
           "controlWent": [
-            17.22,
+            17.23,
             9.69
           ],
           "moved": [
@@ -689,7 +865,7 @@
           ],
           "went": {
             "p334 88517": [
-              33.78,
+              33.79,
               8.86
             ],
             "p198 4254": [
@@ -711,7 +887,47 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "stopsJudged": [
+        {
+          "control": "p72 14720",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 9.69 degrees by hand (119/195, 198/197)"
+        }
+      ],
+      "stopVerdict": "shown",
+      "byHand": {
+        "stop": "shown",
+        "why": "a swing arm on a shock absorber: a short travel is true",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196567.pdf#page=107"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 7
     }
-  ]
+  ],
+  "roll": {
+    "part": 210,
+    "name": "22961.dat",
+    "way": [
+      -0.893,
+      0.449
+    ],
+    "median": 60,
+    "worst": 58,
+    "longestMs": 33,
+    "pressMs": 30,
+    "steps": 411,
+    "frames": 373,
+    "seconds": 6.3,
+    "calib": 1.02,
+    "load": 4.7,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 399.481,
+    "caughtUp": true,
+    "ms": 6251
+  }
 }

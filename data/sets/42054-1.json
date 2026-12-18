@@ -231,13 +231,13 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 227,
+    "date": "2026-12-17",
+    "seconds": 180,
     "counts": {
-      "works": 12,
-      "partly": 2
+      "works": 11,
+      "partly": 3
     },
     "loose": [
       "p592 44294",
@@ -314,8 +314,7 @@
             ]
           ]
         ],
-        "seconds": 5.4,
-        "peak": 989
+        "seconds": 4.9
       },
       {
         "result": "partly",
@@ -363,14 +362,13 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 2.7,
-        "peak": 923
+        "seconds": 2
       },
       {
         "result": "works",
         "turned": [
           [
-            1.43,
+            1.44,
             -1.5
           ]
         ],
@@ -431,12 +429,11 @@
             1,
             700,
             1318,
-            1.43,
-            1.43
+            1.44,
+            1.44
           ]
         ],
-        "seconds": 9.5,
-        "peak": 962
+        "seconds": 10.2
       },
       {
         "result": "works",
@@ -486,8 +483,7 @@
             ]
           ]
         ],
-        "seconds": 76.1,
-        "peak": 1015
+        "seconds": 73.9
       },
       {
         "result": "works",
@@ -533,8 +529,7 @@
             ]
           ]
         ],
-        "seconds": 20.1,
-        "peak": 1019
+        "seconds": 19.3
       },
       {
         "result": "works",
@@ -576,8 +571,7 @@
             ]
           ]
         ],
-        "seconds": 4.6,
-        "peak": 967
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -631,8 +625,7 @@
             ]
           ]
         ],
-        "seconds": 4.2,
-        "peak": 938
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -698,8 +691,7 @@
             0.4
           ]
         ],
-        "seconds": 2,
-        "peak": 966
+        "seconds": 1
       },
       {
         "result": "works",
@@ -779,8 +771,7 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 13.7,
-        "peak": 998
+        "seconds": 13.1
       },
       {
         "result": "works",
@@ -927,8 +918,7 @@
             "for": "p1776 32524"
           }
         ],
-        "seconds": 24.2,
-        "peak": 1032
+        "seconds": 21.5
       },
       {
         "result": "partly",
@@ -1025,8 +1015,7 @@
             0.07
           ]
         ],
-        "seconds": 1.7,
-        "peak": 908
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -1063,8 +1052,7 @@
             ]
           ]
         ],
-        "seconds": 3.5,
-        "peak": 948
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -1182,78 +1170,84 @@
           [],
           []
         ],
-        "seconds": 26.5,
-        "peak": 934
+        "seconds": 22.3
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.03,
-            -0.03
-          ]
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "The bonnet tips only 0.05 rad in the check and by hand in the viewer, where the real one tips far up. Its front piece (22 parts) hangs on one tan pin without friction, as the booklet builds it (steps 288 to 324), and rests on the bonnet by its weight; in a drag the solver keeps that piece still in the world and the bonnet runs into it (parts 1035 and 1040 one way, 1027 and 1152 the other). Turned without the drag's holds the bonnet tips 1.055 rad. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.05,
+              -0.04
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            1035,
-            1040,
-            0.03,
-            0.03
           ],
-          [
-            0,
-            -1,
-            1027,
-            1152,
-            0.03,
-            0.03
-          ]
-        ],
-        "seconds": 1.6,
-        "peak": 946
+          "rates": [
+            {}
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              1035,
+              1040,
+              0.05,
+              0.05
+            ],
+            [
+              0,
+              -1,
+              1027,
+              1152,
+              0.04,
+              0.04
+            ]
+          ],
+          "seconds": 0.8
+        }
       }
     ],
+    "peak": 1608,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "functions",
-      "readings": "fc968367fb6f96b7b8dce01df59409f605d72c9e3389c13bdaaaa04a5eb449e1"
+      "holds": "a91a7cd71c903db9cd69b20cb25f85b4a11f027b7078931d042dc8940cddc22c",
+      "plan": "one",
+      "readings": "1de6828e2f7367034a879a715ab550b98887aea42f82faa149be4e8cbd00d221"
     }
   }
 }

@@ -225,32 +225,46 @@
         }
       },
       {
-        "does": "The hook hangs on its string from the upper boom's tip.",
+        "does": "The black gear on the end of the reel's axle, at the foot of the upper boom section, winds the hook up and down: the string is tied to the yellow reel on the same 7-long axle and runs over the upper boom's tip to the hook.",
         "mechanisms": [
-          "hangs-free: hook"
+          "winch: hook"
         ],
-        "source": "book: 3 page 2 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4561903.pdf#page=2) and the cover",
-        "control": "p3960 32012",
+        "source": "book 4: steps 11-20 (pages 33-37, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4565562.pdf#page=33): the string tied to the reel (step 11), the reel's 7-long axle (step 12), the 16-tooth gear (step 14), the black gear on the axle's end (step 15), the red arrow on the black gear (step 19), the hook tied on (step 20)",
+        "control": "p3966 32270",
         "moves": [
-          "p3975 70644 against p2123 32526"
+          "p3975 70644 against p2123 32526",
+          "p3960 32012 against p3963 32526"
         ],
-        "note": "the reel p3960 is the control as the model reads it (a body of its own on its axle); no page found that shows how the hook is wound in",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-05",
-          "words": "decision 606: the reel as the control, as the model reads it; medium confidence, for no page shows how the hook is wound in: listed for Erik to look at"
+          "date": "2026-12-10",
+          "words": "decision 729: Erik sent book 4 page 33 on 2026-12-10; pages 33 to 37 show the reel, its axle and the black gear on the axle's end as the knob, with the red arrow of step 19 on it. The control is the black gear; the reel and the hook are what moves"
+        }
+      },
+      {
+        "does": "A pawl on a 5-long axle beside the winch axle's 16-tooth gear, held by a rubber axle joiner, keeps the hook from running down by itself.",
+        "mechanisms": [
+          "ratchet: winch"
+        ],
+        "source": "book 4: step 16 (page 35, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4565562.pdf#page=35); inferred: that it is a pawl on the 16-tooth gear, from how it is built",
+        "skip": "a pawl only matters under force",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-10",
+          "words": "decision 729: listed in a row of its own, as other sets list a winch's ratchet; inferred from step 16"
         }
       }
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 310,
+    "date": "2026-12-17",
+    "seconds": 278,
     "counts": {
       "not checked": 1,
-      "works": 8
+      "works": 8,
+      "skipped": 1
     },
     "loose": [
       "p285 8258 - ls70",
@@ -337,7 +351,8 @@
     },
     "functions": [
       {
-        "result": "not checked"
+        "result": "not checked",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -415,8 +430,7 @@
             ]
           ]
         ],
-        "seconds": 16,
-        "peak": 1010
+        "seconds": 13.7
       },
       {
         "result": "works",
@@ -480,8 +494,7 @@
             null
           ]
         ],
-        "seconds": 22.8,
-        "peak": 1037
+        "seconds": 22
       },
       {
         "result": "works",
@@ -543,8 +556,7 @@
             ]
           ]
         ],
-        "seconds": 32.4,
-        "peak": 1012
+        "seconds": 30.8
       },
       {
         "result": "works",
@@ -594,8 +606,7 @@
             ]
           ]
         ],
-        "seconds": 62.9,
-        "peak": 1017
+        "seconds": 62.4
       },
       {
         "result": "works",
@@ -674,8 +685,7 @@
             ]
           ]
         ],
-        "seconds": 6.1,
-        "peak": 979
+        "seconds": 4.1
       },
       {
         "result": "works",
@@ -747,8 +757,7 @@
             ]
           ]
         ],
-        "seconds": 14.7,
-        "peak": 1139
+        "seconds": 14.9
       },
       {
         "result": "works",
@@ -970,8 +979,7 @@
           [],
           []
         ],
-        "seconds": 129.2,
-        "peak": 973
+        "seconds": 122.3
       },
       {
         "result": "works",
@@ -986,6 +994,10 @@
             "p3975 70644 against p2123 32526": [
               0,
               6.74
+            ],
+            "p3960 32012 against p3963 32526": [
+              1,
+              6.63e-14
             ]
           }
         ],
@@ -1019,16 +1031,20 @@
             null
           ]
         ],
-        "seconds": 7,
-        "peak": 1019
+        "seconds": 4.9
+      },
+      {
+        "result": "skipped",
+        "seconds": 0
       }
     ],
+    "peak": 1556,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "functions",
-      "readings": "f355f19248b0d5c3a5c60af52e2a0bd9039f64338669af8af992522c1d7817c4"
+      "plan": "one",
+      "readings": "7582e3183be6d3f34749297bd1e722086b90d1e1beceaef29adf1b3cebfc562c"
     }
   }
 }

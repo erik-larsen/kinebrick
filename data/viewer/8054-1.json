@@ -1,8 +1,8 @@
 {
   "set": "8054-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:45:15.866Z",
-  "load": 4.4,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:30:13.919Z",
+  "load": 3.4,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,14 +11,28 @@
     "settle": true
   },
   "parts": 74,
-  "seconds": 32,
+  "seconds": 36,
   "functions": [
     {
       "function": 1,
       "does": "The motor at the back drives the four rear wheels through two rubber-band stages: a band from a half bush on the motor's shaft runs to the big wedge-belt wheel on the left, whose axle carries two half bushes, and two more bands run from those to the two wedge-belt wheels on the rear axle.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 233,
+        "frames": 242,
+        "seconds": 4,
+        "calib": 0.99,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 6,
-      "msNextCall": 3,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 1,
@@ -36,9 +50,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 39,
+          "ms": 35,
           "msOneCall": 6,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p50 4185": [
@@ -94,6 +108,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 233,
+            "frames": 242,
+            "seconds": 4,
+            "calib": 0.99,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -154,8 +182,22 @@
       "function": 2,
       "does": "The two front wheels roll freely on their axle; there's no steering.",
       "verdict": "shown",
-      "msOneCall": 8,
-      "msNextCall": 3,
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 226,
+        "frames": 241,
+        "seconds": 4,
+        "calib": 1,
+        "load": 3.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 7,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 2,
@@ -173,9 +215,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 64,
-          "msOneCall": 8,
-          "msNextCall": 3,
+          "ms": 59,
+          "msOneCall": 7,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -184,7 +226,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 48,
+          "ms": 45,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -195,7 +237,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 47,
+          "ms": 41,
           "msOneCall": 1,
           "msNextCall": 2,
           "stops": [],
@@ -219,6 +261,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 226,
+            "frames": 241,
+            "seconds": 4,
+            "calib": 1,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -255,6 +311,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 221,
+            "frames": 240,
+            "seconds": 4,
+            "calib": 0.99,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -289,5 +359,28 @@
       ],
       "seconds": 21
     }
-  ]
+  ],
+  "roll": {
+    "part": 65,
+    "name": "4275b.dat",
+    "way": [
+      0.874,
+      -0.486
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 11,
+    "steps": 1,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 1.01,
+    "load": 2.7,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 211.629,
+    "caughtUp": true,
+    "ms": 3999
+  }
 }

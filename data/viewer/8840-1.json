@@ -1,8 +1,8 @@
 {
   "set": "8840-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:46:39.494Z",
-  "load": 4.1,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:24:55.528Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,31 @@
     "settle": true
   },
   "parts": 206,
-  "seconds": 6,
+  "seconds": 48,
   "functions": [
     {
       "function": 3,
       "does": "The rear suspension: the whole rear frame, carrying the rear wheels and the engine, swings up and down on the cross axle under the seat, held by two shock absorbers from the body down to the rear half-shafts.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 58.9,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 91,
+        "frames": 111,
+        "seconds": 1.9,
+        "calib": 1.08,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -110,6 +124,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58.9,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 91,
+            "frames": 111,
+            "seconds": 1.9,
+            "calib": 1.08,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -168,7 +196,149 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "seconds": 7
+    },
+    {
+      "function": 6,
+      "does": "The roll cage of toggle joints and axles over the driver, and the big rear wing on its frame above the engine, hold their shape and stay fixed to the body.",
+      "verdict": "shown",
+      "rigid": true,
+      "B": [
+        {
+          "part": "p193 4273b against p0 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p194 3705 against p0 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p181 4273b against p0 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        },
+        {
+          "part": "p166 3029 against p0 3703",
+          "seen": true,
+          "strokes": [
+            {
+              "dx": 120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": -120,
+              "dy": 0,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": 120,
+              "ldu": 0
+            },
+            {
+              "dx": 0,
+              "dy": -120,
+              "ldu": 0
+            }
+          ]
+        }
+      ],
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "reach": 0,
+        "B": 35
+      },
+      "seconds": 36
     }
-  ]
+  ],
+  "roll": {
+    "part": 67,
+    "name": "2444.dat",
+    "way": [
+      0.876,
+      -0.482
+    ],
+    "median": 60,
+    "worst": 59,
+    "longestMs": 33,
+    "pressMs": 20,
+    "steps": 219,
+    "frames": 245,
+    "seconds": 4.1,
+    "calib": 1,
+    "load": 4.4,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 11.253,
+    "caughtUp": true,
+    "ms": 4099
+  }
 }

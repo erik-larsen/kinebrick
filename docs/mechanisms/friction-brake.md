@@ -2,7 +2,7 @@
 
 A friction pin or a stiffly turning gear holds a part where it's left. (Holding.)
 
-First appears in 1998, in [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1) and [8218 Trike Tourer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8218-1): The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin).
+First appears in 1998, in [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1) and [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer): The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin).
 
 Used in 6 of the 186 surveyed sets, by 6 functions. Kinebrick: 1 works, 1 partly, 4 skipped.
 
@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 
 - The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin). (partly)
 
-**1998, [8218 Trike Tourer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8218-1)**
+**1998, [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer)**
 
 - The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right. (works)
 
@@ -39,11 +39,11 @@ Each detail by the set it first appears in.
 
 - *winch:* A second 8-tooth gear meshes with the 8-tooth gear on the winch drum's other end, a brake that holds the hook where it is left. (skipped)
 
-**2012, [9390 Mini Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9390-1)**
+**2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
 - *winch:* A small gear on a friction axle pin on the boom's right meshes with the gear on the winch axle, so the winch turns stiffly and holds the hook where it's left. (skipped)
 
-**2012, [9391 Crawler Crane (Tracked Crane)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9391-1)**
+**2012, [9391 Crawler Crane (Tracked Crane)](https://erik-larsen.github.io/kinebrick/?model=9391-1%20Crawler%20Crane%20(Tracked%20Crane))**
 
 - *winch:* A small gear on a friction axle pin meshes with the gear on the winch axle, so the winch turns stiffly and holds the hook where it's left. (skipped)
 

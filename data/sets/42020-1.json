@@ -52,7 +52,7 @@
       {
         "does": "The nose wheels' strut turns on a vertical axle, so the front wheels castor.",
         "mechanisms": [
-          "free-wheels: castor"
+          "hinge: castor"
         ],
         "source": "inferred: the strut (step 24's subassembly) sits on an upright axle in two bushes; the book draws no arrow for it",
         "control": "p83 87083",
@@ -63,7 +63,12 @@
         "stays": [
           "p52 42610",
           "p55 42610"
-        ]
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-15",
+          "words": "decision 747: the kind is a hinge, the strut swivelling on its upright axle, where before a free-wheels kind. The rolling of the four wheels is function 2; this function is the swivel, which no ground wheel's rolling proves, so the locomotion test names its row and does not hold it to rolling. The solver owner proposed it; I read the entry."
+        }
       },
       {
         "does": "The small bent liftarm with two half-beams under the tail hangs on a pin and swings.",
@@ -81,9 +86,9 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 3,
     "counts": {
       "works": 4,
@@ -205,7 +210,7 @@
             "p89 32270"
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -323,7 +328,7 @@
           [],
           []
         ],
-        "seconds": 1.2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -388,7 +393,7 @@
         "result": "works",
         "turned": [
           [
-            0.67,
+            0.68,
             -0.5
           ]
         ],
@@ -431,8 +436,8 @@
             1,
             49,
             63,
-            0.67,
-            0.67
+            0.68,
+            0.68
           ],
           [
             0,
@@ -443,16 +448,16 @@
             0.5
           ]
         ],
-        "seconds": 0
+        "seconds": 0.1
       }
     ],
-    "peak": 345,
+    "peak": 336,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "5593cca541a35b08ae24b90a6d0a66ce2ab4a4cd68648622d7a02446e68f7d92"
+      "readings": "16c18d61ae873104f040072eed544fefddeea168508b8dc8b01054a0f6b3fd15"
     }
   }
 }

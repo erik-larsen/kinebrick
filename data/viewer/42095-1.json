@@ -1,8 +1,8 @@
 {
   "set": "42095-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:42:06.617Z",
-  "load": 5.5,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:17:26.009Z",
+  "load": 3.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,15 +11,29 @@
     "settle": true
   },
   "parts": 318,
-  "seconds": 47,
+  "seconds": 58,
   "functions": [
     {
       "function": 1,
       "does": "The left track: a Power Functions L motor, worked by one lever on the remote through the IR receiver, turns a 16 tooth gear on its shaft, which drives the 16 tooth gear on the big yellow sprocket at the back of the left track, running the track forward or back.",
       "verdict": "shown",
-      "msOneCall": 20,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 360,
+        "frames": 262,
+        "seconds": 4.4,
+        "calib": 1.02,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 19,
       "msNextCall": 5,
-      "msPerStep": 3,
+      "msPerStep": 2,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -36,8 +50,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 135,
-          "msOneCall": 20,
+          "ms": 122,
+          "msOneCall": 19,
           "msNextCall": 5,
           "stops": [],
           "moved": {
@@ -68,8 +82,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 93,
-          "msOneCall": 4,
+          "ms": 85,
+          "msOneCall": 3,
           "msNextCall": 5,
           "stops": [],
           "moved": {
@@ -102,6 +116,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 360,
+            "frames": 262,
+            "seconds": 4.4,
+            "calib": 1.02,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -115,17 +143,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 152.048
+              "wayOff": 29.328
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 152.048
+              "wayOff": 29.328
             }
           ],
           "controlWent": [
             0,
-            67.14
+            67.15
           ],
           "moved": [
             "p232 94925",
@@ -135,15 +163,15 @@
           "went": {
             "p232 94925": [
               0,
-              67.14
+              67.15
             ],
             "p335 42095 - 42529": [
               0,
-              67.14
+              67.15
             ],
             "p306 57519": [
               0,
-              150.04
+              150.3
             ]
           },
           "staysWent": {
@@ -166,7 +194,21 @@
       "function": 2,
       "does": "The right track: the other L motor, worked by the remote's other lever, drives the right track's big yellow sprocket the same way.",
       "verdict": "shown",
-      "msOneCall": 21,
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 184,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 1.01,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 20,
       "msNextCall": 5,
       "msPerStep": 2,
       "time": {
@@ -185,8 +227,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 125,
-          "msOneCall": 21,
+          "ms": 120,
+          "msOneCall": 20,
           "msNextCall": 5,
           "stops": [],
           "moved": {
@@ -217,9 +259,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 83,
+          "ms": 80,
           "msOneCall": 3,
-          "msNextCall": 5,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p272 94925": [
@@ -251,6 +293,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 184,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 1.01,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -264,17 +320,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 38.883
+              "wayOff": 38.88
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 38.883
+              "wayOff": 38.88
             }
           ],
           "controlWent": [
             0,
-            75.58
+            75.6
           ],
           "moved": [
             "p272 94925",
@@ -284,15 +340,15 @@
           "went": {
             "p272 94925": [
               0,
-              75.58
+              75.6
             ],
             "p334 42095 - 42529": [
               0,
-              75.58
+              75.6
             ],
             "p287 57519": [
               0,
-              102.68
+              102.7
             ]
           },
           "staysWent": {
@@ -315,8 +371,22 @@
       "function": 5,
       "does": "The two small yellow wheels on the tail, behind and above the tracks, roll freely, so the racer can run on them when it rears up.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 230,
+        "frames": 241,
+        "seconds": 4.1,
+        "calib": 1,
+        "load": 4.5,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 11,
-      "msNextCall": 1,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 3,
@@ -334,9 +404,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 38,
+          "ms": 37,
           "msOneCall": 11,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {}
         },
@@ -356,7 +426,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 21,
+          "ms": 19,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -367,7 +437,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 20,
+          "ms": 19,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -380,6 +450,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 230,
+            "frames": 241,
+            "seconds": 4.1,
+            "calib": 1,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -393,12 +477,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 22.563
+              "wayOff": 22.613
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 22.563
+              "wayOff": 22.613
             }
           ],
           "controlWent": [
@@ -416,6 +500,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 246,
+            "frames": 244,
+            "seconds": 4.1,
+            "calib": 0.99,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -429,17 +527,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 107.837
+              "wayOff": 107.825
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 107.837
+              "wayOff": 107.825
             }
           ],
           "controlWent": [
             0,
-            92.92
+            92.97
           ],
           "moved": [],
           "went": {},
@@ -450,5 +548,28 @@
       ],
       "seconds": 22
     }
-  ]
+  ],
+  "roll": {
+    "part": 361,
+    "name": "58119.dat",
+    "way": [
+      0.896,
+      -0.444
+    ],
+    "median": 36,
+    "worst": 35,
+    "longestMs": 50,
+    "pressMs": 24,
+    "steps": 1,
+    "frames": 368,
+    "seconds": 9.3,
+    "calib": 1,
+    "load": 3.9,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 101.644,
+    "caughtUp": true,
+    "ms": 9310
+  }
 }

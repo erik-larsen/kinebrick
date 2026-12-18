@@ -44,13 +44,13 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 1,
     "counts": {
       "partly": 1,
-      "not checked": 1
+      "no": 1
     },
     "loose": [
       "p0 4477",
@@ -91,8 +91,8 @@
         "result": "partly",
         "turned": [
           [
-            0.83,
-            -0.83
+            0.85,
+            -0.85
           ]
         ],
         "moved": [
@@ -103,7 +103,7 @@
           {
             "p55 3705": [
               1,
-              3.84e-14
+              3.74e-14
             ],
             "p115 4442": [
               1,
@@ -173,32 +173,45 @@
             1,
             43,
             53,
-            0.83,
-            0.83
+            0.85,
+            0.85
           ],
           [
             0,
             -1,
             42,
             53,
-            0.83,
-            0.83
+            0.85,
+            0.85
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "no",
+        "moved": [
+          "p115 4442 against p109 3700"
+        ],
+        "why": [
+          "p115 4442 against p109 3700 pushed +x moved 5.84 LDU",
+          "p115 4442 against p109 3700 pushed -x moved 5.98 LDU",
+          "p115 4442 against p109 3700 pushed +y moved 19.9 LDU",
+          "p115 4442 against p109 3700 pushed -y moved 19.89 LDU",
+          "p115 4442 against p109 3700 pushed +z moved 18.6 LDU",
+          "p115 4442 against p109 3700 pushed -z moved 18.56 LDU"
+        ],
+        "cause": "rigid-moves",
+        "detail": "p115 4442 against p109 3700",
+        "seconds": 0.1
       }
     ],
-    "peak": 291,
+    "peak": 289,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ff4f71e46c9ba9191c527bbbb9869e6827a7dfa3e4ea382aa629cb0390e70bd4"
+      "readings": "605d0868370b9d04416606d931f3e434835a8a439c72821093aef4eddad4e6c4"
     }
   }
 }

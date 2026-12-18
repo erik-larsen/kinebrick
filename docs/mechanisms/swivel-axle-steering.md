@@ -2,7 +2,7 @@
 
 The whole axle or wheel unit turns on an upright pivot. (Steering.)
 
-First appears in 1993, in [8824 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8824-1): The black wheel on top of the cabin steers: an 8 tooth gear at the foot of its shaft turns a 24 tooth gear on the upright steering column at the stern, which swivels the rear wheels below and, through two toothed toggle joints, the propeller above.
+First appears in 1993, in [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft): The black wheel on top of the cabin steers: an 8 tooth gear at the foot of its shaft turns a 24 tooth gear on the upright steering column at the stern, which swivels the rear wheels below and, through two toothed toggle joints, the propeller above.
 
 Used in 4 of the 186 surveyed sets, by 4 functions. Kinebrick: 2 works, 1 partly, 1 no.
 
@@ -19,14 +19,14 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| rear wheels and propeller | 1993, [8824 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8824-1) | 1 |
+| rear wheels and propeller | 1993, [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) | 1 |
 | rear bogie | 2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) | 1 |
 | nose wheel | 2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1) | 1 |
 | propeller pods and wheels | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 1 |
 
 ## Sets
 
-**1993, [8824 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8824-1)**
+**1993, [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft)**
 
 - *rear wheels and propeller:* The black wheel on top of the cabin steers: an 8 tooth gear at the foot of its shaft turns a 24 tooth gear on the upright steering column at the stern, which swivels the rear wheels below and, through two toothed toggle joints, the propeller above. (works)
 

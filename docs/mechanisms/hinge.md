@@ -4,14 +4,14 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 129 functions. Kinebrick: 71 works, 21 partly, 31 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 72 works, 28 partly, 21 no, 2 skipped, 4 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
 | Sets | 2 of 9 | 1 of 18 | 10 of 32 | 11 of 23 | 39 of 83 | 12 of 21 |
-| Functions | 2 | 1 | 15 | 25 | 65 | 21 |
+| Functions | 2 | 1 | 15 | 25 | 64 | 20 |
 
 ## Details
 
@@ -23,27 +23,27 @@ Each detail by the set it first appears in.
 | armrest | 1978, [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis) | 1 |
 | bonnet | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 12 |
 | front bar | 1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1) | 1 |
-| parking stand | 1991, [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1) | 1 |
-| number board | 1991, [8815 Speedway Bandit](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8815-1) | 1 |
+| parking stand | 1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer) | 1 |
+| number board | 1991, [8815 Speedway Bandit](https://erik-larsen.github.io/kinebrick/?model=8815-1%20Speedway%20Bandit) | 1 |
 | centre stand | 1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) | 1 |
 | torso | 1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1) | 1 |
 | rear body | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 2 |
 | prop rod | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 1 |
-| seat backs | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 3 |
-| roll cage | 1998, [8203 Rover Discovery](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8203-1) | 1 |
+| seat backs | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 2 |
+| roll cage | 1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery) | 1 |
 | head | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 3 |
 | arms | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 2 |
 | seat | 1998, [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) | 1 |
 | rear deck | 1999, [8448 Super Street Sensation](https://erik-larsen.github.io/kinebrick/?model=8448-Super%20Car-V8%20engine) | 1 |
-| legs | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 2 |
-| right arm | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 2 |
-| knees | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 1 |
+| legs | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 2 |
+| right arm | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 2 |
+| knees | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
 | shell | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | elbows | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | front legs | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | back leg | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | gull-wing doors | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
-| left arm | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
+| left arm | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | hitch lever | 2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1) | 1 |
 | wheel-lift arm | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
@@ -60,38 +60,37 @@ Each detail by the set it first appears in.
 | tedder arms | 2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1) | 1 |
 | rotor blades | 2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1) | 2 |
 | body | 2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) | 2 |
-| stick | 2013, [42004 Mini Backhoe](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42004-1) | 1 |
-| backhoe swing | 2013, [42004 Mini Backhoe](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42004-1) | 1 |
+| stick | 2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe) | 1 |
+| backhoe swing | 2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe) | 1 |
+| castor | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
 | canopy | 2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1) | 3 |
 | kickstand | 2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1) | 1 |
 | cab top | 2015, [42038 Arctic Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42038-1) | 1 |
 | hatch | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 2 |
-| rudder | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | door | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | bodywork | 2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1) | 1 |
-| outriggers | 2016, [42053 Volvo EW160E](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42053-1) | 2 |
+| outriggers | 2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E) | 2 |
 | hood | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 3 |
 | rear wing | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 1 |
 | trailer hitch | 2017, [42060 Roadwork Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42060-1) | 2 |
 | semi-trailer coupling | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 1 |
 | spreader | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 1 |
-| side stand | 2017, [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1) | 1 |
+| side stand | 2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) | 1 |
 | rear door | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
 | side panels | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
 | light mast | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 1 |
 | seats | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 1 |
 | king pin | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | container doors | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
-| wheel arches | 2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1) | 1 |
 | bucket | 2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1) | 1 |
 | winch arm | 2019, [42092 Rescue Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42092-1) | 1 |
 | rear doors | 2019, [42092 Rescue Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42092-1) | 1 |
-| grab | 2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1) | 1 |
-| armrest consoles | 2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1) | 1 |
+| grab | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
+| armrest consoles | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
 | top | 2019, [42095 Remote-Controlled Stunt Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42095-1) | 1 |
 | ladder | 2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1) | 1 |
 | lid | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
-| rake | 2020, [42102 Mini CLAAS XERION](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42102-1) | 1 |
+| rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
 | boot lid | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
 | wheelie bar | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
 | chute | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
@@ -99,7 +98,7 @@ Each detail by the set it first appears in.
 | scissor doors | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 | engine cover | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 | backrest | 2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1) | 1 |
-| dihedral doors | 2021, [42123 McLaren Senna GTR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42123-1) | 1 |
+| dihedral doors | 2021, [42123 McLaren Senna GTR](https://erik-larsen.github.io/kinebrick/?model=42123-1%20McLaren%20Senna%20GTR) | 1 |
 | butterfly doors | 2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1) | 1 |
 
 ## Sets
@@ -120,11 +119,11 @@ Each detail by the set it first appears in.
 
 - *front bar:* The front bar, an axle held in two toggle joints on short yellow liftarms at the ends of the bumper, swings up and down on the liftarms' pins, and the bar itself turns freely in the toggle joints. (no)
 
-**1991, [8810 Cafe Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8810-1)**
+**1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer)**
 
 - *parking stand:* The parking stand under the middle of the bike folds: its two legs are hinge plates joined at the foot by a 1x4 plate, so the stand swings down to hold the bike up and up out of the way to ride. (works)
 
-**1991, [8815 Speedway Bandit](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8815-1)**
+**1991, [8815 Speedway Bandit](https://erik-larsen.github.io/kinebrick/?model=8815-1%20Speedway%20Bandit)**
 
 - *number board:* The number board at the front tilts on its hinge. (works)
 
@@ -142,7 +141,7 @@ Each detail by the set it first appears in.
 - *prop rod:* A prop rod with a toggle joint, pinned to the chassis on the right of the engine, folds up to hold the hatch open. (skipped)
 - *seat backs:* The two seat backs tilt on their finger hinges. (partly)
 
-**1998, [8203 Rover Discovery](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8203-1)**
+**1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery)**
 
 - *roll cage:* The black arm carrying the hose roll cage tilts on the 4-long axle through the middle of the yellow chassis: pressing the cage's nose down lifts the arm's back end, with its yellow hose connectors, off the chassis. (works)
 
@@ -161,7 +160,7 @@ Each detail by the set it first appears in.
 - *rear deck:* The rear deck behind the seats, with its roll bars, tips up on its hinge, a white damped shock absorber holding it. (partly)
 - *seat backs:* Each seat's backrest folds forward. (no)
 
-**2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1)**
+**2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid)**
 
 - *legs:* The droid folds up for transport: the legs swing up against the body at the hips, turning round the axle of the 24-tooth gear in the hips, and a catch clicks into the gear to hold them folded. (works)
 - *head:* The head folds down onto the back for transport and swings back up, pivoting on an axle at the top of the torso. (works)
@@ -170,18 +169,18 @@ Each detail by the set it first appears in.
 
 **2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1)**
 
-- *shell:* The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor. (works)
+- *shell:* The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor. (partly)
 - *head:* The head on the front end of the shell, with its red-tipped sensors, folds down against the body. (works)
 - *arms:* Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim. (partly)
 - *elbows:* Each twin blaster bends at the elbow of its arm. (partly)
 - *front legs:* The two front legs fold back under the body for rolling and swing down to stand on. (partly)
-- *back leg:* The single back leg swings up over the back to close the wheel, and down again to stand on. (works)
+- *back leg:* The single back leg swings up over the back to close the wheel, and down again to stand on. (partly)
 
 **2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1)**
 
 - *gull-wing doors:* The two doors swing up and out like gull wings: each is a black frame running from the roof edge down to the front fender, with green panels, hinged at the roof. (works)
 
-**2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1)**
+**2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
 - *right arm:* The black lever at the top of the back swings the right arm up and down: the lever carries a 20-tooth double bevel gear on its pivot axle, which turns the 16-tooth gear on the right arm's shoulder axle. (works)
 - *left arm:* The left arm swings at the shoulder on a long pin. (works)
@@ -192,9 +191,9 @@ Each detail by the set it first appears in.
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
-- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (works)
+- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (partly)
 - *wheel-lift arm:* The wheel-lift arm hinges at the back of the deck, so it swings up and down as the cylinder works it, carrying the grey wheel forks. (works)
-- *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (no)
+- *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 - *locker doors:* The two side lockers behind the cab open: each door, with a handle, hinges up at its top edge. (no)
 
 **2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
@@ -247,16 +246,20 @@ Each detail by the set it first appears in.
 - *doors:* The two front doors open. (works)
 - *body:* The whole body shell tilts up on a hinge at the back, for getting at the battery box and switches, and folds back down. (no)
 
-**2013, [42004 Mini Backhoe](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42004-1)**
+**2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 
 - *stick:* The black gear at the top of the boom swings the backhoe's stick (dipper) in and out; it is a handle on the stick's pivot axle. (works)
-- *backhoe swing:* The backhoe swings from side to side by hand on its upright axle p147. (no)
+- *backhoe swing:* The backhoe swings from side to side by hand on its upright axle p147. (works)
+
+**2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter)**
+
+- *castor:* The nose wheels' strut turns on a vertical axle, so the front wheels castor. (works)
 
 **2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1)**
 
 - *skis:* Each ski pivots on its mount, so its tip can tilt up and down over bumps. (works)
 
-**2014, [42029 Customized Pick up Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42029-1)**
+**2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
 - *bonnet:* The bonnet hinges up at its back edge to show the engine. (works)
 
@@ -275,7 +278,6 @@ Each detail by the set it first appears in.
 **2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
 
 - *hatch:* The hatch on top of the fuselage, behind the engine, flips forward to fill the tank with water (the eight clear blue bricks). (partly)
-- *rudder:* The rudder on the fin swings side to side. (no)
 
 **2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1)**
 
@@ -286,7 +288,7 @@ Each detail by the set it first appears in.
 - *doors:* Function J: the two cab doors open. (works)
 - *cab:* Function M: the whole cab tilts forward. (no)
 
-**2016, [42044 Display Team Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42044-1)**
+**2016, [42044 Display Team Jet](https://erik-larsen.github.io/kinebrick/?model=42044-1%20Display%20Team%20Jet)**
 
 - *canopy:* The canopy, made of two flexible axles over the cockpit, hinges up at its front to open the cockpit. (works)
 
@@ -294,14 +296,14 @@ Each detail by the set it first appears in.
 
 - *bodywork:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (partly)
 
-**2016, [42053 Volvo EW160E](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42053-1)**
+**2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
-- *outriggers:* The two rear outriggers swing down from the chassis' back corners onto their feet, and a grey liftarm on each folds over to lock it down. (no)
+- *outriggers:* The two rear outriggers swing down from the chassis' back corners onto their feet, and a grey liftarm on each folds over to lock it down. (works)
 
 **2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1)**
 
 - *legs:* The crane's two legs fold down from its base to stand on the ground, and lock there. (works)
-- *bonnet:* The bonnet tips up, giving access to the battery box. (works)
+- *bonnet:* The bonnet tips up, giving access to the battery box. (partly)
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
@@ -318,17 +320,17 @@ Each detail by the set it first appears in.
 - *semi-trailer coupling:* The semi-trailer turns on its coupling behind the cab as the truck steers. (partly)
 - *spreader:* The spreader turns on the boom's tip to line up with a container. (works)
 
-**2017, [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1)**
+**2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
 - *side stand:* The side stand holds the bike upright when parked. (skipped)
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (no)
+- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (partly)
 
 **2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1)**
 
-- *canopy:* The canopy lifts by hand. (no)
+- *canopy:* The canopy lifts by hand. (works)
 
 **2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
 
@@ -343,13 +345,13 @@ Each detail by the set it first appears in.
 **2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
 
 - *light mast:* The light mast, lying along the roof, swings up at the back of the truck to stand upright with its lamp on top. (partly)
-- *bonnet:* The bonnet, with the grille and headlights, tips up and forward to show the engine. (no)
+- *bonnet:* The bonnet, with the grille and headlights, tips up and forward to show the engine. (works)
 - *seats:* The two seats tip forward. (works)
 
 **2018, [42077 Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42077-1)**
 
 - *bonnet:* The bonnet lifts up at its back edge, hinged at the front. (partly)
-- *doors:* The two doors swing open. (works)
+- *doors:* The two doors swing open. (partly)
 - *rear body:* The rear of the body, with the rear roof, rear wings and spoiler, tilts up from the back to show the engine and rear suspension; the engine and rear axle stay on the chassis. (works)
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
@@ -358,10 +360,6 @@ Each detail by the set it first appears in.
 - *doors:* The cab doors swing open. (works)
 - *king pin:* The trailer swings on its king pin behind the tractor. (works)
 - *container doors:* The container's two end doors swing open, each once its lock bar is lifted. (partly)
-
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
-
-- *wheel arches:* The two front wheel arches, with the mirrors, swing out. (no)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
@@ -376,7 +374,7 @@ Each detail by the set it first appears in.
 - *winch arm:* The winch's arm swings out from the side on a pin, carrying the pulley the string runs over. (no)
 - *rear doors:* The two rear doors swing open sideways. (works)
 
-**2019, [42094 Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42094-1)**
+**2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
 - *grab:* The grab on the end of the arm closes on the log: the black gear on its side turns the upper clamp down onto the lower tines. (works)
 - *armrest consoles:* The armrest consoles beside the seat, carrying the control levers, tip up on hinges at the back of the cab. (works)
@@ -401,7 +399,7 @@ Each detail by the set it first appears in.
 - *lid:* The lid of the box on the roof rack lifts open. (works)
 - *lid:* The lid of the case on the right side of the roof swings open. (works)
 
-**2020, [42102 Mini CLAAS XERION](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42102-1)**
+**2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION)**
 
 - *rake:* The rotary rake lifts up behind the tractor: the lime arm it hangs from swings up, and the rake rides up with it. (works)
 
@@ -414,7 +412,7 @@ Each detail by the set it first appears in.
 
 - *outriggers:* Each of the four outriggers swings out and down onto its foot: turning its black 12 tooth gear (at the back) or its liftarm handle (at the front) swings the leg out from the chassis side and down. (works)
 
-**2020, [42109 App-Controlled Top Gear Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42109-1)**
+**2020, [42109 App-Controlled Top Gear Rally Car](https://erik-larsen.github.io/kinebrick/?model=42109-1%20App-Controlled%20Top%20Gear%20Rally%20Car)**
 
 - *bonnet:* The bonnet lifts by hand. (works)
 
@@ -430,7 +428,7 @@ Each detail by the set it first appears in.
 
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
-- *rotor blades:* The rotor blades are hinged at their roots and can be folded by hand. (no)
+- *rotor blades:* The rotor blades are hinged at their roots and can be folded by hand. (partly)
 - *flaps:* The flaps on the wings' trailing edges move with the nacelles. (no)
 
 **2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
@@ -442,7 +440,6 @@ Each detail by the set it first appears in.
 - *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (partly)
 - *hood:* The front hood lifts, showing the luggage space and the set's bag. (works)
 - *engine cover:* The engine cover behind the cabin lifts to show the V12. (no)
-- *seat backs:* The seats' backs tilt. (no)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**
 
@@ -450,7 +447,7 @@ Each detail by the set it first appears in.
 - *doors:* The two doors swing open. (works)
 - *backrest:* The rear seat's backrest folds forward. (works)
 
-**2021, [42123 McLaren Senna GTR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42123-1)**
+**2021, [42123 McLaren Senna GTR](https://erik-larsen.github.io/kinebrick/?model=42123-1%20McLaren%20Senna%20GTR)**
 
 - *dihedral doors:* The two doors swing up and forward on hinges at their front corners (dihedral doors). (works)
 

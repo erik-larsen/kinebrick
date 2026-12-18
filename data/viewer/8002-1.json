@@ -1,8 +1,8 @@
 {
   "set": "8002-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:39:04.962Z",
-  "load": 6.5,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:24:54.352Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,12 +11,30 @@
     "settle": true
   },
   "parts": 535,
-  "seconds": 47,
+  "seconds": 49,
   "functions": [
     {
       "function": 1,
       "does": "The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor.",
-      "verdict": "shown",
+      "held": {
+        "result": "partly",
+        "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. Part 287 is in a body that hangs freely on what moves. A shell that moves two degrees is not shown as working. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729)."
+      },
+      "verdict": "not shown",
+      "fps": {
+        "median": 57.6,
+        "worst": 54.3,
+        "longestMs": 67,
+        "pressMs": 14,
+        "steps": 51,
+        "frames": 104,
+        "seconds": 1.9,
+        "calib": 1.07,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -70,6 +88,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 57.6,
+            "worst": 54.3,
+            "longestMs": 67,
+            "pressMs": 14,
+            "steps": 51,
+            "frames": 104,
+            "seconds": 1.9,
+            "calib": 1.07,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -105,12 +137,44 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 6
+      "stopsJudged": [
+        {
+          "control": "p0 32009",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 1.9 degrees by hand (65/98, 204/249)"
+        }
+      ],
+      "stopVerdict": "not shown",
+      "byHand": {
+        "stop": "not shown",
+        "why": "the shell swings forward and down round the body to make the wheel, far past 0.08 rad",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=98"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "a collision stops a control: p0 32009: a travel of 0.2 rad or less each way, stopped at 1.9 degrees by hand (65/98, 204/249) (the shell swings forward and down round the body to make the wheel, far past 0.08 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=98)",
+      "seconds": 7
     },
     {
       "function": 2,
       "does": "The head on the front end of the shell, with its red-tipped sensors, folds down against the body.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 15,
+        "steps": 135,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 1.08,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 19,
       "msNextCall": 3,
       "msPerStep": 13,
@@ -120,12 +184,12 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": {
         "control": "p551 32073",
         "way": -1,
-        "went": -0.105,
+        "went": -0.126,
         "asked": 1.5,
         "by": [
           "558/560"
@@ -140,9 +204,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 74,
+          "ms": 70,
           "msOneCall": 19,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {
             "p564 6536 against p305 32016": [
@@ -159,17 +223,17 @@
           "control": "p551 32073",
           "way": -1,
           "asked": 1.5,
-          "went": -0.105,
-          "ms": 27,
+          "went": -0.126,
+          "ms": 36,
           "msOneCall": 1,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [
             "558/560"
           ],
           "moved": {
             "p564 6536 against p305 32016": [
-              6.62,
-              6
+              8,
+              7.25
             ],
             "p0 32009 against p305 32016": [
               0,
@@ -184,6 +248,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 15,
+            "steps": 135,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 1.08,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -206,16 +284,16 @@
             }
           ],
           "controlWent": [
-            56.48,
-            89.89
+            56.88,
+            90.69
           ],
           "moved": [
             "p564 6536 against p305 32016"
           ],
           "went": {
             "p564 6536 against p305 32016": [
-              89.31,
-              89.89
+              89.93,
+              90.69
             ]
           },
           "staysWent": {
@@ -227,9 +305,7 @@
           "staysMoved": [],
           "stops": [
             "558/560",
-            "557/577",
-            "244/569",
-            "241/569"
+            "244/569"
           ]
         }
       ],
@@ -237,7 +313,7 @@
         {
           "control": "p551 32073",
           "judged": "stands",
-          "why": "stopped at -0.105 rad (558/560); kinds hinge: head"
+          "why": "stopped at -0.126 rad (558/560); kinds hinge: head"
         }
       ],
       "stopVerdict": "shown",
@@ -254,11 +330,25 @@
         "reason": "Under a hand each arm swings (18 and 91 LDU), but the body p0, listed to stay, shifts 3.3 LDU and turns 3.69 degrees with it, over a tenth of the least-moved listed part (18.5). The viewer's own turn does not take the controls p238 and p250. Full viewer sweep at ac22e339, decision 363."
       },
       "verdict": "shown",
+      "fps": {
+        "median": 59.8,
+        "worst": 56.5,
+        "longestMs": 50,
+        "pressMs": 14,
+        "steps": 45,
+        "frames": 101,
+        "seconds": 1.7,
+        "calib": 1.08,
+        "load": 4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 2,
+        "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -371,6 +461,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 56.5,
+            "longestMs": 50,
+            "pressMs": 14,
+            "steps": 45,
+            "frames": 101,
+            "seconds": 1.7,
+            "calib": 1.08,
+            "load": 4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -418,6 +522,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 56.5,
+            "longestMs": 50,
+            "pressMs": 14,
+            "steps": 47,
+            "frames": 101,
+            "seconds": 1.7,
+            "calib": 0.99,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -462,6 +580,24 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "stopsJudged": [
+        {
+          "control": "p238 6632",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 32.22 degrees by hand (549/609, 204/249); kinds hinge: arms"
+        },
+        {
+          "control": "p250 6632",
+          "judged": "stands",
+          "byHand": true,
+          "why": "stopped at 34.37 degrees by hand (540/846, 204/261); kinds hinge: arms"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
       "seconds": 12
     },
     {
@@ -472,9 +608,23 @@
         "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298."
       },
       "verdict": "shown",
-      "msOneCall": 19,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 73,
+        "frames": 247,
+        "seconds": 4.2,
+        "calib": 1.02,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 17,
       "msNextCall": 3,
-      "msPerStep": 45,
+      "msPerStep": 46,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -486,7 +636,7 @@
       "stop": {
         "control": "p11 3707",
         "way": -1,
-        "went": -0.663,
+        "went": -0.689,
         "asked": 1.5,
         "by": [
           "24/118"
@@ -501,21 +651,21 @@
           "control": "p11 3707",
           "way": 1,
           "asked": 1.5,
-          "went": 0.035,
-          "ms": 45,
-          "msOneCall": 19,
+          "went": 0.065,
+          "ms": 56,
+          "msOneCall": 17,
           "msNextCall": 3,
           "stops": [
             "16/45"
           ],
           "moved": {
             "p164 32310 against p0 32009": [
-              5.92,
-              2
+              11.09,
+              3.75
             ],
             "p182 32310 against p0 32009": [
-              5.92,
-              2
+              11.09,
+              3.75
             ]
           }
         },
@@ -523,21 +673,21 @@
           "control": "p11 3707",
           "way": -1,
           "asked": 1.5,
-          "went": -0.663,
-          "ms": 82,
+          "went": -0.689,
+          "ms": 91,
           "msOneCall": 2,
-          "msNextCall": 3,
+          "msNextCall": 2,
           "stops": [
             "24/118"
           ],
           "moved": {
             "p164 32310 against p0 32009": [
-              112.42,
-              37.98
+              116.85,
+              39.47
             ],
             "p182 32310 against p0 32009": [
-              112.42,
-              37.98
+              116.85,
+              39.47
             ]
           }
         }
@@ -548,6 +698,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 73,
+            "frames": 247,
+            "seconds": 4.2,
+            "calib": 1.02,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -570,8 +734,8 @@
             }
           ],
           "controlWent": [
-            30.11,
-            39.36
+            30.31,
+            39.64
           ],
           "moved": [
             "p164 32310 against p0 32009",
@@ -579,12 +743,12 @@
           ],
           "went": {
             "p164 32310 against p0 32009": [
-              114.21,
-              39.36
+              114.97,
+              39.64
             ],
             "p182 32310 against p0 32009": [
-              114.21,
-              39.36
+              114.97,
+              39.64
             ]
           },
           "staysWent": {},
@@ -599,7 +763,7 @@
         {
           "control": "p11 3707",
           "judged": "stands",
-          "why": "stopped at +0.035 rad (16/45); -0.663 rad (24/118); kinds hinge: front legs"
+          "why": "stopped at +0.065 rad (16/45); -0.689 rad (24/118); kinds hinge: front legs"
         }
       ],
       "stopVerdict": "shown",
@@ -611,7 +775,25 @@
     {
       "function": 6,
       "does": "The single back leg swings up over the back to close the wheel, and down again to stand on.",
-      "verdict": "shown",
+      "held": {
+        "result": "partly",
+        "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Part 287 is in a body that hangs freely on what moves. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729)."
+      },
+      "verdict": "not shown",
+      "fps": {
+        "median": 57.5,
+        "worst": 56.5,
+        "longestMs": 50,
+        "pressMs": 14,
+        "steps": 48,
+        "frames": 103,
+        "seconds": 1.8,
+        "calib": 1.06,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
@@ -621,7 +803,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 5
+        "B": 4
       },
       "stop": null,
       "stops": [],
@@ -665,6 +847,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 57.5,
+            "worst": 56.5,
+            "longestMs": 50,
+            "pressMs": 14,
+            "steps": 48,
+            "frames": 103,
+            "seconds": 1.8,
+            "calib": 1.06,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -700,7 +896,26 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
+      "stopsJudged": [
+        {
+          "control": "p197 32310",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 0.36 degrees by hand (65/98, 204/249)"
+        }
+      ],
+      "stopVerdict": "not shown",
+      "byHand": {
+        "stop": "not shown",
+        "why": "the back leg swings up over the back, far past 0.06 rad",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=94"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "a collision stops a control: p197 32310: a travel of 0.2 rad or less each way, stopped at 0.36 degrees by hand (65/98, 204/249) (the back leg swings up over the back, far past 0.06 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=94)",
       "seconds": 6
     }
-  ]
+  ],
+  "roll": null
 }

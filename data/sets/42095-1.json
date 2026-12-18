@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42095-1-1.pdf (the racer; its functions on page 63, opening it to change the batteries on pages 64-65)",
     "functions": [
       {
+        "name": "Crawler tracks: left",
         "does": "The left track: a Power Functions L motor, worked by one lever on the remote through the IR receiver, turns a 16 tooth gear on its shaft, which drives the 16 tooth gear on the big yellow sprocket at the back of the left track, running the track forward or back.",
         "mechanisms": [
           "electric-motor: PF L",
@@ -33,6 +34,7 @@
         "note": "the motor (p103 99499) is one rigid part; the control named is the gear on its output shaft"
       },
       {
+        "name": "Crawler tracks: right",
         "does": "The right track: the other L motor, worked by the remote's other lever, drives the right track's big yellow sprocket the same way.",
         "mechanisms": [
           "electric-motor: PF L",
@@ -95,9 +97,9 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 3,
     "counts": {
       "works": 3,
@@ -135,23 +137,23 @@
           {
             "p232 94925": [
               1,
-              2.09e-13
+              2.2e-13
             ],
             "p335 42095 - 42529": [
               1,
-              2.51e-13
+              2.41e-13
             ],
             "p306 57519": [
               1.36,
-              7.47e-13
+              7.38e-13
             ],
             "p334 42095 - 42529": [
               5.62e-8,
-              1.42e-13
+              1.29e-13
             ],
             "p287 57519": [
               5.62e-8,
-              2.65e-13
+              1.98e-13
             ]
           }
         ],
@@ -200,23 +202,23 @@
           {
             "p272 94925": [
               1,
-              2.11e-13
+              2.25e-13
             ],
             "p334 42095 - 42529": [
               1,
-              1.9e-13
+              2.41e-13
             ],
             "p287 57519": [
               1.36,
-              6.43e-13
+              5.12e-13
             ],
             "p335 42095 - 42529": [
-              5.62e-8,
-              1.37e-13
+              8.43e-8,
+              1.66e-13
             ],
             "p306 57519": [
-              5.62e-8,
-              2.12e-13
+              8.43e-8,
+              3.34e-13
             ]
           }
         ],
@@ -322,7 +324,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p541 98138p0e",
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -388,16 +390,16 @@
           [],
           []
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       }
     ],
-    "peak": 414,
+    "peak": 384,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "28bf4d14a8cd571d643d6e8652dad7c457194ac2c7ec551c5ba988e34628bff6"
+      "readings": "27a3b5f15338a71863348de003c72e59cc867007c1400654f562ac38108e5f5b"
     }
   }
 }

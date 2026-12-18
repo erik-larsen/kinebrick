@@ -61,7 +61,10 @@ export function movable(mech: Mechanism, part: number, now: Movability): boolean
 }
 
 // The pointer's look: the closed hand while dragging, else the open hand over a movable part.
+// A drag tried on a part that can't move keeps the normal pointer (Erik, 2026-12-10): the hand
+// never closes on a part it didn't open over. `part` is then the part that was pressed; -1 is a
+// drag with no part named, which keeps the closed hand.
 export function cursorFor(dragging: boolean, mech: Mechanism, part: number, now: Movability): Cursor {
-  if (dragging) return 'grabbing';
+  if (dragging) return part < 0 || movable(mech, part, now) ? 'grabbing' : 'default';
   return movable(mech, part, now) ? 'grab' : 'default';
 }

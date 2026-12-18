@@ -1,8 +1,8 @@
 {
   "set": "42105-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:44:44.694Z",
-  "load": 5,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:31:26.194Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 404,
-  "seconds": 30,
+  "seconds": 31,
   "functions": [
     {
       "function": 2,
       "does": "The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull.",
       "verdict": "shown",
-      "msOneCall": 48,
+      "fps": {
+        "median": 59,
+        "worst": 48,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 229,
+        "frames": 336,
+        "seconds": 6.1,
+        "calib": 1.05,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 51,
       "msNextCall": 15,
       "msPerStep": 13,
       "time": {
@@ -37,8 +51,8 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 611,
-          "msOneCall": 48,
-          "msNextCall": 15,
+          "msOneCall": 51,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -72,9 +86,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 557,
-          "msOneCall": 17,
-          "msNextCall": 14,
+          "ms": 559,
+          "msOneCall": 14,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -110,6 +124,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 48,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 229,
+            "frames": 336,
+            "seconds": 6.1,
+            "calib": 1.05,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -173,13 +201,27 @@
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 16
     },
     {
       "function": 3,
       "does": "The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack.",
       "verdict": "shown",
-      "msOneCall": 51,
+      "fps": {
+        "median": 56,
+        "worst": 46,
+        "longestMs": 67,
+        "pressMs": 15,
+        "steps": 231,
+        "frames": 320,
+        "seconds": 5.9,
+        "calib": 1.04,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 50,
       "msNextCall": 15,
       "msPerStep": 13,
       "time": {
@@ -198,8 +240,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 597,
-          "msOneCall": 51,
+          "ms": 609,
+          "msOneCall": 50,
           "msNextCall": 15,
           "stops": [],
           "moved": {
@@ -230,9 +272,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 540,
-          "msOneCall": 15,
-          "msNextCall": 14,
+          "ms": 555,
+          "msOneCall": 14,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p259 27938": [
@@ -264,6 +306,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 56,
+            "worst": 46,
+            "longestMs": 67,
+            "pressMs": 15,
+            "steps": 231,
+            "frames": 320,
+            "seconds": 5.9,
+            "calib": 1.04,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -324,5 +380,6 @@
       ],
       "seconds": 14
     }
-  ]
+  ],
+  "roll": null
 }

@@ -43,11 +43,13 @@ export function findGears(cyls: WorldCylinder[], bodyOf: number[]): Gear[] {
       radius: sec.radius,
       width,
       teeth: sec.teeth ?? 0,
-      spur: sec.spur !== false && !sec.rack,
+      // A ring's inward teeth mesh only with a gear inside it (see internalMesh), never side by side.
+      spur: sec.spur !== false && !sec.rack && !sec.internal,
       bevel: sec.bevel ?? '',
       apex: sec.apex ?? 0,
       crown: sec.crown === '+' ? 1 : sec.crown === '-' ? -1 : 0,
       worm: sec.worm ?? 0,
+      ...(sec.internal ? { internal: true } : {}),
       face: c.face ?? null,
       length: sec.rack ? sec.length : 0,
     });
@@ -88,6 +90,12 @@ export function findMeshes(gears: Gear[]): Mesh[] {
         if (gb.worm && wormMesh(gb, ga)) meshes.push({ gearA: b, gearB: a, kind: 'worm' });
         continue;
       }
+      // A ring's inward teeth (a turntable base's) and a gear inside it: the ring is gearA.
+      if (ga.internal || gb.internal) {
+        if (parallel && ga.internal && internalMesh(ga, gb)) meshes.push({ gearA: a, gearB: b, kind: 'internal' });
+        if (parallel && gb.internal && internalMesh(gb, ga)) meshes.push({ gearA: b, gearB: a, kind: 'internal' });
+        continue;
+      }
       if (parallel && spurMesh(ga, gb)) meshes.push({ gearA: a, gearB: b, kind: 'spur' });
       if (!parallel && bevelMesh(ga, gb)) meshes.push({ gearA: a, gearB: b, kind: 'bevel' });
       if (!parallel && crownMesh(ga, gb)) meshes.push({ gearA: a, gearB: b, kind: 'crown' });
@@ -118,9 +126,28 @@ export function findMeshes(gears: Gear[]): Mesh[] {
 // The side gears are two bodies turning in the casing on one line; the satellites, the bodies
 // turning in the casing that mesh with both. Only a differential's: gears elsewhere keep every mesh.
 export function satelliteMeshesKept(meshes: Mesh[], gears: Gear[], joints: Joint[], roles: string[], bodyOf: number[]): Mesh[] {
-  const casings = new Set(bodyOf.filter((_, i) => roles[i] === 'differential'));
-  if (casings.size === 0) return meshes;
   const drop = new Set<Mesh>();
+  const pair = (m: Mesh, a: number, b: number) => m.kind === 'bevel' && ((gears[m.gearA].body === a && gears[m.gearB].body === b) || (gears[m.gearA].body === b && gears[m.gearB].body === a));
+  for (const d of findDifferentials(meshes, gears, joints, roles, bodyOf)) {
+    for (const sat of d.satellites.slice(1)) for (const m of meshes) if (pair(m, sat, d.sides[1])) drop.add(m);
+  }
+  return drop.size ? meshes.filter((m) => !drop.has(m)) : meshes;
+}
+
+// A differential as the reading finds it (see satelliteMeshesKept): its casing's body (a part whose
+// role is `differential`), its two side gears' bodies, turning in the casing on one line, and its
+// satellites' (the planet gears'), the bodies turning in the casing that mesh with both. Found from
+// every mesh, before satelliteMeshesKept drops the redundant ones. Kept on the mechanism
+// (Mechanism.differentials), so that what a differential's planet gears are is the reading's word.
+export interface Differential {
+  casing: number;
+  sides: [number, number];
+  satellites: number[];
+}
+
+export function findDifferentials(meshes: Mesh[], gears: Gear[], joints: Joint[], roles: string[], bodyOf: number[]): Differential[] {
+  const casings = new Set(bodyOf.filter((_, i) => roles[i] === 'differential'));
+  const found: Differential[] = [];
   const bodyA = (m: Mesh) => gears[m.gearA].body;
   const bodyB = (m: Mesh) => gears[m.gearB].body;
   for (const casing of casings) {
@@ -132,17 +159,17 @@ export function satelliteMeshesKept(meshes: Mesh[], gears: Gear[], joints: Joint
       if (other !== casing && !axis.has(other)) axis.set(other, new Vector3().subVectors(j.to, j.from).normalize());
     }
     const inside = meshes.filter((m) => m.kind === 'bevel' && axis.has(bodyA(m)) && axis.has(bodyB(m)));
-    const meshed = (a: number, b: number) => inside.filter((m) => (bodyA(m) === a && bodyB(m) === b) || (bodyA(m) === b && bodyB(m) === a));
+    const meshed = (a: number, b: number) => inside.some((m) => (bodyA(m) === a && bodyB(m) === b) || (bodyA(m) === b && bodyB(m) === a));
     const turning = [...axis.keys()].sort((a, b) => a - b);
     for (const [k, s1] of turning.entries()) {
       for (const s2 of turning.slice(k + 1)) {
         if (new Vector3().crossVectors(axis.get(s1)!, axis.get(s2)!).length() > 0.01) continue;
-        const satellites = turning.filter((b) => b !== s1 && b !== s2 && meshed(b, s1).length > 0 && meshed(b, s2).length > 0);
-        for (const sat of satellites.slice(1)) for (const m of meshed(sat, s2)) drop.add(m);
+        const satellites = turning.filter((b) => b !== s1 && b !== s2 && meshed(b, s1) && meshed(b, s2));
+        if (satellites.length) found.push({ casing, sides: [s1, s2], satellites });
       }
     }
   }
-  return drop.size ? meshes.filter((m) => !drop.has(m)) : meshes;
+  return found;
 }
 
 // Spur gears on parallel axes mesh when their teeth are the same size, line up along the
@@ -156,6 +183,21 @@ function spurMesh(ga: Gear, gb: Gear): boolean {
   if ((ga.width + gb.width) / 2 - Math.abs(along) < MIN_OVERLAP) return false; // teeth don't face each other
   // Inclusive, with a hair to spare: the 8850's 24 and 8 tooth gears sit exactly 2 LDU short.
   return Math.abs(across - (ga.radius + gb.radius)) <= MESH_TOLERANCE + 0.01;
+}
+
+// A ring whose teeth face inward (a turntable base's, 24 teeth at a 30 LDU pitch radius) meshes
+// with a spur gear inside it on a parallel axle when their teeth are the same size, the gear's
+// middle lies within the ring's teeth along the axis (as for two spur gears), and their axes are
+// the ring's pitch radius less the gear's apart (an 8 tooth gear 20 LDU out from the axis): the
+// 8837's slewing gear, on a pin under the upper body, runs round its fixed base's ring.
+function internalMesh(ring: Gear, gear: Gear): boolean {
+  if (!ring.internal || gear.internal || !gear.spur) return false;
+  if (Math.abs(ring.radius / ring.teeth - gear.radius / gear.teeth) > 0.01) return false; // different tooth sizes
+  const offset = new Vector3().subVectors(gear.center, ring.center);
+  const along = offset.dot(ring.axis);
+  const across = offset.clone().addScaledVector(ring.axis, -along).length();
+  if ((ring.width + gear.width) / 2 - Math.abs(along) < MIN_OVERLAP) return false; // teeth don't face each other
+  return Math.abs(across - (ring.radius - gear.radius)) <= MESH_TOLERANCE + 0.01;
 }
 
 // A worm meshes with a spur gear of the same tooth size when their axes are at right angles,

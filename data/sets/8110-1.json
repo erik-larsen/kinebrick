@@ -82,22 +82,60 @@
         ],
         "stays": [
           "p1109 2850a"
-        ]
+        ],
+        "note": "Worked lifted, each wheel turned with the other three held (decision 749): on the ground a wheel cannot turn while the other three are held, and with nothing held each differential lets a wheel turn alone. The front axle's left universal joint is added by an erratum; without it the front wheels drove nothing.",
+        "lifted": true,
+        "held": {
+          "p1437 44772": [
+            "p1438 44772",
+            "p1439 44772",
+            "p1440 44772"
+          ],
+          "p1438 44772": [
+            "p1437 44772",
+            "p1439 44772",
+            "p1440 44772"
+          ],
+          "p1439 44772": [
+            "p1437 44772",
+            "p1438 44772",
+            "p1440 44772"
+          ],
+          "p1440 44772": [
+            "p1437 44772",
+            "p1438 44772",
+            "p1439 44772"
+          ]
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-15",
+          "words": "decision 749: worked lifted, each wheel turned with the other three held, where before the wheels were turned on the ground with nothing held. On the ground a wheel cannot turn while the other three are held, and with nothing held the differentials let a wheel turn alone, so the drive line was not proved. Lifted and held, each wheel must turn its differential's housing and the engine. The solver owner proposed it; I ran the set by name before the merge."
+        }
       },
       {
-        "does": "Each axle's differential lets its two wheels turn at different speeds round corners.",
+        "does": "The front axle's differential lets its two wheels turn at different speeds round corners.",
         "mechanisms": [
-          "differential"
+          "differential: front"
         ],
-        "source": "book: book 1 (front and rear differentials)",
+        "source": "book: book 1 (front differential)",
         "control": [
-          "p1437 44772",
-          "p1438 44772"
+          "p1437 44772"
         ],
         "moves": [
-          "p971 6589",
-          "p593 6589"
-        ]
+          "p969 62821"
+        ],
+        "lifted": true,
+        "held": {
+          "p1437 44772": [
+            "p1440 44772"
+          ]
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-16",
+          "words": "decision 749: the front differential as a function of its own, where one function held both axles' differentials with a wheel of each as its controls. A card row turns one control, so the row of the two together could show one housing only. Worked lifted, a wheel turned with the same axle's other wheel held, the differential's housing as the part that must move: with the other wheel held its side gear stays still, and the housing turns at half the wheel's rate. The held form is the solver owner's proposal; the split is mine."
+        }
       },
       {
         "does": "Both portal axles swing about the frame (pendulum suspension), each sprung by two shock absorbers, so the wheels follow rough ground.",
@@ -111,7 +149,7 @@
           "p590 62821"
         ],
         "lifted": true,
-        "note": "inferred which parts are the axle housings; the springs only push back under force. lifted: an axle that rocks or swings on a flat floor would push one wheel into the floor, so it is worked as a hand works it, with the model off the floor (decision 36)"
+        "note": "inferred which parts are the axle housings; the springs only push back under force. lifted: an axle that rocks or swings on a flat floor would push one wheel into the floor, so it is worked as a hand works it, with the model off the floor (decision 36). The front way once read as partly only because the differential's housing could spin on its side gear, which is not the axle swinging; with both front wheels joined to the differential it no longer can, and the function reads no (decision 749). The axles cannot swing as read, since the shock absorbers' slides have no free motion."
       },
       {
         "does": "The Power Functions motor under the bed drives a gearbox with two driving rings; the yellow and red levers behind the cab set them so the motor works one of three outputs: the front winch, the crane’s slewing, or the compressor.",
@@ -127,6 +165,7 @@
         "note": "the motor is a control like a crank; the levers are read from the file: the catch p512 6641 carries the red lever (handle p561 59443) and p516 6641 the yellow one (handle p558 62462); as built both handles lie level, and p512 by +0.4 tips the red one down, p516 by +0.4 tips the yellow one up. The yellow lever’s ring p330 locks p332 when up (the red lever’s line) and p336 when down (the compressor’s crank p422); the red lever’s ring p320 locks p325 when down (the winch) and p321 when up (the crane). Page 43 shows four pictures, but the two with the yellow lever down differ only by the red knob, which is a valve’s (function 16), not a gear’s"
       },
       {
+        "name": "Worm drive: winch",
         "does": "With the yellow lever up and the red lever down, the motor winds the winch at the front: a shaft runs forward to a worm that turns the 24-tooth gear on the winch drum, raising or lowering the hook.",
         "mechanisms": [
           "electric-motor",
@@ -158,6 +197,7 @@
         "note": "the hook’s rise and fall isn’t expressed by the fields; the levers are read from the file: the catch p512 6641 carries the red lever (handle p561 59443) and p516 6641 the yellow one (handle p558 62462); as built both handles lie level, and p512 by +0.4 tips the red one down, p516 by +0.4 tips the yellow one up, so the first step is red down and yellow up, as page 43 shows"
       },
       {
+        "name": "Worm drive: crane slew",
         "does": "With both levers up, the motor slews the crane: a shaft runs back to the crane base, where a worm turns the gear under the turntable, turning the crane round.",
         "mechanisms": [
           "electric-motor",
@@ -241,14 +281,14 @@
           "pneumatic-cylinder: main boom"
         ],
         "source": "book: book 5 page 44 (top right: a valve lever and the boom swinging); book 5 pages 6-12 (boom and cylinder); inferred: which valve is which",
-        "control": "p4045 4695",
+        "control": "p4043 4695",
         "moves": [
           "p2628 47224 against p2216 48168"
         ],
         "note": "worked in the set with a valve (p2282, p2560 or p3196, 47223a-f1) after pumping; the cylinder's parts stand in as the control",
         "first": [
           {
-            "control": "p4044 4695",
+            "control": "p4042 4695",
             "by": 0.5236
           }
         ],
@@ -270,14 +310,14 @@
           "pneumatic-cylinder: outer arm"
         ],
         "source": "book: book 5 page 44 (bottom left); book 5 pages 13-16",
-        "control": "p4046 4695",
+        "control": "p4044 4695",
         "moves": [
           "p3164 2947a against p2319 47224"
         ],
         "note": "worked in the set with a valve after pumping; the cylinder's parts stand in as the control",
         "first": [
           {
-            "control": "p4044 4695",
+            "control": "p4042 4695",
             "by": 0.5236
           }
         ],
@@ -299,11 +339,11 @@
           "pneumatic-cylinder: grab"
         ],
         "source": "book: book 5 page 44 (bottom right); book 5 pages 17-20 (the grab)",
-        "control": "p4047 4695",
+        "control": "p4045 4695",
         "note": "worked in the set with a valve after pumping; the jaw parts aren't identified",
         "first": [
           {
-            "control": "p4044 4695",
+            "control": "p4042 4695",
             "by": 0.5236
           }
         ],
@@ -352,13 +392,37 @@
           "pneumatic-cylinder"
         ],
         "source": "book 5 page 43 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=43): the red lever's stickers, the truck with an arrow to its front and to its rear, the crane working at the rear or the front; pages 40-42 (#page=40) the crane moved to the front mount; which way of the lever is rear from the model's own hoses (decision 564)",
-        "control": "p4044 4695",
+        "control": "p4042 4695",
         "note": "the valve’s lever ends in the red knob p832 59443, which page 43 shows pushed out (bottom left) and in (bottom right); which cylinder each way feeds isn’t traced",
         "skip": "pneumatic: a valve that feeds the crane's three valves; it drives no cylinder itself (functions 11 to 13 take its down place as their first step)",
         "signedOff": {
           "by": "orchestrator (decision 424)",
           "date": "2026-12-04",
           "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
+        }
+      },
+      {
+        "does": "The rear axle's differential lets its two wheels turn at different speeds round corners.",
+        "mechanisms": [
+          "differential: rear"
+        ],
+        "source": "book: book 1 (rear differential)",
+        "control": [
+          "p1438 44772"
+        ],
+        "moves": [
+          "p590 62821"
+        ],
+        "lifted": true,
+        "held": {
+          "p1438 44772": [
+            "p1439 44772"
+          ]
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-16",
+          "words": "decision 749: the rear differential as a function of its own, where one function held both axles' differentials with a wheel of each as its controls. A card row turns one control, so the row of the two together could show one housing only. Worked lifted, a wheel turned with the same axle's other wheel held, the differential's housing as the part that must move: with the other wheel held its side gear stays still, and the housing turns at half the wheel's rate. The held form is the solver owner's proposal; the split is mine."
         }
       }
     ],
@@ -372,17 +436,16 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 2431,
+    "date": "2026-12-17",
+    "seconds": 1545,
     "counts": {
-      "works": 13,
-      "not back": 3,
-      "torn": 3,
+      "works": 14,
       "pivoted": 1,
-      "partly": 1,
-      "no": 1,
+      "no": 2,
+      "not back": 2,
+      "torn": 2,
       "skipped": 1
     },
     "loose": [
@@ -403,7 +466,11 @@
     "errata": {
       "applied": [
         "crane-shaft-universal-joint-whole",
-        "crane-shaft-ball-in-its-cup"
+        "crane-shaft-ball-in-its-cup",
+        "front-drive-shaft-joint-tilt-half",
+        "front-drive-shaft-joint-tilt-axle",
+        "front-steering-rack-left-leg",
+        "front-left-steering-universal-joint"
       ],
       "refused": []
     },
@@ -412,77 +479,73 @@
         "result": "works",
         "turned": [
           [
-            0.87,
-            -0.8
+            0.86,
+            -0.86
           ]
         ],
         "rates": [
           {
             "p1498 32072": [
               1,
-              0.00469
+              2.65e-13
             ],
             "p1088 32270": [
-              0.998,
-              0.0143
+              1,
+              6.65e-13
             ],
             "p1080 87761": [
-              0.0237,
-              15
+              9.82e-8,
+              15.3
             ],
             "p1005 92909": [
-              0.491,
-              33.1
+              0.509,
+              34.3
             ],
             "p1028 92909": [
-              0.491,
-              33.1
+              0.509,
+              34.3
             ],
             "p1437 44772": [
-              0.491,
-              38.6
+              0.509,
+              40.1
             ],
             "p1440 44772": [
-              0.491,
-              38.6
+              0.509,
+              40.1
             ],
             "p1438 44772": [
-              0.00000366,
-              0.00119
+              0,
+              4.48e-13
             ],
             "p1439 44772": [
-              0.00000538,
-              0.00142
+              0,
+              4.31e-13
             ]
           }
         ],
         "back": [
           [
             [
-              14.75,
-              31.37
+              0.07,
+              0.05
             ],
             [
-              15.46,
-              30.74
+              0.07,
+              0.05
             ]
           ]
         ],
         "torn": [
           [
             [
-              14.75,
-              31.37
+              0.07,
+              0.05
             ],
             [
-              15.46,
-              30.74
+              0.07,
+              0.05
             ]
           ]
-        ],
-        "strayed": [
-          "p1069 32556",
-          "p1068 32556"
         ],
         "stop": [
           [
@@ -496,26 +559,25 @@
             1,
             955,
             1053,
-            0.87,
-            0.87
+            0.86,
+            0.86
           ],
           [
             0,
             -1,
             954,
             1055,
-            0.8,
-            0.8
+            0.86,
+            0.86
           ]
         ],
-        "onPlay": 2.57,
         "pivoted": {
-          "slide": 4.26,
-          "rise": 3.58,
-          "tyre": "p1441 92912"
+          "slide": 3.95,
+          "rise": 3.32,
+          "tyre": "p1444 92912"
         },
-        "seconds": 308.6,
-        "peak": 2049
+        "seconds": 68.2,
+        "peak": 2031
       },
       {
         "result": "works",
@@ -552,8 +614,8 @@
             ]
           ]
         ],
-        "seconds": 22.3,
-        "peak": 1970
+        "seconds": 15.9,
+        "peak": 2452
       },
       {
         "result": "works",
@@ -579,121 +641,121 @@
           {
             "p969 62821": [
               0.5,
-              3.49e-12
+              9.1e-13
             ],
             "p590 62821": [
-              1,
-              4.71e-12
+              0,
+              9.77e-15
             ],
             "p1145 94925": [
-              0.437,
-              6.54e-13
+              0.35,
+              0
             ],
             "p1124 2854": [
-              0.437,
-              2.23e-12
+              0.35,
+              0
             ],
             "p1133 2851": [
               0,
-              1.07
+              0.688
             ],
             "p1136 2851": [
               0,
-              1.69
+              1.11
             ],
             "p1109 2850a": [
               0,
-              1.44e-12
+              0
+            ]
+          },
+          {
+            "p969 62821": [
+              0,
+              5.47e-14
+            ],
+            "p590 62821": [
+              0.5,
+              4.6e-13
+            ],
+            "p1145 94925": [
+              0.35,
+              6.57e-14
+            ],
+            "p1124 2854": [
+              0.35,
+              8.62e-14
+            ],
+            "p1133 2851": [
+              0,
+              0.687
+            ],
+            "p1136 2851": [
+              0,
+              1.11
+            ],
+            "p1109 2850a": [
+              0,
+              5.92e-14
+            ]
+          },
+          {
+            "p969 62821": [
+              0,
+              1.04e-13
+            ],
+            "p590 62821": [
+              0.5,
+              9.87e-13
+            ],
+            "p1145 94925": [
+              0.35,
+              1.83e-13
+            ],
+            "p1124 2854": [
+              0.35,
+              9.59e-14
+            ],
+            "p1133 2851": [
+              0,
+              0.688
+            ],
+            "p1136 2851": [
+              0,
+              1.11
+            ],
+            "p1109 2850a": [
+              0,
+              1.78e-13
             ]
           },
           {
             "p969 62821": [
               0.5,
-              3.34e-12
+              8.61e-13
             ],
             "p590 62821": [
-              1,
-              4.78e-12
+              0,
+              5.3e-15
             ],
             "p1145 94925": [
-              0.437,
-              7.17e-13
+              0.35,
+              1.18e-14
             ],
             "p1124 2854": [
-              0.437,
-              2.61e-12
+              0.35,
+              1.18e-14
             ],
             "p1133 2851": [
               0,
-              1.07
+              0.688
             ],
             "p1136 2851": [
               0,
-              1.69
+              1.11
             ],
             "p1109 2850a": [
               0,
-              1.57e-12
-            ]
-          },
-          {
-            "p969 62821": [
-              0.5,
-              2.09e-12
-            ],
-            "p590 62821": [
-              1,
-              2.83e-12
-            ],
-            "p1145 94925": [
-              0.437,
-              3.43e-13
-            ],
-            "p1124 2854": [
-              0.437,
-              1.36e-12
-            ],
-            "p1133 2851": [
-              0,
-              1.07
-            ],
-            "p1136 2851": [
-              0,
-              1.69
-            ],
-            "p1109 2850a": [
-              0,
-              8.69e-13
-            ]
-          },
-          {
-            "p969 62821": [
-              0.5,
-              3.69e-12
-            ],
-            "p590 62821": [
-              1,
-              5.19e-12
-            ],
-            "p1145 94925": [
-              0.437,
-              7.27e-13
-            ],
-            "p1124 2854": [
-              0.437,
-              2.65e-12
-            ],
-            "p1133 2851": [
-              0,
-              1.07
-            ],
-            "p1136 2851": [
-              0,
-              1.69
-            ],
-            "p1109 2850a": [
-              0,
-              1.71e-12
+              0
             ]
           }
         ],
@@ -784,6 +846,19 @@
         "movedBy": [
           [
             "p969 62821",
+            "p1145 94925",
+            "p1124 2854",
+            "p1133 2851",
+            "p1136 2851"
+          ],
+          [
+            "p590 62821",
+            "p1145 94925",
+            "p1124 2854",
+            "p1133 2851",
+            "p1136 2851"
+          ],
+          [
             "p590 62821",
             "p1145 94925",
             "p1124 2854",
@@ -792,31 +867,14 @@
           ],
           [
             "p969 62821",
-            "p590 62821",
-            "p1145 94925",
-            "p1124 2854",
-            "p1133 2851",
-            "p1136 2851"
-          ],
-          [
-            "p969 62821",
-            "p590 62821",
-            "p1145 94925",
-            "p1124 2854",
-            "p1133 2851",
-            "p1136 2851"
-          ],
-          [
-            "p969 62821",
-            "p590 62821",
             "p1145 94925",
             "p1124 2854",
             "p1133 2851",
             "p1136 2851"
           ]
         ],
-        "seconds": 587.5,
-        "peak": 2039
+        "seconds": 202.6,
+        "peak": 2152
       },
       {
         "result": "works",
@@ -824,45 +882,17 @@
           [
             1.5,
             -1.5
-          ],
-          [
-            1.5,
-            -1.5
           ]
         ],
         "rates": [
           {
-            "p971 6589": [
-              1,
-              3.41e-12
-            ],
-            "p593 6589": [
-              1,
-              4.61e-12
-            ]
-          },
-          {
-            "p971 6589": [
-              1,
-              3.56e-12
-            ],
-            "p593 6589": [
-              1,
-              4.8e-12
+            "p969 62821": [
+              0.5,
+              9.23e-13
             ]
           }
         ],
         "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
           [
             [
               0,
@@ -884,37 +914,17 @@
               0,
               0
             ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
           ]
         ],
-        "movedBy": [
-          [
-            "p971 6589",
-            "p593 6589"
-          ],
-          [
-            "p971 6589",
-            "p593 6589"
-          ]
-        ],
-        "seconds": 301.3,
-        "peak": 2056
+        "seconds": 41,
+        "peak": 2033
       },
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            1.5,
-            -1.5
+            0,
+            0
           ],
           [
             0,
@@ -971,8 +981,8 @@
         ],
         "stop": [
           [
-            null,
-            null
+            "no motion",
+            "no motion"
           ],
           [
             "no motion",
@@ -992,8 +1002,8 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 43.9,
-        "peak": 1871
+        "seconds": 41,
+        "peak": 1026
       },
       {
         "result": "works",
@@ -1035,8 +1045,8 @@
             ]
           ]
         ],
-        "seconds": 34,
-        "peak": 2014
+        "seconds": 27.4,
+        "peak": 2159
       },
       {
         "result": "works",
@@ -1050,11 +1060,11 @@
           {
             "p4019 94925": [
               1,
-              7.11e-15
+              4.74e-15
             ],
             "p4001 4716": [
               1,
-              7.11e-15
+              4.74e-15
             ],
             "p4029 76019": [
               0.0417,
@@ -1094,8 +1104,8 @@
             ]
           ]
         ],
-        "seconds": 53.3,
-        "peak": 1975
+        "seconds": 55.4,
+        "peak": 4243
       },
       {
         "result": "works",
@@ -1109,19 +1119,19 @@
           {
             "p767 94925": [
               1,
-              3.55e-14
+              3.71e-14
             ],
             "p2199 94925": [
               1,
-              2.91e-13
+              2.66e-13
             ],
             "p2172 4716": [
               1,
-              2.91e-13
+              2.66e-13
             ],
             "p2216 48168": [
               0.00595,
-              4.21e-13
+              3.62e-13
             ],
             "p2319 47224": [
               0.00595,
@@ -1129,7 +1139,7 @@
             ],
             "p2215 48452": [
               1.4e-8,
-              2.06e-13
+              2.78e-13
             ],
             "p4030 32012": [
               0,
@@ -1161,58 +1171,58 @@
             ]
           ]
         ],
-        "seconds": 161.6,
-        "peak": 1853
+        "seconds": 176,
+        "peak": 3238
       },
       {
         "result": "works",
         "turned": [
           [
-            0.37,
-            -0.37
+            0.38,
+            -0.38
           ]
         ],
         "rates": [
           {
             "p422 94925": [
-              0.758,
-              1.55
+              0.743,
+              1.45
             ],
             "p730 6587": [
-              0.758,
-              2.6
+              0.743,
+              2.64
             ],
             "p2216 48168": [
-              0.000127,
-              0.26
+              0.00019,
+              0.271
             ],
             "p4030 32012": [
-              0.00159,
-              0.412
+              0.00163,
+              0.393
             ]
           }
         ],
         "back": [
           [
             [
-              5.33,
-              12.7
+              5.55,
+              13.63
             ],
             [
-              5.24,
-              12.66
+              5.34,
+              14.06
             ]
           ]
         ],
         "torn": [
           [
             [
-              5.33,
-              12.7
+              5.55,
+              13.63
             ],
             [
-              5.24,
-              12.66
+              5.34,
+              14.06
             ]
           ]
         ],
@@ -1231,63 +1241,63 @@
             1,
             5,
             273,
-            0.37,
-            0.37
+            0.38,
+            0.38
           ],
           [
             0,
             -1,
             0,
             273,
-            0.37,
-            0.37
+            0.38,
+            0.38
           ]
         ],
-        "onPlay": 1.4,
-        "seconds": 202.5,
-        "peak": 2036
+        "onPlay": 1.46,
+        "seconds": 179.2,
+        "peak": 2773
       },
       {
         "result": "works",
         "turned": [
           [
-            0.37,
-            -0.37
+            0.38,
+            -0.38
           ]
         ],
         "rates": [
           {
             "p422 94925": [
-              0.758,
-              1.55
+              0.743,
+              1.45
             ],
             "p730 6587": [
-              0.758,
-              2.6
+              0.743,
+              2.64
             ]
           }
         ],
         "back": [
           [
             [
-              5.33,
-              12.7
+              5.55,
+              13.63
             ],
             [
-              5.24,
-              12.66
+              5.34,
+              14.06
             ]
           ]
         ],
         "torn": [
           [
             [
-              5.33,
-              12.7
+              5.55,
+              13.63
             ],
             [
-              5.24,
-              12.66
+              5.34,
+              14.06
             ]
           ]
         ],
@@ -1306,21 +1316,21 @@
             1,
             5,
             273,
-            0.37,
-            0.37
+            0.38,
+            0.38
           ],
           [
             0,
             -1,
             0,
             273,
-            0.37,
-            0.37
+            0.38,
+            0.38
           ]
         ],
-        "onPlay": 1.4,
-        "seconds": 203.1,
-        "peak": 2061
+        "onPlay": 1.46,
+        "seconds": 179.1,
+        "peak": 2769
       },
       {
         "result": "works",
@@ -1356,8 +1366,8 @@
             ]
           }
         ],
-        "seconds": 74,
-        "peak": 2018
+        "seconds": 78.7,
+        "peak": 1911
       },
       {
         "result": "works",
@@ -1393,8 +1403,8 @@
             ]
           }
         ],
-        "seconds": 139.9,
-        "peak": 1916
+        "seconds": 145.9,
+        "peak": 2016
       },
       {
         "result": "works",
@@ -1426,8 +1436,8 @@
             "movedParts": []
           }
         ],
-        "seconds": 111.8,
-        "peak": 2118
+        "seconds": 115.7,
+        "peak": 2105
       },
       {
         "result": "works",
@@ -1541,8 +1551,8 @@
             0
           ]
         ],
-        "seconds": 73.6,
-        "peak": 2090
+        "seconds": 75.5,
+        "peak": 2445
       },
       {
         "result": "no",
@@ -1610,19 +1620,62 @@
         ],
         "cause": "not-driven",
         "detail": "p1761 32278",
-        "seconds": 30.5,
-        "peak": 891
+        "seconds": 29.3,
+        "peak": 963
       },
       {
         "result": "skipped"
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p590 62821": [
+              0.5,
+              9.34e-13
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 50.1,
+        "peak": 2133
       }
     ],
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "ff208bc896c0f77cc2af55efb857948c5bc8f056cf9978e3c13ac28f25583f27"
+      "readings": "fccdd7a9dd620f4bbd0302d6f3d7af72586e7df20dbf974474b3492e41a558b6"
     }
   }
 }

@@ -569,6 +569,14 @@
 0 // Technic Turntable Type 2 Top: turns on its base (48452). Its 56 spur teeth, round its rim, are at LEGO's tooth size (70 LDU pitch radius): an 8 tooth gear 80 LDU out on a parallel axle meshes with them, 20 LDU above its origin (as official models set it).
 0 !KINEBRICK GEAR [teeth=56] [radius=70] [width=8] [center=true] [pos=0 -20 0]
 
+0 FILE 2856.dat
+0 // Technic Turntable Type 1 Bottom: the top (2855) turns on it. Inside its middle, a ring of 24 teeth faces inward, at LEGO's tooth size (30 LDU pitch radius; the shape's tips at 29 LDU, roots at 33, a tip every 15 degrees), 20 LDU deep from its origin down (y 0 to 20): an 8 tooth gear 20 LDU out from the axis on a parallel axle, inside it, meshes with it and turns the same way (the 8837's slewing gear, on a pin under its upper body, runs round it; decision 682).
+0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=20] [internal=true] [center=true] [pos=0 10 0]
+
+0 FILE 48452.dat
+0 // Technic Turntable Type 2 Base: the top (48168) turns on it. Inside its middle, a ring of 24 teeth faces inward, as the type 1 bottom's does (2856: 30 LDU pitch radius, tips at 29, roots at 33, a tip every 15 degrees), here from 10 to 30 LDU above its origin (y -30 to -10): an 8 tooth gear 20 LDU out from the axis on a parallel axle, inside it, meshes with it and turns the same way (decision 682).
+0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=20] [internal=true] [center=true] [pos=0 -20 0]
+
 0 FILE 99009.dat
 0 // Technic Turntable 28 Tooth Bottom: the top (99010) turns on it; open-ended as the top's ring is.
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 27 15] [pos=0 10 0] [ori=-1 0 0 0 1 0 0 0 -1]
@@ -933,3 +941,15 @@
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 4 4] [pos=0 -4 0] [ori=1 0 0 0 -1 0 0 0 -1]
 0 !LDCAD SNAP_CYL [gender=F] [caps=A] [secs=R 6 4] [pos=0 116 0] [ori=1 0 0 0 -1 0 0 0 -1]
 0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=V 6 4] [pos=0 120 0]
+
+0 FILE 64711.dat
+0 // Wheel 20 x 64 with Spikes and 13 Pegholes (the 42071's compactor wheels): a wheel with no tyre, whose spikes are its tread. Its tread around its axis (z), as far out as its spikes reach, 77 LDU, from z -20 to 30 (its shape); the shadow library gives only its pegholes, so a model on these wheels had no ground
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 77 50] [center=true] [pos=0 0 5] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 32193.dat
+0 // Wheel 14 x 21 Solid Rubber with Axlehole: a wheel with no tyre, all rubber. Its tread around its axis (z), 26 LDU, from z -16 to 20 (its shape); the shadow library gives its axle hole and the tyre seat it is, not a tread, so a model on these wheels had no ground
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 26 36] [center=true] [pos=0 0 2] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 4288.dat
+0 // Wheel 13 x 20 Solid Rubber with Axle Hole: a wheel with no tyre, all rubber. Its tread around its axis (z), 25 LDU, from z -17 to 16.25 (its shape); the shadow library gives its axle hole and the tyre seat it is, not a tread, so a model on these wheels had no ground
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 25 33.25] [center=true] [pos=0 0 -0.375] [ori=1 0 0 0 0 1 0 -1 0]

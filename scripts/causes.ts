@@ -46,6 +46,9 @@ export const CAUSES = {
   // set doesn't make (a leg that swings as the model rolls), or rub where it is built tight. The
   // pair is in the detail, and in collisionStops.
   'stopped-endless': { owner: 'inference', says: 'A part that turns without end is stopped by a collision' },
+  // A rigid row (decision 731's order, 2026-12-10): a part the list says stands fixed moved when
+  // pushed (see checkRigid in check-functions.ts); the part and the way are in the detail.
+  'rigid-moves': { owner: 'inference', says: 'A part the list says stands fixed moves when pushed' },
   unknown: { owner: 'check', says: 'None of the above' },
 } as const;
 export type Cause = keyof typeof CAUSES;

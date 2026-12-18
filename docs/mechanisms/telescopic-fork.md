@@ -1,4 +1,4 @@
-# Telescopic fork
+# Telescopic fork suspension
 
 The wheel slides up and down between two shock absorbers, as on a motorbike. (Suspension.)
 

@@ -1,8 +1,8 @@
 {
   "set": "42053-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:09:38.914Z",
-  "load": 8,
+  "commit": "0acaeb655",
+  "date": "2026-12-17T23:59:29.987Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,13 +11,27 @@
     "settle": true
   },
   "parts": 1132,
-  "seconds": 114,
+  "seconds": 152,
   "functions": [
     {
       "function": 5,
       "does": "The knob on top of the upper body, behind the cab, raises and lowers the cab: its upright shaft carries a worm that turns a 24 tooth gear, whose two arms lift the cab on a parallel linkage, so the cab rises well above the upper body and stays level.",
       "verdict": "shown",
-      "msOneCall": 133,
+      "fps": {
+        "median": 60,
+        "worst": 49,
+        "longestMs": 33,
+        "pressMs": 17,
+        "steps": 234,
+        "frames": 343,
+        "seconds": 6.1,
+        "calib": 1.07,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 84,
       "msNextCall": 13,
       "msPerStep": 10,
       "time": {
@@ -26,7 +40,7 @@
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 14
+        "B": 13
       },
       "stop": null,
       "stops": [],
@@ -40,8 +54,8 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 566,
-          "msOneCall": 133,
+          "ms": 502,
+          "msOneCall": 84,
           "msNextCall": 13,
           "stops": [],
           "moved": {
@@ -80,9 +94,9 @@
           ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 216,
-          "msOneCall": 11,
-          "msNextCall": 12,
+          "ms": 201,
+          "msOneCall": 12,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p2196 4716": [
@@ -118,6 +132,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 49,
+            "longestMs": 33,
+            "pressMs": 17,
+            "steps": 234,
+            "frames": 343,
+            "seconds": 6.1,
+            "calib": 1.07,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "pinsAsked": [
             2228,
             2235
@@ -185,27 +213,41 @@
           "stops": []
         }
       ],
-      "seconds": 19
+      "seconds": 18
     },
     {
       "function": 6,
       "does": "The 20 tooth gear at the back of the chassis steers the front wheels: a long shaft down the middle of the chassis carries its turn to a 12 tooth gear at the front, which slides a rack that turns the front wheels.",
       "verdict": "shown",
-      "msOneCall": 110,
-      "msNextCall": 13,
-      "msPerStep": 15,
+      "fps": {
+        "median": 54,
+        "worst": 54,
+        "longestMs": 50,
+        "pressMs": 35,
+        "steps": 188,
+        "frames": 311,
+        "seconds": 5.6,
+        "calib": 1.08,
+        "load": 5.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 79,
+      "msNextCall": 12,
+      "msPerStep": 16,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 12
+        "B": 11
       },
       "stop": {
         "control": "p201 32269",
         "way": 1,
-        "went": 0.837,
+        "went": 0.868,
         "asked": 1.5,
         "by": [
           "48/65"
@@ -220,29 +262,29 @@
           "control": "p201 32269",
           "way": 1,
           "asked": 1.5,
-          "went": 0.837,
-          "ms": 386,
-          "msOneCall": 110,
-          "msNextCall": 13,
+          "went": 0.868,
+          "ms": 354,
+          "msOneCall": 79,
+          "msNextCall": 12,
           "stops": [
             "48/65"
           ],
           "moved": {
             "p78 32270": [
               0,
-              47.97
+              49.72
             ],
             "p66 87761": [
-              12.76,
+              13.24,
               0
             ],
             "p55 59426": [
-              8.61,
-              21.92
+              8.94,
+              22.75
             ],
             "p56 59426": [
-              8.61,
-              21.92
+              8.94,
+              22.75
             ],
             "p96 59426": [
               0,
@@ -262,29 +304,29 @@
           "control": "p201 32269",
           "way": -1,
           "asked": 1.5,
-          "went": -0.837,
-          "ms": 361,
-          "msOneCall": 14,
-          "msNextCall": 13,
+          "went": -0.868,
+          "ms": 387,
+          "msOneCall": 13,
+          "msNextCall": 11,
           "stops": [
             "49/64"
           ],
           "moved": {
             "p78 32270": [
               0,
-              47.97
+              49.72
             ],
             "p66 87761": [
-              12.76,
+              13.24,
               0
             ],
             "p55 59426": [
-              8.61,
-              21.92
+              8.94,
+              22.75
             ],
             "p56 59426": [
-              8.61,
-              21.92
+              8.94,
+              22.75
             ],
             "p96 59426": [
               0,
@@ -307,6 +349,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 54,
+            "worst": 54,
+            "longestMs": 50,
+            "pressMs": 35,
+            "steps": 188,
+            "frames": 311,
+            "seconds": 5.6,
+            "calib": 1.08,
+            "load": 5.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -320,12 +376,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 14.672
+              "wayOff": 17.941
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 14.672
+              "wayOff": 17.941
             }
           ],
           "controlWent": [
@@ -381,27 +437,41 @@
         {
           "control": "p201 32269",
           "judged": "stands",
-          "why": "stopped at +0.837 rad (48/65); -0.837 rad (49/64); kinds rack-steering"
+          "why": "stopped at +0.868 rad (48/65); -0.868 rad (49/64); kinds rack-steering"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 16
     },
     {
       "function": 7,
       "does": "The upper body, with the boom and cab, slews round by hand on the turntable on top of the chassis.",
       "verdict": "shown",
-      "msOneCall": 102,
-      "msNextCall": 9,
-      "msPerStep": 6,
+      "fps": {
+        "median": 58,
+        "worst": 53,
+        "longestMs": 33,
+        "pressMs": 36,
+        "steps": 227,
+        "frames": 332,
+        "seconds": 5.8,
+        "calib": 1.04,
+        "load": 5.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 97,
+      "msNextCall": 23,
+      "msPerStep": 11,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
+        "reach": 1,
         "A": 1,
         "B": 11
       },
@@ -413,13 +483,13 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 368,
-          "msOneCall": 102,
-          "msNextCall": 8,
+          "ms": 541,
+          "msOneCall": 97,
+          "msNextCall": 23,
           "stops": [],
           "moved": {
-            "p0 92907": [
-              149.99,
+            "p726 32316 against p0 92907": [
+              419.98,
               85.94
             ],
             "p66 87761 against p0 92907": [
@@ -437,13 +507,13 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 243,
-          "msOneCall": 8,
-          "msNextCall": 9,
+          "ms": 447,
+          "msOneCall": 17,
+          "msNextCall": 21,
           "stops": [],
           "moved": {
-            "p0 92907": [
-              149.99,
+            "p726 32316 against p0 92907": [
+              419.98,
               85.94
             ],
             "p66 87761 against p0 92907": [
@@ -463,6 +533,20 @@
           "seen": true,
           "cameraTurns": 1,
           "motor": false,
+          "fps": {
+            "median": 58,
+            "worst": 53,
+            "longestMs": 33,
+            "pressMs": 36,
+            "steps": 227,
+            "frames": 332,
+            "seconds": 5.8,
+            "calib": 1.04,
+            "load": 5.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -476,12 +560,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 59.806
+              "wayOff": 121.958
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 59.806
+              "wayOff": 121.958
             }
           ],
           "controlWent": [
@@ -489,11 +573,11 @@
             113.15
           ],
           "moved": [
-            "p0 92907"
+            "p726 32316 against p0 92907"
           ],
           "went": {
-            "p0 92907": [
-              166.92,
+            "p726 32316 against p0 92907": [
+              467.37,
               113.15
             ]
           },
@@ -511,121 +595,234 @@
           "stops": []
         }
       ],
-      "seconds": 16
+      "seconds": 17
     },
     {
-      "function": 9,
-      "does": "The four wheels roll freely; there is no drive.",
+      "function": 8,
+      "does": "The two rear outriggers swing down from the chassis' back corners onto their feet, and a grey liftarm on each folds over to lock it down.",
       "verdict": "shown",
-      "msOneCall": 129,
-      "msNextCall": 21,
-      "msPerStep": 7,
+      "fps": {
+        "median": 60,
+        "worst": 57.7,
+        "longestMs": 50,
+        "pressMs": 17,
+        "steps": 136,
+        "frames": 255,
+        "seconds": 4.3,
+        "calib": 1.05,
+        "load": 4.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 36,
+      "msNextCall": 20,
+      "msPerStep": 3,
       "time": {
-        "open": 8,
+        "open": 5,
         "collisions": 0,
         "first": 0,
-        "reach": 7,
-        "A": 3,
-        "B": 43
+        "reach": 2,
+        "A": 6,
+        "B": 21
       },
-      "stop": null,
-      "stops": [],
+      "stop": {
+        "control": "p154 32316",
+        "way": -1,
+        "went": 0,
+        "asked": 1.5,
+        "by": [
+          "154/191"
+        ]
+      },
+      "stops": [
+        "154/191",
+        "169/185"
+      ],
       "A": [
         {
-          "control": "p2692 56145",
+          "control": "p154 32316",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 169,
+              "seen": true,
+              "said": [],
+              "freed": [
+                167
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              152,
+              167
+            ]
+          },
           "asked": 1.5,
           "went": 1.5,
-          "ms": 408,
-          "msOneCall": 129,
-          "msNextCall": 18,
+          "ms": 130,
+          "msOneCall": 23,
+          "msNextCall": 3,
           "stops": [],
-          "moved": {}
+          "moved": {
+            "p182 43857 against p0 92907": [
+              75,
+              85.94
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          }
         },
         {
-          "control": "p2692 56145",
+          "control": "p154 32316",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 169,
+              "seen": true,
+              "said": [],
+              "freed": [
+                167
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              152,
+              167
+            ]
+          },
           "asked": 1.5,
-          "went": -1.5,
-          "ms": 293,
-          "msOneCall": 17,
-          "msNextCall": 19,
-          "stops": [],
-          "moved": {}
+          "went": 0,
+          "ms": 30,
+          "msOneCall": 2,
+          "msNextCall": 20,
+          "stops": [
+            "154/191"
+          ],
+          "moved": {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          }
         },
         {
-          "control": "p2691 56145",
+          "control": "p169 32316",
           "way": 1,
+          "shiftOthers": [
+            {
+              "part": 154,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                152,
+                167
+              ]
+            }
+          ],
+          "pinsAsked": [
+            142
+          ],
           "asked": 1.5,
-          "went": 1.5,
-          "ms": 294,
-          "msOneCall": 18,
-          "msNextCall": 21,
-          "stops": [],
-          "moved": {}
+          "went": 0,
+          "ms": 24,
+          "msOneCall": 11,
+          "msNextCall": 15,
+          "stops": [
+            "169/185"
+          ],
+          "moved": {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          }
         },
         {
-          "control": "p2691 56145",
+          "control": "p169 32316",
           "way": -1,
+          "shiftOthers": [
+            {
+              "part": 154,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                152,
+                167
+              ]
+            }
+          ],
+          "pinsAsked": [
+            142
+          ],
           "asked": 1.5,
           "went": -1.5,
-          "ms": 294,
-          "msOneCall": 19,
-          "msNextCall": 17,
+          "ms": 121,
+          "msOneCall": 36,
+          "msNextCall": 3,
           "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2693 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 266,
-          "msOneCall": 16,
-          "msNextCall": 17,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2693 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 257,
-          "msOneCall": 13,
-          "msNextCall": 16,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2690 56145",
-          "way": 1,
-          "asked": 1.5,
-          "went": 1.5,
-          "ms": 260,
-          "msOneCall": 15,
-          "msNextCall": 16,
-          "stops": [],
-          "moved": {}
-        },
-        {
-          "control": "p2690 56145",
-          "way": -1,
-          "asked": 1.5,
-          "went": -1.5,
-          "ms": 262,
-          "msOneCall": 13,
-          "msNextCall": 16,
-          "stops": [],
-          "moved": {}
+          "moved": {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              75,
+              85.94
+            ]
+          }
         }
       ],
       "B": [
         {
-          "control": "p2692 56145",
+          "control": "p154 32316",
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.7,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 120,
+            "frames": 258,
+            "seconds": 4.4,
+            "calib": 1.06,
+            "load": 5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 169,
+              "seen": true,
+              "said": [],
+              "freed": [
+                167
+              ]
+            }
+          ],
           "shift": [],
           "drags": [
             {
@@ -639,17 +836,294 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 56.252
+              "wayOff": 10.762
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 56.252
+              "wayOff": 10.762
+            }
+          ],
+          "controlWent": [
+            52.27,
+            81.6
+          ],
+          "moved": [
+            "p182 43857 against p0 92907"
+          ],
+          "went": {
+            "p182 43857 against p0 92907": [
+              65.34,
+              81.6
+            ],
+            "p183 43857 against p0 92907": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "154/191"
+          ]
+        },
+        {
+          "control": "p169 32316",
+          "seen": true,
+          "cameraTurns": 2,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 57.7,
+            "longestMs": 50,
+            "pressMs": 17,
+            "steps": 136,
+            "frames": 255,
+            "seconds": 4.3,
+            "calib": 1.05,
+            "load": 4.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 154,
+              "seen": true,
+              "said": [],
+              "freed": [
+                152
+              ]
+            }
+          ],
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 9.728
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 9.728
+            }
+          ],
+          "controlWent": [
+            61.23,
+            99.88
+          ],
+          "moved": [
+            "p183 43857 against p0 92907"
+          ],
+          "went": {
+            "p182 43857 against p0 92907": [
+              0,
+              0
+            ],
+            "p183 43857 against p0 92907": [
+              76.54,
+              99.88
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "169/185"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p154 32316",
+          "judged": "stands",
+          "why": "stopped at -0 rad (154/191); kinds hinge: outriggers, catch: outriggers"
+        },
+        {
+          "control": "p169 32316",
+          "judged": "stands",
+          "why": "stopped at +0 rad (169/185); kinds hinge: outriggers, catch: outriggers"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 38
+    },
+    {
+      "function": 9,
+      "does": "The four wheels roll freely; there is no drive.",
+      "verdict": "shown",
+      "fps": {
+        "median": 57,
+        "worst": 55,
+        "longestMs": 67,
+        "pressMs": 38,
+        "steps": 194,
+        "frames": 270,
+        "seconds": 4.7,
+        "calib": 1.07,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 100,
+      "msNextCall": 20,
+      "msPerStep": 6,
+      "time": {
+        "open": 7,
+        "collisions": 0,
+        "first": 0,
+        "reach": 6,
+        "A": 2,
+        "B": 40
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p2692 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 365,
+          "msOneCall": 100,
+          "msNextCall": 20,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2692 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 261,
+          "msOneCall": 15,
+          "msNextCall": 16,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2691 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 247,
+          "msOneCall": 15,
+          "msNextCall": 16,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2691 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 244,
+          "msOneCall": 13,
+          "msNextCall": 16,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2693 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 247,
+          "msOneCall": 12,
+          "msNextCall": 15,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2693 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 244,
+          "msOneCall": 12,
+          "msNextCall": 15,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2690 56145",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 246,
+          "msOneCall": 13,
+          "msNextCall": 17,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p2690 56145",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 238,
+          "msOneCall": 12,
+          "msNextCall": 15,
+          "stops": [],
+          "moved": {}
+        }
+      ],
+      "B": [
+        {
+          "control": "p2692 56145",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 57.5,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 34,
+            "steps": 199,
+            "frames": 275,
+            "seconds": 4.8,
+            "calib": 1.08,
+            "load": 5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 124.33
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 124.33
             }
           ],
           "controlWent": [
             0,
-            97.28
+            97.18
           ],
           "moved": [],
           "went": {},
@@ -662,6 +1136,20 @@
           "seen": true,
           "cameraTurns": 3,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 57.5,
+            "longestMs": 34,
+            "pressMs": 30,
+            "steps": 182,
+            "frames": 264,
+            "seconds": 4.5,
+            "calib": 1.05,
+            "load": 4.6,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -675,12 +1163,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 0.903
+              "wayOff": 179.7
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 0.903
+              "wayOff": 179.7
             }
           ],
           "controlWent": [
@@ -698,6 +1186,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 57,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 38,
+            "steps": 194,
+            "frames": 270,
+            "seconds": 4.7,
+            "calib": 1.07,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -734,6 +1236,20 @@
           "seen": true,
           "cameraTurns": 2,
           "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 56,
+            "longestMs": 33,
+            "pressMs": 27,
+            "steps": 205,
+            "frames": 275,
+            "seconds": 4.8,
+            "calib": 1.05,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -747,12 +1263,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 20.359
+              "wayOff": 58.114
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 20.359
+              "wayOff": 58.114
             }
           ],
           "controlWent": [
@@ -766,7 +1282,30 @@
           "stops": []
         }
       ],
-      "seconds": 60
+      "seconds": 56
     }
-  ]
+  ],
+  "roll": {
+    "part": 267,
+    "name": "40490.dat",
+    "way": [
+      0.868,
+      -0.497
+    ],
+    "median": 60,
+    "worst": 54,
+    "longestMs": 67,
+    "pressMs": 75,
+    "steps": 1,
+    "frames": 251,
+    "seconds": 4.3,
+    "calib": 1,
+    "load": 4,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 746.706,
+    "caughtUp": true,
+    "ms": 4279
+  }
 }

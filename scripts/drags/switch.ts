@@ -1,0 +1,141 @@
+// The card's switching test (Erik's reports of 2026-12-12 on the 42029: Play on one row while another
+// played, or was paused, left the first moving and the second not): each packed model opened as the
+// model menu opens it (?model=<name>, as menu.ts), and on its card, where it lists two rows or more,
+// two switches, each from Reset:
+//   1. playing: row A plays for PLAY_MS, then Play on row B;
+//   2. paused: B plays for PLAY_MS and is paused, then Play on row C (a row with first steps or a
+//      shift where the card has one, else the next row).
+// A switch passes where, from the click on the new row for WATCH_MS: the earlier row's control does
+// not move against the frame by MOVED more than the new row moves it when played alone from Reset
+// (measured first), the new row's control does (within WAIT_MS, its first
+// steps, shift or pin search included), and the card marks the new row as the one playing from the
+// click on. Pairs where the earlier row's control is one the new row lists to move (or the other way)
+// are passed over: there it moves by right. Prints a line a switch and a sum; writes no record.
+//
+//   npx tsx scripts/drags/switch.ts <viewer> [<set>...]
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { loadavg } from 'node:os';
+import { join } from 'node:path';
+import { chromium, type Page } from 'playwright';
+import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
+import { LAUNCH } from './drag.ts';
+import { modelName } from '../green.ts';
+
+const PLAY_MS = 1500;
+const WATCH_MS = 2500;
+const WAIT_MS = 10_000;
+const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU out (as menu.ts)
+const LOAD_MS = 600_000;
+const buttons = 'ul.mechanisms li:not(.cannot) button.play';
+
+const base = process.argv[2] ?? 'http://localhost:5174';
+const named = process.argv.slice(3).filter((a) => !a.startsWith('--'));
+const read = (p: string) => JSON.parse(readFileSync(p, 'utf-8'));
+const packed = new Set(Object.keys(read(join('packed', 'models.json'))));
+const holds = read('data/holds.json');
+const kinds = read('data/mechanisms.json').kinds;
+
+// Each packed model with the rows its card lists, as the site lists them.
+const models: { set: string; name: string; rows: PanelRow[] }[] = [];
+for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) {
+  const set = f.replace(/\.json$/, '');
+  if (named.length && !named.includes(set)) continue;
+  const record = read(join('data/sets', f));
+  if (!(record.generated?.functions ?? []).length) continue;
+  const viewer = existsSync(`data/viewer/${f}`) ? read(`data/viewer/${f}`) : null;
+  const played = existsSync(`data/panel/${f}`) ? read(`data/panel/${f}`) : null;
+  for (const [file, panel] of panelsOf(set, record, viewer, holds, kinds, played)) {
+    const name = modelName(file);
+    if (packed.has(name) && panel.rows.length >= 2) models.push({ set, name, rows: panel.rows });
+  }
+}
+console.log(`${models.length} packed models with two rows or more`);
+
+// A body's pose against the frame's, and how far it moved between two readings (as menu.ts counts it).
+const poseOf = (page: Page, part: number) =>
+  page.evaluate(`(() => { const k = window.kinebrick; const b = k.mech.bodyOf[${part}]; return k.kin.poses[0].clone().invert().multiply(k.kin.poses[b]).elements.slice(); })()`) as Promise<number[]>;
+const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => Math.abs(x - b[k]) * (k >= 12 ? 1 : 20)));
+const marked = (page: Page, i: number) => page.evaluate(([sel, k]) => (document.querySelectorAll(sel as string)[k as number] as HTMLElement).classList.contains('on'), [buttons, i] as const);
+const click = (page: Page, i: number) => page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
+const lists = (row: PanelRow, part: number) => row.control === part || row.moves.some(([p]) => p === part);
+
+// One switch: from `from` (playing, or paused) to `to`. Null where it passes, else why.
+async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean): Promise<string | null> {
+  // How far the new row alone, from Reset, moves the earlier row's control (a coupling the model has
+  // by right: the 42029's steering wheel, which its list says steers nothing, turns the steering
+  // gear's upright axle): the switch may move it that much, and MOVED more.
+  await page.click('#reset', { timeout: LOAD_MS });
+  await page.waitForTimeout(300);
+  const alone = await poseOf(page, rows[from].control);
+  await click(page, to);
+  let coupled = 0;
+  for (const t0 = Date.now(); Date.now() - t0 < WATCH_MS; await page.waitForTimeout(200)) coupled = Math.max(coupled, moved(alone, await poseOf(page, rows[from].control)));
+  await page.click('#reset', { timeout: LOAD_MS });
+  await page.waitForTimeout(300);
+  await click(page, from);
+  await page.waitForTimeout(PLAY_MS);
+  if (pause) {
+    await click(page, from);
+    await page.waitForTimeout(300);
+  }
+  // The click and the two controls' poses in one task of the page, so that the earlier row's motor
+  // can't move its control between the reading and the click.
+  const [fromAt, toAt] = (await page.evaluate(`(() => {
+    const k = window.kinebrick;
+    const pose = (part) => k.kin.poses[0].clone().invert().multiply(k.kin.poses[k.mech.bodyOf[part]]).elements.slice();
+    document.querySelectorAll('${buttons}')[${to}].click();
+    return [pose(${rows[from].control}), pose(${rows[to].control})];
+  })()`)) as number[][];
+  const t0 = Date.now();
+  let fromMoved = 0;
+  let toMoved = 0;
+  let unmarked = false;
+  while (Date.now() - t0 < Math.max(WATCH_MS, toMoved >= MOVED ? 0 : WAIT_MS)) {
+    fromMoved = Math.max(fromMoved, moved(fromAt, await poseOf(page, rows[from].control)));
+    toMoved = Math.max(toMoved, moved(toAt, await poseOf(page, rows[to].control)));
+    if (!(await marked(page, to))) unmarked = true;
+    if (toMoved >= MOVED && Date.now() - t0 >= WATCH_MS) break;
+    await page.waitForTimeout(200);
+  }
+  // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
+  // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
+  const why = [coupled < MOVED && fromMoved >= MOVED ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', toMoved < MOVED ? "the new row's control did not move" : '', unmarked ? 'the card did not mark the new row throughout' : ''].filter(Boolean);
+  return why.length ? why.join('; ') : null;
+}
+
+const started = Date.now();
+let pairs = 0;
+let failed = 0;
+for (const m of models) {
+  const browser = await chromium.launch(LAUNCH);
+  try {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    await page.goto(`${base}/?model=${encodeURIComponent(m.name)}&option=debug`);
+    await page.waitForFunction(`!!window.kinebrick && window.kinebrick.kin.poses.length > 0`, null, { timeout: LOAD_MS });
+    await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: LOAD_MS });
+    const rows = m.rows;
+    const apart = (a: number, b: number) => !lists(rows[b], rows[a].control) && !lists(rows[a], rows[b].control);
+    // A, B: the first two rows apart; C: a row with first steps or a shift apart from B, else the next.
+    const a = 0;
+    const b = rows.findIndex((_, k) => k > a && apart(a, k));
+    if (b < 0) continue;
+    const c = [rows.findIndex((r, k) => k !== b && (r.first?.length || r.shift?.length) && apart(b, k)), rows.findIndex((_, k) => k !== b && k !== a && apart(b, k)), rows.findIndex((_, k) => k !== b && apart(b, k))].find((k) => k >= 0) ?? -1;
+    // KB_SWITCH_PAIRS="2:3,8:7p" names the switches instead, by function numbers (p: the first paused),
+    // each repeated KB_SWITCH_TIMES times.
+    const idx = (n: number) => rows.findIndex((r) => r.n === n);
+    const named = process.env.KB_SWITCH_PAIRS?.split(',').map((t) => /^(\d+):(\d+)(p?)$/.exec(t)!).flatMap((m) => Array.from({ length: Number(process.env.KB_SWITCH_TIMES ?? 1) }, () => [idx(Number(m[1])), idx(Number(m[2])), m[3] === 'p'] as [number, number, boolean]));
+    for (const [from, to, pause] of named ?? ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as [number, number, boolean][])) {
+      pairs++;
+      const why = await switchTo(page, rows, from, to, pause);
+      if (why) failed++;
+      console.log(`${m.name}: ${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails: ${why}` : 'passes'}; load ${loadavg()[0].toFixed(1)}`);
+    }
+  } catch (e) {
+    failed++;
+    console.log(`${m.name}: error: ${String(e).split('\n')[0]}`);
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}
+console.log(`${pairs} switches on ${models.length} models, ${failed} failing; ${Math.round((Date.now() - started) / 1000)} s`);
+process.exit(failed ? 1 : 0);

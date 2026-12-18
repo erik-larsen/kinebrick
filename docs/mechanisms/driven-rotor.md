@@ -22,8 +22,8 @@ Each detail by the set it first appears in.
 | main and tail rotors | 1977, [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter) | 4 |
 | main rotor | 1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter) | 3 |
 | tail rotor | 1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter) | 2 |
-| propeller | 1993, [8022 Starter Set](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8022-1) | 5 |
-| twin rotors | 2014, [42020 Twin-rotor Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42020-1) | 1 |
+| propeller | 1993, [8022 Starter Set](https://erik-larsen.github.io/kinebrick/?model=8022-1%20Starter%20Set) | 5 |
+| twin rotors | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
 | fan | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 1 |
 | coaxial rotors | 2016, [42052 Heavy Lift Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42052-1) | 1 |
 | rear propeller | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
@@ -51,11 +51,11 @@ Each detail by the set it first appears in.
 
 - *main and tail rotors:* The big white handwheel on the right side spins the main rotor through a bevel gear at the foot of the rotor mast, and a crown gear on the mast drives the long shaft with universal joints down the tail boom, which spins the tail rotor through a bevel pair at the tail. (partly)
 
-**1993, [8022 Starter Set](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8022-1)**
+**1993, [8022 Starter Set](https://erik-larsen.github.io/kinebrick/?model=8022-1%20Starter%20Set)**
 
 - *propeller:* Rolling the plane on its wheels spins the propeller: an 8 tooth gear on the wheels' axle turns a 24 tooth crown gear, which turns an 8 tooth gear on a lengthwise shaft; a second crown gear on that shaft turns the 8 tooth gear on the propeller's shaft, so the propeller turns three times as fast as the wheels. (works)
 
-**1993, [8824 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8824-1)**
+**1993, [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft)**
 
 - *propeller:* Rolling the hovercraft on its front wheels spins the propeller: a bevel gear on the front wheels' axle turns a lengthwise shaft, whose crown gear turns an upright shaft with two 16 tooth gears; those drive a chain of 16 tooth clutch gears riding free on the steering knob's shaft and on the steering column, and the last one turns the crown gear on the propeller's shaft. (works)
 
@@ -64,7 +64,7 @@ Each detail by the set it first appears in.
 - *propeller:* Rolling the plane on its two wheels spins the propeller: a rubber band runs as a belt from a bush on the wheels' axle up to a half bush on a short axle above, whose 12-tooth bevel gear turns the 12-tooth bevel gear on the propeller's shaft. (partly)
 - *propeller:* The propeller spins by hand, turning the two bevel gears and, through the band, the wheels. (works)
 
-**1998, [8217 The Wasp](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8217-1)**
+**1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp)**
 
 - *main rotor:* Pushed along, the two wheels turn together on one long axle, and a 12-tooth bevel gear on that axle turns another on the bottom of the upright rotor mast, so the main rotor spins as fast as the wheels; turning the rotor by hand turns the wheels too. (works)
 
@@ -72,7 +72,7 @@ Each detail by the set it first appears in.
 
 - One knob on the fuselage's side works everything through a gearbox; two selector levers, one on each side, each slide a driving ring between two gears. With one lever toward the rotor symbol, turning the knob spins the main rotor and, through a long shaft down the tail boom, the tail rotor. (partly)
 
-**2014, [42020 Twin-rotor Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42020-1)**
+**2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter)**
 
 - *twin rotors:* Turning either rotor turns the other: a long shaft under the roof joins the two rotor heads through bevel gears, so the front and rear rotors spin together. (works)
 
@@ -80,7 +80,7 @@ Each detail by the set it first appears in.
 
 - *propeller:* Pushed along on the little wheels under its floats, the plane turns its propeller and engine: the front wheels' cross axle drives a 12 tooth bevel gear, a vertical shaft carries the turn up through the nose, and 12 tooth bevel gears at the top turn the crankshaft behind the propeller, so the pistons pump. (partly)
 
-**2016, [42045 Hydroplane Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42045-1)**
+**2016, [42045 Hydroplane Racer](https://erik-larsen.github.io/kinebrick/?model=42045-1%20Hydroplane%20Racer)**
 
 - *propeller:* The engine spins the propeller at the back: an axle in the crankshaft's rear end carries a 24-tooth gear, which turns an 8-tooth gear on the propeller's shaft above it, three times as fast. (works)
 

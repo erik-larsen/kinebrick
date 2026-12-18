@@ -85,6 +85,14 @@ export function signedGearRates(mech: Mechanism, parentLink: (body: number) => {
       const p = touch(b, a);
       const thread = a.axis.clone().multiplyScalar((-a.worm / (2 * Math.PI)) * axisOf(a.body).dot(a.axis));
       tie(a.body, b.body, (Math.abs(a.worm) / (2 * Math.PI * b.radius)) * way(thread.dot(along(b.body, b, p))));
+    } else if (mesh.kind === 'internal') {
+      // A ring's inward teeth and a gear inside it touch beyond the gear, at the ring's pitch
+      // radius from the ring's centre toward the gear's (as meshContact has it), whichever of the
+      // two is gearA: there both move the same way, and the gear turns R/r times as fast.
+      const [ring, gear] = a.internal ? [a, b] : [b, a];
+      const p = touch(ring, gear);
+      tie(a.body, b.body, (a.teeth / b.teeth) * way(along(a.body, a, p).dot(along(b.body, b, p))));
+      tie(b.body, a.body, (b.teeth / a.teeth) * way(along(a.body, a, p).dot(along(b.body, b, p))));
     } else {
       const p = touch(a, b);
       tie(a.body, b.body, (a.teeth / b.teeth) * way(along(a.body, a, p).dot(along(b.body, b, p))));

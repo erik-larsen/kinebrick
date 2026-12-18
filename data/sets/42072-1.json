@@ -68,12 +68,13 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 1,
     "counts": {
-      "works": 3,
+      "works": 2,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [],
@@ -184,7 +185,7 @@
             "p114 54087"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -264,86 +265,93 @@
             "p71 3708"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.2,
-            -0.07
-          ]
-        ],
-        "rates": [
-          {
-            "p52 18654": [
-              1,
-              20
+        "result": "partly",
+        "hold": {
+          "reason": "The lever turns 0.2 rad until it meets the bonnet, which sits on the stud ends of two half pins; the function is that an impact knocks the bonnet off. That needs force, which the viewer cannot show before the dynamics phase; in the viewer the lever stops at the bonnet. Held until then (decision 729).",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.2,
+              -0.08
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            49,
-            125,
-            0.2,
-            0.2
           ],
-          [
-            0,
-            -1,
-            48,
-            49,
-            0.07,
-            0.07
-          ]
-        ],
-        "seconds": 0
+          "rates": [
+            {
+              "p52 18654": [
+                1,
+                20
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              49,
+              125,
+              0.2,
+              0.2
+            ],
+            [
+              0,
+              -1,
+              48,
+              49,
+              0.08,
+              0.08
+            ]
+          ],
+          "seconds": 0
+        }
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 321,
+    "peak": 326,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "c27ab84d490ce7c4ea3928e881fe8a77e3737bc08fa9f380acbd04fd974f2051",
       "plan": "one",
-      "readings": "1d4fa785e9aa8f8961a01cb1758b171027fd67aefa4b80d80214f2389eab6a60"
+      "readings": "b078b86f4655ab47afa96407fd0c93977bda64205439ff22f5d4bee99a17f95a"
     }
   }
 }

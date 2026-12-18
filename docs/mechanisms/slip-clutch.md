@@ -49,7 +49,7 @@ Each detail by the set it first appears in.
 
 - The 24 tooth clutch gears in the steering and crane drives slip at the end of travel, so the motors can keep running. (skipped)
 
-**2018, [42074 Racing Yacht](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42074-1)**
+**2018, [42074 Racing Yacht](https://erik-larsen.github.io/kinebrick/?model=42074-1%20Racing%20Yacht)**
 
 - *rubber bands:* The rubber bands slip if the boom is held, so the winches can't jam it. (skipped)
 

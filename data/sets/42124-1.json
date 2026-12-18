@@ -28,6 +28,7 @@
         "note": "The motor is one part; the crank on its output shaft (p318 32524 with p315 32316) is what it turns."
       },
       {
+        "name": "Differential: driven by the motor",
         "does": "The rear motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns both rear half-axles, letting them turn at different speeds in a corner.",
         "mechanisms": [
           "electric-motor",
@@ -44,6 +45,7 @@
         "note": "The motor is one part; the 36 tooth gear on its output shaft (p889 32498) is what it turns."
       },
       {
+        "name": "Differential: one wheel against the other",
         "does": "The differential lets one rear wheel turn while the other is held, or turn backwards against it when the motor's gear is held.",
         "mechanisms": [
           "differential"
@@ -125,9 +127,9 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 7,
     "counts": {
       "no": 1,
@@ -321,7 +323,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -475,7 +477,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "skipped",
@@ -545,16 +547,16 @@
           [],
           []
         ],
-        "seconds": 2.3
+        "seconds": 2.5
       }
     ],
-    "peak": 623,
+    "peak": 631,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "61e034092bd4436f33c91d7c5b34fd3217209d3d27707801b1726216280107c3"
+      "readings": "f08d3c37fa84c8476f99f26f2f5235385e00a49de345fde1e068624b5db69f0f"
     }
   }
 }

@@ -60,7 +60,7 @@
       {
         "does": "The rear wheel rides on the swing arm, which pivots on the gearbox's output shaft; the shock absorber between the swing arm's linkage and the frame lets the rear wheel rise and fall.",
         "mechanisms": [
-          "swing-arm"
+          "swing-arm: rear"
         ],
         "source": "book: steps 77-97 (swing arm, shock and linkage), page 120 bottom-left inset (arrow at the rear wheel)",
         "control": "p262 40490",
@@ -161,15 +161,15 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 8,
     "counts": {
       "works": 4,
-      "partly": 1,
+      "partly": 2,
       "skipped": 1,
-      "no": 2,
+      "no": 1,
       "not checked": 1
     },
     "loose": [
@@ -264,35 +264,35 @@
           {
             "p288 23948": [
               1.52,
-              5.29e-13
+              3.92e-13
             ],
             "p289 94925": [
               1.52,
-              5.39e-13
+              3.95e-13
             ],
             "p185 2854": [
               1.52,
-              5.98e-13
+              8.97e-13
             ],
             "p190 2851": [
-              2.81e-8,
+              5.62e-8,
               7.28
             ],
             "p191 2851": [
-              2.81e-8,
+              5.62e-8,
               11.6
             ],
             "p192 2851": [
-              2.81e-8,
+              5.62e-8,
               9.57
             ],
             "p193 2851": [
-              2.81e-8,
+              5.62e-8,
               12.1
             ],
             "p379 88516": [
               1,
-              8.18e-13
+              8.26e-13
             ]
           }
         ],
@@ -333,7 +333,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p379 88516",
-        "seconds": 2.4
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -396,7 +396,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -406,8 +406,8 @@
         "result": "works",
         "turned": [
           [
-            0.47,
-            -0.47
+            0.49,
+            -0.49
           ]
         ],
         "rates": [
@@ -418,7 +418,7 @@
             ],
             "p372 44294": [
               1,
-              5.19e-13
+              4.5e-13
             ],
             "p379 88516": [
               1,
@@ -471,16 +471,16 @@
             1,
             371,
             410,
-            0.47,
-            0.47
+            0.49,
+            0.49
           ],
           [
             0,
             -1,
             376,
             414,
-            0.47,
-            0.47
+            0.49,
+            0.49
           ]
         ],
         "freedFor": [
@@ -493,7 +493,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "no",
@@ -573,25 +573,24 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.6
       },
       {
-        "result": "no",
+        "result": "partly",
         "turned": [
           [
-            0,
-            0
+            0.06,
+            -0.38
           ]
         ],
         "still": [
-          "p36 32524",
           "p247 35189"
         ],
         "rates": [
           {
             "p36 32524": [
-              0,
-              0
+              1,
+              20
             ],
             "p247 35189": [
               0,
@@ -625,31 +624,49 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
           true
         ],
         "judged": [
-          0
+          1
         ],
         "cause": "control-jammed",
-        "seconds": 0.4
+        "collisionStops": [
+          [
+            0,
+            1,
+            20,
+            20,
+            0.06,
+            0.06
+          ],
+          [
+            0,
+            -1,
+            5,
+            5,
+            0.38,
+            0.38
+          ]
+        ],
+        "seconds": 1.2
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 698,
+    "peak": 826,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2520b4a65e6793874dc0876a8a95d64d710cc2bb8c130688165ffc2e6f2bf5d2"
+      "readings": "da4fde1d86710d331694fe01093e4add1ba1c1adebcd7b1f963aa95710bee677"
     }
   }
 }

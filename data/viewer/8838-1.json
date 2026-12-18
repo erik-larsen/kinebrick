@@ -1,8 +1,8 @@
 {
   "set": "8838-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:45:07.686Z",
-  "load": 4.3,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:30:53.367Z",
+  "load": 2.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,31 @@
     "settle": true
   },
   "parts": 233,
-  "seconds": 29,
+  "seconds": 34,
   "functions": [
     {
       "function": 2,
       "does": "The front wheel has telescopic suspension: it hangs from the piston rods of two long shock absorbers whose cylinders are held in the fork, so the front wheel can rise and fall.",
       "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 57.5,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 78,
+        "frames": 100,
+        "seconds": 1.7,
+        "calib": 1.02,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 1,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -110,6 +124,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 57.5,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 78,
+            "frames": 100,
+            "seconds": 1.7,
+            "calib": 1.02,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -139,11 +167,11 @@
             ],
             "p219 3706": [
               40.66,
-              8.89
+              0
             ],
             "p220 8838 - 2903": [
               40.66,
-              8.89
+              0
             ]
           },
           "staysWent": {
@@ -173,8 +201,22 @@
       "function": 5,
       "does": "Turning the rear wheel works the two-cylinder engine: a 24-tooth gear on the rear wheel drives the chain to a 16-tooth gear on the swinging arm's pivot axle; a 24-tooth gear on that axle turns an 8-tooth gear on a 6-long axle, whose 14-tooth bevel gear turns the bevel gear on the crankshaft, so the two pistons go in and out of their cylinders on either side.",
       "verdict": "shown",
-      "msOneCall": 20,
-      "msNextCall": 6,
+      "fps": {
+        "median": 59.8,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 270,
+        "frames": 246,
+        "seconds": 4.2,
+        "calib": 1.03,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 22,
+      "msNextCall": 9,
       "msPerStep": 3,
       "time": {
         "open": 2,
@@ -182,7 +224,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 9
       },
       "stop": null,
       "stops": [],
@@ -192,9 +234,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 145,
-          "msOneCall": 20,
-          "msNextCall": 6,
+          "ms": 150,
+          "msOneCall": 22,
+          "msNextCall": 9,
           "stops": [],
           "moved": {
             "p176 3648a": [
@@ -240,7 +282,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 109,
+          "ms": 111,
           "msOneCall": 5,
           "msNextCall": 6,
           "stops": [],
@@ -290,6 +332,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 270,
+            "frames": 246,
+            "seconds": 4.2,
+            "calib": 1.03,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -374,7 +430,21 @@
       "function": 6,
       "does": "The front wheel rolls freely on its 6-long axle.",
       "verdict": "shown",
-      "msOneCall": 24,
+      "fps": {
+        "median": 59.8,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 167,
+        "frames": 246,
+        "seconds": 4.2,
+        "calib": 1.02,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 23,
       "msNextCall": 6,
       "msPerStep": 3,
       "time": {
@@ -393,8 +463,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 165,
-          "msOneCall": 24,
+          "ms": 153,
+          "msOneCall": 23,
           "msNextCall": 6,
           "stops": [],
           "moved": {}
@@ -404,9 +474,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 115,
+          "ms": 105,
           "msOneCall": 5,
-          "msNextCall": 6,
+          "msNextCall": 5,
           "stops": [],
           "moved": {}
         }
@@ -417,6 +487,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 167,
+            "frames": 246,
+            "seconds": 4.2,
+            "calib": 1.02,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -451,5 +535,28 @@
       ],
       "seconds": 12
     }
-  ]
+  ],
+  "roll": {
+    "part": 19,
+    "name": "2850a.dat",
+    "way": [
+      -0.874,
+      0.486
+    ],
+    "median": 60,
+    "worst": 56,
+    "longestMs": 83,
+    "pressMs": 37,
+    "steps": 265,
+    "frames": 245,
+    "seconds": 4.2,
+    "calib": 1.1,
+    "load": 3.8,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 255.946,
+    "caughtUp": true,
+    "ms": 4150
+  }
 }

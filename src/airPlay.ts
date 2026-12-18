@@ -17,6 +17,17 @@ import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from
 // pump.
 export const AIR_RATE = 20;
 
+// The longest an air row on the Mechanisms card waits for the air after its lever reaches a place
+// (see startAir in interaction.ts): twice the longest such wait of the air rows the viewer shows,
+// measured in the viewer from the lever at its place till the air stopped (2026-12-09): 26.6 s, the
+// 8110's main boom (function 11), whose frames are slow, so that the air goes its 0.1 s a frame
+// (AirPlay.frame) many times slower than AIR_RATE. The other rows waited 0.6 to 5.9 s.
+// Twice the longest wait holds for models whose frames are quick. On the 8110, whose steps cost up
+// to 53 s of freeze, the grab later waited 36.2 s and the outer arm (function 12) ran past this limit:
+// that is the 8110's step cost, not an air fault, and the limit stays (ruled 2026-12-10) till the
+// 8110's speed is worked on, when its air rows are measured again.
+export const AIR_WAIT_MS = 54_000;
+
 export class AirPlay {
   readonly levers: ValveLever[];
   readonly traces;

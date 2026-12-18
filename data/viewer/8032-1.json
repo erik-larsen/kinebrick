@@ -1,8 +1,8 @@
 {
   "set": "8032-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:46:04.158Z",
-  "load": 4.9,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:32:50.253Z",
+  "load": 3.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -17,6 +17,20 @@
       "function": 1,
       "does": "The handwheel works the saw: a pin in the 24 tooth gear on the handwheel's axle is a crank that pushes the toothed blade back and forth, and a link from the blade's far end rocks the tilted frame with the crown gear on top.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 161,
+        "frames": 241,
+        "seconds": 4,
+        "calib": 1.03,
+        "load": 3.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 6,
       "msNextCall": 1,
       "msPerStep": 1,
@@ -31,7 +45,7 @@
       "stop": {
         "control": "p28 3736",
         "way": 1,
-        "went": 0.663,
+        "went": 0.685,
         "asked": 1.5,
         "by": [
           "57/64"
@@ -45,8 +59,8 @@
           "control": "p28 3736",
           "way": 1,
           "asked": 1.5,
-          "went": 0.663,
-          "ms": 30,
+          "went": 0.685,
+          "ms": 31,
           "msOneCall": 6,
           "msNextCall": 1,
           "stops": [
@@ -54,12 +68,12 @@
           ],
           "moved": {
             "p37 3743": [
-              5.79,
-              3.76
+              5.91,
+              3.9
             ],
             "p42 3709b": [
-              12.34,
-              8.7
+              12.73,
+              8.98
             ],
             "p0 3795": [
               0,
@@ -72,7 +86,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
+          "ms": 15,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -98,6 +112,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 161,
+            "frames": 241,
+            "seconds": 4,
+            "calib": 1.03,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -130,11 +158,11 @@
           "went": {
             "p37 3743": [
               19.49,
-              3.92
+              3.91
             ],
             "p42 3709b": [
-              12.78,
-              9.03
+              12.75,
+              9.01
             ]
           },
           "staysWent": {
@@ -153,7 +181,7 @@
         {
           "control": "p28 3736",
           "judged": "stands",
-          "why": "stopped at +0.663 rad (57/64); kinds crank-and-link: saw"
+          "why": "stopped at +0.685 rad (57/64); kinds crank-and-link: saw"
         }
       ],
       "stopVerdict": "shown",
@@ -166,6 +194,20 @@
       "function": 2,
       "does": "The crown gear on top of the tilted frame turns freely on its axle, like a saw blade.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 219,
+        "frames": 241,
+        "seconds": 4,
+        "calib": 1.01,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 4,
       "msNextCall": 0,
       "msPerStep": 0,
@@ -201,7 +243,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 6,
+          "ms": 5,
           "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
@@ -219,6 +261,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 219,
+            "frames": 241,
+            "seconds": 4,
+            "calib": 1.01,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -258,5 +314,6 @@
       ],
       "seconds": 10
     }
-  ]
+  ],
+  "roll": null
 }

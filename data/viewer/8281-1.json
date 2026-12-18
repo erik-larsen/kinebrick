@@ -1,8 +1,8 @@
 {
   "set": "8281-1",
-  "commit": "a16cfe67",
-  "date": "2026-12-09T02:45:04.072Z",
-  "load": 4.6,
+  "commit": "0acaeb655",
+  "date": "2026-12-18T01:29:39.421Z",
+  "load": 3.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,12 +11,26 @@
     "settle": true
   },
   "parts": 117,
-  "seconds": 33,
+  "seconds": 36,
   "functions": [
     {
       "function": 3,
       "does": "The front wheels roll freely on their axle; nothing steers them.",
       "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.7,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 211,
+        "frames": 242,
+        "seconds": 4,
+        "calib": 1,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
       "msOneCall": 10,
       "msNextCall": 2,
       "msPerStep": 2,
@@ -36,7 +50,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 84,
+          "ms": 81,
           "msOneCall": 10,
           "msNextCall": 2,
           "stops": [],
@@ -47,7 +61,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 68,
+          "ms": 65,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -69,7 +83,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 64,
+          "ms": 62,
           "msOneCall": 2,
           "msNextCall": 2,
           "stops": [],
@@ -82,6 +96,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 211,
+            "frames": 242,
+            "seconds": 4,
+            "calib": 1,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -118,6 +146,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 222,
+            "frames": 243,
+            "seconds": 4.1,
+            "calib": 1.01,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -156,11 +198,25 @@
       "function": 4,
       "does": "The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels.",
       "verdict": "shown",
-      "msOneCall": 9,
-      "msNextCall": 1,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 221,
+        "frames": 240,
+        "seconds": 4,
+        "calib": 1,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 7,
+      "msNextCall": 0,
       "msPerStep": 0,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -175,9 +231,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 22,
-          "msOneCall": 9,
-          "msNextCall": 1,
+          "ms": 17,
+          "msOneCall": 7,
+          "msNextCall": 0,
           "stops": [],
           "moved": {}
         },
@@ -186,7 +242,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 9,
+          "ms": 7,
           "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
@@ -199,6 +255,20 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 221,
+            "frames": 240,
+            "seconds": 4,
+            "calib": 1,
+            "load": 3.4,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
           "shift": [],
           "drags": [
             {
@@ -233,5 +303,28 @@
       ],
       "seconds": 11
     }
-  ]
+  ],
+  "roll": {
+    "part": 34,
+    "name": "32056.dat",
+    "way": [
+      0.874,
+      -0.486
+    ],
+    "median": 60,
+    "worst": 60,
+    "longestMs": 17,
+    "pressMs": 15,
+    "steps": 1,
+    "frames": 240,
+    "seconds": 4,
+    "calib": 1,
+    "load": 3.4,
+    "cores": 12,
+    "pages": 2,
+    "loaded": false,
+    "moved": 222.938,
+    "caughtUp": true,
+    "ms": 4005
+  }
 }

@@ -98,15 +98,16 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 4,
+    "date": "2026-12-17",
+    "seconds": 5,
     "counts": {
       "works": 2,
       "partly": 1,
-      "not checked": 2,
-      "skipped": 1
+      "not checked": 1,
+      "skipped": 1,
+      "no": 1
     },
     "loose": [
       "p384 2842c01",
@@ -169,7 +170,7 @@
             ]
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2.4
       },
       {
         "result": "partly",
@@ -229,7 +230,7 @@
         ],
         "cause": "not-driven",
         "detail": "p297 2825 against p281 3709b",
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -286,17 +287,31 @@
         "seconds": 0
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "no",
+        "moved": [
+          "p60 3703 against p0 367",
+          "p78 3460 against p0 367"
+        ],
+        "why": [
+          "p60 3703 against p0 367 pushed +x moved 19.98 LDU",
+          "p60 3703 against p0 367 pushed -x moved 2 LDU",
+          "p78 3460 against p0 367 pushed +x moved 20 LDU",
+          "p78 3460 against p0 367 pushed -x moved 4 LDU",
+          "p78 3460 against p0 367 pushed +y moved 5.99 LDU",
+          "p78 3460 against p0 367 pushed -y moved 20.04 LDU"
+        ],
+        "cause": "rigid-moves",
+        "detail": "p60 3703 against p0 367",
+        "seconds": 0.3
       }
     ],
-    "peak": 451,
+    "peak": 388,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "393711705f0f52af8f10c51a9e92f95a9c6c2aeff8c2b6b272866826f4b25f20"
+      "readings": "547752bd095a6bdbfbfd852acfa2aa0fed9321ef752b6251ec1d0925a981fea9"
     }
   }
 }

@@ -555,6 +555,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8049-1](#8049-1-hose-lq6-segment-28-bore) | hose-lq6-segment-28-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8110-1](#8110-1-crane-shaft-universal-joint-whole) | crane-shaft-universal-joint-whole | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
+| [8110-1](#8110-1-front-drive-shaft-joint-tilt-half) | front-drive-shaft-joint-tilt-half | moves `62520.dat` to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
+| [8110-1](#8110-1-front-drive-shaft-joint-tilt-axle) | front-drive-shaft-joint-tilt-axle | moves `4519.dat` to 20 43.486 79.848, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
+| [8110-1](#8110-1-front-steering-rack-left-leg) | front-steering-rack-left-leg | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-16 |
+| [8110-1](#8110-1-front-left-steering-universal-joint) | front-left-steering-universal-joint | adds 3 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
@@ -628,6 +632,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42006-1](#42006-1-grab-shaft-driver-into-cup-p433) | grab-shaft-driver-into-cup-p433 | moves `32209.dat` (in `42006 - 42006.L3B.ldr`) to 7.094692 -360.611504 -263.465767, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42006-1](#42006-1-grab-shaft-driver-into-cup-p434) | grab-shaft-driver-into-cup-p434 | moves `62520.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42006-1](#42006-1-grab-shaft-driver-into-cup-p436) | grab-shaft-driver-into-cup-p436 | moves `62519.dat` (in `42006 - 42006.L3B.ldr`) to 1 -408.715 -303.689, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42022-1](#42022-1-right-rear-tyre-is-the-large-one) | right-rear-tyre-is-the-large-one | moves `44309.dat` (in `42022 - Sub 06.ldr`) to where it was | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42038-1](#42038-1-rear-left-tread-on-its-unit) | rear-left-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to -165 161.666 300.4165 | Signed off by Erik, 2026-11-18 |
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
@@ -635,6 +640,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
+| [42063-1](#42063-1-front-tyre-on-its-rim) | front-tyre-on-its-rim | moves `11957.dat` (in `42063 - frontfork.ldr`) to 40 -20 -140 | Signed off by orchestrator (decision 424), 2026-12-12 |
+| [42063-1](#42063-1-rear-tyre-on-its-rim) | rear-tyre-on-its-rim | moves `11957.dat` (in `42063 - bike.ldr`) to 0 27.823 298.023 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
 | [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -2178,6 +2185,60 @@ In the main model (p756 32494), the line
 
 is read with its part at 20 -60 -460.
 
+### 8110-1: front-drive-shaft-joint-tilt-half
+
+Signed off by orchestrator (decision 424), 2026-12-15.
+
+Book 1, step 63 (page 84, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=84) pushes the front axle's drive shaft, its axle joiner first, onto the axle 3 that sticks out of the universal joint put on the front of the gearbox in step 5 (page 9, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=9). The main model places the front axle (line 454, 8110 - axleFront.ldr) at the joint's middle, 20 40 40, turned 0.087 about x (rows 1 0 0, 0 0.996 0.087, 0 -0.087 0.996), so its drive shaft leans down to the joint; but the joint's front end, line 27 (p14 62520), and the axle 3 in it, line 30 (p17 4519), stay straight along z. The joiner p960 59443 at the shaft's end is then 6 LDU off the axle's line and 5 degrees across it, no joint is made, and the joint's front end with its axle (body 10) hangs on the joint alone: a push of the truck swings it into the frame's beams (p17 against p1001 and p983, the locomotion gate: 23.8 LDU each way), and the front differential is not linked to the drive (function 3: both differentials linked, permanent four-wheel drive). The file's other drive-shaft joint, lines 40 to 43 at 20 40 -160, turns its far end and its axle 3 by the same 0.087. Turned as the front axle is, about the joint's middle: this end keeps its place.
+
+In the main model (p14 62520), the line
+
+```
+1 71 20 40 40 0 1 0 -1 0 0 0 0 1 62520.dat
+```
+
+is read with its part at undefined, turned to 0 1 0 -0.996 0 0.087 0.087 0 0.996.
+
+### 8110-1: front-drive-shaft-joint-tilt-axle
+
+Signed off by orchestrator (decision 424), 2026-12-15.
+
+With front-drive-shaft-joint-tilt-half: the axle 3 in the joint's front end, turned with it about the joint's middle (20 40 40) as the front axle is (line 454). Its far end comes to 20 46.1 109.7, the middle of the joiner p960 59443 on the front axle's drive shaft (Book 1, step 63, page 84, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=84), whose other half holds the axle 5 p959; as drawn it is 6 LDU below the joiner's line. The place is the line's own 20 40 80 turned so: 20 43.486 79.848, as line 43 places the rear shaft's axle 3 at 20 43.486 -199.848.
+
+In the main model (p17 4519), the line
+
+```
+1 71 20 40 80 0 0 -1 0 1 0 1 0 0 4519.dat
+```
+
+is read with its part at 20 43.486 79.848, turned to 0 0 -1 0.087 0.996 0 0.996 -0.087 0.
+
+### 8110-1: front-steering-rack-left-leg
+
+Signed off by orchestrator (decision 424), 2026-12-16.
+
+Book 2, step 21 of the front axle (page 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6013912.pdf#page=50) puts the steering rack 87761 on the axle with a red axle 2 in each of its two perpendicular connectors 42003, and two tan axles 3 with stud 6587, one hanging from each connector's pin hole down into a steering arm's long pin 32054, so the rack hangs on both hub arms. The model (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) places only the right one, its line 11000 (1 28 -80 -20 200 0 -1 0 -1 0 0 0 0 -1 6587.dat, p1085, world -60 37.48 240.94, into the right arm's pin p1055 at -60). The left one, the mirror at world x 100, goes from the left connector p1083 (at 80, its pin hole at 100) into the left arm's pin p1057 (at 100 77.3 237.5). With only the right leg the rack could swing about it, so the reading guided it along a slide on the axle frame (racks.ts), which held it straight across the truck while the right arm's pin, 35 LDU in front of its kingpin, must move 35(1 - cos θ) LDU along it: the steering (function 1) stopped at 0.400 of its control's turn on the ground, the hubs at 0.148. Hung on both legs the rack needs no guide: in Node the control turns 1.0 (the probe's 20 steps), both hubs to 0.383, on the ground and lifted.
+
+Added to the main model:
+
+```
+1 28 100 37.48 240.94 0 -1 0 -0.996 0 -0.087 0.087 0 -0.996 6587.dat
+```
+
+### 8110-1: front-left-steering-universal-joint
+
+Signed off by orchestrator (decision 424), 2026-12-15.
+
+The front axle (8110 - axleFront.ldr, placed by the main model's line 454 at 20 40 40, turned 0.087 about x) has a universal joint on its right steering pivot only: its lines 10867 to 10869 place two ends 62520 and a centre 62519 at 80 0 240, between the right side gear's axle 3 (line 10847, at 40 0 240) and the right portal input, the axle 3 with stud (line 10931, at 120 0 240), on the right knuckle's pivot (world x 100). At -80 0 240, on the left knuckle's pivot (world x -60), between the left side gear's axle 3 (line 10846) and the left portal input (line 10898, at -120 0 240), there is nothing: the two axles end 20 LDU apart. So the left front wheel drives nothing, and with the left side gear free, nor does the right: function 3 turned lifted, each wheel with the other three held, left the front housing p969 still. The parts list has 7 universal joints, element 4525904 (book 5, page 38, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=38); the file has 5 whole and a lone end, 6 with the crane shaft's erratum, 7 with this one. Book 1 draws no universal joint going onto the front axle on either side (pages 73 to 79): the differential's side shafts are two black axles 4 (step 3, page 73, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=73), and each hub gets an axle 3 with a smooth joiner and a 16 tooth gear (hub step 3, built twice, page 77, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=77), fixed to the axle in step 12 (page 79, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646565.pdf#page=79), where the file has grey axles 3 as side shafts and an axle 3 with stud in each hub. So the file's front axle is not built as the booklet draws it on either side, and its right joint is the file author's own. The joint is added as the mirror of the file's right side, so that the left wheel is joined to the differential as the right is; the part is the file's own, not read from the booklet. The three lines are the right joint's, turned half round about the vertical (the left knuckle mirrors the right) and placed through line 454: world -60 60.88 279.04. With them, function 3 so worked works: each wheel turns 1.5 radians both ways, the front housing at 0.5 for each, and drives the engine (the check's --one with --proposed, 2026-12-15).
+
+Added to the main model:
+
+```
+1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62520.dat
+1 71 -60 60.88 279.04 0 0 -1 -0.996 0.087 0 0.087 0.996 0 62520.dat
+1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62519.dat
+```
+
 ### 8258-1: front-drive-gear-4-high
 
 Signed off by Erik, 2026-11-14.
@@ -3213,6 +3274,20 @@ In `42006 - 42006.L3B.ldr` (p436 62519), the line
 
 is read with its part at 1 -408.715 -303.689, turned to 0.994141 0.00096 0.108085 -0.043053 0.920732 0.387811 -0.099144 -0.390192 0.91538.
 
+### 42022-1: right-rear-tyre-is-the-large-one
+
+Signed off by orchestrator (decision 424), 2026-12-12.
+
+The rear wheels: booklet 2, page 74, step 56 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094195.pdf#page=74) fits two large tyres at the rear and two small ones at the front, and the parts list on page 75 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094195.pdf#page=75) has 2x 4184286 and 2x 6055626. The model file has one large tyre 15413 (p137, left rear) and three small 44309: the right rear tyre p190 is drawn as 44309. Radii from the shapes: 15413 61.8 LDU, 44309 54.0. As drawn, the car stands on three tyres, leaning 2.2 degrees, the left front wheel (p214, its tyre p217) 6.8 LDU off the ground, and that wheel doesn't turn when the car rolls (Erik's report of 2026-12-12: the right front wheel, as he saw it, not turning while the three others do, under Free wheels and under the V6). The line's part is changed to 15413.dat, in its place and orientation as drawn.
+
+In `42022 - Sub 06.ldr` (p190 44309), the line
+
+```
+1 256 60 0 -80 -0.383 -0.924 0 -0.924 0.383 0 0 0 -1 44309.dat
+```
+
+is read with its part at undefined.
+
 ### 42038-1: rear-left-tread-on-its-unit
 
 Signed off by Erik, 2026-11-18.
@@ -3310,6 +3385,34 @@ In the main model (p586 3673), the line
 ```
 
 is read as not there. The part keeps its number.
+
+### 42063-1: front-tyre-on-its-rim
+
+Signed off by orchestrator (decision 424), 2026-12-12.
+
+The front wheel: the rim 88517 (p386, radius 94 LDU) and the tyre 11957 (radius 125.9) are both centred on their origins with the axle along their local z, so the tyre's place is its rim's. The model file puts the tyre 10 LDU off its rim, across the axle (line 12088 at 40 -30 -140, the rim on line 12086 at 40 -20 -140): a white gap shows between tyre and rim, and the wheel rides up and down as it rolls (Erik's report of 2026-12-12). Moved onto its rim, its turn as drawn.
+
+In `42063 - frontfork.ldr` (p388 11957), the line
+
+```
+1 256 40 -30 -140 0 0 1 1 0 0 0 1 0 11957.dat
+```
+
+is read with its part at 40 -20 -140.
+
+### 42063-1: rear-tyre-on-its-rim
+
+Signed off by orchestrator (decision 424), 2026-12-12.
+
+The rear wheel: as the front's, the tyre 11957 belongs at its rim 88517's place (p334, line 12507 at 0 27.823 298.023); the model file puts it 3.46 LDU off, across the axle (line 12508 at 0 25.653 300.717). Moved onto its rim, its turn as drawn; with front-tyre-on-its-rim.
+
+In `42063 - bike.ldr` (p335 11957), the line
+
+```
+1 256 0 25.653 300.717 0 0 1 0.99 0.139 0 -0.139 0.99 0 11957.dat
+```
+
+is read with its part at 0 27.823 298.023.
 
 ### 42064-1: hatch-20-high
 

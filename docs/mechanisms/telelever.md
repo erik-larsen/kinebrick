@@ -1,8 +1,8 @@
-# Telelever
+# Telelever suspension
 
 A motorbike's front fork is held by an arm pivoting under the tank, with a shock absorber between the arm and the frame, so the wheel rises and falls. (Suspension.)
 
-First appears in 2017, in [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1): The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall.
+First appears in 2017, in [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure): The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall.
 
 Used in 1 of the 186 surveyed sets, by 1 functions. Kinebrick: 1 works.
 
@@ -13,11 +13,19 @@ Used in 1 of the 186 surveyed sets, by 1 functions. Kinebrick: 1 works.
 | Sets | 0 of 9 | 0 of 18 | 0 of 32 | 0 of 23 | 1 of 83 | 0 of 21 |
 | Functions | 0 | 0 | 0 | 0 | 1 | 0 |
 
+## Details
+
+Each detail by the set it first appears in.
+
+| Detail | First in | Sets |
+|---|---|---|
+| front | 2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) | 1 |
+
 ## Sets
 
-**2017, [42063 BMW R 1200 GS Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42063-1)**
+**2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
-- The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall. (works)
+- *front:* The front wheel has suspension: the fork is held by a suspension arm under the tank (BMW's Telelever), and a shock absorber between the arm and the frame lets the wheel rise and fall. (works)
 
 ---
 

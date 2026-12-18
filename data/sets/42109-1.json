@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42109-1-1.pdf (one book, 120 pages; the car is steps 1-118, pages 13-111; pages 114-115 show driving it with the CONTROL+ app)",
     "functions": [
       {
+        "name": "Differential: driven by the motor",
         "does": "The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -33,6 +34,7 @@
         "note": "the motor is driven from the hub (p336 22127) by the app; work it as a crank on its output"
       },
       {
+        "name": "Differential: one wheel against the other",
         "does": "With the XL motor still, turning one rear wheel turns the other the opposite way through the differential.",
         "mechanisms": [
           "differential"
@@ -108,10 +110,10 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 6,
+    "date": "2026-12-17",
+    "seconds": 7,
     "counts": {
       "works": 5,
       "pivoted": 1,
@@ -191,7 +193,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -255,27 +257,27 @@
         "result": "works",
         "turned": [
           [
-            1.1,
-            -1.1
+            1.11,
+            -1.11
           ]
         ],
         "rates": [
           {
             "p692 32270": [
               1,
-              4.57e-13
+              5.05e-13
             ],
             "p686 87761": [
-              7.66e-8,
+              7.61e-8,
               15
             ],
             "p670 48989": [
               0.383,
-              7.65
+              7.66
             ],
             "p674 48989": [
               0.391,
-              7.81
+              7.82
             ],
             "p965 56145": [
               0.476,
@@ -287,7 +289,7 @@
             ],
             "p969 56145": [
               0,
-              3e-30
+              3.09e-30
             ],
             "p40 22172": [
               0,
@@ -336,24 +338,24 @@
             1,
             685,
             700,
-            1.1,
-            1.1
+            1.11,
+            1.11
           ],
           [
             0,
             -1,
             682,
             696,
-            1.1,
-            1.1
+            1.11,
+            1.11
           ]
         ],
         "pivoted": {
           "slide": 0.45,
-          "rise": 0.32,
+          "rise": 0.33,
           "tyre": "p968 44309"
         },
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -419,7 +421,7 @@
           [],
           []
         ],
-        "seconds": 1.8
+        "seconds": 1.9
       },
       {
         "result": "not checked",
@@ -430,7 +432,7 @@
         "turned": [
           [
             1.5,
-            -0.03
+            -0.05
           ]
         ],
         "rates": [
@@ -482,8 +484,8 @@
             -1,
             387,
             893,
-            0.03,
-            0.03
+            0.05,
+            0.05
           ]
         ],
         "freedFor": [
@@ -496,16 +498,16 @@
             "for": "p894 64391"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.7
       }
     ],
-    "peak": 597,
+    "peak": 696,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "eb02ee6529521e99bb061f5b081a77b2618d10de65052ab4c0e9c3b8800c4aa4"
+      "readings": "c00999c1e37c4c34acc06ac2da754e598e3b161a4dec4e7f99943a2a6e9df39d"
     }
   }
 }

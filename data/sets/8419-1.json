@@ -32,6 +32,7 @@
         ]
       },
       {
+        "name": "Worm drive: boom",
         "does": "The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams.",
         "mechanisms": [
           "worm-drive",
@@ -54,6 +55,7 @@
         "note": "The drive from the cross shaft at the back (p170, p158) to the one at the front (p154, p142) is read from the model file: cranks p160 and p157 joined by a link at the left; check against a real model. The worm holds the boom wherever it's left."
       },
       {
+        "name": "Worm drive: stick",
         "does": "The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip.",
         "mechanisms": [
           "worm-drive",
@@ -112,15 +114,14 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
+    "date": "2026-12-17",
     "seconds": 3,
     "counts": {
       "no": 1,
-      "works": 2,
-      "partly": 1,
-      "not checked": 1
+      "works": 3,
+      "partly": 1
     },
     "loose": [
       "p69 71372c01",
@@ -322,7 +323,7 @@
             "for": "p204 32269"
           }
         ],
-        "seconds": 1
+        "seconds": 1.1
       },
       {
         "result": "partly",
@@ -494,17 +495,17 @@
         "seconds": 0.5
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "works",
+        "seconds": 0.2
       }
     ],
-    "peak": 455,
+    "peak": 423,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ece15771d46bd65c5116d38ec010653d12d1c7441dbc10383c8909aed8128941"
+      "readings": "41fc780e7f507efd062552732647b6bfc62def50ff3d7becda4e79b7c31d3059"
     }
   }
 }

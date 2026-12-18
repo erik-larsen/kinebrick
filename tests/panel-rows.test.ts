@@ -1,0 +1,174 @@
+// The Mechanisms panel's rows (decisions 697 and 699; src/panel-rows.ts, src/panels-plugin.ts):
+// which functions are listed, played, or greyed, their names, and the modules the site gets.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { keptFileName } from '../src/collisions.ts';
+import { functionName, panelName, panelsOf, partOf, type SetRecord } from '../src/panel-rows.ts';
+import { panelsPlugin } from '../src/panels-plugin.ts';
+
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+const holds: { set: string; function: number }[] = read('data/holds.json');
+const kinds = read('data/mechanisms.json').kinds;
+const sets = readdirSync('data/sets').filter((f) => /^\d[^/]*-\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, ''));
+const viewerOf = (set: string) => (existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null);
+
+describe('the Mechanisms panel rows', () => {
+  it('lists, for every set, only functions that work, are not held, are shown, and that stage 3 can play', () => {
+    let rows = 0;
+    for (const set of sets) {
+      const record: SetRecord = read(`data/sets/${set}.json`);
+      const viewer = viewerOf(set);
+      for (const panel of panelsOf(set, record, viewer, holds, kinds, 'all').values()) {
+        for (const row of panel.rows) {
+          rows++;
+          const fn = record.curated.functions[row.n - 1];
+          expect(record.generated?.functions?.[row.n - 1]?.result).toBe('works');
+          expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
+          expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
+          expect(row.air ?? false).toBe(!!fn.air);
+          expect(fn.together && row.others.length > 0).toBeFalsy();
+          // What Play does first, as the list has it (stage 2).
+          expect(row.first?.length ?? 0).toBe(fn.first?.length ?? 0);
+          expect(row.lifted ?? false).toBe(fn.lifted ?? false);
+          expect(!!row.held).toBe(!!fn.held);
+          expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
+          // Shift pressed on the control first where the check pressed it (its `shiftPressed`); else
+          // the pins the check freed for the function's drags (its `freedFor`), by part number.
+          const checked = record.generated?.functions?.[row.n - 1];
+          const freedFor = [...new Set((checked?.freedFor ?? []).map((f: { pin: string }) => Number(f.pin.split(' ')[0].slice(1))))];
+          expect(row.shift ?? []).toEqual(checked?.shiftPressed?.length ? checked.shiftPressed : freedFor);
+          // Pushed on Play where the check pushed it.
+          const result = record.generated?.functions?.[row.n - 1];
+          expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0));
+          expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
+          // Its own row, in a group with the functions of the same control and play.
+          expect(row.does).toBe(fn.does);
+          for (const n of row.group ?? []) expect([!!record.curated.functions[n - 1].air, [record.curated.functions[n - 1].control].flat()[0]]).toEqual([!!fn.air, [fn.control].flat()[0]]);
+        }
+        for (const grey of panel.cannot) {
+          const n = grey.n;
+          const works = record.generated?.functions?.[n - 1]?.result === 'works';
+          const held = holds.some((h) => h.set === set && h.function === n);
+          const shown = viewer?.functions.find((f: { function: number }) => f.function === n)?.verdict === 'shown';
+          expect(works && !held && shown).toBe(false);
+        }
+      }
+    }
+    // Stage 1: the plain functions and those with several controls worked one at a time.
+    expect(rows).toBeGreaterThan(500);
+  });
+
+  it('names a function by its first kind and its detail, skipping the kinds that only say how it is driven', () => {
+    expect(functionName({ does: '', mechanisms: ['turntable: superstructure'] }, kinds)).toBe('Turntable: superstructure');
+    expect(functionName({ does: '', mechanisms: ['electric-motor: XL', 'remote-control', 'function-selector', 'differential: centre', 'portal-axle'] }, kinds)).toBe('Differential: centre');
+    expect(functionName({ does: '', mechanisms: ['electric-motor: XL'] }, kinds)).toBe('Electric motor: XL');
+    expect(functionName({ does: '', mechanisms: ['free-wheels'] }, kinds)).toBe('Free wheels');
+    expect(functionName({ does: '', mechanisms: ['hinge: bonnet'], name: 'Bonnet' }, kinds)).toBe('Bonnet');
+  });
+
+  it('never gives two rows of a model the same name (a curated "name" tells them apart)', () => {
+    for (const set of sets) {
+      for (const [model, panel] of panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all')) {
+        const names = [...panel.rows, ...panel.trial].map((r) => r.name);
+        expect([model, names.filter((n, i) => names.indexOf(n) !== i)]).toEqual([model, []]);
+      }
+    }
+  });
+
+  it("gives the 8285's two functions on one valve lever their own rows, in one group (stage 3)", () => {
+    const panels = panelsOf('8285-1', read('data/sets/8285-1.json'), viewerOf('8285-1'), holds, kinds, 'all');
+    const rows = [...panels.values()].flatMap((p) => p.rows).filter((r) => r.air);
+    expect(rows.filter((r) => r.n === 12 || r.n === 13).map((r) => r.group)).toEqual([[12, 13], [12, 13]]);
+    expect(rows.find((r) => r.n === 12)!.name).not.toBe(rows.find((r) => r.n === 13)!.name);
+  });
+
+  it("has Shift pressed first on the 42082's cab door, which its links' pins weld into the superstructure", () => {
+    const record: SetRecord = read('data/sets/42082-1.json');
+    // As shown in the viewer: its sweep at 243ad8c3 leaves it "not decided" (the hand's drag back stops
+    // at 1.3 degrees), which keeps it off the card; the rule is tested apart from that verdict.
+    const viewer = viewerOf('42082-1');
+    for (const f of viewer.functions) if (f.function === 9) f.verdict = 'shown';
+    const row = [...panelsOf('42082-1', record, viewer, holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
+    expect(row?.control).toBe(3789);
+    expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
+  });
+
+  it("keeps the check's push only where no collision met the control at once (2026-12-11, quiet machine)", () => {
+    const rowOf = (set: string, n: number) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === n);
+    // The nine rows played both ways. Pushed, no stop at the start: the 8832 fn2, 42096 fn4 and
+    // 9392 fn4 played only so; the 8820 fn2 played both ways; the 8862 fn7 neither.
+    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4], ['8820-1', 2], ['8862-1', 7]] as const) expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBe(true);
+    // Turned, the check's push met a part at once one way: the 42055 fn9, 42062 fn7 and 42106 fn4
+    // played only so; the 8110 fn14 was too slow both ways, its freeze 4 s turned against 39 s pushed.
+    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4], ['8110-1', 14]] as const) {
+      expect(rowOf(set, n), `${set} fn${n}`).toBeDefined();
+      expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBeUndefined();
+    }
+  });
+
+  it("gives a rigid row that works and is shown no row, no trial and no grey entry (the 852's landing skids)", () => {
+    const record: SetRecord = read('data/sets/852-1.json');
+    expect(record.curated.functions[2].control).toBeUndefined();
+    expect(record.curated.functions[2].mechanisms).toEqual(['rigid']);
+    // As the check and the sweep's hand find it once the skids' braces are pinned (decision 731).
+    const works: SetRecord = { ...record, generated: { functions: record.generated!.functions!.map((f, i) => (i === 2 ? { ...f, result: 'works' } : f)) } };
+    const viewer = viewerOf('852-1');
+    viewer.functions = [...viewer.functions.filter((f: { function: number }) => f.function !== 3), { function: 3, verdict: 'shown' }];
+    for (const panel of panelsOf('852-1', works, viewer, holds, kinds, 'all').values()) {
+      expect([...panel.rows, ...panel.trial].some((r) => r.n === 3)).toBe(false);
+      expect(panel.cannot.some((g) => g.n === 3)).toBe(false);
+    }
+  });
+
+  it("gives the 956's rows as its list has them", () => {
+    const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
+    const panel = panels.get('models/956-Auto Chassis.mpd')!;
+    expect(panel.rows.map((r) => [r.n, r.name, r.control])).toEqual([
+      [1, 'Rack and pinion steering', 354],
+      [2, 'Piston engine: 4 cylinders', expect.any(Number)],
+      [3, 'Free wheels', 340],
+      [5, 'Rack and pinion: right seat', 168],
+      [6, 'Rack and pinion: left seat', 173],
+      [7, 'Hinge: armrest', 425],
+    ]);
+    // Its two front wheels: a free-wheels row's wheels, of which Play turns those the rolling does not.
+    expect(panel.rows[2].others).toEqual([]);
+    expect(panel.rows[2].wheels).toEqual([340, 342]);
+  });
+
+  it("lists a function with its button only where the panel's test found it plays (decision 704)", () => {
+    const record = read('data/sets/956-1.json');
+    const tried = (verdicts: [number, string, string?][]) => ({ set: '956-1', commit: '', date: '', mode: '', functions: verdicts.map(([n, verdict, reason]) => ({ function: n, model: 'models/956-Auto Chassis.mpd', verdict: verdict as 'plays', ...(reason ? { reason } : {}), runs: [] })) });
+    const panel = (played: ReturnType<typeof tried> | null) => panelsOf('956-1', record, viewerOf('956-1'), holds, kinds, played).get('models/956-Auto Chassis.mpd')!;
+    // No record: nothing listed to play; every function it could play is a trial row (for the test).
+    expect(panel(null).rows).toEqual([]);
+    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 5, 6, 7]);
+    const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
+    expect(some.rows.map((r) => r.n)).toEqual([1]);
+    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
+    // Greyed with the reason, marked as worked by hand; one with no record too (the orchestrator's
+    // ruling of 2026-12-12: every function of the list not skipped is on the card).
+    expect(some.cannot.find((g) => g.n === 3)).toMatchObject({ why: 'it does not play in the viewer yet: the control did not move', hand: true });
+    expect(some.cannot.find((g) => g.n === 2)).toMatchObject({ why: 'its Play is not tested yet', hand: true });
+  });
+
+  it('names models as the kept files do', () => {
+    for (const set of sets) {
+      const record: SetRecord = read(`data/sets/${set}.json`);
+      for (const model of new Set([record.curated.model, ...record.curated.functions.flatMap((f) => (f.model ? [f.model] : []))])) expect(panelName(model)).toBe(keptFileName(model));
+    }
+  });
+
+  it('makes the modules the page loads: an index of models and a small module for each set', async () => {
+    const plugin = panelsPlugin(process.cwd());
+    const load = plugin.load as (this: unknown, id: string) => string | null;
+    const resolve = plugin.resolveId as (id: string) => string | null;
+    const index = load.call({}, resolve('virtual:panels')!)!;
+    expect(index).toContain('"956-Auto Chassis":"956-1"');
+    expect(index).toContain('"956-1": () => import("virtual:panel/956-1")');
+    const module = load.call({}, resolve('virtual:panel/956-1')!)!;
+    const panels = JSON.parse(module.replace(/^export default /, '').replace(/;\s*$/, ''));
+    expect(Object.keys(panels)).toEqual(['956-Auto Chassis']);
+    expect(module.length).toBeLessThan(10_000);
+  });
+});

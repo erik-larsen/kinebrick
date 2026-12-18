@@ -1,0 +1,131 @@
+{
+  "set": "42095-1",
+  "commit": "875f1dbcd",
+  "date": "2026-12-17T20:11:43.876Z",
+  "load": 5,
+  "model": "42095-1 Remote-Controlled Stunt Racer",
+  "opened": "file",
+  "loadSeconds": 0.9,
+  "ground": {
+    "wheels": [
+      231,
+      271
+    ],
+    "radius": 70.1,
+    "least": 440.5,
+    "standingPart": 0,
+    "notMeasured": 76
+  },
+  "push": {
+    "part": 361,
+    "way": 1,
+    "strokeLdu": 880.9,
+    "caughtUp": true,
+    "travel": 50.8,
+    "least": 440.5,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [],
+    "back": {
+      "part": 361,
+      "way": -1,
+      "strokeLdu": 880.9,
+      "caughtUp": true,
+      "travel": 116.3,
+      "least": 440.5,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": []
+    }
+  },
+  "wheel": {
+    "part": 335,
+    "wheelTurned": 23.4,
+    "caughtUp": true,
+    "travel": 30.3,
+    "least": 440.5,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "motor": {
+    "part": 335,
+    "started": true,
+    "seconds": 20.2,
+    "travel": 83.7,
+    "least": 440.5,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Crawler tracks: left",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 231,
+      "rolled": 256.1,
+      "halfTurn": 220.2,
+      "travel": 251.8,
+      "least": 192.1,
+      "share": 0.98,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Crawler tracks: right",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 271,
+      "rolled": 252.5,
+      "halfTurn": 220.2,
+      "travel": 248.6,
+      "least": 189.4,
+      "share": 0.98,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "slips": [
+        {
+          "part": 0,
+          "rolled": 252.5,
+          "travel": 78.4
+        },
+        {
+          "part": 0,
+          "rolled": 252.5,
+          "travel": 78.4
+        }
+      ],
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Free wheels",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 56daf86a9"
+    }
+  ],
+  "seconds": 53.1,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor"
+  ]
+}

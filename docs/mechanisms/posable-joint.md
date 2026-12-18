@@ -22,10 +22,10 @@ Each detail by the set it first appears in.
 | backrests and headrests | 1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car) | 1 |
 | stabiliser feet | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 1 |
 | outrigger feet | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 1 |
-| left arm | 2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1) | 1 |
-| elbows | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
-| legs | 2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1) | 1 |
-| bucket | 2005, [8418 Mini Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8418-1) | 4 |
+| left arm | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
+| elbows | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
+| legs | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
+| bucket | 2005, [8418 Mini Loader](https://erik-larsen.github.io/kinebrick/?model=8418-1%20Mini%20Loader) | 4 |
 | work light | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
 
 ## Sets
@@ -42,24 +42,24 @@ Each detail by the set it first appears in.
 
 - *outrigger feet:* Each outrigger's foot tilts on toothed toggle joints to sit flat on the ground. (works)
 
-**2000, [8001 Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8001-1)**
+**2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid)**
 
 - *left arm:* The left arm swings at the shoulder and bends at the elbow, so it can be posed. (works)
 
-**2002, [8012 Super Battle Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8012-1)**
+**2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
 - *elbows:* Each arm bends at the elbow on a click hinge, which holds where it's set. (works)
 - *legs:* Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set. (works)
 
-**2005, [8418 Mini Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8418-1)**
+**2005, [8418 Mini Loader](https://erik-larsen.github.io/kinebrick/?model=8418-1%20Mini%20Loader)**
 
 - *bucket:* The bucket tilts by hand on its click hinge under the arms' crossbar, holding at each click. (works)
 
-**2009, [8260 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8260-1)**
+**2009, [8260 Tractor](https://erik-larsen.github.io/kinebrick/?model=8260-1%20Tractor)**
 
 - *bucket:* The bucket tips forward and back by hand on its click hinge at the arms' ends, holding where it's left. (works)
 
-**2013, [42004 Mini Backhoe](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42004-1)**
+**2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 
 - *bucket:* The backhoe bucket hangs on a click hinge at the end of the stick and is set by hand. (works)
 

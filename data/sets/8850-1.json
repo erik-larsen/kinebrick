@@ -127,18 +127,17 @@
     ]
   },
   "generated": {
-    "commit": "b4aa24a4",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-09",
-    "seconds": 5,
+    "date": "2026-12-17",
+    "seconds": 8,
     "counts": {
       "works": 5,
       "pivoted": 1,
       "not back": 4,
       "moved whole": 4,
       "partly": 1,
-      "no": 1,
-      "not checked": 1
+      "no": 2
     },
     "loose": [],
     "errata": {
@@ -158,7 +157,7 @@
         "turned": [
           [
             1.5,
-            -1.47
+            -1.49
           ]
         ],
         "rates": [
@@ -221,8 +220,8 @@
             -1,
             5,
             29,
-            1.47,
-            1.47
+            1.49,
+            1.49
           ]
         ],
         "pivoted": {
@@ -313,7 +312,7 @@
             "p76 73071 against p0 3702"
           ]
         ],
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -390,7 +389,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 2853 against p0 3702",
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -612,7 +611,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p139 2825 against p0 3702",
-        "seconds": 1.1
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -652,17 +651,43 @@
         "seconds": 0.2
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "no",
+        "moved": [
+          "p339 3702 against p0 3702",
+          "p340 3702 against p0 3702",
+          "p329 3673 against p0 3702",
+          "p330 3673 against p0 3702"
+        ],
+        "why": [
+          "p339 3702 against p0 3702 pushed +y moved 22.61 LDU",
+          "p339 3702 against p0 3702 pushed -y moved 22.7 LDU",
+          "p339 3702 against p0 3702 pushed +z moved 17.53 LDU",
+          "p339 3702 against p0 3702 pushed -z moved 16.9 LDU",
+          "p340 3702 against p0 3702 pushed +y moved 22.75 LDU",
+          "p340 3702 against p0 3702 pushed -y moved 22.92 LDU",
+          "p340 3702 against p0 3702 pushed +z moved 17.77 LDU",
+          "p340 3702 against p0 3702 pushed -z moved 17.11 LDU",
+          "p329 3673 against p0 3702 pushed +y moved 22.5 LDU",
+          "p329 3673 against p0 3702 pushed -y moved 22.91 LDU",
+          "p329 3673 against p0 3702 pushed +z moved 16.9 LDU",
+          "p329 3673 against p0 3702 pushed -z moved 16.47 LDU",
+          "p330 3673 against p0 3702 pushed +y moved 22.5 LDU",
+          "p330 3673 against p0 3702 pushed -y moved 22.92 LDU",
+          "p330 3673 against p0 3702 pushed +z moved 16.93 LDU",
+          "p330 3673 against p0 3702 pushed -z moved 16.5 LDU"
+        ],
+        "cause": "rigid-moves",
+        "detail": "p339 3702 against p0 3702",
+        "seconds": 2.1
       }
     ],
-    "peak": 452,
+    "peak": 360,
     "replay": {
-      "code": "bc559fb9fc9d25652afb8c7adb08c9159c07a4a817eac11d09131dbd435f79fe",
+      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "eeaa0249c0ac7015232cfc1c979624cd0fd416ec2ebcfdf51c923255fe0d93e3"
+      "readings": "bf11abc24e0a7a093901f6ce4fb9734c3d081063784fecb58827ca0cf1751d89"
     }
   }
 }
