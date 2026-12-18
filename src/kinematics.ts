@@ -455,6 +455,8 @@ const HANGING_SMALL = 10;
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
 // sparse friction tier (see leastTiers).
 const SCRUB_WEIGHT = 100;
+// What a free clutch gear's turning on its shaft costs, against a body's (see leastTiers' turns, Options.freeClutch).
+const FREE_CLUTCH_WEIGHT = 0.01;
 // Experimental, within least motion: whether its friction tier is sparse (see leastTiers).
 // Sparse passes one more of the tests, but loses functions in the function check, and takes
 // longer.
@@ -7385,17 +7387,22 @@ export class Kinematics {
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
     // A clutch gear, turning on a body that carries a driving ring (see Options.freeClutch),
-    // costs nothing: it's made to spin free on its shaft, which is what a gearbox in neutral
-    // is. Counted, it and the other clutch gear on the shaft, each driven round at its own rate,
-    // carried the free shaft round with them, two joints against one: the gearbox model's output
-    // turned 0.44 radian for each radian of its input in neutral.
+    // costs FREE_CLUTCH_WEIGHT of a body: it's made to spin free on its shaft, which is what a
+    // gearbox in neutral is. Counted, it and the other clutch gear on the shaft, each driven round
+    // at its own rate, carried the free shaft round with them, two joints against one: the gearbox
+    // model's output turned 0.44 radian for each radian of its input in neutral. Not nothing: at
+    // nothing, what it drives could be turned at no cost in any tier where nothing else of it
+    // counted, and a step took it in any amount: the 9395 Pick-Up Tow Truck's winch knob, its
+    // free clutch gear p62 meshing on to the engine, spun the engine 31.6 times as fast as itself
+    // and rolled the truck 58.7 LDU in a step of a thirtieth of a radian, flipping two long pins
+    // in their holes; the winch then wound on, and came back 70.55 LDU and 151.3 degrees out.
     const rings = this.ringBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'driving ring' ? [this.mech.bodyOf[i]] : [])));
     const free = bodies.map((b, i) => this.options.freeClutch && against[i] > 0 && rings.has(against[i]) && !rings.has(b) && this.mech.gears.some((g) => g.body === b));
     const turns = (z: number[]) => {
       const w = turning(z);
       return bodies.flatMap((b, i) => {
         const a = 3 * against[i];
-        const m = free[i] ? 0 : mass[b];
+        const m = free[i] ? FREE_CLUTCH_WEIGHT * mass[b] : mass[b];
         return [m * (w[3 * b] - w[a]), m * (w[3 * b + 1] - w[a + 1]), m * (w[3 * b + 2] - w[a + 2])];
       });
     };
