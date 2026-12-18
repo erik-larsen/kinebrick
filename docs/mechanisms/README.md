@@ -156,7 +156,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Crank and link](crank-and-link.md) | 57 | 1979 | 1 | 6 | 6 | 9 | 28 | 7 | 43 works, 31 partly, 3 no, 1 skipped, 1 not checked |
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 2 works, 1 partly |
 | [Push-pull cable](push-pull-cable.md) | 1 | 1991 |  |  | 1 |  |  |  | 2 partly |
-| [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 24 works, 6 partly |
+| [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 25 works, 5 partly |
 | [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 28 works, 10 partly, 1 no |
 | [Three-point hitch](three-point-hitch.md) | 7 | 1977 | 2 | 2 |  | 1 | 2 |  | 6 works, 1 partly, 1 not checked |
 | [Telescopic mast](telescopic-mast.md) | 2 | 2005 |  |  |  | 1 | 1 |  | 2 partly |
