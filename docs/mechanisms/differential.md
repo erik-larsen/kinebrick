@@ -4,7 +4,7 @@ Lets two shafts driven by one turn at different speeds, as the wheels on an axle
 
 First appears in 1981, in [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck) and [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor): The rear axle has a differential, so as it rolls round a bend each rear wheel can turn at its own speed.
 
-Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 62 works, 15 partly, 1 no, 1 skipped.
+Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 64 works, 13 partly, 1 no, 1 skipped.
 
 ## By decade
 
@@ -44,8 +44,8 @@ Each detail by the set it first appears in.
 
 **1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
 
-- Pushed along, the rear wheels drive the differential between them, so they can turn at different speeds round a corner. (partly)
-- As the truck rolls, the V6 engine runs: a 14 tooth bevel gear on the long prop shaft meshes the differential and turns the shaft, which runs forward through a universal joint to a 16 tooth gear under the front; through an idler 16 tooth gear this drives the 16 tooth gear on the engine's crankshaft, so the six pistons pump up and down in their cylinders. (partly)
+- Pushed along, the rear wheels drive the differential between them, so they can turn at different speeds round a corner. (works)
+- As the truck rolls, the V6 engine runs: a 14 tooth bevel gear on the long prop shaft meshes the differential and turns the shaft, which runs forward through a universal joint to a 16 tooth gear under the front; through an idler 16 tooth gear this drives the 16 tooth gear on the engine's crankshaft, so the six pistons pump up and down in their cylinders. (works)
 
 **1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
 

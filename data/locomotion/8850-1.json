@@ -1,8 +1,8 @@
 {
   "set": "8850-1",
-  "commit": "875f1dbcd",
-  "date": "2026-12-17T20:23:19.095Z",
-  "load": 3.6,
+  "commit": "d58645d54",
+  "date": "2026-12-18T08:26:02.657Z",
+  "load": 3.5,
   "model": "8850-1 Rally Support Truck",
   "opened": "file",
   "loadSeconds": 0.7,
@@ -23,106 +23,77 @@
     "way": 1,
     "strokeLdu": 935.8,
     "caughtUp": true,
-    "travel": 648.1,
+    "travel": 21.5,
     "least": 467.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": [],
+    "passes": false,
+    "stops": [
+      "p248 2853.dat / p305 3710.dat ×122"
+    ],
     "back": {
       "part": 223,
       "way": -1,
       "strokeLdu": 935.8,
       "caughtUp": true,
-      "travel": 1823.1,
+      "travel": 7.9,
       "least": 467.9,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "p248 2853.dat / p294 3710.dat ×121"
+      ]
     }
   },
   "wheel": {
     "part": 343,
-    "wheelTurned": 29.1,
+    "wheelTurned": 0.1,
     "caughtUp": true,
-    "travel": 2328.3,
+    "travel": 7.7,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": []
+    "passes": false,
+    "stops": [
+      "p248 2853.dat / p294 3710.dat ×14"
+    ]
   },
   "motor": {
     "part": 343,
     "started": true,
-    "seconds": 4.6,
-    "travel": 534.7,
+    "seconds": 20.4,
+    "travel": 2.8,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": []
+    "passes": false,
+    "stops": [
+      "p248 2853.dat / p305 3710.dat ×352",
+      "p248 2853.dat / p294 3710.dat ×334"
+    ]
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
-    },
-    {
-      "name": "Differential",
-      "drives": true,
-      "seconds": 2,
-      "verdict": "passes",
-      "tread": 347,
-      "rolled": 288,
-      "halfTurn": 251.3,
-      "travel": 287.6,
-      "least": 216,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true
-    },
-    {
-      "name": "Power take-off",
-      "drives": false,
-      "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
-    },
-    {
-      "name": "Free wheels",
-      "drives": true,
-      "seconds": 2,
-      "verdict": "passes",
-      "tread": 345,
-      "rolled": 287.9,
-      "halfTurn": 251.3,
-      "travel": 287.5,
-      "least": 215.9,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     },
     {
       "name": "Free wheels: pulley",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 56daf86a9"
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
     }
   ],
-  "seconds": 28.5,
-  "passes": true,
-  "fails": []
+  "seconds": 36.7,
+  "passes": false,
+  "fails": [
+    "push",
+    "wheel",
+    "motor"
+  ]
 }
