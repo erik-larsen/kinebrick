@@ -1780,7 +1780,20 @@ export class Kinematics {
     // turns on a frame whose fixed treads roll nothing either.
     const onGround = new Set(this.contactTreads.flatMap((i) => (this.mech.treads[i].track === undefined ? [] : [this.mech.treads[i].track])));
     const rollers = new Set(this.mech.treads.flatMap((tr, i) => ((this.contactTreads.includes(i) && !tr.fixed) || (tr.track !== undefined && onGround.has(tr.track)) ? [tr.body] : [])));
-    const rolls = [...this.gearedTo(t.grabbed, true)].some((b) => rollers.has(b));
+    // Through a differential too: its casing carries the satellites round, which turn its sides. gearedTo
+    // stops at the casing, whose ring gear is driven but which meshes with nothing inside it: the 42114 6x6
+    // Volvo Articulated Hauler's motor row (p427) and the 42099 4X4 X-treme Off-Roader's (p878) drive the
+    // wheels only so, and were taken for drags that roll nothing.
+    const reached = this.gearedTo(t.grabbed, true);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const d of this.mech.differentials ?? []) {
+        if (!reached.has(d.casing) || d.satellites.every((b) => reached.has(b))) continue;
+        for (const b of d.satellites) for (const c of this.gearedTo(b, true)) reached.add(c);
+        grew = true;
+      }
+    }
+    const rolls = [...reached].some((b) => rollers.has(b));
     this.rollsAsked = { drag: this.drag, turning: t, rolls };
     return rolls;
   }
