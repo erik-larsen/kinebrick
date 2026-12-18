@@ -450,6 +450,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-down) | handwheel-down | moves `3736.dat` to -90 -198 -100 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
+| [850-1](#850-1-upper-axle-to-the-gear-side) | upper-axle-to-the-gear-side | moves `3737.dat` to 20 -238 -100 | Signed off by orchestrator (decision 424), 2026-12-18 |
 | [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Signed off by orchestrator (decision 424), 2026-12-03 |
@@ -729,6 +730,20 @@ Added to the main model:
 1 0 0 -198 -100 -1 0 0 0 1 0 0 0 -1 3737.dat
 1 7 90 -198 -100 0 0 1 0 1 0 -1 0 0 3647.dat
 ```
+
+### 850-1: upper-axle-to-the-gear-side
+
+Signed off by orchestrator (decision 424), 2026-12-18.
+
+Page 8, step 13, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/850, page 8; omr/instructions/850-1/008.jpg) draws the upper axle, marked 10, standing out about a stud beyond the 24-tooth gear, while the lower axle's end is flush with its 8-tooth gear. The file has the upper axle from x -100 to 100, flush with the 24-tooth gear (x 80 to 100). With the handwheel on the lower axle, 40 LDU below (the errata of 14 November 2026; the cover photo, page 1, shows the handwheel level with the lower gear), the handwheel spans x -100 to -80 and reaches 46.7 LDU from its own axle, so the upper axle's last 20 LDU lay inside the wheel's sweep: through a turn the wheel's shape passed through the axle by 5.7 LDU and its handle pin by 4.0 LDU (LDraw shapes), and the pin stopped the handwheel at 256 degrees. Moved 20 LDU to the gear's side (x -80 to 120), the axle still passes both uprights (outer faces at x -60 and 60) and both rack pinions (x -30 and 30), stands 20 LDU out beyond the gear as drawn, and ends at the handwheel's inner face: no part of the wheel or its pin then lies within the axle's length.
+
+In the main model (p184 3737), the line
+
+```
+1 0 0 -238 -100 -1 0 0 0 1 0 0 0 -1 3737.dat
+```
+
+is read with its part at 20 -238 -100.
 
 ### 8001-1: gear-axle-5-over
 
