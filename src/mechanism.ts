@@ -717,6 +717,27 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const bodiesSoFar = touches ? groupIntoBodies(parts.length, frameRoles, connections) : null;
   const welds = rideAlong(parts, cyls, connections, loose, undefined, carriedGroups, touches, bodiesSoFar);
   connections.push(...welds);
+  // A loose group that rides on a part hanging on a string hangs with it, and isn't loose (the
+  // orchestrator's ruling of 18 December 2026). The 42092 Rescue Helicopter and the 42052 Heavy Lift
+  // Helicopter thread a small steering wheel on the winch's string and tie the hook under it; the
+  // file's rope ends at the wheel, so the wheel is what hangs (see hangingParts), and the hook, joined
+  // to nothing, rode on the wheel as a loose part: it moved with it, but a function that named it
+  // was counted as naming a loose part. A group: loose parts joined to each other.
+  {
+    const isLoose = new Set(loose);
+    const leader = new Map(loose.map((i) => [i, i]));
+    const find = (i: number): number => {
+      while (leader.get(i) !== i) i = leader.get(i)!;
+      return i;
+    };
+    for (const c of connections) if (isLoose.has(c.male) && isLoose.has(c.female)) leader.set(find(c.male), find(c.female));
+    const riders = new Set(welds.filter((w) => isLoose.has(w.male) && hanging.has(w.female)).map((w) => find(w.male)));
+    for (let i = loose.length - 1; i >= 0; i--) {
+      if (!riders.has(find(loose[i]))) continue;
+      hanging.add(loose[i]);
+      loose.splice(i, 1);
+    }
+  }
   // A carried model rides along as loose parts do, but isn't loose: where it is welded.
   const carried = carriedGroups.map((group) => {
     const own = new Set(group);
