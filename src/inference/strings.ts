@@ -85,9 +85,8 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         // drawn as plain points to and fro across it, 15 LDU out, with no circle. Such a rope (a path
         // with a rope's radius, see pathOf in ldr.ts) is asked at both ends as a rope with no circle
         // is (drumAt in ropes.ts, from the parts' shapes). A drum at one end only is its drum: the
-        // path is taken from there, and the points wound on the drum (plain points no farther from
-        // the drum's axle than the end is, by the rope's width) give way to one circle, where the
-        // rope leaves the drum for its first pulley. The very end can't say which way it is wound
+        // path is taken from there, and the points wound on the drum (see below) give way to one
+        // circle, where the rope leaves the drum for its first pulley. The very end can't say which way it is wound
         // (the last turn's chord crosses the axle), so the circle is worked out at the last wound
         // point, towards the point after it. The drawn path is kept as the string's piece, for
         // whoever draws it.
@@ -107,8 +106,15 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
               const o = q.center.clone().sub(end.circle.center);
               return o.addScaledVector(end.circle.axis, -o.dot(end.circle.axis)).length();
             };
+            // The wound points: the plain points from the end on, each no farther from the drum's axle
+            // than twice the farthest before it, up to the rope's first circle. The 42042's twenty
+            // turns all lie 15 LDU out, and its first pulley's circle comes next. The 42108 Mobile
+            // Crane's rope is tied on its drum with a knot that reaches 24 LDU out, then wound in four
+            // layers, 10.5, 13.5, 16.5 and 19.5 LDU out (170 points); the point after them, on its way
+            // to the boom, lies 88 LDU out. The rope leaves the drum at the last of them.
             let turns = 1;
-            while (turns < ordered.length - 1 && !ordered[turns].circle && off(ordered[turns]) <= end.circle.radius + 2 * rope.radius) turns++;
+            let farthest = off(ordered[0]);
+            while (turns < ordered.length - 1 && !ordered[turns].circle && off(ordered[turns]) <= 2 * farthest) farthest = Math.max(farthest, off(ordered[turns++]));
             // The circle the rope is wound round: on the axle beside the last wound point, as far out
             // as that point, about the axle the way the rope leaves it there (as drumAt has it).
             const leave = ordered[turns - 1].center;

@@ -32,4 +32,20 @@ describe("a rope's drum at its far end", () => {
     expect(boom.end.body).toBe(mech.bodyOf[746]);
     expect(boom.pieces).toBeUndefined();
   });
+  // Its rope is tied on the drum with a knot, then wound in four layers (10.5 to 19.5 LDU out) by
+  // 170 plain points; three circles follow, at the boom's tip and the hook's block. It leaves the
+  // drum from the outermost layer.
+  const mobile = 'omr/42108-1 Mobile Crane.mpd';
+  it.skipIf(!existsSync(mobile))("winds the 42108 Mobile Crane's rope on its drum from the outermost of its four layers", async () => {
+    const { mech } = await loadModel(mobile, true);
+    expect(mech.strings.length).toBe(1);
+    const [rope] = mech.strings;
+    expect(rope.drum?.body).toBe(mech.bodyOf[540]);
+    expect(rope.path.points.length).toBe(21);
+    expect(rope.path.points[0].radius).toBeCloseTo(19.5, 1);
+    expect(rope.hook?.body).toBe(mech.bodyOf[1034]);
+    expect(rope.end.body).toBe(mech.bodyOf[959]);
+    expect(rope.pulleys.length).toBe(3);
+    expect(rope.pieces?.[0].points.length).toBe(191);
+  });
 });
