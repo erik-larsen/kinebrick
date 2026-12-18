@@ -1,0 +1,115 @@
+{
+ "set": "8848-1",
+ "model": "models/8848-Power Truck.mpd",
+ "bodies": 43,
+ "parts": 396,
+ "counts": {
+  "falls": 2,
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4
+ },
+ "falls": [
+  {
+   "key": "falls: p141 3705 on p141 3705 in p139 3700",
+   "kind": "falls",
+   "parts": [
+    "p141 3705",
+    "p142 4273a",
+    "p143 4273a"
+   ],
+   "partCount": 20,
+   "bodies": 4,
+   "joint": {
+    "kind": "revolute",
+    "part": "p141 3705",
+    "on": "p139 3700"
+   },
+   "way": [
+    0,
+    0.97,
+    -0.24
+   ],
+   "rate": 0.15,
+   "travel": 8,
+   "drop": 1.2,
+   "turned": 3,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?model=8848-Power+Truck&show=141,142,143,144,145,146,147,148,149,150,151,152,155,156,157,158,240,239,153,154&autospin=141,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p154 3704 and hole of p247 4273a lie the same way, 1.5 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  },
+  {
+   "key": "falls: p359 3034 on p188 3651 in p53 3673",
+   "kind": "falls",
+   "parts": [
+    "p359 3034",
+    "p360 3894",
+    "p361 3894"
+   ],
+   "partCount": 34,
+   "bodies": 7,
+   "joint": {
+    "kind": "revolute",
+    "part": "p188 3651",
+    "on": "p53 3673"
+   },
+   "way": [
+    0,
+    0.67,
+    -0.74
+   ],
+   "rate": 0.47,
+   "travel": 8,
+   "drop": 3.77,
+   "turned": 2.5,
+   "asOne": 2,
+   "stopped": null,
+   "link": "http://localhost:5174/?model=8848-Power+Truck&show=359,360,361,362,363,364,365,366,367,368,369,372,373,374,375,376,377,378,379,370,371,188,191,193,385,189,190,192,383,384,380,381,382,250&autospin=188,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p245 3705 and hole of p250 3651 lie the same way, 2.2 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  },
+  {
+   "key": "settles: p241 3705 on p241 3705 in p248 3700",
+   "kind": "settles",
+   "parts": [
+    "p241 3705",
+    "p242 3648a",
+    "p243 4265a"
+   ],
+   "partCount": 7,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p241 3705",
+    "on": "p248 3700"
+   },
+   "way": [
+    0,
+    0.98,
+    0.18
+   ],
+   "rate": 0.06,
+   "travel": 3,
+   "drop": 0.18,
+   "turned": 0.5,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p247 4273a and p153 3651"
+   },
+   "link": "http://localhost:5174/?model=8848-Power+Truck&show=241,242,243,244,245,246,247&autospin=241,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p154 3704 and hole of p247 4273a lie the same way, 1.5 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  }
+ ],
+ "apart": []
+}

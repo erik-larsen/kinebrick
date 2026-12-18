@@ -1,0 +1,127 @@
+{
+ "set": "42070-1",
+ "model": "omr/42070-1 6x6 All Terrain Tow Truck.mpd",
+ "bodies": 299,
+ "parts": 2406,
+ "counts": {
+  "slight": 12,
+  "loose": 2,
+  "settles": 2,
+  "falls": 1
+ },
+ "holds": {
+  "tread on the ground": 6,
+  "spring": 4,
+  "motor": 2,
+  "stiff joint": 4,
+  "selector's catch": 2,
+  "worm": 1,
+  "screw": 4,
+  "pin with friction read as free": 157,
+  "universal joint's middle": 2,
+  "coupling's middle": 2
+ },
+ "falls": [
+  {
+   "key": "settles: p529 32062 on p529 32062 in p523 92908",
+   "kind": "settles",
+   "parts": [
+    "p529 32062",
+    "p530 92907"
+   ],
+   "partCount": 2,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p529 32062",
+    "on": "p523 92908"
+   },
+   "way": [
+    0.72,
+    0.69,
+    0
+   ],
+   "rate": 0.19,
+   "travel": 6,
+   "drop": 1.21,
+   "turned": 7.1,
+   "asOne": 1,
+   "stopped": {
+    "after": 7,
+    "by": "p524 92909 and p530 92907"
+   },
+   "link": "http://localhost:5174/?file=omr/42070-1+6x6+All+Terrain+Tow+Truck.mpd&show=529,530&autospin=529,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "settles: p547 32062 on p547 32062 in p541 92908",
+   "kind": "settles",
+   "parts": [
+    "p547 32062",
+    "p548 92907"
+   ],
+   "partCount": 2,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p547 32062",
+    "on": "p541 92908"
+   },
+   "way": [
+    -0.72,
+    0.69,
+    0
+   ],
+   "rate": 0.19,
+   "travel": 6,
+   "drop": 1.21,
+   "turned": 7.1,
+   "asOne": 1,
+   "stopped": {
+    "after": 7,
+    "by": "p542 92909 and p548 92907"
+   },
+   "link": "http://localhost:5174/?file=omr/42070-1+6x6+All+Terrain+Tow+Truck.mpd&show=547,548&autospin=547,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "falls: p1226 4519 on p1226 4519 in p1225 32526",
+   "kind": "falls",
+   "parts": [
+    "p1226 4519",
+    "p1227 32034",
+    "p1228 4519"
+   ],
+   "partCount": 73,
+   "bodies": 8,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1226 4519",
+    "on": "p1225 32526"
+   },
+   "way": [
+    0,
+    0.48,
+    -0.87
+   ],
+   "rate": 0.2,
+   "travel": 8,
+   "drop": 1.61,
+   "turned": 1.7,
+   "asOne": 6,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42070-1+6x6+All+Terrain+Tow+Truck.mpd&show=1226,1227,1228,2011,2012,2014,2016,2023,2025,2027,2030,2033,2034,2035,2036,2037,2038,2039,2040,2041,2042,2043,2044,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063,2064,2065,2066,2067,2074,2075,2076,2077,2078,2079,2080,2013,2015,2017,2024,2026,2029,2031,2032,2018,2028,2019,2020,2045,2046,2047,2048,2068,2069,2070,2071,2021,2022,2049,2050,2072,2073&autospin=1226,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (73 parts in 8 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": []
+}

@@ -104,6 +104,14 @@ const LIFT = 0.05;
 // How far a steered tyre's contact may be from the upright axis it steers on, and still pivot on
 // the ground about it (see steeringPivot): a stud.
 const PIVOT_REACH = 20;
+// How far above the ground a tyre may hang, once its model has settled onto its footing, and still bear
+// as if on it (see bearHangingTyres): a tyre drawn as built, which the real model's play brings down.
+const HANGING_BEARS = 20;
+// How far behind (or ahead of) the upright joint it turns on a tyre's contact may lie, along the way it
+// rolls, before a parked motion that moves it sideways is judged for its scrub (see Slip.far): a nose
+// wheel's castor (the 42020's trails 20 LDU), not a towed unit swinging on its hitch (the 42106's
+// trailer, 360 LDU) or an articulated frame (60 LDU and more).
+const PARKED_REACH = 30;
 // How far loop closing may move any joint from where a step's motion had it going, as a
 // fraction of the step's largest joint turn, before the step counts as past a dead point (see
 // turnJoint). Steps short of one need a few percent at most.
@@ -486,6 +494,9 @@ export interface Slip<R = Row> {
   travel: R[]; // how fast each tyre's hub travels along the way it rolls
   lift: R[]; // how fast each tyre's contact point rises or sinks
   rise: R[]; // how fast the frame rises or sinks over each tyre's hub, on its suspension
+  // For each of `sideways`, whether its tyre is far: in the model that stands still for the parked
+  // motions (see freeMotionsApart), on an upright joint whose axis it trails by more than PARKED_REACH.
+  far?: boolean[];
 }
 
 // What a search for a turn's motion depends on besides the mechanism (see Kinematics.searchInputs).
@@ -567,6 +578,8 @@ export class Kinematics {
   // front wheels turned alike, say) roll at a bigger steering angle; but too much would let a
   // car with no steering at all turn, its tyres scrubbing round.
   scrub = DEFAULT_SCRUB;
+  // See PARKED_REACH (for tyres.ts).
+  readonly parkedReach = PARKED_REACH;
   // Its switches (see Options): those of experiments when it was made, unless it was given others.
   options: Options;
 
@@ -736,6 +749,7 @@ export class Kinematics {
     this.findMounts();
     this.reset();
     this.settleFooting();
+    this.bearHangingTyres();
     // With centres (see onAxis), where each tyre touches the ground at the start is where it
     // touches with its centre on its axle's axis, so that settling doesn't move the car at once.
     if (this.options.centres) {
@@ -1104,6 +1118,50 @@ export class Kinematics {
   // a wheelie) is drawn standing on both, as the built model rests; the 42022 Hot Rod, on one rear
   // tyre (its others drawn 8 and 28 LDU up), tips onto its other rear tyre, then nose down onto
   // its fronts. The pose it settles in is where it starts, and where reset puts it.
+  // A tyre that still hangs above the ground once its model has settled onto its footing (see
+  // settleFooting), within HANGING_BEARS, on a body that has no complete footing of its own on the
+  // tyres it carries, bears as if it were on the ground: it gets a contact at its own lowest point,
+  // held at that height as every contact is (see contactHeights), with the rows a ground tyre has, in a
+  // drag that rolls the model (see bearsNow).
+  // Nothing is moved or drawn differently, and its rolling radius stays its own. The orchestrator's
+  // rule of 2026-12-17: the 8063 Tractor's front tyres (45982, radius 102.3) hang 16 LDU because its
+  // rear tyres (54120) are 118.4 on axles at the same height, as the booklet builds it, and the real
+  // tractor stands nose-down on all four, its hitch's pins taking the slack. Hanging, the tractor
+  // stood on its rear axle and the trailer's hitch and turned about the hitch: a ground wheel turned
+  // once turned it 60.7 degrees, its trailer's tyres scrubbing 955 LDU (5.7 degrees and 100 LDU
+  // bearing). The 42060 Roadwork Crew, standing on its arm's two small wheels with its own four 4 LDU
+  // up, and the 42044 Display Team Jet, its nose wheel 1.2 LDU up, tipped over when pushed (42.3 and
+  // 145.8 degrees, in Node; straight on, bearing). Only where the body carrying the tyre (the body its
+  // own turns on) lacks a complete footing on the tyres it carries: the 42114's rear unit stands on
+  // three of its four, the fourth 1.9 LDU up, and bearing too it jammed the unit (its push went 5 of
+  // 300 LDU). Not a track (its run's ends hang by design), and whatever settleFooting's bears test
+  // says: that test asks whether the model may be tipped onto a tyre, and this moves nothing (the
+  // 42044's nose tyre, which it says can't bear, is what stops the tip). Reach as built: 9 tyres of the
+  // 8063, 42060, 42044 and 9397 (npx tsx scripts/hanging-tyres.ts).
+  private bearHangingTyres() {
+    if (this.options.lifted) return;
+    const added: number[] = [];
+    const carrierOf = (k: number) => this.parentLink(this.mech.treads[k].body)?.parent ?? this.mech.treads[k].body;
+    this.mech.treads.forEach((t, i) => {
+      if (t.fixed || t.track !== undefined || this.contactTreads.includes(i)) return;
+      const ground = this.frameGrounds.get(this.frameOf[t.body]);
+      const p = this.contactPoint(i);
+      if (ground === undefined || !p) return;
+      const gap = ground - p.y; // LDraw's y points down
+      if (gap <= 0 || gap > HANGING_BEARS) return;
+      const carrier = carrierOf(i);
+      const carried = this.mech.treads.map((_, k) => k).filter((k) => carrierOf(k) === carrier);
+      const at = carried.filter((k) => this.contactTreads.includes(k) && !added.includes(k)).map((k) => this.contactPoint(k)).filter((q): q is Vector3 => q !== null);
+      if (at.length >= 3 && this.footingComplete(carried, at)) return;
+      this.contactHeights[i] = p.y;
+      this.contactTreads.push(i);
+      added.push(i);
+    });
+    this.hangingBears = added;
+  }
+  // The treads bearHangingTyres made contacts of.
+  hangingBears: number[] = [];
+
   private settleFooting() {
     if (this.options.lifted) return;
     const built = this.poses.map((pose) => pose.clone());
@@ -1698,6 +1756,55 @@ export class Kinematics {
     return null;
   }
 
+
+  // Whether the drag works `joint`, on which `body` turns: turns it, grabs that body, or drives the joint's
+  // bodies through gears. A far tyre on that joint (see Slip.far) is then swung by the control, as the
+  // function asks, not dragged sideways by a roll: the 42106's and 42060's trailers swung on their hitches,
+  // and the 42080's front unit steered on its turntable by its gear, which with their tyres judged far could
+  // only roll and stood still (the 42080's function 5 works to no).
+  // Whether the drag rolls the model on its tyres: it turns a wheel on the ground, or drives one through
+  // gears (a motor, a drive shaft), or turns no joint (a push of the body the model stands on, see
+  // holdWhatTheDragDoesntNeed). Far tyres (see Slip.far) are judged only then: there the tyres' rolling is
+  // what the drag is about. A drag that rolls nothing (a lever, a knob) and still moves the model on
+  // its tyres does so only as least motion's last choice, and the far tyres made that choice a roll: the
+  // 42049 Mining Loader's lever, pushed, swung its front unit on its pivot, the front tyres rolling
+  // round, which turned the drive shaft through the pivot and the engine with it, 0.73 radian for each
+  // LDU pushed, and it didn't come back (6.36 to 12.6 degrees, its crankshaft astray; gate 752).
+  dragRolls(): boolean {
+    const t = this.drag.turning;
+    if (!t) return true;
+    if (this.rollsAsked?.drag === this.drag && this.rollsAsked.turning === t) return this.rollsAsked.rolls;
+    // The bodies that roll on the ground: a tyre's on it that isn't fixed to what carries it, or a
+    // wheel's of a track whose run is on it. Turned or driven, not only carried: the 42044's landing gear
+    // crank drives the leg its nose wheel turns on, which rolls nothing, and the 42078's trailer gear
+    // turns on a frame whose fixed treads roll nothing either.
+    const onGround = new Set(this.contactTreads.flatMap((i) => (this.mech.treads[i].track === undefined ? [] : [this.mech.treads[i].track])));
+    const rollers = new Set(this.mech.treads.flatMap((tr, i) => ((this.contactTreads.includes(i) && !tr.fixed) || (tr.track !== undefined && onGround.has(tr.track)) ? [tr.body] : [])));
+    const rolls = [...this.gearedTo(t.grabbed, true)].some((b) => rollers.has(b));
+    this.rollsAsked = { drag: this.drag, turning: t, rolls };
+    return rolls;
+  }
+  // The last drag dragRolls answered for, and its answer.
+  private rollsAsked: { drag: Drag; turning: { grabbed: number; joint: number }; rolls: boolean } | null = null;
+
+  // Whether contact `i` bears: every contact does, but a hanging tyre's (see bearHangingTyres) only in a
+  // drag that rolls the model (see dragRolls). In any other drag it hangs as built, as it did before the
+  // rule: bearing, it was rolled along the ground by what carries it, and didn't roll back to where it
+  // was, the 42044 Display Team Jet's nose wheel (p106) 5.24 degrees round after its landing gear was
+  // let down and up again, and the 42060 Roadwork Crew's wheel p200 astray after its arm's turn (gate 752).
+  bearsNow(i: number): boolean {
+    return !this.hangingBears.includes(i) || this.dragRolls();
+  }
+
+  dragWorks(joint: number, body: number): boolean {
+    const t = this.drag.turning;
+    if (!t) return false;
+    if (t.joint === joint || t.grabbed === body) return true;
+    const j = this.mech.joints[joint];
+    const geared = this.gearedTo(t.grabbed, true);
+    geared.delete(t.grabbed);
+    return geared.has(j.bodyA) || geared.has(j.bodyB);
+  }
 
   // Whether the drag works the car's steering, or rolls it: the part grabbed is one of its
   // steering bodies (see steeringBodies), or turns one through gears, or carries a tyre. Only then
@@ -3600,7 +3707,7 @@ export class Kinematics {
     // round on them, its drive train held, where rolling straight would turn it. Without the twist, the 42094
     // Tracked Loader's sprocket drag held its other track's road wheel axle (p1204), which turns as that track
     // rolls, and so turned on the spot about that track.
-    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 7);
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 8);
     const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
     if (!z) return [];
     const c = Math.abs(rate(z));
@@ -4654,6 +4761,7 @@ export class Kinematics {
     this.leastScrub = 0;
     this.slipRows = [];
     const [sideways, travel, lift, rise] = [slip.sideways, slip.travel, slip.lift, slip.rise].map((r) => inBasis(r, basis));
+    const far = sideways.filter((_, i) => slip.far?.[i]);
     // Whether anything stands on the ground with slip: every tread on the ground, tyre or track, has a
     // row for its lift, where a tyre has one for scrubbing sideways and a track one for its middle's
     // (see tyres). Asked of the sideways rows, when a track's were its average kept exactly, a model
@@ -4700,12 +4808,12 @@ export class Kinematics {
     }
     const raw: Partial<NullSpaces> = {};
     if (free.length === 0) {
-      const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw);
+      const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw, far);
       if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
       return out;
     }
     const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
-    const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw);
+    const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw, on(far));
     if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
     const back = (z: number[]) => {
       const out = new Array(q).fill(0);
@@ -4833,7 +4941,7 @@ export class Kinematics {
   // the springs and the frame kept still, in those coordinates.
   // `known`: the three null spaces below, worked out already (see grownNull); `raw` is given them as
   // used, for nullKept.
-  private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}): [number[][], number[][]] {
+  private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}, far: number[][] = []): [number[][], number[][]] {
     const motions = known ? known.motions : orthonormalize(nullSpace(rows, q));
     raw.motions = motions;
     raw.onSprings = raw.parked = motions;
@@ -4846,7 +4954,19 @@ export class Kinematics {
     const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
     raw.onSprings = onSprings;
     raw.parked = parked;
-    const keptParked = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    const keptLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    // And of those, exactly the ones that move no far tyre sideways (see Slip.far): a parked car is
+    // steered about its kingpins, its contacts carried round them, but a trailer swinging on its hitch
+    // while the truck stands drags its tyres sideways, which their grip doesn't let it do. Kept, it
+    // joined the truck's roll (see the joined motions below), and the least motion took the swing to
+    // keep the hitch still: the 42106's towed unit, drawn at 30 degrees, was dragged rigidly behind
+    // the truck, its tyres scrubbing 107 LDU sideways over a wheel's turn and the truck turning 5
+    // degrees; the 8063's trailer, its tractor turning 60.7 degrees and its tyres scrubbing 955 LDU;
+    // the 42080's push stopped at 270 of 300 LDU. Left out, the swing is judged with the roll, as
+    // rolling is: the trailer follows its hitch as it rolls, and none of them scrubs.
+    const keptParked = far.length && keptLift.length
+      ? orthonormalize(nullSpace(far.map((row) => keptLift.map((m) => row.reduce((sum, x, i) => sum + x * m[i], 0))), keptLift.length).map((y) => combine(keptLift, y)))
+      : keptLift;
     // The rest of the motions, with the parked ones taken out, judged as rolling. Taking them
     // out first keeps the two sets apart: joined afterwards, a rolling motion that's nearly a
     // parked one would leave a sliver that, scaled up, is a bogus motion (lifting the car).
@@ -7371,7 +7491,14 @@ export class Kinematics {
       const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
       return speeds.map((v) => v - mean);
     });
-    return [{ cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    // First, every other model in the file kept where it stands: one the drag isn't joined to doesn't move
+    // with it (each frame is a model of its own, see frames). Measured against the frame, as the tiers
+    // below are, a model rolled along with the dragged one at no cost: the 42062 Container Yard's second
+    // vehicle, its wheels across the truck's, was carried 36.7 of the truck's 38 LDU, sliding sideways.
+    const ownFrame = this.frameOf[this.mech.joints[joint].bodyA];
+    const others = this.frames.filter((f) => f !== ownFrame);
+    const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
+    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // For each track with two or more contacts on the ground, each contact's sideways speed as a row in
@@ -7533,7 +7660,7 @@ export class Kinematics {
 
   // Settles one model on its own tyres (see settle and frames), moving only the roots in it.
   private settleFrame(f: number) {
-    const contacts = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+    const contacts = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f && this.bearsNow(i));
     if (contacts.length < 3 || this.fixedBody === f || this.stillFrames.has(f) || this.frozen.has(f) || this.drag.held.has(f)) return;
     for (let round = 0; round < 3; round++) {
       // For each tyre, how its contact point would rise or sink (LDraw y) for each of: the

@@ -1,0 +1,86 @@
+{
+ "set": "8865-1",
+ "model": "models/8865-Test Car.mpd",
+ "bodies": 126,
+ "parts": 930,
+ "counts": {
+  "settles": 1,
+  "geared": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "spring": 14,
+  "universal joint's middle": 6,
+  "coupling's middle": 7
+ },
+ "falls": [
+  {
+   "key": "settles: p117 3651 on p117 3651 in p114 3708",
+   "kind": "settles",
+   "parts": [
+    "p117 3651",
+    "p128 4519",
+    "p129 4589"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p117 3651",
+    "on": "p114 3708"
+   },
+   "way": [
+    0.77,
+    0.64,
+    0.01
+   ],
+   "rate": 0.23,
+   "travel": 6,
+   "drop": 1.46,
+   "turned": 3.6,
+   "asOne": 1,
+   "stopped": {
+    "after": 7,
+    "by": "p128 4519 and p256 3894"
+   },
+   "link": "http://localhost:5174/?model=8865-Test+Car&show=117,128,129&autospin=117,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "geared: p402 3651 on p402 3651 in p400 3707",
+   "kind": "geared",
+   "parts": [
+    "p402 3651",
+    "p404 3704",
+    "p405 4589"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p402 3651",
+    "on": "p400 3707"
+   },
+   "way": [
+    -0.91,
+    0.42,
+    0.01
+   ],
+   "rate": 0.15,
+   "travel": 3,
+   "drop": 0.47,
+   "turned": 2.4,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p404 3704 and p452 3070bp03"
+   },
+   "link": "http://localhost:5174/?model=8865-Test+Car&show=402,404,405&autospin=402,paused"
+  }
+ ]
+}

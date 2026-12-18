@@ -12,7 +12,10 @@ import { pointDirections } from '../src/push.ts';
 // pointer's path from the turntable, which turned the steering and the front wheels with it, and the
 // arm listed to stay moved 2.8 LDU. With the rule, every pivot the arm hangs from stays where it is.
 // Pushed sideways, across the bucket's travel, the bucket's own motion can't go the pointer's way, so
-// the push moves the pivots as before: a crane's boom pushed sideways still slews.
+// the push moves the pivots as before: a crane's boom pushed sideways still slews. The model is lifted:
+// on the ground the turntable swings the loader's front unit, whose two tyres trail it by 80 LDU, so
+// the far tyre rule (see Slip.far in tyres.ts) keeps it still under any push that doesn't work it,
+// and the rule tested here would have no pivot to hold.
 describe('the push-still rule', () => {
   const backhoe = 'omr/42004-1 Mini Backhoe.mpd';
   const part = 227;
@@ -21,7 +24,7 @@ describe('the push-still rule', () => {
   // how far each joint on the part's path to the root turned, the part's own joint first.
   const pushed = async (still: boolean, way: (along: Vector3, across: Vector3) => Vector3) => {
     const loaded = await loadModel(backhoe, true);
-    const kin = new Kinematics(loaded.mech);
+    const kin = new Kinematics(loaded.mech, { lifted: true });
     kin.scrub = loaded.kin.scrub;
     const body = loaded.mech.bodyOf[part];
     const path: number[] = [];
