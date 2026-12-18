@@ -1,0 +1,110 @@
+{
+  "set": "42060-1",
+  "commit": "8ee0019dd",
+  "date": "2026-12-18T11:55:59.754Z",
+  "load": 1.5,
+  "model": "42060-1 Roadwork Crew",
+  "opened": "file",
+  "loadSeconds": 0.6,
+  "ground": {
+    "wheels": [
+      226,
+      227,
+      195,
+      197,
+      199,
+      201
+    ],
+    "radius": 38,
+    "least": 238.8,
+    "standingPart": 0,
+    "notMeasured": 48
+  },
+  "push": {
+    "part": 193,
+    "way": 1,
+    "strokeLdu": 477.5,
+    "caughtUp": true,
+    "travel": 742.2,
+    "least": 238.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [],
+    "back": {
+      "part": 193,
+      "way": -1,
+      "strokeLdu": 477.5,
+      "caughtUp": true,
+      "travel": 20.8,
+      "least": 238.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": [
+        "p202 41239.dat / p304 48989.dat ×119"
+      ]
+    }
+  },
+  "wheel": {
+    "part": 226,
+    "wheelTurned": 13.3,
+    "caughtUp": true,
+    "travel": 292.4,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 226,
+    "started": true,
+    "seconds": 7.8,
+    "travel": 252.2,
+    "least": 238.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Crank and link: tipper",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
+    },
+    {
+      "name": "Free wheels",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
+    },
+    {
+      "name": "Hinge: trailer hitch",
+      "drives": true,
+      "seconds": 60.2,
+      "passes": false,
+      "why": "no ground tread found again"
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
+    },
+    {
+      "name": "Posable joint: bucket",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 8ee0019dd"
+    }
+  ],
+  "seconds": 85.1,
+  "passes": false,
+  "fails": [
+    "push",
+    "row: Hinge: trailer hitch"
+  ]
+}

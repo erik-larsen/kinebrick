@@ -10,8 +10,9 @@ import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 // of the model, where by whole chains it was 424 of 451 columns; and the turn ends where the same
 // turn in full ends, within the set's second-order closing. Its front wheel, which doesn't touch the
 // ground, goes on a set of its own when the frame clause is left out (wsFrame 'none'), and ends where
-// it ends in full. That wheel is a lone joint (decision 632): tested here with the lone set off, as
-// the set a full step makes, and with it on, on its lone set from the grab.
+// it ends in full. That wheel was a lone joint (decision 632); since the hanging tyre rule (see
+// bearHangingTyres) its tyre, drawn 4.7 LDU above the ground, bears on it, so it is no lone joint any
+// more, and with the lone set on it still ends where it ends in full (lone joints: lone-joint.test.ts).
 describe('the working set where the frame moves', () => {
   const truck = 'omr/9397-1 Logging Truck.mpd';
   const turned = async (part: number, options: Partial<Options>) => {
@@ -41,7 +42,7 @@ describe('the working set where the frame moves', () => {
     expect(set.small).toBeGreaterThan(5);
     expect(apart(set.poses, full.poses)).toBeLessThan(1e-9);
     const lone = await turned(1448, { wsFrame: 'none' });
-    expect(lone.lone).toBe(true);
+    expect(lone.lone).toBe(false);
     expect(lone.went).toBeCloseTo(full.went, 12);
     expect(apart(lone.poses, full.poses)).toBeLessThan(1e-9);
   }, 300_000);
@@ -88,8 +89,9 @@ describe('a push on the working set', () => {
 // A step's motion searched on the wide set (decision 403). The 42004 Mini Backhoe Loader's front
 // wheel, turned 1.5 radians: the rear wheels roll at -1.000 of it in full, with the free-parts rule
 // in "wheels" (the default since decision 479): all four tyres on the ground are 54 LDU, so rolling
-// straight is -1.000. With the rule off they roll at -1.106, the model swinging a little as it rolls;
-// kept pinned below, so the switch stays tested (decision 480). Searched on the set alone (W and a
+// straight is -1.000. With the rule off they rolled at -1.106, the model swinging a little as it rolls
+// (decision 480); since the far tyre rule (see Slip.far in tyres.ts) the front unit's tyres, 80 LDU
+// ahead of the turntable it swings on, keep that swing out, and they roll at -1.000 with it off too. Searched on the set alone (W and a
 // ring of one joint), they turned at -1.007 with the rule off and the model ended 18.5 LDU from where
 // full has it; searched on W and the whole-chain ring, it ends where full does.
 describe("the working set's wide search", () => {
@@ -111,7 +113,7 @@ describe("the working set's wide search", () => {
     expect(set.small).toBeGreaterThan(5);
     expect(full.rear / full.went).toBeCloseTo(-1.0, 3);
     const off = await rolled(false, 'off');
-    expect(off.rear / off.went).toBeCloseTo(-1.106, 3);
+    expect(off.rear / off.went).toBeCloseTo(-1.0, 3);
     expect(set.rear).toBeCloseTo(full.rear, 9);
     const apart = Math.max(...set.poses.map((x, i) => Math.abs(x - full.poses[i])));
     expect(apart).toBeLessThan(1e-9);

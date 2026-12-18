@@ -1,0 +1,112 @@
+{
+  "set": "9391-1",
+  "commit": "d58645d54",
+  "date": "2026-12-18T08:44:00.357Z",
+  "load": 3.1,
+  "model": "9391-1 Crawler Crane (Tracked Crane)",
+  "opened": "model",
+  "loadSeconds": 0.5,
+  "ground": {
+    "wheels": [
+      7,
+      6,
+      20,
+      19,
+      863
+    ],
+    "radius": 22.9,
+    "least": 144,
+    "standingPart": 5,
+    "notMeasured": 68
+  },
+  "push": {
+    "part": 857,
+    "way": 1,
+    "strokeLdu": 288,
+    "caughtUp": true,
+    "travel": 216.9,
+    "least": 144,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [],
+    "back": {
+      "part": 857,
+      "way": -1,
+      "strokeLdu": 288,
+      "caughtUp": true,
+      "travel": 64.3,
+      "least": 144,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": false,
+      "stops": []
+    }
+  },
+  "wheel": {
+    "part": 860,
+    "wheelTurned": 19.7,
+    "caughtUp": true,
+    "travel": 412.5,
+    "least": 131.6,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 860,
+    "started": true,
+    "seconds": 5.2,
+    "travel": 160,
+    "least": 144,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "rows": [
+    {
+      "name": "Turntable",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Winch: hook",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 6,
+      "rolled": 83,
+      "halfTurn": 72,
+      "travel": 83,
+      "least": 62.3,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    }
+  ],
+  "seconds": 25.7,
+  "passes": false,
+  "fails": [
+    "push"
+  ]
+}

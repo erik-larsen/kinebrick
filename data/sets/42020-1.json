@@ -52,7 +52,7 @@
       {
         "does": "The nose wheels' strut turns on a vertical axle, so the front wheels castor.",
         "mechanisms": [
-          "free-wheels: castor"
+          "hinge: castor"
         ],
         "source": "inferred: the strut (step 24's subassembly) sits on an upright axle in two bushes; the book draws no arrow for it",
         "control": "p83 87083",
@@ -63,7 +63,12 @@
         "stays": [
           "p52 42610",
           "p55 42610"
-        ]
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-15",
+          "words": "decision 747: the kind is a hinge, the strut swivelling on its upright axle, where before a free-wheels kind. The rolling of the four wheels is function 2; this function is the swivel, which no ground wheel's rolling proves, so the locomotion test names its row and does not hold it to rolling. The solver owner proposed it; I read the entry."
+        }
       },
       {
         "does": "The small bent liftarm with two half-beams under the tail hangs on a pin and swings.",
@@ -81,10 +86,10 @@
     ]
   },
   "generated": {
-    "commit": "272059e6c",
+    "commit": "d0e851048",
     "freeParts": "wheels",
-    "date": "2026-12-13",
-    "seconds": 2,
+    "date": "2026-12-18",
+    "seconds": 3,
     "counts": {
       "works": 4,
       "pivoted": 1
@@ -443,16 +448,16 @@
             0.5
           ]
         ],
-        "seconds": 0
+        "seconds": 0.1
       }
     ],
-    "peak": 331,
+    "peak": 337,
     "replay": {
-      "code": "297dc026f62fdfec7c726601e977b66dfa46f559c9c064ad5841444947b48c9a",
+      "code": "e3e495d0e77e4aceda1f08a7bb584ac585be7e9f50a8ae780a25c157e3d4cc7a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b6a1ad118854450371fbdee23a25c852381c3da1aad1fecc0aa8a0a8d80ebbe0"
+      "readings": "16c18d61ae873104f040072eed544fefddeea168508b8dc8b01054a0f6b3fd15"
     }
   }
 }

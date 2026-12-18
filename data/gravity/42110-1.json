@@ -1,0 +1,185 @@
+{
+ "set": "42110-1",
+ "model": "omr/42110-1 Land Rover Defender.mpd",
+ "bodies": 282,
+ "parts": 2633,
+ "counts": {
+  "settles": 4,
+  "band or hose": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "spring": 8,
+  "selector's catch": 2,
+  "pin with friction read as free": 117,
+  "universal joint's middle": 10,
+  "coupling's middle": 12
+ },
+ "falls": [
+  {
+   "key": "settles: p436 62520 on nothing",
+   "kind": "settles",
+   "parts": [
+    "p436 62520",
+    "p438 62519",
+    "p443 4519"
+   ],
+   "partCount": 5,
+   "bodies": 1,
+   "joint": null,
+   "way": [
+    -0.21,
+    0.98,
+    0
+   ],
+   "rate": 0.41,
+   "travel": 2,
+   "drop": 0.83,
+   "turned": 0,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p513 32494 and p509 42110 - 23801"
+   },
+   "link": "http://localhost:5174/?file=omr/42110-1+Land+Rover+Defender.mpd&show=436,438,443,444,513&autospin=436,paused",
+   "sort": {
+    "as": "script limit",
+    "why": "a half shaft held at one end by a universal joint; the ball at its other end sits in a socket that the reading ties in no joint"
+   }
+  },
+  {
+   "key": "settles: p440 62520 on nothing",
+   "kind": "settles",
+   "parts": [
+    "p440 62520",
+    "p442 4519",
+    "p445 3713"
+   ],
+   "partCount": 4,
+   "bodies": 1,
+   "joint": null,
+   "way": [
+    0.21,
+    0.98,
+    0
+   ],
+   "rate": 0.44,
+   "travel": 2,
+   "drop": 0.87,
+   "turned": 0,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p520 32494 and p516 42110 - 23801"
+   },
+   "link": "http://localhost:5174/?file=omr/42110-1+Land+Rover+Defender.mpd&show=440,442,445,520&autospin=440,paused",
+   "sort": {
+    "as": "script limit",
+    "why": "a half shaft held at one end by a universal joint; the ball at its other end sits in a socket that the reading ties in no joint"
+   }
+  },
+  {
+   "key": "settles: p2294 40490 on p2294 40490 in p2293 3673",
+   "kind": "settles",
+   "parts": [
+    "p2294 40490",
+    "p2295 4274",
+    "p2296 4274"
+   ],
+   "partCount": 8,
+   "bodies": 4,
+   "joint": {
+    "kind": "revolute",
+    "part": "p2294 40490",
+    "on": "p2293 3673"
+   },
+   "way": [
+    0,
+    0.65,
+    0.76
+   ],
+   "rate": 0.38,
+   "travel": 5,
+   "drop": 1.94,
+   "turned": 1.4,
+   "asOne": 3,
+   "stopped": {
+    "after": 6,
+    "by": "p1410 32009 and p1795 32523"
+   },
+   "link": "http://localhost:5174/?file=omr/42110-1+Land+Rover+Defender.mpd&show=2294,2295,2296,2297,1794,1795,1796,1801&autospin=2294,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p1794 3673 and hole of p1413 32316 lie the same way, 1.0 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  },
+  {
+   "key": "settles: p2355 40490 on p2355 40490 in p2354 3673",
+   "kind": "settles",
+   "parts": [
+    "p2355 40490",
+    "p2356 4274",
+    "p2357 4274"
+   ],
+   "partCount": 8,
+   "bodies": 4,
+   "joint": {
+    "kind": "revolute",
+    "part": "p2355 40490",
+    "on": "p2354 3673"
+   },
+   "way": [
+    0,
+    0.65,
+    0.76
+   ],
+   "rate": 0.38,
+   "travel": 5,
+   "drop": 1.94,
+   "turned": 1.4,
+   "asOne": 3,
+   "stopped": {
+    "after": 6,
+    "by": "p1366 32009 and p1798 32523"
+   },
+   "link": "http://localhost:5174/?file=omr/42110-1+Land+Rover+Defender.mpd&show=2355,2356,2357,2358,1797,1798,1799,1804&autospin=2355,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p1797 3673 and hole of p1369 32316 lie the same way, 1.0 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "band or hose: p1504 32065 on p1504 32065 in p1510 24316",
+   "kind": "band or hose",
+   "parts": [
+    "p1504 32065",
+    "p1505 4519",
+    "p1506 32062"
+   ],
+   "partCount": 13,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1504 32065",
+    "on": "p1510 24316"
+   },
+   "way": [
+    0.16,
+    0.99,
+    0
+   ],
+   "rate": 0.41,
+   "travel": 4,
+   "drop": 1.63,
+   "turned": 1.7,
+   "asOne": 1,
+   "stopped": {
+    "after": 5,
+    "by": "p1503 32184 and p1508 32063"
+   },
+   "link": "http://localhost:5174/?file=omr/42110-1+Land+Rover+Defender.mpd&show=1504,1505,1506,1507,1508,1509,1516,1517,1518,1519,1520,1521,1522&autospin=1504,paused"
+  }
+ ]
+}

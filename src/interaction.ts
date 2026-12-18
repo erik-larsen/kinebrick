@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { aimJoint, dragJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { aimJoint, dragJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, rollsAlong, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { carBody, trainOnTrack } from './track.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
@@ -1869,15 +1869,30 @@ export function setUpInteraction(s: InteractionSetup) {
       rewind?.();
       freedFor.add(part);
       s.freePins(pins);
-      if (pointerId !== undefined && pressing === pointerId && takeAgain(pointerId)) return;
+      if (pointerId !== undefined && pressing === pointerId && takeAgain(pointerId, part, at)) return;
       showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
     });
   }
 
+  // The way a model rolls, level (a unit vector, at right angles to its first ground tyre's axle), where
+  // `body` is the body it stands on and it stands on tyres or tracks, not lifted; else null.
+  function rollingWay(body: number): Vector3 | null {
+    if (!s.kin.contactTreads.length || s.kin.options.lifted || body !== s.kin.standingBody(0)) return null;
+    const tread = s.mech.treads[s.kin.contactTreads[0]];
+    const axis = tread.axis.clone().transformDirection(s.kin.poses[tread.body]);
+    const forward = new Vector3(0, 1, 0).cross(axis);
+    return forward.length() > 1e-6 ? forward.normalize() : null;
+  }
+
   // Takes the part under a press that is still down again, where the pointer now is, with the
-  // mechanism as it now stands: whether there was a part to take.
-  function takeAgain(pointerId: number) {
-    const pressed = hitAt(pressAt.x, pressAt.y);
+  // mechanism as it now stands: whether there was a part to take. Where the part first pressed and
+  // the point grabbed on it (`part`, `grab`, as built) are given, that part at that point, where it
+  // now is: the pointer has gone on while the pins were asked for, and may be off the model by then
+  // (the 42038's roll: its push waited for the search, the stroke went on, and when the pins
+  // answered, nothing of the model was under the pointer, so the roll ended there).
+  function takeAgain(pointerId: number, part?: number, grab?: Vector3) {
+    const body = part !== undefined ? s.mech.bodyOf[part] : -1;
+    const pressed = grab && body >= 0 ? { part: part!, point: grab.clone().applyMatrix4(s.kin.poses[body]) } : hitAt(pressAt.x, pressAt.y);
     if (!pressed) return false;
     showingMessage = false;
     hideLabel();
@@ -1927,7 +1942,12 @@ export function setUpInteraction(s: InteractionSetup) {
     const grabStart = hit.point.clone().applyMatrix4(s.kin.poses[body].clone().invert());
     // Turned like a knob, or pushed (see dragJoint).
     const link = s.kin.parentLink(body);
-    const joint = dragJoint(s.kin, body);
+    // But the body a model stands on, on the ground, is pushed where it can roll (see rollsAlong): an
+    // undercarriage on its turntable turned like a knob, so the 42006's, 8270's or 8837's tracks could
+    // not be pushed along at all (the locomotion gate, 2026-12-14).
+    const rollWay = rollingWay(body);
+    const pushedToRoll = rollWay !== null && rollsAlong(s.kin, body, hit.point.clone(), rollWay);
+    const joint = pushedToRoll ? -1 : dragJoint(s.kin, body);
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
@@ -1945,7 +1965,12 @@ export function setUpInteraction(s: InteractionSetup) {
     let wormLocked = false;
     // A part that hangs on a hinge whose hinge has no exact motion can't start a push where it
     // hangs: it's held, perhaps by friction pins, as the check has it (see Kinematics.hingeStuck).
-    const hingeStuck = d.joint < 0 && s.kin.hingeStuck(body, [grabStart]);
+    // Not the body a model stands on, where it can roll (see rollsAlong): pressed, it rolls the
+    // model, whatever hinge it hangs on. Taken for stuck on its hinge, the 8273's chassis waited for
+    // a search for pins, and a push in the meantime went nowhere (the locomotion gate, 2026-12-14).
+    const forwardNow = rollingWay(body);
+    const rolls = forwardNow !== null && rollsAlong(s.kin, body, grabPoint(d), forwardNow);
+    const hingeStuck = d.joint < 0 && !rolls && s.kin.hingeStuck(body, [grabStart]);
     // An exact motion only: play is the last resort, after friction pins (see below).
     const moves = () => (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
     let canMove = false;
@@ -1956,7 +1981,16 @@ export function setUpInteraction(s: InteractionSetup) {
           wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
         } else {
           const directions = grabDirections(d);
-          if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
+          // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
+          // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
+          // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
+          // point stayed, they were free, a share of each step's mix of free motions turned them, and
+          // over a stroke they drifted till two parts met (the locomotion gate of 2026-12-14: the
+          // 42050's steering knuckle 0.41 rad, the 42029's and 42000's suspension, 36 sets).
+          const forward = rollingWay(body);
+          const g = grabPoint(d);
+          if (directions > 0 && forward && rollsAlong(s.kin, body, g, forward)) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => rollsAlong(s.kin, body, grabPoint(d), forward));
+          else if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
         }
         canMove = moves();
         return canMove || wormLocked;

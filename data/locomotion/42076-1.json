@@ -1,0 +1,121 @@
+{
+  "set": "42076-1",
+  "commit": "d58645d54",
+  "date": "2026-12-18T08:09:20.338Z",
+  "load": 4.3,
+  "model": "42076-1 Hovercraft",
+  "opened": "file",
+  "loadSeconds": 1.1,
+  "ground": {
+    "wheels": [
+      196,
+      197,
+      33
+    ],
+    "radius": 38,
+    "least": 238.8,
+    "standingPart": 0,
+    "notMeasured": 130
+  },
+  "push": {
+    "part": 294,
+    "way": 1,
+    "strokeLdu": 477.5,
+    "caughtUp": true,
+    "travel": 411.1,
+    "least": 238.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": [],
+    "back": {
+      "part": 294,
+      "way": -1,
+      "strokeLdu": 477.5,
+      "caughtUp": true,
+      "travel": 544.1,
+      "least": 238.8,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "stops": []
+    }
+  },
+  "wheel": {
+    "part": 194,
+    "wheelTurned": 0,
+    "caughtUp": true,
+    "travel": 7.8,
+    "least": 138.2,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "p177 32123a.dat / p189 32449.dat ×20"
+    ]
+  },
+  "motor": {
+    "part": 194,
+    "started": true,
+    "seconds": 20.6,
+    "travel": 8.2,
+    "least": 238.8,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": false,
+    "stops": [
+      "p177 32123a.dat / p183 32449.dat ×52",
+      "p177 32123a.dat / p189 32449.dat ×49"
+    ]
+  },
+  "rows": [
+    {
+      "name": "Driven rotor: propellers",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 33,
+      "rolled": 129.7,
+      "halfTurn": 119.4,
+      "travel": 129.7,
+      "least": 97.3,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Swivelling axle steering: propeller pods and wheels",
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Linear actuator: ramp",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Free wheels",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    },
+    {
+      "name": "Free wheels: fans",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 875f1dbcd"
+    }
+  ],
+  "seconds": 50.8,
+  "passes": false,
+  "fails": [
+    "wheel",
+    "motor"
+  ]
+}

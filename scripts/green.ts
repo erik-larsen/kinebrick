@@ -2,7 +2,8 @@
 // every checked function works, its track (if any) is read as a track, and nothing it was seen to
 // do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load,
 // and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
-// decision 739).
+// decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
+// locomotion gate, Erik's word of 2026-12-12).
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
@@ -25,6 +26,17 @@ export type Played = { functions: { function: number; verdict?: string; fps?: Fr
 // of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
 // message shows and something moves; `error` where the model did not open or the page failed.
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
+// The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
+// model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
+// set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
+export type Locomotion = { passes: boolean | null; fails: string[]; exception?: string };
+// Why a set fails the locomotion gate, or null where it passes, stands on no tyres or tracks, or is an
+// exception. A set the sweep rolled (it stands on tyres or tracks) with no record is not tested.
+export const locomotionFaults = (record: Locomotion | null, rolls: boolean): string[] | null => {
+  if (!record) return rolls ? ['not tested for locomotion'] : null;
+  return record.passes === false && record.exception === undefined ? record.fails.map((f) => `locomotion: ${f}`) : null;
+};
+
 // Why a set fails the menu's test, or null where it passes: one line for each row or model that fails.
 export const menuFaults = (menu: Menu | null): string[] | null => {
   if (!menu || !menu.models.length) return ['not tested from the menu'];
@@ -53,13 +65,17 @@ export type Status = {
   measured: boolean;
   // Why it fails the menu's test (see menuFaults); null where it passes or the test was not asked.
   menu: string[] | null;
+  // Why it fails the locomotion gate (see locomotionFaults); null where it passes, doesn't apply or
+  // was not asked.
+  locomotion: string[] | null;
 };
 
 // A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
 // test's (data/panel), the menu's test's (data/menu); the last three may be missing. Without `menu`
 // (not given at all) the menu's test is not asked: so are the sets found that are green but for it,
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null): Status {
+// Without `locomotion` (not given at all) the locomotion gate is not asked either.
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -83,9 +99,11 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   // one whose frames were measured under load, nor (once UNMEASURED_COUNTS_GREEN is off) one with no
   // frame figure, nor one with a row that fails the menu's test or that was not tested there.
   const menuWhy = menu === undefined ? null : menuFaults(menu);
-  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null;
+  // Nor one that stands on tyres or tracks and fails the locomotion gate, or was not tested by it.
+  const locomotionWhy = locomotion === undefined ? null : locomotionFaults(locomotion, !!sweep?.roll);
+  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null;
   const bucket = share === null ? 5 : share >= 1 ? (heldBack ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
@@ -94,7 +112,7 @@ const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path,
 // false, without the menu's test (see statusOf).
 export function statusOfSet(set: string, withMenu = true): Status {
   const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
-  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu);
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu, read(join('data', 'locomotion', `${set}.json`)));
 }
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".

@@ -557,13 +557,14 @@ export interface PlacedShape {
 // see parseModel): the first piece takes the part's own place in the order, the rest come after
 // the model's last part, so no part number another part, a function list or a test holds moves.
 export const PIECES_AFTER = '0 !KINEBRICK PIECES AFTER';
-// The same, but numbered after every other part, the pieces numbered after and the parts an erratum
-// adds included (a valve's lever, decision 460): read so, a part newly read as its pieces moves no
-// part number another part holds.
+// The same, but numbered after the pieces numbered after too (a valve's lever, decision 460): read
+// so, a part newly read as its pieces moves no part number another part holds. Only the parts an
+// erratum adds come after them (see ADDED).
 export const PIECES_LAST = '0 !KINEBRICK PIECES LAST';
 // The line after which the main model's lines are parts an erratum adds (see errata.ts): placed
-// after every other part, the pieces numbered after the model's other parts included, so no part
-// number another part holds moves.
+// after every other part, the pieces numbered after or last and the hidden lines' parts included,
+// so no part number another part holds moves (decision 746: placed before the pieces numbered last
+// and the hidden lines, the 8110's crane shaft and left front joint moved its four valve levers).
 export const ADDED = '0 !KINEBRICK ADDED';
 // A line an erratum removes (see errata.ts) is commented out behind this, so a drawing program
 // skips it, while the parts it placed keep their numbers here, marked removed.
@@ -572,8 +573,8 @@ export const REMOVED = '0 !KINEBRICK REMOVED';
 // A line a drawing program hides ("0 MLCAD HIDE 1 …", or behind "0 GHOST 0"): hidden in the editor
 // only, it places its part or submodel as any other line does (decision 600: the 8258 Crane Truck
 // hides its eight wheels and twelve of its assemblies, its hook's and string's among them, and
-// places them nowhere else). Its parts are numbered after every other part, so no part number
-// another part holds moves. Three things stay out, as the editor's and not the model's:
+// places them nowhere else). Its parts are numbered after every other part but those an erratum adds
+// (see ADDED), so no part number another part holds moves. Three things stay out, as the editor's and not the model's:
 //   - an LSynth constraint part (see LSYNTH_CONSTRAINT): a marker LSynth hides, which bends the
 //     band, string or hose it draws (the 8273's 216 LS04s);
 //   - a line inside a "0 SYNTH BEGIN … 0 SYNTH END" block: LSynth's input, the parts it draws a
@@ -652,7 +653,6 @@ export function parseModel(
   const addedAt = main.findIndex((line) => line.trim() === ADDED);
   place(addedAt < 0 ? main : main.slice(0, addedAt), new Matrix4(), INHERIT, undefined, 0);
   for (let i = 0; i < after.length; i++) place(after[i].lines, after[i].matrix, after[i].color, after[i].submodel, after[i].depth, true, null, after[i].within, after[i].removed);
-  if (addedAt >= 0) place(main.slice(addedAt + 1), new Matrix4(), INHERIT, undefined, 0);
   for (let i = 0; i < last.length; i++) place(last[i].lines, last[i].matrix, last[i].color, last[i].submodel, last[i].depth, true, null, last[i].within, last[i].removed);
   // The hidden lines, each placed as its file places it (a hidden submodel's own hidden lines after).
   const shownFrom = parts.length;
@@ -668,6 +668,13 @@ export function parseModel(
     const kept = parts.slice(shownFrom).filter((p) => !(byName.get(p.name) ?? []).some((q) => same(p.matrix, q.matrix)));
     parts.length = shownFrom;
     parts.push(...kept);
+  }
+  // The parts an erratum adds (see ADDED), after every other part, the hidden lines' included, and
+  // any pieces such a part is read as right after them.
+  if (addedAt >= 0) {
+    const [afterFrom, lastFrom] = [after.length, last.length];
+    place(main.slice(addedAt + 1), new Matrix4(), INHERIT, undefined, 0);
+    for (const piece of [...after.slice(afterFrom), ...last.slice(lastFrom)]) place(piece.lines, piece.matrix, piece.color, piece.submodel, piece.depth, true, null, piece.within, piece.removed);
   }
   // A shape whose submodel places no part (a sticker sheet's stickers, drawn in a file of their
   // own) moves with the part nearest where it's drawn.

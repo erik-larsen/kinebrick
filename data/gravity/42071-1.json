@@ -1,0 +1,50 @@
+{
+ "set": "42071-1",
+ "model": "omr/42071-1 Dozer Compactor.mpd",
+ "bodies": 25,
+ "parts": 170,
+ "counts": {
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "worm": 1,
+  "pin with friction read as free": 3
+ },
+ "falls": [
+  {
+   "key": "settles: p59 24116 on p59 24116 in p48 44294",
+   "kind": "settles",
+   "parts": [
+    "p59 24116"
+   ],
+   "partCount": 1,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p59 24116",
+    "on": "p48 44294"
+   },
+   "way": [
+    0,
+    0.6,
+    0.8
+   ],
+   "rate": 0.25,
+   "travel": 3,
+   "drop": 0.77,
+   "turned": 1.4,
+   "asOne": 1,
+   "stopped": {
+    "after": 4,
+    "by": "p59 24116 and p97 64450"
+   },
+   "link": "http://localhost:5174/?file=omr/42071-1+Dozer+Compactor.mpd&show=59&autospin=59,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}

@@ -31,7 +31,25 @@ export function tyres(solver: Kinematics, eq: Equations) {
     const tread = solver.mech.treads[i];
     return riderBodies.has(tread.body) || (solver.mech.track !== undefined && ['train wheel', 'train motor'].includes(solver.mech.roles[tread.part]));
   };
+  // How many tyres on the ground each upright joint carries (see uprightJoint), for the far tyres below:
+  // asked when a first tyre is.
+  // Whether the drag rolls the model (see dragRolls), asked when a first tyre is.
+  let rolls: boolean | undefined;
+  let unitSizes: Map<number, number> | null = null;
+  const unitSize = (joint: number) => {
+    if (!unitSizes) {
+      unitSizes = new Map();
+      for (const k of solver.contactTreads) {
+        if (solver.mech.treads[k].track !== undefined) continue;
+        const u = solver.uprightJoint(k);
+        if (u) unitSizes.set(u.joint, (unitSizes.get(u.joint) ?? 0) + 1);
+      }
+    }
+    return unitSizes.get(joint) ?? 0;
+  };
   for (const i of solver.contactTreads) {
+    // A hanging tyre bears only in a drag that rolls the model (see Kinematics.bearsNow).
+    if (solver.hangingBears.length && solver.hangingBears.includes(i) && !(rolls ??= solver.dragRolls())) continue;
     const p = solver.contactPoint(i);
     if (!p) continue;
     const tread = solver.mech.treads[i];
@@ -127,7 +145,20 @@ export function tyres(solver: Kinematics, eq: Equations) {
         add(row, under.y + solver.railOffsets[i] - railLift(tread.radius, under.rise) - (solver.railPoint(i) ?? p).y);
       } else add(along(p, DOWN), solver.contactHeights[i] - p.y);
     } else if (slip) {
-      if (tread.track === undefined) slip.sideways.push(pivoting(along(p, sideways), sideways));
+      if (tread.track === undefined) {
+        slip.sideways.push(pivoting(along(p, sideways), sideways));
+        // Whether it's far (see Slip.far): in the model that stands still for the parked motions, on an
+        // upright joint it trails by more than PARKED_REACH, one that swings a unit (two tyres on the ground or more:
+        // a trailer, an articulated frame's half; not a steering knuckle, which the tree may reach through a
+        // steering arm's pin, as the 42129's, 60 LDU behind its tyre) and that the drag doesn't work (see dragWorks),
+        // in a drag that rolls the model (see dragRolls).
+        const ground = solver.groundBody();
+        const upright = solver.frameOf[tread.body] === solver.frameOf[ground > 0 ? ground : 0] ? solver.uprightJoint(i) : null;
+        const up = upright && unitSize(upright.joint) >= 2 && (rolls ??= solver.dragRolls()) && !solver.dragWorks(upright.joint, upright.body) ? upright : null;
+        const off = up ? p.clone().sub(up.at) : null;
+        if (up && off) off.addScaledVector(up.axis, -off.dot(up.axis));
+        (slip.far ??= []).push(!!off && Math.abs(off.dot(forward)) > solver.parkedReach);
+      }
       slip.travel.push(along(hub, forward));
       slip.lift.push(pivoting(along(p, DOWN), DOWN));
       const rise = new BodyRow(n);

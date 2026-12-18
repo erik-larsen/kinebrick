@@ -4,14 +4,14 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 154 functions. Kinebrick: 143 works, 8 partly, 2 skipped, 1 not checked.
+Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 145 works, 5 partly, 2 skipped, 1 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
 | Sets | 7 of 9 | 15 of 18 | 25 of 32 | 15 of 23 | 56 of 83 | 14 of 21 |
-| Functions | 8 | 17 | 29 | 17 | 66 | 17 |
+| Functions | 8 | 17 | 29 | 17 | 65 | 17 |
 
 ## Details
 
@@ -26,7 +26,6 @@ Each detail by the set it first appears in.
 | tail rotor | 1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp) | 1 |
 | shell | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | hose reels | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 1 |
-| castor | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
 | fans | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 2 |
 | propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
 | container rollers | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
@@ -331,7 +330,6 @@ Each detail by the set it first appears in.
 **2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter)**
 
 - The four wheels roll freely. (works)
-- *castor:* The nose wheels' strut turns on a vertical axle, so the front wheels castor. (works)
 
 **2014, [42022 Hot Rod](https://erik-larsen.github.io/kinebrick/?model=42022-1%20Hot%20Rod)**
 
@@ -343,7 +341,7 @@ Each detail by the set it first appears in.
 
 **2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
 
-- The front wheels and the four wheels on the two rear axles roll freely; nothing is driven from them. (partly)
+- The front wheels and the four wheels on the two rear axles roll freely; nothing is driven from them. (works)
 
 **2014, [42026 Black Champion Racer](https://erik-larsen.github.io/kinebrick/?model=42026-1%20Black%20Champion%20Racer)**
 
@@ -536,8 +534,8 @@ Each detail by the set it first appears in.
 
 **2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1)**
 
-- The truck's four wheels roll freely; there's no drive. The two rear wheels turn together on one axle; each front wheel turns on its own short axle in its steering knuckle. (partly)
-- The trailer's two wheels roll freely together on one axle line. (partly)
+- The truck's four wheels roll freely; there's no drive. The two rear wheels turn together on one axle; each front wheel turns on its own short axle in its steering knuckle. (works)
+- The trailer's two wheels roll freely together on one axle line. (works)
 - The bike's front wheel rolls freely on its axle in the fork. (works)
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
