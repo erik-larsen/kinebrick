@@ -49,19 +49,38 @@
         ]
       },
       {
-        "does": "Each arm bends at the elbow on a click hinge, which holds where it's set.",
+        "does": "Each arm bends at the elbow on a click hinge, which holds where it's set, and turns about the upper arm's length in the toothed socket.",
         "mechanisms": [
           "posable-joint: elbows"
         ],
         "source": "book: arms book step 8 (page 43, and page 50 for the other arm)",
         "control": [
           "p3833 3705",
-          "p3441 3705"
+          "p3441 3705",
+          "p3847 41680",
+          "p3456 41680"
         ],
         "moves": [
-          "p3851 32291 against p3869 41681",
-          "p3083 6538b against p3462 41681"
-        ]
+          "p3851 32291 against p3847 41680",
+          "p3083 6538b against p3456 41680",
+          "p3847 41680 against p3869 41681",
+          "p3456 41680 against p3462 41681"
+        ],
+        "held": {
+          "p3833 3705": [
+            "p3869 41681"
+          ],
+          "p3441 3705": [
+            "p3462 41681"
+          ],
+          "p3847 41680": [
+            "p3869 41681"
+          ],
+          "p3456 41680": [
+            "p3462 41681"
+          ]
+        },
+        "note": "each elbow is two stiff joints in a row: the bend (the elbow's axle, its forearm measured against its own elbow's ring, so that a swing of the whole arm at the shoulder is not taken for a bent elbow) and the twist (the ring, measured against the upper arm's 41681 whose toothed socket its pin turns in); the upper arm is held while its elbow is worked"
       },
       {
         "does": "A long grey rod runs from each arm's blaster frame up the arm to beside the shoulder.",
@@ -80,7 +99,7 @@
         "skip": "a rubber band only pulls; only matters under force"
       },
       {
-        "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set.",
+        "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set, and each of these also turns about the length of the part below it in the toothed socket.",
         "mechanisms": [
           "posable-joint: legs"
         ],
@@ -91,9 +110,29 @@
           "p2363 41681",
           "p2416 41681",
           "p2012 41681",
-          "p2396 41681"
+          "p2396 41681",
+          "p2387 41680",
+          "p2440 41680",
+          "p2369 41680",
+          "p2422 41680",
+          "p2352 41680",
+          "p2405 41680"
         ],
-        "note": "the controls are each leg's thigh, shin and foot, left leg first; the hinge pins are p2387, p2369 and p2352 (left) and p2440, p2422 and p2405 (right)"
+        "moves": [
+          "p2387 41680 against p2386 41679",
+          "p2440 41680 against p2439 41679",
+          "p2369 41680 against p2370 41679",
+          "p2422 41680 against p2423 41679",
+          "p2352 41680 against p2353 41679",
+          "p2405 41680 against p2406 41679",
+          "p2378 41681 against p2387 41680",
+          "p2431 41681 against p2440 41680",
+          "p2363 41681 against p2369 41680",
+          "p2416 41681 against p2422 41680",
+          "p2012 41681 against p2352 41680",
+          "p2396 41681 against p2405 41680"
+        ],
+        "note": "each hinge is two stiff joints in a row: the bend, worked by its ring (p2387, p2369 and p2352 on the left leg; p2440, p2422 and p2405 on the right) and measured against a hinge half above it; and the twist, worked by the thigh, shin or foot (the 41681 whose toothed socket the ring's pin turns in) and measured against that ring"
       },
       {
         "does": "A grey rod hangs from each hip's round plate down the front of the thigh, sliding through a guide above the knee as the leg bends.",

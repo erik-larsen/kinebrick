@@ -66,7 +66,8 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
-      if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      if (c && (isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) c.click = true;
+      if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
       if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
       if (c) connections.push(c);
     }
@@ -223,6 +224,20 @@ function turnsStiffly(c: Connection, frictionRigid: boolean) {
 // where they're set, so the joint turns stiffly, as a friction pin does: the 8012's hips.
 function isClickRing(c: WorldCylinder): boolean {
   return c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 9.5) < AXIS_TOLERANCE && (c.gender === 'M' ? closedAtOneEnd(c) : c.caps === 'none');
+}
+
+// A click rotation ring's socket (the 41681's end): a pin's bore, 16 LDU, then the groove the pin's
+// tip clicks into, 4 LDU of radius 6.25, open at both ends (see data/corrections.ldr). The socket
+// has a ring of 24 teeth round the bore (the LDraw primitive 4-4crh1), which the collar of a
+// 41680's pin clicks round: the pin turns in it in steps and holds where it is set, so the joint
+// turns stiffly, as the ring between its two hinge halves does (see isClickRing) and as a friction
+// pin does. Each click hinge is so two stiff joints in a row: the bend, where the halves turn in the
+// ring (the 8012's booklet, page 22, step 6), and the twist about the limb's own length, here. Read
+// as a free turn, as it was, the twist was what a drag, the check and the sweep turned, with the
+// bend held: a forearm swung round its upper arm, a shin turned on the spot, and no knee or elbow
+// bent (Erik, 2026-12-12; the orchestrator's ruling of 2026-12-17).
+function isClickSocket(c: WorldCylinder): boolean {
+  return c.gender === 'F' && c.caps === 'none' && c.secs.length === 2 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 6) < AXIS_TOLERANCE && c.secs[1].shape === 'R' && Math.abs(c.secs[1].radius - 6.25) < AXIS_TOLERANCE && Math.abs(c.secs[1].length - 4) < AXIS_TOLERANCE;
 }
 
 // A round peg or socket closed at one end and wider than a stud, the peg turning in a socket

@@ -453,6 +453,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-gear-24-5-over) | gear-24-5-over | moves `3648b.dat` (in `8001 - backpack.ldr`) to 40 20 -20 | Signed off by orchestrator (decision 424), 2026-12-03 |
+| [8012-1](#8012-1-right-thigh-axle-p2428) | right-thigh-axle-p2428 | moves `32062.dat` (in `8012 - rightleg.ldr`) to 0 -395.54 -7.239, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8049-1](#8049-1-hose-lq5-valve-end-cap) | hose-lq5-valve-end-cap | moves `165.dat` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq5-valve-end-point) | hose-lq5-valve-end-point | moves `-1 0] [prevCPDist=25] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq5-valve-end-cap-meta) | hose-lq5-valve-end-cap-meta | moves `0 -1 0] [part=165.dat] [extraLen=8mm] [inlineRef=false]` (in `8049 - pneumaticHoseLQ-5.ldr`) to -22 0 0 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -770,6 +771,20 @@ In `8001 - backpack.ldr` (p898 3648b), the line
 ```
 
 is read with its part at 40 20 -20.
+
+### 8012-1: right-thigh-axle-p2428
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+The short axle (32062) at the lower end of the right thigh is drawn 7.3 LDU off the hole it goes through, and turned 20 degrees about the leg's cross axis where every part round it is turned 27 degrees: the leg was posed afresh and this line left behind. In the same file the thigh's two beams (32250, lines 2555 and 2562 of the model's file) sit at 15 and -15, -395.54, -7.239, on the thigh's pin hole, and the left leg's axle of the same step sits exactly between its two beams (line 2487, with the beams of lines 2486 and 2493). As drawn, the axle joins nothing to the beams, the thigh (41681) holds the knee's hinge halves only by its 3-long axle, and the lower leg swings freely on that axle (38 parts on one free joint, where the other leg's thigh is fixed). Booklet step 14 (page 25, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4177117.pdf#page=25) shows the thigh held between the two hinge halves at two points. Moved: the axle to the middle between the two beams, turned as they are.
+
+In `8012 - rightleg.ldr` (p2428 32062.dat), the line
+
+```
+1 0 0 -392.618 -0.521 1 0 0 0 0.342 -0.94 0 0.94 0.342 32062.dat
+```
+
+is read with its part at 0 -395.54 -7.239, turned to 1 0 0 0 0.454 -0.891 0 0.891 0.454.
 
 ### 8049-1: hose-lq5-valve-end-cap
 
