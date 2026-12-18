@@ -1,0 +1,52 @@
+{
+ "set": "8841-1",
+ "model": "models/8841-Dune Buggy.mpd",
+ "bodies": 19,
+ "parts": 706,
+ "counts": {
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "universal joint's middle": 1,
+  "coupling's middle": 1
+ },
+ "falls": [
+  {
+   "key": "settles: p617 3623 on p627 4262 in p629 3707",
+   "kind": "settles",
+   "parts": [
+    "p617 3623",
+    "p618 3623",
+    "p619 3710"
+   ],
+   "partCount": 21,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p627 4262",
+    "on": "p629 3707"
+   },
+   "way": [
+    0,
+    0.7,
+    0.72
+   ],
+   "rate": 0.19,
+   "travel": 2,
+   "drop": 0.39,
+   "turned": 0.1,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p31 3651 and p640 3622"
+   },
+   "link": "http://localhost:5174/?model=8841-Dune+Buggy&show=617,618,619,620,621,622,623,624,625,626,627,628,632,633,634,635,636,637,638,639,640&autospin=627,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (21 parts in 2 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": []
+}

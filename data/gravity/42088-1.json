@@ -1,0 +1,86 @@
+{
+ "set": "42088-1",
+ "model": "omr/42088-1 Cherry Picker.mpd",
+ "bodies": 25,
+ "parts": 155,
+ "counts": {
+  "settles": 2
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "pin with friction read as free": 4
+ },
+ "falls": [
+  {
+   "key": "settles: p23 18677 on p22 32556 in p21 41678",
+   "kind": "settles",
+   "parts": [
+    "p23 18677",
+    "p24 3023",
+    "p25 11477"
+   ],
+   "partCount": 11,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p22 32556",
+    "on": "p21 41678"
+   },
+   "way": [
+    0.6,
+    0.54,
+    0.6
+   ],
+   "rate": 0.13,
+   "travel": 4,
+   "drop": 0.54,
+   "turned": 1.9,
+   "asOne": 1,
+   "stopped": {
+    "after": 5,
+    "by": "p34 54200 and p53 32291"
+   },
+   "link": "http://localhost:5174/?file=omr/42088-1+Cherry+Picker.mpd&show=23,24,25,29,30,31,32,33,34,35,22&autospin=22,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "settles: p123 32062 on p132 3705 in p104 32250",
+   "kind": "settles",
+   "parts": [
+    "p123 32062",
+    "p124 11478",
+    "p125 32065"
+   ],
+   "partCount": 29,
+   "bodies": 4,
+   "joint": {
+    "kind": "revolute",
+    "part": "p132 3705",
+    "on": "p104 32250"
+   },
+   "way": [
+    0.28,
+    0.93,
+    0.24
+   ],
+   "rate": 0.5,
+   "travel": 2,
+   "drop": 1.01,
+   "turned": 0.4,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p133 3648b and p115 42088 - 32905"
+   },
+   "link": "http://localhost:5174/?file=omr/42088-1+Cherry+Picker.mpd&show=123,124,125,126,127,128,129,130,131,132,133,134,136,140,141,142,143,144,145,146,147,148,149,150,151,152,135,154,153&autospin=132,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (29 parts in 4 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": []
+}
