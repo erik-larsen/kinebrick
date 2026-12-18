@@ -3500,6 +3500,73 @@ export class Kinematics {
     this.drag.together = [grabbed, ...bodies.filter((b) => b !== grabbed)];
   }
 
+  // Where `grabbed` and the one other body of `bodies` are wheels geared to the two sides of one
+  // differential (each reaching its own side by gears, universal joints or chains, the differential's
+  // satellites and casing left out of the search, as they tie the sides together), the body to turn in
+  // their place: the casing, where it turns on its housing, else the one body geared to it (its drive's
+  // pinion, not a satellite) that does. Else null. Turned together, such wheels each turn at the
+  // grabbed one's rate, which is right only straight ahead: in a corner the differential lets them
+  // differ, and held equal, the 8448 Super Car's rear wheels steered it back (90 degrees of steering to
+  // 45.4) to roll as one. Their sum turned instead, the casing, the car rolls on as steered (see
+  // casingRate, check-functions and main.ts).
+  togetherAcross(grabbed: number, bodies: number[]): number | null {
+    const others = bodies.filter((b) => b !== grabbed);
+    if (others.length !== 1) return null;
+    const onHousing = (b: number) => {
+      const link = this.parentLink(b);
+      return link !== null && link.parent === this.housing(b) ? b : null;
+    };
+    for (const d of this.mech.differentials ?? []) {
+      const skip = new Set([d.casing, ...d.satellites]);
+      const ties: [number, number][] = this.mech.meshes.filter((m) => m.kind !== 'worm').map((m) => [this.mech.gears[m.gearA].body, this.mech.gears[m.gearB].body]);
+      for (const c of this.mech.couplings) ties.push([c.bodyA, c.bodyB]);
+      for (const loop of this.mech.loops ?? []) for (const w of loop.wheels.slice(1)) ties.push([loop.wheels[0].body, w.body]);
+      const reach = (from: number) => {
+        const found = new Set([from]);
+        const queue = [from];
+        while (queue.length) {
+          const b = queue.shift()!;
+          for (const [x, y] of ties) {
+            const o = x === b ? y : y === b ? x : -1;
+            if (o >= 0 && !skip.has(o) && !found.has(o)) {
+              found.add(o);
+              queue.push(o);
+            }
+          }
+        }
+        return found;
+      };
+      const [a, b] = [reach(grabbed), reach(others[0])];
+      const [s1, s2] = d.sides;
+      if (!((a.has(s1) && b.has(s2) && !a.has(s2) && !b.has(s1)) || (a.has(s2) && b.has(s1) && !a.has(s1) && !b.has(s2)))) continue;
+      const own = onHousing(d.casing);
+      if (own !== null) return own;
+      const pinions = [...new Set(ties.flatMap(([x, y]) => (x === d.casing ? [y] : y === d.casing ? [x] : [])))].filter((p) => !skip.has(p) && !d.sides.includes(p));
+      const drive = pinions.map(onHousing).filter((p): p is number => p !== null);
+      return drive.length === 1 ? drive[0] : null;
+    }
+    return null;
+  }
+
+  // How fast `drive` (see togetherAcross) turns on its joint for each radian `grabbed` turns on its own,
+  // with `grabbed` and `other` turned together (each as fast, see turnTogether): turning `drive` by r
+  // times an amount turns each wheel that amount, straight ahead. Lifted, with nothing held, as nothing
+  // bears there; null if no motion turns them.
+  casingRate(grabbed: number, other: number, drive: number): number | null {
+    const kin = new Kinematics(this.mech, { ...this.options, lifted: true });
+    kin.poseAs(this.poses, this.jointAngles);
+    const joint = kin.parentLink(grabbed)?.joint;
+    const dj = kin.parentLink(drive)?.joint;
+    if (joint === undefined || dj === undefined) return null;
+    kin.turnTogether(grabbed, [other]);
+    kin.drag.turning = { grabbed, joint };
+    const z = kin.jointMotion(joint);
+    kin.letGoAfterDrag();
+    if (!z) return null;
+    const r = kin.jointRate(z, dj) / kin.jointRate(z, joint);
+    return Number.isFinite(r) && Math.abs(r) > 1e-9 ? r : null;
+  }
+
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
     this.moving = null;

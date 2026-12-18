@@ -1997,6 +1997,16 @@ async function start() {
           const tread = (part: number) => mech.treads.findIndex((t) => t.body === mech.bodyOf[part]);
           const unrolled = (part: number) => tread(part) >= 0 && lifted;
           const together = row.together ?? (row.wheels ? [row.wheels[0], ...row.wheels.slice(1).filter(unrolled)] : []);
+          // Two wheels together across one differential: their drive is turned in their place, its way
+          // that of the wheels' (see Kinematics.togetherAcross and casingRate), so that in a corner they
+          // turn as the differential lets them, and the steering stays as set.
+          // (The list's own together rows only, as the check: not a free-wheels row's wheels.)
+          if (!row.air && row.together?.length === 2) {
+            const bodies = row.together.map((p) => mech.bodyOf[p]);
+            const drive = kin.togetherAcross(bodies[0], bodies);
+            const r = drive === null ? null : kin.casingRate(bodies[0], bodies[1], drive);
+            if (drive !== null && r !== null) return interaction.startMotor(mech.bodies[drive].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(r), [], false);
+          }
           if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
