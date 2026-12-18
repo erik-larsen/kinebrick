@@ -657,6 +657,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-has-no-blue-pin-at-y-minus-400) | door-2-has-no-blue-pin-at-y-minus-400 | removes `6558.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
+| [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
@@ -3632,6 +3633,20 @@ In `42082 - gearbox4.ldr` (p154 24505), the line
 ```
 
 is read with its part at 0 -80 -80.
+
+### 42082-1: boom-gear-p3070-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Book 1 page 126, steps 857 and 858 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=126), ring the middle cross hole of the 24-tooth gear and push the 5.5-long axle through it, then a bush. The file (42082 - boom2.ldr) puts the axle along y at x 20, z -60 and the gear's middle at x 30, z -70: 10 across and 10 up from the axle's line, 14.1 LDU, which is the place of one of the gear's round holes. So the gear sits on nothing, is a body of its own, and meshes with no gear. Moved onto the axle's line at the same place along it (y -20), its middle is 40.0 LDU from the 8-tooth gear at 20, -20, -20 of the same file, in that gear's plane: the centre distance of 24 teeth on 8.
+
+In `42082 - boom2.ldr` (p3070 24505), the line
+
+```
+1 72 30 -20 -70 0 -1 0 0 0 -1 1 0 0 24505.dat
+```
+
+is read with its part at 20 -20 -60.
 
 ### 42083-1: speed-key-in-its-hole
 
