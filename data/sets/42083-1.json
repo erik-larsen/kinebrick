@@ -72,6 +72,12 @@
           "p3525 42083 - 37383p01"
         ],
         "together": true,
+        "first": [
+          {
+            "control": "p873 18947",
+            "by": -10
+          }
+        ],
         "moves": [
           "p597 2854",
           "p609 2851",
@@ -82,7 +88,7 @@
           "p218 62821",
           "p1012 62821"
         ],
-        "note": "some gear is always engaged (there's no neutral in the book), so the engine always turns with the wheels"
+        "note": "only in drive or reverse: the file is built with the direction selector in neutral, its driving ring in the middle between two clutch gears on the engine's shaft, where the wheels do not turn the engine. The first step sets the ring to drive. Drive and reverse are named here by what the gears do, since the booklet does not name the lever's places: one way the engine's shaft drives the gearbox shaft through one mesh and the crankshafts turn 4.67 times for each turn of a wheel (drive); the other way the drive goes through one more shaft and they turn 7 times, the other way round (reverse). Outside the booklet, an account of the drive train on the Eurobricks forum and New Elementary's review name a drive, neutral and reverse selector. Within the gearbox some gear is always engaged."
       },
       {
         "does": "Each axle's differential lets its two wheels turn at different speeds, as in a corner.",
@@ -169,6 +175,18 @@
         ],
         "source": "book: book 2 step 970 and page 314",
         "note": "a loose piece of luggage, not a mechanism; listed so it isn't taken for a missing part"
+      },
+      {
+        "does": "A lever selects drive, neutral or reverse: it tips a changeover catch, which slides a driving ring on the engine's shaft between two clutch gears. In the middle the ring holds neither gear, and the engine is cut off from the gearbox and the wheels; to one side the engine's shaft drives the gearbox shaft through one mesh, to the other through one more shaft, which turns the engine the other way round.",
+        "mechanisms": [
+          "function-selector: drive, neutral, reverse"
+        ],
+        "source": "book: book 1 steps 217-220 (pages 148-149: the engine's shaft with its two clutch gears and the driving ring) and 229-230 (page 153: the frame the catch pivots in); inferred: what each place does, from the gears, since the booklet does not name the lever's places; an account of the drive train on the Eurobricks forum and New Elementary's review name a drive, neutral and reverse selector",
+        "control": "p1257 6641",
+        "moves": [
+          "p873 18947"
+        ],
+        "note": "the file is built with the lever upright, in neutral. Drive and reverse are named by what the gears do: with the ring towards the blue 20-tooth clutch gear the crankshafts turn 4.67 times for each turn of a wheel (one mesh to the gearbox shaft: drive); towards the red 16-tooth clutch gear they turn 7 times, the other way round (one more shaft: reverse)"
       }
     ],
     "questions": [
