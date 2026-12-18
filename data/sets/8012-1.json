@@ -49,18 +49,22 @@
         ]
       },
       {
-        "does": "Each arm bends at the elbow on a click hinge, which holds where it's set.",
+        "does": "Each arm bends at the elbow on a click hinge, which holds where it's set, and turns about the upper arm's length in the toothed socket.",
         "mechanisms": [
           "posable-joint: elbows"
         ],
         "source": "book: arms book step 8 (page 43, and page 50 for the other arm)",
         "control": [
           "p3833 3705",
-          "p3441 3705"
+          "p3441 3705",
+          "p3847 41680",
+          "p3456 41680"
         ],
         "moves": [
           "p3851 32291 against p3847 41680",
-          "p3083 6538b against p3456 41680"
+          "p3083 6538b against p3456 41680",
+          "p3847 41680 against p3869 41681",
+          "p3456 41680 against p3462 41681"
         ],
         "held": {
           "p3833 3705": [
@@ -68,9 +72,15 @@
           ],
           "p3441 3705": [
             "p3462 41681"
+          ],
+          "p3847 41680": [
+            "p3869 41681"
+          ],
+          "p3456 41680": [
+            "p3462 41681"
           ]
         },
-        "note": "each forearm is measured against its own elbow's ring (p3847, p3456), so that a swing of the whole arm at the shoulder is not taken for a bent elbow; the upper arm (the 41681 above the elbow) is held while its elbow is worked"
+        "note": "each elbow is two stiff joints in a row: the bend (the elbow's axle, its forearm measured against its own elbow's ring, so that a swing of the whole arm at the shoulder is not taken for a bent elbow) and the twist (the ring, measured against the upper arm's 41681 whose toothed socket its pin turns in); the upper arm is held while its elbow is worked"
       },
       {
         "does": "A long grey rod runs from each arm's blaster frame up the arm to beside the shoulder.",
@@ -89,7 +99,7 @@
         "skip": "a rubber band only pulls; only matters under force"
       },
       {
-        "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set.",
+        "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set, and each of these also turns about the length of the part below it in the toothed socket.",
         "mechanisms": [
           "posable-joint: legs"
         ],
@@ -100,17 +110,29 @@
           "p2363 41681",
           "p2416 41681",
           "p2012 41681",
-          "p2396 41681"
+          "p2396 41681",
+          "p2387 41680",
+          "p2440 41680",
+          "p2369 41680",
+          "p2422 41680",
+          "p2352 41680",
+          "p2405 41680"
         ],
         "moves": [
-          "p2378 41681 against p2386 41679",
-          "p2431 41681 against p2439 41679",
-          "p2363 41681 against p2370 41679",
-          "p2416 41681 against p2423 41679",
-          "p2012 41681 against p2353 41679",
-          "p2396 41681 against p2406 41679"
+          "p2387 41680 against p2386 41679",
+          "p2440 41680 against p2439 41679",
+          "p2369 41680 against p2370 41679",
+          "p2422 41680 against p2423 41679",
+          "p2352 41680 against p2353 41679",
+          "p2405 41680 against p2406 41679",
+          "p2378 41681 against p2387 41680",
+          "p2431 41681 against p2440 41680",
+          "p2363 41681 against p2369 41680",
+          "p2416 41681 against p2422 41680",
+          "p2012 41681 against p2352 41680",
+          "p2396 41681 against p2405 41680"
         ],
-        "note": "the controls are each leg's thigh, shin and foot, left leg first; the hinge pins are p2387, p2369 and p2352 (left) and p2440, p2422 and p2405 (right); each is measured against a hinge half of the click hinge above it (hip, knee, ankle), which it must turn in"
+        "note": "each hinge is two stiff joints in a row: the bend, worked by its ring (p2387, p2369 and p2352 on the left leg; p2440, p2422 and p2405 on the right) and measured against a hinge half above it; and the twist, worked by the thigh, shin or foot (the 41681 whose toothed socket the ring's pin turns in) and measured against that ring"
       },
       {
         "does": "A grey rod hangs from each hip's round plate down the front of the thigh, sliding through a guide above the knee as the leg bends.",
@@ -128,14 +150,16 @@
     ]
   },
   "generated": {
-    "commit": "5c071ef38",
+    "commit": "9906ad42c",
     "freeParts": "wheels",
-    "date": "2026-12-18",
-    "seconds": 7,
+    "date": "2026-12-17",
+    "seconds": 3,
     "counts": {
       "works": 4,
       "not checked": 2,
-      "skipped": 1
+      "skipped": 1,
+      "not back": 1,
+      "free-turned": 1
     },
     "loose": [
       "p139 8012 - 32578-f2",
@@ -180,7 +204,7 @@
         "turned": [
           [
             1.04,
-            0
+            -0.2
           ]
         ],
         "rates": [
@@ -202,8 +226,8 @@
               225
             ],
             "p3851 32291": [
-              0,
-              260
+              1.25,
+              286
             ],
             "p3456 41680": [
               0,
@@ -222,8 +246,7 @@
         "expected": [
           {
             "p90 4019": 1.25,
-            "p83 6538b": 1.25,
-            "p3847 41680": 1.25
+            "p83 6538b": 1.25
           }
         ],
         "back": [
@@ -268,10 +291,10 @@
           [
             0,
             -1,
-            3854,
-            3865,
-            0,
-            0
+            75,
+            80,
+            0.2,
+            0.2
           ]
         ],
         "seconds": 0.4
@@ -344,39 +367,39 @@
             1.4
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
         "turned": [
           [
-            0,
+            1.5,
             -1.5
           ],
           [
             1.5,
-            -1.5
+            -0.3
           ]
         ],
         "rates": [
           {
-            "p3851 32291 against p3847 41680": [
-              2.81e-8,
-              60
+            "p3851 32291 against p3869 41681": [
+              1,
+              77.2
             ],
-            "p3083 6538b against p3456 41680": [
+            "p3083 6538b against p3462 41681": [
               0,
               0
             ]
           },
           {
-            "p3851 32291 against p3847 41680": [
+            "p3851 32291 against p3869 41681": [
               0,
               0
             ],
-            "p3083 6538b against p3456 41680": [
+            "p3083 6538b against p3462 41681": [
               1,
-              112
+              96.7
             ]
           }
         ],
@@ -424,64 +447,35 @@
             ]
           ]
         ],
-        "why": [
-          "p3083 6538b against p3456 41680 is held by friction pins the control doesn't reach: with p3455 41679, p3457 41679 freed it is loose, and the control leaves it still",
-          "p3083 6538b against p3456 41680 is held by friction pins the control doesn't reach: with p3454 2780 freed it is loose, and the control leaves it still"
-        ],
         "stop": [
           [
-            "limit",
+            null,
             null
           ],
           [
             null,
-            null
+            "limit"
           ]
         ],
-        "freed": 4,
         "movedBy": [
           [
-            "p3851 32291 against p3847 41680"
+            "p3851 32291 against p3869 41681"
           ],
           [
-            "p3083 6538b against p3456 41680"
+            "p3083 6538b against p3462 41681"
           ]
-        ],
-        "shiftPressed": [
-          3455,
-          3457,
-          3846,
-          3848
         ],
         "collisionStops": [
           [
-            0,
             1,
-            3854,
-            3865,
-            0,
-            0
+            -1,
+            2442,
+            3092,
+            0.3,
+            0.3
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p3455 41679",
-            "for": "p3441 3705"
-          },
-          {
-            "pin": "p3457 41679",
-            "for": "p3441 3705"
-          },
-          {
-            "pin": "p3846 41679",
-            "for": "p3833 3705"
-          },
-          {
-            "pin": "p3848 41679",
-            "for": "p3833 3705"
-          }
-        ],
-        "seconds": 0.9
+        "seconds": 0.3
       },
       {
         "result": "not checked",
@@ -495,24 +489,24 @@
         "result": "works",
         "turned": [
           [
-            0.19,
-            -0.6
+            1.5,
+            -0.7
+          ],
+          [
+            0.48,
+            -1.5
           ],
           [
             1.5,
-            -0.67
+            -1.5
           ],
           [
-            0.6,
-            -0.19
+            1.5,
+            -1.5
           ],
           [
-            0.77,
-            -1.46
-          ],
-          [
-            0.19,
-            -0.6
+            1.5,
+            -1.5
           ],
           [
             1.5,
@@ -520,162 +514,12 @@
           ]
         ],
         "rates": [
-          {
-            "p2378 41681 against p2386 41679": [
-              1,
-              80
-            ],
-            "p2431 41681 against p2439 41679": [
-              0,
-              0
-            ],
-            "p2363 41681 against p2370 41679": [
-              7.02e-8,
-              2.93e-13
-            ],
-            "p2416 41681 against p2423 41679": [
-              0,
-              0
-            ],
-            "p2012 41681 against p2353 41679": [
-              7.02e-8,
-              5.88e-13
-            ],
-            "p2396 41681 against p2406 41679": [
-              0,
-              0
-            ]
-          },
-          {
-            "p2378 41681 against p2386 41679": [
-              0,
-              0
-            ],
-            "p2431 41681 against p2439 41679": [
-              1,
-              80
-            ],
-            "p2363 41681 against p2370 41679": [
-              0,
-              0
-            ],
-            "p2416 41681 against p2423 41679": [
-              0,
-              7.08e-14
-            ],
-            "p2012 41681 against p2353 41679": [
-              0,
-              0
-            ],
-            "p2396 41681 against p2406 41679": [
-              0,
-              7.81e-14
-            ]
-          },
-          {
-            "p2378 41681 against p2386 41679": [
-              0,
-              0
-            ],
-            "p2431 41681 against p2439 41679": [
-              0,
-              0
-            ],
-            "p2363 41681 against p2370 41679": [
-              1,
-              80
-            ],
-            "p2416 41681 against p2423 41679": [
-              0,
-              0
-            ],
-            "p2012 41681 against p2353 41679": [
-              7.02e-8,
-              5.77e-13
-            ],
-            "p2396 41681 against p2406 41679": [
-              0,
-              0
-            ]
-          },
-          {
-            "p2378 41681 against p2386 41679": [
-              0,
-              0
-            ],
-            "p2431 41681 against p2439 41679": [
-              0,
-              0
-            ],
-            "p2363 41681 against p2370 41679": [
-              0,
-              0
-            ],
-            "p2416 41681 against p2423 41679": [
-              1,
-              80
-            ],
-            "p2012 41681 against p2353 41679": [
-              0,
-              0
-            ],
-            "p2396 41681 against p2406 41679": [
-              2.89e-8,
-              3.99e-13
-            ]
-          },
-          {
-            "p2378 41681 against p2386 41679": [
-              0,
-              0
-            ],
-            "p2431 41681 against p2439 41679": [
-              0,
-              0
-            ],
-            "p2363 41681 against p2370 41679": [
-              0,
-              0
-            ],
-            "p2416 41681 against p2423 41679": [
-              0,
-              0
-            ],
-            "p2012 41681 against p2353 41679": [
-              1,
-              80
-            ],
-            "p2396 41681 against p2406 41679": [
-              0,
-              0
-            ]
-          },
-          {
-            "p2378 41681 against p2386 41679": [
-              0,
-              0
-            ],
-            "p2431 41681 against p2439 41679": [
-              0,
-              0
-            ],
-            "p2363 41681 against p2370 41679": [
-              0,
-              0
-            ],
-            "p2416 41681 against p2423 41679": [
-              0,
-              0
-            ],
-            "p2012 41681 against p2353 41679": [
-              0,
-              0
-            ],
-            "p2396 41681 against p2406 41679": [
-              1,
-              80
-            ]
-          }
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
         ],
         "back": [
           [
@@ -700,12 +544,12 @@
           ],
           [
             [
-              0,
-              0
+              0.76,
+              0.81
             ],
             [
-              0,
-              0
+              0.76,
+              0.81
             ]
           ],
           [
@@ -762,12 +606,12 @@
           ],
           [
             [
-              0,
-              0
+              0.76,
+              0.81
             ],
             [
-              0,
-              0
+              0.76,
+              0.81
             ]
           ],
           [
@@ -801,205 +645,76 @@
             ]
           ]
         ],
-        "why": [
-          "p2378 41681 against p2386 41679 is held by friction pins the control doesn't reach",
-          "p2431 41681 against p2439 41679 is held by friction pins the control doesn't reach",
-          "p2363 41681 against p2370 41679 is held by friction pins the control doesn't reach",
-          "p2416 41681 against p2423 41679 is held by friction pins the control doesn't reach",
-          "p2012 41681 against p2353 41679 is held by friction pins the control doesn't reach",
-          "p2396 41681 against p2406 41679 is held by friction pins the control doesn't reach"
+        "freeTurned": true,
+        "strayed": [
+          "p2055 77"
         ],
         "stop": [
-          [
-            "limit",
-            "limit"
-          ],
           [
             null,
             "limit"
           ],
           [
             "limit",
-            "limit"
+            null
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
           ],
           [
-            "limit",
-            "limit"
+            null,
+            null
+          ],
+          [
+            null,
+            null
           ],
           [
             null,
             null
           ]
         ],
-        "freed": 12,
         "movedBy": [
-          [
-            "p2378 41681 against p2386 41679"
-          ],
-          [
-            "p2431 41681 against p2439 41679"
-          ],
-          [
-            "p2363 41681 against p2370 41679"
-          ],
-          [
-            "p2416 41681 against p2423 41679"
-          ],
-          [
-            "p2012 41681 against p2353 41679"
-          ],
-          [
-            "p2396 41681 against p2406 41679"
-          ]
-        ],
-        "shiftPressed": [
-          2406,
-          2407,
-          2423,
-          2424
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
         ],
         "collisionStops": [
           [
             0,
-            1,
-            2012,
-            2016,
-            0.19,
-            0.19
-          ],
-          [
-            0,
             -1,
-            2010,
-            2016,
-            0.6,
-            0.6
+            38,
+            2374,
+            0.7,
+            0.7
           ],
           [
             1,
-            -1,
-            2431,
-            2765,
-            0.67,
-            0.67
-          ],
-          [
-            2,
             1,
-            2010,
-            2016,
-            0.6,
-            0.6
-          ],
-          [
-            2,
-            -1,
-            2012,
-            2016,
-            0.19,
-            0.19
-          ],
-          [
-            3,
-            1,
-            2416,
-            2438,
-            0.77,
-            0.77
-          ],
-          [
-            3,
-            -1,
-            2413,
+            38,
             2427,
-            1.46,
-            1.46
-          ],
-          [
-            4,
-            1,
-            2012,
-            2016,
-            0.19,
-            0.19
-          ],
-          [
-            4,
-            -1,
-            2010,
-            2016,
-            0.6,
-            0.6
+            0.48,
+            0.48
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p2353 41679",
-            "for": "p2012 41681 against p2353 41679"
-          },
-          {
-            "pin": "p2354 41679",
-            "for": "p2012 41681 against p2353 41679"
-          },
-          {
-            "pin": "p2370 41679",
-            "for": "p2363 41681 against p2370 41679"
-          },
-          {
-            "pin": "p2371 41679",
-            "for": "p2363 41681 against p2370 41679"
-          },
-          {
-            "pin": "p2386 41679",
-            "for": "p2378 41681"
-          },
-          {
-            "pin": "p2388 41679",
-            "for": "p2378 41681"
-          },
-          {
-            "pin": "p2406 41679",
-            "for": "p2396 41681 against p2406 41679"
-          },
-          {
-            "pin": "p2407 41679",
-            "for": "p2396 41681 against p2406 41679"
-          },
-          {
-            "pin": "p2423 41679",
-            "for": "p2416 41681 against p2423 41679"
-          },
-          {
-            "pin": "p2424 41679",
-            "for": "p2416 41681 against p2423 41679"
-          },
-          {
-            "pin": "p2439 41679",
-            "for": "p2431 41681 against p2439 41679"
-          },
-          {
-            "pin": "p2441 41679",
-            "for": "p2431 41681 against p2439 41679"
-          }
-        ],
-        "seconds": 4.2
+        "seconds": 0.9
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 564,
+    "peak": 382,
     "replay": {
       "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d6f4e653f8d86716079058b19c1208322a53ec7d36f50955b423a8893358811c"
+      "readings": "cd787c0974c78cb6070f38ec9dc686b559917ad3bc9dcca7fa17251b1329941c"
     }
   }
 }
