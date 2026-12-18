@@ -159,15 +159,13 @@
     ]
   },
   "generated": {
-    "commit": "9906ad42c",
+    "commit": "154113e05",
     "freeParts": "wheels",
-    "date": "2026-12-17",
-    "seconds": 93,
+    "date": "2026-12-18",
+    "seconds": 40,
     "counts": {
       "partly": 1,
-      "works": 7,
-      "not back": 1,
-      "free-turned": 1
+      "works": 7
     },
     "loose": [
       "p403 165",
@@ -297,79 +295,66 @@
     "functions": [
       {
         "result": "partly",
-        "hold": {
-          "reason": "The booklet's motor drives the pump crank round without end (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245456.pdf#page=92), but the check runs the motor only 0.1 rad each way before a collision (parts 56/71), and in the viewer the listed parts do not move. Second viewer sweep, decision 327.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.1,
-              -0.1
+        "turned": [
+          [
+            0.1,
+            -0.1
+          ]
+        ],
+        "still": [
+          "p821 6632"
+        ],
+        "rates": [
+          {
+            "p821 6632": [
+              0,
+              5.68e-13
+            ],
+            "p653 u9413": [
+              0.199,
+              5.33e-13
             ]
-          ],
-          "rates": [
-            {
-              "p821 6632": [
-                2.99,
-                540
-              ],
-              "p653 u9413": [
-                3.19,
-                474
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                223.7,
-                179.79
-              ],
-              [
-                284.24,
-                133.28
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                223.7,
-                179.79
-              ],
-              [
-                284.24,
-                133.28
-              ]
-            ]
-          ],
-          "strayed": [
-            "p2048 42080 - 10197",
-            "p2044 3062b"
-          ],
-          "stop": [
-            [
-              "limit",
-              "stuck"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              56,
-              71,
-              0.1,
-              0.1
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "seconds": 54.1
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion",
+            "no motion"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "judged": [
+          0
+        ],
+        "cause": "not-driven",
+        "detail": "p821 6632",
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -413,7 +398,7 @@
             ]
           }
         ],
-        "seconds": 8.1
+        "seconds": 9.6
       },
       {
         "result": "works",
@@ -452,7 +437,7 @@
             ]
           }
         ],
-        "seconds": 2.1
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -494,7 +479,7 @@
             ]
           ]
         ],
-        "seconds": 4
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -508,14 +493,14 @@
           {
             "p586 18938 against p554 40490": [
               0.2,
-              2.24e-14
+              1.35e-14
             ],
             "p1073 56145 against p0 64179": [
-              0.626,
+              0.281,
               11.5
             ],
             "p1081 56145 against p0 64179": [
-              0.519,
+              0.281,
               11.5
             ]
           }
@@ -523,30 +508,26 @@
         "back": [
           [
             [
-              0.53,
-              0.2
+              0,
+              0
             ],
             [
-              1.02,
-              0.38
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.53,
-              0.2
+              0,
+              0
             ],
             [
-              1.02,
-              0.38
+              0,
+              0
             ]
           ]
-        ],
-        "freeTurned": true,
-        "strayed": [
-          "p2056 6117"
         ],
         "seconds": 5.5
       },
@@ -610,7 +591,7 @@
             1.1
           ]
         ],
-        "seconds": 1.9
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -647,7 +628,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -869,16 +850,16 @@
           [],
           []
         ],
-        "seconds": 15.1
+        "seconds": 13.8
       }
     ],
-    "peak": 1024,
+    "peak": 1028,
     "replay": {
-      "code": "0d5f3f05d423bdc5e8613f9c83647e8fab2466e6e5cfdb4abe9c6143b8f18082",
+      "code": "eca64f4b7e25e1cf7a1c81d598632e2c6887462491c442e249e3f2ddad5536aa",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "cc3cd532d79521b17d4d1a5ec89eb5a3bf876f4d1b5529e1496658821ea7693d",
       "plan": "one",
-      "readings": "2577cefd09921eadaabe5c95f3358d75f66dde084e62879aa100492731a674a5"
+      "readings": "d6fcb493f49405f56b45d6c7ae3281775fd56961c04d6d1f61a0531cf39ed085"
     }
   }
 }
