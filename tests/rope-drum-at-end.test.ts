@@ -1,0 +1,35 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+
+// A rope with circles (its pulleys) whose turns round its drum are drawn by plain points at its
+// far end (findStrings in src/inference/strings.ts): the 42042 Crawler Crane draws both its ropes
+// so, from the far end, over the pulleys, to twenty turns across the winch's shaft, 15 LDU out.
+describe("a rope's drum at its far end", () => {
+  const crane = 'omr/42042-1 Crawler Crane.mpd';
+  it.skipIf(!existsSync(crane))("winds the 42042 Crawler Crane's grab rope on its hoist shaft, and leaves its boom rope, on which nothing hangs, as it was", async () => {
+    const { mech } = await loadModel(crane, true);
+    expect(mech.strings.length).toBe(2);
+    const [boom, grab] = mech.strings;
+    // The grab's: wound on the body of the hoist shaft p719, 15 LDU out; the 41 points of its turns
+    // give way to one circle; the grab's body (with p1315) hangs on it; tied at the grab's top.
+    expect(grab.drum?.body).toBe(mech.bodyOf[719]);
+    expect(grab.drum?.point).toBe(0);
+    expect(grab.path.points.length).toBe(9);
+    expect(grab.path.points[0].circle).toBe(true);
+    expect(grab.path.points[0].radius).toBeCloseTo(15, 0);
+    expect(grab.start).toBeNull();
+    expect(grab.hook?.body).toBe(mech.bodyOf[1315]);
+    expect(grab.end.body).toBe(mech.bodyOf[1312]);
+    expect(grab.pulleys.length).toBe(3);
+    // The path as drawn is kept as its piece, for whoever draws it: 49 points.
+    expect(grab.pieces?.length).toBe(1);
+    expect(grab.pieces?.[0].points.length).toBe(49);
+    // The boom's: a tackle with nothing hanging on it. No drum, tied to the shaft's body as before.
+    expect(boom.drum).toBeNull();
+    expect(boom.hook).toBeNull();
+    expect(boom.path.points.length).toBe(50);
+    expect(boom.end.body).toBe(mech.bodyOf[746]);
+    expect(boom.pieces).toBeUndefined();
+  });
+});
