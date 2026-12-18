@@ -1,0 +1,110 @@
+{
+ "set": "42131-1",
+ "model": "omr/42131-1 Cat D11 Bulldozer.mpd",
+ "bodies": 410,
+ "parts": 6775,
+ "counts": {
+  "slight": 11,
+  "rests": 4,
+  "falls": 1,
+  "geared": 2
+ },
+ "holds": {
+  "tread on the ground": 8,
+  "motor": 4,
+  "spring": 2,
+  "worm": 1,
+  "screw": 6,
+  "pin with friction read as free": 174,
+  "universal joint's middle": 10,
+  "coupling's middle": 12
+ },
+ "falls": [
+  {
+   "key": "falls: p6592 42131 - 69819 on p6592 42131 - 69819 in p6591 87083",
+   "kind": "falls",
+   "parts": [
+    "p6592 42131 - 69819",
+    "p6593 87083",
+    "p6594 3713"
+   ],
+   "partCount": 3,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p6592 42131 - 69819",
+    "on": "p6591 87083"
+   },
+   "way": [
+    0,
+    0.67,
+    -0.74
+   ],
+   "rate": 0.17,
+   "travel": 8,
+   "drop": 1.26,
+   "turned": 7.3,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42131-1+Cat+D11+Bulldozer.mpd&show=6592,6593,6594&autospin=6592,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "a near miss at its edge: p6593 87083 and hole of p6078 62274c01 lie the same way, 3.5 LDU apart (the reading joins up to 1). A part placed a little off, or a pose; booklet not looked up"
+   }
+  }
+ ],
+ "apart": [
+  {
+   "key": "geared: p4146 42003 on p4146 42003 in p4145 3749",
+   "kind": "geared",
+   "parts": [
+    "p4146 42003"
+   ],
+   "partCount": 1,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p4146 42003",
+    "on": "p4145 3749"
+   },
+   "way": [
+    -0.09,
+    0.91,
+    -0.4
+   ],
+   "rate": 0.35,
+   "travel": 8,
+   "drop": 2.77,
+   "turned": 8.8,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42131-1+Cat+D11+Bulldozer.mpd&show=4146&autospin=4146,paused"
+  },
+  {
+   "key": "geared: p4221 42003 on p4221 42003 in p4220 3749",
+   "kind": "geared",
+   "parts": [
+    "p4221 42003"
+   ],
+   "partCount": 1,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p4221 42003",
+    "on": "p4220 3749"
+   },
+   "way": [
+    0.09,
+    0.91,
+    -0.4
+   ],
+   "rate": 0.35,
+   "travel": 8,
+   "drop": 2.77,
+   "turned": 8.8,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42131-1+Cat+D11+Bulldozer.mpd&show=4221&autospin=4221,paused"
+  }
+ ]
+}

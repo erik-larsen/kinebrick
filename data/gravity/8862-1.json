@@ -1,0 +1,53 @@
+{
+ "set": "8862-1",
+ "model": "models/8862-Backhoe.mpd",
+ "bodies": 92,
+ "parts": 663,
+ "counts": {
+  "settles": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "stiff joint": 3,
+  "air cylinder": 3,
+  "worm": 4
+ },
+ "falls": [
+  {
+   "key": "settles: p525 3958 on p530 3895 in p432 3708",
+   "kind": "settles",
+   "parts": [
+    "p525 3958",
+    "p526 3021",
+    "p527 3021"
+   ],
+   "partCount": 9,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p530 3895",
+    "on": "p432 3708"
+   },
+   "way": [
+    0.02,
+    1,
+    0
+   ],
+   "rate": 0.36,
+   "travel": 2,
+   "drop": 0.72,
+   "turned": 0.4,
+   "asOne": 1,
+   "stopped": {
+    "after": 3,
+    "by": "p473 3070b and p525 3958"
+   },
+   "link": "http://localhost:5174/?model=8862-Backhoe&show=525,526,527,528,529,530,531,532,533&autospin=530,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}
