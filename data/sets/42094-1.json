@@ -52,6 +52,12 @@
       },
       {
         "does": "The black gear knob on the left side at the back winds the winch drum in the rear, reeling the cable and hook in or letting them out.",
+        "first": [
+          {
+            "control": "p133 18947",
+            "place": "p173 18946"
+          }
+        ],
         "mechanisms": [
           "winch: hook"
         ],
@@ -140,12 +146,13 @@
     ]
   },
   "generated": {
-    "commit": "d0e851048",
+    "commit": "7b26fe84a",
     "freeParts": "wheels",
     "date": "2026-12-18",
-    "seconds": 16,
+    "seconds": 18,
     "counts": {
-      "works": 7,
+      "works": 6,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -253,7 +260,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -311,24 +318,28 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.8
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
+        "still": [
+          "p104 32012",
+          "p113 32073"
+        ],
         "rates": [
           {
             "p104 32012": [
-              0.476,
+              0,
               0
             ],
             "p113 32073": [
-              0.476,
+              0,
               0
             ],
             "p79 32270": [
@@ -365,7 +376,12 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "judged": [
+          0
+        ],
+        "cause": "not-driven",
+        "detail": "p104 32012",
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -435,7 +451,7 @@
             0.5
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -507,7 +523,7 @@
             "for": "p1064 32270"
           }
         ],
-        "seconds": 3.3
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -631,7 +647,7 @@
             0.05
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -697,16 +713,16 @@
           [],
           []
         ],
-        "seconds": 3.5
+        "seconds": 4.2
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1181,
+    "peak": 1196,
     "replay": {
-      "code": "e3e495d0e77e4aceda1f08a7bb584ac585be7e9f50a8ae780a25c157e3d4cc7a",
+      "code": "83fd7f4d9fa057ff018679b9733e87c4f1b7e6b01914623b691b754b5dac8e5d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
