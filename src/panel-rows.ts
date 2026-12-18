@@ -20,6 +20,9 @@
 // The functions Kinebrick can't work (for their result, a hold or the sweep's
 // verdict) are kept apart, for the panel to list greyed with Warnings on.
 
+// How far the check turns a control each way where nothing stops it, in radians (its REACH).
+const REACHED = 1.5 - 1e-6;
+
 export type PanelRow = {
   n: number; // its place in the set's list of functions, from 1
   name: string;
@@ -68,6 +71,11 @@ export type PanelRow = {
   // Play keeps the push, and `way` gives only the push's direction, not a turn of the joint (ruled
   // 2026-12-10: the 8832's swing arm p58, pushed one way by the check, went 0 when its joint was turned).
   pushed?: boolean;
+  // The check's record gives no end for its control (each control of a `together` row): turned its
+  // whole reach both ways, nothing stopped it (no limit, dead point or collision). A part kept
+  // turning takes a frame in pieces only where it has an end to meet (see MOTOR_PIECE in
+  // src/interaction.ts); a row with no record of its turn is taken as one that has.
+  endless?: boolean;
 };
 // `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
 // 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
@@ -93,7 +101,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -196,6 +204,10 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
       row.others = [];
     }
     if (fn.air) row.air = true;
+    const turnedAll = (k: number) => (results[i]?.turned?.[k] ?? []).length === 2 && results[i]!.turned![k].every((t) => Math.abs(t) >= REACHED);
+    // A `together` row's controls are turned as one, and the record holds what it holds for them.
+    const working = row.together ? (results[i]?.turned ?? [[]]).map((_, k) => k) : [0];
+    if (working.every((k) => turnedAll(k) && !results[i]?.stop?.[k]?.some((halt) => halt) && !results[i]?.collisionStops?.some((stop) => stop[0] === k))) row.endless = true;
     const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
