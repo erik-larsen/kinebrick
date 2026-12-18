@@ -667,3 +667,20 @@ export function watchMotor({ asked }: { asked: number }) {
     if (k.interaction.motorRunning()) k.interaction.pauseMotor(true);
   };
 }
+
+// Radians: how near the check's travel a turn that the check took the whole way (its stop is 'limit') counts
+// as having reached it, whatever the viewer met there (the orchestrator's ruling of 2026-12-17 on the 42054).
+export const LIMIT_MARGIN = 0.005;
+
+// Whether a sweep's turn of a control fell short of what it asked (`asked`, with the step past the check's
+// stop where one was made), so that a collision it met counts as a stop: not where the check went the whole
+// way (`checkStop` 'limit') and the turn ended short of the check's travel (`checkTurned`) by less than
+// LIMIT_MARGIN. There the parts met at the end of the travel, and whether the viewer's last step sees them meet
+// is a matter of its rounding: the 42054's function 3, its lever at 1.438 of 1.44 rad, p700 against p1318, a
+// stop in four sweeps and none in two. A turn that went the check's travel and stopped in the step past it
+// still fell short.
+export function turnFellShort(went: number, asked: number, checkTurned: number, checkStop: string | null): boolean {
+  const w = Math.abs(went);
+  const atEnd = checkStop === 'limit' && w >= checkTurned - LIMIT_MARGIN && w < checkTurned - 1e-3;
+  return w < asked - 1e-3 && !atEnd;
+}
