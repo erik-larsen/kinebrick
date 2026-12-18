@@ -1662,10 +1662,14 @@ export function setUpInteraction(s: InteractionSetup) {
     // back to where the last frame that turned all it was asked began, which is the way it now
     // turns, and goes on from there. Once: if it cannot turn from there either, it is stuck. Also
     // where the turn back met something: from a pose a hair past the dead point the hitch's way back
-    // ran into a part (p102 into p106, once in 90 s of Play).
+    // ran into a part (p102 into p106, once in 90 s of Play). And so at an end that is no dead point,
+    // where the creep up to what a frame met ends between two places that meet: the 42054's cab
+    // motor (function 3) crept to -651.1 degrees, where p302 and p1354 meet both 0.2 degrees on and 0.5 degrees
+    // back, and stopped there (3 Plays of 11 within 4,000 frames, before this rule and without the
+    // rest of this change). Not where the tyres' scrub is what stops it: that is raised, below.
     const goodStart = motorGoodStart?.kin === s.kin ? motorGoodStart.state : null;
     if (Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin };
-    if (goodStart && Math.abs(turned) <= 1e-9 && !motorMoved && s.kin.atDeadPoint(link.joint)) {
+    if (goodStart && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || s.kin.atDeadPoint(link.joint))) {
       s.kin.restore(goodStart);
       motorGoodStart = null;
       motorHeldIn = null;
