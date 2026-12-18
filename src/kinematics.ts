@@ -330,7 +330,10 @@ export interface Options {
   // Least motion: a gear that turns on a body carrying a driving ring (a clutch gear on a
   // gearbox's output shaft, which the ring locks to the shaft only when it's shifted into it)
   // costs nothing for turning against that body: it's made to spin free there (see leastTiers).
-  // Off by default, for now; KINEBRICK_FREE_CLUTCH=1 turns it on.
+  // Counted, a free clutch gear was carried round with its shaft in neutral and drove what it meshes
+  // with: the 9397 Logging Truck's p185, on the ring shaft, drove its idle gears into the plough's
+  // actuator, which held them, and they were left 1/150 radian round at single steps (its function 1
+  // not back by 1.82 and 1.07 degrees). On by default; KINEBRICK_FREE_CLUTCH=0 turns it off.
   freeClutch: boolean;
   // Rolling judged once more with the parked motions in (see freeMotionsApart): of the free
   // motions joined, those in which tyres travel are kept only if they scrub no more than rolling
@@ -409,7 +412,7 @@ export interface Options {
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
-// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
+// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=0,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
 // KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME, KINEBRICK_WS_PUSH=0 and KINEBRICK_FREE_PARTS=off or all.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
@@ -425,7 +428,7 @@ export const experiments: Options = {
   reach: setting('KINEBRICK_REACH') !== '0',
   centres: setting('KINEBRICK_CENTRES') === '1',
   leastPush: setting('KINEBRICK_LEAST_PUSH') !== '0',
-  freeClutch: setting('KINEBRICK_FREE_CLUTCH') === '1',
+  freeClutch: setting('KINEBRICK_FREE_CLUTCH') !== '0',
   scrubJoined: setting('KINEBRICK_SCRUB_JOINED') === '1',
   loopPlay: setting('KINEBRICK_LOOP_PLAY') !== '0',
   pushWild: setting('KINEBRICK_PUSH_WILD') !== '0',
