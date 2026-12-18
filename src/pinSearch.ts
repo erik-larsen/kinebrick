@@ -37,8 +37,51 @@ function pressPoints(at: Vector3): Vector3[] {
   return [at, ...[new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((d) => at.clone().addScaledVector(d, PRESS_SPREAD))];
 }
 
+// How far apart the axes of two stiff joints in a row must point to count as crossing, in degrees
+// (see partToFreeFor).
+const CROSSING = 20;
+
+// The part whose pins a press on `part` at `at` frees: the part itself, but for a limb on a click
+// hinge. pinsToFree frees the pins of the joint the part's body hangs on. A click hinge is two
+// stiff joints in a row with crossing axes: the bend, where the hinge's halves turn in the toothed
+// ring, and the twist, where the limb's toothed pin turns in its socket about the limb's own
+// length. The 8012 Super Battle Droid's thighs, shins and feet hang on the twist, with the ring
+// alone between the twist and the bend. A hand on a limb means the bend: a point on the limb lies
+// on or near the line it twists about, and far from the line it bends about (the 8012's six limbs:
+// within 10 LDU of the twist, 89 to 90 LDU from the bend). So where the part's body hangs on a
+// stiff turning joint, and the body above it is a link with just two joints, both stiff and
+// turning, whose axes cross, and one of the two is a click joint, the press frees, of the two, the
+// joint whose axis lies farther from `at`: for the upper one, the pins pinsToFree names for a part
+// of the link. Only where one is a click joint (the ruling of 17 December 2026): the 18
+// other places with two crossing stiff joints in a row (friction pins: the 42109's panels, the
+// 42043's stick, the 9393's rocker) stay as they were. The twist is turned by a hand on the ring,
+// by the card's row, or by the press with Shift (pinsForShift), which doesn't come here.
+export function partToFreeFor(allFree: Mechanism, part: number, at: Vector3): number {
+  if (allFree.roles[part] === 'motor') return part;
+  const kin = new Kinematics(allFree);
+  const body = allFree.bodyOf[part];
+  const own = kin.parentLink(body);
+  if (!own) return part;
+  const upper = kin.parentLink(own.parent);
+  if (!upper) return part;
+  const [lower, above] = [allFree.joints[own.joint], allFree.joints[upper.joint]];
+  if (!lower.stiff || !above.stiff || lower.kind !== 'revolute' || above.kind !== 'revolute') return part;
+  if (allFree.joints.filter((j) => j.bodyA === own.parent || j.bodyB === own.parent).length !== 2) return part;
+  // The connections behind a joint: those between its two bodies.
+  const behind = (j: { bodyA: number; bodyB: number }) => allFree.connections.filter((c) => [allFree.bodyOf[c.male], allFree.bodyOf[c.female]].every((b) => b === j.bodyA || b === j.bodyB) && allFree.bodyOf[c.male] !== allFree.bodyOf[c.female]);
+  if (![lower, above].some((j) => behind(j).some((c) => c.click))) return part;
+  const axis = (j: { from: Vector3; to: Vector3 }) => j.to.clone().sub(j.from).normalize();
+  const angle = (Math.acos(Math.min(1, Math.abs(axis(lower).dot(axis(above))))) * 180) / Math.PI;
+  if (angle <= CROSSING) return part;
+  // How far `at` lies from a joint's axis.
+  const lever = (j: { from: Vector3; to: Vector3 }) => at.clone().sub(j.from).cross(axis(j)).length();
+  if (lever(above) <= lever(lower)) return part;
+  const c = behind(lower)[0];
+  return allFree.bodyOf[c.male] === own.parent ? c.male : c.female;
+}
+
 // The pins to free, besides `freed`, so that `part` can move, grabbed at `at` (on it as built): those pinsToFree names in `allFree`
-// (the model built with every friction pin free), or where they don't let it move, and `search`
+// (the model built with every friction pin free; for a limb on a click hinge, those of its bend: see partToFreeFor), or where they don't let it move, and `search`
 // says so, those the trial search finds (see pinsByTrial) in the model as read. `build` builds
 // the model as read with a set of pins freed. None if freeing pins wouldn't let it move, or if the
 // part sits in the frame even with every pin free (see freeWithEveryPin).
@@ -49,7 +92,7 @@ function pressPoints(at: Vector3): Vector3[] {
 // end of its travel: each drag freed one more pin, went back to its start, and ended there).
 export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, search: boolean, lifted = false, exact = false, air?: (mech: Mechanism) => number[]): number[] {
   if (!freeWithEveryPin(allFree, part)) return [];
-  const pins = pinsToFree(allFree, part).filter((p) => !freed.has(p));
+  const pins = pinsToFree(allFree, partToFreeFor(allFree, part, at)).filter((p) => !freed.has(p));
   if (!search && !exact) return pins;
   if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact, air)) return pins;
   if (!search) return [];

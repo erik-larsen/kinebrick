@@ -69,6 +69,7 @@ export interface Connection {
   motor?: boolean; // turns in a motor: an axle in its output (see buildMechanism)
   held?: boolean; // would turn on a friction pin, but the pin holds it (see inferMechanism)
   clip?: boolean; // a bar in a clip of its radius (see clipPins): held, and freed, by the clip's part (see pinOf)
+  click?: boolean; // a click joint: a click hinge's halves in their toothed ring, or a toothed pin in its socket (see isClickRing and isClickSocket in inference/fits.ts)
   // A slide: where the male and female sections lie, as distances along the male's axis
   // (from -> to), and how much they must still overlap. How far it may slide follows from
   // them (see slideRange).
