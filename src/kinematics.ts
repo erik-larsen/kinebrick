@@ -1121,7 +1121,8 @@ export class Kinematics {
   // A tyre that still hangs above the ground once its model has settled onto its footing (see
   // settleFooting), within HANGING_BEARS, on a body that has no complete footing of its own on the
   // tyres it carries, bears as if it were on the ground: it gets a contact at its own lowest point,
-  // held at that height as every contact is (see contactHeights), with the rows a ground tyre has.
+  // held at that height as every contact is (see contactHeights), with the rows a ground tyre has, in a
+  // drag that rolls the model (see bearsNow).
   // Nothing is moved or drawn differently, and its rolling radius stays its own. The orchestrator's
   // rule of 2026-12-17: the 8063 Tractor's front tyres (45982, radius 102.3) hang 16 LDU because its
   // rear tyres (54120) are 118.4 on axles at the same height, as the booklet builds it, and the real
@@ -1761,6 +1762,40 @@ export class Kinematics {
   // function asks, not dragged sideways by a roll: the 42106's and 42060's trailers swung on their hitches,
   // and the 42080's front unit steered on its turntable by its gear, which with their tyres judged far could
   // only roll and stood still (the 42080's function 5 works to no).
+  // Whether the drag rolls the model on its tyres: it turns a wheel on the ground, or drives one through
+  // gears (a motor, a drive shaft), or turns no joint (a push of the body the model stands on, see
+  // holdWhatTheDragDoesntNeed). Far tyres (see Slip.far) are judged only then: there the tyres' rolling is
+  // what the drag is about. A drag that rolls nothing (a lever, a knob) and still moves the model on
+  // its tyres does so only as least motion's last choice, and the far tyres made that choice a roll: the
+  // 42049 Mining Loader's lever, pushed, swung its front unit on its pivot, the front tyres rolling
+  // round, which turned the drive shaft through the pivot and the engine with it, 0.73 radian for each
+  // LDU pushed, and it didn't come back (6.36 to 12.6 degrees, its crankshaft astray; gate 752).
+  dragRolls(): boolean {
+    const t = this.drag.turning;
+    if (!t) return true;
+    if (this.rollsAsked?.drag === this.drag && this.rollsAsked.turning === t) return this.rollsAsked.rolls;
+    // The bodies that roll on the ground: a tyre's on it that isn't fixed to what carries it, or a
+    // wheel's of a track whose run is on it. Turned or driven, not only carried: the 42044's landing gear
+    // crank drives the leg its nose wheel turns on, which rolls nothing, and the 42078's trailer gear
+    // turns on a frame whose fixed treads roll nothing either.
+    const onGround = new Set(this.contactTreads.flatMap((i) => (this.mech.treads[i].track === undefined ? [] : [this.mech.treads[i].track])));
+    const rollers = new Set(this.mech.treads.flatMap((tr, i) => ((this.contactTreads.includes(i) && !tr.fixed) || (tr.track !== undefined && onGround.has(tr.track)) ? [tr.body] : [])));
+    const rolls = [...this.gearedTo(t.grabbed, true)].some((b) => rollers.has(b));
+    this.rollsAsked = { drag: this.drag, turning: t, rolls };
+    return rolls;
+  }
+  // The last drag dragRolls answered for, and its answer.
+  private rollsAsked: { drag: Drag; turning: { grabbed: number; joint: number }; rolls: boolean } | null = null;
+
+  // Whether contact `i` bears: every contact does, but a hanging tyre's (see bearHangingTyres) only in a
+  // drag that rolls the model (see dragRolls). In any other drag it hangs as built, as it did before the
+  // rule: bearing, it was rolled along the ground by what carries it, and didn't roll back to where it
+  // was, the 42044 Display Team Jet's nose wheel (p106) 5.24 degrees round after its landing gear was
+  // let down and up again, and the 42060 Roadwork Crew's wheel p200 astray after its arm's turn (gate 752).
+  bearsNow(i: number): boolean {
+    return !this.hangingBears.includes(i) || this.dragRolls();
+  }
+
   dragWorks(joint: number, body: number): boolean {
     const t = this.drag.turning;
     if (!t) return false;
@@ -7618,7 +7653,7 @@ export class Kinematics {
 
   // Settles one model on its own tyres (see settle and frames), moving only the roots in it.
   private settleFrame(f: number) {
-    const contacts = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+    const contacts = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f && this.bearsNow(i));
     if (contacts.length < 3 || this.fixedBody === f || this.stillFrames.has(f) || this.frozen.has(f) || this.drag.held.has(f)) return;
     for (let round = 0; round < 3; round++) {
       // For each tyre, how its contact point would rise or sink (LDraw y) for each of: the
