@@ -25,6 +25,20 @@ export function tyres(solver: Kinematics, eq: Equations) {
   // Whether a steered tyre pivots on the ground (see below): only for a drag that works the
   // steering (see dragSteers).
   const pivots = solver.contactTreads.length > 0 && solver.dragSteers();
+  // How many tyres on the ground each upright joint carries (see uprightJoint), for the far tyres below:
+  // asked when a first tyre is.
+  let unitSizes: Map<number, number> | null = null;
+  const unitSize = (joint: number) => {
+    if (!unitSizes) {
+      unitSizes = new Map();
+      for (const k of solver.contactTreads) {
+        if (solver.mech.treads[k].track !== undefined) continue;
+        const u = solver.uprightJoint(k);
+        if (u) unitSizes.set(u.joint, (unitSizes.get(u.joint) ?? 0) + 1);
+      }
+    }
+    return unitSizes.get(joint) ?? 0;
+  };
   for (const i of solver.contactTreads) {
     const p = solver.contactPoint(i);
     if (!p) continue;
@@ -102,9 +116,12 @@ export function tyres(solver: Kinematics, eq: Equations) {
       if (tread.track === undefined) {
         slip.sideways.push(pivoting(along(p, sideways), sideways));
         // Whether it's far (see Slip.far): in the model that stands still for the parked motions, on an
-        // upright joint it trails by more than PARKED_REACH.
+        // upright joint it trails by more than PARKED_REACH, one that swings a unit (two tyres on the ground or more:
+        // a trailer, an articulated frame's half; not a steering knuckle, which the tree may reach through a
+        // steering arm's pin, as the 42129's, 60 LDU behind its tyre) and that the drag doesn't work (see dragWorks).
         const ground = solver.groundBody();
-        const up = solver.frameOf[tread.body] === solver.frameOf[ground > 0 ? ground : 0] ? solver.uprightJoint(i) : null;
+        const upright = solver.frameOf[tread.body] === solver.frameOf[ground > 0 ? ground : 0] ? solver.uprightJoint(i) : null;
+        const up = upright && unitSize(upright.joint) >= 2 && !solver.dragWorks(upright.joint, upright.body) ? upright : null;
         const off = up ? p.clone().sub(up.at) : null;
         if (up && off) off.addScaledVector(up.axis, -off.dot(up.axis));
         (slip.far ??= []).push(!!off && Math.abs(off.dot(forward)) > solver.parkedReach);

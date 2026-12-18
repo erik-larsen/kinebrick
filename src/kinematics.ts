@@ -1709,6 +1709,21 @@ export class Kinematics {
   }
 
 
+  // Whether the drag works `joint`, on which `body` turns: turns it, grabs that body, or drives the joint's
+  // bodies through gears. A far tyre on that joint (see Slip.far) is then swung by the control, as the
+  // function asks, not dragged sideways by a roll: the 42106's and 42060's trailers swung on their hitches,
+  // and the 42080's front unit steered on its turntable by its gear, which with their tyres judged far could
+  // only roll and stood still (the 42080's function 5 works to no).
+  dragWorks(joint: number, body: number): boolean {
+    const t = this.drag.turning;
+    if (!t) return false;
+    if (t.joint === joint || t.grabbed === body) return true;
+    const j = this.mech.joints[joint];
+    const geared = this.gearedTo(t.grabbed, true);
+    geared.delete(t.grabbed);
+    return geared.has(j.bodyA) || geared.has(j.bodyB);
+  }
+
   // Whether the drag works the car's steering, or rolls it: the part grabbed is one of its
   // steering bodies (see steeringBodies), or turns one through gears, or carries a tyre. Only then
   // does a steered tyre pivot on the ground (see steeringPivot and tyres.ts): a drag of anything
