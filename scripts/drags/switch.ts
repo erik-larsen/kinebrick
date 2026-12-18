@@ -8,7 +8,7 @@
 // A switch passes where, from the click on the new row for WATCH_MS: the earlier row's control does
 // not move against the frame by MOVED more than the new row moves it when played alone from Reset
 // (measured first), the new row's control does (within WAIT_MS, its first
-// steps, shift or pin search included), and the card marks the new row as the one playing from the
+// steps, shift or pin search included; for a motor, the part it keeps turning), and the card marks the new row as the one playing from the
 // click on. Pairs where the earlier row's control is one the new row lists to move (or the other way)
 // are passed over: there it moves by right. Prints a line a switch and a sum; writes no record.
 //
@@ -90,9 +90,21 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   let fromMoved = 0;
   let toMoved = 0;
   let unmarked = false;
+  // A motor's housing does not turn, so a new row whose control is a motor (role 'motor') has the
+  // part the motor keeps turning measured in its place, from when the motor has it (as panel.ts
+  // measures such a row): the 42109's, 8258's and 9397's switches failed on "the new row's control
+  // did not move" with the motor's output turning (18 December 2026). The earlier row's control is
+  // still measured as listed, so a motor row played first is not seen to go on.
+  const toIsMotor = (await page.evaluate(`window.kinebrick.mech.roles[${rows[to].control}] === 'motor'`)) as boolean;
+  let toPart = toIsMotor ? -1 : rows[to].control;
+  let toFrom = toAt;
   while (Date.now() - t0 < Math.max(WATCH_MS, toMoved >= MOVED ? 0 : WAIT_MS)) {
     fromMoved = Math.max(fromMoved, moved(fromAt, await poseOf(page, rows[from].control)));
-    toMoved = Math.max(toMoved, moved(toAt, await poseOf(page, rows[to].control)));
+    if (toPart < 0) {
+      const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
+      if (output >= 0) [toPart, toFrom] = [output, await poseOf(page, output)];
+    }
+    if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart)));
     if (!(await marked(page, to))) unmarked = true;
     if (toMoved >= MOVED && Date.now() - t0 >= WATCH_MS) break;
     await page.waitForTimeout(200);

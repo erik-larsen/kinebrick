@@ -229,6 +229,7 @@ export interface Slide {
   at: Vector3; // where the part is
   dir: Vector3; // the way it slides
   position: number; // how far along its slide it is
+  built?: number; // how far along it was in the model as loaded (a row's first step is counted from there: see first-steps.ts)
   positions: number[]; // where it can click in
 }
 
