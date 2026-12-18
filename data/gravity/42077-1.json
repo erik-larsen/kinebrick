@@ -1,0 +1,90 @@
+{
+ "set": "42077-1",
+ "model": "omr/42077-1 Rally Car.mpd",
+ "bodies": 135,
+ "parts": 1092,
+ "counts": {
+  "rests": 1,
+  "settles": 2
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "stiff joint": 4,
+  "spring": 4,
+  "pin with friction read as free": 67,
+  "coupling's middle": 4
+ },
+ "falls": [
+  {
+   "key": "settles: p459 32009 on p459 32009 in p464 32073",
+   "kind": "settles",
+   "parts": [
+    "p459 32009",
+    "p460 4519",
+    "p461 4519"
+   ],
+   "partCount": 6,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p459 32009",
+    "on": "p464 32073"
+   },
+   "way": [
+    0.01,
+    0.74,
+    0.67
+   ],
+   "rate": 0.24,
+   "travel": 4,
+   "drop": 0.95,
+   "turned": 1.3,
+   "asOne": 1,
+   "stopped": {
+    "after": 5,
+    "by": "p10 64178 and p459 32009"
+   },
+   "link": "http://localhost:5174/?file=omr/42077-1+Rally+Car.mpd&show=459,460,461,462,463,468&autospin=459,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "settles: p471 32009 on p471 32009 in p476 32073",
+   "kind": "settles",
+   "parts": [
+    "p471 32009",
+    "p472 4519",
+    "p473 4519"
+   ],
+   "partCount": 6,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p471 32009",
+    "on": "p476 32073"
+   },
+   "way": [
+    0.01,
+    0.74,
+    0.67
+   ],
+   "rate": 0.24,
+   "travel": 4,
+   "drop": 0.95,
+   "turned": 1.3,
+   "asOne": 1,
+   "stopped": {
+    "after": 5,
+    "by": "p10 64178 and p480 32009"
+   },
+   "link": "http://localhost:5174/?file=omr/42077-1+Rally+Car.mpd&show=471,472,473,474,475,480&autospin=471,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  }
+ ],
+ "apart": []
+}

@@ -573,12 +573,24 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
-| [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.969 -14.73 40 | Signed off by orchestrator (decision 424), 2026-12-08 |
-| [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.087 -14.884 80 | Signed off by orchestrator (decision 424), 2026-12-08 |
-| [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 38.626 -25.355 80 | Signed off by orchestrator (decision 424), 2026-12-08 |
-| [8850-1](#8850-1-v6-piston-onto-its-rod-249) | v6-piston-onto-its-rod-249 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.985 -25.711 120 | Signed off by orchestrator (decision 424), 2026-12-08 |
-| [8850-1](#8850-1-v6-rod-onto-its-bore-242) | v6-rod-onto-its-bore-242 | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
-| [8850-1](#8850-1-v6-piston-onto-its-rod-242) | v6-piston-onto-its-rod-242 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.905 -25.644 40 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 37.855 -24.708 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-249) | v6-piston-onto-its-rod-249 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.356 -25.183 120 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-v6-rod-onto-its-bore-242) | v6-rod-onto-its-bore-242 | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -10 4 40, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-242) | v6-piston-onto-its-rod-242 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -37.356 -25.183 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-crank-p240-onto-the-axle) | crank-p240-onto-the-axle | moves `2853.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 0 4 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-crank-p243-onto-the-axle) | crank-p243-onto-the-axle | moves `2854.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 0 4 60 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-crank-pin-p244-onto-the-axle) | crank-pin-p244-onto-the-axle | moves `3704.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 10 4 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-crank-p247-onto-the-axle) | crank-p247-onto-the-axle | moves `2854.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 0 4 100 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-crank-p248-onto-the-axle) | crank-p248-onto-the-axle | moves `2853.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 0 4 120, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-end-axle-p251-onto-the-axle) | end-axle-p251-onto-the-axle | moves `3704.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 0 4 150 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-rod-p241-with-its-pin) | rod-p241-with-its-pin | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -10 4 40, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-rod-p245-with-its-pin) | rod-p245-with-its-pin | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 10 4 80, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-rod-p246-with-its-pin) | rod-p246-with-its-pin | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 10 4 80, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-rod-p249-with-its-pin) | rod-p249-with-its-pin | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -10 4 120, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-rod-p250-with-its-pin) | rod-p250-with-its-pin | moves `2852.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -10 4 120, turned | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [8850-1](#8850-1-v6-piston-onto-its-rod-250) | v6-piston-onto-its-rod-250 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 120 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8851-1](#8851-1-bucket-link-left-to-lugs) | bucket-link-left-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -18 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [8851-1](#8851-1-bucket-link-right-to-lugs) | bucket-link-right-to-lugs | moves `4263.dat` (in `8851 - arm.ldr`) to -356.905443 -56 -146.156246, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [8851-1](#8851-1-bucket-on-links-axle) | bucket-on-links-axle | moves `4700.dat` (in `8851 - arm.ldr`) to -293.563 -37 -165.563, turned | Signed off by orchestrator (decision 424), 2026-12-05 |
@@ -657,6 +669,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-has-no-blue-pin-at-y-minus-400) | door-2-has-no-blue-pin-at-y-minus-400 | removes `6558.dat` (in `42078 - containerdoor2.ldr`) | Signed off by Erik, 2026-11-19 |
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
+| [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
@@ -2437,9 +2450,9 @@ is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629
 
 ### 8850-1: v6-piston-onto-its-rod-241
 
-Signed off by orchestrator (decision 424), 2026-12-08.
+Signed off by orchestrator (decision 424), 2026-12-17.
 
-Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.31 LDU up its bore from its rod's ball (p241 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.31 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.27 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.31 LDU up its bore from its rod's ball (p241 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.31 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.27 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved. Changed on 2026-12-17: the crankshaft is put on its axle's line (the entries crank-p240-onto-the-axle and after), which moves each rod's ball; the rod is turned about its crank pin onto the bore's axis, and the piston is again put on its bore's axis with its socket's middle on the ball, at the place given here.
 
 In `8850 - Rally Support Truck Engine.ldr` (p252 2851), the line
 
@@ -2447,13 +2460,13 @@ In `8850 - Rally Support Truck Engine.ldr` (p252 2851), the line
 1 8 22.665 -11.957 40 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
 ```
 
-is read with its part at 25.969 -14.73 40.
+is read with its part at 25.534 -14.366 40.
 
 ### 8850-1: v6-piston-onto-its-rod-245
 
-Signed off by orchestrator (decision 424), 2026-12-08.
+Signed off by orchestrator (decision 424), 2026-12-17.
 
-Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.55 LDU up its bore from its rod's ball (p245 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.55 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.31 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.55 LDU up its bore from its rod's ball (p245 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.55 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.31 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved. Changed on 2026-12-17: the crankshaft is put on its axle's line (the entries crank-p240-onto-the-axle and after), which moves each rod's ball; the rod is turned about its crank pin onto the bore's axis, and the piston is again put on its bore's axis with its socket's middle on the ball, at the place given here.
 
 In `8850 - Rally Support Truck Engine.ldr` (p256 2851), the line
 
@@ -2461,13 +2474,13 @@ In `8850 - Rally Support Truck Engine.ldr` (p256 2851), the line
 1 8 -21.601 -11.958 80 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
 ```
 
-is read with its part at -25.087 -14.884 80.
+is read with its part at -25.207 -14.985 80.
 
 ### 8850-1: v6-piston-onto-its-rod-246
 
-Signed off by orchestrator (decision 424), 2026-12-08.
+Signed off by orchestrator (decision 424), 2026-12-17.
 
-Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 5.84 LDU up its bore from its rod's ball (p246 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 5.84 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.01 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 5.84 LDU up its bore from its rod's ball (p246 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 5.84 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.01 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved. Changed on 2026-12-17: the crankshaft is put on its axle's line (the entries crank-p240-onto-the-axle and after), which moves each rod's ball; the rod is turned about its crank pin onto the bore's axis, and the piston is again put on its bore's axis with its socket's middle on the ball, at the place given here.
 
 In `8850 - Rally Support Truck Engine.ldr` (p253 2851), the line
 
@@ -2475,13 +2488,13 @@ In `8850 - Rally Support Truck Engine.ldr` (p253 2851), the line
 1 8 34.155 -21.602 80 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
 ```
 
-is read with its part at 38.626 -25.355 80.
+is read with its part at 37.855 -24.708 80.
 
 ### 8850-1: v6-piston-onto-its-rod-249
 
-Signed off by orchestrator (decision 424), 2026-12-08.
+Signed off by orchestrator (decision 424), 2026-12-17.
 
-Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.39 LDU up its bore from its rod's ball (p249 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.39 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.88 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved.
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file (decision 630's ball count) this piston's socket is 4.39 LDU up its bore from its rod's ball (p249 2852), so the two are not read as joined and the piston hangs loose in its cylinder. Moved 4.39 LDU down its bore (along its own axis only), so that the rod's ball lies in its socket (1.88 LDU apart across the bore, inside the 2.5 LDU ball limit). The sixth piston (line 23) already sits on its rod and is not moved. Changed on 2026-12-17: the crankshaft is put on its axle's line (the entries crank-p240-onto-the-axle and after), which moves each rod's ball; the rod is turned about its crank pin onto the bore's axis, and the piston is again put on its bore's axis with its socket's middle on the ball, at the place given here.
 
 In `8850 - Rally Support Truck Engine.ldr` (p255 2851), the line
 
@@ -2489,13 +2502,13 @@ In `8850 - Rally Support Truck Engine.ldr` (p255 2851), the line
 1 8 -34.623 -22.889 120 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
 ```
 
-is read with its part at -37.985 -25.711 120.
+is read with its part at -37.356 -25.183 120.
 
 ### 8850-1: v6-rod-onto-its-bore-242
 
-Signed off by orchestrator (decision 424), 2026-12-08.
+Signed off by orchestrator (decision 424), 2026-12-17.
 
-Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file this connecting rod (40 LDU from its crank pin to its ball) is turned so that its ball end is 3.24 LDU to one side of its piston's bore, where the other five rods' balls lie within 1.9 LDU of theirs. Turned 4.69 degrees about its crank pin (its own origin, on the crankshaft's line), so that its ball lies on the bore's axis; its crank end stays where it is. Its piston (p257) then moves with it, in the next entry.
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. In the file this connecting rod (40 LDU from its crank pin to its ball) is turned so that its ball end is 3.24 LDU to one side of its piston's bore, where the other five rods' balls lie within 1.9 LDU of theirs. Turned 4.69 degrees about its crank pin (its own origin, on the crankshaft's line), so that its ball lies on the bore's axis; its crank end stays where it is. Its piston (p257) then moves with it, in the next entry. Changed on 2026-12-17: the crankshaft is put on its axle's line (the entries crank-p240-onto-the-axle and after), which moves each rod's ball; the rod is turned about its crank pin onto the bore's axis, and the piston is again put on its bore's axis with its socket's middle on the ball, at the place given here. Along the shaft the file draws this part at z 41, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 40.
 
 In `8850 - Rally Support Truck Engine.ldr` (p242 2852), the line
 
@@ -2503,13 +2516,13 @@ In `8850 - Rally Support Truck Engine.ldr` (p242 2852), the line
 1 7 -9.768 2.791 41 -0.766 0.643 0 0.643 0.766 0 0 0 -1 2852.dat
 ```
 
-is read with its part at undefined, turned to -0.711 0.703 0 0.703 0.711 0 0 0 -1.
+is read with its part at -10 4 40, turned to -0.7296 0.6839 0 0.6839 0.7296 0 0 0 -1.
 
 ### 8850-1: v6-piston-onto-its-rod-242
 
-Signed off by orchestrator (decision 424), 2026-12-08.
+Signed off by orchestrator (decision 424), 2026-12-17.
 
-Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. With its rod (p242) turned onto the bore's axis in the entry before, this piston moves 1.29 LDU down its bore (along its own axis only) so that the rod's ball lies in its socket.
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods (built on page 12), so each piston stands where its rod puts it. With its rod (p242) turned onto the bore's axis in the entry before, this piston moves 1.29 LDU down its bore (along its own axis only) so that the rod's ball lies in its socket. Changed on 2026-12-17: the crankshaft is put on its axle's line (the entries crank-p240-onto-the-axle and after), which moves each rod's ball; the rod is turned about its crank pin onto the bore's axis, and the piston is again put on its bore's axis with its socket's middle on the ball, at the place given here.
 
 In `8850 - Rally Support Truck Engine.ldr` (p257 2851), the line
 
@@ -2517,7 +2530,175 @@ In `8850 - Rally Support Truck Engine.ldr` (p257 2851), the line
 1 8 -36.921 -24.818 40 0.643 0.766 0 -0.766 0.643 0 0 0 1 2851.dat
 ```
 
-is read with its part at -37.905 -25.644 40.
+is read with its part at -37.356 -25.183 40.
+
+### 8850-1: crank-p240-onto-the-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This crank is moved onto the axle's line, its place along the line and its turn kept. Along the shaft the file draws this part at z 41, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 40.
+
+In `8850 - Rally Support Truck Engine.ldr` (p240 2853), the line
+
+```
+1 7 0.232 2.791 41 1 0 0 0 1 0 0 0 1 2853.dat
+```
+
+is read with its part at 0 4 40.
+
+### 8850-1: crank-p243-onto-the-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This crank is moved onto the axle's line, its place along the line and its turn kept. Along the shaft the file draws this part at z 61, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 60.
+
+In `8850 - Rally Support Truck Engine.ldr` (p243 2854), the line
+
+```
+1 7 0.232 2.791 61 -1 0 0 0 1 0 0 0 -1 2854.dat
+```
+
+is read with its part at 0 4 60.
+
+### 8850-1: crank-pin-p244-onto-the-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). The middle crank pin is moved with the cranks, by the same 0.232 and 1.209, so that it lies 10 LDU from the axle's line, in the cranks' holes. Along the shaft the file draws this part at z 81, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 80.
+
+In `8850 - Rally Support Truck Engine.ldr` (p244 3704), the line
+
+```
+1 0 10.232 2.791 81 0 0 -1 0 -1 0 -1 0 0 3704.dat
+```
+
+is read with its part at 10 4 80.
+
+### 8850-1: crank-p247-onto-the-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This crank is moved onto the axle's line, its place along the line and its turn kept. Along the shaft the file draws this part at z 101, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 100.
+
+In `8850 - Rally Support Truck Engine.ldr` (p247 2854), the line
+
+```
+1 7 0.232 2.791 101 1 0 0 0 -1 0 0 0 -1 2854.dat
+```
+
+is read with its part at 0 4 100.
+
+### 8850-1: crank-p248-onto-the-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). The last crank is drawn at 0.177, 3.836 and turned 6 degrees about the shaft, which put its pin at the place of the off-line cranks' holes. On the axle's line it is set straight, as the first crank is: its pin then goes into the hole of the crank before it, 10 LDU from the line (with the 6 degrees kept the pin would lie 1.05 LDU off that hole), and page 12's top view draws the three throws in one plane. Along the shaft the file draws this part at z 121, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 120.
+
+In `8850 - Rally Support Truck Engine.ldr` (p248 2853), the line
+
+```
+1 7 0.177 3.836 121 0.995 0.105 0 0.105 -0.995 0 0 0 -1 2853.dat
+```
+
+is read with its part at 0 4 120, turned to 1 0 0 0 -1 0 0 0 -1.
+
+### 8850-1: end-axle-p251-onto-the-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). The end axle is drawn in the front plate's hole, at 0.532, 3.714; the front plate and both banks of cylinders are drawn 0.532 and -0.286 off the grid, as one group. Moved onto the axle's line, it lies 0.60 LDU off that hole, within the 1 LDU of the reading, so it still turns in the plate.
+
+In `8850 - Rally Support Truck Engine.ldr` (p251 3704), the line
+
+```
+1 0 0.532 3.714 150 0 1 0 0 0 -1 -1 0 0 3704.dat
+```
+
+is read with its part at 0 4 150.
+
+### 8850-1: rod-p241-with-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This connecting rod (40 LDU from its crank pin to its ball) is moved with its crank pin, and turned 2.3 degrees about the pin so that its ball lies on its cylinder's axis. The cylinders' axes pass 1.67 and 2.35 LDU from the shaft's line; moved without a turn, two of the six balls would lie 2.25 and 2.67 LDU across their bores, where the ball limit is 2.5. Along the shaft the file draws this part at z 41, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 40.
+
+In `8850 - Rally Support Truck Engine.ldr` (p241 2852), the line
+
+```
+1 7 -9.768 2.791 41 0.423 -0.906 0 0.906 0.423 0 0 0 1 2852.dat
+```
+
+is read with its part at -10 4 40, turned to 0.4591 -0.8884 0 0.8884 0.4591 0 0 0 1.
+
+### 8850-1: rod-p245-with-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This connecting rod (40 LDU from its crank pin to its ball) is moved with its crank pin, and turned 3.3 degrees about the pin so that its ball lies on its cylinder's axis. The cylinders' axes pass 1.67 and 2.35 LDU from the shaft's line; moved without a turn, two of the six balls would lie 2.25 and 2.67 LDU across their bores, where the ball limit is 2.5. Along the shaft the file draws this part at z 81, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 80.
+
+In `8850 - Rally Support Truck Engine.ldr` (p245 2852), the line
+
+```
+1 7 10.614 2.68 81 -0.423 0.906 0 0.906 0.423 0 0 0 -1 2852.dat
+```
+
+is read with its part at 10 4 80, turned to -0.4746 0.8802 0 0.8802 0.4746 0 0 0 -1.
+
+### 8850-1: rod-p246-with-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This connecting rod (40 LDU from its crank pin to its ball) is moved with its crank pin, and turned 0.9 degrees about the pin so that its ball lies on its cylinder's axis. The cylinders' axes pass 1.67 and 2.35 LDU from the shaft's line; moved without a turn, two of the six balls would lie 2.25 and 2.67 LDU across their bores, where the ball limit is 2.5. Along the shaft the file draws this part at z 81, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 80.
+
+In `8850 - Rally Support Truck Engine.ldr` (p246 2852), the line
+
+```
+1 7 10.232 2.791 81 0.707 -0.707 0 0.707 0.707 0 0 0 1 2852.dat
+```
+
+is read with its part at 10 4 80, turned to 0.7177 -0.6964 0 0.6964 0.7177 0 0 0 1.
+
+### 8850-1: rod-p249-with-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This connecting rod (40 LDU from its crank pin to its ball) is moved with its crank pin, and turned 3.8 degrees about the pin so that its ball lies on its cylinder's axis. The cylinders' axes pass 1.67 and 2.35 LDU from the shaft's line; moved without a turn, two of the six balls would lie 2.25 and 2.67 LDU across their bores, where the ball limit is 2.5. Along the shaft the file draws this part at z 121, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 120.
+
+In `8850 - Rally Support Truck Engine.ldr` (p249 2852), the line
+
+```
+1 7 -9.768 2.791 121 -0.682 0.731 0 0.731 0.682 0 0 0 -1 2852.dat
+```
+
+is read with its part at -10 4 120, turned to -0.7296 0.6839 0 0.6839 0.7296 0 0 0 -1.
+
+### 8850-1: rod-p250-with-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 12, engine step 1, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 12; omr/instructions/8850-1/012.jpg) builds the crankshaft on one line, drawn with a dashed line through it: the 4-long axle, two cranks, the 2-long axle that is the middle crank pin, two more cranks and the 2-long end axle. The file (8850 - Rally Support Truck Engine.ldr) has the 4-long axle (p239) along z at x 0, y 4, in the holes of the two bricks behind the engine, and draws the cranks and the middle pin beside that line, at x 0.232, y 2.791: 1.23 LDU off, past the 1 LDU within which an axle is read in a hole. So the crankshaft was not joined to the axle that drives it, and the engine was not driven (function 3). This connecting rod (40 LDU from its crank pin to its ball) is moved with its crank pin, and turned 2.3 degrees about the pin so that its ball lies on its cylinder's axis. The cylinders' axes pass 1.67 and 2.35 LDU from the shaft's line; moved without a turn, two of the six balls would lie 2.25 and 2.67 LDU across their bores, where the ball limit is 2.5. Along the shaft the file draws this part at z 121, as it draws the whole crankshaft 1 LDU past the stud grid on which the cylinders (z 40, 80 and 120) and the two bearings (z 0 to 20 and z 140 to 160) stand: the last crank's web, 10 LDU thick, then ends 1 LDU inside the rear bearing's brick and the plates above and below it, and meets the two plates when the shaft turns. Page 14, step 6 (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 14; omr/instructions/8850-1/014.jpg) presses the rear bearing on flush behind the last cylinder, on the stud grid, so the crankshaft, 120 LDU long, fills the 120 LDU between the two bearings. The part is set at z 120.
+
+In `8850 - Rally Support Truck Engine.ldr` (p250 2852), the line
+
+```
+1 7 -9.768 2.791 121 0.423 -0.906 0 0.906 0.423 0 0 0 1 2852.dat
+```
+
+is read with its part at -10 4 120, turned to 0.4591 -0.8884 0 0.8884 0.4591 0 0 0 1.
+
+### 8850-1: v6-piston-onto-its-rod-250
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Page 13, steps 3 and 4, of the scanned booklet (https://lego.brickinstructions.com/en/lego_instructions/set/8850, page 13; omr/instructions/8850-1/013.jpg): the three-cylinder blocks are slid over pistons that already hang on the crankshaft's connecting rods, so each piston stands where its rod puts it. With the crankshaft on its axle's line (the entries crank-p240-onto-the-axle and after) and its rod (p250) turned onto the bore's axis, this piston, the one that had no entry, is moved 1.25 LDU along its bore so that its socket's middle lies on the rod's ball.
+
+In `8850 - Rally Support Truck Engine.ldr` (p254 2851), the line
+
+```
+1 8 26.495 -15.172 120 0.643 -0.766 0 0.766 0.643 0 0 0 1 2851.dat
+```
+
+is read with its part at 25.534 -14.366 120.
 
 ### 8851-1: bucket-link-left-to-lugs
 
@@ -3632,6 +3813,20 @@ In `42082 - gearbox4.ldr` (p154 24505), the line
 ```
 
 is read with its part at 0 -80 -80.
+
+### 42082-1: boom-gear-p3070-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-17.
+
+Book 1 page 126, steps 857 and 858 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=126), ring the middle cross hole of the 24-tooth gear and push the 5.5-long axle through it, then a bush. The file (42082 - boom2.ldr) puts the axle along y at x 20, z -60 and the gear's middle at x 30, z -70: 10 across and 10 up from the axle's line, 14.1 LDU, which is the place of one of the gear's round holes. So the gear sits on nothing, is a body of its own, and meshes with no gear. Moved onto the axle's line at the same place along it (y -20), its middle is 40.0 LDU from the 8-tooth gear at 20, -20, -20 of the same file, in that gear's plane: the centre distance of 24 teeth on 8.
+
+In `42082 - boom2.ldr` (p3070 24505), the line
+
+```
+1 72 30 -20 -70 0 -1 0 0 0 -1 1 0 0 24505.dat
+```
+
+is read with its part at 20 -20 -60.
 
 ### 42083-1: speed-key-in-its-hole
 

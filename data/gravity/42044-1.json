@@ -1,0 +1,84 @@
+{
+ "set": "42044-1",
+ "model": "omr/42044-1 Display Team Jet.mpd",
+ "bodies": 13,
+ "parts": 110,
+ "counts": {
+  "falls": 1,
+  "the model settles": 1
+ },
+ "holds": {
+  "tread on the ground": 2,
+  "pin with friction read as free": 4
+ },
+ "falls": [
+  {
+   "key": "falls: p39 3705 on p39 3705 in p38 32557",
+   "kind": "falls",
+   "parts": [
+    "p39 3705",
+    "p40 32123b",
+    "p41 32123b"
+   ],
+   "partCount": 7,
+   "bodies": 1,
+   "joint": {
+    "kind": "revolute",
+    "part": "p39 3705",
+    "on": "p38 32557"
+   },
+   "way": [
+    0,
+    0.77,
+    -0.64
+   ],
+   "rate": 0.17,
+   "travel": 8,
+   "drop": 1.49,
+   "turned": 11.3,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42044-1+Display+Team+Jet.mpd&show=39,40,41,42,43,82,83&autospin=39,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "the model settles: p0 32316 on p102 42044 - 33299b in p104 42610",
+   "kind": "the model settles",
+   "parts": [
+    "p0 32316",
+    "p1 2780",
+    "p2 2780"
+   ],
+   "partCount": 106,
+   "bodies": 11,
+   "joint": {
+    "kind": "revolute",
+    "part": "p102 42044 - 33299b",
+    "on": "p104 42610"
+   },
+   "way": [
+    0,
+    0.16,
+    -0.99
+   ],
+   "rate": 0.06,
+   "travel": 3,
+   "drop": 0.17,
+   "turned": 0.5,
+   "asOne": 9,
+   "stopped": {
+    "after": 4,
+    "by": "the ground under p109 51011"
+   },
+   "link": "http://localhost:5174/?file=omr/42044-1+Display+Team+Jet.mpd&show=109&autospin=109,paused",
+   "sort": {
+    "as": "file fault candidate",
+    "why": "the model as a whole comes down 0.17 LDU, stopped by the ground under p109 51011: tyres drawn above the ground (the solver owner's scan knows the 42060 and the 42044)"
+   }
+  }
+ ],
+ "apart": []
+}

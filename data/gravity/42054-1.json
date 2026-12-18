@@ -1,0 +1,94 @@
+{
+ "set": "42054-1",
+ "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+ "bodies": 242,
+ "parts": 1980,
+ "counts": {
+  "rests": 2,
+  "slight": 12,
+  "settles": 1,
+  "falls": 1
+ },
+ "holds": {
+  "tread on the ground": 4,
+  "stiff joint": 11,
+  "spring": 2,
+  "motor": 1,
+  "selector's catch": 3,
+  "worm": 1,
+  "screw": 3,
+  "pin with friction read as free": 115,
+  "universal joint's middle": 2,
+  "coupling's middle": 4
+ },
+ "falls": [
+  {
+   "key": "settles: p244 32062 on p244 32062 in p225 32140",
+   "kind": "settles",
+   "parts": [
+    "p244 32062",
+    "p245 92907",
+    "p246 32062"
+   ],
+   "partCount": 7,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p244 32062",
+    "on": "p225 32140"
+   },
+   "way": [
+    0,
+    0.89,
+    0.45
+   ],
+   "rate": 0.26,
+   "travel": 4,
+   "drop": 1.03,
+   "turned": 2.1,
+   "asOne": 2,
+   "stopped": {
+    "after": 5,
+    "by": "p27 32348 and p248 43093"
+   },
+   "link": "http://localhost:5174/?file=omr/42054-1+CLAAS+XERION+5000+TRAC+VC.mpd&show=244,245,246,247,248,249,250&autospin=244,paused",
+   "sort": {
+    "as": "right as built, by pattern",
+    "why": "a small body free on a pin or an axle in a round hole, with no sign of a near miss at its edge; sorted by this pattern, not looked at"
+   }
+  },
+  {
+   "key": "falls: p1027 32524 on p1175 32073 in p1018 32316",
+   "kind": "falls",
+   "parts": [
+    "p1027 32524",
+    "p1028 2780",
+    "p1029 2780"
+   ],
+   "partCount": 149,
+   "bodies": 3,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1175 32073",
+    "on": "p1018 32316"
+   },
+   "way": [
+    0,
+    0.99,
+    0.12
+   ],
+   "rate": 0.5,
+   "travel": 8,
+   "drop": 4.03,
+   "turned": 1.1,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/42054-1+CLAAS+XERION+5000+TRAC+VC.mpd&show=1027,1028,1029,1030,1031,1032,1033,1035,1036,1037,1038,1041,1042,1043,1044,1045,1046,1047,1048,1049,1050,1051,1052,1053,1054,1055,1056,1057,1058,1059,1060,1061,1062,1063,1064,1065,1066,1067,1068,1069,1070,1071,1072,1073,1074,1075,1076,1077,1078,1079,1080,1081,1082,1083,1084,1085,1086,1087,1088,1089,1090,1091,1092,1093,1094,1095,1096,1097,1098,1099,1100,1101,1102,1103,1104,1105,1106,1107,1108,1109&autospin=1175,paused",
+   "sort": {
+    "as": "not sorted",
+    "why": "a large group (149 parts in 3 bodies: a boom, an arm, a bonnet or a body on its hinge) with no sign of a near miss; needs a look in the viewer and the booklet"
+   }
+  }
+ ],
+ "apart": []
+}
