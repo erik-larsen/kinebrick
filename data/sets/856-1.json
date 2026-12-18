@@ -19,7 +19,7 @@
           "rack-and-pinion: loader arms",
           "crank-and-link: loader arms"
         ],
-        "source": "book: steps 6-7 (handwheels, gears and the rack sled), 13-14 and 17-18 (rods and arms)",
+        "source": "book: steps 6-7 (handwheels, gears and the rack sled), 13-14 and 17-18 (rods and arms); held: the right handwheel (p51) is held while the left one turns, as its train's own friction holds it on the real set. The line is not the mend of the drift: with nothing held, least motion gives the idle handwheel's train a small share of each step (0.000146 rad a radian of the control), which under Play adds up to 2.2 degrees; that is a solver finding, to be tested with this line taken out",
         "control": "p50 3736",
         "moves": [
           "p56 3706",
@@ -32,6 +32,9 @@
           "p51 3736",
           "p115 3737",
           "p140 3460"
+        ],
+        "held": [
+          "p51 3736"
         ],
         "note": "The gearing is 9:1 before the 8-tooth gears on the racks, so many turns of the handwheel are needed for a full lift."
       },
