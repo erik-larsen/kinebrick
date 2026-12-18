@@ -55,7 +55,8 @@ function describe(f: Fall, name: (p: number) => string, model: string, partsOf: 
     travel: f.travel,
     drop: f.drop,
     turned: f.turned,
-    stopped: f.stopped ? { after: f.stopped.after, by: f.stopped.by === 'ground' ? 'the ground' : f.stopped.by.map(name).join(' and ') } : null,
+    asOne: f.asOne,
+    stopped: f.stopped ? { after: f.stopped.after, by: f.stopped.by === 'ground' ? `the ground under ${name(f.stopped.part!)}` : f.stopped.by.map(name).join(' and ') } : null,
     // One of Kinebrick's own models (models/) opens by its name, a set's file from omr/ by its path.
     link: `http://localhost:5174/?${model.startsWith('models/') ? `model=${model.replace(/^models\//, '').replace(/\.(ldr|mpd)$/, '')}` : `file=${model}`}&show=${marked.join(',')}&autospin=${spin},paused`.replace(/ /g, '+'),
   };
@@ -84,7 +85,7 @@ if (process.argv[1]?.endsWith('gravity.ts')) {
       const group = f.bodies > 1 ? ` and ${f.partCount - Math.min(3, f.parts.length)} more parts in ${f.bodies} bodies` : f.partCount > 3 ? ` and ${f.partCount - 3} more parts` : '';
       const on = f.joint ? `on ${f.joint.kind} ${f.joint.part} in ${f.joint.on}` : 'joined to nothing that stays';
       const far = `${wayWords(f.way)}, centre of weight ${f.drop} LDU lower after ${f.travel} LDU of travel (${f.turned}${f.joint?.kind === 'slide' ? ' LDU' : '°'} at the joint)`;
-      const stop = f.stopped ? `, then stopped by ${f.stopped.by}` : '';
+      const stop = (f.stopped ? `, then stopped by ${f.stopped.by}` : '') + (f.kind !== 'the model settles' ? '' : `; ${f.asOne} of its ${f.bodies} bodies move as one piece`);
       console.log(`  ${f.kind.padEnd(12)} ${f.parts.join(', ')}${group}; ${on}; ${far}${stop}\n               ${f.link}`);
     }
     console.log(`  counts: ${Object.entries(result.counts).map(([k, v]) => `${k} ${v}`).join(', ') || 'nothing falls'}`);

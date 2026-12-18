@@ -27,6 +27,11 @@
 //    A hook block that only swings under its string is not listed either.
 // 5. A group that falls only while a rubber band or a hose is taken as slack, or only by turning a
 //    gear train, goes in a list of its own.
+// 6. Last, the model as a whole: in 1 to 5 the frame is held, so a model drawn with some tyres above
+//    the ground cannot come down onto them. Where the model stands on treads, the frame is let go
+//    (the treads on the ground stay held, and so does every group found in 3 to 5, on the frame),
+//    and the same question is asked of the frame's group: "the model settles", with how far it
+//    comes down and what stops it (the ground under a tyre, or two parts).
 //
 // Weight: no table of part weights is used. A part weighs the volume of the box round its collision
 // shape, at the middle of that box; a part with no shape weighs nothing, nor does a piece of a
@@ -64,7 +69,7 @@ export const TIP_DROP = 0.02;
 // Here they hold, as on the built model; `holds` counts them, so the report can say how many.
 export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
 
-export type Kind = 'falls' | 'settles' | 'tips' | 'geared' | 'band or hose';
+export type Kind = 'falls' | 'settles' | 'tips' | 'geared' | 'band or hose' | 'the model settles';
 
 export interface Fall {
   kind: Kind;
@@ -78,7 +83,8 @@ export interface Fall {
   travel: number; // how far its fastest part went, in LDU, before a stop or the end of the trial
   drop: number; // how far its centre of weight came down over that travel, in LDU
   turned: number; // how far the joint turned (degrees) or slid (LDU) over that travel
-  stopped: { after: number; by: [number, number] | 'ground' } | null; // where the trial was stopped, and by which two parts
+  asOne: number; // how many of its bodies move exactly as its heaviest body does, as one rigid piece: all of them for a model tipping on its footing, few for a frame that folds
+  stopped: { after: number; by: [number, number] | 'ground'; part?: number } | null; // where the trial was stopped, and by which two parts, or by the ground under which part
 }
 
 export interface Falls {
@@ -86,6 +92,9 @@ export interface Falls {
   counts: Record<string, number>; // the falls of each kind, and the groups not listed: lying on something ("rests"), off balance by less than RATE ("slight"), loose parts ("loose"), a hook block on its string
   holds: Record<string, number>; // how many of each kind of hold were set
   bodies: number;
+  // The groups that can move down and are not listed, each with why (as in `counts`), for a closer
+  // look (scripts/probes/gravity-treads.ts); not kept in a set's record.
+  unlisted: { why: string; bodies: number[]; rate?: number; stopped?: Fall['stopped'] }[];
 }
 
 type Row = (motion: number[]) => number;
@@ -310,14 +319,14 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
   }
   // What stops the model placed as `now` says, with `group`'s parts moved: the collision test's
   // first pair, else a pair that touched as built and now overlaps, else the ground.
-  const stopOf = (now: Matrix4[], group: number[]): [number, number] | 'ground' | null => {
+  const stopOf = (now: Matrix4[], group: number[]): { by: [number, number] | 'ground'; part?: number } | null => {
     if (!collisions) return null;
     const hit = collisions.check(now);
-    if (hit) return hit;
-    for (const a of group) for (const b of touching.get(a) ?? []) if (overlaps(meshes[a], meshes[b], now[a].clone().invert().multiply(now[b]))) return [a, b];
+    if (hit) return { by: hit };
+    for (const a of group) for (const b of touching.get(a) ?? []) if (overlaps(meshes[a], meshes[b], now[a].clone().invert().multiply(now[b]))) return { by: [a, b] };
     for (const a of group) {
       const ground = standing.groundOf(bodyOf[a]);
-      if (ground !== null && !loose.has(a) && collisions.belowBy(a, world(a, now[a]), ground) > collisions.belowBy(a, world(a, built[a]), ground) + 0.05) return 'ground';
+      if (ground !== null && !loose.has(a) && collisions.belowBy(a, world(a, now[a]), ground) > collisions.belowBy(a, world(a, built[a]), ground) + 0.05) return { by: 'ground', part: a };
     }
     return null;
   };
@@ -337,12 +346,17 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
   }
 
   const counts: Record<string, number> = {};
-  const count = (what: string) => (counts[what] = (counts[what] ?? 0) + 1);
+  const unlisted: Falls['unlisted'] = [];
+  const count = (what: string, left?: Falls['unlisted'][number]) => {
+    counts[what] = (counts[what] ?? 0) + 1;
+    if (left) unlisted.push(left);
+  };
   const partsOf = (bodies: number[]) => bodies.flatMap((b) => mech.bodies[b].parts);
   const height = (b: number, p: Vector3) => p.clone().applyMatrix4(standing.startPoses[b]).y;
 
   // The groups of `motions` that fall, each tried against the collision test.
-  const fallsOf = (motions: number[][], kind: Kind, already: Set<number>): Fall[] => {
+  // `only`: nothing but the group that holds this body (the frame, for the model as a whole).
+  const fallsOf = (motions: number[][], kind: Kind, already: Set<number>, only?: number): Fall[] => {
     const movable: number[] = [];
     for (let b = 0; b < n; b++) if (motions.some((m) => [0, 1, 2, 3, 4, 5].some((k) => Math.abs(m[6 * b + k]) > 1e-7))) movable.push(b);
     const leader = new Map(movable.map((b) => [b, b]));
@@ -352,9 +366,9 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
     for (const b of movable) groups.set(find(b), [...(groups.get(find(b)) ?? []), b]);
     const out: Fall[] = [];
     for (const group of groups.values()) {
-      if (group.some((b) => already.has(b))) continue;
+      if (group.some((b) => already.has(b)) || (only !== undefined && !group.includes(only))) continue;
       if (partsOf(group).every((i) => loose.has(i))) {
-        count('loose');
+        count('loose', { why: 'loose', bodies: group });
         continue;
       }
       // The group's own motions, each body's six numbers scaled so that lengths are speeds weighed
@@ -412,7 +426,7 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
         }
       }
       if (!tips && rate < RATE) {
-        if (rate > 1e-3) count('slight');
+        if (rate > 1e-3) count('slight', { why: 'slight', bodies: group, rate });
         continue;
       }
       // Scaled so that the fastest part goes 1 LDU for each unit of time; only the bodies that move.
@@ -421,7 +435,7 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
       twists.sort((x, y) => weight[y.b] - weight[x.b]);
       const bodies = twists.map((t) => t.b);
       if (bodies.every((b) => hanging.has(b))) {
-        count('hangs on a string');
+        count('hangs on a string', { why: 'hangs on a string', bodies });
         continue;
       }
       const moving = partsOf(bodies);
@@ -438,12 +452,13 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
           const by = moved(t.w, t.v, s);
           for (const i of mech.bodies[t.b].parts) now[i] = by.clone().multiply(built[i]);
         }
-        const by = stopOf(now, moving);
-        if (by) stopped = { after: s, by };
+        const stop = stopOf(now, moving);
+        if (stop) stopped = { after: s, ...stop };
         else travel = s;
       }
-      if (stopped && stopped.after <= REST) {
-        count('rests');
+      // The model as a whole is listed however little it comes down, if it comes down at all.
+      if (stopped && (only !== undefined ? travel === 0 : stopped.after <= REST)) {
+        count('rests', { why: 'rests', bodies, rate, stopped });
         continue;
       }
       const drop = low((t) => centre[t.b].clone().applyMatrix4(moved(t.w, t.v, travel))) - low((t) => centre[t.b]);
@@ -469,7 +484,7 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
       const way = twists.reduce((sum, t) => sum.addScaledVector(speedOf(t, centre[t.b]).transformDirection(standing.startPoses[t.b]), weight[t.b]), new Vector3()).normalize();
       const round = (x: number, digits = 2) => Number(x.toFixed(digits)) + 0;
       out.push({
-        kind: tips ? 'tips' : kind === 'falls' && stopped ? 'settles' : kind,
+        kind: only !== undefined ? kind : tips ? 'tips' : kind === 'falls' && stopped ? 'settles' : kind,
         bodies,
         parts: moving,
         joint,
@@ -478,7 +493,8 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
         travel: round(travel),
         drop: round(drop),
         turned: round(turned, 1),
-        stopped: stopped ? { after: round(stopped.after), by: stopped.by } : null,
+        asOne: twists.filter((t) => t.w.distanceTo(twists[0].w) < 1e-6 && t.v.distanceTo(twists[0].v) < 1e-4).length,
+        stopped: stopped ? { ...stopped, after: round(stopped.after) } : null,
       });
     }
     return out;
@@ -493,6 +509,15 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
     for (const f of found) for (const b of f.bodies) already.add(b);
     falls.push(...found);
   }
+  // The model as a whole (see 6 at the top). Every group with a way down of its own, listed or
+  // not, is held on the frame: what is left is what needs the frame to move.
+  if (standing.contactTreads.length) {
+    const whole = new Kinematics(mech, { lifted: true });
+    whole.fixedBody = -1;
+    const own = new Set([...already, ...unlisted.flatMap((u) => u.bodies)]);
+    const motions = restrict(whole.freeMotions(), [...rows, ...ties, ...gearRows, ...[...own].flatMap((b) => weld(b, 0))]);
+    falls.push(...fallsOf(motions, 'the model settles', new Set(), 0));
+  }
   for (const f of falls) count(f.kind);
-  return { falls, counts, holds, bodies: n };
+  return { falls, counts, holds, bodies: n, unlisted };
 }

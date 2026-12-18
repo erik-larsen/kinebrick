@@ -1,0 +1,160 @@
+{
+ "set": "9396-1",
+ "model": "omr/9396-1 Helicopter.mpd",
+ "bodies": 384,
+ "parts": 1517,
+ "counts": {
+  "slight": 45,
+  "settles": 2,
+  "falls": 1,
+  "geared": 1,
+  "the model settles": 1
+ },
+ "holds": {
+  "tread on the ground": 2,
+  "spring": 11,
+  "selector's catch": 2,
+  "screw": 2,
+  "string's drum": 1,
+  "pin with friction read as free": 62
+ },
+ "falls": [
+  {
+   "kind": "settles",
+   "parts": [
+    "p313 6536",
+    "p314 3705"
+   ],
+   "partCount": 3,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p300 32556",
+    "on": "p312 60483"
+   },
+   "way": [
+    0,
+    0.87,
+    0.49
+   ],
+   "rate": 0.15,
+   "travel": 5,
+   "drop": 0.77,
+   "turned": 0.3,
+   "asOne": 1,
+   "stopped": {
+    "after": 6,
+    "by": "p78 60483 and p314 3705"
+   },
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=313,314,300&autospin=300,paused"
+  },
+  {
+   "kind": "settles",
+   "parts": [
+    "p319 6536",
+    "p320 3705"
+   ],
+   "partCount": 3,
+   "bodies": 2,
+   "joint": {
+    "kind": "revolute",
+    "part": "p318 32556",
+    "on": "p317 60483"
+   },
+   "way": [
+    0,
+    0.87,
+    0.49
+   ],
+   "rate": 0.15,
+   "travel": 5,
+   "drop": 0.77,
+   "turned": 0.3,
+   "asOne": 1,
+   "stopped": {
+    "after": 6,
+    "by": "p91 60483 and p320 3705"
+   },
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=319,320,318&autospin=318,paused"
+  },
+  {
+   "kind": "falls",
+   "parts": [
+    "p1388 32271",
+    "p1392 3749",
+    "p1393 3749"
+   ],
+   "partCount": 13,
+   "bodies": 7,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1393 3749",
+    "on": "p1278 41239"
+   },
+   "way": [
+    0,
+    0.9,
+    -0.43
+   ],
+   "rate": 0.37,
+   "travel": 8,
+   "drop": 2.95,
+   "turned": 1.8,
+   "asOne": 7,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=1388,1392,1393,1389,1391,1394,1386,1387,1390,1395,1396,1397,1398&autospin=1393,paused"
+  },
+  {
+   "kind": "geared",
+   "parts": [
+    "p1039 32140"
+   ],
+   "partCount": 7,
+   "bodies": 5,
+   "joint": {
+    "kind": "revolute",
+    "part": "p1039 32140",
+    "on": "p1037 87083"
+   },
+   "way": [
+    -0.86,
+    0.51,
+    0
+   ],
+   "rate": 0.12,
+   "travel": 8,
+   "drop": 0.98,
+   "turned": 3.5,
+   "asOne": 1,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=1039,1042,1043,457,1040,1044,1045&autospin=1039,paused"
+  },
+  {
+   "kind": "the model settles",
+   "parts": [
+    "p163 40490",
+    "p164 3673",
+    "p167 40490"
+   ],
+   "partCount": 1513,
+   "bodies": 382,
+   "joint": {
+    "kind": "revolute",
+    "part": "p34 32556",
+    "on": "p36 42610"
+   },
+   "way": [
+    0,
+    0.78,
+    0.62
+   ],
+   "rate": 0.27,
+   "travel": 8,
+   "drop": 2.13,
+   "turned": 0.3,
+   "asOne": 332,
+   "stopped": null,
+   "link": "http://localhost:5174/?file=omr/9396-1+Helicopter.mpd&show=163,164,167,168,1074,1075,1076,1077,1078,1079,1080,1081,1082,1083,1084,1085,1086,1089,1090,1091,1092,1093,1094,1095,1096,1097,1099,1100,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1164,1171,1172,1173,1174,1175,1176,1181,1182,1183,1184,1185,1186,1187,1190,1191,1203,1205,1206,1207,1208,1226,1229,1230,1231,1232,0,1,2,3,4,5,6,7,8,14,15&autospin=34,paused"
+  }
+ ]
+}
