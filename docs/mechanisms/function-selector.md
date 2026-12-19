@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 97 functions. Kinebrick: 59 works, 33 partly, 5 not checked.
+Used in 26 of the 186 surveyed sets, by 97 functions. Kinebrick: 60 works, 33 partly, 4 not checked.
 
 ## By decade
 
@@ -179,7 +179,7 @@ Each detail by the set it first appears in.
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
-- *drive, neutral, reverse:* A lever selects drive, neutral or reverse: it tips a changeover catch, which slides a driving ring on the engine's shaft between two clutch gears. In the middle the ring holds neither gear, and the engine is cut off from the gearbox and the wheels; to one side the engine's shaft drives the gearbox shaft through one mesh, to the other through one more shaft, which turns the engine the other way round. (not checked)
+- *drive, neutral, reverse:* A lever selects drive, neutral or reverse: it tips a changeover catch, which slides a driving ring on the engine's shaft between two clutch gears. In the middle the ring holds neither gear, and the engine is cut off from the gearbox and the wheels; to one side the engine's shaft drives the gearbox shaft through one mesh, to the other through one more shaft, which turns the engine the other way round. (works)
 
 **2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1)**
 

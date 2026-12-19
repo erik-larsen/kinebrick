@@ -4,7 +4,7 @@ A crankshaft runs pistons up and down in their cylinders, a model engine. (Engin
 
 First appears in 1978, in [854 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=854-Go%20Kart) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The rear wheels work the engine as the kart rolls: the 24-tooth gear on the right rear axle drives an 8-tooth gear on a short axle, and two 24-tooth gears face to face with an axle 4 through their outer holes make a crankshaft, whose connecting rod pumps the piston up and down in the engine block behind the seat.
 
-Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 59 works, 10 partly, 1 no, 1 skipped.
+Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 60 works, 9 partly, 1 no, 1 skipped.
 
 ## By decade
 
@@ -266,7 +266,7 @@ Each detail by the set it first appears in.
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
-- *W16:* Rolling the car runs the W16 engine: all four wheels are driven, each axle through its own differential, and a shaft between them turns the gearbox, whose output turns the engine's three crankshafts so the sixteen pistons run up and down in their four banks, faster in the low gears. (partly)
+- *W16:* Rolling the car runs the W16 engine: all four wheels are driven, each axle through its own differential, and a shaft between them turns the gearbox, whose output turns the engine's three crankshafts so the sixteen pistons run up and down in their four banks, faster in the low gears. (works)
 
 **2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
 

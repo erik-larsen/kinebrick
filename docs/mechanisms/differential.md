@@ -4,7 +4,7 @@ Lets two shafts driven by one turn at different speeds, as the wheels on an axle
 
 First appears in 1981, in [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck) and [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor): The rear axle has a differential, so as it rolls round a bend each rear wheel can turn at its own speed.
 
-Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 65 works, 13 partly, 1 skipped.
+Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 66 works, 12 partly, 1 skipped.
 
 ## By decade
 
@@ -181,7 +181,7 @@ Each detail by the set it first appears in.
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
-- Rolling the car runs the W16 engine: all four wheels are driven, each axle through its own differential, and a shaft between them turns the gearbox, whose output turns the engine's three crankshafts so the sixteen pistons run up and down in their four banks, faster in the low gears. (partly)
+- Rolling the car runs the W16 engine: all four wheels are driven, each axle through its own differential, and a shaft between them turns the gearbox, whose output turns the engine's three crankshafts so the sixteen pistons run up and down in their four banks, faster in the low gears. (works)
 - Each axle's differential lets its two wheels turn at different speeds, as in a corner. (works)
 
 **2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**

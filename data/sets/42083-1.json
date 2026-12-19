@@ -196,16 +196,16 @@
     ]
   },
   "generated": {
-    "commit": "40606cddc",
+    "commit": "2b0d80b47",
     "freeParts": "wheels",
-    "date": "2026-12-18",
-    "seconds": 355,
+    "date": "2026-12-19",
+    "seconds": 351,
     "counts": {
-      "works": 4,
+      "works": 6,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
-      "partly": 3,
+      "partly": 2,
       "no": 1,
       "not checked": 1
     },
@@ -272,7 +272,9 @@
     "errata": {
       "applied": [
         "speed-key-in-its-hole",
-        "ring-p398-in-its-catch"
+        "ring-p398-in-its-catch",
+        "twelve-tooth-gear-beside-the-blue-gear",
+        "clutch-gear-level-with-its-partner"
       ],
       "refused": []
     },
@@ -341,8 +343,8 @@
             1.5
           ]
         ],
-        "seconds": 60.5,
-        "peak": 1761
+        "seconds": 51.6,
+        "peak": 1771
       },
       {
         "result": "works",
@@ -508,61 +510,53 @@
             0.06
           ]
         ],
-        "seconds": 38.3,
-        "peak": 1749
+        "seconds": 38.7,
+        "peak": 1789
       },
       {
         "result": "skipped"
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p597 2854",
-          "p609 2851",
-          "p671 2854",
-          "p682 2851",
-          "p705 2854",
-          "p716 2851"
-        ],
         "rates": [
           {
             "p597 2854": [
-              0,
-              1.62e-27
+              4.67,
+              5.91e-13
             ],
             "p609 2851": [
               0,
-              5.73e-13
+              27.3
             ],
             "p671 2854": [
-              0,
-              0
+              4.67,
+              1.62e-13
             ],
             "p682 2851": [
               0,
-              7.97e-13
+              27.6
             ],
             "p705 2854": [
-              0,
-              0
+              4.67,
+              1.24e-13
             ],
             "p716 2851": [
               0,
-              7.48e-13
+              27.6
             ],
             "p218 62821": [
               1,
-              6.63e-14
+              2.27e-13
             ],
             "p1012 62821": [
               1,
-              3.59e-13
+              2.65e-13
             ]
           }
         ],
@@ -570,8 +564,8 @@
           {
             "p218 62821": 1,
             "p1012 62821": 1,
-            "p682 2851": 0,
-            "p716 2851": 0
+            "p682 2851": 27.6,
+            "p716 2851": 27.6
           }
         ],
         "back": [
@@ -598,13 +592,8 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p682 2851",
-        "seconds": 34.3,
-        "peak": 1721
+        "seconds": 42.7,
+        "peak": 1609
       },
       {
         "result": "works",
@@ -670,8 +659,8 @@
           [],
           []
         ],
-        "seconds": 61.8,
-        "peak": 1600
+        "seconds": 59.4,
+        "peak": 1721
       },
       {
         "result": "partly",
@@ -748,7 +737,7 @@
             ]
           ],
           "seconds": 3.4,
-          "peak": 1442
+          "peak": 1379
         }
       },
       {
@@ -844,7 +833,7 @@
           ]
         ],
         "seconds": 8.6,
-        "peak": 1794
+        "peak": 1708
       },
       {
         "result": "partly",
@@ -868,7 +857,7 @@
           {
             "p1046 42083 - 23801": [
               0,
-              8.81e-13
+              7.33e-13
             ]
           }
         ],
@@ -975,8 +964,8 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 62.5,
-        "peak": 2008
+        "seconds": 58,
+        "peak": 2032
       },
       {
         "result": "no",
@@ -1075,22 +1064,89 @@
         ],
         "cause": "not-driven",
         "detail": "p3525 42083 - 37383p01",
-        "seconds": 41.9,
-        "peak": 1621
+        "seconds": 39.9,
+        "peak": 1620
       },
       {
         "result": "skipped"
       },
       {
         "result": "not checked"
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.5,
+            -0.5
+          ]
+        ],
+        "rates": [
+          {
+            "p873 18947": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1251,
+            1257,
+            0.5,
+            0.5
+          ],
+          [
+            0,
+            -1,
+            1250,
+            1257,
+            0.5,
+            0.5
+          ]
+        ],
+        "seconds": 4.5,
+        "peak": 1432
       }
     ],
     "replay": {
-      "code": "f75c53701ee69ef73dc58a6f0418b85500bb90e9aa72da2cdcf58be1db7a8eb0",
+      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
       "plan": "functions",
-      "readings": "de8ed53b44c75187a7190f04ee2c0c26d396478057347c79ad0cf544f75ba156"
+      "readings": "4f5bd5bb5fed5945e011489e6116ba642adf5c39438bee3dfa78f94627943613"
     }
   }
 }
