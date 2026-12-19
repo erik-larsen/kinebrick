@@ -3583,6 +3583,9 @@ export class Kinematics {
   togetherAcross(grabbed: number, bodies: number[]): number | null {
     const others = bodies.filter((b) => b !== grabbed);
     if (others.length !== 1) return null;
+    // Not with either wheel held still (frozen, or held by the function's list): their sum can't turn
+    // as both would, only at half the rate, the held wheel dragged along the ground.
+    if ([grabbed, others[0]].some((b) => this.frozen.has(b))) return null;
     const onHousing = (b: number) => {
       const link = this.parentLink(b);
       return link !== null && link.parent === this.housing(b) ? b : null;

@@ -21,6 +21,11 @@ describe('wheels together across a differential', () => {
     expect(drive).toBe(mech.bodyOf[31]);
     const r = kin.casingRate(w1, w2, drive)!;
     expect(Math.abs(r)).toBeCloseTo(1.5, 3);
+    // Not with one of them held still: their sum would turn at half the rate, dragging the held wheel
+    // (the 42000's function 2, whose list once held the other rear wheel).
+    kin.toggleFreeze(w2);
+    expect(kin.togetherAcross(w1, [w1, w2])).toBeNull();
+    kin.toggleFreeze(w2);
     const joint = kin.parentLink(drive)!.joint;
     const wheel = kin.parentLink(w1)!.joint;
     const before = kin.jointAngles[wheel];
