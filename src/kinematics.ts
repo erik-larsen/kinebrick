@@ -49,6 +49,13 @@ const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, ge
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
 const LIMIT_TOLERANCE = 1e-6;
+// How far a turn's step may carry a slide past an end of its travel by its first-order motion alone,
+// for closing the loops to bring it back (see pushedPastEnds and turnJointPlain): the end is judged on
+// the pose with the step's loops closed. The 42112 Concrete Mixer Truck's pistons rise on cams to 9.98
+// of their 10 LDU, but a step near a lobe's top passed the end to first order (10.024, closed 9.9999),
+// and held at it from there, the rising lobe had no exact motion: the truck's roll stopped (the
+// orchestrator's form B of 2026-12-18).
+const END_CLOSE = 0.1;
 // The same for a turning joint's stop (a valve's lever, see Joint.turnStops), in radians: a lever at
 // its stop, held still by a drive, is turned on by closing the loops a few millionths of a radian (the
 // 42080's p396 lever, 2e-6 past its stop, refused every step of its cylinder's drive).
@@ -645,6 +652,8 @@ export class Kinematics {
   // with them held, one without (see jointMotion). And whether the last turn ended so, at an end
   // of its travel (see turnJoint), which the check names a limit.
   private blockedByEnds = false;
+  // The slack a turn's step gives a slide's end (see END_CLOSE): none while a step is made again for it.
+  private endSlack = END_CLOSE;
   endReached = false;
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
@@ -5997,6 +6006,7 @@ export class Kinematics {
     this.turnWay = Math.sign(angle);
     this.turnHeld = this.piece ? new Set(this.piece.turnHeld) : new Set();
     this.endReached = false;
+    this.endSlack = END_CLOSE;
     // A kept motion was chosen with the slides it held at their ends: they hold for its step too.
     this.endHeld = new Set(kept?.endHeld ?? []);
     let turned: number;
@@ -6201,6 +6211,17 @@ export class Kinematics {
         const offset = this.slideOffset(j);
         return (offset > range![1] && rate > EPSILON) || (offset < range![0] && rate < -EPSILON);
       };
+      // A slide the step's motion carried past an end within END_CLOSE, which closing the loops left past
+      // it all the same: the end holds as it would have without the slack, the step undone and made
+      // again with the slide held at its end (see pushedPastEnds).
+      const overEnd = this.endSlack > 0 ? this.slidesPastEnds().filter((j) => !this.endHeld.has(j) && pushedOut(j)) : [];
+      if (overEnd.length) {
+        if (TRACE) trace({ event: 'undone', joint, turned, why: 'slide past its end, closed' });
+        this.restore(before);
+        this.endSlack = 0;
+        ahead = null;
+        continue;
+      }
       const past = this.slidesPastEnds().filter((j) => !this.endHeld.has(j) && !pushedOut(j));
       if (past.length) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: 'slide past its end' });
@@ -6261,6 +6282,7 @@ export class Kinematics {
       if (TRACE && played) trace({ event: 'played', joint });
       if (played) this.onPlay += Math.abs(step);
       turned += step;
+      this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
       this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
@@ -6724,7 +6746,7 @@ export class Kinematics {
       // the boom still, the 42108's boom rose on play in the actuator's mounts).
       let screwEnd = false;
       while (motion && this.turnWay !== 0) {
-        const out = this.pushedPastEnds(motion, this.turnWay).filter((j) => !this.endHeld.has(j));
+        const out = this.pushedPastEnds(motion, this.turnWay, LEAST_TURN_STEP, this.endSlack).filter((j) => !this.endHeld.has(j));
         if (out.length === 0) break;
         if (out.some((j) => this.screwTurns(j, motion!))) {
           screwEnd = true;
@@ -6879,7 +6901,8 @@ export class Kinematics {
 
   // `least`: the step within which a slide about to pass its end counts as pushed out (a turn's
   // smallest); 0 for one past its end already.
-  private pushedPastEnds(motion: number[], way: number, least = LEAST_TURN_STEP): number[] {
+  // `slack`: how far past the end the smallest step may carry it before it counts (see END_CLOSE).
+  private pushedPastEnds(motion: number[], way: number, least = LEAST_TURN_STEP, slack = 0): number[] {
     const out: number[] = [];
     this.mech.joints.forEach((j, i) => {
       if (j.kind !== 'slide' || !j.range || !j.sliding) return;
@@ -6895,8 +6918,8 @@ export class Kinematics {
       // 9397's plough, on play), is caught after the step and held for the turn (see turnHeld).
       const atTop = offset >= j.range[1] - LIMIT_TOLERANCE;
       const atBottom = offset <= j.range[0] + LIMIT_TOLERANCE;
-      if (rate > EPSILON && (atTop || offset + least * rate > j.range[1] + LIMIT_TOLERANCE)) out.push(i);
-      else if (rate < -EPSILON && (atBottom || offset + least * rate < j.range[0] - LIMIT_TOLERANCE)) out.push(i);
+      if (rate > EPSILON && (atTop || offset + least * rate > j.range[1] + LIMIT_TOLERANCE + slack)) out.push(i);
+      else if (rate < -EPSILON && (atBottom || offset + least * rate < j.range[0] - LIMIT_TOLERANCE - slack)) out.push(i);
     });
     return out;
   }
