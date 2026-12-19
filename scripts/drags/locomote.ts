@@ -12,14 +12,15 @@
 //       model stands on the ground (Free wheels, the tracks, an engine the wheels run, a drive to the
 //       wheels: found by trying each row), played; a row that lifts the model is named and left out.
 //
-// A way (a) to (c) passes where the body the model stands on travels at least LEAST: one turn of its
+// A way (a) or (b) passes where the body the model stands on travels at least LEAST: one turn of its
 // largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
 // the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
 // least half as far as that body). A row (d) is judged by whether the model goes with its wheel (the
 // orchestrator's rulings of 2026-12-15 and 2026-12-16): the largest ground tread it rolls, by the
 // solver's own figure, must roll at least half a turn (run on up to ROW_LONG_MS, else "not judged",
 // which doesn't pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that
-// far at the point over its middle, with no part of that body's model left behind; each other tread
+// far at the point over its middle, with no part of that body's model left behind; the motor (c) is
+// judged so too, over a whole turn of that tread (see motor); each other tread
 // it rolls whose body doesn't go about as far is noted as slipping, not judged. A set listed in data/locomotion/exceptions.json (with what locks it
 // and the booklet's page) is named, not failed. A set's record is written to data/locomotion (or
 // KB_LOCOMOTE_OUT) as it ends.
@@ -47,7 +48,7 @@ const POLL_MS = 250;
 // may take after it to catch up.
 const STROKE_MS = 2000;
 const CATCH_MS = 60_000;
-// The most (c) and (d) run for, once going.
+// The most (d) runs for, once going, before the longer wait for a row geared down (see ROW_LONG_MS).
 const RUN_MOST_MS = 20_000;
 // A row (d) runs on to this where its tread has not rolled half a turn in RUN_MOST_MS (a drive geared
 // far down), and is "not judged" at it. A row passes where the body its tread stands on goes at least
@@ -496,27 +497,61 @@ async function wheel(page: Page, info: Info) {
   return { error: 'no ground wheel found on the screen' };
 }
 
-// (c): a ground wheel kept turning by a Ctrl-click, till the body it stands on has gone LEAST, or
-// RUN_MOST_MS.
+// (c): a ground wheel kept turning by a Ctrl-click, judged as a row (d) is (the orchestrator's ruling of
+// 2026-12-17, as decision 720 has the Play test): run until the largest ground tread it rolls has rolled a
+// whole turn by the solver's own figure (see rowMeasure), then passed where the body that tread stands on
+// went at least ROW_SHARE of what it rolled, the tread turned on the screen, and nothing was left behind.
+// How long that takes is the frame measure's matter, not this test's: judged by reaching LEAST within
+// RUN_MOST_MS of clock time, the 42078's motor passed in 6.4 s at load 5.2 (427.1 LDU) and failed at
+// 20.5 s at load 4.5 (363.8), and in the orchestrator's four runs by name went 432.6, 427.8, 401.9 and
+// then 59.6. MOTOR_MOST_MS only ends a motor that turns no tread a whole turn, "not judged".
+const MOTOR_MOST_MS = 120_000;
 async function motor(page: Page, info: Info) {
   for (const w of info.wheels) {
     const hit = await aimAt(page, [w.part], w.part, 2);
     if (!hit) continue;
     const before = await snap(page, info.wheels.map((v) => v.part));
+    const treadsBefore = await treadSnap(page);
     await page.keyboard.down('Control');
     await page.mouse.click(hit.x, hit.y);
     await page.keyboard.up('Control');
     const running = await page.evaluate('window.kinebrick.interaction.motorRunning()');
     const t0 = Date.now();
-    let after = before;
-    while (Date.now() - t0 < RUN_MOST_MS) {
+    const whole = (m: ReturnType<typeof rowMeasure>) => !!m && m.rolled >= 2 * m.halfTurn && m.done;
+    let measure = rowMeasure(treadsBefore, await treadSnap(page));
+    while (Date.now() - t0 < MOTOR_MOST_MS && !whole(measure)) {
       await page.waitForTimeout(500);
-      after = await snap(page, info.wheels.map((v) => v.part));
-      if (dist(before.at[info.standingPart], after.at[info.standingPart]) >= info.least) break;
       if (!(await page.evaluate('window.kinebrick.interaction.motorRunning()'))) break;
+      measure = rowMeasure(treadsBefore, await treadSnap(page));
     }
+    measure = rowMeasure(treadsBefore, await treadSnap(page));
+    const seconds = round((Date.now() - t0) / 1000);
+    const after = await snap(page, info.wheels.map((v) => v.part));
     const said = await notes(page);
-    return { part: hit.part, started: running, seconds: round((Date.now() - t0) / 1000), ...(said ? { said } : {}), ...judge(info, before, after, info.least) };
+    if (!measure) return { part: hit.part, started: running, seconds, passes: false, why: 'no ground tread rolled', ...(said ? { said } : {}) };
+    const standInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
+    const verdict = judge(standInfo, { ...before, frame: measure.standBefore }, { ...after, frame: measure.standAfter }, 0);
+    const notJudged = measure.rolled < 2 * measure.halfTurn;
+    const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
+    return {
+      part: hit.part,
+      started: running,
+      seconds,
+      verdict: notJudged ? 'not judged' : passes ? 'passes' : 'fails',
+      tread: measure.part,
+      rolled: round(measure.rolled),
+      turn: round(2 * measure.halfTurn),
+      travel: round(measure.travel),
+      least: round(ROW_SHARE * measure.rolled),
+      share: Math.round(measure.share * 100) / 100,
+      seen: measure.seen,
+      standingBody: verdict.standingBody,
+      behind: verdict.behind,
+      behindCount: verdict.behindCount,
+      ...(notJudged ? { why: `rolled ${round(measure.rolled)} of a turn, ${round(2 * measure.halfTurn)} LDU, in ${seconds} s` } : !measure.seen ? { why: 'tread did not move on screen' } : {}),
+      ...(said ? { said } : {}),
+      passes,
+    };
   }
   return { error: 'no ground wheel found on the screen' };
 }
@@ -717,6 +752,6 @@ for (const set of sets) {
   const rowWay = (row: any) => (row.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${way(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);

@@ -772,6 +772,8 @@ export class Collisions {
   private loose: ((a: number, b: number) => boolean) | null = null;
   private wide: Shape[] | null = null;
   // Parts that never stop a motion: the model's loose parts (Mechanism.loose). Where a loose part
+  // Parts that never stop a motion: the model's loose parts (Mechanism.loose) and those that ride on
+  // a part hanging on a string (Mechanism.riding; see neverStops in mechanism.ts). Where a loose part
   // sits against the mechanism is a guess (it rides along with what's nearest), so its meeting
   // another part, or the ground, is never evidence of a stop (decision 151 of 2026-11-17: the
   // 42083 Bugatti Chiron's start key, lying beside the car, rode on a rear wheel and stopped the

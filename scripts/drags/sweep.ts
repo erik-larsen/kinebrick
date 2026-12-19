@@ -76,7 +76,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, waitAirDrive, watchMotor } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -924,7 +924,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // Against the step past the check's stop too, where it was made (see beyond): went the whole
         // of the check's travel and stopped in that step, the turn fell short of what it was asked.
         const askedAll = asked + (r.past !== null ? beyond : 0);
-        const fellShort = Math.abs(went) < askedAll - 1e-3;
+        // But not where the check went the whole way and the turn ended within a hair of its travel (see
+        // fellShort in drag.ts).
+        const fellShort = turnFellShort(went, askedAll, checkTurned, g.stop?.[ci]?.[wi] ?? null);
         const stops = fellShort ? seen : [];
         const passed = fellShort ? [] : seen;
         stops.forEach((s) => stopsA.add(s));

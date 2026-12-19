@@ -232,6 +232,7 @@ export interface Slide {
   at: Vector3; // where the part is
   dir: Vector3; // the way it slides
   position: number; // how far along its slide it is
+  built?: number; // how far along it was in the model as loaded (a row's first step is counted from there: see first-steps.ts)
   positions: number[]; // where it can click in
 }
 
@@ -441,9 +442,9 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorDirection = 1;
   let motorReversed = false; // whether it's been reversed since it started (a third Ctrl-click stops it)
   let motorMoved = false; // whether it's turned at all since it started or last turned back
-  // Where the motor's last frame began, if that frame stopped part of the way at a dead point, and
-  // the kinematics it was in: the turn back from there may find no motion (see runMotorFrame).
-  let motorDeadStart: { state: KinematicsState; kin: Kinematics } | null = null;
+  // Where the motor's last frame that turned all it was asked began, and the kinematics it was in:
+  // from a dead point met since, the turn back may find no motion (see runMotorFrame).
+  let motorGoodStart: { state: KinematicsState; kin: Kinematics } | null = null;
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
@@ -1376,7 +1377,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorDirection = way ?? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1);
     motorReversed = false;
     motorMoved = false;
-    motorDeadStart = null; // (a start kept from the motor before: another run's)
+    motorGoodStart = null; // (a start kept from the motor before: another run's)
     motorPush = null;
     setMotor(part);
     motorTogether = togetherBodies;
@@ -1686,17 +1687,27 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     motorStepTime = costWith(motorStepTime, turned, turning);
     if (Math.abs(turned) > 1e-9) motorMoved = true;
-    // A linkage's dead point that a frame closed on by halves (see Kinematics.turnJoint) can stop it
-    // on the dead point itself, where the solver finds no motion either way: the 851's three-point
-    // hitch, whose motor turned back there and then stopped, stuck both ways, in 4 runs of 6 once
-    // frames ended at other angles (decision 739's gate). Turning back from there and getting
-    // nowhere, it goes back to where that frame began, which is the way it now turns.
-    const deadStart = motorDeadStart?.kin === s.kin ? motorDeadStart.state : null;
-    motorDeadStart = Math.abs(turned) > 1e-9 && Math.abs(turned - angle) > 1e-9 && s.kin.atDeadPoint(link.joint) ? { state: start, kin: s.kin } : null;
-    if (deadStart && Math.abs(turned) <= 1e-9 && !blocked && !motorMoved) {
-      s.kin.restore(deadStart);
+    // A linkage's dead point can leave the motor on a pose where the solver finds no motion either
+    // way: a frame that closes on it by halves (see Kinematics.turnJoint) can stop on the dead point
+    // itself, and a frame that turns all it was asked can end a hair past it. The 851's three-point
+    // hitch did both: its motor turned back there and then stopped, stuck both ways (in 4 runs of 6
+    // once frames ended at other angles, decision 739's gate; and, with frames of uneven length, in
+    // 2 Plays of 3 within 2,500 frames, each after a frame that ended at -2.8 degrees having turned
+    // all of its 6.5 or 7.1, 2026-12-17). Turning back from a dead point and getting nowhere, it goes
+    // back to where the last frame that turned all it was asked began, which is the way it now
+    // turns, and goes on from there. Once: if it cannot turn from there either, it is stuck. Also
+    // where the turn back met something: from a pose a hair past the dead point the hitch's way back
+    // ran into a part (p102 into p106, once in 90 s of Play). And so at an end that is no dead point,
+    // where the creep up to what a frame met ends between two places that meet: the 42054's cab
+    // motor (function 3) crept to -651.1 degrees, where p302 and p1354 meet both 0.2 degrees on and 0.5 degrees
+    // back, and stopped there (3 Plays of 11 within 4,000 frames, before this rule and without the
+    // rest of this change). Not where the tyres' scrub is what stops it: that is raised, below.
+    const goodStart = motorGoodStart?.kin === s.kin ? motorGoodStart.state : null;
+    if (Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin };
+    if (goodStart && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || s.kin.atDeadPoint(link.joint))) {
+      s.kin.restore(goodStart);
+      motorGoodStart = null;
       motorHeldIn = null;
-      motorMoved = true;
       s.onMoved();
       return;
     }
