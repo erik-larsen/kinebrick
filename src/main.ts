@@ -2006,9 +2006,9 @@ async function start() {
             const bodies = row.together.map((p) => mech.bodyOf[p]);
             const drive = kin.togetherAcross(bodies[0], bodies);
             const r = drive === null ? null : kin.casingRate(bodies[0], bodies[1], drive);
-            if (drive !== null && r !== null) return interaction.startMotor(mech.bodies[drive].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(r), [], false);
+            if (drive !== null && r !== null) return interaction.startMotor(mech.bodies[drive].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(r), [], false, row.endless === true);
           }
-          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true);
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
         };
