@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { rollsAlong, aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { rollsAlong, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -1300,7 +1300,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // (`way`) turns the joint, as the check does (ruled 2026-12-10: the 8110's stabiliser legs,
     // gear p2102 on the leg's arm, pushed, went 1.4 degrees in 150 s, a push step costing 38 s there),
     // unless the check pushed it (`pushed`): then the row pushes it too (the 8832's swing arm).
-    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise);
+    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise, pushed);
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
@@ -1419,9 +1419,21 @@ export function setUpInteraction(s: InteractionSetup) {
   // Keeps a part moving as a push would move its middle: of the ways it can go, the one nearest
   // straight away from `seenFrom` (world coordinates), or with `back`, towards it, at MOVE_SPEED
   // of the model's size that way per second. Returns why it can't, if it can't.
-  function startPush(part: number, seenFrom: Vector3, back: boolean): string | null {
+  // `row`: a Mechanisms card row whose check pushed its control: where the part's middle is no place
+  // to push it from (a wheel's, on its own axle), it is grabbed off its middle and pushed the way
+  // its joint carries that point, as the check does (see grabOffAxle).
+  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false): string | null {
     const body = s.mech.bodyOf[part];
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
+    let rowWay: Vector3 | null = null;
+    if (row) {
+      const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
+      const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
+      if (off) {
+        g.copy(off.grab);
+        rowWay = off.dir;
+      }
+    }
     const at = onScreen(part);
     let directions = 0;
     let wormLocked = false;
@@ -1447,6 +1459,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const dir = new Vector3();
     if (amounts) amounts.forEach((a, i) => dir.addScaledVector(speeds[i], a));
     if (dir.length() < 1e-6) dir.copy(speeds.reduce((a, b) => (b.length() > a.length() ? b : a)));
+    if (rowWay) dir.copy(rowWay);
     dir.normalize();
     // The model's size along that way.
     const size = new Box3().setFromObject(s.model).getSize(new Vector3());
