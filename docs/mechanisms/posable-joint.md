@@ -48,8 +48,8 @@ Each detail by the set it first appears in.
 
 **2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
-- *elbows:* Each arm bends at the elbow on a click hinge, which holds where it's set. (works)
-- *legs:* Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set. (works)
+- *elbows:* Each arm bends at the elbow on a click hinge, which holds where it's set, and turns about the upper arm's length in the toothed socket. (works)
+- *legs:* Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set, and each of these also turns about the length of the part below it in the toothed socket. (works)
 
 **2005, [8418 Mini Loader](https://erik-larsen.github.io/kinebrick/?model=8418-1%20Mini%20Loader)**
 

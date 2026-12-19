@@ -1,8 +1,8 @@
 {
   "set": "42076-1",
-  "commit": "d58645d54",
-  "date": "2026-12-18T08:09:20.338Z",
-  "load": 4.3,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:32:28.527Z",
+  "load": 4.8,
   "model": "42076-1 Hovercraft",
   "opened": "file",
   "loadSeconds": 1.1,
@@ -60,16 +60,32 @@
   "motor": {
     "part": 194,
     "started": true,
-    "seconds": 20.6,
-    "travel": 8.2,
-    "least": 238.8,
+    "seconds": 120.5,
+    "verdict": "not judged",
+    "tread": 43,
+    "rolled": 8.7,
+    "turn": 238.8,
+    "travel": 8.7,
+    "least": 6.5,
+    "share": 1,
+    "seen": true,
     "standingBody": 0,
-    "behind": [],
-    "behindCount": 0,
+    "behind": [
+      "p180 32073.dat b21 went 13.5, 7 off",
+      "p181 60483.dat b21 went 13.3, 15.7 off",
+      "p182 32449.dat b21 went 1.7, 8.4 off",
+      "p183 32449.dat b21 went 2.1, 4.9 off",
+      "p184 3713.dat b21 went 13.5, 7 off",
+      "p185 4519.dat b21 went 12.5, 11.6 off",
+      "p186 6558.dat b21 went 7.9, 4.5 off",
+      "p187 42003.dat b21 went 7.9, 4.5 off"
+    ],
+    "behindCount": 17,
+    "why": "rolled 8.7 of a turn, 238.8 LDU, in 120.5 s",
     "passes": false,
     "stops": [
-      "p177 32123a.dat / p183 32449.dat ×52",
-      "p177 32123a.dat / p189 32449.dat ×49"
+      "p177 32123a.dat / p183 32449.dat ×282",
+      "p177 32123a.dat / p189 32449.dat ×272"
     ]
   },
   "rows": [
@@ -79,10 +95,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 33,
-      "rolled": 129.7,
+      "rolled": 126.7,
       "halfTurn": 119.4,
-      "travel": 129.7,
-      "least": 97.3,
+      "travel": 126.7,
+      "least": 95,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -94,25 +110,25 @@
     {
       "name": "Swivelling axle steering: propeller pods and wheels",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Linear actuator: ramp",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Free wheels: fans",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     }
   ],
-  "seconds": 50.8,
+  "seconds": 150.7,
   "passes": false,
   "fails": [
     "wheel",

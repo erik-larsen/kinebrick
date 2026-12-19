@@ -1,11 +1,11 @@
 {
   "set": "42020-1",
-  "commit": "d58645d54",
-  "date": "2026-12-18T07:57:19.565Z",
-  "load": 6.1,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:18:33.795Z",
+  "load": 13.2,
   "model": "42020-1 Twin-rotor Helicopter",
   "opened": "model",
-  "loadSeconds": 0.4,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       56,
@@ -59,9 +59,15 @@
   "motor": {
     "part": 53,
     "started": true,
-    "seconds": 4.6,
-    "travel": 126.3,
-    "least": 119.4,
+    "seconds": 4.5,
+    "verdict": "passes",
+    "tread": 56,
+    "rolled": 126.5,
+    "turn": 119.4,
+    "travel": 126.5,
+    "least": 94.9,
+    "share": 1,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
@@ -72,14 +78,14 @@
     {
       "name": "Driven rotor: twin rotors",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 58,
+      "tread": 56,
       "rolled": 68.4,
       "halfTurn": 59.7,
       "travel": 68.4,
@@ -101,10 +107,10 @@
     {
       "name": "Hangs free",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     }
   ],
-  "seconds": 24.3,
+  "seconds": 24.5,
   "passes": true,
   "fails": []
 }

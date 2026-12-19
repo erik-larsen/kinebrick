@@ -51,6 +51,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       if (f.part === m.part) continue;
       let c: Connection | null = null;
       if (isBall(m) && isBall(f)) c = ballConnect(m, f, links.has(m.part) || links.has(f.part) ? LOOSE_BALL_TOLERANCE : BALL_TOLERANCE);
+      else if (isFinger(m) && isFinger(f)) c = fingerConnect(m, f, align);
       else if (goesInForTechnic(m) && opensForTechnic(f)) c = connect(m, f, align);
       else if (goesInForTechnic(m) && hasRound(m, 6) && isAntiStud(f)) c = studConnect(m, f, align);
       else if (isTube(f) && (isStud(m) || (goesInForTechnic(m) && hasRound(m, 6)))) {
@@ -66,7 +67,8 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
-      if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      if (c && (isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) c.click = true;
+      if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
       if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
       if (c) connections.push(c);
     }
@@ -225,6 +227,20 @@ function isClickRing(c: WorldCylinder): boolean {
   return c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 9.5) < AXIS_TOLERANCE && (c.gender === 'M' ? closedAtOneEnd(c) : c.caps === 'none');
 }
 
+// A click rotation ring's socket (the 41681's end): a pin's bore, 16 LDU, then the groove the pin's
+// tip clicks into, 4 LDU of radius 6.25, open at both ends (see data/corrections.ldr). The socket
+// has a ring of 24 teeth round the bore (the LDraw primitive 4-4crh1), which the collar of a
+// 41680's pin clicks round: the pin turns in it in steps and holds where it is set, so the joint
+// turns stiffly, as the ring between its two hinge halves does (see isClickRing) and as a friction
+// pin does. Each click hinge is so two stiff joints in a row: the bend, where the halves turn in the
+// ring (the 8012's booklet, page 22, step 6), and the twist about the limb's own length, here. Read
+// as a free turn, as it was, the twist was what a drag, the check and the sweep turned, with the
+// bend held: a forearm swung round its upper arm, a shin turned on the spot, and no knee or elbow
+// bent (Erik, 2026-12-12; the orchestrator's ruling of 2026-12-17).
+function isClickSocket(c: WorldCylinder): boolean {
+  return c.gender === 'F' && c.caps === 'none' && c.secs.length === 2 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 6) < AXIS_TOLERANCE && c.secs[1].shape === 'R' && Math.abs(c.secs[1].radius - 6.25) < AXIS_TOLERANCE && Math.abs(c.secs[1].length - 4) < AXIS_TOLERANCE;
+}
+
 // A round peg or socket closed at one end and wider than a stud, the peg turning in a socket
 // its size: a turntable's two halves, a linear actuator's end in its bracket.
 // Or one of round sections and lips (L), its widest round section wider than a stud's: the
@@ -266,6 +282,34 @@ function isTechnicHole(c: WorldCylinder): boolean {
 // its underside, which sits on a stud as any brick does.
 function endsInAntiStud(c: WorldCylinder): boolean {
   return c.secs.length > 1 && c.secs.some((s) => s.shape === 'S' && Math.abs(s.radius - 6) < AXIS_TOLERANCE);
+}
+
+// A hinge plate's finger, or the gap between two that takes one: one section of shape H.
+function isFinger(c: WorldCylinder): boolean {
+  return c.secs.length === 1 && c.secs[0].shape === 'H';
+}
+
+// How far apart the axes of two hinge halves' fingers may lie and still be one hinge, in LDU (the
+// reach of a brace's hole from its pin, see BRACE_REACH in bracePins.ts).
+const FINGER_REACH = 1.5;
+
+// Hinge fingers in each other's gaps, their axes up to FINGER_REACH apart. A hinge between two
+// parts whose places are both set by what else they are built to may be drawn a hair off: the
+// 8835 Forklift's cab posts are 100 LDU between their two hinge axes, and the hinges they stand
+// between are 98.95 apart (24 across and 96 up), so the file draws each post on its upper hinge
+// and its lower fingers 1.05 LDU off the hinge plate under them. No hinge was read there, and the
+// cab's left brick (p205, with the hinge plate p218) hung on the tilt crank's axle alone (Erik,
+// 2026-12-12). The parts as made give that much, and the hinge goes together all the same (as a
+// brace on its pin, decision 731). Every finger of the two parts is read on one axis, that of the
+// part numbered lower: read each on its own male's axis, the two halves' fingers would make two
+// hinges a hair apart between the same two parts, which is no hinge.
+function fingerConnect(m: WorldCylinder, f: WorldCylinder, align: number): Connection | null {
+  const c = connect(m, f, Math.max(align, FINGER_REACH));
+  if (!c || m.part < f.part) return c;
+  const offset = new Vector3().subVectors(f.start, m.start);
+  const across = offset.addScaledVector(m.dir, -offset.dot(m.dir));
+  if (across.length() <= align) return c;
+  return { ...c, from: c.from.clone().add(across), to: c.to.clone().add(across) };
 }
 
 // A stud sitting in an anti-stud: on the same axis, overlapping along it.

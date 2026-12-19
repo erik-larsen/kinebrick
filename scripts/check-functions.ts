@@ -80,7 +80,7 @@ import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
-import { Joint, Mechanism, meshesChanged, motorOutput } from '../src/mechanism.ts';
+import { Joint, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
 import { AirPlay } from '../src/airPlay.ts';
@@ -565,7 +565,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     } else stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
-    stopWatch.ignored = new Set(mech.loose);
+    stopWatch.ignored = neverStops(mech);
     return stopWatch;
   };
   // Slides driving rings to the click-in positions given (by each ring's part), and works the
@@ -2034,7 +2034,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             const collisions = known ? new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connectedPairs(mech), placedNow().map((p) => p.matrix)) : null;
             if (collisions) collisions.watch(mech.bodyOf, faceToFace(collisions, connectedPairs(mech)), placedNow().map((p) => p.matrix));
             // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
-            if (collisions) collisions.ignored = new Set(mech.loose);
+            if (collisions) collisions.ignored = neverStops(mech);
             let met = false;
             const allowed = () => {
               if (kin.atLimit() !== null) return false;

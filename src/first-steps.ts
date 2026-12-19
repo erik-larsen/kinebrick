@@ -86,7 +86,11 @@ export function shiftOrTurnFirst(k: any, part: number, by: number, target: numbe
 export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number): Generator<void, boolean> {
   const slide = k.setup.slideOf?.(part);
   if (slide) {
-    const wanted = target !== null ? k.placeToward(part, target) : slide.position + by;
+    // `by` is counted from where the ring stood in the model as loaded (`built`), as the check and
+    // the sweep work every first step from the model as loaded, not from where the ring stands now:
+    // the 42039's functions 8 and 9 set one ring by 10 and by -10, and with the ring already slid
+    // (by hand, the card's own reset not due), the step landed in neutral or in the other gear.
+    const wanted = target !== null ? k.placeToward(part, target) : (slide.built ?? slide.position) + by;
     const nearest = slide.positions.reduce((best: number, p: number) => (Math.abs(p - wanted) < Math.abs(best - wanted) ? p : best));
     if (Math.abs(nearest - slide.position) < 1e-6) return false;
     // A ring a changeover catch holds: slid by hand in the viewer, it goes back where the catch's
@@ -95,24 +99,39 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
     // way in small steps, with the viewer's collision stop, till a shift to that place is due.
     const catchPart = k.catchOf?.(part);
     if (catchPart !== null && catchPart !== undefined) {
-      const body = k.mech.bodyOf[catchPart];
-      const link = k.kin.parentLink(body);
-      if (!link) return false;
-      for (const way of [1, -1]) {
-        const snap = k.kin.snapshot();
-        for (let turned = 0; turned < 1.6; turned += 0.02) {
-          if (turned > 0 && slice < Infinity) yield;
-          k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-          const went = k.kin.turnJoint(link.joint, way * 0.02, () => k.setup.blockedBy() === null);
-          k.kin.letGoAfterDrag();
-          const due = k.catchShiftsNow().find(([ring]: [number, number]) => ring === slide.part || ring === part);
-          if (due && Math.abs(due[1] - nearest) < 1e-6) {
-            k.setup.onDragEnded();
-            return Math.abs((k.setup.slideOf(part)?.position ?? NaN) - nearest) < 1e-6;
+      // The ring may stand more than one place from where it must go (slid by hand to the far gear,
+      // the 42039's ring at 10 for a row that wants -10): the catch then brings it there a place at
+      // a time, each shift done (the drag's end) before the catch is turned on.
+      for (let places = 0; places < slide.positions.length; places++) {
+        const from = k.setup.slideOf(part).position;
+        const body = k.mech.bodyOf[catchPart];
+        const link = k.kin.parentLink(body);
+        if (!link) return false;
+        let nearer = false;
+        for (const way of [1, -1]) {
+          const snap = k.kin.snapshot();
+          for (let turned = 0; turned < 1.6; turned += 0.02) {
+            if (turned > 0 && slice < Infinity) yield;
+            k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+            const went = k.kin.turnJoint(link.joint, way * 0.02, () => k.setup.blockedBy() === null);
+            k.kin.letGoAfterDrag();
+            const due = k.catchShiftsNow().find(([ring]: [number, number]) => ring === slide.part || ring === part);
+            if (due && Math.abs(due[1] - nearest) < 1e-6) {
+              k.setup.onDragEnded();
+              return Math.abs((k.setup.slideOf(part)?.position ?? NaN) - nearest) < 1e-6;
+            }
+            // A place on the way there: taken, and the catch turned on from it.
+            if (due && Math.abs(due[1] - nearest) < Math.abs(from - nearest) - 1e-6) {
+              k.setup.onDragEnded();
+              nearer = Math.abs((k.setup.slideOf(part)?.position ?? NaN) - due[1]) < 1e-6;
+              break;
+            }
+            if (due || Math.abs(went) < 1e-4) break;
           }
-          if (due || Math.abs(went) < 1e-4) break;
+          if (nearer) break;
+          k.kin.restore(snap);
         }
-        k.kin.restore(snap);
+        if (!nearer) return false;
       }
       return false;
     }

@@ -1780,7 +1780,20 @@ export class Kinematics {
     // turns on a frame whose fixed treads roll nothing either.
     const onGround = new Set(this.contactTreads.flatMap((i) => (this.mech.treads[i].track === undefined ? [] : [this.mech.treads[i].track])));
     const rollers = new Set(this.mech.treads.flatMap((tr, i) => ((this.contactTreads.includes(i) && !tr.fixed) || (tr.track !== undefined && onGround.has(tr.track)) ? [tr.body] : [])));
-    const rolls = [...this.gearedTo(t.grabbed, true)].some((b) => rollers.has(b));
+    // Through a differential too: its casing carries the satellites round, which turn its sides. gearedTo
+    // stops at the casing, whose ring gear is driven but which meshes with nothing inside it: the 42114 6x6
+    // Volvo Articulated Hauler's motor row (p427) and the 42099 4X4 X-treme Off-Roader's (p878) drive the
+    // wheels only so, and were taken for drags that roll nothing.
+    const reached = this.gearedTo(t.grabbed, true);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const d of this.mech.differentials ?? []) {
+        if (!reached.has(d.casing) || d.satellites.every((b) => reached.has(b))) continue;
+        for (const b of d.satellites) for (const c of this.gearedTo(b, true)) reached.add(c);
+        grew = true;
+      }
+    }
+    const rolls = [...reached].some((b) => rollers.has(b));
     this.rollsAsked = { drag: this.drag, turning: t, rolls };
     return rolls;
   }
@@ -2362,6 +2375,14 @@ export class Kinematics {
         if (this.parentJoint[parent] < 0 || this.drag.held.has(parent) || this.frozen.has(parent)) this.drag.held.add(body);
       }
       if (this.options.reach) this.drag.outOfReach = this.outOfReach(grabbed);
+      // A drag that rolls the model and keeps its steering (see leastTiers) holds the steering's
+      // input still: the user set the steering, and a roll must not turn it back (the orchestrator's
+      // ruling of 2026-12-18). Where the drag can't go so, they're let go, as before. See steeringInput.
+      if (this.contactTreads.length > 0 && !this.options.lifted && this.dragRolls()) {
+        const input = this.steeringInput(grabbed).filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+        for (const b of input) this.drag.held.add(b);
+        if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
+      }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
       // it still anyway.
@@ -2445,6 +2466,39 @@ export class Kinematics {
       this.holdRootsCarried(stillPossible);
     }
     return wormLocked;
+  }
+
+  // The steering's input, for a drag of `grabbed` that keeps the steering (see leastTiers: its gears
+  // reach no steering body): the bodies tied by gears, universal joints or chains to a steering body
+  // (see steeringBodies) or to a body one joint from one (a rack hung on a knuckle, a tie rod's rack),
+  // and the input of a linear actuator whose piston is one of those. Not a steering body itself (the
+  // tiers keep those), not a body with a tyre, not a frame, and nothing tied to `grabbed`'s own gears.
+  // The 8849 Tractor's front axle rocks on its steering shaft (b11), whose pinions slide the rack on
+  // its tie rod: the shaft turning with the axle is a steering motion that moves neither knuckle against
+  // the axle, so the tiers, which keep the knuckles, didn't see it; least scrub took it into the roll,
+  // and the steering, set to 1.5, went back to 0.66 over 150 steps of a rear wheel.
+  steeringInput(grabbed: number): number[] {
+    const steering = this.steeringBodies();
+    const driven = this.gearedTo(grabbed, true);
+    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    const tyred = new Set(this.mech.treads.map((t) => t.body));
+    const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b);
+    const seeds = new Set(steering);
+    for (const j of this.mech.joints) {
+      if (steering.has(j.bodyA) && !out(j.bodyB)) seeds.add(j.bodyB);
+      if (steering.has(j.bodyB) && !out(j.bodyA)) seeds.add(j.bodyA);
+    }
+    const input = new Set<number>();
+    const tie = (b: number) => {
+      const tied = this.gearedTo(b, true);
+      if (tied.size > 1) for (const t of tied) if (!out(t)) input.add(t);
+    };
+    for (const b of seeds) tie(b);
+    for (const screw of this.mech.screws ?? []) if (seeds.has(screw.piston) && !out(screw.input)) {
+      input.add(screw.input);
+      tie(screw.input);
+    }
+    return [...input].filter((b) => this.parentJoint[b] >= 0);
   }
 
   // A press's question (see holdWhatTheDragDoesntNeed), its answers kept for the press: asked again
@@ -2666,7 +2720,25 @@ export class Kinematics {
   // handed the old one's, by their parts (see steeringParts and keepSteeringParts).
   private keptSteering: Set<number> | null = null;
   private steeringBodies(): Set<number> {
-    if (!this.keptSteering) {
+    // The hanging tyres (see bearHangingTyres) count only in a drag where they bear (see bearsNow).
+    if (this.hangingBears.length && !this.dragRolls()) {
+      if (!this.keptSteeringHung) {
+        const all = this.contactTreads;
+        this.contactTreads = all.filter((i) => !this.hangingBears.includes(i));
+        try {
+          this.keptSteeringHung = this.steeringAsBuilt();
+        } finally {
+          this.contactTreads = all;
+        }
+      }
+      return this.keptSteeringHung;
+    }
+    if (!this.keptSteering) this.keptSteering = this.steeringAsBuilt();
+    return this.keptSteering;
+  }
+  private keptSteeringHung: Set<number> | null = null;
+  private steeringAsBuilt(): Set<number> {
+    {
       // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
       // cars on its rails, closing the loops, which asks for these again).
       const now = this.snapshot();
@@ -2674,12 +2746,11 @@ export class Kinematics {
       for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
       this.updatePoses();
       try {
-        this.keptSteering = this.findSteeringBodies();
+        return this.findSteeringBodies();
       } finally {
         this.restore(now);
       }
     }
-    return this.keptSteering;
   }
 
   // The kept steering bodies' parts, to hand to a solver of the mechanism read afresh.
@@ -6130,6 +6201,19 @@ export class Kinematics {
       if ((this.options.loopPlay ? !this.withinPlay() : gap > (played ? PLAY : DEAD_POINT_GAP)) || (strayed.length && !(fromPlay && !ownTurnLost && !flipped))) {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
+        // A bigger step than usual (a motor's) may just be too big to follow: taken in the usual
+        // steps, it may go. Only those can tell a dead point, and only those say anything by the
+        // joints that stray, so it is taken so before the rules below. Taken after them, a motor's
+        // frame that spanned the dead point of the 851's three-point hitch strayed, the strayed
+        // joints' bodies (4, 5 and 6) were held for the rest of its Play, and the hitch went on past
+        // the dead point another way, swinging p245 and p309, which stay (27 and 122 LDU; one Play in
+        // two with frames of uneven length, 2026-12-17).
+        if (Math.abs(step) > MAX_TURN_STEP + 1e-12) {
+          const done = this.turnJointPlain(joint, step, allowed, MAX_TURN_STEP);
+          turned += done;
+          if (Math.abs(done - step) > 1e-12) return turned;
+          continue;
+        }
         // Least motion: a step that kept the tyres from scrubbing (see chooseMotion) may have
         // held only to first order (the 42037 Formula Off-Roader's front tyre, neither rolling
         // nor scrubbing); the drag goes on without that preference.
@@ -6152,8 +6236,6 @@ export class Kinematics {
           if (bodies.length && this.jointMotion(joint, false)) continue;
           for (const b of bodies) this.drag.held.delete(b);
         }
-        // A bigger step than usual (a motor's) may just be too big to follow: taken in the
-        // usual steps, it may go. Only those can tell a dead point.
         // A step on play refused with slides held at their ends, where without them the joint
         // has an exact motion: they hold it at the end of its travel, not at a dead point (the
         // 42124 Off-Road Buggy's front suspension, its shock absorber at an end).
@@ -6167,11 +6249,7 @@ export class Kinematics {
             break;
           }
         }
-        if (Math.abs(step) <= MAX_TURN_STEP + 1e-12) return stop(turned);
-        const done = this.turnJointPlain(joint, step, allowed, MAX_TURN_STEP);
-        turned += done;
-        if (Math.abs(done - step) > 1e-12) return turned;
-        continue;
+        return stop(turned);
       }
       // A step that left a slide past an end of its travel that its motion didn't push past it
       // (closing the loops did, to second order: the 9397's plough, 3.5×10⁻⁴ LDU): undone, the

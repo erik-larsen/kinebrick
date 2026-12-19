@@ -1,11 +1,11 @@
 {
   "set": "8859-1",
-  "commit": "d58645d54",
-  "date": "2026-12-18T08:42:42.196Z",
-  "load": 2.5,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T20:07:01.016Z",
+  "load": 1.2,
   "model": "8859-Tractor",
   "opened": "model",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.7,
   "ground": {
     "wheels": [
       594,
@@ -23,7 +23,7 @@
     "way": 1,
     "strokeLdu": 1290.8,
     "caughtUp": true,
-    "travel": 933.5,
+    "travel": 952.9,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -48,9 +48,9 @@
   },
   "wheel": {
     "part": 594,
-    "wheelTurned": 0,
+    "wheelTurned": 38.1,
     "caughtUp": true,
-    "travel": 3557.2,
+    "travel": 3916.7,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -63,20 +63,46 @@
   "motor": {
     "part": 594,
     "started": true,
-    "seconds": 4.6,
-    "travel": 699.5,
-    "least": 645.4,
+    "seconds": 4.5,
+    "verdict": "passes",
+    "tread": 594,
+    "rolled": 683.4,
+    "turn": 645.4,
+    "travel": 683.4,
+    "least": 512.6,
+    "share": 1,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
     "stops": [
-      "p28 3703.dat / p51 3023.dat ×2"
+      "p28 3703.dat / p51 3023.dat ×5"
     ]
   },
   "rows": [
     {
       "name": "Piston engine: 2 cylinders",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 594,
+      "rolled": 336,
+      "halfTurn": 322.7,
+      "travel": 336,
+      "least": 252,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [
+        "p28 3703.dat / p51 3023.dat ×2"
+      ],
+      "passes": true
+    },
+    {
+      "name": "Differential",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
@@ -96,35 +122,15 @@
       "passes": true
     },
     {
-      "name": "Differential",
-      "drives": true,
-      "seconds": 2,
-      "verdict": "passes",
-      "tread": 596,
-      "rolled": 370.3,
-      "halfTurn": 322.7,
-      "travel": 370.3,
-      "least": 277.7,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [
-        "p28 3703.dat / p51 3023.dat ×2"
-      ],
-      "passes": true
-    },
-    {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 597,
-      "rolled": 369.8,
+      "tread": 594,
+      "rolled": 372.3,
       "halfTurn": 322.7,
-      "travel": 369.8,
-      "least": 277.4,
+      "travel": 372.3,
+      "least": 279.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -136,7 +142,7 @@
       "passes": true
     }
   ],
-  "seconds": 36.1,
+  "seconds": 34.9,
   "passes": false,
   "fails": [
     "push"

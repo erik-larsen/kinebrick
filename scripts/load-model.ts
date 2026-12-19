@@ -86,11 +86,12 @@ export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shap
 // test's answers (a path's parts given no shape in both), where its key matches the parts as read; else worked out from the parts' shapes,
 // read only then (decision 274's open point). KINEBRICK_KEPT_TOUCHES=0 always works it out, for
 // comparing.
-// With the parts' shapes on it (see shapesFrom), where the model draws a rope with no wind round a
-// drum (decision 466): read only then, if the kept file answers the rest.
+// With the parts' shapes on it (see shapesFrom), where the model draws a rope: one with no wind
+// round a drum (decision 466), or one with circles whose drum the string rule may have to find at
+// either end (see findStrings). Read only then, if the kept file answers the rest.
 export async function touchingFor(file: string, parts: PlacedPart[], shapes: () => Promise<PartMesh[][]>, paths?: PlacedPath[]): Promise<Touching> {
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
-  const ropy = (paths ?? []).some((p) => !p.looped && roles[p.skin.replace(/^.* - /, '').toLowerCase()] === 'rope' && !p.points.some((q) => q.circle));
+  const ropy = (paths ?? []).some((p) => !p.looped && roles[p.skin.replace(/^.* - /, '').toLowerCase()] === 'rope');
   const kept = `data/collisions/${keptFileName(file)}.json`;
   if (process.env.KINEBRICK_KEPT_TOUCHES !== '0' && existsSync(kept) && existsSync('data/collisions/library.json')) {
     const { key, near } = JSON.parse(readFileSync(kept, 'utf-8'));

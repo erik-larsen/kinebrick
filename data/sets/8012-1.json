@@ -49,19 +49,38 @@
         ]
       },
       {
-        "does": "Each arm bends at the elbow on a click hinge, which holds where it's set.",
+        "does": "Each arm bends at the elbow on a click hinge, which holds where it's set, and turns about the upper arm's length in the toothed socket.",
         "mechanisms": [
           "posable-joint: elbows"
         ],
         "source": "book: arms book step 8 (page 43, and page 50 for the other arm)",
         "control": [
           "p3833 3705",
-          "p3441 3705"
+          "p3441 3705",
+          "p3847 41680",
+          "p3456 41680"
         ],
         "moves": [
-          "p3851 32291 against p3869 41681",
-          "p3083 6538b against p3462 41681"
-        ]
+          "p3851 32291 against p3847 41680",
+          "p3083 6538b against p3456 41680",
+          "p3847 41680 against p3869 41681",
+          "p3456 41680 against p3462 41681"
+        ],
+        "held": {
+          "p3833 3705": [
+            "p3869 41681"
+          ],
+          "p3441 3705": [
+            "p3462 41681"
+          ],
+          "p3847 41680": [
+            "p3869 41681"
+          ],
+          "p3456 41680": [
+            "p3462 41681"
+          ]
+        },
+        "note": "each elbow is two stiff joints in a row: the bend (the elbow's axle, its forearm measured against its own elbow's ring, so that a swing of the whole arm at the shoulder is not taken for a bent elbow) and the twist (the ring, measured against the upper arm's 41681 whose toothed socket its pin turns in); the upper arm is held while its elbow is worked"
       },
       {
         "does": "A long grey rod runs from each arm's blaster frame up the arm to beside the shoulder.",
@@ -80,7 +99,7 @@
         "skip": "a rubber band only pulls; only matters under force"
       },
       {
-        "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set.",
+        "does": "Each leg poses at the hip, knee and ankle on click hinges, each holding where it's set, and each of these also turns about the length of the part below it in the toothed socket.",
         "mechanisms": [
           "posable-joint: legs"
         ],
@@ -91,9 +110,29 @@
           "p2363 41681",
           "p2416 41681",
           "p2012 41681",
-          "p2396 41681"
+          "p2396 41681",
+          "p2387 41680",
+          "p2440 41680",
+          "p2369 41680",
+          "p2422 41680",
+          "p2352 41680",
+          "p2405 41680"
         ],
-        "note": "the controls are each leg's thigh, shin and foot, left leg first; the hinge pins are p2387, p2369 and p2352 (left) and p2440, p2422 and p2405 (right)"
+        "moves": [
+          "p2387 41680 against p2386 41679",
+          "p2440 41680 against p2439 41679",
+          "p2369 41680 against p2370 41679",
+          "p2422 41680 against p2423 41679",
+          "p2352 41680 against p2353 41679",
+          "p2405 41680 against p2406 41679",
+          "p2378 41681 against p2387 41680",
+          "p2431 41681 against p2440 41680",
+          "p2363 41681 against p2369 41680",
+          "p2416 41681 against p2422 41680",
+          "p2012 41681 against p2352 41680",
+          "p2396 41681 against p2405 41680"
+        ],
+        "note": "each hinge is two stiff joints in a row: the bend, worked by its ring (p2387, p2369 and p2352 on the left leg; p2440, p2422 and p2405 on the right) and measured against a hinge half above it; and the twist, worked by the thigh, shin or foot (the 41681 whose toothed socket the ring's pin turns in) and measured against that ring"
       },
       {
         "does": "A grey rod hangs from each hip's round plate down the front of the thigh, sliding through a guide above the knee as the leg bends.",
@@ -111,21 +150,18 @@
     ]
   },
   "generated": {
-    "commit": "d0e851048",
+    "commit": "40606cddc",
     "freeParts": "wheels",
     "date": "2026-12-18",
-    "seconds": 2,
+    "seconds": 25,
     "counts": {
       "works": 4,
       "not checked": 2,
-      "skipped": 1,
-      "not back": 1,
-      "free-turned": 1
+      "skipped": 1
     },
     "loose": [
       "p139 8012 - 32578-f2",
       "p140 8012 - 32578-f2",
-      "p2428 32062",
       "p3407 77",
       "p3408 77",
       "p3409 77",
@@ -159,13 +195,19 @@
       "p3829 u9053",
       "p3878 8012 - 41663"
     ],
+    "errata": {
+      "applied": [
+        "right-thigh-axle-p2428"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
         "turned": [
           [
             1.04,
-            -0.2
+            0
           ]
         ],
         "rates": [
@@ -187,8 +229,8 @@
               225
             ],
             "p3851 32291": [
-              1.25,
-              286
+              0,
+              260
             ],
             "p3456 41680": [
               0,
@@ -207,7 +249,8 @@
         "expected": [
           {
             "p90 4019": 1.25,
-            "p83 6538b": 1.25
+            "p83 6538b": 1.25,
+            "p3847 41680": 1.25
           }
         ],
         "back": [
@@ -252,13 +295,13 @@
           [
             0,
             -1,
-            75,
-            80,
-            0.2,
-            0.2
+            3854,
+            3865,
+            0,
+            0
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -328,11 +371,19 @@
             1.4
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
         "turned": [
+          [
+            1.5,
+            0
+          ],
+          [
+            1.5,
+            -1.5
+          ],
           [
             1.5,
             -1.5
@@ -344,23 +395,75 @@
         ],
         "rates": [
           {
-            "p3851 32291 against p3869 41681": [
-              1,
-              77.2
+            "p3851 32291 against p3847 41680": [
+              2.81e-8,
+              60
             ],
-            "p3083 6538b against p3462 41681": [
+            "p3083 6538b against p3456 41680": [
+              0,
+              0
+            ],
+            "p3847 41680 against p3869 41681": [
+              0,
+              0
+            ],
+            "p3456 41680 against p3462 41681": [
               0,
               0
             ]
           },
           {
-            "p3851 32291 against p3869 41681": [
+            "p3851 32291 against p3847 41680": [
               0,
               0
             ],
-            "p3083 6538b against p3462 41681": [
+            "p3083 6538b against p3456 41680": [
               1,
-              96.7
+              112
+            ],
+            "p3847 41680 against p3869 41681": [
+              0,
+              0
+            ],
+            "p3456 41680 against p3462 41681": [
+              0,
+              0
+            ]
+          },
+          {
+            "p3851 32291 against p3847 41680": [
+              0,
+              2.7e-13
+            ],
+            "p3083 6538b against p3456 41680": [
+              0,
+              0
+            ],
+            "p3847 41680 against p3869 41681": [
+              1,
+              2.04e-13
+            ],
+            "p3456 41680 against p3462 41681": [
+              0,
+              0
+            ]
+          },
+          {
+            "p3851 32291 against p3847 41680": [
+              0,
+              0
+            ],
+            "p3083 6538b against p3456 41680": [
+              8.43e-8,
+              2.88e-13
+            ],
+            "p3847 41680 against p3869 41681": [
+              0,
+              0
+            ],
+            "p3456 41680 against p3462 41681": [
+              1,
+              2.14e-13
             ]
           }
         ],
@@ -384,6 +487,26 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
         "torn": [
@@ -406,9 +529,43 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
+        "why": [
+          "p3083 6538b against p3456 41680 is held by friction pins the control doesn't reach: with p3455 41679, p3457 41679 freed it is loose, and the control leaves it still",
+          "p3847 41680 against p3869 41681 is held by friction pins the control doesn't reach",
+          "p3456 41680 against p3462 41681 is held by friction pins the control doesn't reach",
+          "p3083 6538b against p3456 41680 is held by friction pins the control doesn't reach: with p3454 2780 freed it is loose, and the control leaves it still"
+        ],
         "stop": [
+          [
+            null,
+            "limit"
+          ],
+          [
+            null,
+            null
+          ],
           [
             null,
             null
@@ -418,17 +575,40 @@
             "limit"
           ]
         ],
+        "freed": 6,
         "movedBy": [
           [
-            "p3851 32291 against p3869 41681"
+            "p3851 32291 against p3847 41680"
           ],
           [
-            "p3083 6538b against p3462 41681"
+            "p3083 6538b against p3456 41680"
+          ],
+          [
+            "p3847 41680 against p3869 41681"
+          ],
+          [
+            "p3456 41680 against p3462 41681"
           ]
+        ],
+        "shiftPressed": [
+          3455,
+          3456,
+          3457,
+          3846,
+          3847,
+          3848
         ],
         "collisionStops": [
           [
-            1,
+            0,
+            -1,
+            3854,
+            3865,
+            0,
+            0
+          ],
+          [
+            3,
             -1,
             2442,
             3092,
@@ -436,7 +616,33 @@
             0.3
           ]
         ],
-        "seconds": 0.2
+        "freedFor": [
+          {
+            "pin": "p3455 41679",
+            "for": "p3441 3705"
+          },
+          {
+            "pin": "p3456 41680",
+            "for": "p3456 41680"
+          },
+          {
+            "pin": "p3457 41679",
+            "for": "p3441 3705"
+          },
+          {
+            "pin": "p3846 41679",
+            "for": "p3833 3705"
+          },
+          {
+            "pin": "p3847 41680",
+            "for": "p3847 41680"
+          },
+          {
+            "pin": "p3848 41679",
+            "for": "p3833 3705"
+          }
+        ],
+        "seconds": 2.3
       },
       {
         "result": "not checked",
@@ -450,16 +656,12 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -0.7
-          ],
-          [
-            0.48,
+            0.7,
             -1.5
           ],
           [
             1.5,
-            -1.5
+            -0.48
           ],
           [
             1.5,
@@ -468,6 +670,34 @@
           [
             1.5,
             -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            0.75,
+            -1.5
+          ],
+          [
+            1.5,
+            -0.67
+          ],
+          [
+            0.6,
+            -0.19
+          ],
+          [
+            0.77,
+            -1.46
+          ],
+          [
+            0.19,
+            -0.6
           ],
           [
             1.5,
@@ -475,12 +705,606 @@
           ]
         ],
         "rates": [
-          {},
-          {},
-          {},
-          {},
-          {},
-          {}
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              5.62e-8,
+              2.76e-13
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              1.12e-7,
+              4.61e-13
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              1,
+              0.0106
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              1.12e-7,
+              4.06e-13
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              1.12e-7,
+              8.1e-13
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              1.69e-7,
+              4.05e-13
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              1.12e-7,
+              7.77e-13
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              1,
+              0.00134
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              1.12e-7,
+              4.86e-13
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              0
+            ],
+            "p2396 41681 against p2405 41680": [
+              1.4e-7,
+              1.11e-12
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              8.43e-8,
+              4.01e-13
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              1,
+              0.0386
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              2.81e-8,
+              6.23e-13
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              8.43e-8,
+              4.12e-13
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              1,
+              0.00908
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              0
+            ],
+            "p2396 41681 against p2405 41680": [
+              8.43e-8,
+              5.56e-13
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              1,
+              1.89e-14
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              0
+            ],
+            "p2396 41681 against p2405 41680": [
+              1,
+              5.68e-14
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              1,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              2.81e-8,
+              1.56e-13
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              2.81e-8,
+              1.91e-13
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              2.81e-8,
+              4.96e-14
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              2.81e-8,
+              1.34e-13
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              1.14e-13
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              1,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              2.81e-8,
+              1.69e-13
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              2.81e-8,
+              1.79e-13
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              2.81e-8,
+              6.71e-14
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              2.81e-8,
+              1.52e-13
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              0
+            ],
+            "p2396 41681 against p2405 41680": [
+              2.81e-8,
+              2.89e-13
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              1,
+              1.18e-14
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              7.02e-8,
+              3.02e-13
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              4.76e-14
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              7.02e-8,
+              3.8e-13
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              1,
+              8.77e-14
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              8.67e-8,
+              5.92e-13
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              2.89e-8,
+              2.13e-13
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              0
+            ],
+            "p2396 41681 against p2405 41680": [
+              5.78e-8,
+              3.28e-13
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              1,
+              2.37e-14
+            ],
+            "p2405 41680 against p2406 41679": [
+              0,
+              0
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              2.37e-14
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2387 41680 against p2386 41679": [
+              0,
+              0
+            ],
+            "p2440 41680 against p2439 41679": [
+              0,
+              0
+            ],
+            "p2369 41680 against p2370 41679": [
+              0,
+              0
+            ],
+            "p2422 41680 against p2423 41679": [
+              0,
+              0
+            ],
+            "p2352 41680 against p2353 41679": [
+              0,
+              0
+            ],
+            "p2405 41680 against p2406 41679": [
+              1,
+              1.89e-14
+            ],
+            "p2378 41681 against p2387 41680": [
+              0,
+              0
+            ],
+            "p2431 41681 against p2440 41680": [
+              0,
+              0
+            ],
+            "p2363 41681 against p2369 41680": [
+              0,
+              0
+            ],
+            "p2416 41681 against p2422 41680": [
+              0,
+              0
+            ],
+            "p2012 41681 against p2352 41680": [
+              0,
+              0
+            ],
+            "p2396 41681 against p2405 41680": [
+              0,
+              7.58e-14
+            ]
+          }
         ],
         "back": [
           [
@@ -505,12 +1329,72 @@
           ],
           [
             [
-              0.76,
-              0.81
+              0,
+              0
             ],
             [
-              0.76,
-              0.81
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ],
           [
@@ -567,12 +1451,72 @@
           ],
           [
             [
-              0.76,
-              0.81
+              0,
+              0
             ],
             [
-              0.76,
-              0.81
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ],
           [
@@ -606,14 +1550,30 @@
             ]
           ]
         ],
-        "freeTurned": true,
-        "strayed": [
-          "p2055 77"
-        ],
         "stop": [
+          [
+            "limit",
+            null
+          ],
           [
             null,
             "limit"
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
           ],
           [
             "limit",
@@ -621,33 +1581,68 @@
           ],
           [
             null,
-            null
+            "limit"
           ],
           [
-            null,
-            null
+            "limit",
+            "limit"
           ],
           [
-            null,
-            null
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
           ],
           [
             null,
             null
           ]
         ],
+        "freed": 18,
         "movedBy": [
-          [],
-          [],
-          [],
-          [],
-          [],
-          []
+          [
+            "p2378 41681 against p2387 41680"
+          ],
+          [
+            "p2431 41681 against p2440 41680"
+          ],
+          [
+            "p2363 41681 against p2369 41680"
+          ],
+          [
+            "p2416 41681 against p2422 41680"
+          ],
+          [
+            "p2012 41681 against p2352 41680"
+          ],
+          [
+            "p2396 41681 against p2405 41680"
+          ],
+          [
+            "p2387 41680 against p2386 41679"
+          ],
+          [
+            "p2440 41680 against p2439 41679"
+          ],
+          [
+            "p2369 41680 against p2370 41679"
+          ],
+          [
+            "p2422 41680 against p2423 41679"
+          ],
+          [
+            "p2352 41680 against p2353 41679"
+          ],
+          [
+            "p2405 41680 against p2406 41679"
+          ]
         ],
         "collisionStops": [
           [
             0,
-            -1,
+            1,
             38,
             2374,
             0.7,
@@ -655,27 +1650,165 @@
           ],
           [
             1,
-            1,
+            -1,
             38,
             2427,
             0.48,
             0.48
+          ],
+          [
+            6,
+            1,
+            2378,
+            2445,
+            0.75,
+            0.75
+          ],
+          [
+            7,
+            -1,
+            2431,
+            2765,
+            0.67,
+            0.67
+          ],
+          [
+            8,
+            1,
+            2010,
+            2016,
+            0.6,
+            0.6
+          ],
+          [
+            8,
+            -1,
+            2012,
+            2016,
+            0.19,
+            0.19
+          ],
+          [
+            9,
+            1,
+            2416,
+            2438,
+            0.77,
+            0.77
+          ],
+          [
+            9,
+            -1,
+            2413,
+            2427,
+            1.46,
+            1.46
+          ],
+          [
+            10,
+            1,
+            2012,
+            2016,
+            0.19,
+            0.19
+          ],
+          [
+            10,
+            -1,
+            2010,
+            2016,
+            0.6,
+            0.6
           ]
         ],
-        "seconds": 0.8
+        "freedFor": [
+          {
+            "pin": "p2352 41680",
+            "for": "p2012 41681 against p2352 41680"
+          },
+          {
+            "pin": "p2353 41679",
+            "for": "p2352 41680 against p2353 41679"
+          },
+          {
+            "pin": "p2354 41679",
+            "for": "p2352 41680 against p2353 41679"
+          },
+          {
+            "pin": "p2369 41680",
+            "for": "p2363 41681 against p2369 41680"
+          },
+          {
+            "pin": "p2370 41679",
+            "for": "p2369 41680 against p2370 41679"
+          },
+          {
+            "pin": "p2371 41679",
+            "for": "p2369 41680 against p2370 41679"
+          },
+          {
+            "pin": "p2386 41679",
+            "for": "p2387 41680 against p2386 41679"
+          },
+          {
+            "pin": "p2387 41680",
+            "for": "p2378 41681"
+          },
+          {
+            "pin": "p2388 41679",
+            "for": "p2387 41680 against p2386 41679"
+          },
+          {
+            "pin": "p2405 41680",
+            "for": "p2396 41681 against p2405 41680"
+          },
+          {
+            "pin": "p2406 41679",
+            "for": "p2405 41680 against p2406 41679"
+          },
+          {
+            "pin": "p2407 41679",
+            "for": "p2405 41680 against p2406 41679"
+          },
+          {
+            "pin": "p2422 41680",
+            "for": "p2416 41681 against p2422 41680"
+          },
+          {
+            "pin": "p2423 41679",
+            "for": "p2422 41680 against p2423 41679"
+          },
+          {
+            "pin": "p2424 41679",
+            "for": "p2422 41680 against p2423 41679"
+          },
+          {
+            "pin": "p2439 41679",
+            "for": "p2440 41680 against p2439 41679"
+          },
+          {
+            "pin": "p2440 41680",
+            "for": "p2431 41681 against p2440 41680"
+          },
+          {
+            "pin": "p2441 41679",
+            "for": "p2440 41680 against p2439 41679"
+          }
+        ],
+        "seconds": 20.5
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 392,
+    "peak": 592,
     "replay": {
-      "code": "e3e495d0e77e4aceda1f08a7bb584ac585be7e9f50a8ae780a25c157e3d4cc7a",
+      "code": "f75c53701ee69ef73dc58a6f0418b85500bb90e9aa72da2cdcf58be1db7a8eb0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "cd787c0974c78cb6070f38ec9dc686b559917ad3bc9dcca7fa17251b1329941c"
+      "readings": "2aeaef0504489090c4d39486f6569281c5bca8dac66874a50edfbb0834516e99"
     }
   }
 }
