@@ -337,7 +337,10 @@ export interface Options {
   // Least motion: a gear that turns on a body carrying a driving ring (a clutch gear on a
   // gearbox's output shaft, which the ring locks to the shaft only when it's shifted into it)
   // costs nothing for turning against that body: it's made to spin free there (see leastTiers).
-  // Off by default, for now; KINEBRICK_FREE_CLUTCH=1 turns it on.
+  // Counted, a free clutch gear was carried round with its shaft in neutral and drove what it meshes
+  // with: the 9397 Logging Truck's p185, on the ring shaft, drove its idle gears into the plough's
+  // actuator, which held them, and they were left 1/150 radian round at single steps (its function 1
+  // not back by 1.82 and 1.07 degrees). On by default; KINEBRICK_FREE_CLUTCH=0 turns it off.
   freeClutch: boolean;
   // Rolling judged once more with the parked motions in (see freeMotionsApart): of the free
   // motions joined, those in which tyres travel are kept only if they scrub no more than rolling
@@ -416,7 +419,7 @@ export interface Options {
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
-// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
+// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=0,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
 // KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME, KINEBRICK_WS_PUSH=0 and KINEBRICK_FREE_PARTS=off or all.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
@@ -432,7 +435,7 @@ export const experiments: Options = {
   reach: setting('KINEBRICK_REACH') !== '0',
   centres: setting('KINEBRICK_CENTRES') === '1',
   leastPush: setting('KINEBRICK_LEAST_PUSH') !== '0',
-  freeClutch: setting('KINEBRICK_FREE_CLUTCH') === '1',
+  freeClutch: setting('KINEBRICK_FREE_CLUTCH') !== '0',
   scrubJoined: setting('KINEBRICK_SCRUB_JOINED') === '1',
   loopPlay: setting('KINEBRICK_LOOP_PLAY') !== '0',
   pushWild: setting('KINEBRICK_PUSH_WILD') !== '0',
@@ -459,6 +462,8 @@ const HANGING_SMALL = 10;
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
 // sparse friction tier (see leastTiers).
 const SCRUB_WEIGHT = 100;
+// What a free clutch gear's turning on its shaft costs, against a body's (see leastTiers' turns, Options.freeClutch).
+const FREE_CLUTCH_WEIGHT = 0.01;
 // Experimental, within least motion: whether its friction tier is sparse (see leastTiers).
 // Sparse passes one more of the tests, but loses functions in the function check, and takes
 // longer.
@@ -7483,17 +7488,22 @@ export class Kinematics {
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
     // A clutch gear, turning on a body that carries a driving ring (see Options.freeClutch),
-    // costs nothing: it's made to spin free on its shaft, which is what a gearbox in neutral
-    // is. Counted, it and the other clutch gear on the shaft, each driven round at its own rate,
-    // carried the free shaft round with them, two joints against one: the gearbox model's output
-    // turned 0.44 radian for each radian of its input in neutral.
+    // costs FREE_CLUTCH_WEIGHT of a body: it's made to spin free on its shaft, which is what a
+    // gearbox in neutral is. Counted, it and the other clutch gear on the shaft, each driven round
+    // at its own rate, carried the free shaft round with them, two joints against one: the gearbox
+    // model's output turned 0.44 radian for each radian of its input in neutral. Not nothing: at
+    // nothing, what it drives could be turned at no cost in any tier where nothing else of it
+    // counted, and a step took it in any amount: the 9395 Pick-Up Tow Truck's winch knob, its
+    // free clutch gear p62 meshing on to the engine, spun the engine 31.6 times as fast as itself
+    // and rolled the truck 58.7 LDU in a step of a thirtieth of a radian, flipping two long pins
+    // in their holes; the winch then wound on, and came back 70.55 LDU and 151.3 degrees out.
     const rings = this.ringBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'driving ring' ? [this.mech.bodyOf[i]] : [])));
     const free = bodies.map((b, i) => this.options.freeClutch && against[i] > 0 && rings.has(against[i]) && !rings.has(b) && this.mech.gears.some((g) => g.body === b));
     const turns = (z: number[]) => {
       const w = turning(z);
       return bodies.flatMap((b, i) => {
         const a = 3 * against[i];
-        const m = free[i] ? 0 : mass[b];
+        const m = free[i] ? FREE_CLUTCH_WEIGHT * mass[b] : mass[b];
         return [m * (w[3 * b] - w[a]), m * (w[3 * b + 1] - w[a + 1]), m * (w[3 * b + 2] - w[a + 2])];
       });
     };
