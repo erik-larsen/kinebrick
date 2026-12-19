@@ -1,11 +1,11 @@
 {
   "set": "42060-1",
-  "commit": "8ee0019dd",
-  "date": "2026-12-18T11:55:59.754Z",
-  "load": 1.5,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:26:55.466Z",
+  "load": 6.7,
   "model": "42060-1 Roadwork Crew",
   "opened": "file",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       226,
@@ -25,7 +25,7 @@
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 742.2,
+    "travel": 742.3,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -52,7 +52,7 @@
     "part": 226,
     "wheelTurned": 13.3,
     "caughtUp": true,
-    "travel": 292.4,
+    "travel": 293,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
@@ -63,9 +63,15 @@
   "motor": {
     "part": 226,
     "started": true,
-    "seconds": 7.8,
-    "travel": 252.2,
-    "least": 238.8,
+    "seconds": 7.6,
+    "verdict": "passes",
+    "tread": 195,
+    "rolled": 246.4,
+    "turn": 238.8,
+    "travel": 246.4,
+    "least": 184.8,
+    "share": 1,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
@@ -86,9 +92,40 @@
     {
       "name": "Hinge: trailer hitch",
       "drives": true,
-      "seconds": 60.2,
-      "passes": false,
-      "why": "no ground tread found again"
+      "seconds": 60.4,
+      "verdict": "not judged",
+      "tread": 226,
+      "rolled": 1.6,
+      "halfTurn": 69.1,
+      "travel": 0,
+      "least": 1.2,
+      "share": 0,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [
+        "p202 41239.dat b20 went 2.8, 2.8 off",
+        "p203 6558.dat b20 went 1.6, 1.6 off",
+        "p204 6558.dat b20 went 5.2, 5.2 off",
+        "p205 32140.dat b20 went 4.1, 4.1 off",
+        "p206 6558.dat b20 went 4.9, 4.9 off",
+        "p207 42060 - 32523p01.dat b20 went 4.4, 4.4 off",
+        "p208 44294.dat b20 went 4, 4 off",
+        "p209 32140.dat b20 went 4.1, 4.1 off"
+      ],
+      "behindCount": 114,
+      "why": "rolled 1.6 of half a turn, 69.1 LDU, in 60.4 s",
+      "slips": [
+        {
+          "part": 227,
+          "rolled": 1.6,
+          "travel": 0
+        }
+      ],
+      "stops": [
+        "p173 32525.dat / p294 30394.dat ×397",
+        "p159 32525.dat / p294 30394.dat ×390"
+      ],
+      "passes": false
     },
     {
       "name": "Worm drive",
@@ -101,7 +138,7 @@
       "notPlayed": "turned no ground wheel at 8ee0019dd"
     }
   ],
-  "seconds": 85.1,
+  "seconds": 85.4,
   "passes": false,
   "fails": [
     "push",

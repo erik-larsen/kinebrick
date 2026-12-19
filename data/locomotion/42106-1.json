@@ -1,11 +1,11 @@
 {
   "set": "42106-1",
-  "commit": "8ee0019dd",
-  "date": "2026-12-18T11:58:09.956Z",
-  "load": 1.8,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:41:00.171Z",
+  "load": 4.3,
   "model": "42106-1 Stunt Show Truck & Bike",
   "opened": "file",
-  "loadSeconds": 0.8,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       323,
@@ -50,22 +50,28 @@
     "part": 323,
     "wheelTurned": 5.6,
     "caughtUp": true,
-    "travel": 303.6,
+    "travel": 303.7,
     "least": 342.5,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p342 98138.dat / p2057 18945.dat ×14"
+      "p342 98138.dat / p2057 18945.dat ×25"
     ]
   },
   "motor": {
     "part": 323,
     "started": true,
-    "seconds": 4.8,
-    "travel": 381.1,
-    "least": 342.5,
+    "seconds": 4.6,
+    "verdict": "passes",
+    "tread": 327,
+    "rolled": 366.3,
+    "turn": 342.5,
+    "travel": 366.3,
+    "least": 274.8,
+    "share": 1,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
@@ -79,9 +85,29 @@
       "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
-      "name": "Free wheels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 8ee0019dd"
+      "name": "Free wheels: truck",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 325,
+      "rolled": 180.6,
+      "halfTurn": 171.2,
+      "travel": 180.6,
+      "least": 135.4,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "slips": [
+        {
+          "part": 2139,
+          "rolled": 138.6,
+          "travel": 180.6
+        }
+      ],
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Hinge: trailer hitch",
@@ -94,9 +120,29 @@
       "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
-      "name": "Free wheels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 8ee0019dd"
+      "name": "Free wheels: trailer",
+      "drives": true,
+      "seconds": 2.5,
+      "verdict": "passes",
+      "tread": 323,
+      "rolled": 186.6,
+      "halfTurn": 171.2,
+      "travel": 186.6,
+      "least": 139.9,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "slips": [
+        {
+          "part": 2139,
+          "rolled": 143.7,
+          "travel": 186.6
+        }
+      ],
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Pull-back motor",
@@ -104,9 +150,8 @@
       "notPlayed": "turned no ground wheel at 8ee0019dd"
     },
     {
-      "name": "Free wheels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 8ee0019dd"
+      "name": "Free wheels: bike",
+      "drives": false
     },
     {
       "name": "Hinge: doors",
@@ -114,7 +159,7 @@
       "notPlayed": "turned no ground wheel at 8ee0019dd"
     }
   ],
-  "seconds": 22.7,
+  "seconds": 63,
   "passes": false,
   "fails": [
     "push",

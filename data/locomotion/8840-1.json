@@ -1,11 +1,11 @@
 {
   "set": "8840-1",
-  "commit": "d58645d54",
-  "date": "2026-12-18T08:25:01.724Z",
-  "load": 3.1,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:49:54.354Z",
+  "load": 2.4,
   "model": "8840-1 Rally Shock n' Roll Racer",
   "opened": "file",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       211,
@@ -54,26 +54,42 @@
     "part": 211,
     "wheelTurned": 0.1,
     "caughtUp": true,
-    "travel": 4,
+    "travel": 4.1,
     "least": 383.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p104 3040b.dat / p113 4274.dat ×30"
+      "p104 3040b.dat / p113 4274.dat ×29"
     ]
   },
   "motor": {
     "part": 211,
     "started": true,
-    "seconds": 18.8,
-    "said": "Stopped: its tyres would scrub 74%, more than the 30% Tyre scrub can allow",
-    "travel": 16.4,
-    "least": 383.3,
+    "seconds": 22.3,
+    "verdict": "not judged",
+    "tread": 212,
+    "rolled": 4.7,
+    "turn": 383.3,
+    "travel": 20.2,
+    "least": 3.6,
+    "share": 4.25,
+    "seen": true,
     "standingBody": 0,
-    "behind": [],
-    "behindCount": 0,
+    "behind": [
+      "p82 3460.dat b6 went 8.4, 13.9 off",
+      "p83 3022.dat b6 went 5.7, 8.3 off",
+      "p84 3022.dat b6 went 5.7, 8.3 off",
+      "p86 3701.dat b6 went 6.3, 13.6 off",
+      "p87 3701.dat b6 went 1.1, 7.7 off",
+      "p88 3702.dat b6 went 3.8, 4 off",
+      "p89 4519.dat b7 went 8.7, 15.5 off",
+      "p90 3707.dat b8 went 3, 7.6 off"
+    ],
+    "behindCount": 57,
+    "why": "rolled 4.7 of a turn, 383.3 LDU, in 22.3 s",
+    "said": "Stopped: its tyres would scrub 74%, more than the 30% Tyre scrub can allow",
     "passes": false,
     "stops": []
   },
@@ -81,10 +97,10 @@
     {
       "name": "Swing arm suspension: rear",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     }
   ],
-  "seconds": 35,
+  "seconds": 38.5,
   "passes": false,
   "fails": [
     "push",
