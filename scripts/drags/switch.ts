@@ -34,6 +34,7 @@ const PLAY_MS = 1500;
 const WATCH_MS = 2500;
 const WAIT_MS = 10_000;
 const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU out (as menu.ts)
+const BACK = 0.05; // how far from its place as loaded a first-step control may stand once put back (LDU for a ring, radians for a turned control)
 const LOAD_MS = 600_000;
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
 
@@ -82,8 +83,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // the new row lists or sets left out: where the earlier row left them after the switch.
   const sets = (row: PanelRow, part: number) => (row.first ?? []).some((f) => f.control === part);
   const selectors = [...new Set((rows[from].first ?? []).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
-  const loadedAt = await Promise.all(selectors.map((p) => poseOf(page, p)));
-  const left = [...new Set(rows[from].moves.map(([p]) => p))].filter((p) => p !== rows[from].control && !sets(rows[from], p) && !sets(rows[to], p) && !lists(rows[to], p)).slice(0, 4);
+  // Not an air row's: its valve stays where it was left, and the air goes on working its cylinder
+  // while the next row pumps (the 8851's stick after its valve's row, 19 December 2026).
+  const left = rows[from].air ? [] : [...new Set(rows[from].moves.map(([p]) => p))].filter((p) => p !== rows[from].control && !sets(rows[from], p) && !sets(rows[to], p) && !lists(rows[to], p)).slice(0, 4);
   const leftAlone = await Promise.all(left.map((p) => poseOf(page, p)));
   const leftCoupled = left.map(() => 0);
   await click(page, to);
@@ -137,10 +139,14 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
   // What the earlier row left where it stood, and what it had set, once the new row plays.
   const strayed = left.flatMap((p, k) => (leftCoupled[k] < MOVED && leftMoved[k] >= MOVED ? [`p${p} by ${leftMoved[k].toFixed(1)}`] : []));
+  // Back at its place as loaded: by the viewer's own measure of a first step's control (stepOffset
+  // in src/first-steps.ts: a ring's place along its slide in LDU, a turned control's joint in
+  // radians), not by its body's pose, which turns with the shaft a ring sits on (the 42039's ring
+  // read 132 off while it stood in neutral, 19 December 2026).
   const notBack: string[] = [];
-  for (const [k, p] of selectors.entries()) {
-    const off = moved(loadedAt[k], await poseOf(page, p));
-    if (off >= MOVED) notBack.push(`p${p} off ${off.toFixed(1)}`);
+  for (const p of selectors) {
+    const off = (await page.evaluate(`Math.abs(window.kinebrick.firstSteps.stepOffset(window.kinebrick, ${p}))`)) as number;
+    if (off > BACK) notBack.push(`p${p} off ${off.toFixed(2)}`);
   }
   const why = [coupled < MOVED && fromMoved >= MOVED ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', toMoved < MOVED ? "the new row's control did not move" : '', unmarked ? 'the card did not mark the new row throughout' : ''].filter(Boolean);
   return why.length ? why.join('; ') : null;
@@ -162,7 +168,7 @@ for (const m of models) {
     const a = 0;
     const b = rows.findIndex((_, k) => k > a && apart(a, k));
     if (b < 0 && !withSettings) continue;
-    const c = [rows.findIndex((r, k) => k !== b && (r.first?.length || r.shift?.length) && apart(b, k)), rows.findIndex((_, k) => k !== b && k !== a && apart(b, k)), rows.findIndex((_, k) => k !== b && apart(b, k))].find((k) => k >= 0) ?? -1;
+    const c = b < 0 ? -1 : [rows.findIndex((r, k) => k !== b && (r.first?.length || r.shift?.length) && apart(b, k)), rows.findIndex((_, k) => k !== b && k !== a && apart(b, k)), rows.findIndex((_, k) => k !== b && apart(b, k))].find((k) => k >= 0) ?? -1;
     // KB_SWITCH_PAIRS="2:3,8:7p" names the switches instead, by function numbers (p: the first paused),
     // each repeated KB_SWITCH_TIMES times.
     const idx = (n: number) => rows.findIndex((r) => r.n === n);
