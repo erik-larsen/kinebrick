@@ -47,7 +47,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths } from './mechanism.ts';
+import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingKey } from './readings.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -1145,7 +1145,7 @@ async function start() {
     // fork presses into it. Tested, the pair stopped the 42112's selector lever 2 degrees out.
     for (const c of catches) for (const ring of c.ring.riders ?? [c.ring.part]) connected.add(c.part < ring ? `${c.part},${ring}` : `${ring},${c.part}`);
     if (collisions) {
-      collisions.ignored = new Set(mech.loose);
+      collisions.ignored = neverStops(mech);
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       collisions.watch(mech.bodyOf, connected, partMatrices());
@@ -1160,7 +1160,7 @@ async function start() {
       collisions = new Collisions(shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s)), mech.bodyOf, connected, placedAt, true);
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
-      collisions.ignored = new Set(mech.loose);
+      collisions.ignored = neverStops(mech);
       const tested = collisions.candidates(mech.bodyOf, connected, placedAt);
       const n = shapes.length;
       const done = (near: [number, number][]) => {

@@ -42,23 +42,64 @@ export function racksToGuide(mech: Mechanism): Set<number> {
 // part the gear's axle turns in by a slide; it stops where the gear reaches the end of its
 // teeth.
 // `guide` names more racks to guide so, though attached (see racksToGuide).
-export function guidedRacks(count: number, cyls: WorldCylinder[], connections: Connection[], guide: Set<number>): Connection[] {
+// `onGear` names racks to leave unguided: their mesh keeps them on their gear (see racksWithNoExactSlide).
+export function guidedRacks(count: number, cyls: WorldCylinder[], connections: Connection[], guide: Set<number>, onGear = new Set<number>()): Connection[] {
   const loose = new Set(findLooseParts(count, connections));
   if (loose.size === 0 && guide.size === 0) return [];
   const gears = findGears(cyls, Array.from({ length: count }, (_, i) => i));
   const guided: Connection[] = [];
   for (const rack of gears) {
-    if (!rack.face || !(loose.has(rack.part) || guide.has(rack.part))) continue;
+    if (!rack.face || !(loose.has(rack.part) || guide.has(rack.part)) || onGear.has(rack.part)) continue;
     for (const gear of gears) {
       if (gear.face || loose.has(gear.part) || !rackMesh(gear, rack)) continue;
       const [mount] = mountsOf(gear.part, connections, gear.axis);
       if (mount === undefined) continue;
       const from = rack.center.clone();
-      guided.push({ male: rack.part, female: mount, kind: 'slide', from, to: from.clone().add(rack.axis) });
+      guided.push({ male: rack.part, female: mount, kind: 'slide', from, to: from.clone().add(rack.axis), rackGuide: true });
       break;
     }
   }
   return guided;
+}
+
+// Of the racks guidedRacks gave a slide (loose then, or named in `guide`, see racksToGuide) and that are
+// joined to another body besides, those whose slide no free motion of `mech` (lifted) moves: a straight
+// guide that fights the arc their other joints set.
+export function racksWithNoExactSlide(mech: Mechanism): Set<number> {
+  const found = new Set<number>();
+  const slideOf = (c: Connection) => mech.joints.findIndex((j) => j.kind === 'slide' && ((j.bodyA === mech.bodyOf[c.male] && j.bodyB === mech.bodyOf[c.female]) || (j.bodyB === mech.bodyOf[c.male] && j.bodyA === mech.bodyOf[c.female])));
+  const asked = mech.connections.flatMap((c) => {
+    if (!c.rackGuide) return [];
+    const slide = slideOf(c);
+    const body = mech.bodyOf[c.male];
+    const joined = mech.joints.some((j, i) => i !== slide && (j.bodyA === body || j.bodyB === body));
+    return slide >= 0 && joined ? [{ part: c.male }] : [];
+  });
+  if (!asked.length) return found;
+  // Asked of the rack's gear, turned on its own joint, lifted (on the ground, a steering rack's slide
+  // scrubs the tyres): no exact motion, only one on play. (Not the slide's own motion, a joint that may
+  // close a loop, nor the free motions, which leave out what friction pins and motors hold: a steering
+  // rack worked through them has none that slides it.)
+  const kin = new Kinematics(mech, { lifted: true });
+  const gearOf = (part: number) => {
+    const mesh = mech.meshes.find((ms) => ms.kind === 'rack' && mech.gears[ms.gearB].part === part);
+    return mesh ? mech.gears[mesh.gearA].body : -1;
+  };
+  for (const { part } of asked) {
+    const link = kin.parentLink(gearOf(part));
+    if (link && kin.jointMotion(link.joint, false) === null) found.add(part);
+  }
+  // With it, the other such racks whose gears turn on the same shaft as its gear: the two go together
+  // (the 8848 Power Truck's body-tipping racks, p114 and p121, on one shaft's two gears: with p114 off
+  // its straight guide alone, p121's still slid, the lever went 0.55 rad on play and the body came back
+  // 57.5 LDU out; with both, 0.53 rad with no play, back to 0.27).
+  const shaftOf = (part: number) => {
+    const mesh = mech.meshes.find((ms) => ms.kind === 'rack' && mech.gears[ms.gearB].part === part);
+    return mesh ? mech.gears[mesh.gearA].body : -1;
+  };
+  const shafts = new Set([...found].map(shaftOf).filter((b) => b >= 0));
+  for (const { part } of asked) if (shafts.has(shaftOf(part))) found.add(part);
+  return found;
 }
 
 // The parts a gear's axle turns in: from the gear, through what's rigidly fixed to it, to the

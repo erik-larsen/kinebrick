@@ -1,11 +1,11 @@
 {
   "set": "42080-1",
-  "commit": "8ee0019dd",
-  "date": "2026-12-18T11:57:47.184Z",
-  "load": 2.2,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:30:51.958Z",
+  "load": 5.4,
   "model": "42080-1 Forest Machine",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 1.4,
   "ground": {
     "wheels": [
       1074,
@@ -52,7 +52,7 @@
     "part": 1074,
     "wheelTurned": 15.5,
     "caughtUp": true,
-    "travel": 1099.3,
+    "travel": 1098,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -63,9 +63,15 @@
   "motor": {
     "part": 1074,
     "started": true,
-    "seconds": 4.3,
-    "travel": 447.8,
-    "least": 446.1,
+    "seconds": 4.6,
+    "verdict": "passes",
+    "tread": 1080,
+    "rolled": 486.7,
+    "turn": 446.1,
+    "travel": 486.7,
+    "least": 365,
+    "share": 1,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
@@ -73,6 +79,10 @@
     "stops": []
   },
   "rows": [
+    {
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
+    },
     {
       "name": "Pneumatic cylinder: gripper arms",
       "drives": false,
@@ -103,11 +113,11 @@
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 1076,
-      "rolled": 240.3,
+      "tread": 1074,
+      "rolled": 245.6,
       "halfTurn": 223.1,
-      "travel": 240.3,
-      "least": 180.2,
+      "travel": 245.6,
+      "least": 184.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -117,7 +127,7 @@
       "passes": true
     }
   ],
-  "seconds": 29.2,
+  "seconds": 38.4,
   "passes": true,
   "fails": []
 }

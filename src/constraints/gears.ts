@@ -30,13 +30,47 @@ export function gears(solver: Kinematics, eq: Equations) {
       for (const i of [...places].sort((x, y) => x - y)) row.add(i, across.getComponent(k) * (ra.get(i) + rb.get(i)));
     }
     add(row, gaps && mesh.kind === 'rack' ? -rackSlip(solver, contact) : 0, DRIVE_WEIGHT);
+    // A rack kept on its gear by its mesh alone (see Mechanism.racksOnGear): at the pitch point it moves
+    // neither towards the gear's axle nor away from it, whatever else it does. Its gap: how much nearer
+    // the axle than as built the rack's pitch line is.
+    if (mesh.kind === 'rack' && contact.toward && solver.mech.racksOnGear?.includes(b.part)) {
+      const keep = new BodyRow(n);
+      for (let k = 0; k < 3; k++) {
+        addPointVelocity(keep, b.body, pitchPoint, k, contact.toward.getComponent(k));
+        addPointVelocity(keep, a.body, pitchPoint, k, -contact.toward.getComponent(k));
+      }
+      add(keep, gaps ? rackOffset(solver, contact) - (builtOffset(solver, mesh) ?? 0) : 0);
+    }
   });
+}
+
+// How far the rack's pitch line is from the gear's axle, towards the rack: along the rack mesh's
+// `toward`, from the rack's middle to the gear's.
+function rackOffset(solver: Kinematics, contact: { a: Gear; b: Gear; toward?: Vector3 }): number {
+  const { a, b, toward } = contact;
+  if (!toward) return 0;
+  const ca = a.center.clone().applyMatrix4(solver.poses[a.body]);
+  const cb = b.center.clone().applyMatrix4(solver.poses[b.body]);
+  return new Vector3().subVectors(ca, cb).dot(toward);
+}
+
+// rackOffset as built (every pose the identity), for each rack mesh, kept once worked out.
+const built = new WeakMap<Mesh, number | null>();
+function builtOffset(solver: Kinematics, mesh: Mesh): number | null {
+  if (built.has(mesh)) return built.get(mesh)!;
+  const a = solver.mech.gears[mesh.gearA];
+  const b = solver.mech.gears[mesh.gearB];
+  const face = b.face ? b.face.clone() : new Vector3().subVectors(a.center, b.center).addScaledVector(b.axis, -new Vector3().subVectors(a.center, b.center).dot(b.axis));
+  const toward = face.addScaledVector(a.axis, -face.dot(a.axis)).normalize();
+  const value = toward.lengthSq() > 0.5 ? new Vector3().subVectors(a.center, b.center).dot(toward) : null;
+  built.set(mesh, value);
+  return value;
 }
 
 // Where two meshing gears' teeth touch now (the pitch point), and the direction their teeth
 // move there. Recomputed from where the gears are, since in a differential the gears'
 // axles themselves go round.
-export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear; pitchPoint: Vector3; across: Vector3 } | null {
+export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear; pitchPoint: Vector3; across: Vector3; toward?: Vector3 } | null {
   const a = solver.mech.gears[mesh.gearA];
   const b = solver.mech.gears[mesh.gearB];
   const axisA = a.axis.clone().transformDirection(solver.poses[a.body]);
@@ -68,7 +102,7 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
     const face = b.radius ? new Vector3().subVectors(ca, cb).addScaledVector(axisB, -new Vector3().subVectors(ca, cb).dot(axisB)) : b.face!.clone().transformDirection(solver.poses[b.body]);
     const toward = face.addScaledVector(axisA, -face.dot(axisA)).normalize();
     const pitchPoint = ca.clone().addScaledVector(toward, -a.radius);
-    return { a, b, pitchPoint, across: axisB };
+    return { a, b, pitchPoint, across: axisB, toward };
   }
   if (mesh.kind === 'crown') {
     // a is the crown gear. Where the spur gear's pitch circle touches the crown gear's pitch

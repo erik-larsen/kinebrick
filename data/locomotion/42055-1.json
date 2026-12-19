@@ -1,11 +1,11 @@
 {
   "set": "42055-1",
-  "commit": "d58645d54",
-  "date": "2026-12-18T08:03:31.449Z",
-  "load": 4.6,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:26:29.111Z",
+  "load": 7.1,
   "model": "42055-1 Bucket Wheel Excavator",
   "opened": "file",
-  "loadSeconds": 2.6,
+  "loadSeconds": 3.5,
   "ground": {
     "wheels": [
       295,
@@ -64,51 +64,57 @@
   "motor": {
     "part": 295,
     "started": true,
-    "seconds": 20.3,
-    "travel": 0,
-    "least": 389,
-    "standingBody": 0,
+    "seconds": 4.4,
+    "verdict": "passes",
+    "tread": 304,
+    "rolled": 408.2,
+    "turn": 389,
+    "travel": 408.2,
+    "least": 306.1,
+    "share": 1,
+    "seen": true,
+    "standingBody": 1,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "rows": [
     {
       "name": "Turntable: discharge belt",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Catch: discharge belt",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Linear actuator: boom",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Crank and link: dump body",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2.1,
       "verdict": "passes",
-      "tread": 298,
-      "rolled": 232.6,
+      "tread": 295,
+      "rolled": 230.4,
       "halfTurn": 194.5,
-      "travel": 232.6,
-      "least": 174.4,
+      "travel": 230.4,
+      "least": 172.8,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -118,11 +124,10 @@
       "passes": true
     }
   ],
-  "seconds": 89.9,
+  "seconds": 77.8,
   "passes": false,
   "fails": [
     "push",
-    "wheel",
-    "motor"
+    "wheel"
   ]
 }

@@ -1,8 +1,8 @@
 {
   "set": "42095-1",
-  "commit": "d58645d54",
-  "date": "2026-12-18T08:14:17.050Z",
-  "load": 4,
+  "commit": "b08b6b578",
+  "date": "2026-12-18T19:37:15.610Z",
+  "load": 5.9,
   "model": "42095-1 Remote-Controlled Stunt Racer",
   "opened": "file",
   "loadSeconds": 0.9,
@@ -33,7 +33,7 @@
       "way": -1,
       "strokeLdu": 880.9,
       "caughtUp": true,
-      "travel": 116.5,
+      "travel": 115.9,
       "least": 440.5,
       "standingBody": 0,
       "behind": [],
@@ -44,9 +44,9 @@
   },
   "wheel": {
     "part": 335,
-    "wheelTurned": 23.3,
+    "wheelTurned": 23.4,
     "caughtUp": true,
-    "travel": 32.6,
+    "travel": 29.9,
     "least": 440.5,
     "standingBody": 0,
     "behind": [],
@@ -57,13 +57,19 @@
   "motor": {
     "part": 335,
     "started": true,
-    "seconds": 20.2,
-    "travel": 84.4,
-    "least": 440.5,
+    "seconds": 4.5,
+    "verdict": "passes",
+    "tread": 231,
+    "rolled": 465.9,
+    "turn": 440.5,
+    "travel": 421.6,
+    "least": 349.5,
+    "share": 0.9,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "rows": [
@@ -73,10 +79,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 231,
-      "rolled": 252.5,
+      "rolled": 255.8,
       "halfTurn": 220.2,
-      "travel": 248.5,
-      "least": 189.4,
+      "travel": 251.6,
+      "least": 191.9,
       "share": 0.98,
       "seen": true,
       "standingBody": 0,
@@ -91,10 +97,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 271,
-      "rolled": 252.4,
+      "rolled": 254.2,
       "halfTurn": 220.2,
-      "travel": 248.5,
-      "least": 189.3,
+      "travel": 250.1,
+      "least": 190.7,
       "share": 0.98,
       "seen": true,
       "standingBody": 0,
@@ -103,13 +109,13 @@
       "slips": [
         {
           "part": 0,
-          "rolled": 252.4,
-          "travel": 78.3
+          "rolled": 254.2,
+          "travel": 78.8
         },
         {
           "part": 0,
-          "rolled": 252.4,
-          "travel": 78.3
+          "rolled": 254.2,
+          "travel": 78.8
         }
       ],
       "stops": [],
@@ -118,14 +124,13 @@
     {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 875f1dbcd"
+      "notPlayed": "turned no ground wheel at d58645d54"
     }
   ],
-  "seconds": 53,
+  "seconds": 38,
   "passes": false,
   "fails": [
     "push",
-    "wheel",
-    "motor"
+    "wheel"
   ]
 }
