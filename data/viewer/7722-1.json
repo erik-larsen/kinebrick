@@ -1,8 +1,8 @@
 {
   "set": "7722-1",
-  "commit": "f16fe8e22",
-  "date": "2026-12-20T16:33:48.559Z",
-  "load": 1.4,
+  "commit": "ff70357d0",
+  "date": "2026-12-20T20:50:48.427Z",
+  "load": 2.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,28 +11,28 @@
     "settle": true
   },
   "parts": null,
-  "seconds": 26,
+  "seconds": 43,
   "functions": [
     {
       "function": 4,
       "does": "Each of the locomotive cab's doors opens on its hinge and closes again",
       "verdict": "shown",
       "fps": {
-        "median": 58.7,
+        "median": 58.8,
         "worst": 58,
         "longestMs": 50,
         "pressMs": 15,
-        "steps": 229,
+        "steps": 230,
         "frames": 251,
         "seconds": 4.3,
         "calib": 0.97,
-        "load": 1.3,
+        "load": 2.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "msOneCall": 8,
-      "msNextCall": 2,
+      "msOneCall": 7,
+      "msNextCall": 1,
       "msPerStep": 1,
       "time": {
         "open": 4,
@@ -55,8 +55,8 @@
           },
           "went": 1.275,
           "ms": 50,
-          "msOneCall": 8,
-          "msNextCall": 2,
+          "msOneCall": 7,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p328 3023": [
@@ -70,7 +70,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 42,
+          "ms": 43,
           "msOneCall": 2,
           "msNextCall": 1,
           "stops": [],
@@ -125,15 +125,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59,
-            "worst": 58.6,
-            "longestMs": 33,
-            "pressMs": 14,
+            "median": 58.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
             "steps": 230,
-            "frames": 252,
+            "frames": 251,
             "seconds": 4.3,
-            "calib": 0.98,
-            "load": 1.5,
+            "calib": 0.97,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -182,15 +182,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 58.7,
+            "median": 58.9,
             "worst": 58,
             "longestMs": 50,
-            "pressMs": 15,
+            "pressMs": 14,
             "steps": 229,
             "frames": 251,
             "seconds": 4.3,
             "calib": 0.97,
-            "load": 1.3,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -235,6 +235,189 @@
         }
       ],
       "seconds": 24
+    },
+    {
+      "function": 6,
+      "does": "The forklift's mast tilts on its hinge",
+      "verdict": "shown",
+      "fps": {
+        "median": 57,
+        "worst": 51,
+        "longestMs": 67,
+        "pressMs": 15,
+        "steps": 152,
+        "frames": 264,
+        "seconds": 4.8,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 27,
+      "msNextCall": 3,
+      "msPerStep": 9,
+      "time": {
+        "open": 3,
+        "collisions": 1,
+        "first": 0,
+        "reach": 0,
+        "A": 2,
+        "B": 12
+      },
+      "stop": {
+        "control": "p33 4518a",
+        "way": -1,
+        "went": -1.4,
+        "asked": 1.435,
+        "by": [
+          "9/33"
+        ]
+      },
+      "stops": [
+        "33/48",
+        "9/33"
+      ],
+      "A": [
+        {
+          "control": "p33 4518a",
+          "way": 1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "3 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              31,
+              32,
+              33
+            ]
+          },
+          "asked": 0.3,
+          "went": 0.267,
+          "ms": 86,
+          "msOneCall": 27,
+          "msNextCall": 3,
+          "stops": [
+            "33/48"
+          ],
+          "moved": {
+            "p33 4518a against p31 4276b": [
+              0,
+              15.28
+            ]
+          }
+        },
+        {
+          "control": "p33 4518a",
+          "way": -1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "3 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              31,
+              32,
+              33
+            ]
+          },
+          "asked": 1.435,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -1.4,
+          "ms": 63,
+          "msOneCall": 4,
+          "msNextCall": 3,
+          "stops": [
+            "9/33"
+          ],
+          "moved": {
+            "p33 4518a against p31 4276b": [
+              0,
+              80.21
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p33 4518a",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 57,
+            "worst": 51,
+            "longestMs": 67,
+            "pressMs": 15,
+            "steps": 152,
+            "frames": 264,
+            "seconds": 4.8,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [
+            "3 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 22.338
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 22.338
+            }
+          ],
+          "controlWent": [
+            0,
+            80.37
+          ],
+          "moved": [
+            "p33 4518a against p31 4276b"
+          ],
+          "went": {
+            "p33 4518a against p31 4276b": [
+              0,
+              80.37
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "9/33",
+            "33/48"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p33 4518a",
+          "judged": "stands",
+          "why": "stopped at +0.267 rad (33/48); -1.4 rad (9/33); kinds hinge: mast"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 16
     }
   ],
   "roll": null
