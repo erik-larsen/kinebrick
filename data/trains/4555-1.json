@@ -39,6 +39,36 @@
         "stays": [
           "p280 2445"
         ]
+      },
+      {
+        "does": "The truck's tailboard folds down on its hinge and up again",
+        "mechanisms": [
+          "hinge: tailboard"
+        ],
+        "source": "scans: page 4 (https://lego.brickinstructions.com/instructions/04000/4555/004.jpg, step 7: the tailboard built on its hinge and put on)",
+        "control": "p303 2873",
+        "moves": [
+          "p303 2873 against p302 4315"
+        ]
+      },
+      {
+        "does": "Each of the container's four doors opens on its hinge and closes again",
+        "mechanisms": [
+          "hinge: container doors"
+        ],
+        "source": "scans: page 6 (https://lego.brickinstructions.com/instructions/04000/4555/006.jpg, step 5: the doors in their frames)",
+        "control": [
+          "p344 6546",
+          "p345 6546",
+          "p346 6546",
+          "p347 6546"
+        ],
+        "moves": [
+          "p344 6546 against p337 6556",
+          "p345 6546 against p337 6556",
+          "p346 6546 against p338 6556",
+          "p347 6546 against p338 6556"
+        ]
       }
     ],
     "offLine": 0
