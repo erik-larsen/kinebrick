@@ -77,18 +77,6 @@ export function stepBody(k: any, part: number): number {
   return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
 }
 
-// How far a first step's control stands from its place in the model as loaded: a driving ring, in
-// LDU along its slide; any other part, in radians of the joint the step turns (see stepBody; a
-// joint's angle is 0 as loaded, and kept where the mechanism is worked out afresh). 0 where it has
-// neither. A step is counted from the place as loaded, so a control that an earlier row or a hand
-// left over goes to the row's place and not past it; a step of 0 brings it back.
-export function stepOffset(k: any, part: number): number {
-  const slide = k.setup.slideOf?.(part);
-  if (slide) return slide.position - (slide.built ?? slide.position);
-  const link = k.kin.parentLink(stepBody(k, part));
-  return link ? k.kin.jointAngles[link.joint] : 0;
-}
-
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
   return runSteps(shiftOrTurnFirstSteps(k, part, by, target, Infinity));
 }
@@ -159,22 +147,16 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const link = k.kin.parentLink(body);
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
-  // `by` is counted from the joint's angle in the model as loaded (0), as a ring's from its place as
-  // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
-  // set, or a hand had turned, went on by another 0.4 (Erik's report of 18 December 2026 on rows
-  // played one after another). From the model as loaded, as the check and the sweep work, it is `by`.
-  const want = by - a0;
-  if (Math.abs(want) < 1e-9) return false;
   if (!motor && k.kin.turnsLikeAKnob(body)) {
-    yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
-    if (Math.sign(k.kin.jointAngles[link.joint] - a0) !== Math.sign(want)) yield* k.interaction.turnPartSteps(part, -2 * want, k.setup.camera.position, slice);
+    yield* k.interaction.turnPartSteps(part, by, k.setup.camera.position, slice);
+    if (Math.sign(k.kin.jointAngles[link.joint] - a0) !== Math.sign(by)) yield* k.interaction.turnPartSteps(part, -2 * by, k.setup.camera.position, slice);
   } else {
     // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its joint
     // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,
     // with the viewer's own collision stop (decision 267's look at the 8110's catches).
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
     try {
-      yield* turnInPieces(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice);
+      yield* turnInPieces(k.kin, link.joint, by, () => k.setup.blockedBy() === null, slice);
     } finally {
       k.kin.letGoAfterDrag();
     }

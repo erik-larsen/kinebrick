@@ -58,7 +58,6 @@ import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
-import { type StepDone, toPutBack } from './row-settings.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { type Panel, type PanelRow, panelName } from './panel-rows.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
@@ -1874,36 +1873,16 @@ async function start() {
   };
   // What the Mechanisms card's Play sets before the motor (stage 2, decision 699), left so until
   // Reset puts it back: the model lifted, parts frozen, a row's first steps done (once until Reset).
-  // `row`: the row that set them. Play on another row first puts back what this row set, and only
-  // that (see row-settings.ts): what its motor moved stays where it is.
-  // `steps`: the first steps done since the model was last as loaded, for that.
+  // `row`: the row that set them (decision 716: Play on another row first puts the model back as
+  // loaded, as each row's record was made from it).
   // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
   // before the latest stop there, and their row does not start.
-  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0 };
-  // How near its place as loaded a control put back must stand: a ring on its click-in place, a
-  // turned control within a degree or so (radians).
-  const BACK_RING = 1e-6;
-  const BACK_TURN = 0.02;
+  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), undone: 0 };
   // A row's lift and held parts at once; its first steps then, as the sweep does them (see
   // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
   // else null.
-  // Where a step the earlier row set cannot be put back (it meets something, a ring will not shift
-  // from where the mechanism stands), the promise gives the row's note instead, and the row does not
-  // start: the card does not fall back on a reset without saying so.
-  const prepareRow = (row: PanelRow): Promise<boolean | string> | null => {
-    const back = toPutBack(cardSet, row);
-    if (cardSet.row !== row.n) {
-      // The earlier row's first steps, if they still run, stop here.
-      cardSet.undone++;
-      for (const part of back.unfreeze) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
-      if (back.unfreeze.length) showFrozen();
-      cardSet.frozen = [];
-      if (back.unlift) {
-        if (lifted) liftedControl.setValue(false);
-        cardSet.lifted = false;
-      }
-      cardSet.prepared.clear();
-    }
+  const prepareRow = (row: PanelRow): Promise<boolean> | null => {
+    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel(true);
     cardSet.row = row.n;
     if (row.lifted && !lifted) {
       rowLifts = true;
@@ -1918,9 +1897,8 @@ async function start() {
       cardSet.frozen.push(part);
       showFrozen();
     }
-    const first = row.first?.length && !cardSet.prepared.has(row.n) ? row.first : [];
-    if (!back.undo.length && !first.length) return null;
-    if (first.length) cardSet.prepared.add(row.n);
+    if (!row.first?.length || cardSet.prepared.has(row.n)) return null;
+    cardSet.prepared.add(row.n);
     const controls = [row.control, ...(row.together ?? [])];
     // A frame drawn, and the page free to answer, before each step and before the Play: a step
     // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
@@ -1942,41 +1920,11 @@ async function start() {
         since = performance.now();
       }
     };
-    // A part slid on its axle back where it was built: asked to slide again first, where its step
-    // had left it read where it stood (keepSlidHere). Whether it went.
-    const unslide = (part: number) => (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
-    // The earlier row's first steps that this row does not set itself, undone one after another:
-    // each control back to its place as loaded.
-    const putBack = async (i: number): Promise<boolean | string> => {
-      const done = back.undo[i];
-      if (!done) return true;
-      await nextFrame();
-      if (cardSet.undone !== undone) return false;
-      // It cannot go back: the row says so and does not start, and the card forgets which row set
-      // what is left, so that the next Play, of any row, tries again.
-      const cannot = () => {
-        cardSet.row = -1;
-        return `p${done.control}, which the row played before had set, cannot go back to its place from here: Reset puts the model back`;
-      };
-      if (done.slide) {
-        if (!unslide(done.control)) return cannot();
-      } else {
-        if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
-        if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
-      }
-      cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
-      return putBack(i + 1);
-    };
     const step = async (i: number): Promise<boolean> => {
       await nextFrame();
       if (cardSet.undone !== undone) return false;
-      const f = first[i];
+      const f = row.first![i];
       if (!f) return true;
-      // A step is counted from its control's place as loaded (see stepOffset in first-steps.ts): a
-      // part the card slid before goes back where it was built first.
-      const before = cardSet.steps.find((s) => s.control === f.control);
-      if (f.slide && before?.slide) unslide(f.control);
-      if (!before) cardSet.steps.push({ control: f.control, slide: !!f.slide });
       if (f.slide) {
         const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, true);
         let went: number | null = null;
@@ -1994,7 +1942,7 @@ async function start() {
       }
       return step(i + 1);
     };
-    return putBack(0).then((went): boolean | string | Promise<boolean | string> => (went === true ? step(0) : went));
+    return step(0);
   };
   // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever
   // whose angle a small turn of the control's joint changes most, and by how much for each radian
@@ -2032,7 +1980,6 @@ async function start() {
     cardSet.lifted = false;
     cardSet.frozen = [];
     cardSet.prepared.clear();
-    cardSet.steps = [];
     cardSet.undone++;
   };
   if (mechanismsCard && mechanisms) {
@@ -2067,8 +2014,6 @@ async function start() {
         };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
-            // What the row before had set could not be put back: the row says so, and does not start.
-            if (typeof ready === 'string') return tell(ready);
             if (ready === false || !interaction.stillAsked(ask)) return;
             const why = go();
             tell(why && !interaction.motorRunning() ? why : '');
@@ -2085,7 +2030,7 @@ async function start() {
           const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
           if (pins.length) freePins(pins);
         };
-        if (steps) return later(row.shift ? steps.then((ready) => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
+        if (steps) return later(row.shift ? steps.then((ready) => (ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, 'Doing its first steps…');
         if (row.shift) shift();
         if (kin.parentLink(mech.bodyOf[row.control])) return go();
         return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins))), 'Finding the pins that hold it…');
