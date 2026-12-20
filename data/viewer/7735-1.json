@@ -1,8 +1,8 @@
 {
   "set": "7735-1",
-  "commit": "f16fe8e22",
-  "date": "2026-12-20T16:34:42.500Z",
-  "load": 1.7,
+  "commit": "b68f81e56",
+  "date": "2026-12-20T21:55:57.669Z",
+  "load": 2.5,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": null,
-  "seconds": 27,
+  "seconds": 50,
   "functions": [
     {
       "function": 4,
       "does": "Each of the goods van's doors opens on its hinge and closes again",
       "verdict": "shown",
       "fps": {
-        "median": 59.9,
-        "worst": 58.6,
+        "median": 60,
+        "worst": 58.7,
         "longestMs": 33,
-        "pressMs": 14,
-        "steps": 236,
-        "frames": 267,
-        "seconds": 4.5,
+        "pressMs": 15,
+        "steps": 245,
+        "frames": 258,
+        "seconds": 4.3,
         "calib": 0.98,
-        "load": 2.1,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -117,15 +117,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59.9,
-            "worst": 58.6,
+            "median": 59.7,
+            "worst": 58.8,
             "longestMs": 33,
-            "pressMs": 14,
+            "pressMs": 15,
             "steps": 236,
-            "frames": 267,
+            "frames": 265,
             "seconds": 4.5,
             "calib": 0.98,
-            "load": 2.1,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -175,12 +175,12 @@
             "median": 60,
             "worst": 58.7,
             "longestMs": 33,
-            "pressMs": 16,
+            "pressMs": 15,
             "steps": 245,
-            "frames": 262,
-            "seconds": 4.4,
+            "frames": 258,
+            "seconds": 4.3,
             "calib": 0.98,
-            "load": 1.7,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -222,7 +222,178 @@
           "stops": []
         }
       ],
-      "seconds": 26
+      "seconds": 25
+    },
+    {
+      "function": 5,
+      "does": "The loading ramp's flap folds down on its hinges and up again",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58.7,
+        "longestMs": 33,
+        "pressMs": 16,
+        "steps": 146,
+        "frames": 253,
+        "seconds": 4.3,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 11,
+      "msNextCall": 2,
+      "msPerStep": 2,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 1,
+        "A": 6,
+        "B": 14
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p0 3795",
+          "way": 1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              22,
+              23,
+              26,
+              27
+            ]
+          },
+          "asked": 0.435,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": 0.435,
+          "ms": 33,
+          "msOneCall": 11,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {
+            "p22 4276b against p23 4275b": [
+              13.15,
+              24.92
+            ],
+            "p26 4276b against p27 4275b": [
+              13.15,
+              24.92
+            ]
+          }
+        },
+        {
+          "control": "p0 3795",
+          "way": -1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              22,
+              23,
+              26,
+              27
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 40,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p22 4276b against p23 4275b": [
+              45.36,
+              85.94
+            ],
+            "p26 4276b against p27 4275b": [
+              45.36,
+              85.94
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p0 3795",
+          "seen": true,
+          "cameraTurns": 2,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.7,
+            "longestMs": 33,
+            "pressMs": 16,
+            "steps": 146,
+            "frames": 253,
+            "seconds": 4.3,
+            "calib": 0.98,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [
+            "4 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 9.523
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 9.523
+            }
+          ],
+          "controlWent": [
+            0,
+            0
+          ],
+          "moved": [
+            "p22 4276b against p23 4275b",
+            "p26 4276b against p27 4275b"
+          ],
+          "went": {
+            "p22 4276b against p23 4275b": [
+              41.69,
+              87.16
+            ],
+            "p26 4276b against p27 4275b": [
+              41.69,
+              87.16
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "ground: p0"
+          ]
+        }
+      ],
+      "seconds": 24
     }
   ],
   "roll": null

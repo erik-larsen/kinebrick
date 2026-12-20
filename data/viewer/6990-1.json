@@ -1,8 +1,8 @@
 {
   "set": "6990-1",
-  "commit": "b30af6ef9",
-  "date": "2026-12-20T18:43:58.941Z",
-  "load": 1.8,
+  "commit": "b68f81e56",
+  "date": "2026-12-20T21:54:03.715Z",
+  "load": 2.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,31 +11,31 @@
     "settle": true
   },
   "parts": null,
-  "seconds": 59,
+  "seconds": 113,
   "functions": [
     {
       "function": 6,
       "does": "Each side of the train's front car swings up on its hinges, to open the car, and closes again",
       "verdict": "shown",
       "fps": {
-        "median": 59,
-        "worst": 58.7,
-        "longestMs": 33,
-        "pressMs": 13,
+        "median": 59.9,
+        "worst": 58.8,
+        "longestMs": 34,
+        "pressMs": 14,
         "steps": 190,
-        "frames": 254,
-        "seconds": 4.3,
+        "frames": 259,
+        "seconds": 4.4,
         "calib": 0.98,
-        "load": 1.6,
+        "load": 2.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "msOneCall": 17,
+      "msOneCall": 18,
       "msNextCall": 8,
       "msPerStep": 16,
       "time": {
-        "open": 13,
+        "open": 14,
         "collisions": 1,
         "first": 0,
         "reach": 6,
@@ -92,7 +92,7 @@
           },
           "asked": 1.5,
           "went": 0,
-          "ms": 22,
+          "ms": 23,
           "msOneCall": 10,
           "msNextCall": 8,
           "stops": [
@@ -147,7 +147,7 @@
           "went": -1.5,
           "ms": 40,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p773 3938 against p691 3937": [
@@ -187,9 +187,9 @@
           ],
           "asked": 1.5,
           "went": 1.5,
-          "ms": 53,
-          "msOneCall": 17,
-          "msNextCall": 2,
+          "ms": 54,
+          "msOneCall": 18,
+          "msNextCall": 1,
           "stops": [],
           "moved": {
             "p773 3938 against p691 3937": [
@@ -234,8 +234,8 @@
           },
           "went": -0.05,
           "ms": 8,
-          "msOneCall": 1,
-          "msNextCall": 2,
+          "msOneCall": 2,
+          "msNextCall": 1,
           "stops": [
             "785/876"
           ],
@@ -258,15 +258,15 @@
           "cameraTurns": 2,
           "motor": false,
           "fps": {
-            "median": 59,
-            "worst": 58.7,
-            "longestMs": 33,
-            "pressMs": 13,
+            "median": 59.9,
+            "worst": 58.8,
+            "longestMs": 34,
+            "pressMs": 14,
             "steps": 190,
-            "frames": 254,
-            "seconds": 4.3,
+            "frames": 259,
+            "seconds": 4.4,
             "calib": 0.98,
-            "load": 1.6,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -349,7 +349,7 @@
             "frames": 253,
             "seconds": 4.3,
             "calib": 0.98,
-            "load": 1.9,
+            "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -428,6 +428,421 @@
           "control": "p782 3938",
           "judged": "stands",
           "why": "stopped at -0.05 rad (785/876); kinds hinge: car sides"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 54
+    },
+    {
+      "function": 8,
+      "does": "Each of the first train's container's two doors opens on its hinges and closes again",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58.8,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 192,
+        "frames": 259,
+        "seconds": 4.4,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 18,
+      "msNextCall": 10,
+      "msPerStep": 1,
+      "time": {
+        "open": 14,
+        "collisions": 1,
+        "first": 0,
+        "reach": 5,
+        "A": 8,
+        "B": 22
+      },
+      "stop": {
+        "control": "p840 3938",
+        "way": 1,
+        "went": 0,
+        "asked": 1.5,
+        "by": [
+          "849/857"
+        ]
+      },
+      "stops": [
+        "849/857",
+        "847/859"
+      ],
+      "A": [
+        {
+          "control": "p840 3938",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 850,
+              "seen": true,
+              "said": [
+                "4 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                823,
+                826,
+                850,
+                851
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              823,
+              824,
+              825,
+              826,
+              840,
+              841,
+              850,
+              851
+            ]
+          },
+          "asked": 1.5,
+          "went": 0,
+          "ms": 27,
+          "msOneCall": 12,
+          "msNextCall": 10,
+          "stops": [
+            "849/857"
+          ],
+          "moved": {
+            "p840 3938 against p825 3937": [
+              0,
+              0
+            ],
+            "p850 3938 against p823 3937": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p840 3938",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 850,
+              "seen": true,
+              "said": [
+                "4 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                823,
+                826,
+                850,
+                851
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              823,
+              824,
+              825,
+              826,
+              840,
+              841,
+              850,
+              851
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 41,
+          "msOneCall": 2,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p840 3938 against p825 3937": [
+              15,
+              85.94
+            ],
+            "p850 3938 against p823 3937": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p850 3938",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 840,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                823,
+                824,
+                825,
+                826,
+                840,
+                841,
+                850,
+                851
+              ]
+            }
+          ],
+          "pinsAsked": [
+            691
+          ],
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 54,
+          "msOneCall": 18,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p840 3938 against p825 3937": [
+              0,
+              0
+            ],
+            "p850 3938 against p823 3937": [
+              15,
+              85.94
+            ]
+          }
+        },
+        {
+          "control": "p850 3938",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 840,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                823,
+                824,
+                825,
+                826,
+                840,
+                841,
+                850,
+                851
+              ]
+            }
+          ],
+          "pinsAsked": [
+            691
+          ],
+          "asked": 1.5,
+          "went": 0,
+          "ms": 5,
+          "msOneCall": 1,
+          "msNextCall": 5,
+          "stops": [
+            "847/859"
+          ],
+          "moved": {
+            "p840 3938 against p825 3937": [
+              0,
+              0
+            ],
+            "p850 3938 against p823 3937": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p840 3938",
+          "seen": true,
+          "cameraTurns": 2,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.8,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 192,
+            "frames": 259,
+            "seconds": 4.4,
+            "calib": 0.98,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 850,
+              "seen": true,
+              "said": [
+                "4 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                823,
+                826,
+                850,
+                851
+              ]
+            }
+          ],
+          "shift": [
+            "4 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 23.752
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 23.752
+            }
+          ],
+          "controlWent": [
+            14.13,
+            89.91
+          ],
+          "moved": [
+            "p840 3938 against p825 3937"
+          ],
+          "went": {
+            "p840 3938 against p825 3937": [
+              14.13,
+              89.91
+            ],
+            "p850 3938 against p823 3937": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "824/842",
+            "849/857"
+          ]
+        },
+        {
+          "control": "p850 3938",
+          "seen": true,
+          "cameraTurns": 2,
+          "motor": false,
+          "fps": {
+            "median": 59,
+            "worst": 58.8,
+            "longestMs": 34,
+            "pressMs": 14,
+            "steps": 158,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 840,
+              "seen": true,
+              "said": [
+                "4 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                824,
+                825,
+                840,
+                841
+              ]
+            }
+          ],
+          "shift": [
+            "4 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 35.954
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 35.954
+            }
+          ],
+          "controlWent": [
+            14.1,
+            89.65
+          ],
+          "moved": [
+            "p850 3938 against p823 3937"
+          ],
+          "went": {
+            "p840 3938 against p825 3937": [
+              0,
+              0
+            ],
+            "p850 3938 against p823 3937": [
+              14.1,
+              89.65
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "847/859"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p840 3938",
+          "judged": "stands",
+          "why": "stopped at +0 rad (849/857); kinds hinge: container doors"
+        },
+        {
+          "control": "p850 3938",
+          "judged": "stands",
+          "why": "stopped at -0 rad (847/859); kinds hinge: container doors"
         }
       ],
       "stopVerdict": "shown",
