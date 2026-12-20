@@ -1,0 +1,168 @@
+{
+  "set": "7997-1",
+  "commit": "f16fe8e22",
+  "date": "2026-12-20T16:30:55.344Z",
+  "load": 1.8,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 12,
+  "functions": [
+    {
+      "function": 4,
+      "does": "The handcar's pump lever rocks on its bar",
+      "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 15,
+        "steps": 114,
+        "frames": 248,
+        "seconds": 4.2,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 4,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p355 6019",
+          "way": 1,
+          "asked": 0.085,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": 0.085,
+          "ms": 6,
+          "msOneCall": 4,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p349 2817": [
+              0.85,
+              4.87
+            ],
+            "p342 3032": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p355 6019",
+          "way": -1,
+          "asked": 1.035,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": -1.035,
+          "ms": 8,
+          "msOneCall": 1,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p349 2817": [
+              10.35,
+              59.3
+            ],
+            "p342 3032": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p355 6019",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 114,
+            "frames": 248,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 10.508
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 10.508
+            }
+          ],
+          "controlWent": [
+            28.77,
+            62.18
+          ],
+          "moved": [
+            "p349 2817"
+          ],
+          "went": {
+            "p349 2817": [
+              10.33,
+              62.18
+            ]
+          },
+          "staysWent": {
+            "p342 3032": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "342/358",
+            "359/367"
+          ]
+        }
+      ],
+      "seconds": 11
+    }
+  ],
+  "roll": null
+}

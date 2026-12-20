@@ -1,0 +1,272 @@
+{
+  "set": "7750-1",
+  "commit": "f16fe8e22",
+  "date": "2026-12-20T16:35:09.983Z",
+  "load": 1.7,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 24,
+  "functions": [
+    {
+      "function": 4,
+      "does": "Each of the locomotive cab's doors opens on its hinge and closes again",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58.6,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 135,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 5,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 1,
+        "A": 0,
+        "B": 19
+      },
+      "stop": {
+        "control": "p159 4182c01",
+        "way": -1,
+        "went": -0.2,
+        "asked": 0.235,
+        "by": [
+          "125/159"
+        ]
+      },
+      "stops": [
+        "125/159",
+        "126/158"
+      ],
+      "A": [
+        {
+          "control": "p159 4182c01",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 23,
+          "msOneCall": 5,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p67 3034": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p159 4182c01",
+          "way": -1,
+          "asked": 0.235,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -0.2,
+          "ms": 7,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "125/159"
+          ],
+          "moved": {
+            "p67 3034": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p158 4181c01",
+          "way": 1,
+          "asked": 0.235,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": 0.2,
+          "ms": 4,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "126/158"
+          ],
+          "moved": {
+            "p67 3034": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p158 4181c01",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 14,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p67 3034": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p159 4182c01",
+          "seen": true,
+          "cameraTurns": 1,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.7,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 148,
+            "frames": 248,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 19.606
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 19.606
+            }
+          ],
+          "controlWent": [
+            0,
+            90.58
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {
+            "p67 3034": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "125/159"
+          ]
+        },
+        {
+          "control": "p158 4181c01",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.6,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 135,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 165.342
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 165.342
+            }
+          ],
+          "controlWent": [
+            0,
+            88.72
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {
+            "p67 3034": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "126/158"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p159 4182c01",
+          "judged": "stands",
+          "why": "stopped at -0.2 rad (125/159); kinds hinge: doors"
+        },
+        {
+          "control": "p158 4181c01",
+          "judged": "stands",
+          "why": "stopped at +0.2 rad (126/158); kinds hinge: doors"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 23
+    }
+  ],
+  "roll": null
+}

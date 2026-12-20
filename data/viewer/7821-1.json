@@ -1,0 +1,281 @@
+{
+  "set": "7821-1",
+  "commit": "f16fe8e22",
+  "date": "2026-12-20T16:30:32.369Z",
+  "load": 1.6,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 22,
+  "functions": [
+    {
+      "function": 4,
+      "does": "The work platform turns on its turntable on top of the tower",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 240,
+        "frames": 247,
+        "seconds": 4.1,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 4,
+      "msNextCall": 0,
+      "msPerStep": 0,
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 9
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p84 3035",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 12,
+          "msOneCall": 4,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p82 3404": [
+              0,
+              85.94
+            ],
+            "p81 3403": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p84 3035",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 6,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p82 3404": [
+              0,
+              85.94
+            ],
+            "p81 3403": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p84 3035",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 240,
+            "frames": 247,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 8.257
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 8.257
+            }
+          ],
+          "controlWent": [
+            109.29,
+            131.21
+          ],
+          "moved": [
+            "p82 3404"
+          ],
+          "went": {
+            "p82 3404": [
+              0,
+              131.21
+            ]
+          },
+          "staysWent": {
+            "p81 3403": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 11
+    },
+    {
+      "function": 5,
+      "does": "The lamp turns on its axle in the post",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 238,
+        "frames": 245,
+        "seconds": 4.1,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 4,
+      "msNextCall": 0,
+      "msPerStep": 0,
+      "time": {
+        "open": 1,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 9
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p5 3651",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 14,
+          "msOneCall": 4,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p1 4168": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p5 3651",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 7,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p1 4168": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p5 3651",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 238,
+            "frames": 245,
+            "seconds": 4.1,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 21.554
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 21.554
+            }
+          ],
+          "controlWent": [
+            0,
+            89.44
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {
+            "p1 4168": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 11
+    }
+  ],
+  "roll": null
+}

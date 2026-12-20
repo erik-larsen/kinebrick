@@ -1,0 +1,496 @@
+{
+  "set": "6991-1",
+  "commit": "f16fe8e22",
+  "date": "2026-12-20T16:31:08.381Z",
+  "load": 1.8,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 41,
+  "functions": [
+    {
+      "function": 8,
+      "does": "The station's front window swings up on the pins at its top and down again",
+      "verdict": "shown",
+      "fps": {
+        "median": 59.8,
+        "worst": 58.5,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 119,
+        "frames": 246,
+        "seconds": 4.1,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 8,
+      "msNextCall": 1,
+      "msPerStep": 20,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 9
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p300 4477",
+          "way": 1,
+          "asked": 0.07,
+          "went": 0.066,
+          "ms": 25,
+          "msOneCall": 8,
+          "msNextCall": 1,
+          "stops": [],
+          "passed": [
+            "170/300"
+          ],
+          "moved": {
+            "p301 2466": [
+              0.92,
+              3.76
+            ],
+            "p170 2465": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p300 4477",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 26,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p301 2466": [
+              21,
+              85.94
+            ],
+            "p170 2465": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p300 4477",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 58.5,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 119,
+            "frames": 246,
+            "seconds": 4.1,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 2.35
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 2.35
+            }
+          ],
+          "controlWent": [
+            199.16,
+            83.19
+          ],
+          "moved": [
+            "p301 2466"
+          ],
+          "went": {
+            "p301 2466": [
+              18.59,
+              83.19
+            ]
+          },
+          "staysWent": {
+            "p170 2465": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "170/300"
+          ]
+        }
+      ],
+      "seconds": 13
+    },
+    {
+      "function": 9,
+      "does": "The base's gate, a long beam with a loading plate, turns on its turntable",
+      "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 13,
+        "steps": 188,
+        "frames": 247,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 8,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 9
+      },
+      "stop": {
+        "control": "p639 2465",
+        "way": 1,
+        "went": 0.8,
+        "asked": 0.835,
+        "by": [
+          "24/651"
+        ]
+      },
+      "stops": [
+        "24/651"
+      ],
+      "A": [
+        {
+          "control": "p639 2465",
+          "way": 1,
+          "asked": 0.835,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": 0.8,
+          "ms": 30,
+          "msOneCall": 8,
+          "msNextCall": 1,
+          "stops": [
+            "24/651"
+          ],
+          "moved": {
+            "p652 3404": [
+              0,
+              45.84
+            ],
+            "p85 3403": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p639 2465",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 22,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p652 3404": [
+              0,
+              85.94
+            ],
+            "p85 3403": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p639 2465",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 13,
+            "steps": 188,
+            "frames": 247,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.576
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.576
+            }
+          ],
+          "controlWent": [
+            211.72,
+            97.92
+          ],
+          "moved": [
+            "p652 3404"
+          ],
+          "went": {
+            "p652 3404": [
+              0,
+              97.92
+            ]
+          },
+          "staysWent": {
+            "p85 3403": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "24/651"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p639 2465",
+          "judged": "stands",
+          "why": "stopped at +0.8 rad (24/651); kinds turntable: gate"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 13
+    },
+    {
+      "function": 10,
+      "does": "The radar on the base's mast turns on its axle",
+      "verdict": "shown",
+      "fps": {
+        "median": 59.8,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 13,
+        "steps": 68,
+        "frames": 250,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 8,
+      "msNextCall": 1,
+      "msPerStep": 5,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": {
+        "control": "p630 3737",
+        "way": 1,
+        "went": 0.24,
+        "asked": 1.5,
+        "by": [
+          "627/628"
+        ]
+      },
+      "stops": [
+        "627/628"
+      ],
+      "A": [
+        {
+          "control": "p630 3737",
+          "way": 1,
+          "asked": 1.5,
+          "went": 0.24,
+          "ms": 36,
+          "msOneCall": 8,
+          "msNextCall": 1,
+          "stops": [
+            "627/628"
+          ],
+          "moved": {
+            "p631 4229": [
+              6.24,
+              13.74
+            ],
+            "p73 3738": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p630 3737",
+          "way": -1,
+          "asked": 1.5,
+          "went": -0.24,
+          "ms": 19,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "627/628"
+          ],
+          "moved": {
+            "p631 4229": [
+              6.24,
+              13.74
+            ],
+            "p73 3738": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p630 3737",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 13,
+            "steps": 68,
+            "frames": 250,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 174.297
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 174.297
+            }
+          ],
+          "controlWent": [
+            0,
+            13.91
+          ],
+          "moved": [
+            "p631 4229"
+          ],
+          "went": {
+            "p631 4229": [
+              6.3,
+              13.91
+            ]
+          },
+          "staysWent": {
+            "p73 3738": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "627/628"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p630 3737",
+          "judged": "stands",
+          "why": "stopped at +0.24 rad (627/628); -0.24 rad (627/628); kinds turntable: radar"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 13
+    }
+  ],
+  "roll": null
+}
