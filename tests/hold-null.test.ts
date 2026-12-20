@@ -1,7 +1,8 @@
-import { existsSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { existsSync, readFileSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { freePushStep, stillCandidates } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { holdForPush } from '../src/push.ts';
 
@@ -41,4 +42,71 @@ describe('the holds from the last null space', () => {
       }
     }, 120_000);
   }
+
+  // A motion the rows barely allow (one row moved by 2.8e-7) was grown through the holds, where the
+  // rows taken apart afresh rule it out (see cleanNulls): two bodies too many were held, and the car
+  // went no further. Dragged as the train check drags it, till the holds it started with leave it no
+  // way to go, on its curve; there, and wherever it stops again, the holds are chosen afresh.
+  const train = 'data/trains/7745-1.json';
+  const model = existsSync(train) ? JSON.parse(readFileSync(train, 'utf-8')).curated.model : '';
+  it.skipIf(!ready(model))('the 7745: its car, held afresh on a curve, can still go', async () => {
+    const { parts, mech, kin } = await loadModel(model, true);
+    const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> }; poses: Matrix4[] };
+    const body = mech.bodyOf[188];
+    const own = mech.bodies[body].parts;
+    const grab = own.reduce((sum, p) => sum.add(new Vector3().setFromMatrixPosition(parts[p].matrix)), new Vector3()).divideScalar(own.length);
+    const at = () => grab.clone().applyMatrix4(k.poses[body]);
+    const still = stillCandidates(kin, body);
+    let mode: 'still' | 'all' | null = null;
+    // One move of the pointer, 8 LDU along the track, worked off as the train check does (longDrag in
+    // scripts/train-checks.ts); false where no motion takes the car there.
+    let along: Vector3 | null = null;
+    const move = () => {
+      const t = mech.track!.near(at(), k.poses[0], 200000)!.t.clone();
+      if (along && t.dot(along) < 0) t.negate();
+      along = t.clone();
+      const target = at().addScaledVector(t, 8);
+      for (let i = 0; i < 50; i++) {
+        const g = at();
+        const gap = target.clone().sub(g);
+        if (gap.length() < 0.5) return true;
+        const free = kin.freeMotions();
+        const ways = kin.ownMotions(free, body, g);
+        const motion = freePushStep(kin, body, g, ways.length ? ways : free, gap, (v) => v, still, mode ?? 'try');
+        if (!motion) return false;
+        mode ??= motion.still ? 'still' : 'all';
+        kin.advance(motion.motion, 1);
+        if (at().distanceTo(target) > gap.length() - 1e-3) return true;
+      }
+      return true;
+    };
+    const holds = (from: ReturnType<typeof kin.snapshot>, on: boolean) => {
+      kin.restore(from);
+      Kinematics.holdNull = on;
+      Kinematics.nullCheck = on;
+      Kinematics.nullCounts = { grown: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
+      holdForPush(kin, body, grab);
+      return `${order(k.drag.held)} / ${order(k.drag.heldToFrame)}`;
+    };
+    try {
+      holdForPush(kin, body, grab);
+      let stops = 0;
+      for (let moves = 0; moves < 40; moves++) {
+        if (move()) continue;
+        stops++;
+        const stopped = kin.snapshot();
+        const afresh = holds(stopped, false);
+        expect(holds(stopped, true)).toBe(afresh);
+        expect(Kinematics.nullCounts.dimension).toBe(0);
+        // (It goes on from there, if only to the next stop.)
+        const from = at();
+        move();
+        expect(at().distanceTo(from)).toBeGreaterThan(0.1);
+      }
+      expect(stops).toBeGreaterThan(1);
+    } finally {
+      Kinematics.holdNull = true;
+      Kinematics.nullCheck = false;
+    }
+  }, 120_000);
 });
