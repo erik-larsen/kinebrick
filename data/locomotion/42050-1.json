@@ -1,11 +1,11 @@
 {
   "set": "42050-1",
-  "commit": "b08b6b578",
-  "date": "2026-12-18T19:24:09.210Z",
-  "load": 9.3,
+  "commit": "11e0a0b28",
+  "date": "2026-12-19T23:27:56.600Z",
+  "load": 5.3,
   "model": "42050-1 Drag Racer",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       865,
@@ -51,7 +51,7 @@
     "part": 872,
     "wheelTurned": 17.2,
     "caughtUp": true,
-    "travel": 1064.2,
+    "travel": 1066.2,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -62,19 +62,20 @@
   "motor": {
     "part": 872,
     "started": true,
-    "seconds": 7.4,
-    "verdict": "passes",
+    "seconds": 7.2,
+    "verdict": "fails",
     "tread": 866,
-    "rolled": 674.8,
+    "rolled": 659.2,
     "turn": 655.3,
-    "travel": 674.7,
-    "least": 506.1,
+    "travel": 659.2,
+    "least": 494.4,
     "share": 1,
-    "seen": true,
+    "seen": false,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
+    "why": "tread did not move on screen",
+    "passes": false,
     "stops": []
   },
   "rows": [
@@ -84,10 +85,10 @@
       "seconds": 2.1,
       "verdict": "passes",
       "tread": 870,
-      "rolled": 365.9,
+      "rolled": 344.6,
       "halfTurn": 327.7,
-      "travel": 365.9,
-      "least": 274.4,
+      "travel": 344.7,
+      "least": 258.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -99,12 +100,12 @@
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at d58645d54"
+      "notPlayed": "turned no ground wheel at b08b6b578"
     },
     {
       "name": "Linear actuator: wheelie",
       "drives": false,
-      "notPlayed": "turned no ground wheel at d58645d54"
+      "notPlayed": "turned no ground wheel at b08b6b578"
     },
     {
       "name": "Free wheels",
@@ -112,10 +113,10 @@
       "seconds": 3.6,
       "verdict": "passes",
       "tread": 870,
-      "rolled": 359.3,
+      "rolled": 375.4,
       "halfTurn": 327.7,
-      "travel": 359.3,
-      "least": 269.5,
+      "travel": 375.5,
+      "least": 281.6,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -125,9 +126,10 @@
       "passes": true
     }
   ],
-  "seconds": 41.3,
+  "seconds": 39,
   "passes": false,
   "fails": [
-    "push"
+    "push",
+    "motor"
   ]
 }

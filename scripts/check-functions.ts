@@ -662,14 +662,28 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   };
   // The bodies turned with the one worked, for a function whose controls are worked together.
   let together: number[] = [];
-  // Works a body's joint as a drag does, as far as it goes up to `amount`; how far it went.
+  // Controls worked together that are two wheels across one differential (see
+  // Kinematics.togetherAcross): the body turned in their place (the casing, or its drive's pinion) and
+  // how far for each radian of `body` straight ahead (see casingRate). Null for any others.
+  const acrossOf = (body: number) => {
+    if (!together.length) return null;
+    const drive = kin.togetherAcross(body, together);
+    if (drive === null) return null;
+    const r = kin.casingRate(body, together.find((x) => x !== body)!, drive);
+    return r === null ? null : { drive, r };
+  };
+  // Works a body's joint as a drag does, as far as it goes up to `amount`; how far it went. Two wheels
+  // worked together across one differential: their drive, by `amount` straight ahead's worth.
   const turn = (body: number, amount: number) => {
-    const joint = kin.parentLink(body)!.joint;
-    if (together.length) kin.turnTogether(body, together);
-    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
-    const turned = kin.turnJoint(joint, amount, mayGo);
+    const across = acrossOf(body);
+    const dragged = across ? across.drive : body;
+    const scale = across ? across.r : 1;
+    const joint = kin.parentLink(dragged)!.joint;
+    if (together.length && !across) kin.turnTogether(body, together);
+    kin.holdWhatTheDragDoesntNeed(dragged, () => kin.jointMotion(joint) !== null, joint);
+    const turned = kin.turnJoint(joint, amount * scale, mayGo);
     kin.letGoAfterDrag();
-    return turned;
+    return turned / scale;
   };
   const round = (x: number) => Math.round(x * 100) / 100;
   // A first step that turns a body's joint `by` (see workWay, checkByLever): turned with the collision
@@ -714,9 +728,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return true;
   };
   const turnMeasuring = (body: number, amount: number, parts: { part: number; body: number }[], each = () => {}, enough = (_turned: number) => false) => {
-    const joint = kin.parentLink(body)!.joint;
-    if (together.length) kin.turnTogether(body, together);
-    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    // Two wheels worked together across one differential: their drive (see acrossOf), `turned` kept in
+    // the wheel's radians straight ahead.
+    const across = acrossOf(body);
+    const dragged = across ? across.drive : body;
+    const scale = across ? across.r : 1;
+    const joint = kin.parentLink(dragged)!.joint;
+    if (together.length && !across) kin.turnTogether(body, together);
+    kin.holdWhatTheDragDoesntNeed(dragged, () => kin.jointMotion(joint) !== null, joint);
     const went = parts.map(() => [0, 0]);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let turned = 0;
@@ -731,7 +750,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     while (Math.abs(turned) < Math.abs(amount) - 1e-9) {
       const piece = Math.sign(amount) * Math.min(PIECE, Math.abs(amount) - Math.abs(turned));
       const gaveWay = kin.stopsGivenWay;
-      const step = kin.turnJoint(joint, piece, allowed);
+      const step = kin.turnJoint(joint, piece * scale, allowed) / scale;
       turned += step;
       // A stop the free-parts rule's holds gave way to, and the step went its whole way: in the viewer
       // the drag goes on (it ends only on a short step), so it isn't noted.
@@ -744,7 +763,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       });
       was = is;
       if (Math.abs(step) < Math.abs(piece) - 1e-9 && !limited && !kin.endReached && raiseScrub()) {
-        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+        kin.holdWhatTheDragDoesntNeed(dragged, () => kin.jointMotion(joint) !== null, joint);
         continue;
       }
       if (Math.abs(step) < Math.abs(piece) - 1e-9) {

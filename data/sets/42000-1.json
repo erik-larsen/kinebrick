@@ -54,20 +54,10 @@
           "p274 62821",
           "p395 2853",
           "p396 2852",
-          "p400 2852"
-        ],
-        "stays": [
+          "p400 2852",
           "p411 2851 against p0 32278"
         ],
-        "note": "through the differential: turning one rear wheel with the other held turns the engine at half speed; the pistons slide in fixed cylinders; each rear wheel is turned with the other held, as the note says (\"turning one rear wheel with the other held turns the engine at half speed\"): each control's working freezes the other rear wheel's hub, as a user freezes it in the viewer",
-        "held": {
-          "p350 92909": [
-            "p358 92909"
-          ],
-          "p358 92909": [
-            "p350 92909"
-          ]
-        }
+        "note": "through the differential: turning one rear wheel with the other held turns the engine at half speed; the pistons slide in fixed cylinders; the rear wheels are turned together, as rolling turns them"
       },
       {
         "does": "The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it.",
@@ -181,13 +171,12 @@
     ]
   },
   "generated": {
-    "commit": "40606cddc",
+    "commit": "2b0d80b47",
     "freeParts": "wheels",
-    "date": "2026-12-18",
-    "seconds": 72,
+    "date": "2026-12-19",
+    "seconds": 115,
     "counts": {
-      "works": 5,
-      "no": 1,
+      "works": 6,
       "not back": 2,
       "torn": 1,
       "partly": 1,
@@ -323,50 +312,45 @@
             1.1
           ]
         ],
-        "seconds": 3.8
+        "seconds": 5.1
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p274 62821",
-          "p395 2853",
-          "p396 2852",
-          "p400 2852"
         ],
         "rates": [
           {
             "p274 62821": [
-              0,
-              0
+              1,
+              1.02e-12
             ],
             "p395 2853": [
-              0,
-              0
+              2.33,
+              2.44e-13
             ],
             "p396 2852": [
-              0,
-              0
+              0.378,
+              23.3
             ],
             "p400 2852": [
-              0,
-              0
+              0.378,
+              23.3
             ],
             "p411 2851 against p0 32278": [
               0,
-              0
+              14
             ]
           }
         ],
         "expected": [
           {
             "p274 62821": 1,
-            "p395 2853": 2.33
+            "p395 2853": 2.33,
+            "p411 2851 against p0 32278": 14
           }
         ],
         "back": [
@@ -393,17 +377,7 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 0.8
+        "seconds": 16.5
       },
       {
         "result": "works",
@@ -469,7 +443,7 @@
             "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 34.1
+        "seconds": 44.7
       },
       {
         "result": "partly",
@@ -558,7 +532,7 @@
             "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 10
+        "seconds": 14.6
       },
       {
         "result": "works",
@@ -692,7 +666,7 @@
             0.07
           ]
         ],
-        "seconds": 4.1
+        "seconds": 6
       },
       {
         "result": "works",
@@ -816,7 +790,7 @@
             "p459 4254"
           ]
         ],
-        "seconds": 4.3
+        "seconds": 6.9
       },
       {
         "result": "skipped",
@@ -886,16 +860,16 @@
           [],
           []
         ],
-        "seconds": 13.4
+        "seconds": 18.7
       }
     ],
-    "peak": 969,
+    "peak": 1006,
     "replay": {
-      "code": "f75c53701ee69ef73dc58a6f0418b85500bb90e9aa72da2cdcf58be1db7a8eb0",
+      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "9145e9b69eac6dbf3ac237f6c13e0195cfe71941e9ce9eb5e62d3dc443ba2e1e"
+      "readings": "b87e1af934b050c72c83136abf3c1b99790fc38043f5b957d7bb36f0d7b3cabb"
     }
   }
 }

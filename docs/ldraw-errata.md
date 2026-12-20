@@ -691,6 +691,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
+| [42083-1](#42083-1-twelve-tooth-gear-beside-the-blue-gear) | twelve-tooth-gear-beside-the-blue-gear | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-18 |
+| [42083-1](#42083-1-clutch-gear-level-with-its-partner) | clutch-gear-level-with-its-partner | moves `18946.dat` (in `42083 - gearbox.ldr`) to 110 -70 90 | Signed off by orchestrator (decision 424), 2026-12-18 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
 | [42093-1](#42093-1-8-tooth-on-the-engine-shaft) | 8-tooth-on-the-engine-shaft | adds 1 line to the main model | Signed off by Erik, 2026-11-15 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-left) | rear-half-shafts-outer-balls-in-their-hubs-left | moves `32494.dat` (in `42096 - porsche.ldr`) to -155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
@@ -4140,6 +4142,32 @@ In `42083 - gearbox.ldr` (p398 18947), the line
 ```
 
 is read with its part at 190 -70 40.
+
+### 42083-1: twelve-tooth-gear-beside-the-blue-gear
+
+Signed off by orchestrator (decision 424), 2026-12-18.
+
+Book 1, step 99 (page 78, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=78) puts on two gears: the blue 20-tooth gear on the yellow axle, and a 12-tooth gear on the black axle beside it; the step's 1:1 picture shows that gear's 12 teeth. The file's gearbox step 14 (42083 - gearbox.ldr) places the blue gear (p428, line 6425) but no gear beside it: on the neighbouring axle p397, 40 LDU away, the place level with the blue gear is empty, 20 LDU wide between the two beams p430 and p412. 40 LDU is the distance at which 20 and 12 teeth mesh (25 + 15), and nothing else in the file meshes with the blue gear. The line adds the gear there, turned as the file's other gears on that axle are, in the colour of the file's other 12-tooth gears.
+
+Added to the main model:
+
+```
+1 0 80 -63 40 -0.985 0.174 0 -0.174 -0.985 0 0 0 1 32270.dat
+```
+
+### 42083-1: clutch-gear-level-with-its-partner
+
+Signed off by orchestrator (decision 424), 2026-12-18.
+
+The red 16-tooth clutch gear p433 (gearbox step 14, line 6430) is drawn half a stud off its place: at z 100 in the submodel, where the gear it must mesh with on the next shaft (line 6422, step 13) stands at z 90, and so does the other red clutch gear of the same step (line 6431). The two tooth bands are 9.5 LDU wide, so 10 LDU apart they do not overlap and the gear meshes with nothing. Its driving ring p401 (line 6394) is drawn displaced towards it, as its rotary catch holds it, and still stands 40 LDU from the gear, where a ring locks its gear at 30 (as the ring p398 locks the blue gear on the mirror shaft). At z 90 the gear is level with its partner and 30 LDU from the ring. The booklet (book 1, steps 100 and 101, page 79, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=79) slides the red gears on against their neighbours; it cannot show half a stud, so the shapes decide.
+
+In `42083 - gearbox.ldr` (p433 18946), the line
+
+```
+1 4 110 -70 100 -0.985 0.174 0 0.174 0.985 0 0 0 -1 18946.dat
+```
+
+is read with its part at 110 -70 90.
 
 ### 42093-1: no-12-tooth-on-the-engine-shaft
 

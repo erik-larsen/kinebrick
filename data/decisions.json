@@ -5,10 +5,10 @@
       "moved": "2026-12-18"
     },
     "preview": {
-      "works": 788,
-      "partly": 211,
-      "no": 66,
-      "functions": 1226
+      "works": 791,
+      "partly": 210,
+      "no": 65,
+      "functions": 1227
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
     "pages": [
@@ -27,6 +27,15 @@
     ]
   },
   "waiting": [
+    {
+      "id": "vite-7-3-8",
+      "kind": "Your word",
+      "title": "Update vite to 7.3.8 (a critical alert on GitHub)",
+      "what": "GitHub shows one open critical alert on the repository: vite, the development server the viewer runs on, in versions 7.0.0 up to 7.3.7, lets a development server that is open to the network run code sent to it. The project has 7.3.7; 7.3.8 mends it. Claude checked on 19 December: the alert is open, the installed version is 7.3.7, and the local viewers listen on this machine only (address ::1), so they are not open to the network now. The published site is built files and does not run vite. The update is a download of a package, which needs your word. Claude would make it after the gate now running ends (a change under a running viewer would spoil the gate), on preview with type check and full tests, and it goes to main with the next offer; say if you want it on main at once instead.",
+      "effect": "Closes the alert. The risk today is low, because no viewer is open to the network; it would matter if a viewer were ever started with a network address (for a phone on the LAN, for example).",
+      "reply": "\"Update vite\" or \"Leave it\"",
+      "since": "2026-12-19"
+    },
     {
       "id": "lan-test-runners",
       "kind": "Your choice",
@@ -83,15 +92,15 @@
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
-      "what": "When a session stops on a prompt that only you can answer in its own window (a permission question, for example), it is listed here with the session's name, since when, and what it asks. On 17 December the train session (\"Train track on preview-train\") had such a prompt; you answered it and it works again.",
+      "what": "When a session stops on a prompt that only you can answer in its own window (a permission question, for example), it is listed here with the session's name, since when, and what it asks. On 19 December, after the restart, the app held the train session stopped; you forked it, and the fork (\"Train track on preview-train (fork)\") is the train owner now and has Claude's order.",
       "reply": "Nothing to answer",
-      "since": "2026-12-17"
+      "since": "2026-12-19"
     }
   ],
   "coming": [
     {
       "title": "A row change no longer resets the model (your report on the 8258)",
-      "what": "You reported on 18 December that on the 8258, Play on the turntable and then on the lower boom put the turntable back. The cause is general: when one card row follows another that had set something (a first step, a lift, a held part), the card put the whole model back as loaded. The mend is built and pushed on a branch (claude/row-switch-keeps): only what the earlier row set is put back; the turntable, booms, wheels and camera stay. It reaches 109 of the 718 rows that play, in 59 sets. It is proved in unit tests only. On Monday 21 December the worker looks at the 8258 in the viewer and it goes into that day's gate; the site's preview shows it after that.",
+      "what": "You reported on 18 December that on the 8258, Play on the turntable and then on the lower boom put the turntable back. The cause is general: when one card row follows another that had set something (a first step, a lift, a held part), the card puts the whole model back as loaded. A mend is built (branch claude/row-switch-keeps), and in the viewer your case works with it: the crane stays at 19.9 degrees when the lower boom's row follows the turntable's. But it is not merged: in the gate of 20 December, with it in, about 26 rows in ten sets did not move when played right after a row that had set something. It goes back to the worker on Monday 21 December with those rows. Until it is mended, preview and the site keep the reset.",
       "when": "Monday 21 December"
     },
     {
@@ -1797,6 +1806,19 @@
       "date": "2026-12-18",
       "n": "753",
       "what": "Merged to preview after a full gate of eleven hours: fifteen branches. The 8063's steering turns its full way; a drive motor behind a differential rolls the model; the 8859's hitch and the 8848's tipping body work on their racks; a roll no longer turns the steering back (the 8849); a press on a limb of the 8012 frees its click hinge; the 42042's grab and the 42108's hook move on their ropes; the 850's forks go their whole travel; the 856's first row plays; the 42094's winch turns at the right rate. 788 of 1,226 functions work where 787, but the one more (the 42099's four-wheel drive) is not a true gain: its motor meets a collision after 0.05 rad. No function is worse in the check; no set lost in locomotion (120 pass) and four more motor ways pass; no swept verdict lost (791 of 823 shown, one gain); 719 of 772 Play rows play where 718; the menu test of 75 models has no failing row. Named losses: the 8012's Play row for the legs no longer plays; the 42022's row 1 is unsteady; three frame rates fell under 10 in their worst second (42056 row 1, 42078 row 2, 42129 function 4). Seven more branches are built for Monday's gate, among them the mend for your 8258 report, the 42083's engine and selector lever, and the 42112's roll. The sessions rest until Monday 07:00 Eastern because usage reached 76% of the week."
+    },
+    {
+      "date": "2026-12-19",
+      "what": "\"Resume all now\": after the restart for an OS update, the solver owner and the train owner work again from 17:40 Eastern on Saturday, with the worker. Usage was at 84% of the week for Fable; your rule still stops new tasks at 90% and shuts work down cleanly at 98%."
+    },
+    {
+      "date": "2026-12-19",
+      "what": "You forked the train session, which the app held stopped after the restart. The fork is the train owner now: it works on preview-train in the old folder, merges preview down tonight, and has the machine for the whole train check when gate 754's runs end on Sunday morning."
+    },
+    {
+      "date": "2026-12-20",
+      "n": "754",
+      "what": "Merged to preview after a second full gate: six branches. The 42083's engine turns when the car rolls and its selector lever is a function (two errata signed by Claude, with the booklet page read); the 42112's roll no longer jams; a gearbox gear that turns freely no longer drags its shaft; two wheels \"together\" across a differential turn its casing, so the 8448's row after its steering row works; the 42037's pushed rows play; a motor no longer steps past a narrow stop. 791 of 1,227 functions work where 788. No function is worse in the check, no set lost in locomotion, no swept verdict changed, no menu row fails, and no card switch fails (136). 726 of 775 Play rows play where 719. Held back: the mend for your 8258 report, which lost about 26 rows in ten sets in the gate's test. Named losses: one row of the 42000, three rows unsteady once, five frame rates under 10 in their worst second; by that rule the 8258 leaves the Working sets menu on one frame (9 where 11) until it is measured again on a quiet machine."
     }
   ]
 }
