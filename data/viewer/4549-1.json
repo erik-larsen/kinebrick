@@ -1,8 +1,8 @@
 {
   "set": "4549-1",
-  "commit": "f16fe8e22",
-  "date": "2026-12-20T16:28:07.706Z",
-  "load": 1.8,
+  "commit": "ba81b217e",
+  "date": "2026-12-20T16:45:51.586Z",
+  "load": 3,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -19,19 +19,19 @@
       "verdict": "shown",
       "fps": {
         "median": 59.7,
-        "worst": 56,
+        "worst": 57,
         "longestMs": 33,
         "pressMs": 14,
         "steps": 240,
-        "frames": 262,
-        "seconds": 4.5,
+        "frames": 266,
+        "seconds": 4.6,
         "calib": 0.98,
-        "load": 2,
+        "load": 3.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "msOneCall": 7,
+      "msOneCall": 6,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
@@ -51,7 +51,7 @@
           "asked": 1.5,
           "went": 1.5,
           "ms": 28,
-          "msOneCall": 7,
+          "msOneCall": 6,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -86,14 +86,14 @@
           "motor": false,
           "fps": {
             "median": 59.7,
-            "worst": 56,
+            "worst": 57,
             "longestMs": 33,
             "pressMs": 14,
             "steps": 240,
-            "frames": 262,
-            "seconds": 4.5,
+            "frames": 266,
+            "seconds": 4.6,
             "calib": 0.98,
-            "load": 2,
+            "load": 3.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -135,27 +135,26 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 13
     },
     {
       "function": 5,
       "does": "The loader's boom lifts and lowers on its pins behind the cab, on its two sliding supports",
-      "verdict": "not shown",
+      "verdict": "shown",
       "fps": {
-        "median": 58.7,
-        "worst": 57,
+        "median": 58.9,
+        "worst": 56,
         "longestMs": 33,
         "pressMs": 15,
         "steps": 60,
-        "frames": 266,
+        "frames": 265,
         "seconds": 4.6,
         "calib": 0.98,
-        "load": 1.9,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "why": "A: none not moved; p83 3750c01 listed to stay moved",
       "msOneCall": 8,
       "msNextCall": 1,
       "msPerStep": 454,
@@ -193,13 +192,9 @@
             "85/113"
           ],
           "moved": {
-            "p122 2350a": [
-              2.74,
+            "p122 2350a against p83 3750c01": [
+              5.32,
               2.15
-            ],
-            "p83 3750c01": [
-              2.77,
-              0
             ]
           }
         },
@@ -212,20 +207,16 @@
             "went": 0
           },
           "went": -0.55,
-          "ms": 17,
+          "ms": 16,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [
             "118/130"
           ],
           "moved": {
-            "p122 2350a": [
+            "p122 2350a against p83 3750c01": [
               78.01,
               31.51
-            ],
-            "p83 3750c01": [
-              0,
-              0
             ]
           }
         }
@@ -237,15 +228,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 58.7,
-            "worst": 57,
+            "median": 58.9,
+            "worst": 56,
             "longestMs": 33,
             "pressMs": 15,
             "steps": 60,
-            "frames": 266,
+            "frames": 265,
             "seconds": 4.6,
             "calib": 0.98,
-            "load": 1.9,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -276,20 +267,15 @@
             31.61
           ],
           "moved": [
-            "p122 2350a"
+            "p122 2350a against p83 3750c01"
           ],
           "went": {
-            "p122 2350a": [
+            "p122 2350a against p83 3750c01": [
               77.26,
               31.61
             ]
           },
-          "staysWent": {
-            "p83 3750c01": [
-              0,
-              0
-            ]
-          },
+          "staysWent": {},
           "staysMoved": [],
           "stops": [
             "118/130",
@@ -306,8 +292,7 @@
       ],
       "stopVerdict": "shown",
       "moved": {
-        "verdict": "not shown",
-        "why": "A: none not moved; p83 3750c01 listed to stay moved"
+        "verdict": "shown"
       },
       "seconds": 13
     },
@@ -317,14 +302,14 @@
       "verdict": "shown",
       "fps": {
         "median": 59,
-        "worst": 56.7,
+        "worst": 56.5,
         "longestMs": 33,
         "pressMs": 15,
         "steps": 39,
-        "frames": 111,
-        "seconds": 1.9,
+        "frames": 114,
+        "seconds": 2,
         "calib": 0.98,
-        "load": 2.1,
+        "load": 2.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -392,14 +377,14 @@
           "motor": false,
           "fps": {
             "median": 59,
-            "worst": 56.7,
+            "worst": 56.5,
             "longestMs": 33,
             "pressMs": 15,
             "steps": 39,
-            "frames": 111,
-            "seconds": 1.9,
+            "frames": 114,
+            "seconds": 2,
             "calib": 0.98,
-            "load": 2.1,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -451,15 +436,15 @@
       "does": "Each of the truck's doors opens on its hinge and closes again",
       "verdict": "shown",
       "fps": {
-        "median": 58.8,
+        "median": 59.7,
         "worst": 56,
         "longestMs": 33,
         "pressMs": 15,
         "steps": 233,
-        "frames": 263,
+        "frames": 269,
         "seconds": 4.6,
         "calib": 0.98,
-        "load": 2,
+        "load": 3.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -499,7 +484,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 17,
+          "ms": 18,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -532,7 +517,7 @@
           "asked": 1.5,
           "went": -1.5,
           "ms": 16,
-          "msOneCall": 0,
+          "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -550,15 +535,15 @@
           "cameraTurns": 2,
           "motor": false,
           "fps": {
-            "median": 58.8,
+            "median": 59.7,
             "worst": 56,
             "longestMs": 33,
             "pressMs": 15,
             "steps": 233,
-            "frames": 263,
+            "frames": 269,
             "seconds": 4.6,
             "calib": 0.98,
-            "load": 2,
+            "load": 3.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -607,15 +592,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59.8,
-            "worst": 58,
+            "median": 59.7,
+            "worst": 57,
             "longestMs": 33,
-            "pressMs": 16,
+            "pressMs": 15,
             "steps": 221,
-            "frames": 260,
+            "frames": 264,
             "seconds": 4.5,
             "calib": 0.98,
-            "load": 2,
+            "load": 3.2,
             "cores": 12,
             "pages": 1,
             "loaded": false

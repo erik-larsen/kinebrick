@@ -84,12 +84,13 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "f16fe8e22",
+    "commit": "ba81b217e",
     "freeParts": "wheels",
     "date": "2026-12-20",
     "seconds": 8,
     "counts": {
-      "works": 6
+      "works": 6,
+      "partly": 1
     },
     "loose": [
       "p117 4315",
@@ -357,15 +358,96 @@
           ]
         ],
         "seconds": 0.1
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            0,
+            -0.8
+          ]
+        ],
+        "still": [
+          "p80 4275b against p81 4531"
+        ],
+        "rates": [
+          {
+            "p80 4275b against p81 4531": [
+              0,
+              0
+            ],
+            "p51 3665a": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p80 4275b against p81 4531 is held by friction pins the control doesn't reach"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          0
+        ],
+        "cause": "part-fixed",
+        "detail": "p80 4275b against p81 4531",
+        "collisionStops": [
+          [
+            0,
+            1,
+            91,
+            102,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            96,
+            158,
+            0.8,
+            0.8
+          ]
+        ],
+        "seconds": 0.1
       }
     ],
-    "peak": 443,
+    "peak": 453,
     "replay": {
       "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "433c712f70dcb99af0a12f7edd4c07a91f3147609fc02ed1eb80f704d3b16b49"
+      "readings": "6cbd46dc15a14cce88ceebcecabdf66620c134b5687480fa3dbb3329d30c7c30"
     }
   }
 }
