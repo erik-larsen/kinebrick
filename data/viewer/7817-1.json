@@ -1,8 +1,8 @@
 {
   "set": "7817-1",
-  "commit": "f16fe8e22",
-  "date": "2026-12-20T16:27:43.031Z",
-  "load": 1.5,
+  "commit": "05e841122",
+  "date": "2026-12-20T17:36:07.885Z",
+  "load": 2.6,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": null,
-  "seconds": 24,
+  "seconds": 110,
   "functions": [
     {
       "function": 4,
       "does": "The crane turns on its turntable on the wagon's deck",
       "verdict": "shown",
       "fps": {
-        "median": 59.6,
-        "worst": 58.7,
+        "median": 59.8,
+        "worst": 59,
         "longestMs": 33,
-        "pressMs": 14,
+        "pressMs": 16,
         "steps": 240,
-        "frames": 249,
+        "frames": 250,
         "seconds": 4.2,
         "calib": 0.98,
-        "load": 1.8,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -50,7 +50,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 50,
+          "ms": 49,
           "msOneCall": 7,
           "msNextCall": 1,
           "stops": [],
@@ -93,15 +93,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59.6,
-            "worst": 58.7,
+            "median": 59.8,
+            "worst": 59,
             "longestMs": 33,
-            "pressMs": 14,
+            "pressMs": 16,
             "steps": 240,
-            "frames": 249,
+            "frames": 250,
             "seconds": 4.2,
             "calib": 0.98,
-            "load": 1.8,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -157,15 +157,15 @@
       "does": "The winch's drum, turned by its crank, winds the string in and lets it out, and lifts and lowers the hook",
       "verdict": "shown",
       "fps": {
-        "median": 59.8,
-        "worst": 58.7,
+        "median": 60,
+        "worst": 58.8,
         "longestMs": 33,
         "pressMs": 15,
         "steps": 178,
-        "frames": 252,
-        "seconds": 4.2,
-        "calib": 0.99,
-        "load": 1.8,
+        "frames": 254,
+        "seconds": 4.3,
+        "calib": 0.97,
+        "load": 2.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -189,7 +189,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 57,
+          "ms": 56,
           "msOneCall": 9,
           "msNextCall": 3,
           "stops": [],
@@ -209,7 +209,7 @@
           "way": -1,
           "asked": 0.13,
           "went": -0.13,
-          "ms": 8,
+          "ms": 7,
           "msOneCall": 2,
           "msNextCall": 3,
           "stops": [],
@@ -232,15 +232,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59.8,
-            "worst": 58.7,
+            "median": 60,
+            "worst": 58.8,
             "longestMs": 33,
             "pressMs": 15,
             "steps": 178,
-            "frames": 252,
-            "seconds": 4.2,
-            "calib": 0.99,
-            "load": 1.8,
+            "frames": 254,
+            "seconds": 4.3,
+            "calib": 0.97,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -290,6 +290,1081 @@
         }
       ],
       "seconds": 12
+    },
+    {
+      "function": 6,
+      "does": "Each of the wagon's four outriggers swings out from under the deck and back in",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58.6,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 187,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 10,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 4,
+        "collisions": 0,
+        "first": 0,
+        "reach": 3,
+        "A": 21,
+        "B": 41
+      },
+      "stop": {
+        "control": "p77 4263",
+        "way": 1,
+        "went": 0.65,
+        "asked": 0.685,
+        "by": [
+          "45/77"
+        ]
+      },
+      "stops": [
+        "45/77",
+        "45/78",
+        "45/79"
+      ],
+      "A": [
+        {
+          "control": "p77 4263",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 78,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27,
+                28
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              26,
+              27,
+              28,
+              29
+            ]
+          },
+          "asked": 0.685,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": 0.65,
+          "ms": 33,
+          "msOneCall": 10,
+          "msNextCall": 1,
+          "stops": [
+            "45/77"
+          ],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              19.5,
+              37.24
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p77 4263",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 78,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27,
+                28
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              26,
+              27,
+              28,
+              29
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 19,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              45,
+              85.94
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p78 4263",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                26,
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "pinsAsked": [
+            4
+          ],
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 15,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              45,
+              85.94
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p78 4263",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                26,
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "pinsAsked": [
+            4
+          ],
+          "asked": 0.685,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -0.65,
+          "ms": 9,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "45/78"
+          ],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              19.5,
+              37.24
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p79 4263",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 78,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "pinsAsked": [
+            55
+          ],
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 13,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              45,
+              85.94
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p79 4263",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 78,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "pinsAsked": [
+            55
+          ],
+          "asked": 0.685,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -0.65,
+          "ms": 7,
+          "msOneCall": 0,
+          "msNextCall": 1,
+          "stops": [
+            "45/79"
+          ],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              19.5,
+              37.24
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p80 4263",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29,
+                55
+              ]
+            },
+            {
+              "part": 78,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29,
+                55
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29,
+                55
+              ]
+            }
+          ],
+          "pinsAsked": [
+            6
+          ],
+          "asked": 0.66,
+          "went": 0.656,
+          "ms": 20,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "passed": [
+            "45/80"
+          ],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              19.67,
+              37.57
+            ]
+          }
+        },
+        {
+          "control": "p80 4263",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29,
+                55
+              ]
+            },
+            {
+              "part": 78,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29,
+                55
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                4,
+                26,
+                27,
+                28,
+                29,
+                55
+              ]
+            }
+          ],
+          "pinsAsked": [
+            6
+          ],
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 12,
+          "msOneCall": 0,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              45,
+              85.94
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p77 4263",
+          "seen": true,
+          "cameraTurns": 3,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.6,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 187,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 78,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27,
+                28
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [],
+              "freed": [
+                27,
+                28,
+                29
+              ]
+            }
+          ],
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.151
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.151
+            }
+          ],
+          "controlWent": [
+            50.51,
+            114.66
+          ],
+          "moved": [
+            "p77 4263 against p26 4459"
+          ],
+          "went": {
+            "p77 4263 against p26 4459": [
+              50.51,
+              114.66
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "45/77"
+          ]
+        },
+        {
+          "control": "p78 4263",
+          "seen": true,
+          "cameraTurns": 3,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 157,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26,
+                28
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26,
+                28,
+                29
+              ]
+            }
+          ],
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.144
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.144
+            }
+          ],
+          "controlWent": [
+            41.4,
+            87.25
+          ],
+          "moved": [
+            "p78 4263 against p27 4459"
+          ],
+          "went": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              41.4,
+              87.25
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "45/78"
+          ]
+        },
+        {
+          "control": "p79 4263",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.6,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 185,
+            "frames": 250,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26
+              ]
+            },
+            {
+              "part": 78,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26,
+                27
+              ]
+            },
+            {
+              "part": 80,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26,
+                27,
+                29
+              ]
+            }
+          ],
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 23.22
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 23.22
+            }
+          ],
+          "controlWent": [
+            42.08,
+            89.07
+          ],
+          "moved": [
+            "p79 4263 against p28 4459"
+          ],
+          "went": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              42.08,
+              89.07
+            ],
+            "p80 4263 against p29 4459": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "45/79"
+          ]
+        },
+        {
+          "control": "p80 4263",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.8,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 194,
+            "frames": 250,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 77,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26
+              ]
+            },
+            {
+              "part": 78,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26,
+                27
+              ]
+            },
+            {
+              "part": 79,
+              "seen": true,
+              "said": [],
+              "freed": [
+                26,
+                27,
+                28
+              ]
+            }
+          ],
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.087
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.087
+            }
+          ],
+          "controlWent": [
+            52.43,
+            121.81
+          ],
+          "moved": [
+            "p80 4263 against p29 4459"
+          ],
+          "went": {
+            "p77 4263 against p26 4459": [
+              0,
+              0
+            ],
+            "p78 4263 against p27 4459": [
+              0,
+              0
+            ],
+            "p79 4263 against p28 4459": [
+              0,
+              0
+            ],
+            "p80 4263 against p29 4459": [
+              52.43,
+              121.81
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "45/80"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p77 4263",
+          "judged": "stands",
+          "why": "stopped at +0.65 rad (45/77); kinds hinge: outriggers"
+        },
+        {
+          "control": "p78 4263",
+          "judged": "stands",
+          "why": "stopped at -0.65 rad (45/78); kinds hinge: outriggers"
+        },
+        {
+          "control": "p79 4263",
+          "judged": "stands",
+          "why": "stopped at -0.65 rad (45/79); kinds hinge: outriggers"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 86
     }
   ],
   "roll": null

@@ -45,12 +45,12 @@
     "offLine": 1
   },
   "generated": {
-    "commit": "56f3a2a6c",
+    "commit": "05e841122",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 11,
+    "seconds": 12,
     "counts": {
-      "works": 3
+      "works": 4
     },
     "loose": [
       "p125 4183",
@@ -90,8 +90,182 @@
         "result": "works",
         "travelled": 1631.7,
         "length": 1631.7
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.1,
+            -0.25
+          ],
+          [
+            0.1,
+            -0.25
+          ]
+        ],
+        "rates": [
+          {
+            "p59 4276a against p57 4275a": [
+              1,
+              30.3
+            ],
+            "p68 4276a against p66 4275a": [
+              0,
+              0
+            ]
+          },
+          {
+            "p59 4276a against p57 4275a": [
+              0,
+              0
+            ],
+            "p68 4276a against p66 4275a": [
+              1,
+              30.3
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "freed": 8,
+        "movedBy": [
+          [
+            "p59 4276a against p57 4275a"
+          ],
+          [
+            "p68 4276a against p66 4275a"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            24,
+            61,
+            0.1,
+            0.1
+          ],
+          [
+            0,
+            -1,
+            114,
+            237,
+            0.25,
+            0.25
+          ],
+          [
+            1,
+            1,
+            29,
+            70,
+            0.1,
+            0.1
+          ],
+          [
+            1,
+            -1,
+            113,
+            246,
+            0.25,
+            0.25
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p57 4275a",
+            "for": "p59 4276a"
+          },
+          {
+            "pin": "p58 4275a",
+            "for": "p59 4276a"
+          },
+          {
+            "pin": "p59 4276a",
+            "for": "p59 4276a"
+          },
+          {
+            "pin": "p60 4276a",
+            "for": "p59 4276a"
+          },
+          {
+            "pin": "p66 4275a",
+            "for": "p68 4276a against p66 4275a"
+          },
+          {
+            "pin": "p67 4275a",
+            "for": "p68 4276a against p66 4275a"
+          },
+          {
+            "pin": "p68 4276a",
+            "for": "p68 4276a against p66 4275a"
+          },
+          {
+            "pin": "p69 4276a",
+            "for": "p68 4276a against p66 4275a"
+          }
+        ],
+        "seconds": 0.7
       }
     ],
-    "peak": 410
+    "peak": 509,
+    "replay": {
+      "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "3d94dca71e9ba633a4ad792d3c002c5a57d162c154fb842ddacecab5f036208b"
+    }
   }
 }
