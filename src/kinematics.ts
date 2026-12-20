@@ -225,6 +225,22 @@ const NULL_STILL = 1e-8;
 const NULL_MOVED = 1e-4;
 type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[][] };
 
+// Whether null spaces taken apart afresh may be grown from (see grownNull): each of their motions
+// leaves every row it came from still to within NULL_STILL. One that moves a row by more, though less
+// than RANK_TOLERANCE, is a motion the rows barely allow, which the same rows with a few holds more,
+// taken apart afresh, may rule out; a grown null space would keep it. The 7745 train's car, 180 LDU
+// along its curve: a motion that moved one row by 2.8e-7 was kept through the holds, two bodies more
+// (48 and 49) were held on its word, and the car went no further (2026-12-20).
+export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number[][], frameStill: number[][]): boolean {
+  const sparse = (list: number[][]) => list.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
+  const stays = (motions: number[][], list: (readonly [number, number])[][]) => list.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
+  const all = sparse(rows);
+  const onSprings = spaces.onSprings === spaces.motions && spaces.parked === spaces.motions ? null : sparse(springs);
+  if (!stays(spaces.motions, all)) return false;
+  if (!onSprings) return true;
+  return stays(spaces.onSprings, [...all, ...onSprings]) && stays(spaces.parked, [...all, ...onSprings, ...sparse(frameStill)]);
+}
+
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
 // the motions of n's span that h leaves still. A = (H·N)ᵀ, k by h's count, is taken apart by
 // Householder reflections with its largest column first (pivoted QR), each reflection applied to
@@ -4964,12 +4980,12 @@ export class Kinematics {
     const raw: Partial<NullSpaces> = {};
     if (free.length === 0) {
       const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw, far);
-      if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+      if (keep && (known || cleanNulls(raw as NullSpaces, rows, springs, frameStill))) this.nullKeep(key, tied, raw as NullSpaces, !!known);
       return out;
     }
     const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
     const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw, on(far));
-    if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+    if (keep && (known || cleanNulls(raw as NullSpaces, on(rows), on(springs), on(frameStill)))) this.nullKeep(key, tied, raw as NullSpaces, !!known);
     const back = (z: number[]) => {
       const out = new Array(q).fill(0);
       tied.forEach((c, i) => (out[c] = z[i]));
