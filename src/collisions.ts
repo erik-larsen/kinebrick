@@ -604,7 +604,13 @@ function boxOf(list: PartMesh[], inset = INSET): Box3 {
 // It may carry the parts' shapes too (`shapes`, see shapesFrom), for the ropes a model draws with
 // no wind round a drum (decision 466, see ropes.ts): where they're missing, those ropes are read
 // as before, as nothing.
-export type Touching = ((partMatrices: Matrix4[], which: number[], all?: boolean) => Map<number, number[]>) & { shapes?: PartShapes };
+//
+// And it may be worked out ahead in slices (`prepare`): tests the pairs an answer to `which` with
+// `all` needs, for `budget` ms at most (one pair at least), and says whether all are known; asked
+// then, it answers from what is kept. The page answers its helper so (20 December 2026): in one go
+// the pairs of a train layout's parts, which have no kept file, froze the page as the helper
+// started, 4.4 s on the 4565 and 1.4 s on the 10128. Missing where nothing need be tested.
+export type Touching = ((partMatrices: Matrix4[], which: number[], all?: boolean) => Map<number, number[]>) & { shapes?: PartShapes; prepare?: (partMatrices: Matrix4[], which: number[], budget: number) => boolean };
 // On a train layout (`layout`, see isLayout in track.ts) the shapes are pulled in and compared as
 // the layout's pairs are (LAYOUT_INSET and LAYOUT_NEAR, on wide copies: see wideCopy).
 export function touchingFrom(meshes: PartMesh[][], built?: Matrix4[], layout = false): Touching {
@@ -614,25 +620,47 @@ export function touchingFrom(meshes: PartMesh[][], built?: Matrix4[], layout = f
   let placed: Matrix4[] | null = built ? built.map((m) => m.clone()) : null;
   let meeting: [number, number][] | null = null;
   const nearBy = new Map<number, boolean>();
-  return (partMatrices, which, all = false) => {
+  // Where the parts stand as built, and the pairs whose boxes meet there.
+  const begun = (partMatrices: Matrix4[]): [Matrix4[], [number, number][]] => {
     placed ??= partMatrices.map((m) => m.clone());
     const at = placed;
     // The parts only: a script's list of meshes goes on with the shapes submodels draw.
     meeting ??= meetingPairs(at.map((_, i) => boxOf(meshes[i] ?? [], inset)), at, () => true, near);
+    return [at, meeting];
+  };
+  const isNear = (at: Matrix4[], a: number, b: number): boolean => {
+    const pair = a * at.length + b;
+    let is = nearBy.get(pair);
+    if (is === undefined) nearBy.set(pair, (is = shapesNear(shapeOf(meshes[a], inset), shapeOf(meshes[b], inset), at[a].clone().invert().multiply(at[b]), near)));
+    return is;
+  };
+  const touching: Touching = (partMatrices, which, all = false) => {
+    const [at, pairs] = begun(partMatrices);
     const wanted = new Set(which);
     const out = new Map(which.map((i) => [i, [] as number[]]));
-    for (const [a, b] of meeting) {
+    for (const [a, b] of pairs) {
       if (!wanted.has(a) && !wanted.has(b)) continue;
       if (!all && wanted.has(a) && wanted.has(b)) continue;
-      const pair = a * at.length + b;
-      let is = nearBy.get(pair);
-      if (is === undefined) nearBy.set(pair, (is = shapesNear(shapeOf(meshes[a], inset), shapeOf(meshes[b], inset), at[a].clone().invert().multiply(at[b]), near)));
-      if (!is) continue;
+      if (!isNear(at, a, b)) continue;
       if (wanted.has(a)) out.get(a)!.push(b);
       if (wanted.has(b)) out.get(b)!.push(a);
     }
     return out;
   };
+  touching.prepare = (partMatrices, which, budget) => {
+    const end = performance.now() + budget;
+    const [at, pairs] = begun(partMatrices);
+    const wanted = new Set(which);
+    let tested = false;
+    for (const [a, b] of pairs) {
+      if ((!wanted.has(a) && !wanted.has(b)) || nearBy.has(a * at.length + b)) continue;
+      if (tested && performance.now() > end) return false;
+      isNear(at, a, b);
+      tested = true;
+    }
+    return true;
+  };
+  return touching;
 }
 
 // What some parts touch as built, from a model's kept first pass (data/collisions/, see
