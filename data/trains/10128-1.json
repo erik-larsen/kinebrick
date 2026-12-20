@@ -88,12 +88,12 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "405d62fc1",
+    "commit": "3143866f9",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 6,
+    "seconds": 4,
     "counts": {
-      "works": 6
+      "works": 7
     },
     "loose": [
       "p37 10128 - 30178c02",
@@ -288,7 +288,7 @@
             0.18
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0
       },
       {
         "result": "works",
@@ -365,15 +365,90 @@
           []
         ],
         "seconds": 0.1
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.34,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p294 30388 against p281 41532": [
+              1,
+              70.5
+            ],
+            "p248 3029": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p294 30388 against p281 41532 is held by friction pins the control doesn't reach"
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "freed": 1,
+        "shiftPressed": [
+          281
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            248,
+            294,
+            0.34,
+            0.34
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p281 41532",
+            "for": "p294 30388"
+          }
+        ],
+        "seconds": 0.2
       }
     ],
-    "peak": 726,
+    "peak": 679,
     "replay": {
       "code": "c258c660f9777ed3b0318930b4746093beb7ecb2f99a889c8963cf154450cd90",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c05f2cec217c7157eca40bac4de805daaa7f3d3eb4846da3ae9eb621c6427063"
+      "readings": "4452ce525f652f8df96f6a517335ac8ec4b36f1ddde6219a14c41956628e36de"
     }
   }
 }
