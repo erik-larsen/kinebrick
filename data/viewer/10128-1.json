@@ -1,8 +1,8 @@
 {
   "set": "10128-1",
-  "commit": "405d62fc1",
-  "date": "2026-12-20T15:47:56.838Z",
-  "load": 2.4,
+  "commit": "f4420d411",
+  "date": "2026-12-20T16:05:16.913Z",
+  "load": 2,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,22 +11,22 @@
     "settle": true
   },
   "parts": null,
-  "seconds": 49,
+  "seconds": 68,
   "functions": [
     {
       "function": 4,
       "does": "Each barrier lowers by hand on its reel in its holder, from standing up to lying across the road, and lifts again",
       "verdict": "shown",
       "fps": {
-        "median": 60,
-        "worst": 55,
+        "median": 59.9,
+        "worst": 56,
         "longestMs": 50,
-        "pressMs": 15,
+        "pressMs": 14,
         "steps": 109,
-        "frames": 258,
+        "frames": 256,
         "seconds": 4.4,
         "calib": 0.97,
-        "load": 2.4,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -65,7 +65,7 @@
             "went": 0
           },
           "went": 1.3,
-          "ms": 27,
+          "ms": 26,
           "msOneCall": 5,
           "msNextCall": 1,
           "stops": [
@@ -132,15 +132,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 60,
-            "worst": 55,
+            "median": 59.9,
+            "worst": 56,
             "longestMs": 50,
-            "pressMs": 15,
+            "pressMs": 14,
             "steps": 109,
-            "frames": 258,
+            "frames": 256,
             "seconds": 4.4,
             "calib": 0.97,
-            "load": 2.4,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -219,14 +219,14 @@
       "verdict": "shown",
       "fps": {
         "median": 60,
-        "worst": 55,
+        "worst": 57,
         "longestMs": 33,
-        "pressMs": 15,
+        "pressMs": 16,
         "steps": 128,
-        "frames": 258,
-        "seconds": 4.4,
-        "calib": 0.97,
-        "load": 2.3,
+        "frames": 263,
+        "seconds": 4.5,
+        "calib": 0.98,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -301,7 +301,7 @@
           "went": -1.3,
           "ms": 19,
           "msOneCall": 1,
-          "msNextCall": 0,
+          "msNextCall": 1,
           "stops": [
             "237/243"
           ],
@@ -333,14 +333,14 @@
           "motor": false,
           "fps": {
             "median": 60,
-            "worst": 55,
+            "worst": 57,
             "longestMs": 33,
-            "pressMs": 15,
+            "pressMs": 16,
             "steps": 128,
-            "frames": 258,
-            "seconds": 4.4,
-            "calib": 0.97,
-            "load": 2.3,
+            "frames": 263,
+            "seconds": 4.5,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -423,18 +423,18 @@
         "median": 60,
         "worst": 55,
         "longestMs": 33,
-        "pressMs": 15,
-        "steps": 246,
-        "frames": 259,
-        "seconds": 4.4,
+        "pressMs": 17,
+        "steps": 238,
+        "frames": 252,
+        "seconds": 4.3,
         "calib": 0.97,
-        "load": 2.1,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
       "msOneCall": 5,
-      "msNextCall": 1,
+      "msNextCall": 0,
       "msPerStep": 0,
       "time": {
         "open": 3,
@@ -442,7 +442,7 @@
         "first": 0,
         "reach": 1,
         "A": 0,
-        "B": 20
+        "B": 19
       },
       "stop": null,
       "stops": [],
@@ -452,9 +452,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 15,
+          "ms": 16,
           "msOneCall": 5,
-          "msNextCall": 1,
+          "msNextCall": 0,
           "stops": [],
           "moved": {
             "p248 3029": [
@@ -520,14 +520,14 @@
           "motor": false,
           "fps": {
             "median": 60,
-            "worst": 56,
+            "worst": 55,
             "longestMs": 33,
-            "pressMs": 16,
+            "pressMs": 17,
             "steps": 238,
-            "frames": 254,
+            "frames": 252,
             "seconds": 4.3,
             "calib": 0.97,
-            "load": 2.2,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -581,10 +581,10 @@
             "longestMs": 33,
             "pressMs": 15,
             "steps": 246,
-            "frames": 259,
+            "frames": 257,
             "seconds": 4.4,
             "calib": 0.97,
-            "load": 2.1,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -627,6 +627,165 @@
         }
       ],
       "seconds": 24
+    },
+    {
+      "function": 7,
+      "does": "The tow truck's boom lifts on its locking hinge, from lying back over the truck's bed, and lowers again",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 130,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 3,
+        "B": 13
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p294 30388",
+          "way": 1,
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              281
+            ]
+          },
+          "asked": 0.375,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": 0.375,
+          "ms": 14,
+          "msOneCall": 7,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p294 30388 against p281 41532": [
+              26.46,
+              21.49
+            ],
+            "p248 3029": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p294 30388",
+          "way": -1,
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              281
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 12,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p294 30388 against p281 41532": [
+              105.86,
+              85.94
+            ],
+            "p248 3029": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p294 30388",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 130,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 1.161
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 1.161
+            }
+          ],
+          "controlWent": [
+            88.73,
+            77.9
+          ],
+          "moved": [
+            "p294 30388 against p281 41532"
+          ],
+          "went": {
+            "p294 30388 against p281 41532": [
+              88.73,
+              77.9
+            ]
+          },
+          "staysWent": {
+            "p248 3029": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "248/294"
+          ]
+        }
+      ],
+      "seconds": 18
     }
   ],
   "roll": null
