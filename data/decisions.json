@@ -28,15 +28,6 @@
   },
   "waiting": [
     {
-      "id": "vite-7-3-8",
-      "kind": "Your word",
-      "title": "Update vite to 7.3.8 (a critical alert on GitHub)",
-      "what": "GitHub shows one open critical alert on the repository: vite, the development server the viewer runs on, in versions 7.0.0 up to 7.3.7, lets a development server that is open to the network run code sent to it. The project has 7.3.7; 7.3.8 mends it. Claude checked on 19 December: the alert is open, the installed version is 7.3.7, and the local viewers listen on this machine only (address ::1), so they are not open to the network now. The published site is built files and does not run vite. The update is a download of a package, which needs your word. Claude would make it after the gate now running ends (a change under a running viewer would spoil the gate), on preview with type check and full tests, and it goes to main with the next offer; say if you want it on main at once instead.",
-      "effect": "Closes the alert. The risk today is low, because no viewer is open to the network; it would matter if a viewer were ever started with a network address (for a phone on the LAN, for example).",
-      "reply": "\"Update vite\" or \"Leave it\"",
-      "since": "2026-12-19"
-    },
-    {
       "id": "lan-test-runners",
       "kind": "Your choice",
       "title": "Test runners: start the build",
@@ -95,15 +86,6 @@
       "what": "When a session stops on a prompt that only you can answer in its own window (a permission question, for example), it is listed here with the session's name, since when, and what it asks. On 19 December, after the restart, the app held the train session stopped; you forked it, and the fork (\"Train track on preview-train (fork)\") is the train owner now and has Claude's order.",
       "reply": "Nothing to answer",
       "since": "2026-12-19"
-    },
-    {
-      "id": "dynamics-own-solver",
-      "kind": "For your look",
-      "title": "Dynamics: forces go into our own solver first, not into MuJoCo",
-      "what": "The project brief says to use MuJoCo built for WASM rather than write a solver. The plan (decision 755) departs from that for its first six stages. Why: almost every listed function is quasi-static (a spring brings a part back, a weight makes a part hang or fall until something stops it), and none needs impact or free flight. A force can go into the solver as a wanted velocity before the projection it already makes, at the solver's present speed. The MuJoCo spike ran the 42082 at 0.3 of real time natively, which misses your bar of 10 frames a second on the large sets, and its export lacks end stops, masses and a clutch that slips. MuJoCo stays in the plan as stage 7, for free flight, tumbling and impacts, with a measure of its size and speed in the browser first.",
-      "effect": "Nothing is built on this before Monday 21 December. If you want MuJoCo first, the first step becomes the browser measure (1 to 2 days) and the stages with function counts start after it.",
-      "reply": "Nothing to answer if you agree; \"MuJoCo first\" to overrule",
-      "since": "2026-12-20"
     }
   ],
   "coming": [
@@ -1833,6 +1815,14 @@
       "date": "2026-12-20",
       "n": "755",
       "what": "\"Let's move forward with dynamics\": the hold ended and the plan is written, in stages ordered by functions gained for the work. Springs and shock absorbers first (up to 83 functions for 2 to 3 days), then weight on named parts (about 60), ratchets and catches (17 to 20), slip clutches (8, beside stage 1), pull-back motors and air pressure (about 25), momentum and real force input, and last a measure of MuJoCo in the browser. Forces go into our own solver first; that departs from the brief and is listed for your look."
+    },
+    {
+      "date": "2026-12-20",
+      "what": "\"Agreed\": for dynamics, forces go into our own solver first (stages 1 to 6 of decision 755), and MuJoCo is measured in the browser later, as stage 7."
+    },
+    {
+      "date": "2026-12-20",
+      "what": "\"Update vite\": vite is at 7.3.8 on preview, where 7.3.7. Type check, full tests (1,532 pass) and a production build pass with it, and the local viewer on port 5174 runs on it. GitHub's critical alert stays open until main holds the change: it reads main's lockfile, and the change goes to main with the next offer. The other folders on this machine (the train's viewer on port 5183, the sessions' folders) get 7.3.8 when they next take preview and install."
     }
   ]
 }
