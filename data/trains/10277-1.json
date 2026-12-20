@@ -49,12 +49,13 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "dd6646cb6",
+    "commit": "b365b4022",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 20,
+    "seconds": 39,
     "counts": {
-      "works": 3
+      "works": 3,
+      "partly": 1
     },
     "loose": [
       "p275 85544",
@@ -171,8 +172,156 @@
         "result": "works",
         "travelled": 1049.9,
         "length": 2400
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            1.5,
+            -0.67
+          ],
+          [
+            1.5,
+            -0.67
+          ]
+        ],
+        "rates": [
+          {
+            "p618 41677 against p195 3700": [
+              1,
+              100
+            ],
+            "p677 41677 against p195 3700": [
+              0,
+              0
+            ]
+          },
+          {
+            "p618 41677 against p195 3700": [
+              0,
+              0
+            ],
+            "p677 41677 against p195 3700": [
+              1,
+              100
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ],
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "freed": 4,
+        "movedBy": [
+          [
+            "p618 41677 against p195 3700"
+          ],
+          [
+            "p677 41677 against p195 3700"
+          ]
+        ],
+        "judged": [
+          0,
+          0
+        ],
+        "cause": "loose-part",
+        "detail": "p618 41677",
+        "collisionStops": [
+          [
+            0,
+            -1,
+            654,
+            662,
+            0.67,
+            0.67
+          ],
+          [
+            1,
+            -1,
+            713,
+            721,
+            0.67,
+            0.67
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p612 87994",
+            "for": "p618 41677"
+          },
+          {
+            "pin": "p654 11090",
+            "for": "p618 41677"
+          },
+          {
+            "pin": "p671 87994",
+            "for": "p677 41677 against p195 3700"
+          },
+          {
+            "pin": "p713 11090",
+            "for": "p677 41677 against p195 3700"
+          }
+        ],
+        "seconds": 16.2
       }
     ],
-    "peak": 724
+    "peak": 768,
+    "replay": {
+      "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "87fb2476cc26307072307f1a9aced185d3f04c785946d1cbbb448af469d7e4fb"
+    }
   }
 }

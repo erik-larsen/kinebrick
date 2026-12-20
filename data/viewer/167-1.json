@@ -1,0 +1,201 @@
+{
+  "set": "167-1",
+  "commit": "b365b4022",
+  "date": "2026-12-20T19:32:39.883Z",
+  "load": 2.9,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 23,
+  "functions": [
+    {
+      "function": 4,
+      "does": "The loading ramp tips on its hinges, from sloping down to the ground to lying level with the wagon, and back",
+      "verdict": "not decided",
+      "fps": {
+        "median": 60,
+        "worst": 59.8,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 25,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 0.97,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 11,
+      "msNextCall": 4,
+      "msPerStep": 31,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 4,
+        "A": 5,
+        "B": 10
+      },
+      "stop": {
+        "control": "p17 3148",
+        "way": -1,
+        "went": -0.04,
+        "asked": 0.075,
+        "by": [
+          "6/18"
+        ]
+      },
+      "stops": [
+        "ground: p19",
+        "6/18"
+      ],
+      "A": [
+        {
+          "control": "p17 3148",
+          "way": 1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "2 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              16,
+              17
+            ]
+          },
+          "asked": 1.5,
+          "went": 0,
+          "ms": 16,
+          "msOneCall": 11,
+          "msNextCall": 4,
+          "stops": [
+            "ground: p19"
+          ],
+          "moved": {
+            "p17 3148 against p16 313": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p17 3148",
+          "way": -1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "2 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              16,
+              17
+            ]
+          },
+          "asked": 0.075,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -0.04,
+          "ms": 6,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "6/18"
+          ],
+          "moved": {
+            "p17 3148 against p16 313": [
+              0,
+              2.29
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p17 3148",
+          "seen": true,
+          "cameraTurns": 12,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 25,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [
+            "2 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 176.566
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 176.566
+            }
+          ],
+          "controlWent": [
+            0,
+            2.51
+          ],
+          "moved": [
+            "p17 3148 against p16 313"
+          ],
+          "went": {
+            "p17 3148 against p16 313": [
+              0,
+              2.51
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "ground: p26",
+            "6/18",
+            "ground: p19"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p17 3148",
+          "judged": "to compare with the booklet",
+          "why": "a travel of 0.2 rad or less each way, stopped at +0 rad (ground: p19); -0.04 rad (6/18)"
+        }
+      ],
+      "stopVerdict": "not decided",
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "not decided: p17 3148: a travel of 0.2 rad or less each way, stopped at +0 rad (ground: p19); -0.04 rad (6/18)",
+      "seconds": 22
+    }
+  ],
+  "roll": null
+}
