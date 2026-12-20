@@ -63,6 +63,21 @@
         "moves": [
           "p407 2430 against p391 2429"
         ]
+      },
+      {
+        "does": "Each of the first train's container's two doors opens on its hinges and closes again",
+        "mechanisms": [
+          "hinge: container doors"
+        ],
+        "source": "scans: page 6 (https://lego.brickinstructions.com/instructions/06000/6990/006.jpg, step 2: the container's hinges, 4x; step 10: the container on the car, standing open)",
+        "control": [
+          "p840 3938",
+          "p850 3938"
+        ],
+        "moves": [
+          "p840 3938 against p825 3937",
+          "p850 3938 against p823 3937"
+        ]
       }
     ],
     "offLine": 2.1
