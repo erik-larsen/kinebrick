@@ -1,26 +1,171 @@
 {
   "set": "8272-1",
-  "commit": "b08b6b578",
-  "date": "2026-12-19T03:50:46.860Z",
+  "commit": "11e0a0b28",
+  "date": "2026-12-20T07:38:31.403Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p626 by 1.8)",
-      "freezeMs": 148,
+      "reason": "a part listed to stay moved (p626 by 1.8); then a part listed to stay moved (p626 by 2)",
+      "freezeMs": 153,
       "load": 1.4,
       "fps": {
         "median": 60,
         "worst": 56,
         "longestMs": 83,
-        "pressMs": 70,
-        "steps": 412,
-        "frames": 317,
+        "pressMs": 72,
+        "steps": 541,
+        "frames": 321,
         "seconds": 5.4,
         "calib": 0.97,
-        "load": 1.3,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 17.1,
+          "moves": [
+            [
+              43,
+              17
+            ],
+            [
+              17,
+              17
+            ],
+            [
+              36,
+              17
+            ],
+            [
+              13,
+              29.6
+            ],
+            [
+              53,
+              29.5
+            ],
+            [
+              615,
+              29.9
+            ]
+          ],
+          "stays": [
+            [
+              9,
+              0
+            ],
+            [
+              626,
+              1.8
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 153,
+          "load": 1.4,
+          "fps": {
+            "median": 60,
+            "worst": 53,
+            "longestMs": 117,
+            "pressMs": 89,
+            "steps": 535,
+            "frames": 321,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a part listed to stay moved (p626 by 1.8)"
+        },
+        {
+          "controlMoved": 17.3,
+          "moves": [
+            [
+              43,
+              17.3
+            ],
+            [
+              17,
+              17.3
+            ],
+            [
+              36,
+              17.3
+            ],
+            [
+              13,
+              30.2
+            ],
+            [
+              53,
+              30.1
+            ],
+            [
+              615,
+              30.7
+            ]
+          ],
+          "stays": [
+            [
+              9,
+              0
+            ],
+            [
+              626,
+              2
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 105,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 72,
+            "steps": 541,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a part listed to stay moved (p626 by 2)"
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/8272-1 Snowmobile.mpd",
+      "verdict": "does not play",
+      "reason": "a part listed to stay moved (p615 by 1.7); then it stopped at an end without turning back",
+      "freezeMs": 101,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 56,
+        "longestMs": 83,
+        "pressMs": 0,
+        "steps": 546,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -31,153 +176,68 @@
           "controlMoved": 17.5,
           "moves": [
             [
-              43,
+              42,
               17.5
             ],
             [
-              17,
+              21,
               17.5
             ],
             [
-              36,
+              35,
               17.5
             ],
             [
-              13,
+              10,
               30.4
             ],
             [
-              53,
-              30.3
+              51,
+              30.4
             ],
             [
-              615,
-              31.5
+              626,
+              31.3
             ]
           ],
           "stays": [
             [
-              9,
+              12,
               0
             ],
             [
-              626,
-              1.8
+              615,
+              1.7
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 148,
-          "load": 1.4,
-          "fps": {
-            "median": 60,
-            "worst": 51,
-            "longestMs": 133,
-            "pressMs": 88,
-            "steps": 404,
-            "frames": 313,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": "a part listed to stay moved (p626 by 1.8)"
-        },
-        {
-          "controlMoved": 17.4,
-          "moves": [
-            [
-              43,
-              16.1
-            ],
-            [
-              17,
-              16.1
-            ],
-            [
-              36,
-              16.1
-            ],
-            [
-              13,
-              28.1
-            ],
-            [
-              53,
-              28
-            ],
-            [
-              615,
-              29.1
-            ]
-          ],
-          "stays": [
-            [
-              9,
-              0
-            ],
-            [
-              626,
-              1.8
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 118,
-          "load": 1.3,
+          "freezeMs": 93,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 56,
             "longestMs": 83,
-            "pressMs": 70,
-            "steps": 412,
-            "frames": 317,
+            "pressMs": 0,
+            "steps": 546,
+            "frames": 322,
             "seconds": 5.4,
             "calib": 0.97,
-            "load": 1.3,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a part listed to stay moved (p626 by 1.8)"
-        }
-      ]
-    },
-    {
-      "function": 3,
-      "model": "omr/8272-1 Snowmobile.mpd",
-      "verdict": "does not play",
-      "reason": "a part listed to stay moved (p615 by 1.5); then a part listed to stay moved (p615 by 1.8)",
-      "freezeMs": 95,
-      "load": 1.3,
-      "fps": {
-        "median": 60,
-        "worst": 56,
-        "longestMs": 83,
-        "pressMs": 73,
-        "steps": 405,
-        "frames": 317,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.4,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false
-      },
-      "seconds": 15,
-      "runs": [
+          "reason": "a part listed to stay moved (p615 by 1.7)"
+        },
         {
-          "controlMoved": 17.4,
+          "controlMoved": 16.9,
           "moves": [
             [
               42,
-              17.4
+              12.7
             ],
             [
               21,
@@ -193,11 +253,11 @@
             ],
             [
               51,
-              30.2
+              30.1
             ],
             [
               626,
-              31.4
+              30.8
             ]
           ],
           "stays": [
@@ -207,90 +267,30 @@
             ],
             [
               615,
-              1.5
+              0.9
             ]
           ],
-          "paused": 0,
-          "kept": true,
+          "paused": 13.59,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "freezeMs": 73,
-          "load": 1.4,
+          "freezeMs": 101,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 56,
             "longestMs": 83,
-            "pressMs": 73,
-            "steps": 405,
-            "frames": 317,
-            "seconds": 5.3,
+            "pressMs": 71,
+            "steps": 318,
+            "frames": 326,
+            "seconds": 5.5,
             "calib": 0.97,
-            "load": 1.4,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a part listed to stay moved (p615 by 1.5)"
-        },
-        {
-          "controlMoved": 17.1,
-          "moves": [
-            [
-              42,
-              17.1
-            ],
-            [
-              21,
-              17.1
-            ],
-            [
-              35,
-              17.1
-            ],
-            [
-              10,
-              29.7
-            ],
-            [
-              51,
-              29.6
-            ],
-            [
-              626,
-              29.7
-            ]
-          ],
-          "stays": [
-            [
-              12,
-              0
-            ],
-            [
-              615,
-              1.8
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 95,
-          "load": 1.3,
-          "fps": {
-            "median": 59,
-            "worst": 55,
-            "longestMs": 83,
-            "pressMs": 73,
-            "steps": 408,
-            "frames": 315,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": "a part listed to stay moved (p615 by 1.8)"
+          "reason": "it stopped at an end without turning back"
         }
       ]
     },
@@ -298,18 +298,18 @@
       "function": 5,
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "plays",
-      "freezeMs": 109,
-      "load": 1.3,
+      "freezeMs": 96,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
+        "pressMs": 9,
         "steps": 317,
         "frames": 317,
         "seconds": 5.3,
         "calib": 0.97,
-        "load": 1.4,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -317,15 +317,15 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 173.6,
+          "controlMoved": 179.2,
           "moves": [
             [
               142,
-              132.9
+              131.9
             ],
             [
               150,
-              177.9
+              179
             ]
           ],
           "stays": [],
@@ -333,18 +333,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 109,
-          "load": 1.3,
+          "freezeMs": 96,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
+            "pressMs": 9,
             "steps": 317,
             "frames": 317,
             "seconds": 5.3,
             "calib": 0.97,
-            "load": 1.4,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -360,7 +360,7 @@
             ],
             [
               150,
-              176.5
+              176.4
             ]
           ],
           "stays": [],
@@ -368,7 +368,7 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 60,
+          "freezeMs": 53,
           "load": 1.4,
           "fps": {
             "median": 60,
@@ -387,15 +387,15 @@
           "reason": null
         },
         {
-          "controlMoved": 171,
+          "controlMoved": 177.9,
           "moves": [
             [
               142,
-              133
+              130.5
             ],
             [
               150,
-              168.6
+              179.8
             ]
           ],
           "stays": [],
@@ -403,15 +403,15 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 76,
-          "load": 1.2,
+          "freezeMs": 78,
+          "load": 1.3,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 42,
-            "steps": 318,
-            "frames": 318,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
             "calib": 0.97,
             "load": 1.3,
@@ -427,18 +427,18 @@
       "function": 6,
       "model": "omr/8272-1 Snowmobile.mpd",
       "verdict": "plays",
-      "freezeMs": 93,
-      "load": 1.2,
+      "freezeMs": 123,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 376,
-        "frames": 318,
+        "pressMs": 5,
+        "steps": 517,
+        "frames": 317,
         "seconds": 5.3,
         "calib": 0.97,
-        "load": 1.2,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -446,7 +446,7 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 22.5,
+          "controlMoved": 22.4,
           "moves": [],
           "stays": [
             [
@@ -462,18 +462,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 83,
-          "load": 1.2,
+          "freezeMs": 123,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 376,
-            "frames": 318,
+            "pressMs": 5,
+            "steps": 517,
+            "frames": 317,
             "seconds": 5.3,
             "calib": 0.97,
-            "load": 1.2,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -481,7 +481,7 @@
           "reason": null
         },
         {
-          "controlMoved": 22.5,
+          "controlMoved": 16.4,
           "moves": [],
           "stays": [
             [
@@ -497,18 +497,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 76,
+          "freezeMs": 90,
           "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
-            "steps": 376,
-            "frames": 318,
+            "pressMs": 4,
+            "steps": 512,
+            "frames": 316,
             "seconds": 5.3,
             "calib": 0.97,
-            "load": 1.3,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -516,7 +516,7 @@
           "reason": null
         },
         {
-          "controlMoved": 22.5,
+          "controlMoved": 21.6,
           "moves": [],
           "stays": [
             [
@@ -532,18 +532,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 93,
-          "load": 1.2,
+          "freezeMs": 91,
+          "load": 1.4,
           "fps": {
-            "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 0,
-            "steps": 379,
-            "frames": 320,
-            "seconds": 5.4,
+            "median": 55,
+            "worst": 55,
+            "longestMs": 33,
+            "pressMs": 5,
+            "steps": 508,
+            "frames": 296,
+            "seconds": 5.3,
             "calib": 0.97,
-            "load": 1.3,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false

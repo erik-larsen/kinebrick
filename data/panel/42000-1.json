@@ -1,49 +1,50 @@
 {
   "set": "42000-1",
-  "commit": "b08b6b578",
-  "date": "2026-12-19T00:30:57.575Z",
+  "commit": "11e0a0b28",
+  "date": "2026-12-20T04:19:44.161Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42000-1 Grand Prix Racer.mpd",
-      "verdict": "plays",
-      "freezeMs": 348,
-      "load": 3.4,
+      "verdict": "does not play",
+      "reason": "after row 3, the control did not move",
+      "freezeMs": 401,
+      "load": 1.9,
       "fps": {
-        "median": 37,
-        "worst": 30,
-        "longestMs": 333,
-        "pressMs": 37,
-        "steps": 307,
-        "frames": 297,
-        "seconds": 7.8,
-        "calib": 1.13,
-        "load": 3.4,
+        "median": 43,
+        "worst": 38,
+        "longestMs": 200,
+        "pressMs": 29,
+        "steps": 534,
+        "frames": 330,
+        "seconds": 7.9,
+        "calib": 0.98,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 31,
+      "seconds": 30,
       "runs": [
         {
-          "controlMoved": 62.9,
+          "controlMoved": 63,
           "moves": [
             [
               644,
-              62.3
+              62.5
             ],
             [
               497,
-              62.1
+              61
             ],
             [
               585,
-              27.6
+              26
             ],
             [
               588,
-              27.7
+              24.6
             ]
           ],
           "stays": [
@@ -60,18 +61,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 342,
-          "load": 3.3,
+          "freezeMs": 292,
+          "load": 2,
           "fps": {
-            "median": 36,
-            "worst": 27,
-            "longestMs": 417,
-            "pressMs": 31,
-            "steps": 291,
-            "frames": 281,
-            "seconds": 7.7,
-            "calib": 1.13,
-            "load": 3.3,
+            "median": 43,
+            "worst": 38,
+            "longestMs": 200,
+            "pressMs": 29,
+            "steps": 534,
+            "frames": 330,
+            "seconds": 7.9,
+            "calib": 0.98,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -83,19 +84,19 @@
           "moves": [
             [
               644,
-              62.3
+              62
             ],
             [
               497,
-              61.8
+              59.6
             ],
             [
               585,
-              27.4
+              25.5
             ],
             [
               588,
-              27
+              24.2
             ]
           ],
           "stays": [
@@ -112,18 +113,143 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 348,
-          "load": 3.4,
+          "freezeMs": 401,
+          "load": 1.9,
           "fps": {
-            "median": 37,
-            "worst": 30,
-            "longestMs": 333,
+            "median": 44,
+            "worst": 38,
+            "longestMs": 217,
+            "pressMs": 28,
+            "steps": 535,
+            "frames": 332,
+            "seconds": 7.9,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              644,
+              0
+            ],
+            [
+              497,
+              0
+            ],
+            [
+              585,
+              0
+            ],
+            [
+              588,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              350,
+              0
+            ],
+            [
+              358,
+              0
+            ]
+          ],
+          "paused": 32.83,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "p246, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 389,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 36,
+            "longestMs": 383,
+            "pressMs": 8,
+            "steps": 31,
+            "frames": 301,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "after row 3, the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42000-1 Grand Prix Racer.mpd",
+      "verdict": "plays",
+      "freezeMs": 543,
+      "load": 1.9,
+      "fps": {
+        "median": 44,
+        "worst": 41,
+        "longestMs": 100,
+        "pressMs": 37,
+        "steps": 306,
+        "frames": 306,
+        "seconds": 7,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 19,
+      "runs": [
+        {
+          "controlMoved": 164.2,
+          "moves": [
+            [
+              274,
+              158.7
+            ],
+            [
+              395,
+              176.3
+            ],
+            [
+              396,
+              22.4
+            ],
+            [
+              400,
+              22.6
+            ],
+            [
+              411,
+              17.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 543,
+          "load": 1.9,
+          "fps": {
+            "median": 44,
+            "worst": 41,
+            "longestMs": 100,
             "pressMs": 37,
-            "steps": 307,
-            "frames": 297,
-            "seconds": 7.8,
-            "calib": 1.13,
-            "load": 3.4,
+            "steps": 306,
+            "frames": 306,
+            "seconds": 7,
+            "calib": 0.98,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -131,51 +257,46 @@
           "reason": null
         },
         {
-          "controlMoved": 63,
+          "controlMoved": 160.6,
           "moves": [
             [
-              644,
-              62.4
+              274,
+              154.9
             ],
             [
-              497,
-              62.7
+              395,
+              178.1
             ],
             [
-              585,
-              28
+              396,
+              22
             ],
             [
-              588,
-              27.8
+              400,
+              22.9
+            ],
+            [
+              411,
+              18.2
             ]
           ],
-          "stays": [
-            [
-              350,
-              0
-            ],
-            [
-              358,
-              0
-            ]
-          ],
+          "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 304,
-          "load": 3.2,
+          "freezeMs": 79,
+          "load": 1.9,
           "fps": {
-            "median": 38,
-            "worst": 18,
-            "longestMs": 367,
-            "pressMs": 0,
-            "steps": 313,
-            "frames": 302,
-            "seconds": 8,
-            "calib": 1.13,
-            "load": 3.5,
+            "median": 44,
+            "worst": 40,
+            "longestMs": 117,
+            "pressMs": 46,
+            "steps": 306,
+            "frames": 306,
+            "seconds": 7,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -188,26 +309,26 @@
       "function": 3,
       "model": "omr/42000-1 Grand Prix Racer.mpd",
       "verdict": "plays",
-      "freezeMs": 1374,
-      "load": 3.2,
+      "freezeMs": 360,
+      "load": 1.8,
       "fps": {
         "median": 60,
-        "worst": 32,
-        "longestMs": 433,
-        "pressMs": 11,
-        "steps": 301,
-        "frames": 308,
-        "seconds": 6,
-        "calib": 1.13,
-        "load": 3.2,
+        "worst": 29,
+        "longestMs": 350,
+        "pressMs": 3,
+        "steps": 457,
+        "frames": 303,
+        "seconds": 5.8,
+        "calib": 0.98,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 18,
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 168.4,
+          "controlMoved": 166.2,
           "moves": [
             [
               105,
@@ -215,7 +336,7 @@
             ],
             [
               252,
-              33
+              32.9
             ]
           ],
           "stays": [],
@@ -223,18 +344,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 432,
-          "load": 3.2,
+          "freezeMs": 360,
+          "load": 1.8,
           "fps": {
             "median": 60,
-            "worst": 29,
-            "longestMs": 467,
-            "pressMs": 8,
-            "steps": 300,
-            "frames": 307,
-            "seconds": 6.1,
-            "calib": 1.13,
-            "load": 3.2,
+            "worst": 26,
+            "longestMs": 383,
+            "pressMs": 6,
+            "steps": 452,
+            "frames": 299,
+            "seconds": 5.8,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -242,15 +363,15 @@
           "reason": null
         },
         {
-          "controlMoved": 167.4,
+          "controlMoved": 177.1,
           "moves": [
             [
               105,
-              2.3
+              2.2
             ],
             [
               252,
-              32.7
+              32.4
             ]
           ],
           "stays": [],
@@ -258,18 +379,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1374,
-          "load": 3.2,
+          "freezeMs": 350,
+          "load": 1.8,
           "fps": {
             "median": 60,
-            "worst": 32,
-            "longestMs": 433,
-            "pressMs": 11,
-            "steps": 301,
-            "frames": 308,
-            "seconds": 6,
-            "calib": 1.13,
-            "load": 3.2,
+            "worst": 29,
+            "longestMs": 350,
+            "pressMs": 3,
+            "steps": 457,
+            "frames": 303,
+            "seconds": 5.8,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -281,24 +402,25 @@
     {
       "function": 5,
       "model": "omr/42000-1 Grand Prix Racer.mpd",
-      "verdict": "plays",
-      "freezeMs": 1194,
-      "load": 3.3,
+      "verdict": "does not play",
+      "reason": "after row 3, the control did not move",
+      "freezeMs": 659,
+      "load": 1.9,
       "fps": {
-        "median": 13,
+        "median": 16,
         "worst": 3,
-        "longestMs": 733,
-        "pressMs": 25,
+        "longestMs": 700,
+        "pressMs": 33,
         "steps": 140,
-        "frames": 125,
-        "seconds": 10.6,
-        "calib": 1.13,
-        "load": 3.3,
+        "frames": 117,
+        "seconds": 9,
+        "calib": 0.98,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 41,
+      "seconds": 34,
       "runs": [
         {
           "controlMoved": 7.5,
@@ -309,7 +431,7 @@
             ],
             [
               566,
-              5.4
+              6.6
             ]
           ],
           "stays": [],
@@ -317,18 +439,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1194,
-          "load": 3.3,
+          "freezeMs": 659,
+          "load": 1.9,
           "fps": {
-            "median": 13,
+            "median": 16,
             "worst": 3,
-            "longestMs": 733,
-            "pressMs": 25,
+            "longestMs": 700,
+            "pressMs": 33,
             "steps": 140,
-            "frames": 125,
-            "seconds": 10.6,
-            "calib": 1.13,
-            "load": 3.3,
+            "frames": 117,
+            "seconds": 9,
+            "calib": 0.98,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -340,7 +462,7 @@
           "moves": [
             [
               559,
-              8.7
+              8.6
             ],
             [
               566,
@@ -352,18 +474,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 752,
-          "load": 3.2,
+          "freezeMs": 640,
+          "load": 1.8,
           "fps": {
             "median": 13,
             "worst": 3,
-            "longestMs": 750,
-            "pressMs": 25,
-            "steps": 139,
-            "frames": 124,
-            "seconds": 10.1,
-            "calib": 1.13,
-            "load": 3.2,
+            "longestMs": 667,
+            "pressMs": 29,
+            "steps": 137,
+            "frames": 112,
+            "seconds": 10,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -371,168 +493,85 @@
           "reason": null
         },
         {
-          "controlMoved": 7.5,
+          "controlMoved": 0,
           "moves": [
             [
               559,
-              8.7
+              0
             ],
             [
               566,
-              5.4
+              0
             ]
           ],
           "stays": [],
-          "paused": 0,
+          "paused": 3.14,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 524,
-          "load": 3.4,
+          "notes": [
+            "p246, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 495,
+          "load": 1.7,
           "fps": {
-            "median": 14,
-            "worst": 3,
-            "longestMs": 617,
-            "pressMs": 255,
-            "steps": 140,
-            "frames": 125,
-            "seconds": 9.8,
-            "calib": 1.13,
-            "load": 3.4,
+            "median": 60,
+            "worst": 37,
+            "longestMs": 367,
+            "pressMs": 5,
+            "steps": 31,
+            "frames": 298,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 3, the control did not move"
         }
       ]
     },
     {
       "function": 6,
       "model": "omr/42000-1 Grand Prix Racer.mpd",
-      "verdict": "plays",
-      "freezeMs": 697,
-      "load": 3.2,
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (a listed part did not move (p459))",
+      "freezeMs": 573,
+      "load": 1.7,
       "fps": {
-        "median": 12,
-        "worst": 7,
-        "longestMs": 450,
-        "pressMs": 22,
-        "steps": 130,
-        "frames": 115,
-        "seconds": 9.3,
-        "calib": 1.13,
-        "load": 3.4,
+        "median": 13,
+        "worst": 9,
+        "longestMs": 400,
+        "pressMs": 29,
+        "steps": 135,
+        "frames": 111,
+        "seconds": 9,
+        "calib": 0.98,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 38,
+      "seconds": 23,
       "runs": [
-        {
-          "controlMoved": 7.5,
-          "moves": [
-            [
-              298,
-              13.7
-            ],
-            [
-              464,
-              8.3
-            ],
-            [
-              304,
-              2.1
-            ],
-            [
-              459,
-              1.1
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 697,
-          "load": 3.2,
-          "fps": {
-            "median": 12,
-            "worst": 7,
-            "longestMs": 450,
-            "pressMs": 22,
-            "steps": 130,
-            "frames": 115,
-            "seconds": 9.3,
-            "calib": 1.13,
-            "load": 3.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 8.3,
-          "moves": [
-            [
-              298,
-              14.6
-            ],
-            [
-              464,
-              9.3
-            ],
-            [
-              304,
-              2.3
-            ],
-            [
-              459,
-              1.4
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 404,
-          "load": 3.4,
-          "fps": {
-            "median": 11,
-            "worst": 6,
-            "longestMs": 417,
-            "pressMs": 22,
-            "steps": 129,
-            "frames": 113,
-            "seconds": 9.8,
-            "calib": 1.13,
-            "load": 3.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
         {
           "controlMoved": 8.1,
           "moves": [
             [
               298,
-              14.4
+              14.3
             ],
             [
               464,
-              9.1
+              8.5
             ],
             [
               304,
-              2.3
+              2
             ],
             [
               459,
-              1.5
+              1.2
             ]
           ],
           "stays": [],
@@ -540,42 +579,86 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 359,
-          "load": 3.5,
+          "freezeMs": 573,
+          "load": 1.7,
           "fps": {
-            "median": 14,
-            "worst": 4,
-            "longestMs": 517,
-            "pressMs": 0,
-            "steps": 146,
-            "frames": 131,
-            "seconds": 10.2,
-            "calib": 1.13,
-            "load": 3.5,
+            "median": 12,
+            "worst": 8,
+            "longestMs": 400,
+            "pressMs": 30,
+            "steps": 126,
+            "frames": 105,
+            "seconds": 8.9,
+            "calib": 0.98,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
           "reason": null
+        },
+        {
+          "controlMoved": 6.9,
+          "moves": [
+            [
+              298,
+              13
+            ],
+            [
+              464,
+              8.5
+            ],
+            [
+              304,
+              1.9
+            ],
+            [
+              459,
+              0.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 311,
+          "load": 1.8,
+          "fps": {
+            "median": 13,
+            "worst": 9,
+            "longestMs": 400,
+            "pressMs": 29,
+            "steps": 135,
+            "frames": 111,
+            "seconds": 9,
+            "calib": 0.98,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p459)"
         }
       ]
     },
     {
       "function": 8,
       "model": "omr/42000-1 Grand Prix Racer.mpd",
-      "verdict": "plays",
-      "freezeMs": 310,
-      "load": 3.6,
+      "verdict": "does not play",
+      "reason": "after row 3, the control did not move",
+      "freezeMs": 267,
+      "load": 1.7,
       "fps": {
-        "median": 45,
-        "worst": 42,
+        "median": 56,
+        "worst": 53,
         "longestMs": 67,
-        "pressMs": 27,
-        "steps": 242,
-        "frames": 242,
+        "pressMs": 31,
+        "steps": 301,
+        "frames": 301,
         "seconds": 5.4,
-        "calib": 1.13,
-        "load": 3.5,
+        "calib": 0.98,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -583,25 +666,25 @@
       "seconds": 25,
       "runs": [
         {
-          "controlMoved": 178.4,
+          "controlMoved": 177.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 310,
-          "load": 3.6,
+          "freezeMs": 189,
+          "load": 1.9,
           "fps": {
-            "median": 45,
-            "worst": 42,
+            "median": 56,
+            "worst": 53,
             "longestMs": 67,
-            "pressMs": 27,
-            "steps": 242,
-            "frames": 242,
+            "pressMs": 31,
+            "steps": 301,
+            "frames": 301,
             "seconds": 5.4,
-            "calib": 1.13,
-            "load": 3.5,
+            "calib": 0.98,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -609,25 +692,25 @@
           "reason": null
         },
         {
-          "controlMoved": 178.8,
+          "controlMoved": 168.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 178,
-          "load": 3.6,
+          "freezeMs": 146,
+          "load": 1.8,
           "fps": {
-            "median": 45,
-            "worst": 42,
+            "median": 56,
+            "worst": 53,
             "longestMs": 67,
-            "pressMs": 27,
-            "steps": 240,
-            "frames": 240,
+            "pressMs": 30,
+            "steps": 299,
+            "frames": 299,
             "seconds": 5.4,
-            "calib": 1.13,
-            "load": 3.6,
+            "calib": 0.98,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -635,30 +718,32 @@
           "reason": null
         },
         {
-          "controlMoved": 172.1,
+          "controlMoved": 0,
           "moves": [],
           "stays": [],
-          "paused": 0,
+          "paused": 39.11,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 231,
-          "load": 3.6,
+          "notes": [
+            "p246, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 267,
+          "load": 1.7,
           "fps": {
-            "median": 40,
-            "worst": 32,
-            "longestMs": 300,
-            "pressMs": 0,
-            "steps": 226,
-            "frames": 226,
-            "seconds": 5.6,
-            "calib": 1.13,
-            "load": 3.6,
+            "median": 60,
+            "worst": 37,
+            "longestMs": 367,
+            "pressMs": 13,
+            "steps": 31,
+            "frames": 297,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 3, the control did not move"
         }
       ]
     }

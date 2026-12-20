@@ -1,25 +1,26 @@
 {
   "set": "42006-1",
-  "commit": "b08b6b578",
-  "date": "2026-12-19T00:34:54.080Z",
+  "commit": "11e0a0b28",
+  "date": "2026-12-20T04:23:39.167Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42006-1 Excavator.mpd",
-      "verdict": "plays",
-      "freezeMs": 267,
-      "load": 2.6,
+      "verdict": "does not play",
+      "reason": "after row 2, the control did not move",
+      "freezeMs": 227,
+      "load": 1.2,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
         "pressMs": 23,
-        "steps": 316,
-        "frames": 316,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1.03,
-        "load": 2.6,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,11 +28,11 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 170.7,
+          "controlMoved": 174.8,
           "moves": [
             [
               237,
-              170.7
+              174.8
             ]
           ],
           "stays": [],
@@ -39,18 +40,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 267,
-          "load": 2.6,
+          "freezeMs": 227,
+          "load": 1.2,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 31,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 38,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 2.6,
+            "calib": 0.97,
+            "load": 1.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -58,11 +59,11 @@
           "reason": null
         },
         {
-          "controlMoved": 176.3,
+          "controlMoved": 175.6,
           "moves": [
             [
               237,
-              176.3
+              175.6
             ]
           ],
           "stays": [],
@@ -70,18 +71,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 188,
-          "load": 2.6,
+          "freezeMs": 182,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
             "pressMs": 23,
-            "steps": 316,
-            "frames": 316,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 2.6,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -89,35 +90,37 @@
           "reason": null
         },
         {
-          "controlMoved": 172,
+          "controlMoved": 0,
           "moves": [
             [
               237,
-              172
+              0
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 97,
-          "load": 2.5,
+          "notes": [
+            "p240, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 76,
+          "load": 1.6,
           "fps": {
             "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 58,
-            "steps": 315,
-            "frames": 315,
+            "worst": 42,
+            "longestMs": 283,
+            "pressMs": 8,
+            "steps": 28,
+            "frames": 300,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 2.5,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 2, the control did not move"
         }
       ]
     },
@@ -125,18 +128,18 @@
       "function": 2,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 206,
-      "load": 3,
+      "freezeMs": 81,
+      "load": 1.8,
       "fps": {
         "median": 60,
-        "worst": 43,
-        "longestMs": 200,
-        "pressMs": 2,
-        "steps": 338,
-        "frames": 305,
-        "seconds": 5.4,
-        "calib": 1.03,
-        "load": 3,
+        "worst": 51,
+        "longestMs": 67,
+        "pressMs": 12,
+        "steps": 518,
+        "frames": 319,
+        "seconds": 5.5,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -144,19 +147,19 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 170.2,
+          "controlMoved": 173.7,
           "moves": [
             [
               206,
-              177.5
+              120.6
             ],
             [
               361,
-              20.3
+              21.6
             ],
             [
               389,
-              47.8
+              50.9
             ]
           ],
           "stays": [
@@ -169,18 +172,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 86,
-          "load": 2.6,
+          "freezeMs": 81,
+          "load": 1.8,
           "fps": {
             "median": 60,
-            "worst": 42,
-            "longestMs": 200,
-            "pressMs": 8,
-            "steps": 337,
-            "frames": 304,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 2.6,
+            "worst": 51,
+            "longestMs": 67,
+            "pressMs": 12,
+            "steps": 518,
+            "frames": 319,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -188,19 +191,19 @@
           "reason": null
         },
         {
-          "controlMoved": 167.9,
+          "controlMoved": 166,
           "moves": [
             [
               206,
-              174.5
+              143.8
             ],
             [
               361,
-              20.4
+              21.3
             ],
             [
               389,
-              47.9
+              50.1
             ]
           ],
           "stays": [
@@ -213,18 +216,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 206,
-          "load": 3,
+          "freezeMs": 79,
+          "load": 2.1,
           "fps": {
             "median": 60,
-            "worst": 43,
-            "longestMs": 200,
-            "pressMs": 2,
-            "steps": 338,
-            "frames": 305,
+            "worst": 51,
+            "longestMs": 67,
+            "pressMs": 11,
+            "steps": 504,
+            "frames": 315,
             "seconds": 5.4,
-            "calib": 1.03,
-            "load": 3,
+            "calib": 0.97,
+            "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -237,18 +240,18 @@
       "function": 3,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 321,
-      "load": 4.5,
+      "freezeMs": 105,
+      "load": 1.8,
       "fps": {
         "median": 60,
-        "worst": 54,
+        "worst": 55,
         "longestMs": 67,
-        "pressMs": 10,
-        "steps": 348,
-        "frames": 316,
-        "seconds": 5.4,
-        "calib": 1.03,
-        "load": 4.7,
+        "pressMs": 12,
+        "steps": 345,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -256,19 +259,19 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.5,
+          "controlMoved": 177.3,
           "moves": [
             [
               250,
-              161.6
+              179.9
             ],
             [
               458,
-              30.5
+              30.1
             ],
             [
               486,
-              20.1
+              19.9
             ]
           ],
           "stays": [
@@ -281,18 +284,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 82,
-          "load": 4.7,
+          "freezeMs": 81,
+          "load": 1.9,
           "fps": {
             "median": 60,
-            "worst": 54,
+            "worst": 55,
             "longestMs": 67,
-            "pressMs": 10,
-            "steps": 348,
-            "frames": 316,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 4.7,
+            "pressMs": 12,
+            "steps": 345,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -300,19 +303,19 @@
           "reason": null
         },
         {
-          "controlMoved": 170.2,
+          "controlMoved": 175.5,
           "moves": [
             [
               250,
-              157.2
+              167.6
             ],
             [
               458,
-              30.6
+              30.3
             ],
             [
               486,
-              20.2
+              20
             ]
           ],
           "stays": [
@@ -325,18 +328,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 321,
-          "load": 4.5,
+          "freezeMs": 105,
+          "load": 1.8,
           "fps": {
             "median": 60,
-            "worst": 54,
+            "worst": 55,
             "longestMs": 67,
-            "pressMs": 3,
-            "steps": 348,
-            "frames": 316,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 4.6,
+            "pressMs": 6,
+            "steps": 347,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -348,31 +351,32 @@
     {
       "function": 5,
       "model": "omr/42006-1 Excavator.mpd",
-      "verdict": "plays",
-      "freezeMs": 326,
-      "load": 4.3,
+      "verdict": "does not play",
+      "reason": "after row 2, the control did not move",
+      "freezeMs": 83,
+      "load": 1.7,
       "fps": {
-        "median": 35,
-        "worst": 28,
+        "median": 56,
+        "worst": 51,
         "longestMs": 83,
-        "pressMs": 52,
-        "steps": 827,
-        "frames": 197,
-        "seconds": 5.8,
-        "calib": 1.03,
-        "load": 4.3,
+        "pressMs": 55,
+        "steps": 926,
+        "frames": 308,
+        "seconds": 5.6,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 26,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 232.2,
+          "controlMoved": 230.5,
           "moves": [
             [
               316,
-              232.2
+              231
             ]
           ],
           "stays": [],
@@ -380,18 +384,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 326,
-          "load": 4.3,
+          "freezeMs": 83,
+          "load": 1.7,
           "fps": {
-            "median": 35,
-            "worst": 28,
+            "median": 56,
+            "worst": 49,
             "longestMs": 83,
-            "pressMs": 52,
-            "steps": 827,
-            "frames": 197,
-            "seconds": 5.8,
-            "calib": 1.03,
-            "load": 4.3,
+            "pressMs": 59,
+            "steps": 907,
+            "frames": 301,
+            "seconds": 5.5,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -399,11 +403,11 @@
           "reason": null
         },
         {
-          "controlMoved": 232.1,
+          "controlMoved": 230.8,
           "moves": [
             [
               316,
-              232.2
+              231.2
             ]
           ],
           "stays": [],
@@ -411,18 +415,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 70,
-          "load": 4.2,
+          "freezeMs": 74,
+          "load": 1.7,
           "fps": {
-            "median": 33,
-            "worst": 28,
-            "longestMs": 67,
-            "pressMs": 43,
-            "steps": 829,
-            "frames": 191,
-            "seconds": 5.9,
-            "calib": 1.03,
-            "load": 4.1,
+            "median": 56,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 55,
+            "steps": 926,
+            "frames": 308,
+            "seconds": 5.6,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -430,80 +434,83 @@
           "reason": null
         },
         {
-          "controlMoved": 232.1,
+          "controlMoved": 0,
           "moves": [
             [
               316,
-              232.2
+              0
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 86,
-          "load": 4,
+          "notes": [
+            "p240, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 74,
+          "load": 1.8,
           "fps": {
-            "median": 35,
-            "worst": 33,
+            "median": 60,
+            "worst": 54,
             "longestMs": 83,
-            "pressMs": 50,
-            "steps": 829,
-            "frames": 209,
-            "seconds": 5.9,
-            "calib": 1.03,
-            "load": 4,
+            "pressMs": 9,
+            "steps": 28,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 2, the control did not move"
         }
       ]
     },
     {
       "function": 6,
       "model": "omr/42006-1 Excavator.mpd",
-      "verdict": "plays",
-      "freezeMs": 88,
-      "load": 3.7,
+      "verdict": "does not play",
+      "reason": "after row 2, the control did not move",
+      "freezeMs": 81,
+      "load": 1.6,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 14,
-        "steps": 316,
-        "frames": 316,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 21,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1.03,
-        "load": 3.7,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 23,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 169.4,
+          "controlMoved": 175.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 88,
-          "load": 3.7,
+          "freezeMs": 81,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 15,
+            "pressMs": 21,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 3.7,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -511,25 +518,25 @@
           "reason": null
         },
         {
-          "controlMoved": 170.6,
+          "controlMoved": 175.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 78,
-          "load": 3.4,
+          "freezeMs": 73,
+          "load": 1.5,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 316,
-            "frames": 316,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 22,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 3.7,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -537,30 +544,32 @@
           "reason": null
         },
         {
-          "controlMoved": 172.1,
+          "controlMoved": 0,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 77,
-          "load": 3.4,
+          "notes": [
+            "p240, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 72,
+          "load": 1.4,
           "fps": {
             "median": 60,
-            "worst": 56,
-            "longestMs": 67,
-            "pressMs": 64,
-            "steps": 315,
-            "frames": 315,
+            "worst": 54,
+            "longestMs": 83,
+            "pressMs": 11,
+            "steps": 28,
+            "frames": 310,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 3.4,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 2, the control did not move"
         }
       ]
     }

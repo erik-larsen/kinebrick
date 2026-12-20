@@ -28,6 +28,15 @@
   },
   "waiting": [
     {
+      "id": "vite-7-3-8",
+      "kind": "Your word",
+      "title": "Update vite to 7.3.8 (a critical alert on GitHub)",
+      "what": "GitHub shows one open critical alert on the repository: vite, the development server the viewer runs on, in versions 7.0.0 up to 7.3.7, lets a development server that is open to the network run code sent to it. The project has 7.3.7; 7.3.8 mends it. Claude checked on 19 December: the alert is open, the installed version is 7.3.7, and the local viewers listen on this machine only (address ::1), so they are not open to the network now. The published site is built files and does not run vite. The update is a download of a package, which needs your word. Claude would make it after the gate now running ends (a change under a running viewer would spoil the gate), on preview with type check and full tests, and it goes to main with the next offer; say if you want it on main at once instead.",
+      "effect": "Closes the alert. The risk today is low, because no viewer is open to the network; it would matter if a viewer were ever started with a network address (for a phone on the LAN, for example).",
+      "reply": "\"Update vite\" or \"Leave it\"",
+      "since": "2026-12-19"
+    },
+    {
       "id": "lan-test-runners",
       "kind": "Your choice",
       "title": "Test runners: start the build",
@@ -81,10 +90,10 @@
     },
     {
       "id": "sessions-waiting",
-      "kind": "Your step",
-      "title": "The train session needs one message from you in its own window",
-      "what": "After the restart of 19 December the app holds the train session (\"Train track on preview-train\") stopped: Claude's message to it was refused twice with \"Target session was stopped and stays stopped until the user sends it a message\". Open that session in the sidebar and send it any short message, for example \"Resume; the orchestrator's order follows\". Then tell Claude here, and Claude sends it its order (merge preview down, tests, push, then the whole train check). The solver owner and the worker took Claude's messages and work again.",
-      "reply": "Send the train session a message, then say \"Train session is up\"",
+      "kind": "For your look",
+      "title": "Sessions with a prompt in their own window: none now",
+      "what": "When a session stops on a prompt that only you can answer in its own window (a permission question, for example), it is listed here with the session's name, since when, and what it asks. On 19 December, after the restart, the app held the train session stopped; you forked it, and the fork (\"Train track on preview-train (fork)\") is the train owner now and has Claude's order.",
+      "reply": "Nothing to answer",
       "since": "2026-12-19"
     }
   ],
@@ -1801,6 +1810,10 @@
     {
       "date": "2026-12-19",
       "what": "\"Resume all now\": after the restart for an OS update, the solver owner and the train owner work again from 17:40 Eastern on Saturday, with the worker. Usage was at 84% of the week for Fable; your rule still stops new tasks at 90% and shuts work down cleanly at 98%."
+    },
+    {
+      "date": "2026-12-19",
+      "what": "You forked the train session, which the app held stopped after the restart. The fork is the train owner now: it works on preview-train in the old folder, merges preview down tonight, and has the machine for the whole train check when gate 754's runs end on Sunday morning."
     }
   ]
 }

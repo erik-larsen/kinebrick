@@ -1,53 +1,54 @@
 {
   "set": "42069-1",
-  "commit": "b08b6b578",
-  "date": "2026-12-19T01:44:41.512Z",
+  "commit": "11e0a0b28",
+  "date": "2026-12-20T05:32:00.760Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42069-1 Extreme Adventure.mpd",
-      "verdict": "plays",
-      "freezeMs": 1616,
-      "load": 3,
+      "verdict": "does not play",
+      "reason": "after row 6, the control did not move",
+      "freezeMs": 1530,
+      "load": 1,
       "fps": {
-        "median": 16,
-        "worst": 2,
-        "longestMs": 1050,
-        "pressMs": 75,
-        "steps": 241,
-        "frames": 233,
-        "seconds": 15.3,
-        "calib": 1.12,
-        "load": 3.2,
+        "median": 14,
+        "worst": 6,
+        "longestMs": 583,
+        "pressMs": 78,
+        "steps": 390,
+        "frames": 181,
+        "seconds": 13.2,
+        "calib": 0.98,
+        "load": 1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 59,
+      "seconds": 43,
       "runs": [
         {
-          "controlMoved": 107.5,
+          "controlMoved": 100,
           "moves": [
             [
               4,
-              107
+              99.5
             ],
             [
               1894,
-              106.5
+              98.9
             ],
             [
               1879,
-              25.5
+              25.6
             ],
             [
               1780,
-              18.5
-            ],
-            [
-              1815,
               18.7
+            ],
+            [
+              1815,
+              17.7
             ]
           ],
           "stays": [
@@ -60,18 +61,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1616,
-          "load": 3,
+          "freezeMs": 1530,
+          "load": 1,
           "fps": {
-            "median": 12,
+            "median": 15,
             "worst": 0,
-            "longestMs": 1617,
-            "pressMs": 111,
-            "steps": 207,
-            "frames": 223,
-            "seconds": 16.3,
-            "calib": 1.12,
-            "load": 3,
+            "longestMs": 1533,
+            "pressMs": 88,
+            "steps": 327,
+            "frames": 175,
+            "seconds": 14.1,
+            "calib": 0.98,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -79,15 +80,15 @@
           "reason": null
         },
         {
-          "controlMoved": 102.8,
+          "controlMoved": 100.3,
           "moves": [
             [
               4,
-              102.3
+              99.8
             ],
             [
               1894,
-              106.4
+              98.2
             ],
             [
               1879,
@@ -95,11 +96,11 @@
             ],
             [
               1780,
-              18.4
+              17.8
             ],
             [
               1815,
-              18.6
+              18.5
             ]
           ],
           "stays": [
@@ -112,18 +113,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1051,
-          "load": 3.2,
+          "freezeMs": 584,
+          "load": 1.1,
           "fps": {
-            "median": 16,
-            "worst": 2,
-            "longestMs": 1050,
-            "pressMs": 75,
-            "steps": 241,
-            "frames": 233,
-            "seconds": 15.3,
-            "calib": 1.12,
-            "load": 3.2,
+            "median": 14,
+            "worst": 6,
+            "longestMs": 583,
+            "pressMs": 78,
+            "steps": 390,
+            "frames": 181,
+            "seconds": 13.2,
+            "calib": 0.98,
+            "load": 1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -131,27 +132,27 @@
           "reason": null
         },
         {
-          "controlMoved": 98.2,
+          "controlMoved": 0,
           "moves": [
             [
               4,
-              99.6
+              0
             ],
             [
               1894,
-              97.6
+              0
             ],
             [
               1879,
-              25.5
+              0
             ],
             [
               1780,
-              18.6
+              0
             ],
             [
               1815,
-              18.3
+              0
             ]
           ],
           "stays": [
@@ -161,45 +162,46 @@
             ]
           ],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "freezeMs": 1291,
-          "load": 3.1,
+          "freezeMs": 760,
+          "load": 1,
           "fps": {
-            "median": 12,
-            "worst": 1,
-            "longestMs": 1300,
-            "pressMs": 0,
-            "steps": 229,
-            "frames": 231,
-            "seconds": 17.9,
-            "calib": 1.12,
-            "load": 3.1,
+            "median": 60,
+            "worst": 47,
+            "longestMs": 233,
+            "pressMs": 82,
+            "steps": 2,
+            "frames": 313,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 6, the control did not move"
         }
       ]
     },
     {
       "function": 2,
       "model": "omr/42069-1 Extreme Adventure.mpd",
-      "verdict": "plays",
-      "freezeMs": 387,
-      "load": 2.9,
+      "verdict": "does not play",
+      "reason": "after row 6, the control did not move",
+      "freezeMs": 615,
+      "load": 1.1,
       "fps": {
-        "median": 57,
-        "worst": 20,
-        "longestMs": 450,
-        "pressMs": 64,
-        "steps": 314,
-        "frames": 312,
-        "seconds": 6.5,
-        "calib": 1.12,
-        "load": 3,
+        "median": 52,
+        "worst": 33,
+        "longestMs": 350,
+        "pressMs": 69,
+        "steps": 641,
+        "frames": 328,
+        "seconds": 7,
+        "calib": 0.98,
+        "load": 1.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -207,27 +209,27 @@
       "seconds": 29,
       "runs": [
         {
-          "controlMoved": 172.1,
+          "controlMoved": 164.8,
           "moves": [
             [
               531,
-              177.8
+              162.9
             ],
             [
               534,
-              176.5
+              170
             ],
             [
               299,
-              176.5
+              176.6
             ],
             [
               316,
-              179.4
+              176.3
             ],
             [
               317,
-              90
+              85.9
             ]
           ],
           "stays": [
@@ -240,18 +242,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 376,
-          "load": 3,
+          "freezeMs": 295,
+          "load": 1.2,
           "fps": {
-            "median": 57,
-            "worst": 20,
-            "longestMs": 450,
-            "pressMs": 64,
-            "steps": 314,
-            "frames": 312,
-            "seconds": 6.5,
-            "calib": 1.12,
-            "load": 3,
+            "median": 52,
+            "worst": 23,
+            "longestMs": 333,
+            "pressMs": 70,
+            "steps": 643,
+            "frames": 328,
+            "seconds": 7.1,
+            "calib": 0.98,
+            "load": 1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -259,27 +261,27 @@
           "reason": null
         },
         {
-          "controlMoved": 172.9,
+          "controlMoved": 163.1,
           "moves": [
             [
               531,
-              172.9
+              169.9
             ],
             [
               534,
-              174.9
+              176.7
             ],
             [
               299,
-              179.5
+              176.6
             ],
             [
               316,
-              179.5
+              169.9
             ],
             [
               317,
-              90
+              88.1
             ]
           ],
           "stays": [
@@ -292,18 +294,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 376,
-          "load": 2.9,
+          "freezeMs": 615,
+          "load": 1.1,
           "fps": {
-            "median": 56,
-            "worst": 20,
-            "longestMs": 433,
-            "pressMs": 65,
-            "steps": 311,
-            "frames": 309,
-            "seconds": 6.4,
-            "calib": 1.12,
-            "load": 2.9,
+            "median": 52,
+            "worst": 33,
+            "longestMs": 350,
+            "pressMs": 69,
+            "steps": 641,
+            "frames": 328,
+            "seconds": 7,
+            "calib": 0.98,
+            "load": 1.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -311,27 +313,27 @@
           "reason": null
         },
         {
-          "controlMoved": 172.1,
+          "controlMoved": 0,
           "moves": [
             [
               531,
-              172.1
+              0
             ],
             [
               534,
-              172.6
+              0
             ],
             [
               299,
-              172.6
+              0
             ],
             [
               316,
-              172.6
+              0
             ],
             [
               317,
-              90
+              0
             ]
           ],
           "stays": [
@@ -341,45 +343,46 @@
             ]
           ],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "freezeMs": 387,
-          "load": 2.9,
+          "freezeMs": 558,
+          "load": 1.3,
           "fps": {
-            "median": 56,
-            "worst": 17,
-            "longestMs": 417,
-            "pressMs": 0,
-            "steps": 337,
-            "frames": 335,
-            "seconds": 6.8,
-            "calib": 1.12,
-            "load": 2.9,
+            "median": 60,
+            "worst": 48,
+            "longestMs": 217,
+            "pressMs": 75,
+            "steps": 2,
+            "frames": 313,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 6, the control did not move"
         }
       ]
     },
     {
       "function": 4,
       "model": "omr/42069-1 Extreme Adventure.mpd",
-      "verdict": "plays",
-      "freezeMs": 754,
-      "load": 2.9,
+      "verdict": "does not play",
+      "reason": "after row 6, the control did not move",
+      "freezeMs": 957,
+      "load": 1.4,
       "fps": {
-        "median": 39,
-        "worst": 15,
-        "longestMs": 800,
-        "pressMs": 83,
-        "steps": 329,
-        "frames": 325,
-        "seconds": 8.6,
-        "calib": 1.12,
-        "load": 3.1,
+        "median": 25,
+        "worst": 17,
+        "longestMs": 333,
+        "pressMs": 69,
+        "steps": 698,
+        "frames": 236,
+        "seconds": 10.1,
+        "calib": 0.98,
+        "load": 1.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -387,15 +390,15 @@
       "seconds": 37,
       "runs": [
         {
-          "controlMoved": 160.7,
+          "controlMoved": 179.1,
           "moves": [
             [
               579,
-              157
+              109.9
             ],
             [
               567,
-              128.2
+              157.5
             ],
             [
               566,
@@ -407,11 +410,11 @@
             ],
             [
               1215,
-              22.3
+              22.1
             ],
             [
               2289,
-              38.7
+              37.4
             ]
           ],
           "stays": [
@@ -424,18 +427,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 716,
-          "load": 3.1,
+          "freezeMs": 475,
+          "load": 1.3,
           "fps": {
-            "median": 39,
+            "median": 21,
             "worst": 15,
-            "longestMs": 800,
-            "pressMs": 83,
-            "steps": 329,
-            "frames": 325,
-            "seconds": 8.6,
-            "calib": 1.12,
-            "load": 3.1,
+            "longestMs": 483,
+            "pressMs": 68,
+            "steps": 698,
+            "frames": 237,
+            "seconds": 10.7,
+            "calib": 0.98,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -443,15 +446,15 @@
           "reason": null
         },
         {
-          "controlMoved": 178.5,
+          "controlMoved": 179.4,
           "moves": [
             [
               579,
-              169.8
+              85.8
             ],
             [
               567,
-              176.3
+              168.7
             ],
             [
               566,
@@ -459,15 +462,15 @@
             ],
             [
               1214,
-              22.4
+              22.1
             ],
             [
               1215,
-              22.3
+              21.8
             ],
             [
               2289,
-              38.7
+              36.9
             ]
           ],
           "stays": [
@@ -480,18 +483,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 680,
-          "load": 2.9,
+          "freezeMs": 937,
+          "load": 1.5,
           "fps": {
-            "median": 44,
-            "worst": 13,
-            "longestMs": 700,
-            "pressMs": 73,
-            "steps": 330,
-            "frames": 326,
-            "seconds": 9.2,
-            "calib": 1.12,
-            "load": 3,
+            "median": 25,
+            "worst": 17,
+            "longestMs": 333,
+            "pressMs": 69,
+            "steps": 698,
+            "frames": 236,
+            "seconds": 10.1,
+            "calib": 0.98,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -499,31 +502,31 @@
           "reason": null
         },
         {
-          "controlMoved": 164.1,
+          "controlMoved": 0,
           "moves": [
             [
               579,
-              162.1
+              0
             ],
             [
               567,
-              145.8
+              0
             ],
             [
               566,
-              14.7
+              0
             ],
             [
               1214,
-              22.4
+              0
             ],
             [
               1215,
-              22.4
+              0
             ],
             [
               2289,
-              38.8
+              0
             ]
           ],
           "stays": [
@@ -533,26 +536,26 @@
             ]
           ],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
           "notes": [],
-          "freezeMs": 754,
-          "load": 2.9,
+          "freezeMs": 957,
+          "load": 1.4,
           "fps": {
-            "median": 38,
-            "worst": 8,
-            "longestMs": 850,
-            "pressMs": 0,
-            "steps": 327,
-            "frames": 323,
-            "seconds": 9.2,
-            "calib": 1.12,
-            "load": 2.9,
+            "median": 60,
+            "worst": 46,
+            "longestMs": 250,
+            "pressMs": 88,
+            "steps": 2,
+            "frames": 313,
+            "seconds": 5.5,
+            "calib": 0.98,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 6, the control did not move"
         }
       ]
     },
@@ -560,38 +563,38 @@
       "function": 5,
       "model": "omr/42069-1 Extreme Adventure.mpd",
       "verdict": "plays",
-      "freezeMs": 647,
-      "load": 2.7,
+      "freezeMs": 540,
+      "load": 1.2,
       "fps": {
-        "median": 16,
-        "worst": 11,
-        "longestMs": 400,
-        "pressMs": 97,
-        "steps": 134,
-        "frames": 134,
-        "seconds": 8.7,
-        "calib": 1.12,
-        "load": 2.8,
+        "median": 13,
+        "worst": 8,
+        "longestMs": 383,
+        "pressMs": 111,
+        "steps": 119,
+        "frames": 119,
+        "seconds": 9.5,
+        "calib": 0.98,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 24,
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 160,
+          "controlMoved": 174.5,
           "moves": [
             [
               1333,
-              179.8
+              178.8
             ],
             [
               146,
-              174
+              179.2
             ],
             [
               162,
-              17.8
+              10.1
             ]
           ],
           "stays": [],
@@ -599,18 +602,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 647,
-          "load": 2.7,
+          "freezeMs": 415,
+          "load": 1.4,
           "fps": {
-            "median": 16,
-            "worst": 11,
-            "longestMs": 400,
-            "pressMs": 97,
-            "steps": 134,
-            "frames": 134,
-            "seconds": 8.7,
-            "calib": 1.12,
-            "load": 2.8,
+            "median": 13,
+            "worst": 8,
+            "longestMs": 383,
+            "pressMs": 111,
+            "steps": 119,
+            "frames": 119,
+            "seconds": 9.5,
+            "calib": 0.98,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -618,19 +621,19 @@
           "reason": null
         },
         {
-          "controlMoved": 175,
+          "controlMoved": 163,
           "moves": [
             [
               1333,
-              163.4
+              179.8
             ],
             [
               146,
-              178.8
+              177.8
             ],
             [
               162,
-              18.4
+              12.9
             ]
           ],
           "stays": [],
@@ -638,18 +641,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 487,
-          "load": 2.7,
+          "freezeMs": 540,
+          "load": 1.2,
           "fps": {
-            "median": 15,
-            "worst": 11,
-            "longestMs": 417,
-            "pressMs": 103,
-            "steps": 125,
-            "frames": 125,
-            "seconds": 8.5,
-            "calib": 1.12,
-            "load": 2.7,
+            "median": 12,
+            "worst": 8,
+            "longestMs": 400,
+            "pressMs": 113,
+            "steps": 112,
+            "frames": 112,
+            "seconds": 9.5,
+            "calib": 0.98,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -662,23 +665,23 @@
       "function": 6,
       "model": "omr/42069-1 Extreme Adventure.mpd",
       "verdict": "plays",
-      "freezeMs": 1282,
-      "load": 2.4,
+      "freezeMs": 991,
+      "load": 1.4,
       "fps": {
-        "median": 37,
-        "worst": 34,
-        "longestMs": 233,
-        "pressMs": 68,
-        "steps": 243,
-        "frames": 233,
+        "median": 42,
+        "worst": 37,
+        "longestMs": 183,
+        "pressMs": 66,
+        "steps": 425,
+        "frames": 255,
         "seconds": 5.9,
-        "calib": 1.12,
-        "load": 2.5,
+        "calib": 0.98,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 19,
+      "seconds": 20,
       "runs": [
         {
           "controlMoved": 57.6,
@@ -688,18 +691,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1282,
-          "load": 2.4,
+          "freezeMs": 991,
+          "load": 1.4,
           "fps": {
-            "median": 41,
-            "worst": 31,
-            "longestMs": 233,
-            "pressMs": 62,
-            "steps": 239,
-            "frames": 230,
-            "seconds": 5.7,
-            "calib": 1.12,
-            "load": 2.6,
+            "median": 42,
+            "worst": 37,
+            "longestMs": 183,
+            "pressMs": 66,
+            "steps": 425,
+            "frames": 255,
+            "seconds": 5.9,
+            "calib": 0.98,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -714,18 +717,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1108,
-          "load": 2.5,
+          "freezeMs": 842,
+          "load": 1.4,
           "fps": {
-            "median": 37,
-            "worst": 34,
-            "longestMs": 233,
-            "pressMs": 68,
-            "steps": 243,
-            "frames": 233,
-            "seconds": 5.9,
-            "calib": 1.12,
-            "load": 2.5,
+            "median": 44,
+            "worst": 29,
+            "longestMs": 167,
+            "pressMs": 67,
+            "steps": 441,
+            "frames": 257,
+            "seconds": 6.4,
+            "calib": 0.98,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -739,22 +742,22 @@
       "model": "omr/42069-1 Extreme Adventure.mpd",
       "verdict": "plays",
       "freezeMs": 1814,
-      "load": 2.6,
+      "load": 1.4,
       "fps": {
-        "median": 35,
-        "worst": 1,
-        "longestMs": 1100,
-        "pressMs": 952,
-        "steps": 225,
-        "frames": 216,
-        "seconds": 7.1,
-        "calib": 1.12,
-        "load": 2.6,
+        "median": 38,
+        "worst": 8,
+        "longestMs": 850,
+        "pressMs": 771,
+        "steps": 468,
+        "frames": 266,
+        "seconds": 7.5,
+        "calib": 0.98,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 33,
+      "seconds": 34,
       "runs": [
         {
           "controlMoved": 100.1,
@@ -764,18 +767,44 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 952,
-          "load": 2.6,
+          "freezeMs": 771,
+          "load": 1.5,
           "fps": {
-            "median": 35,
-            "worst": 1,
-            "longestMs": 1100,
-            "pressMs": 952,
-            "steps": 225,
-            "frames": 216,
-            "seconds": 7.1,
-            "calib": 1.12,
-            "load": 2.6,
+            "median": 38,
+            "worst": 8,
+            "longestMs": 850,
+            "pressMs": 771,
+            "steps": 468,
+            "frames": 266,
+            "seconds": 7.5,
+            "calib": 0.98,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 100,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1814,
+          "load": 1.4,
+          "fps": {
+            "median": 41,
+            "worst": 8,
+            "longestMs": 867,
+            "pressMs": 777,
+            "steps": 436,
+            "frames": 257,
+            "seconds": 6.9,
+            "calib": 0.98,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -790,44 +819,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1814,
-          "load": 2.6,
+          "freezeMs": 1139,
+          "load": 1.4,
           "fps": {
             "median": 38,
-            "worst": 1,
-            "longestMs": 1117,
-            "pressMs": 955,
-            "steps": 235,
-            "frames": 225,
-            "seconds": 6.9,
-            "calib": 1.12,
-            "load": 2.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 98.7,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 1240,
-          "load": 3.2,
-          "fps": {
-            "median": 25,
-            "worst": 1,
-            "longestMs": 1367,
-            "pressMs": 0,
-            "steps": 209,
-            "frames": 200,
-            "seconds": 7,
-            "calib": 1.12,
-            "load": 3.3,
+            "worst": 8,
+            "longestMs": 867,
+            "pressMs": 790,
+            "steps": 433,
+            "frames": 257,
+            "seconds": 7.6,
+            "calib": 0.98,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
