@@ -1,0 +1,428 @@
+{
+  "set": "6399-1",
+  "commit": "80686b41e",
+  "date": "2026-12-20T18:01:20.740Z",
+  "load": 2.9,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 32,
+  "functions": [
+    {
+      "function": 6,
+      "does": "One long side wall of each of the train's two cars swings up on its hinges, to open the car, and closes again",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 58.7,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 113,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 0.97,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 10,
+      "msNextCall": 2,
+      "msPerStep": 3,
+      "time": {
+        "open": 4,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 4,
+        "B": 21
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p23 3460",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 111,
+              "seen": true,
+              "said": [
+                "6 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                162,
+                163,
+                164,
+                167,
+                168,
+                169
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              65,
+              71,
+              74,
+              75,
+              162,
+              163,
+              164,
+              167,
+              168,
+              169
+            ]
+          },
+          "asked": 0.115,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": 0.115,
+          "ms": 16,
+          "msOneCall": 10,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {
+            "p23 3460 against p0 2687": [
+              13.02,
+              6.59
+            ],
+            "p111 3666 against p84 2687": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p23 3460",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 111,
+              "seen": true,
+              "said": [
+                "6 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                162,
+                163,
+                164,
+                167,
+                168,
+                169
+              ]
+            }
+          ],
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              65,
+              71,
+              74,
+              75,
+              162,
+              163,
+              164,
+              167,
+              168,
+              169
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 28,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p23 3460 against p0 2687": [
+              169.83,
+              85.94
+            ],
+            "p111 3666 against p84 2687": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p111 3666",
+          "way": 1,
+          "shiftOthers": [
+            {
+              "part": 23,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                65,
+                71,
+                74,
+                75,
+                162,
+                163,
+                164,
+                167,
+                168,
+                169
+              ]
+            }
+          ],
+          "pinsAsked": [
+            170
+          ],
+          "asked": 0.095,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": 0.095,
+          "ms": 3,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p23 3460 against p0 2687": [
+              0,
+              0
+            ],
+            "p111 3666 against p84 2687": [
+              10.76,
+              5.44
+            ]
+          }
+        },
+        {
+          "control": "p111 3666",
+          "way": -1,
+          "shiftOthers": [
+            {
+              "part": 23,
+              "seen": true,
+              "said": [
+                "No friction pins hold this part: drag it"
+              ],
+              "freed": [
+                65,
+                71,
+                74,
+                75,
+                162,
+                163,
+                164,
+                167,
+                168,
+                169
+              ]
+            }
+          ],
+          "pinsAsked": [
+            170
+          ],
+          "asked": 1.135,
+          "past": {
+            "asked": 0.035,
+            "went": 0.035
+          },
+          "went": -1.135,
+          "ms": 17,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p23 3460 against p0 2687": [
+              0,
+              0
+            ],
+            "p111 3666 against p84 2687": [
+              128.5,
+              65.03
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p23 3460",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.8,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 128,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 111,
+              "seen": true,
+              "said": [
+                "6 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                162,
+                163,
+                164,
+                167,
+                168,
+                169
+              ]
+            }
+          ],
+          "shift": [
+            "4 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 14.187
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 14.187
+            }
+          ],
+          "controlWent": [
+            153.42,
+            85.3
+          ],
+          "moved": [
+            "p23 3460 against p0 2687"
+          ],
+          "went": {
+            "p23 3460 against p0 2687": [
+              153.42,
+              85.3
+            ],
+            "p111 3666 against p84 2687": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "10/51"
+          ]
+        },
+        {
+          "control": "p111 3666",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 58.7,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 113,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.97,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shiftOthers": [
+            {
+              "part": 23,
+              "seen": true,
+              "said": [
+                "4 friction pins that held it can now turn: drag it again"
+              ],
+              "freed": [
+                65,
+                71,
+                74,
+                75
+              ]
+            }
+          ],
+          "shift": [
+            "6 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 17.612
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 17.612
+            }
+          ],
+          "controlWent": [
+            124.67,
+            66.81
+          ],
+          "moved": [
+            "p111 3666 against p84 2687"
+          ],
+          "went": {
+            "p23 3460 against p0 2687": [
+              0,
+              0
+            ],
+            "p111 3666 against p84 2687": [
+              124.67,
+              66.81
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "111/407",
+            "84/111"
+          ]
+        }
+      ],
+      "seconds": 30
+    }
+  ],
+  "roll": null
+}

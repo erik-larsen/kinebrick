@@ -114,13 +114,13 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "05e841122",
+    "commit": "80686b41e",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 8,
+    "seconds": 9,
     "counts": {
-      "works": 6,
-      "partly": 1
+      "works": 7,
+      "partly": 2
     },
     "loose": [
       "p117 4315",
@@ -469,15 +469,232 @@
           ]
         ],
         "seconds": 0.1
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "still": [
+          "p140 2873 against p139 4315"
+        ],
+        "rates": [
+          {
+            "p118 2873 against p117 4315": [
+              1,
+              24.3
+            ],
+            "p140 2873 against p139 4315": [
+              0,
+              0
+            ]
+          },
+          {}
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          []
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          []
+        ],
+        "why": [
+          "p140 2873 has no joint to work"
+        ],
+        "freed": 2,
+        "movedBy": [
+          [
+            "p118 2873 against p117 4315"
+          ],
+          []
+        ],
+        "judged": [
+          0,
+          0
+        ],
+        "cause": "loose-part",
+        "detail": "p118 2873",
+        "freedFor": [
+          {
+            "pin": "p117 4315",
+            "for": "p118 2873"
+          },
+          {
+            "pin": "p118 2873",
+            "for": "p118 2873"
+          }
+        ],
+        "seconds": 1
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -0.08
+          ],
+          [
+            1.5,
+            -0.08
+          ]
+        ],
+        "rates": [
+          {
+            "p115 2923 against p114 4531": [
+              1,
+              30.1
+            ],
+            "p154 2923 against p153 4531": [
+              0,
+              0
+            ]
+          },
+          {
+            "p115 2923 against p114 4531": [
+              0,
+              0
+            ],
+            "p154 2923 against p153 4531": [
+              1,
+              30.1
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ],
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "freed": 4,
+        "movedBy": [
+          [
+            "p115 2923 against p114 4531"
+          ],
+          [
+            "p154 2923 against p153 4531"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            -1,
+            116,
+            130,
+            0.08,
+            0.08
+          ],
+          [
+            1,
+            -1,
+            130,
+            155,
+            0.08,
+            0.08
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p114 4531",
+            "for": "p115 2923"
+          },
+          {
+            "pin": "p115 2923",
+            "for": "p115 2923"
+          },
+          {
+            "pin": "p153 4531",
+            "for": "p154 2923 against p153 4531"
+          },
+          {
+            "pin": "p154 2923",
+            "for": "p154 2923 against p153 4531"
+          }
+        ],
+        "seconds": 0.4
       }
     ],
-    "peak": 452,
+    "peak": 558,
     "replay": {
       "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6cbd46dc15a14cce88ceebcecabdf66620c134b5687480fa3dbb3329d30c7c30"
+      "readings": "176f3dc142d5885b04cd79d56825f2fbc5cb2fb9cce91e0db70dc8f33c82a444"
     }
   }
 }
