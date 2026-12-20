@@ -23,7 +23,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
-import { carBody } from './track.ts';
+import { carBodies, carBody } from './track.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, STUD, UP } from './constraints/equations.ts';
@@ -1554,6 +1554,10 @@ export class Kinematics {
   // body, the 8258 Crane Truck's outrigger had its 7L beam as the root and the bent beam that
   // slides in the chassis hanging from it by a hinge, so a drag of the bent beam spun it on
   // the hinge.
+  // On a train layout, of several, a car's own body first (see carBodies in track.ts): the 7817's
+  // crane, 1,004 parts of which 942 are its rope's segments, was the root of its car, the wagon
+  // hanging from it by the turntable, so a press on the crane could not turn it there but pushed the
+  // whole car, and left the hook behind (2026-12-20).
   private buildTree() {
     this.parentJoint = new Array(this.bodyCount).fill(-1);
     const visited = new Array(this.bodyCount).fill(false);
@@ -1585,6 +1589,8 @@ export class Kinematics {
       return [...held];
     };
     const main = (bodies: number[]) => bodies.reduce((best, b) => (this.mech.bodies[b].parts.length > this.mech.bodies[best].parts.length || (this.mech.bodies[b].parts.length === this.mech.bodies[best].parts.length && b < best) ? b : best));
+    const own = new Set(this.mech.track ? carBodies(this.mech).values() : []);
+    const mainOf = (bodies: number[]) => main(bodies.some((b) => own.has(b)) ? bodies.filter((b) => own.has(b)) : bodies);
     if (this.bodyCount > 0) grow(0);
     // Each further model's tree starts at its frame (see frames), as the main model's does.
     for (const f of this.frames) if (!visited[f]) grow(f);
@@ -1598,7 +1604,7 @@ export class Kinematics {
       // Racer's steering knob, a gear on a pin, turns on the pin).
       const geared = new Set(this.mech.gears.map((g) => g.body));
       const plain = left.filter((b) => !geared.has(b));
-      grow(main(slides.length ? slides : balls.length ? balls : plain.length ? plain : left));
+      grow(mainOf(slides.length ? slides : balls.length ? balls : plain.length ? plain : left));
     }
     for (const root of this.rootPoses.keys()) {
       this.rootColumn.set(root, this.columns);
