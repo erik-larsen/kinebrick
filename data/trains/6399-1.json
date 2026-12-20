@@ -37,6 +37,21 @@
         "kind": "stop",
         "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
         "control": "p603 2774c01"
+      },
+      {
+        "does": "One long side wall of each of the train's two cars swings up on its hinges, to open the car, and closes again",
+        "mechanisms": [
+          "hinge: car sides"
+        ],
+        "source": "scans: page 4 (https://lego.brickinstructions.com/instructions/06000/6399/004.jpg, step 9: the first car closed with its wall), page 8 (https://lego.brickinstructions.com/instructions/06000/6399/008.jpg, steps 1 to 5: the second car's wall with its windows), page 9 (https://lego.brickinstructions.com/instructions/06000/6399/009.jpg, the second car drawn with its wall swung open)",
+        "control": [
+          "p23 3460",
+          "p111 3666"
+        ],
+        "moves": [
+          "p23 3460 against p0 2687",
+          "p111 3666 against p84 2687"
+        ]
       }
     ],
     "offLine": 0
