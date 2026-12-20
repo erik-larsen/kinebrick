@@ -37,6 +37,32 @@
         "kind": "stop",
         "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
         "control": "p443 2774c01"
+      },
+      {
+        "does": "Each side of the train's front car swings up on its hinges, to open the car, and closes again",
+        "mechanisms": [
+          "hinge: car sides"
+        ],
+        "source": "scans: page 6 (https://lego.brickinstructions.com/instructions/06000/6990/006.jpg, step 10: the car drawn with its sides open)",
+        "control": [
+          "p773 3938",
+          "p782 3938"
+        ],
+        "moves": [
+          "p773 3938 against p691 3937",
+          "p782 3938 against p693 3937"
+        ]
+      },
+      {
+        "does": "The station's front dome swings open on its hinge and closes again",
+        "mechanisms": [
+          "hinge: dome"
+        ],
+        "source": "scans: page 22 (https://lego.brickinstructions.com/instructions/06000/6990/022.jpg, steps 1 to 4 and 8: the dome on its hinge), page 24 (https://lego.brickinstructions.com/instructions/06000/6990/024.jpg, step 11: the domes closed)",
+        "control": "p407 2430",
+        "moves": [
+          "p407 2430 against p391 2429"
+        ]
       }
     ],
     "offLine": 2.1
