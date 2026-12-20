@@ -181,7 +181,8 @@ const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85
 const commit = process.env.KB_SWEEP_COMMIT || execSync('git rev-parse --short HEAD').toString().trim();
 process.env.KB_SWEEP_COMMIT = commit;
 // A set's record; a train layout's in data/trains (gap 8 of decision 451: its functions of no train kind).
-const setFile = (set: string) => (existsSync(`data/sets/${set}.json`) ? `data/sets/${set}.json` : `data/trains/${set}.json`);
+// (First, where there are both: the 10001's in data/sets is an old one with no functions.)
+const setFile = (set: string) => (existsSync(`data/trains/${set}.json`) ? `data/trains/${set}.json` : `data/sets/${set}.json`);
 // The viewers a function opened for itself (not part A's kept ones), closed by sweepSet if the
 // function fails: a part B viewer left open kept its process from ending (the 42037's function 4,
 // whose process then stood idle until the hung-task check found it).
@@ -264,7 +265,7 @@ if (args[0] === '--judge') {
   // How many sets at a time: 3 unless --jobs says (decision 389's step 9). More finish sooner where
   // the machine has room, but each browser's times and waits then share it.
   const jobs = Math.max(1, jobsAt >= 0 ? Number(args[jobsAt + 1]) : 3);
-  const all = readdirSync('data/sets').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+  const all = readdirSync('data/sets').filter((f) => f.endsWith('.json') && !existsSync(`data/trains/${f}`)).map((f) => f.replace(/\.json$/, ''));
   // A set named must be swept or said not to be (20 December 2026: three train layouts named were left
   // out, the run said "0 sets to sweep" and ended well). Named, a train layout is swept as a set is;
   // with none named, or with --then-all, the rest are the Technic sets alone, as before.
