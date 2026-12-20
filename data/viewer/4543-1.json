@@ -1,0 +1,175 @@
+{
+  "set": "4543-1",
+  "commit": "56f3a2a6c",
+  "date": "2026-12-20T17:07:44.295Z",
+  "load": 1.6,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 14,
+  "functions": [
+    {
+      "function": 6,
+      "does": "The trailer's skip tips on its hinges",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 13,
+        "steps": 143,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 12,
+      "msNextCall": 2,
+      "msPerStep": 20,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 1,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p180 2512",
+          "way": 1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              174,
+              175,
+              176,
+              177
+            ]
+          },
+          "asked": 0.07,
+          "went": 0.066,
+          "ms": 30,
+          "msOneCall": 12,
+          "msNextCall": 2,
+          "stops": [],
+          "passed": [
+            "171/180"
+          ],
+          "moved": {
+            "p180 2512 against p174 4531": [
+              2.12,
+              3.76
+            ]
+          }
+        },
+        {
+          "control": "p180 2512",
+          "way": -1,
+          "shift": {
+            "seen": true,
+            "said": [
+              "4 friction pins that held it can now turn: drag it again"
+            ],
+            "freed": [
+              174,
+              175,
+              176,
+              177
+            ]
+          },
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 18,
+          "msOneCall": 1,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p180 2512 against p174 4531": [
+              48.43,
+              85.94
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p180 2512",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 143,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 0.98,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [
+            "4 friction pins that held it can now turn: drag it again"
+          ],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 8.404
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 8.404
+            }
+          ],
+          "controlWent": [
+            52.53,
+            108.67
+          ],
+          "moved": [
+            "p180 2512 against p174 4531"
+          ],
+          "went": {
+            "p180 2512 against p174 4531": [
+              52.53,
+              108.67
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "171/180"
+          ]
+        }
+      ],
+      "seconds": 13
+    }
+  ],
+  "roll": null
+}

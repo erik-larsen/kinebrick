@@ -69,12 +69,13 @@
     "offLine": 1.3
   },
   "generated": {
-    "commit": "ba81b217e",
+    "commit": "56f3a2a6c",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 10,
+    "seconds": 13,
     "counts": {
-      "works": 3
+      "works": 4,
+      "partly": 2
     },
     "loose": [
       "p0 4531",
@@ -105,8 +106,317 @@
         "result": "works",
         "travelled": 1631.7,
         "length": 1631.7
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p4 4504 against p5 4508": [
+              1,
+              70
+            ],
+            "p0 4531 against p4 4504": [
+              8.43e-8,
+              2.65e-12
+            ],
+            "p3 4626 against p1 4275b": [
+              1.12e-7,
+              3.33e-12
+            ]
+          },
+          {
+            "p4 4504 against p5 4508": [
+              0,
+              0
+            ],
+            "p0 4531 against p4 4504": [
+              1,
+              30.3
+            ],
+            "p3 4626 against p1 4275b": [
+              1.69e-7,
+              2.89e-12
+            ]
+          },
+          {
+            "p4 4504 against p5 4508": [
+              0,
+              0
+            ],
+            "p0 4531 against p4 4504": [
+              0,
+              0
+            ],
+            "p3 4626 against p1 4275b": [
+              1,
+              35.1
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "freed": 5,
+        "movedBy": [
+          [
+            "p4 4504 against p5 4508"
+          ],
+          [
+            "p0 4531 against p4 4504"
+          ],
+          [
+            "p3 4626 against p1 4275b"
+          ]
+        ],
+        "judged": [
+          0,
+          0,
+          0
+        ],
+        "cause": "loose-part",
+        "detail": "p4 4504",
+        "freedFor": [
+          {
+            "pin": "p0 4531",
+            "for": "p0 4531 against p4 4504"
+          },
+          {
+            "pin": "p1 4275b",
+            "for": "p3 4626 against p1 4275b"
+          },
+          {
+            "pin": "p3 4626",
+            "for": "p3 4626 against p1 4275b"
+          },
+          {
+            "pin": "p4 4504",
+            "for": "p4 4504"
+          },
+          {
+            "pin": "p5 4508",
+            "for": "p4 4504"
+          }
+        ],
+        "seconds": 1.3
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p11 2347 against p10 3314": [
+              1,
+              1.12
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "freed": 2,
+        "judged": [
+          0
+        ],
+        "cause": "loose-part",
+        "detail": "p11 2347",
+        "freedFor": [
+          {
+            "pin": "p10 3314",
+            "for": "p11 2347"
+          },
+          {
+            "pin": "p11 2347",
+            "for": "p11 2347"
+          }
+        ],
+        "seconds": 0.3
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -0.07
+          ]
+        ],
+        "rates": [
+          {
+            "p180 2512 against p174 4531": [
+              1,
+              32.3
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "freed": 4,
+        "collisionStops": [
+          [
+            0,
+            -1,
+            170,
+            176,
+            0.07,
+            0.07
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p174 4531",
+            "for": "p180 2512"
+          },
+          {
+            "pin": "p175 4531",
+            "for": "p180 2512"
+          },
+          {
+            "pin": "p176 4275b",
+            "for": "p180 2512"
+          },
+          {
+            "pin": "p177 4275b",
+            "for": "p180 2512"
+          }
+        ],
+        "seconds": 0.2
       }
     ],
-    "peak": 477
+    "peak": 460,
+    "replay": {
+      "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "bbf56ad7d9d2bdeb416f3bed35138a703bb0054fc5fc86b97813ae004ddb9389"
+    }
   }
 }
