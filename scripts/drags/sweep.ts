@@ -190,7 +190,11 @@ const own = (v: Viewer) => (fnViewers.add(v), v);
 const outFile = (set: string) => `${outDir}/${set}.json`;
 // A held function (data/holds.json) is swept by what the check found (decision 279): a sweep that
 // shows it is what may lift its hold.
-const worksIn = (set: string) => (JSON.parse(readFileSync(setFile(set), 'utf-8')).generated?.functions ?? []).filter((g: { result?: string } | null) => foundOf(g)?.result === 'works').length;
+// (A train layout's functions of a train kind, its track, run and drag, aren't swept: see sweepSet.)
+const worksIn = (set: string) => {
+  const data = JSON.parse(readFileSync(setFile(set), 'utf-8'));
+  return (data.generated?.functions ?? []).filter((g: { result?: string } | null, i: number) => !data.curated.functions[i]?.kind && foundOf(g)?.result === 'works').length;
+};
 
 const oneAt = args.indexOf('--one');
 const quiet = args.includes('--quiet');
@@ -261,6 +265,17 @@ if (args[0] === '--judge') {
   // the machine has room, but each browser's times and waits then share it.
   const jobs = Math.max(1, jobsAt >= 0 ? Number(args[jobsAt + 1]) : 3);
   const all = readdirSync('data/sets').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+  // A set named must be swept or said not to be (20 December 2026: three train layouts named were left
+  // out, the run said "0 sets to sweep" and ended well). Named, a train layout is swept as a set is;
+  // with none named, or with --then-all, the rest are the Technic sets alone, as before.
+  const unknown = named.filter((s) => !existsSync(setFile(s)));
+  if (unknown.length) {
+    console.error(`no set's record for ${unknown.join(', ')} in data/sets or data/trains: nothing swept`);
+    process.exit(1);
+  }
+  const nothing = named.filter((s) => worksIn(s) === 0);
+  for (const s of nothing) console.error(`${s}: NOT SWEPT: no function that the check found to work (a layout's track, run and drag aren't swept)`);
+  if (nothing.length) process.exitCode = 1;
   const counts = partCounts();
   // Sets named go in the order named; else the slowest first (decision 389's step 9), as the check
   // orders its sets: the time of each set's last sweep, from its record, and a set never swept
@@ -276,7 +291,7 @@ if (args[0] === '--judge') {
     }
   };
   const slowestFirst = (a: string, b: string) => sweptFor(b) - sweptFor(a) || (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b);
-  const sets = (named.length ? [...named.filter((s) => all.includes(s)), ...(thenAll ? all.filter((s) => !named.includes(s)).sort(slowestFirst) : [])] : all.sort(slowestFirst))
+  const sets = (named.length ? [...named, ...(thenAll ? all.filter((s) => !named.includes(s)).sort(slowestFirst) : [])] : all.sort(slowestFirst))
     .filter((s) => worksIn(s) > 0)
     .filter((s) => !only || [...only].some((o) => o.startsWith(`${s} `)))
     .filter((s) => {
@@ -284,6 +299,7 @@ if (args[0] === '--judge') {
       const rec = JSON.parse(readFileSync(outFile(s), 'utf-8'));
       return rec.commit !== commit || (rec.part ?? 'A and B') !== part;
     });
+  for (const s of named) if (!sets.includes(s) && !nothing.includes(s)) console.log(`${s}: not swept again: ${only ? 'not in KB_SWEEP_ONLY, or ' : ''}its record is of this commit (--force sweeps it)`);
   console.log(`${sets.length} sets to sweep, ${jobs} at a time`);
   for (const set of sets) {
     const differs = modeDiffers(set);
