@@ -47,6 +47,48 @@
         "kind": "stop",
         "does": "Set to stop, the stop track switches the monorail's motor off as the train comes to it",
         "control": "p282 74013"
+      },
+      {
+        "does": "The station's front window swings up on the pins at its top and down again",
+        "mechanisms": [
+          "hinge: window"
+        ],
+        "source": "scans: page 20 (https://lego.brickinstructions.com/instructions/06000/6991/020.jpg, step 10: the window hung by its two pins)",
+        "control": "p300 4477",
+        "moves": [
+          "p301 2466"
+        ],
+        "stays": [
+          "p170 2465"
+        ]
+      },
+      {
+        "does": "The base's gate, a long beam with a loading plate, turns on its turntable",
+        "mechanisms": [
+          "turntable: gate"
+        ],
+        "source": "scans: page 40 (https://lego.brickinstructions.com/instructions/06000/6991/040.jpg, steps 4 to 6: the gate, its turntables on top and below), page 41 (https://lego.brickinstructions.com/instructions/06000/6991/041.jpg, step 8: the gate in the base)",
+        "control": "p639 2465",
+        "moves": [
+          "p652 3404"
+        ],
+        "stays": [
+          "p85 3403"
+        ]
+      },
+      {
+        "does": "The radar on the base's mast turns on its axle",
+        "mechanisms": [
+          "turntable: radar"
+        ],
+        "source": "scans: page 46 (https://lego.brickinstructions.com/instructions/06000/6991/046.jpg, steps 1 to 6: the mast, its universal joint and its axle), page 49 (https://lego.brickinstructions.com/instructions/06000/6991/049.jpg, step 15: the dish on it)",
+        "control": "p630 3737",
+        "moves": [
+          "p631 4229"
+        ],
+        "stays": [
+          "p73 3738"
+        ]
       }
     ],
     "offLine": 10.5

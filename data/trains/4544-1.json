@@ -23,6 +23,48 @@
         "cars": [
           "p0 3829c01"
         ]
+      },
+      {
+        "does": "The loading platform turns on its turntable, with the car on it",
+        "mechanisms": [
+          "turntable: platform"
+        ],
+        "source": "scans: page 9 (https://lego.brickinstructions.com/instructions/04000/4544/009.jpg, step 6: the upper turntable), page 13 (https://lego.brickinstructions.com/instructions/04000/4544/013.jpg, step 10: the platform set on it), page 16 (https://lego.brickinstructions.com/instructions/04000/4544/016.jpg, the platform turned towards the wagon)",
+        "control": "p59 2436a",
+        "moves": [
+          "p74 3404"
+        ],
+        "stays": [
+          "p98 3403 against p113 3403"
+        ]
+      },
+      {
+        "does": "The ramp turns on the lower turntable on its base, the platform with it",
+        "mechanisms": [
+          "turntable: ramp"
+        ],
+        "source": "scans: page 8 (https://lego.brickinstructions.com/instructions/04000/4544/008.jpg, step 3: the lower turntable on the base), page 9 (https://lego.brickinstructions.com/instructions/04000/4544/009.jpg, steps 5 and 6)",
+        "control": "p51 3665a",
+        "moves": [
+          "p99 3404"
+        ],
+        "stays": [
+          "p113 3403"
+        ]
+      },
+      {
+        "does": "Each of the car's doors opens on its hinge and closes again",
+        "mechanisms": [
+          "hinge: doors"
+        ],
+        "source": "scans: page 3 (https://lego.brickinstructions.com/instructions/04000/4544/003.jpg, steps 5 and 6: the car with its doors)",
+        "control": [
+          "p39 3821",
+          "p38 3822"
+        ],
+        "stays": [
+          "p11 3623"
+        ]
       }
     ],
     "offLine": 0
