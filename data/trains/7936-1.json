@@ -96,12 +96,15 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "80686b41e",
+    "commit": "b30af6ef9",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 5,
+    "seconds": 6,
     "counts": {
-      "works": 5
+      "works": 6,
+      "partly": 1,
+      "not back": 1,
+      "torn": 1
     },
     "loose": [
       "p134 30395",
@@ -211,7 +214,7 @@
             "for": "p48 3460"
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -293,15 +296,446 @@
           }
         ],
         "seconds": 0.2
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            0.15,
+            -0.1
+          ],
+          [
+            0.03,
+            -0.03
+          ]
+        ],
+        "rates": [
+          {
+            "p81 2926 against p64 60471": [
+              1,
+              14
+            ],
+            "p85 2926 against p67 60471": [
+              0.694,
+              9.72
+            ]
+          },
+          {
+            "p81 2926 against p64 60471": [
+              0.000996,
+              0.0139
+            ],
+            "p85 2926 against p67 60471": [
+              1,
+              14
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0.65,
+              3.78
+            ],
+            [
+              0.64,
+              3.7
+            ]
+          ],
+          [
+            [
+              0.63,
+              3.63
+            ],
+            [
+              0.63,
+              3.63
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.65,
+              3.78
+            ],
+            [
+              0.64,
+              3.7
+            ]
+          ],
+          [
+            [
+              0.63,
+              3.63
+            ],
+            [
+              0.63,
+              3.63
+            ]
+          ]
+        ],
+        "strayed": [
+          "p83 50254",
+          "p87 50254"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "dead point",
+            "dead point"
+          ]
+        ],
+        "freed": 4,
+        "movedBy": [
+          [
+            "p81 2926 against p64 60471",
+            "p85 2926 against p67 60471"
+          ],
+          [
+            "p85 2926 against p67 60471"
+          ]
+        ],
+        "judged": [
+          0,
+          0
+        ],
+        "cause": "too-little",
+        "detail": "p81 2926 against p64 60471",
+        "collisionStops": [
+          [
+            0,
+            1,
+            87,
+            90,
+            0.15,
+            0.15
+          ],
+          [
+            0,
+            -1,
+            84,
+            94,
+            0.1,
+            0.1
+          ],
+          [
+            0,
+            1,
+            87,
+            90,
+            0.15,
+            0.15
+          ],
+          [
+            0,
+            -1,
+            84,
+            94,
+            0.1,
+            0.1
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p81 2926",
+            "for": "p82 44822"
+          },
+          {
+            "pin": "p82 44822",
+            "for": "p82 44822"
+          },
+          {
+            "pin": "p85 2926",
+            "for": "p85 2926 against p67 60471"
+          },
+          {
+            "pin": "p86 44822",
+            "for": "p85 2926 against p67 60471"
+          }
+        ],
+        "seconds": 0.7
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.65,
+            -1.17
+          ],
+          [
+            1.25,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p130 30388 against p107 30389b": [
+              1,
+              70.7
+            ],
+            "p131 30387 against p130 30388": [
+              3.61e-8,
+              1.78e-13
+            ],
+            "p132 30386 against p131 30387": [
+              3.61e-8,
+              3e-13
+            ],
+            "p133 30396 against p132 30386": [
+              7.23e-8,
+              3.54e-13
+            ]
+          },
+          {
+            "p130 30388 against p107 30389b": [
+              0,
+              0
+            ],
+            "p131 30387 against p130 30388": [
+              1,
+              51
+            ],
+            "p132 30386 against p131 30387": [
+              2.81e-8,
+              4.81e-13
+            ],
+            "p133 30396 against p132 30386": [
+              8.43e-8,
+              1.99e-13
+            ]
+          },
+          {
+            "p130 30388 against p107 30389b": [
+              0,
+              0
+            ],
+            "p131 30387 against p130 30388": [
+              0,
+              0
+            ],
+            "p132 30386 against p131 30387": [
+              1,
+              31.6
+            ],
+            "p133 30396 against p132 30386": [
+              2.81e-8,
+              1.81e-13
+            ]
+          },
+          {
+            "p130 30388 against p107 30389b": [
+              0,
+              0
+            ],
+            "p131 30387 against p130 30388": [
+              0,
+              0
+            ],
+            "p132 30386 against p131 30387": [
+              0,
+              0
+            ],
+            "p133 30396 against p132 30386": [
+              1,
+              20
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p130 30388 against p107 30389b is held by friction pins the control doesn't reach",
+          "p131 30387 against p130 30388 is held by friction pins the control doesn't reach",
+          "p132 30386 against p131 30387 is held by friction pins the control doesn't reach",
+          "p133 30396 against p132 30386 is held by friction pins the control doesn't reach"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            null
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ],
+        "freed": 4,
+        "movedBy": [
+          [
+            "p130 30388 against p107 30389b"
+          ],
+          [
+            "p131 30387 against p130 30388"
+          ],
+          [
+            "p132 30386 against p131 30387"
+          ],
+          [
+            "p133 30396 against p132 30386"
+          ]
+        ],
+        "shiftPressed": [
+          107,
+          130,
+          131,
+          132
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            0,
+            133,
+            0.65,
+            0.65
+          ],
+          [
+            0,
+            -1,
+            122,
+            130,
+            1.17,
+            1.17
+          ],
+          [
+            1,
+            1,
+            107,
+            133,
+            1.25,
+            1.25
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p107 30389b",
+            "for": "p130 30388"
+          },
+          {
+            "pin": "p130 30388",
+            "for": "p131 30387"
+          },
+          {
+            "pin": "p131 30387",
+            "for": "p132 30386"
+          },
+          {
+            "pin": "p132 30386",
+            "for": "p133 30396"
+          }
+        ],
+        "seconds": 0.5
       }
     ],
-    "peak": 472,
+    "peak": 523,
     "replay": {
       "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "73cfa3fb634a5c48d0e0e2e30ea7978a386100b83ec17b97ddb805e30a931dcc"
+      "readings": "7789ebd0a2ee68cf6ab04856ffb96ff348ebf1014934ac618ff48fe71fbdfe20"
     }
   }
 }

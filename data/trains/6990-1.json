@@ -68,12 +68,13 @@
     "offLine": 2.1
   },
   "generated": {
-    "commit": "80686b41e",
+    "commit": "b30af6ef9",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 272,
+    "seconds": 284,
     "counts": {
-      "works": 5
+      "works": 6,
+      "partly": 1
     },
     "loose": [
       "p61 4740",
@@ -451,8 +452,243 @@
       },
       {
         "result": "works"
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            0
+          ],
+          [
+            1.5,
+            -0.05
+          ]
+        ],
+        "rates": [
+          {
+            "p773 3938 against p691 3937": [
+              1,
+              10
+            ],
+            "p782 3938 against p693 3937": [
+              0,
+              0
+            ]
+          },
+          {
+            "p773 3938 against p691 3937": [
+              0,
+              0
+            ],
+            "p782 3938 against p693 3937": [
+              1,
+              10
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ],
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "freed": 8,
+        "movedBy": [
+          [
+            "p773 3938 against p691 3937"
+          ],
+          [
+            "p782 3938 against p693 3937"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            -1,
+            776,
+            878,
+            0,
+            0
+          ],
+          [
+            1,
+            -1,
+            787,
+            813,
+            0.05,
+            0.05
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p691 3937",
+            "for": "p773 3938"
+          },
+          {
+            "pin": "p692 3937",
+            "for": "p773 3938"
+          },
+          {
+            "pin": "p693 3937",
+            "for": "p782 3938 against p693 3937"
+          },
+          {
+            "pin": "p694 3937",
+            "for": "p782 3938 against p693 3937"
+          },
+          {
+            "pin": "p773 3938",
+            "for": "p773 3938"
+          },
+          {
+            "pin": "p774 3938",
+            "for": "p773 3938"
+          },
+          {
+            "pin": "p782 3938",
+            "for": "p782 3938 against p693 3937"
+          },
+          {
+            "pin": "p783 3938",
+            "for": "p782 3938 against p693 3937"
+          }
+        ],
+        "seconds": 5
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            0.06,
+            -0.18
+          ]
+        ],
+        "still": [
+          "p407 2430 against p391 2429"
+        ],
+        "rates": [
+          {
+            "p407 2430 against p391 2429": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p407 2430 against p391 2429 is held by friction pins the control doesn't reach"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "part-fixed",
+        "detail": "p407 2430 against p391 2429",
+        "collisionStops": [
+          [
+            0,
+            1,
+            321,
+            357,
+            0.06,
+            0.06
+          ],
+          [
+            0,
+            -1,
+            319,
+            357,
+            0.18,
+            0.18
+          ]
+        ],
+        "seconds": 0.3
       }
     ],
-    "peak": 1442
+    "peak": 1427,
+    "replay": {
+      "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
+      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "one",
+      "readings": "3f39dc41acd1e7dc12e5b52028e762ce232937480263538ef60528a2d7f5b3dd"
+    }
   }
 }
