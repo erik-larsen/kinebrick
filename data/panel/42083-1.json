@@ -1,119 +1,41 @@
 {
   "set": "42083-1",
-  "commit": "11e0a0b28",
-  "date": "2026-12-20T06:00:00.171Z",
+  "commit": "a3f7c0c8e",
+  "date": "2026-12-20T11:14:52.464Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
-      "freezeMs": 1715,
-      "load": 2.5,
+      "freezeMs": 2820,
+      "load": 2,
       "fps": {
         "median": 7,
         "worst": 4,
         "longestMs": 817,
-        "pressMs": 17,
-        "steps": 89,
-        "frames": 88,
-        "seconds": 12.9,
-        "calib": 0.98,
-        "load": 2.5,
+        "pressMs": 16,
+        "steps": 90,
+        "frames": 89,
+        "seconds": 13.2,
+        "calib": 0.97,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 57,
+      "seconds": 56,
       "runs": [
         {
           "controlMoved": 85.8,
           "moves": [
             [
               1039,
+              19.7
+            ],
+            [
+              1046,
               19.5
-            ],
-            [
-              1046,
-              19.7
-            ],
-            [
-              1119,
-              13.4
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 1071,
-          "load": 2.3,
-          "fps": {
-            "median": 7,
-            "worst": 4,
-            "longestMs": 817,
-            "pressMs": 17,
-            "steps": 89,
-            "frames": 88,
-            "seconds": 12.9,
-            "calib": 0.98,
-            "load": 2.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 85.8,
-          "moves": [
-            [
-              1039,
-              19.7
-            ],
-            [
-              1046,
-              19.7
-            ],
-            [
-              1119,
-              13.4
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 1715,
-          "load": 2.5,
-          "fps": {
-            "median": 7,
-            "worst": 2,
-            "longestMs": 800,
-            "pressMs": 110,
-            "steps": 93,
-            "frames": 91,
-            "seconds": 12.9,
-            "calib": 0.98,
-            "load": 2.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 85.8,
-          "moves": [
-            [
-              1039,
-              19.8
-            ],
-            [
-              1046,
-              19.6
             ],
             [
               1119,
@@ -125,18 +47,96 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1583,
-          "load": 2.2,
+          "freezeMs": 1083,
+          "load": 1.9,
           "fps": {
             "median": 7,
-            "worst": 1,
-            "longestMs": 967,
-            "pressMs": 2,
-            "steps": 89,
-            "frames": 88,
-            "seconds": 14.6,
-            "calib": 0.98,
-            "load": 2.2,
+            "worst": 4,
+            "longestMs": 817,
+            "pressMs": 16,
+            "steps": 90,
+            "frames": 89,
+            "seconds": 13.2,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 85.8,
+          "moves": [
+            [
+              1039,
+              19.6
+            ],
+            [
+              1046,
+              19.7
+            ],
+            [
+              1119,
+              13.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1650,
+          "load": 2,
+          "fps": {
+            "median": 7,
+            "worst": 2,
+            "longestMs": 800,
+            "pressMs": 109,
+            "steps": 93,
+            "frames": 91,
+            "seconds": 13,
+            "calib": 0.97,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 85.9,
+          "moves": [
+            [
+              1039,
+              19.6
+            ],
+            [
+              1046,
+              19.7
+            ],
+            [
+              1119,
+              13.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2820,
+          "load": 2,
+          "fps": {
+            "median": 7,
+            "worst": 4,
+            "longestMs": 867,
+            "pressMs": 274,
+            "steps": 92,
+            "frames": 90,
+            "seconds": 13.2,
+            "calib": 0.97,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -150,23 +150,23 @@
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p1345, p406, p410)",
-      "freezeMs": 1516,
-      "load": 2,
+      "freezeMs": 1672,
+      "load": 1.9,
       "fps": {
-        "median": 10,
-        "worst": 6,
+        "median": 11,
+        "worst": 8,
         "longestMs": 417,
-        "pressMs": 8,
-        "steps": 421,
-        "frames": 125,
-        "seconds": 11.5,
-        "calib": 0.98,
-        "load": 2.3,
+        "pressMs": 7,
+        "steps": 380,
+        "frames": 114,
+        "seconds": 10.6,
+        "calib": 0.97,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 30,
+      "seconds": 29,
       "runs": [
         {
           "controlMoved": 3.5,
@@ -194,18 +194,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1516,
-          "load": 2,
+          "freezeMs": 1672,
+          "load": 1.9,
           "fps": {
             "median": 11,
-            "worst": 5,
-            "longestMs": 617,
-            "pressMs": 0,
-            "steps": 391,
-            "frames": 115,
-            "seconds": 11.5,
-            "calib": 0.98,
-            "load": 2.1,
+            "worst": 8,
+            "longestMs": 417,
+            "pressMs": 7,
+            "steps": 380,
+            "frames": 114,
+            "seconds": 10.6,
+            "calib": 0.97,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -238,18 +238,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1373,
-          "load": 2.1,
+          "freezeMs": 1379,
+          "load": 1.7,
           "fps": {
-            "median": 10,
+            "median": 11,
             "worst": 6,
             "longestMs": 417,
-            "pressMs": 8,
-            "steps": 421,
-            "frames": 125,
-            "seconds": 11.5,
-            "calib": 0.98,
-            "load": 2.3,
+            "pressMs": 9,
+            "steps": 373,
+            "frames": 109,
+            "seconds": 10.5,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -262,89 +262,30 @@
       "function": 4,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
-      "freezeMs": 2221,
-      "load": 2.1,
+      "freezeMs": 2130,
+      "load": 1.5,
       "fps": {
-        "median": 8,
-        "worst": 1,
-        "longestMs": 1333,
-        "pressMs": 22,
-        "steps": 134,
-        "frames": 274,
-        "seconds": 27.8,
-        "calib": 0.98,
-        "load": 2.1,
+        "median": 9,
+        "worst": 0,
+        "longestMs": 1117,
+        "pressMs": 9,
+        "steps": 131,
+        "frames": 222,
+        "seconds": 22.1,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 60,
+      "seconds": 56,
       "runs": [
         {
           "controlMoved": 179,
           "moves": [
             [
               597,
-              177.4
-            ],
-            [
-              609,
-              17
-            ],
-            [
-              671,
-              140.2
-            ],
-            [
-              682,
-              19.3
-            ],
-            [
-              705,
-              179.5
-            ],
-            [
-              716,
-              18.8
-            ],
-            [
-              218,
-              179.6
-            ],
-            [
-              1012,
-              179.6
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 2221,
-          "load": 2.1,
-          "fps": {
-            "median": 8,
-            "worst": 0,
-            "longestMs": 1217,
-            "pressMs": 8,
-            "steps": 123,
-            "frames": 230,
-            "seconds": 23.7,
-            "calib": 0.98,
-            "load": 2.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 178.7,
-          "moves": [
-            [
-              597,
-              159.2
+              159.8
             ],
             [
               609,
@@ -352,27 +293,27 @@
             ],
             [
               671,
-              163
+              174
             ],
             [
               682,
-              20
+              19.9
             ],
             [
               705,
-              177.3
+              153.5
             ],
             [
               716,
-              20
+              16.7
             ],
             [
               218,
-              174.5
+              178.8
             ],
             [
               1012,
-              174.5
+              175.8
             ]
           ],
           "stays": [],
@@ -380,18 +321,77 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1329,
-          "load": 2.1,
+          "freezeMs": 2130,
+          "load": 1.5,
+          "fps": {
+            "median": 9,
+            "worst": 0,
+            "longestMs": 1117,
+            "pressMs": 9,
+            "steps": 131,
+            "frames": 222,
+            "seconds": 22.1,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.9,
+          "moves": [
+            [
+              597,
+              179.2
+            ],
+            [
+              609,
+              19.1
+            ],
+            [
+              671,
+              177.4
+            ],
+            [
+              682,
+              19.9
+            ],
+            [
+              705,
+              174.6
+            ],
+            [
+              716,
+              19.9
+            ],
+            [
+              218,
+              171.9
+            ],
+            [
+              1012,
+              171.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1325,
+          "load": 1.4,
           "fps": {
             "median": 8,
-            "worst": 1,
-            "longestMs": 1333,
-            "pressMs": 22,
-            "steps": 134,
-            "frames": 274,
-            "seconds": 27.8,
-            "calib": 0.98,
-            "load": 2.1,
+            "worst": 0,
+            "longestMs": 1317,
+            "pressMs": 7,
+            "steps": 115,
+            "frames": 243,
+            "seconds": 24.5,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -404,18 +404,18 @@
       "function": 5,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
-      "freezeMs": 1096,
-      "load": 1.9,
+      "freezeMs": 1129,
+      "load": 1.6,
       "fps": {
         "median": 13,
         "worst": 9,
-        "longestMs": 450,
-        "pressMs": 119,
+        "longestMs": 433,
+        "pressMs": 115,
         "steps": 70,
         "frames": 70,
         "seconds": 5.7,
-        "calib": 0.98,
-        "load": 2,
+        "calib": 0.97,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -423,25 +423,25 @@
       "seconds": 30,
       "runs": [
         {
-          "controlMoved": 168.9,
+          "controlMoved": 165.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 920,
-          "load": 2.1,
+          "freezeMs": 901,
+          "load": 1.4,
           "fps": {
             "median": 13,
-            "worst": 6,
-            "longestMs": 650,
-            "pressMs": 108,
-            "steps": 71,
-            "frames": 71,
-            "seconds": 6,
-            "calib": 0.98,
-            "load": 2.1,
+            "worst": 9,
+            "longestMs": 433,
+            "pressMs": 115,
+            "steps": 70,
+            "frames": 70,
+            "seconds": 5.7,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -449,25 +449,25 @@
           "reason": null
         },
         {
-          "controlMoved": 169.6,
+          "controlMoved": 172,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 809,
-          "load": 2,
+          "freezeMs": 1129,
+          "load": 1.6,
           "fps": {
             "median": 13,
             "worst": 9,
             "longestMs": 450,
-            "pressMs": 119,
-            "steps": 70,
-            "frames": 70,
-            "seconds": 5.7,
-            "calib": 0.98,
-            "load": 2,
+            "pressMs": 120,
+            "steps": 72,
+            "frames": 72,
+            "seconds": 5.9,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -475,25 +475,25 @@
           "reason": null
         },
         {
-          "controlMoved": 179.7,
+          "controlMoved": 171.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1096,
-          "load": 1.9,
+          "freezeMs": 819,
+          "load": 1.6,
           "fps": {
             "median": 13,
-            "worst": 3,
-            "longestMs": 900,
-            "pressMs": 1,
-            "steps": 69,
-            "frames": 70,
-            "seconds": 6.3,
-            "calib": 0.98,
-            "load": 2,
+            "worst": 6,
+            "longestMs": 615,
+            "pressMs": 275,
+            "steps": 75,
+            "frames": 75,
+            "seconds": 6.2,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -506,23 +506,23 @@
       "function": 7,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
-      "freezeMs": 3189,
-      "load": 2.4,
+      "freezeMs": 3989,
+      "load": 1.7,
       "fps": {
-        "median": 29,
-        "worst": 13,
-        "longestMs": 533,
-        "pressMs": 12,
-        "steps": 433,
-        "frames": 193,
-        "seconds": 7.3,
-        "calib": 0.98,
-        "load": 2.2,
+        "median": 30,
+        "worst": 23,
+        "longestMs": 350,
+        "pressMs": 9,
+        "steps": 422,
+        "frames": 187,
+        "seconds": 6.6,
+        "calib": 0.97,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 36,
+      "seconds": 37,
       "runs": [
         {
           "controlMoved": 182.5,
@@ -532,18 +532,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 814,
-          "load": 2.1,
+          "freezeMs": 1205,
+          "load": 1.5,
           "fps": {
-            "median": 29,
-            "worst": 13,
-            "longestMs": 533,
-            "pressMs": 12,
-            "steps": 433,
-            "frames": 193,
-            "seconds": 7.3,
-            "calib": 0.98,
-            "load": 2.2,
+            "median": 30,
+            "worst": 23,
+            "longestMs": 350,
+            "pressMs": 9,
+            "steps": 422,
+            "frames": 187,
+            "seconds": 6.6,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -558,18 +558,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3189,
-          "load": 2.4,
+          "freezeMs": 3989,
+          "load": 1.7,
           "fps": {
-            "median": 27,
-            "worst": 13,
-            "longestMs": 533,
+            "median": 31,
+            "worst": 11,
+            "longestMs": 550,
             "pressMs": 4,
-            "steps": 414,
-            "frames": 182,
-            "seconds": 7.2,
-            "calib": 0.98,
-            "load": 2.4,
+            "steps": 443,
+            "frames": 199,
+            "seconds": 6.9,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -577,25 +577,25 @@
           "reason": null
         },
         {
-          "controlMoved": 182.4,
+          "controlMoved": 182.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1413,
-          "load": 2.1,
+          "freezeMs": 2309,
+          "load": 1.6,
           "fps": {
-            "median": 30,
-            "worst": 4,
-            "longestMs": 800,
-            "pressMs": 10,
-            "steps": 438,
-            "frames": 198,
-            "seconds": 7.3,
-            "calib": 0.98,
-            "load": 2.1,
+            "median": 33,
+            "worst": 17,
+            "longestMs": 483,
+            "pressMs": 162,
+            "steps": 453,
+            "frames": 203,
+            "seconds": 6.8,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -608,26 +608,26 @@
       "function": 12,
       "model": "omr/42083-1 Bugatti Chiron.mpd",
       "verdict": "plays",
-      "freezeMs": 2355,
-      "load": 2.2,
+      "freezeMs": 1869,
+      "load": 1.5,
       "fps": {
         "median": 6,
         "worst": 2,
-        "longestMs": 517,
-        "pressMs": 23,
-        "steps": 152,
-        "frames": 63,
-        "seconds": 11.9,
-        "calib": 0.98,
-        "load": 2.2,
+        "longestMs": 500,
+        "pressMs": 14,
+        "steps": 150,
+        "frames": 62,
+        "seconds": 11.8,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 49,
+      "seconds": 48,
       "runs": [
         {
-          "controlMoved": 25,
+          "controlMoved": 19.3,
           "moves": [
             [
               873,
@@ -639,18 +639,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2355,
-          "load": 2.2,
+          "freezeMs": 1869,
+          "load": 1.5,
           "fps": {
             "median": 6,
             "worst": 2,
-            "longestMs": 517,
-            "pressMs": 23,
-            "steps": 152,
-            "frames": 63,
-            "seconds": 11.9,
-            "calib": 0.98,
-            "load": 2.2,
+            "longestMs": 500,
+            "pressMs": 14,
+            "steps": 150,
+            "frames": 62,
+            "seconds": 11.8,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -670,18 +670,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1253,
-          "load": 1.9,
+          "freezeMs": 750,
+          "load": 2,
           "fps": {
             "median": 6,
             "worst": 2,
-            "longestMs": 517,
+            "longestMs": 533,
             "pressMs": 15,
-            "steps": 151,
+            "steps": 152,
             "frames": 62,
             "seconds": 11.5,
-            "calib": 0.98,
-            "load": 1.9,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -689,11 +689,11 @@
           "reason": null
         },
         {
-          "controlMoved": 26.6,
+          "controlMoved": 25,
           "moves": [
             [
               873,
-              20
+              10
             ]
           ],
           "stays": [],
@@ -701,18 +701,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 648,
-          "load": 2,
+          "freezeMs": 650,
+          "load": 1.8,
           "fps": {
-            "median": 6,
-            "worst": 3,
-            "longestMs": 533,
-            "pressMs": 7,
-            "steps": 152,
-            "frames": 65,
+            "median": 8,
+            "worst": 2,
+            "longestMs": 517,
+            "pressMs": 173,
+            "steps": 171,
+            "frames": 72,
             "seconds": 12.7,
-            "calib": 0.98,
-            "load": 1.9,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
