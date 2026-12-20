@@ -72,12 +72,12 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "b30af6ef9",
+    "commit": "dd6646cb6",
     "freeParts": "wheels",
     "date": "2026-12-20",
-    "seconds": 5,
+    "seconds": 6,
     "counts": {
-      "works": 5
+      "works": 6
     },
     "loose": [
       "p200 4343",
@@ -288,15 +288,158 @@
           ]
         ],
         "seconds": 0.1
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.1,
+            -1.5
+          ],
+          [
+            0.77,
+            -0.29
+          ]
+        ],
+        "rates": [
+          {
+            "p124 3938 against p116 3937": [
+              1,
+              10
+            ],
+            "p232 3938 against p128 3937": [
+              0,
+              0
+            ]
+          },
+          {
+            "p124 3938 against p116 3937": [
+              0,
+              0
+            ],
+            "p232 3938 against p128 3937": [
+              1,
+              10
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "freed": 4,
+        "movedBy": [
+          [
+            "p124 3938 against p116 3937"
+          ],
+          [
+            "p232 3938 against p128 3937"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            100,
+            125,
+            0.1,
+            0.1
+          ],
+          [
+            1,
+            1,
+            112,
+            233,
+            0.77,
+            0.77
+          ],
+          [
+            1,
+            -1,
+            128,
+            233,
+            0.29,
+            0.29
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p116 3937",
+            "for": "p124 3938"
+          },
+          {
+            "pin": "p124 3938",
+            "for": "p124 3938"
+          },
+          {
+            "pin": "p128 3937",
+            "for": "p232 3938 against p128 3937"
+          },
+          {
+            "pin": "p232 3938",
+            "for": "p232 3938 against p128 3937"
+          }
+        ],
+        "seconds": 1.1
       }
     ],
-    "peak": 485,
+    "peak": 501,
     "replay": {
       "code": "735321d9139960bc1dc4f18727b57f4bcad5ac0beed57b366b2aeea750b88d1b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "78792457956623205196971821b6e705313d9458d5a1d67f02aceff9890cd156"
+      "readings": "2301c67643f0acd512f385a756dcb45a024e5ae7267b9b8f058e8e8d06158d28"
     }
   }
 }
