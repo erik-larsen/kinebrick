@@ -923,7 +923,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const askedAll = asked + (r.past !== null ? beyond : 0);
         // But not where the check went the whole way and the turn ended within a hair of its travel (see
         // fellShort in drag.ts).
-        const fellShort = turnFellShort(went, askedAll, checkTurned, g.stop?.[ci]?.[wi] ?? null);
+        const fellShort = turnFellShort(went, askedAll, checkTurned, g.stop?.[ci]?.[wi] ?? null, asked);
         const stops = fellShort ? seen : [];
         const passed = fellShort ? [] : seen;
         stops.forEach((s) => stopsA.add(s));
