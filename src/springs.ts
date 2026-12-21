@@ -26,7 +26,32 @@ export const SPRING_CLASSES: Record<SpringClass, { weight: number; tau: number }
 // How near its rest a spring is at rest (LDU).
 export const SPRING_REST = 0.01;
 
-// The class of a shock absorber by its cylinder's part (data/springs.json): soft unless listed.
-export function springClass(cylinder: string): SpringClass {
-  return (table.classes as Record<string, string>)[cylinder] === 'hard' ? 'hard' : 'soft';
+// A shock absorber's spring, from data/springs.json (the worker's table, kept by hand): null where
+// its cylinder has no spring there (a pneumatic pump's base, which a crank works both ways) or isn't
+// listed. Its class, looked for in this order (the table's own order): the spring part beside it
+// (`beside`: the parts' names on its axis; a complete part is read in its pieces, so its spring part
+// is one of them), the name of the LDCad template its submodel is made from (`submodels`: the
+// submodels the cylinder is in), else the cylinder's default. Rest: as built (decision 755, stage 1).
+type ShockEntry = { spring?: boolean; default?: string; same?: string };
+const shocks = table.shocks as unknown as Record<string, ShockEntry>;
+const springParts = table.springs as unknown as Record<string, { class?: string }>;
+const templates = Object.entries(table.templates as Record<string, string>).filter(([k]) => k !== 'about');
+const asClass = (c: string | undefined): SpringClass | null => (c === 'hard' || c === 'soft' ? c : null);
+export function isSpringPart(name: string): boolean {
+  return asClass(springParts[name]?.class) !== null;
+}
+export function springOf(cylinder: string, beside: string[], submodels: string[]): Spring | null {
+  let entry = shocks[cylinder];
+  if (entry?.same) entry = { ...shocks[entry.same], ...entry };
+  if (!entry?.spring) return null;
+  for (const name of beside) {
+    const cls = asClass(springParts[name]?.class);
+    if (cls) return { rest: 0, cls };
+  }
+  for (const sub of submodels) {
+    const found = templates.find(([key]) => sub.toLowerCase().startsWith(key));
+    const cls = found ? asClass(found[1]) : null;
+    if (cls) return { rest: 0, cls };
+  }
+  return { rest: 0, cls: asClass(entry.default) ?? 'soft' };
 }
