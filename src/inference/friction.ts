@@ -74,6 +74,10 @@ function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (
   if (!motions.some(movesPart)) return [];
 
   // Each friction pin, with the pairs of bodies it joins (a pin may sit in more than one hole).
+  // A fit is named by the part that frees it, as the reading has it (see pinOf): a friction pin's
+  // own part, and for a bar in a clip the clip's part. Named by the bar's part, a clip fit was
+  // never freed: the reading looks for the clip's (a coach door on two clips got its two bars'
+  // parts, which freed nothing, and stood until the search by trial found the clips).
   // A motor's output turns stiffly too, but it is the motor's gearbox that holds it, not a pin
   // to free: freeing it would let the drag turn the motor (the 42109's steering).
   const pins = new Map<number, [number, number][]>();
@@ -81,8 +85,9 @@ function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (
     if (!c.stiff || c.motor) continue;
     const [a, b] = [allFree.bodyOf[c.male], allFree.bodyOf[c.female]];
     if (a === b) continue;
-    if (!pins.has(c.male)) pins.set(c.male, []);
-    pins.get(c.male)!.push([a, b]);
+    const pin = pinOf(c);
+    if (!pins.has(pin)) pins.set(pin, []);
+    pins.get(pin)!.push([a, b]);
   }
   const turns = (m: number[], pin: number) => pins.get(pin)!.some(([a, b]) => apart(m, a, b));
   const turning = [...pins.keys()].filter((p) => motions.some((m) => movesPart(m) && turns(m, p)));
