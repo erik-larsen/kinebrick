@@ -83,6 +83,11 @@ describe('the Mechanisms panel rows', () => {
     const row = rows.find((r) => r.n === 6)!;
     // The thigh p2378 is played; it twists in its ring p2387, and that is all the row is held to.
     expect([row.control, row.moves, row.others.length]).toEqual([2378, [[2378, 2387]], 11]);
+    // The 42000's pushrod suspension: two rockers, each moving its own side fast and the other side a
+    // seventh as fast. The row plays the first rocker and is held to its side.
+    const racer: SetRecord = read('data/sets/42000-1.json');
+    const pushrod = [...panelsOf('42000-1', racer, viewerOf('42000-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 6)!;
+    expect([pushrod.control, pushrod.moves.map(([part]) => part)]).toEqual([278, [298, 464]]);
     // A row of one control keeps all its listed parts.
     const one = [...panelsOf('851-1', read('data/sets/851-1.json'), viewerOf('851-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 4)!;
     expect(one.moves.length).toBe(read('data/sets/851-1.json').curated.functions[3].moves.length);

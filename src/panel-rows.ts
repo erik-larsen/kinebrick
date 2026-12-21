@@ -37,7 +37,10 @@ export type PanelRow = {
   // `moves` holds the parts that control moves, by the check's record (its movedBy): the 8012's
   // twelve leg joints are one function of twelve controls, each moving one joint, and its row, which
   // turns one, was held to all twelve (21 rows read "a listed part did not move" so on 21 December
-  // 2026). All the listed parts where the record does not say, or says the first control moves none.
+  // 2026). And of those, only the parts that no other control moves faster (the record's rates): the
+  // 42000's two pushrod rockers each move their own side's shock absorber at 108 LDU a radian and
+  // the other side's at 15, which the row then moved 0.9 to 1.3 against the bar of 1. All the listed
+  // parts where the record does not say, or says the first control moves none.
   moves: [number, number][];
   stays: [number, number][];
   // Stage 2 (decision 699): what Play does before the motor, each as the check and the sweep do it,
@@ -106,7 +109,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; movedBy?: string[][]; collisionStops?: number[][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; movedBy?: string[][]; rates?: Record<string, [number, number]>[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -188,7 +191,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
     const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
     const byFirst = !fn.together && controls.length > 1 ? (results[i]?.movedBy?.[0] ?? []) : [];
-    const listed = byFirst.length ? (fn.moves ?? []).filter((m) => byFirst.includes(m)) : [];
+    // How fast a control moves a listed part, by the record: its slide in LDU a radian of the
+    // control, or its turn as a point 20 LDU out goes, whichever is more.
+    const rate = (k: number, m: string) => Math.max(...(results[i]?.rates?.[k]?.[m] ?? [0, 0]).map((r, turnOrSlide) => Math.abs(r) * (turnOrSlide === 0 ? 20 : 1)));
+    const most = (m: string) => Math.max(...controls.map((_, k) => rate(k, m)));
+    const listed = byFirst.length ? (fn.moves ?? []).filter((m) => byFirst.includes(m) && rate(0, m) >= most(m) * (1 - 1e-6)) : [];
     const row: PanelRow = { n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (listed.length ? listed : (fn.moves ?? [])).map(measured), stays: (fn.stays ?? []).map(measured) };
     if (fn.first?.length) row.first = fn.first.map((f) => ({ control: partOf(f.control), ...(f.by !== undefined ? { by: f.by } : {}), ...(f.place !== undefined ? { place: partOf(f.place) } : {}), ...(f.slide ? { slide: true } : {}) }));
     const frozen = heldFor(fn);
