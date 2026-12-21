@@ -7,6 +7,7 @@ import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
+import type { Spring } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
@@ -77,6 +78,7 @@ export interface Connection {
   turns?: boolean; // a slide along which the parts may turn too (see slidingOnAxles)
   rackGuide?: boolean; // a rack's slide past its gear (see guidedRacks)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
+  spring?: Spring; // a shock absorber's spring (see Joint.spring)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
 }
 
@@ -113,6 +115,10 @@ export interface Joint {
   // steering, choosing how it parks and rolls, and in least motion's friction-pin tier. Until
   // springs push (v2.0), nothing pushes it back.
   springHeld?: boolean;
+  // A shock absorber's spring (decision 755): where its slide rests and how stiff it is. Its slide
+  // is springHeld too, as the friction slides on axles are, which have no spring: let go, only a
+  // slide with a spring comes back (see Kinematics.settleStep).
+  spring?: Spring;
   asked?: boolean; // a slide asked for (see slidesAsked)
 }
 

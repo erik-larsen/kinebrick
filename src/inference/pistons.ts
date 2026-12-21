@@ -5,12 +5,14 @@ import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
 import type { ConnectionTable } from '../connections.ts';
+import { springClass } from '../springs.ts';
 import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A shock absorber in two parts: its rod slides in its cylinder along their shared axis, and
 // may turn in it (a strut that is also a kingpin; pins at both its ends keep a rod from spinning
-// elsewhere). Until Kinebrick models springs (v2.0) nothing pushes it out: it moves only as far
-// as what it's fixed to is moved, between its end stops, rod fully in and fully out, which the
+// elsewhere). It moves as far as what it's fixed to is moved, between its end stops, rod fully in
+// and fully out, and its spring brings it back to where it was built when let go (decision 755, see
+// Kinematics.settleStep; its class from data/springs.json). Its end stops are what the
 // cylinder's part data gives (see ConnectionTable.shocks). A rod is in its cylinder when its
 // origin lies on the cylinder's axis, the rod placed the same way round, within those stops.
 export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, nameOf: (name: string) => string): Connection[] {
@@ -34,7 +36,7 @@ export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, name
         // by a hair (the 42077's steering).
         const from = at(r);
         const [inward, outward] = [Math.max(0, along - shock.from) + ALIGN_TOLERANCE, Math.max(0, shock.to - along) + ALIGN_TOLERANCE];
-        result.push({ male: r, female: c, kind: 'slide', turns: true, springHeld: true, from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
+        result.push({ male: r, female: c, kind: 'slide', turns: true, springHeld: true, spring: { rest: 0, cls: springClass(nameOf(cylinder.name)) }, from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
       });
     }
   });

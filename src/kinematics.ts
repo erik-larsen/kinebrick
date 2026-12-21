@@ -38,6 +38,7 @@ import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
+import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
 import { hangingJoints, loneJoints } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
@@ -93,6 +94,9 @@ export const SCRUB_MARGIN = 2;
 // much more scrub is allowed (see freeMotionsApart): else a steered car could also scrub its
 // way straight on.
 const USUAL_SCRUB = 0.02;
+// The longest step of settling (s, see settleStep): a slow frame takes a step no longer than this,
+// so that it doesn't jump.
+const SETTLE_DT = 1 / 20;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
@@ -560,6 +564,16 @@ class Drag {
   constructor(together: number[] = []) {
     this.together = together;
   }
+}
+
+// A wanted rate for a row of the model's motion, and how much it counts against the other targets
+// (decision 755): the door forces come in by. The row is any rate the motion has: a spring's slide
+// toward its rest (stage 1, see springTargets), later a centre of weight's speed along the downward
+// line (stage 2). See targetStep.
+export interface Target {
+  row: BodyRow;
+  rate: number;
+  weight: number;
 }
 
 export class Kinematics {
@@ -2733,7 +2747,7 @@ export class Kinematics {
   // moving the whole truck. A mechanism read afresh from the model moved (a shift, a pin freed) is
   // handed the old one's, by their parts (see steeringParts and keepSteeringParts).
   private keptSteering: Set<number> | null = null;
-  private steeringBodies(): Set<number> {
+  steeringBodies(): Set<number> {
     // The hanging tyres (see bearHangingTyres) count only in a drag where they bear (see bearsNow).
     if (this.hangingBears.length && !this.dragRolls()) {
       if (!this.keptSteeringHung) {
@@ -4880,12 +4894,19 @@ export class Kinematics {
 
   // Each slide that a spring holds at rest (see Joint.springHeld) as a row: how fast it slides,
   // in LDU.
-  springRows(): BodyRow[] {
-    return this.mech.joints.flatMap((j) => (j.springHeld && j.kind === 'slide' ? [this.slideRow(j)] : []));
+  // `weighed`: each scaled by the square root of its spring's class weight (see SPRING_CLASSES), for a
+  // least squares that counts a hard spring's sliding as the weight times a soft one's.
+  springRows(weighed = false): BodyRow[] {
+    return this.mech.joints.flatMap((j) => {
+      if (!j.springHeld || j.kind !== 'slide') return [];
+      const row = this.slideRow(j);
+      const w = weighed && j.spring ? SPRING_CLASSES[j.spring.cls].weight : 1;
+      return [w === 1 ? row : BodyRow.elementwise(row.n, [row], ([v]) => v * Math.sqrt(w))];
+    });
   }
 
   // How fast a slide slides (LDU), as a row.
-  private slideRow(j: Joint): BodyRow {
+  slideRow(j: Joint): BodyRow {
     const p = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
     const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
     const row = new BodyRow(6 * this.bodyCount);
@@ -5290,6 +5311,100 @@ export class Kinematics {
     // full have come apart (see turnJoint).
     shadow: [] as { drag: number; at: number; ldu: number; rad: number; small: number; full: number; body?: number; radBody?: number }[],
   };
+
+  // The springs' targets for a settling step of `dt` seconds (decision 755, stage 1): each slide with
+  // a spring (see Joint.spring) that stands off its rest by more than SPRING_REST asks to close
+  // 1 - e^(-dt/tau) of that offset in the step, counted by its class's weight (see SPRING_CLASSES).
+  // Empty where every spring is at rest.
+  springTargets(dt: number): Target[] {
+    const out: Target[] = [];
+    this.mech.joints.forEach((j, i) => {
+      if (!j.spring || j.kind !== 'slide') return;
+      const off = this.slideOffset(i) - j.spring.rest;
+      if (Math.abs(off) <= SPRING_REST) return;
+      const { weight, tau } = SPRING_CLASSES[j.spring.cls];
+      out.push({ row: this.slideRow(j), rate: -(1 - Math.exp(-dt / tau)) * off, weight });
+    });
+    return out;
+  }
+
+  // One step of settling, `dt` seconds of it (at most SETTLE_DT): the springs the hand let go come
+  // back toward rest (decision 755, stage 1; see springTargets and targetStep). Only the springs: a
+  // part that friction holds stays where the hand left it, as nothing targets it, and the tiers keep
+  // it still. A friction pin in a spring's own loop turns: the target comes before the tiers, as a
+  // shock absorber's spring is far stronger than a friction pin's hold (a suspension arm on friction
+  // pins comes back). How far the springs went, in LDU, the most of any one: 0 where every spring is
+  // at rest or nothing lets them move (an end, a contact `allowed` refuses).
+  settleStep(dt: number, allowed?: () => boolean): number {
+    const targets = this.springTargets(Math.min(dt, SETTLE_DT));
+    if (targets.length === 0) return 0;
+    const sprung = this.mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
+    const before = sprung.map((i) => this.slideOffset(i));
+    // The steering held, as friction in the steering holds it in the hand (decision 90; see leastTiers'
+    // steered tier): free, the 9392 Quad Bike's handlebar turned with its front wheels' bump steer, a
+    // step at a time, and stood 1 degree off once the front shock absorber was back. Let go where
+    // the springs can't move with it held.
+    const steering = [...this.steeringBodies()].filter((b) => !this.frozen.has(b) && !this.drag.held.has(b) && this.parentJoint[b] >= 0);
+    for (const b of steering) this.drag.held.add(b);
+    let went: boolean;
+    try {
+      went = this.targetStep(targets, allowed);
+    } finally {
+      for (const b of steering) this.drag.held.delete(b);
+    }
+    if (!went && steering.length) went = this.targetStep(targets, allowed);
+    if (!went) return 0;
+    return Math.max(0, ...sprung.map((i, k) => Math.abs(this.slideOffset(i) - before[k])));
+  }
+
+  // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames
+  // allow (see freeMotionsApart), the one nearest the targets' rates, each counted by its weight
+  // (least squares, least norm); of those, the one the least-motion tiers choose for what the targets
+  // don't see (see leastTiers, with no joint grabbed). Taken and its loops closed as a drag's step
+  // is (see advance). Where it goes past a slide's end or `allowed` refuses it, it is undone and
+  // taken again at half the size, three times. Whether it went.
+  targetStep(targets: Target[], allowed?: () => boolean): boolean {
+    const motion = this.targetMotion(targets);
+    if (!motion) return false;
+    for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
+      const state = this.snapshot();
+      this.advance(motion, share);
+      if (this.atLimit() === null && (!allowed || allowed())) return true;
+      this.restore(state);
+    }
+    return false;
+  }
+
+  // The motion targetStep takes, or null where none moves a target.
+  private targetMotion(targets: Target[]): number[] | null {
+    return this.nearOrigin((toModel) => {
+      const basis = this.treeBasis();
+      const [usual, suspension] = this.freeMotionsApart();
+      const motions = orthonormalize([...usual, ...suspension]);
+      if (motions.length === 0) return null;
+      const rows = inBasis(targets.map((t) => t.row), basis);
+      const roots = targets.map((t) => Math.sqrt(t.weight));
+      // A c = b: each target's row on each motion, and its rate, both times the root of its weight.
+      const a = rows.map((row, k) => motions.map((m) => roots[k] * dot(row, m)));
+      const b = targets.map((t, k) => roots[k] * t.rate);
+      const gram = a.map((x) => a.map((y) => dot(x, y)));
+      const scale = Math.max(...gram.map((row, i) => row[i]));
+      if (!(scale > EPSILON)) return null;
+      const y = solveSymmetric(gram, b, EPSILON * scale);
+      const c = motions.map((_, i) => a.reduce((sum, row, k) => sum + row[i] * y[k], 0));
+      const asked = combine(motions, c);
+      // What the targets don't see, chosen by the tiers, as a drag's free motions are.
+      let z = asked;
+      if (this.options.leastMotion) {
+        const left = orthonormalize(mixes(motions, nullSpace(a, motions.length)));
+        if (left.length) {
+          const { turning, rateOf, size } = this.measures(-1, basis);
+          z = leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
+        }
+      }
+      return toModel(fromBasis(z, basis));
+    });
+  }
 
   // Turns a joint by `angle` (see turnJointPlain), on the drag's working set where it has one and
   // may use it, else in full. A turn on the set that doesn't go its whole way, plays, chooses the
@@ -7439,7 +7554,8 @@ export class Kinematics {
   // gears that would turn instead, stays level); and the tyres scrubbing sideways or lifting,
   // SCRUB_WEIGHT as much.
   private leastTiers(joint: number, turning: (z: number[]) => Float64Array, rateOf: (z: number[], i: number) => number, size: (z: number[]) => number[], basis = this.treeBasis()): Tier[] {
-    const grabbed = this.drag.turning?.joint === joint ? this.drag.turning.grabbed : this.mech.joints[joint].bodyB;
+    // With no joint (joint < 0): a step that targets ask for (see targetStep), nothing grabbed.
+    const grabbed = joint < 0 ? -1 : this.drag.turning?.joint === joint ? this.drag.turning.grabbed : this.mech.joints[joint].bodyB;
     const dot = (row: number[], z: number[]) => {
       let sum = 0;
       for (let c = 0; c < z.length; c++) sum += row[c] * z[c];
@@ -7466,7 +7582,7 @@ export class Kinematics {
     // function has it stay. A drag about the upright (the 42053's slewing, which turns all its
     // tyres round together) still keeps it.
     const rocks = steers && this.options.lifted && this.drag.steering!.has(grabbed) && Math.abs(axisOf(this.mech.joints[joint].from, this.mech.joints[joint].to).transformDirection(this.poses[this.mech.joints[joint].bodyA]).dot(DOWN)) < LEVEL_AXIS;
-    const keepSteering = steers && !rocks && ![...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && this.drag.steering!.has(b));
+    const keepSteering = steers && !rocks && (grabbed < 0 || ![...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && this.drag.steering!.has(b)));
     const steeringBodies = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0) : [];
     // Each by its joint's turning, but a body that turns on a shaft, on the shaft's own line, by its
     // own turning about that line against what the shaft turns in (its housing): as the hand holds
@@ -7498,7 +7614,8 @@ export class Kinematics {
     const stiff = this.mech.joints.flatMap((j, i) => ((j.stiff || j.motor) && j.kind === 'revolute' && i !== joint ? [i] : []));
     // And slides that springs hold at rest (see Joint.springHeld), by how fast they slide: given
     // only where nothing else can move, as a friction pin gives.
-    const springs = inBasis(this.springRows(), basis);
+    // A spring counts by its class's weight (decision 755: a soft one gives way before a hard one).
+    const springs = inBasis(this.springRows(true), basis);
     const pins = (z: number[]) => [...stiff.map((j) => rateOf(z, j)), ...springs.map((row) => dot(row, z))];
     const pulleys = new Set((this.mech.strings ?? []).flatMap((s) => s.pulleys.map((w) => w.body)));
     const bodies = Array.from({ length: this.bodyCount }, (_, b) => b).filter((b) => b > 0 && b !== grabbed && !pulleys.has(b) && !this.closingFollowers.has(b));
@@ -7649,7 +7766,7 @@ export class Kinematics {
     // Not for a drag of a wheel on the ground itself, whose roll may turn the machine as it always
     // could: kept from turning, the 42080 Forest Machine, a wheel rolled and back, bent at its middle.
     const ground = this.groundBody();
-    const { bodyA: dragA, bodyB: dragB } = this.mech.joints[joint];
+    const { bodyA: dragA, bodyB: dragB } = joint < 0 ? { bodyA: -1, bodyB: -1 } : this.mech.joints[joint];
     const rolls = this.contactTreads.some((i) => this.mech.treads[i].body === dragA || this.mech.treads[i].body === dragB);
     const groundTurning = (z: number[]) => (ground > 0 && !rolls ? [0, 1, 2].map((k) => dot(basis[6 * ground + k], z)) : []);
     // In that drag, each track's twist on the ground: its contacts' sideways speeds, less their
@@ -7669,7 +7786,7 @@ export class Kinematics {
     // with it (each frame is a model of its own, see frames). Measured against the frame, as the tiers
     // below are, a model rolled along with the dragged one at no cost: the 42062 Container Yard's second
     // vehicle, its wheels across the truck's, was carried 36.7 of the truck's 38 LDU, sliding sideways.
-    const ownFrame = this.frameOf[this.mech.joints[joint].bodyA];
+    const ownFrame = joint < 0 ? -1 : this.frameOf[this.mech.joints[joint].bodyA];
     const others = this.frames.filter((f) => f !== ownFrame);
     const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
     return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
