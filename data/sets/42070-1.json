@@ -279,7 +279,13 @@
           "slip-clutch"
         ],
         "source": "inferred: what 24 tooth clutch gears (p390 76244, p84 76244, p2149 76244) do; the book doesn't say",
-        "skip": "only matters under force"
+        "control": "p372 94925",
+        "moves": [
+          "p524 92909",
+          "p542 92909"
+        ],
+        "slips": true,
+        "skip": "tried with the slip rule on 21 December 2026 and not proven: with the steering motor's 16 tooth gear as control and the two front hubs in moves, no way met an end within 40 rad (cause no-end), and the rule's path search finds none of the three clutch gears on a listed control's drive as the model is built. It keeps its list under this line until the steering's end and the drive's path are read"
       }
     ],
     "questions": [
