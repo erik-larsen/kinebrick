@@ -99,6 +99,10 @@ const USUAL_SCRUB = 0.02;
 const SETTLE_DT = 1 / 20;
 // The joint a settling's working set is marked with (see targetStep): none, so no drag takes it.
 const SETTLE_SET = -2;
+// A weight step's most (see weightStep): the fastest hanging part moves this far (LDU), and no body
+// turns more than this (rad): gravity-fall's TRAVEL / STEPS and ANGLE / STEPS.
+const WEIGHT_TRAVEL = 1;
+const WEIGHT_TURN = 1 / 16;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
@@ -577,6 +581,11 @@ export interface Target {
   rate: number;
   weight: number;
   key?: string; // what it is, to tell targets apart from step to step (a spring's joint): a step on a working set asks only for targets the set was made with (see targetStep)
+  // A descent (decision 755, stage 2: a weight): in place of `rate`, a rate of descent × the row's
+  // own size in the free motions, squared, worked out as the rows are taken apart (see targetMotion).
+  // Alone, the step is the row's own way in the free motions times `descent`: a gradient step, which
+  // asks for nothing where no free motion moves the row (a load hanging straight under its pin).
+  descent?: number;
 }
 
 export class Kinematics {
@@ -5315,6 +5324,124 @@ export class Kinematics {
     shadow: [] as { drag: number; at: number; ldu: number; rad: number; small: number; full: number; body?: number; radBody?: number }[],
   };
 
+  // Stage 2 (decision 755): the parts that hang by their weight (a function's `hangs`), each with its
+  // weight and where it acts, on its body as built (see weigh in src/weigh.ts); and the joints that
+  // friction holds against weight besides the stiff ones (unreadFrictionJoints). Set by the check or
+  // the viewer, which have the parts' shapes; empty, nothing weighs.
+  weights = new Map<number, { weight: number; at: Vector3 }>();
+  weightFriction: number[] = [];
+
+  // The bodies the hanging parts move with: theirs, and every body the tree carries on them.
+  weightBodies(): Set<number> {
+    const group = new Set([...this.weights.keys()].map((p) => this.mech.bodyOf[p]).filter((b) => b >= 0));
+    for (const b of this.order) {
+      const link = this.parentLink(b);
+      if (link && group.has(link.parent)) group.add(b);
+    }
+    return group;
+  }
+
+  // How deep the hanging parts' centre of weight is now (LDU, down positive: LDraw's y points down),
+  // and how fast a motion takes it down, as a row.
+  weightDepth(): number {
+    let sum = 0;
+    let all = 0;
+    for (const [p, { weight, at }] of this.weights) {
+      sum += weight * DOWN.dot(at.clone().applyMatrix4(this.poses[this.mech.bodyOf[p]]));
+      all += weight;
+    }
+    return all > 0 ? sum / all : 0;
+  }
+  weightRow(): BodyRow {
+    const row = new BodyRow(6 * this.bodyCount);
+    const all = [...this.weights.values()].reduce((sum, w) => sum + w.weight, 0);
+    if (!(all > 0)) return row;
+    for (const [p, { weight, at }] of this.weights) {
+      const b = this.mech.bodyOf[p];
+      for (let k = 0; k < 3; k++) addPointVelocity(row, b, at.clone().applyMatrix4(this.poses[b]), k, (weight / all) * DOWN.getComponent(k));
+    }
+    return row;
+  }
+
+  // One step of the hanging parts down under their weight (decision 755, stage 2): of the motions
+  // that move only them (every other body held, the frame too), the way their centre of weight goes
+  // down fastest (a descent target, see Target.descent), the fastest hanging part moved at most
+  // WEIGHT_TRAVEL LDU and no body turned more than WEIGHT_TURN rad. Kept only where the centre of
+  // weight comes down and `allowed` and the slides' ends let it; else halved, at most six times.
+  // Friction holds: no stiff joint (a friction pin, a clip, a motor's gearbox) and none of the
+  // unread friction pins (weightFriction) turns, as a friction pin's purpose in a model is to hold a
+  // part against its weight. (A spring may turn one: see settleStep.) How far the centre of weight
+  // came down (LDU); 0 where it can't: at its lowest place, on a stop, or held.
+  weightStep(allowed?: () => boolean): number {
+    if (this.weights.size === 0) return 0;
+    const group = this.weightBodies();
+    const held = new Set(this.drag.held);
+    for (let b = 0; b < this.bodyCount; b++) if (!group.has(b)) this.drag.held.add(b);
+    for (const b of this.weightHolds(group)) this.drag.held.add(b);
+    try {
+      const motion = this.targetMotion([{ row: this.weightRow(), rate: 0, weight: 1, descent: 1, key: 'weight' }]);
+      if (!motion) return 0;
+      let fastest = 0;
+      for (const [p, { at }] of this.weights) {
+        const b = this.mech.bodyOf[p];
+        fastest = Math.max(fastest, this.pointVelocity(motion, b, at.clone().applyMatrix4(this.poses[b])).length());
+      }
+      let turning = 0;
+      for (let b = 0; b < this.bodyCount; b++) turning = Math.max(turning, Math.hypot(motion[6 * b], motion[6 * b + 1], motion[6 * b + 2]));
+      if (!(fastest > 1e-12)) return 0;
+      const from = this.weightDepth();
+      let share = Math.min(WEIGHT_TRAVEL / fastest, turning > 1e-12 ? WEIGHT_TURN / turning : Infinity);
+      for (let tries = 0; tries < 7; tries++, share /= 2) {
+        const state = this.snapshot();
+        this.advance(motion, share);
+        const drop = this.weightDepth() - from;
+        if (drop > 1e-9 && this.atLimit() === null && (!allowed || allowed())) return drop;
+        this.restore(state);
+      }
+      return 0;
+    } finally {
+      this.drag.held = held;
+    }
+  }
+
+  // The bodies of `group` that a weight step holds on their joints, as the gravity trial holds them
+  // (scripts/gravity-fall.ts): on a stiff joint (a friction pin, a clip, a motor's gearbox) or one of
+  // the unread friction pins (weightFriction), as a friction pin's purpose in a model is to hold a
+  // part against its weight; on a slide a spring holds (the frame's weight on its springs is a later
+  // step), a lever's joint with places, a selector's catch's joint, a pneumatic cylinder's slide; a
+  // worm and a linear actuator's input, which a load can't drive back; a string's drum.
+  private weightHolds(group: Set<number>): number[] {
+    const out = new Set<number>();
+    const friction = new Set(this.weightFriction);
+    const onJoint = (i: number) => {
+      for (const b of [this.mech.joints[i].bodyA, this.mech.joints[i].bodyB]) if (group.has(b) && this.parentJoint[b] === i) out.add(b);
+    };
+    const catches = new Set(this.mech.roles.flatMap((role, p) => (role === 'changeover catch' ? [this.mech.bodyOf[p]] : [])));
+    const air = new Set((this.mech.airCylinders ?? []).flatMap((c) => [this.mech.bodyOf[c.cylinder], this.mech.bodyOf[c.piston]]));
+    this.mech.joints.forEach((j, i) => {
+      if (j.stiff || j.motor || friction.has(i) || j.turnPlaces || (j.springHeld && j.kind === 'slide') || catches.has(j.bodyA) || catches.has(j.bodyB) || (j.kind === 'slide' && air.has(j.bodyA) && air.has(j.bodyB))) onJoint(i);
+    });
+    for (const m of this.mech.meshes) if (m.kind === 'worm') { const b = this.mech.gears[m.gearA].body; if (group.has(b)) out.add(b); }
+    for (const sc of this.mech.screws ?? []) if (group.has(sc.input)) out.add(sc.input);
+    for (const st of this.mech.strings ?? []) if (st.drum && st.drum.joint >= 0) onJoint(st.drum.joint);
+    return [...out];
+  }
+
+  // Whether the hanging parts can move under their weight at all, every other body and the friction
+  // holds held as weightStep holds them: some free motion moves one of them against what carries it.
+  weightCanMove(): boolean {
+    if (this.weights.size === 0) return false;
+    const group = this.weightBodies();
+    const held = new Set(this.drag.held);
+    for (let b = 0; b < this.bodyCount; b++) if (!group.has(b)) this.drag.held.add(b);
+    for (const b of this.weightHolds(group)) this.drag.held.add(b);
+    try {
+      return this.freeMotions().some((m) => [...group].some((b) => [0, 1, 2, 3, 4, 5].some((k) => Math.abs(m[6 * b + k]) > 1e-9)));
+    } finally {
+      this.drag.held = held;
+    }
+  }
+
   // The springs' targets for a settling step of `dt` seconds (decision 755, stage 1): each slide with
   // a spring (see Joint.spring) that stands off its rest by more than SPRING_REST asks to close
   // 1 - e^(-dt/tau) of that offset in the step, counted by its class's weight (see SPRING_CLASSES).
@@ -5451,7 +5578,7 @@ export class Kinematics {
       const roots = targets.map((t) => Math.sqrt(t.weight));
       // A c = b: each target's row on each motion, and its rate, both times the root of its weight.
       const a = rows.map((row, k) => motions.map((m) => roots[k] * dot(row, m)));
-      const b = targets.map((t, k) => roots[k] * t.rate);
+      const b = targets.map((t, k) => roots[k] * (t.descent === undefined ? t.rate : t.descent * a[k].reduce((sum, x) => sum + (x / roots[k]) ** 2, 0)));
       const gram = a.map((x) => a.map((y) => dot(x, y)));
       const scale = Math.max(...gram.map((row, i) => row[i]));
       if (!(scale > EPSILON)) return null;

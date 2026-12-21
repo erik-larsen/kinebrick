@@ -88,6 +88,7 @@ import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { aimJoint, holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { unreadFrictionJoints, weigh, weightStop } from '../src/weigh.ts';
 import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
@@ -270,6 +271,7 @@ interface Checked {
   stop?: (Halt | null)[][]; // for each control, each way: what stopped it short of its reach, if anything did
   pushed?: boolean[]; // for each control: whether it was worked by a push, as the viewer would, not a turn (see isPushed)
   springs?: Record<string, number>; // a spring row (see checkSpring): for each shock absorber in `moves`, the share of its travel it went from rest
+  hung?: { drop: number; settled: number; tilt: number; tiltAt: number; unsettled: number; carried: number }; // a hangs row (see checkHangs): how far the hanging parts' centre of weight came down as released (LDU) and in how many steps, the most any named part tilted from its place of rest (degrees) and at which of the control's steps, how many steps were not at rest after their settling, and the most what carries them turned (degrees)
   settled?: number; // a spring row: the steps of settling (1/30 s each) until every spring was at rest, or SETTLE_STEPS where one was not
   movedBy?: string[][]; // for a function with several controls not worked together: for each control, the parts in `moves` it moved
   collisionStops?: [number, number, number, number, number, number][]; // with --stops: for each way a collision would have stopped, its control (by place), way (1 or -1), the two parts that met, how far the control had turned then, and how far in all (see stopsReport)
@@ -318,6 +320,10 @@ interface Fn {
   // it back when let go (see checkSpring). Set by the function's list, so that a suspension function
   // checked by hand there and back keeps its rule until its list is rewritten.
   springBack?: boolean;
+  // A hangs row (decision 755, stage 2, the orchestrator's rule of 2026-12-21): the parts that hang by
+  // their weight (a bucket on its hanger, a grab on its pivots), kept hanging as the control moves what
+  // carries them (see checkHangs).
+  hangs?: string[];
   skip?: string;
   model?: string; // its own model, for a set with several (the 858's four engines)
 }
@@ -387,6 +393,23 @@ function countsOf(checked: Checked[]) {
 
 // A rigid row (ruled 2026-12-10): a function whose mechanisms are all "rigid…", with parts that
 // stay and no control. It is checked by pushing each part in its `stays` (see checkRigid).
+// A hangs row (see Fn.hangs and checkHangs).
+const hangsRow = (fn: Fn) => !!fn.hangs?.length && !!fn.control && !fn.skip;
+// A hangs row: the most steps of settling as released, and after each of the control's steps; the
+// control's step (rad); a hanging part's most tilt from its place of rest (degrees: the
+// orchestrator's 5, set again from the proof sets' figures); and the drop of a step under which the
+// group counts as at rest (LDU), three steps running.
+const HANG_RELEASE = 300;
+const HANG_SETTLE = 30;
+const HANG_STEP = 0.05;
+const HANG_TILT = 5;
+const HANG_REST = 0.01;
+// And how far the control is turned each way: its reach (REACH), and on until what carries the
+// hanging parts has turned HANG_CARRIER degrees against the world from where it was, or it meets a
+// stop, at most HANG_MOST rad: a boom luffed by a worm turns a twentieth of its knob, and in the
+// knob's reach alone the bucket hardly swings (the 42088's, 0.06 degrees).
+const HANG_CARRIER = 30;
+const HANG_MOST = 40;
 // A spring row (see Fn.springBack and checkSpring).
 const springRow = (fn: Fn) => fn.springBack === true && !!fn.control && !fn.skip;
 // The most steps of settling a spring row is given (1/30 s each: 10 s of the viewer's time).
@@ -1477,11 +1500,143 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       seconds: seconds(),
     };
   };
+  // A hangs row (see hangsRow; decision 755, stage 2, the orchestrator's rule of 2026-12-21). The model
+  // stands as the check stands it, or lifted if listed. The parts in `hangs` weigh (weigh, by their
+  // collision shapes), and with the bodies the tree carries on them they are released and settle to
+  // rest under their weight (Kinematics.weightStep, at most HANG_RELEASE steps, the collision test and
+  // the pairs that touch as built stopping them: weightStop): that place of rest is the reference.
+  // Then the control is turned its reach each way, in steps of HANG_STEP, and back, and after each
+  // step the group settles to rest again (at most HANG_SETTLE steps). Measured: each named part's tilt,
+  // the angle between its own down at the reference and the world's down (a turn about the upright
+  // doesn't count). Works where the control goes its reach, every step's tilt is within HANG_TILT, no
+  // part in `stays` moves, every settling ends at rest, and back at the start every part is within
+  // BACK of the reference; partly where the control goes but the tilt leaves HANG_TILT (hang-tilts),
+  // a settling doesn't end at rest (hang-unsettled), or it doesn't come back (hang-not-back); no where
+  // the named parts can't move under their weight (hang-rigid) or the control doesn't move.
+  const checkHangs = (fn: Fn): Checked => {
+    const t0 = Date.now();
+    const seconds = () => round((Date.now() - t0) / 1000);
+    const why: string[] = [];
+    lifted = fn.lifted === true;
+    use(asLoaded);
+    kin.reset();
+    const known = shapesHere();
+    const soft = (i: number) => !!parts[i].path || !!parts[i].flexible || mech.roles[i] === 'air hose';
+    const meshes = parts.map((_, i) => (known && !soft(i) ? known[i].shape : []));
+    const weights = weigh(parts, known ? meshes : null);
+    const hanging = (fn.hangs ?? []).map(part);
+    kin.weights = new Map(hanging.map((p) => [p, { weight: weights[p].weight, at: weights[p].at.clone().applyMatrix4(kin.poses[mech.bodyOf[p]].clone().invert()) }]));
+    kin.weightFriction = unreadFrictionJoints(mech, parts.map((p) => p.name));
+    const placed = () => parts.map((p, i) => kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix));
+    const stop = known ? weightStop(mech, parts, meshes, placed(), keptNearOf.get(model) ?? null, neverStops(mech)) : null;
+    const hangParts = [...kin.weightBodies()].flatMap((b) => mech.bodies[b].parts);
+    const weightGoes = () => !stop || stop(placed(), hangParts) === null;
+    const settle = (most: number) => {
+      let steps = 0;
+      let quiet = 0;
+      let drop = 0;
+      while (steps < most) {
+        const d = kin.weightStep(weightGoes);
+        steps++;
+        drop += d;
+        quiet = d < HANG_REST ? quiet + 1 : 0;
+        if (d === 0 || quiet >= 3) return { steps, drop, rest: true };
+      }
+      return { steps, drop, rest: false };
+    };
+    if (!kin.weightCanMove()) {
+      kin.weights = new Map();
+      return { result: 'no', why: [`${fn.hangs!.join(', ')} can't move under their weight`], cause: 'hang-rigid', seconds: seconds() };
+    }
+    const released = settle(HANG_RELEASE);
+    if (!released.rest) why.push(`released, the hanging parts were not at rest after ${HANG_RELEASE} steps`);
+    const reference = kin.snapshot();
+    const refPoses = kin.poses.map((m) => m.clone());
+    const downIn = hanging.map((p) => new Vector3(0, 1, 0).transformDirection(kin.poses[mech.bodyOf[p]].clone().multiply(parts[p].matrix).invert()));
+    const tiltNow = () => Math.max(0, ...hanging.map((p, k) => (downIn[k].clone().transformDirection(kin.poses[mech.bodyOf[p]].clone().multiply(parts[p].matrix)).angleTo(new Vector3(0, 1, 0)) * 180) / Math.PI));
+    const control = part([fn.control!].flat()[0]);
+    const stays = (fn.stays ?? []).map(against);
+    // What carries the hanging parts: the bodies the group's joints of the tree hang it from.
+    const group = kin.weightBodies();
+    const carriers = [...group].flatMap((b) => { const l = kin.parentLink(b); return l && !group.has(l.parent) ? [l.parent] : []; });
+    const carrierTurn = () => Math.max(0, ...carriers.map((c) => (angle(refPoses[c], kin.poses[c]) * 180) / Math.PI));
+    let carried = 0;
+    let tilt = 0;
+    let tiltAt = 0;
+    let unsettled = 0;
+    let steps = 0;
+    const turned: [number, number] = [0, 0];
+    const forced = new Set<string>();
+    for (const [w, way] of [[0, 1], [1, -1]] as const) {
+      kin.restore(reference);
+      const body = worked(control);
+      const link = kin.parentLink(body);
+      if (!link) break;
+      const startAngle = kin.jointAngles[link.joint];
+      const hold = () => {
+        kin.drag.turning = { grabbed: body, joint: link.joint };
+        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
+      };
+      stopping = collide ? collisionsNow() : null;
+      stoppedBy = null;
+      const stepWay = (sign: number, until: () => boolean) => {
+        hold();
+        while (!until()) {
+          const x = kin.turnJoint(link.joint, sign * HANG_STEP, mayGo);
+          if (Math.abs(x) < 1e-9) break;
+          kin.letGoAfterDrag();
+          const s = settle(HANG_SETTLE);
+          if (!s.rest) unsettled++;
+          steps++;
+          const t = tiltNow();
+          if (t > tilt) [tilt, tiltAt] = [t, steps];
+          for (const st of stays) if (moved(st, refPoses, new Map())) forced.add(st.ref);
+          hold();
+        }
+        kin.letGoAfterDrag();
+      };
+      stepWay(way, () => {
+        const gone = Math.abs(kin.jointAngles[link.joint] - startAngle);
+        carried = Math.max(carried, carrierTurn());
+        return gone >= HANG_MOST - 1e-9 || (gone >= REACH - 1e-9 && carrierTurn() >= HANG_CARRIER);
+      });
+      turned[w] = round(kin.jointAngles[link.joint] - startAngle);
+      stepWay(-way, () => Math.sign(kin.jointAngles[link.joint] - startAngle) !== way || Math.abs(kin.jointAngles[link.joint] - startAngle) < 1e-9);
+    }
+    const most = furthest(refPoses);
+    const back = most.ldu <= BACK && most.degrees <= BACK;
+    stopping = null;
+    stoppedBy = null;
+    kin.weights = new Map();
+    use(asLoaded);
+    kin.reset();
+    const goes = turned.some((t) => Math.abs(t) > 1e-6);
+    const reach = turned.every((t) => Math.abs(t) >= REACH - 1e-6);
+    if (!reach) why.push(`the control turned ${turned.join(' and ')} of ${REACH} each way`);
+    if (tilt > HANG_TILT) why.push(`a hanging part tilted ${round(tilt)} degrees, at the control's step ${tiltAt}`);
+    if (unsettled) why.push(`${unsettled} of the control's ${steps} steps left the hanging parts not at rest after ${HANG_SETTLE} settling steps`);
+    if (forced.size) why.push(`${[...forced].join(', ')} moved, which should stay`);
+    if (!back) why.push(`${name(most.part)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it hung`);
+    const works = goes && reach && tilt <= HANG_TILT && !unsettled && !forced.size && back && released.rest;
+    const result: Result = works ? 'works' : goes ? 'partly' : 'no';
+    const cause: Cause | undefined = works ? undefined : !goes ? 'control-jammed' : forced.size ? 'stay-forced' : tilt > HANG_TILT ? 'hang-tilts' : unsettled || !released.rest ? 'hang-unsettled' : !back ? 'hang-not-back' : 'stopped-early';
+    return {
+      result,
+      turned: [turned],
+      hung: { drop: round(released.drop), settled: released.steps, tilt: round(tilt), tiltAt, unsettled, carried: round(carried) },
+      back: [[[round(most.ldu), round(most.degrees)]]],
+      ...(forced.size ? { wrong: [...forced] } : {}),
+      ...(why.length ? { why } : {}),
+      ...(cause ? { cause } : {}),
+      seconds: seconds(),
+    };
+  };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
     if (known) return known;
     if (rigidRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkRigid(fn);
     if (springRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkSpring(fn);
+    if (hangsRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkHangs(fn);
     lifted = fn.lifted === true;
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
