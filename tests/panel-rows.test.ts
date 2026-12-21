@@ -75,6 +75,24 @@ describe('the Mechanisms panel rows', () => {
     }
   });
 
+  it("lists, for a row of several controls worked one at a time, the parts its first control moves (the 8012's twelve leg joints)", () => {
+    const record: SetRecord = read('data/sets/8012-1.json');
+    const fn = record.curated.functions[5];
+    expect([(fn.control as string[]).length, fn.moves!.length]).toEqual([12, 12]);
+    const rows = [...panelsOf('8012-1', record, viewerOf('8012-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows);
+    const row = rows.find((r) => r.n === 6)!;
+    // The thigh p2378 is played; it twists in its ring p2387, and that is all the row is held to.
+    expect([row.control, row.moves, row.others.length]).toEqual([2378, [[2378, 2387]], 11]);
+    // The 42000's pushrod suspension: two rockers, each moving its own side fast and the other side a
+    // seventh as fast. The row plays the first rocker and is held to its side.
+    const racer: SetRecord = read('data/sets/42000-1.json');
+    const pushrod = [...panelsOf('42000-1', racer, viewerOf('42000-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 6)!;
+    expect([pushrod.control, pushrod.moves.map(([part]) => part)]).toEqual([278, [298, 464]]);
+    // A row of one control keeps all its listed parts.
+    const one = [...panelsOf('851-1', read('data/sets/851-1.json'), viewerOf('851-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 4)!;
+    expect(one.moves.length).toBe(read('data/sets/851-1.json').curated.functions[3].moves.length);
+  });
+
   it("gives the 8285's two functions on one valve lever their own rows, in one group (stage 3)", () => {
     const panels = panelsOf('8285-1', read('data/sets/8285-1.json'), viewerOf('8285-1'), holds, kinds, 'all');
     const rows = [...panels.values()].flatMap((p) => p.rows).filter((r) => r.air);
