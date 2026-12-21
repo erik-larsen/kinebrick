@@ -22,10 +22,20 @@
 //
 //   npx tsx scripts/train-layouts.ts          every train set
 //   npx tsx scripts/train-layouts.ts 4563     only sets whose number has this in it
+//   npx tsx scripts/train-layouts.ts --check  writes nothing: says which layouts, as kept, aren't
+//                                             what would be made now, and ends with exit code 1 if
+//                                             any isn't (with sets named, only those)
+//
+// Run --check with the whole train check, and after any change to the parts' roles, the corrections,
+// the errata or this file: a layout is made from what is read of its parts, so one made before a
+// part was read may stand wrong and look like a fault of the train. (The 10233's coach stood 29 LDU
+// too near its locomotive from 5 to 21 December 2026, set before its magnets were read; its run
+// stopped on the first curve.)
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { Box3, Matrix4, Vector3 } from 'three';
 import { ADDED, embeddedParts, parseModel, PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
 import { applyErrata } from '../src/errata.ts';
@@ -1060,6 +1070,10 @@ async function offLineOf(file: string): Promise<number | null> {
   return Math.round(10 * Math.max(...riders.map((r, k) => Math.abs(mech.track!.near(r.center, at, 800000 + k)?.offset ?? 0)))) / 10;
 }
 
+// With --check, the folder the layouts are made in, and the files kept that differ; else null.
+const scratch = process.argv.includes('--check') ? mkdtempSync(join(tmpdir(), 'kinebrick-layouts-')) : null;
+const stale: string[] = [];
+
 // Makes one set's model, and its function list (see the top of this file). `add`: track pieces
 // to add, which has the track laid out afresh. `trackless`: the theme of a set sold without
 // track, which is given an oval (see ovalFor).
@@ -1161,13 +1175,16 @@ async function makeModel(set: string, name: string, source: string, add: string[
     made = { ...made, text: cleared.text, moved: made.moved + cleared.moved };
   }
   const out = join(OUT_DIR, `${set.startsWith('test') ? 'Test' : set.replace(/-1$/, '')}-${name}`.replace(/[/\\:]/g, '-') + '.mpd');
-  writeFileSync(out, made.text.replace(/\n*$/, '\n'));
+  const layout = made.text.replace(/\n*$/, '\n');
+  // (With --check, to a file of its own, to be read as the layout is, and compared.)
+  const at = scratch === null ? out : join(scratch, basename(out));
+  writeFileSync(at, layout);
   const json = join(SETS_DIR, `${set}.json`);
   const was = existsSync(json) ? JSON.parse(readFileSync(json, 'utf-8')) : {};
-  const functions = await trainFunctions(out);
+  const functions = await trainFunctions(at);
   // How far its wheelsets stand from the track's centre line as set: the largest distance of a
   // wheelset's middle (decision 577), kept, so that a change to the setting shows in the record.
-  const offLine = await offLineOf(out);
+  const offLine = await offLineOf(at);
   if (state) for (const f of functions) if (f.kind === 'run') f.does += `: ${state.does}`;
   // A function of no train kind (a crossing's barrier, a crane on a wagon: gap 8 of decision 451) is
   // written by hand, from the booklet, and kept after the train's own.
@@ -1176,17 +1193,34 @@ async function makeModel(set: string, name: string, source: string, add: string[
   const uncouplings = functions.filter((f) => f.kind === 'uncouple' || f.kind === 'couple');
   functions.splice(0, functions.length, ...functions.filter((f) => f.kind !== 'uncouple' && f.kind !== 'couple'));
   functions.push(...((was.curated?.functions ?? []) as TrainFunction[]).filter((f) => !f.kind), ...uncouplings);
-  writeFileSync(json, JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}), ...(offLine !== null ? { offLine } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n');
+  const record = JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}), ...(offLine !== null ? { offLine } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n';
+  if (scratch !== null) {
+    const kept = (file: string) => (existsSync(file) ? readFileSync(file, 'utf-8') : null);
+    if (kept(out) !== layout) stale.push(out);
+    if (kept(json) !== record) stale.push(json);
+    return;
+  }
+  writeFileSync(json, record);
   console.log(`${out}: ${laid ? 'laid out' : 'layout made'}, ${known.length + add.length} track pieces, ${made.trains} trains, ${made.moved} lines moved, ${functions.length} functions`);
 }
 
-const only = process.argv.slice(2);
+const only = process.argv.slice(2).filter((a) => a !== '--check');
 const csv = readFileSync(CSV, 'utf-8').trim().split(/\r?\n/);
 const header = csvFields(csv[0]);
 mkdirSync(OUT_DIR, { recursive: true });
 mkdirSync(SETS_DIR, { recursive: true });
 const sourceOf = (row: Record<string, string>) => CORRECTED[row.set_num] ?? join('omr', 'trains', `${row.set_num} ${row.name}`.replace(/[/\\:]/g, '-') + '.mpd');
 const rows = csv.slice(1).map((l) => Object.fromEntries(header.map((h, i) => [h, csvFields(l)[i] ?? ''])));
+const all = [...rows.map((r) => r.set_num), ...TESTS.map((t) => t.set)];
+if (scratch !== null && !only.length) {
+  // Every layout: shared between two processes, each with every other set (3 minutes, where one takes 6).
+  const codes = await Promise.all([0, 1].map((k) => new Promise<number>((done) => {
+    const sets = all.filter((_, i) => i % 2 === k);
+    spawn(process.execPath, [...process.execArgv, process.argv[1], '--check', ...sets], { stdio: 'inherit' }).on('exit', (code) => done(code ?? 1));
+  })));
+  rmSync(scratch, { recursive: true });
+  process.exit(Math.max(...codes));
+}
 for (const row of rows) {
   if (only.length && !only.some((o) => row.set_num.includes(o))) continue;
   await makeModel(row.set_num, row.name, sourceOf(row), [], row.track ? undefined : row.theme);
@@ -1194,4 +1228,10 @@ for (const row of rows) {
 for (const test of TESTS) {
   if (only.length && !only.some((o) => test.set.includes(o))) continue;
   await makeModel(test.set, test.name, sourceOf(rows.find((r) => r.set_num === test.from)!), test.add);
+}
+if (scratch !== null) {
+  rmSync(scratch, { recursive: true });
+  const checked = all.filter((set) => only.some((o) => set.includes(o))).length;
+  console.log(`${checked} layouts made again: ${stale.length ? `not as kept: ${stale.join(', ')}` : 'all as kept'}`);
+  if (stale.length) process.exit(1);
 }
