@@ -10,7 +10,7 @@
 
 import { Matrix4, Vector3 } from 'three';
 import { ALIGN_TOLERANCE } from './inference/shared.ts';
-import type { Joint, Rail, Rider, Tread } from './mechanism.ts';
+import type { Joint, Mechanism, Rail, Rider, Tread } from './mechanism.ts';
 
 const UP = new Vector3(0, -1, 0);
 // The rail heads' height in a 9V piece, above the sleepers' base (LDraw y, which points down).
@@ -727,6 +727,20 @@ export function carBodies(mech: { riders?: Rider[]; joints: Joint[]; bodies: { p
     if (holders.length === 1) main.set(car, holders[0]);
   }
   return main;
+}
+
+// A train uncoupled (gap 9 of decision 451): the mechanism without one coupling's joint (the ball
+// joint between two cars' magnets, see magnetCouplings in inference/trains.ts), so that the cars
+// on either side of it go apart. Nothing is read afresh: the joint is taken out, and the loops'
+// own joints (their wheels' and hooks', indices into the joints) are numbered past it. The holder
+// the reading fixed on its beam stays fixed.
+export function uncoupled(mech: Mechanism, joint: number): Mechanism {
+  const at = (j: number) => (j > joint ? j - 1 : j);
+  return {
+    ...mech,
+    joints: mech.joints.filter((_, k) => k !== joint),
+    loops: mech.loops.map((l) => ({ ...l, wheels: l.wheels.map((w) => ({ ...w, joint: at(w.joint) })), ...(l.hooks ? { hooks: l.hooks.map((h) => ({ ...h, joint: at(h.joint) })) } : {}) })),
+  };
 }
 
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {
