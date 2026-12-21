@@ -4,14 +4,14 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 54 of the 186 surveyed sets, by 63 functions. Kinebrick: 4 works, 2 partly, 1 no, 56 skipped.
+Used in 53 of the 186 surveyed sets, by 62 functions. Kinebrick: 4 works, 2 partly, 1 no, 55 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 1 of 9 | 4 of 18 | 11 of 32 | 7 of 23 | 23 of 83 | 8 of 21 |
-| Functions | 1 | 4 | 13 | 10 | 24 | 11 |
+| Sets | 1 of 9 | 4 of 18 | 11 of 32 | 7 of 23 | 22 of 83 | 8 of 21 |
+| Functions | 1 | 4 | 13 | 10 | 23 | 11 |
 
 ## Details
 
@@ -34,7 +34,6 @@ Each detail by the set it first appears in.
 | door struts | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
 | blaster frame | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
-| boom | 2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1) | 1 |
 | paddle return | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
 | track idler | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
 
@@ -188,10 +187,6 @@ Each detail by the set it first appears in.
 **2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
-
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
-
-- *boom:* A shock absorber at the foot of the boom helps hold it up. (skipped)
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
