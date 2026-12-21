@@ -59,6 +59,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
+import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName } from './panel-rows.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
@@ -162,6 +163,10 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                too), on by default (the orchestrator's word of 2026-12-21; the gate's frame measure
 //                decides whether it stays so). option=springs, which turned them on before, is still
 //                taken in an address and does nothing
+//   weight       the parts that hang by their weight (the lists' `hangs`: a bucket, a fork, a basket)
+//                hang (decision 755, stage 2; the Weight tick too, shown where the model has any): settled
+//                as loaded and at Reset, and as what carries them moves. Off by default until the gate
+//                reads its frame measure; Play on such a row of the Mechanisms card turns it on for the row
 //   onebyone     each part drawn by its own objects, as before the parts were drawn in batches
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
@@ -1240,6 +1245,53 @@ async function start() {
     return settled;
   }
 
+  // The parts that hang by their weight (decision 755, stage 2; see Panel.hangs), and, for the solver
+  // now in use, what lets a weight step stand: null where the Weight option is off, none hang, or the
+  // pairs that touch as built are still being found (see collisions.waiting).
+  const hangingParts = mechanisms?.hangs ?? [];
+  let hangs: { kin: Kinematics; allowed: () => boolean } | null = null;
+  const hangShapes = () => shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s));
+  const weigh = () => {
+    if (!settings.weight || !hangingParts.length) {
+      kin.weights = new Map();
+      hangs = null;
+      return false;
+    }
+    if (!kin.weights.size) hangOn(kin, parts, shapes, hangingParts);
+    return true;
+  };
+  function weightAllowed(): (() => boolean) | null {
+    if (!weigh() || collisions!.waiting) return null;
+    if (hangs?.kin !== kin) {
+      // The collision test as for a drag, and the pairs that touch as built, which it leaves out.
+      const group = [...kin.weightBodies()].flatMap((b) => mech.bodies[b].parts);
+      const mine = new Set(group);
+      const loose = neverStops(mech);
+      const meshes = hangShapes();
+      const start = settledStart();
+      const near = collisions!.candidates(mech.bodyOf, connectedPairs(mech), start).filter(([a, b]) => (mine.has(a) || mine.has(b)) && !loose.has(a) && !loose.has(b) && collisions!.nearNow(a, b, start));
+      const resting = restingPairs(near, meshes, start);
+      const place = placements();
+      const starts = partObjects.map((obj) => obj.userData.startMatrix as Matrix4);
+      hangs = { kin, allowed: () => restingStop(resting, meshes, place(kin.poses, mech.bodyOf, starts), group) === null && setup.blockedBy() === null };
+    }
+    return hangs!.allowed;
+  }
+  // The hanging parts brought to where they hang at once: before the model is first drawn in play, and
+  // at Reset. Nothing else moves meanwhile, so its own test of what they meet looks at them alone, and
+  // needs no pairs found beside the page (see weightStop).
+  function settleHanging() {
+    if (!weigh()) return;
+    const group = kin.weightBodies();
+    const members = [...group].flatMap((b) => mech.bodies[b].parts);
+    const starts = partObjects.map((obj) => obj.userData.startMatrix as Matrix4);
+    const place = placements();
+    const stop = weightStop(mech, parts, hangShapes(), settledStart(), null, neverStops(mech), group);
+    const t0 = performance.now();
+    const went = kin.weightSettle(HANG_RELEASE, () => stop(place(kin.poses, mech.bodyOf, starts), members) === null);
+    if (OPTIONS.includes('debug')) console.log(`hanging parts settled: ${went.steps} steps, ${went.drop.toFixed(2)} LDU, ${Math.round(performance.now() - t0)} ms`);
+  }
+
   function showPoses() {
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       const near = obj.userData.nearPart;
@@ -1537,6 +1589,7 @@ async function start() {
     warnings: appearance.drawWarnings,
     hints: appearance.hints,
     springs: !OPTIONS.includes('nosprings'),
+    weight: OPTIONS.includes('weight'),
     scrub,
     lifted,
   };
@@ -1580,6 +1633,9 @@ async function start() {
     keepOption('hints', on);
   });
   gui.add(settings, 'springs').name('Springs').onChange((on: boolean) => keepOption('nosprings', !on));
+  // Only where something hangs. Turned on by a row of the card (see prepareRow), it is not kept in the address.
+  let rowWeighs = false;
+  const weightControl = hangingParts.length ? gui.add(settings, 'weight').name('Weight').onChange((on: boolean) => rowWeighs || keepOption('weight', on)) : null;
 
   // Frozen parts get a cyan outline, and "Unfreeze all" (in the options panel,
   // added below) shows while any are frozen.
@@ -1644,6 +1700,7 @@ async function start() {
     stickOf,
     feel: FEEL,
     springs: () => settings.springs,
+    weight: weightAllowed,
     clicks: (part: number) => !!sliderOf(part) || sticks.some((st) => mech.bodyOf[st.part] === mech.bodyOf[part]),
     shiftStick,
     shift,
@@ -1784,11 +1841,14 @@ async function start() {
       interaction.motionsChanged();
       showPoses();
     }
-    if (!interaction.motorRunning()) return;
-    const before = frameMiddleNow();
-    interaction.runMotor(seconds);
-    follow(frameMiddleNow().sub(before));
+    if (interaction.motorRunning()) {
+      const before = frameMiddleNow();
+      interaction.runMotor(seconds);
+      follow(frameMiddleNow().sub(before));
+    }
+    interaction.weighFrame();
   };
+  settleHanging();
   showPoses();
 
   // Back to the model as loaded, shifted back too, with nothing turning, and the camera and
@@ -1841,6 +1901,7 @@ async function start() {
       kin.carry(alongTheGround(was, kin.poses[kin.standingBody(0)]));
       follow(followedNow(true).sub(middleWas));
     } else grid.position.copy(grid.userData.home);
+    settleHanging();
     showPoses();
   };
   const unfreezeAll = () => {
@@ -1885,18 +1946,26 @@ async function start() {
   // loaded, as each row's record was made from it).
   // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
   // before the latest stop there, and their row does not start.
-  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), undone: 0 };
+  const cardSet = { row: -1, lifted: false, weight: false, frozen: [] as number[], prepared: new Set<number>(), undone: 0 };
   // A row's lift and held parts at once; its first steps then, as the sweep does them (see
   // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
   // else null.
   const prepareRow = (row: PanelRow): Promise<boolean> | null => {
-    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.frozen.length || cardSet.prepared.size)) resetModel(true);
+    if (cardSet.row !== row.n && (cardSet.lifted || cardSet.weight || cardSet.frozen.length || cardSet.prepared.size)) resetModel(true);
     cardSet.row = row.n;
     if (row.lifted && !lifted) {
       rowLifts = true;
       liftedControl.setValue(true);
       rowLifts = false;
       cardSet.lifted = true;
+    }
+    if (row.hangs && !settings.weight && weightControl) {
+      rowWeighs = true;
+      weightControl.setValue(true);
+      rowWeighs = false;
+      cardSet.weight = true;
+      settleHanging();
+      showPoses();
     }
     for (const part of row.held ?? []) {
       const body = mech.bodyOf[part];
@@ -1982,6 +2051,12 @@ async function start() {
   };
   undoCardSettings = () => {
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
+    if (cardSet.weight && settings.weight) {
+      rowWeighs = true;
+      weightControl!.setValue(false);
+      rowWeighs = false;
+    }
+    cardSet.weight = false;
     for (const part of cardSet.frozen) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
     if (cardSet.frozen.length) showFrozen();
     cardSet.row = -1;

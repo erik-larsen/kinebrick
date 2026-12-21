@@ -88,7 +88,7 @@ import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { aimJoint, holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
-import { unreadFrictionJoints, weigh, weightStop } from '../src/weigh.ts';
+import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
@@ -396,15 +396,12 @@ function countsOf(checked: Checked[]) {
 // stay and no control. It is checked by pushing each part in its `stays` (see checkRigid).
 // A hangs row (see Fn.hangs and checkHangs).
 const hangsRow = (fn: Fn) => !!fn.hangs?.length && !!fn.control && !fn.skip;
-// A hangs row: the most steps of settling as released, and after each of the control's steps; the
-// control's step (rad); a hanging part's most tilt from its place of rest (degrees: the
-// orchestrator's 5, set again from the proof sets' figures); and the drop of a step under which the
-// group counts as at rest (LDU), three steps running.
-const HANG_RELEASE = 300;
+// A hangs row: the most steps of settling after each of the control's steps (as released: HANG_RELEASE
+// in src/weigh.ts); the control's step (rad); and a hanging part's most tilt from its place of rest
+// (degrees: the orchestrator's 5, set again from the proof sets' figures). At rest: WEIGHT_REST.
 const HANG_SETTLE = 30;
 const HANG_STEP = 0.05;
 const HANG_TILT = 5;
-const HANG_REST = 0.01;
 // And how far the control is turned each way: its reach (REACH), and on until what carries the
 // hanging parts has turned HANG_CARRIER degrees against the world from where it was, or it meets a
 // stop, at most HANG_MOST rad: a boom luffed by a worm turns a twentieth of its knob, and in the
@@ -1639,27 +1636,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const known = shapesHere();
     const soft = (i: number) => !!parts[i].path || !!parts[i].flexible || mech.roles[i] === 'air hose';
     const meshes = parts.map((_, i) => (known && !soft(i) ? known[i].shape : []));
-    const weights = weigh(parts, known ? meshes : null);
     const hanging = (fn.hangs ?? []).map(part);
-    kin.weights = new Map(hanging.map((p) => [p, { weight: weights[p].weight, at: weights[p].at.clone().applyMatrix4(kin.poses[mech.bodyOf[p]].clone().invert()) }]));
-    kin.weightFriction = unreadFrictionJoints(mech, parts.map((p) => p.name));
+    hangOn(kin, parts, known ? meshes : null, hanging);
     const placed = () => parts.map((p, i) => kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix));
     const stop = known ? weightStop(mech, parts, meshes, placed(), keptNearOf.get(model) ?? null, neverStops(mech)) : null;
     const hangParts = [...kin.weightBodies()].flatMap((b) => mech.bodies[b].parts);
     const weightGoes = () => !stop || stop(placed(), hangParts) === null;
-    const settle = (most: number) => {
-      let steps = 0;
-      let quiet = 0;
-      let drop = 0;
-      while (steps < most) {
-        const d = kin.weightStep(weightGoes);
-        steps++;
-        drop += d;
-        quiet = d < HANG_REST ? quiet + 1 : 0;
-        if (d === 0 || quiet >= 3) return { steps, drop, rest: true };
-      }
-      return { steps, drop, rest: false };
-    };
+    const settle = (most: number) => kin.weightSettle(most, weightGoes);
     if (!kin.weightCanMove()) {
       kin.weights = new Map();
       return { result: 'no', why: [`${fn.hangs!.join(', ')} can't move under their weight`], cause: 'hang-rigid', seconds: seconds() };

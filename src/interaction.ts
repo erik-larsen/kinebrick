@@ -42,7 +42,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
-import { Kinematics, type KinematicsState, LEAST_TURN_STEP } from './kinematics.ts';
+import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { rollsAlong, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
@@ -207,6 +207,8 @@ export function motorSteps(angle: number, cost: MotorCost | null): { angle: numb
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
 // model's size along the way it moves, per second.
 const MOVE_SPEED = 0.1;
+// How long a frame goes on with weight steps, once it has done one (ms; see weighFrame).
+const WEIGH_FRAME_MS = 4;
 // A spring row's push (see startSpring): its step (LDU, one a frame), and the most it pushes a control.
 const SPRING_PUSH_STEP = 1;
 const SPRING_PUSH_MOST = 200;
@@ -244,6 +246,7 @@ export interface InteractionSetup {
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
   springs?: () => boolean; // whether a drag let go has the springs bring the shock absorbers back (decision 755; option=springs or the Springs tick, see settleOn)
+  weight?: () => (() => boolean) | null; // with the Weight option on and parts that hang by their weight (Kinematics.weights), what lets a weight step stand (see weighFrame); else null
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
@@ -428,6 +431,12 @@ export function setUpInteraction(s: InteractionSetup) {
   // there were, their steps in all, and the last one's longest step (ms).
   let settling: { last: number; idle: number } | null = null;
   const settled = { runs: 0, steps: 0, most: 0 };
+  // The hanging parts' weight (see weighFrame): where they and what carries them stood when they came to
+  // rest (null: not at rest), how many steps in a row brought them down less than WEIGHT_REST; and, for
+  // the frame measure, the steps so far, the frames that had one, and the longest such frame's part (ms).
+  let hungAt: { kin: Kinematics; poses: Map<number, number[]> } | null = null;
+  let hangQuiet = 0;
+  const weighed = { steps: 0, frames: 0, most: 0 };
   // With the feel on, what a drag of each body carries (decision 632, the glow): the bodies its
   // first step moved, kept for each mechanism read, so that a second hover shows it at once. Not
   // worked out on hover: on a large model that is a full step.
@@ -2038,6 +2047,46 @@ export function setUpInteraction(s: InteractionSetup) {
     requestAnimationFrame(settleFrame);
   }
 
+  // The parts that hang by their weight come down to where they hang (decision 755, stage 2), each frame,
+  // whatever moved what carries them (a drag, the motor, the air, a shift): a weight step
+  // (Kinematics.weightStep), and more while the frame has spent under WEIGH_FRAME_MS on them, until they
+  // are at rest. At rest, with them and what carries them where they were, it costs nothing. Not while
+  // the hand or the motor has one of them.
+  function weighFrame() {
+    const allowed = s.weight?.() ?? null;
+    if (!allowed) {
+      hungAt = null;
+      return;
+    }
+    const kin = s.kin;
+    const group = kin.weightBodies();
+    const part = drag ? drag.part : motorPart >= 0 && !motorPaused ? motorPart : -1;
+    if (part >= 0 && group.has(s.mech.bodyOf[part])) {
+      hungAt = null;
+      return;
+    }
+    const carried = new Set(group);
+    for (const b of group) carried.add(kin.parentLink(b)?.parent ?? b);
+    if (hungAt?.kin === kin && hungAt.poses.size === carried.size && [...carried].every((b) => hungAt!.poses.get(b)?.every((x, k) => Math.abs(x - kin.poses[b].elements[k]) < 1e-9))) return;
+    if (hungAt) hangQuiet = 0;
+    hungAt = null;
+    const begun = performance.now();
+    let went = 0;
+    do {
+      const drop = kin.weightStep(allowed);
+      weighed.steps++;
+      went += drop;
+      hangQuiet = drop < WEIGHT_REST ? hangQuiet + 1 : 0;
+      if (drop === 0 || hangQuiet >= 3) {
+        hungAt = { kin, poses: new Map([...carried].map((b) => [b, [...kin.poses[b].elements]])) };
+        hangQuiet = 0;
+      }
+    } while (!hungAt && performance.now() - begun < WEIGH_FRAME_MS);
+    weighed.frames++;
+    weighed.most = Math.max(weighed.most, performance.now() - begun);
+    if (went > 0) s.onMoved();
+  }
+
   // Frees the friction pins that hold a part still, if freeing them lets it move (see
   // pinsToFree): the drag going on ends, and the mechanism is worked out afresh. If none would,
   // shows `why`.
@@ -2414,6 +2463,11 @@ export function setUpInteraction(s: InteractionSetup) {
     settleStats: () => ({ ...settled }),
     settle: () => settleOn(), // starts settling, as a drag let go does (for scripts/drags/settle-frames.ts)
     runMotor, // call every frame with the seconds since the last
+    weighFrame, // call every frame, after what else moves the model in it
+    // The hanging parts' weight: whether they are at rest, and the steps, frames and longest frame's part
+    // (ms) so far, for the frame measure.
+    hanging: () => hungAt !== null,
+    weighStats: () => ({ ...weighed }),
     // Reset: the last air row's account goes too (a row stopped by its air keeps it, see runAir).
     stopMotor: () => {
       motorAsks++;

@@ -6,7 +6,7 @@ This is how it does that, for anyone changing the code. What Kinebrick does, and
 
 Everything here is kinematics: how a mechanism can move, worked out from its geometry, with no masses or forces. That's version 1.0.
 
-Forces (momentum, springs that spring, clutches that slip) are for version 2.0. It will hand the same bodies and joints to the [MuJoCo](https://mujoco.org) physics engine, rather than add physics of Kinebrick's own.
+Forces come in steps: shock absorbers spring back, and a few named parts hang by their weight (see Springs and weight); momentum is for version 2.0. It will hand the same bodies and joints to the [MuJoCo](https://mujoco.org) physics engine, rather than add physics of Kinebrick's own.
 
 ## Overview in three drawings
 
@@ -273,9 +273,15 @@ A string that goes round no wheel, or is tied to something attached to nothing t
 - **A later constant velocity joint's nudged ball (32494)** ties their turning the same way, its nudges fitting slots in the socket of a portal axle's steering hub (92909) or a joint's female half (92906). It ties them about the hub's axis: that of its holes through the socket, as a sphere has no axis of its own. Its ball joint is kept as well, since its shaft often hangs on nothing else (a half shaft with a universal joint at its other end).
 - **Each shaft's turning is measured in what it turns in nearest the frame.** A driveshaft turns in the frame and in its differential's side gear alike.
 
-**Shock absorbers.** A shock absorber's rod is fixed in its cylinder: its spring holds it at the length it was built at, so a car sits on its suspension. Springs, like everything to do with forces, wait for version 2.0.
+**Shock absorbers.** A shock absorber's rod is fixed in its cylinder: its spring holds it at the length it was built at, so a car sits on its suspension. A drag or push that needs its slide presses it, and let go, its spring brings it back (see Springs and weight, below).
 
-Where the reading marks a slide as one that a spring holds at rest (`springHeld`, as a shock absorber's rod sliding in its cylinder), the solver lets it slide, but holds it wherever the question is the model at rest: the steering is found with it held (free, each suspension arm's swing turns its tyre a little about the upright, which the steering doesn't, so nothing counted as steering); the car's parked and rolling motions are worked out with it held, the suspension's own motions apart (free, rolling, chosen as the motion that scrubs least, mixed in the car sinking and tipping to scrub a hair less, and the car didn't come back); least motion's friction-pin tier counts its sliding, so it gives only where nothing else can move; and a drag or push that can go with it held keeps it held for its whole length, its loops closed with it held too, so the car stays at its height while a motor steers or drives it (free, the 42124's steering motor slid its front shock absorbers' rods, built at the top of their travel, past it as the loops closed, and stopped at once). Only a drag that needs it (a suspension arm, a shock absorber's rod) lets it slide. Nothing pushes it back until springs come.
+Where the reading marks a slide as one that a spring holds at rest (`springHeld`, as a shock absorber's rod sliding in its cylinder), the solver lets it slide, but holds it wherever the question is the model at rest: the steering is found with it held (free, each suspension arm's swing turns its tyre a little about the upright, which the steering doesn't, so nothing counted as steering); the car's parked and rolling motions are worked out with it held, the suspension's own motions apart (free, rolling, chosen as the motion that scrubs least, mixed in the car sinking and tipping to scrub a hair less, and the car didn't come back); least motion's friction-pin tier counts its sliding, so it gives only where nothing else can move; and a drag or push that can go with it held keeps it held for its whole length, its loops closed with it held too, so the car stays at its height while a motor steers or drives it (free, the 42124's steering motor slid its front shock absorbers' rods, built at the top of their travel, past it as the loops closed, and stopped at once). Only a drag that needs it (a suspension arm, a shock absorber's rod) lets it slide.
+
+**Springs and weight** (decision 755) are the first forces, worked by the same solver, with no masses and no speeds: a step asks for a motion, and the joints say how much of it there can be.
+
+- **A spring** (`src/springs.ts`, `Kinematics.settleStep`): once a drag is let go, each shock absorber off its rest asks to close a share of the way back each frame, weighed against the others by its class. A friction pin in the spring's own loop turns, as the spring is far stronger. On unless `option=nosprings`.
+- **A weight** (`src/weigh.ts`, `Kinematics.weightStep`): only the parts a set's list names (`hangs`: a bucket, a fork, a basket) weigh, each as the box round its shape. Every other body held, they step the way their centre of weight goes down fastest, until it goes no lower. Friction pins hold against it, and so do worms, actuators and valve levers. What they touch as built stops them too.
+- **In the viewer** the hanging parts settle at once as the model loads and at Reset, then a step or more each frame while what carries them moves, whatever moves it. A drag's own holds are put aside for that step and put back (`Kinematics.aside`). At rest it costs nothing. The hand or motor on a hanging part has it alone. It is the Weight option, `option=weight`, off by default; Play on a row that hangs turns it on for that row.
 
 **Linear actuators.** A linear actuator is three parts: its body, an input at its back end, and a piston that a screw inside drives in and out of its front end as the input turns. Built separately or as one of the LDraw library's shortcuts (read as its pieces: see `split`), each is found by its body, with the input and piston on the body's axis. Whatever their shapes connect them by (the piston's rod sits in the body's bore like a stud in a hole) gives way to:
 
@@ -784,7 +790,7 @@ A shift lever clicks between its gate's five places:
 ### Roles still to come, and parts that need none
 
 - **More roles arrive with each milestone**, as real models need them: pulleys and strings.
-- **Shock absorbers need none:** a square rod fixed in a square cylinder (see [Rules for real models](#rules-for-real-models)). Their springs, like everything to do with forces, wait for version 2.0.
+- **Shock absorbers need none:** a square rod fixed in a square cylinder (see [Rules for real models](#rules-for-real-models)). Their springs are read by part (see Springs and weight).
 - **A steering arm needs no role of its own:** it's plates and a towball on the part a wheel turns on.
 
 ### Parts that don't move yet

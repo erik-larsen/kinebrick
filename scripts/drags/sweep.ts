@@ -132,6 +132,13 @@ const RIGID_STROKE = 120;
 const SPRING_SLACK = 0.05;
 const SPRING_BACK = 0.5;
 const SPRING_ROUND_MS = 60_000;
+// A hangs row's judge (see sweepHangs): the most a hanging part may tilt from where it hung (degrees),
+// how far what carries it must turn for that to prove anything (degrees; both as the check's HANG_TILT
+// and HANG_PROVED), how fast the control is kept turning (rpm) and for how long at most each way.
+const HANGS_TILT = 5;
+const HANGS_CARRIED = 10;
+const HANGS_RPM = 60;
+const HANGS_WAY_MS = 30_000;
 const rigidRow = (fn: any) => !fn.control && Array.isArray(fn.stays) && fn.stays.length > 0 && Array.isArray(fn.mechanisms) && fn.mechanisms.length > 0 && fn.mechanisms.every((m: string) => /^rigid\b/.test(m));
 
 const args = process.argv.slice(2);
@@ -395,7 +402,7 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`)));
+      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`)));
       if (aOnly) {
         const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
@@ -629,6 +636,72 @@ async function sweepSpring(file: string, fn: any, g: any, fnKey: string): Promis
   if (!atRest) said.push('not every spring was at rest');
   if (back > SPRING_BACK) said.push(`a part was left ${Math.round(back * 100) / 100} LDU from where it stood`);
   return { verdict: said.length ? 'not shown' : 'shown', ...(said.length ? { why: `a spring row: ${said.join('; ')}` } : {}), spring: { shocks: (account?.shocks ?? []).map((x: any) => Math.round(x.most * 100) / 100), back: Math.round(back * 100) / 100, rounds: account?.rounds ?? 0, settled: account?.settled ?? 0 }, seconds };
+}
+
+// A hangs row (the list's `hangs`; decision 755, stage 2): the viewer with its Weight option on, its
+// control kept turning as Play does, one way until what carries the hanging parts has turned
+// HANGS_CARRIED degrees and as long again, or the time is up, then the other way as long. Ten times a
+// second, each hanging part's tilt from where it hung as loaded (the settled place). Shown where
+// what carries them turned HANGS_CARRIED, no part tilted over HANGS_TILT, and they came to rest once
+// the control stopped; else not shown, with why.
+async function sweepHangs(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
+  progress(`${fnKey} hangs`);
+  const v = own(await open(file, `option=weight&rpm=${HANGS_RPM}${listed && fn.lifted ? '&lifted=1' : ''}`));
+  await collisionsReady(v);
+  const control = refOf([fn.control].flat()[0]).part;
+  const hanging = (fn.hangs as string[]).map((ref) => refOf(ref).part);
+  const t0 = Date.now();
+  // As a string: the page lacks esbuild's __name.
+  const out = await v.page.evaluate(`(async () => {
+    const control = ${control}, hanging = ${JSON.stringify(hanging)}, wayMs = ${HANGS_WAY_MS}, enough = ${HANGS_CARRIED};
+    const k = window.kinebrick;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const rest = async () => { const until = performance.now() + 10000; while (!k.interaction.hanging() && performance.now() < until) await wait(50); return k.interaction.hanging(); };
+    if (!k.kin.weights.size) return { why: 'nothing weighs in the page' };
+    await rest();
+    const body = (p) => k.mech.bodyOf[p];
+    const up = (b) => { const e = k.kin.poses[b].elements; return [e[1], e[5], e[9]]; };
+    const between = (a, b) => (Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * 180) / Math.PI;
+    const group = k.kin.weightBodies();
+    const carriers = [...new Set([...group].map((b) => k.kin.parentLink(b)?.parent).filter((b) => b !== undefined && !group.has(b)))];
+    const hung = new Map(hanging.map((p) => [body(p), up(body(p))]));
+    const stood = carriers.map((b) => k.kin.poses[b].clone());
+    const turnOf = (b, was) => { const e = was.clone().invert().premultiply(k.kin.poses[b]).elements; return (Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))) * 180) / Math.PI; };
+    let tilt = 0, carried = 0;
+    const look = () => { for (const [b, was] of hung) tilt = Math.max(tilt, between(was, up(b))); carriers.forEach((b, i) => (carried = Math.max(carried, turnOf(b, stood[i])))); };
+    const from = k.interaction.weighStats();
+    const why = k.interaction.startMotor(control, k.setup.camera.position, false);
+    if (why && !k.interaction.motorRunning()) return { why };
+    const ways = [];
+    for (let way = 0; way < 2; way++) {
+      const begun = performance.now();
+      let reached = 0;
+      const most = way === 0 ? wayMs : ways[0];
+      while (performance.now() - begun < most && k.interaction.motorRunning()) {
+        await wait(100);
+        look();
+        if (way === 0 && !reached && carried >= enough) reached = performance.now() - begun;
+        if (reached && performance.now() - begun > 2 * reached) break;
+      }
+      ways.push(performance.now() - begun);
+      if (way === 0 && k.interaction.motorRunning()) k.interaction.reverseMotor();
+    }
+    k.interaction.stopMotor();
+    const atRest = await rest();
+    look();
+    const to = k.interaction.weighStats();
+    return { tilt, carried, atRest, steps: to.steps - from.steps, frames: to.frames - from.frames, most: to.most };
+  })()`);
+  await v.close();
+  const seconds = Math.round((Date.now() - t0) / 1000);
+  if ((out as any).why) return { verdict: 'not shown', why: `a hangs row: ${(out as any).why}`, hangs: true, seconds };
+  const { tilt, carried, atRest, steps, frames, most } = out as { tilt: number; carried: number; atRest: boolean; steps: number; frames: number; most: number };
+  const round = (x: number) => Math.round(x * 100) / 100;
+  const said: string[] = [];
+  if (carried < HANGS_CARRIED) said.push(`what carries the hanging parts turned only ${round(carried)} degrees`);
+  if (tilt > HANGS_TILT) said.push(`a hanging part tilted ${round(tilt)} degrees`);
+  if (!atRest) said.push('the hanging parts did not come to rest');
+  return { verdict: said.length ? 'not shown' : 'shown', ...(said.length ? { why: `a hangs row: ${said.join('; ')}` } : {}), hangs: { tilt: round(tilt), carried: round(carried), steps, frames, mostMs: round(most) }, seconds };
 }
 
 async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {

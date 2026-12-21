@@ -81,13 +81,18 @@ export type PanelRow = {
   // then the next control, and round again (see startSpring in src/interaction.ts). It needs the
   // Springs option.
   spring?: boolean;
+  // A hangs row (the list's `hangs`; decision 755, stage 2): its control is played as any other's, with
+  // the hanging parts weighing. Play turns the Weight option on for it.
+  hangs?: boolean;
 };
 // `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
 // 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
 export type PanelGrey = { n: number; name: string; does: string; why: string; hand?: boolean };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
 // record, or "does not play"), listed only for the test itself (option=paneltest).
-export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[] };
+// `hangs`: the parts of the model that hang by their weight, every function's `hangs` together,
+// whether its row is listed or not (the Weight option: see hangingParts in src/main.ts).
+export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[] };
 // The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
 export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
 
@@ -104,6 +109,7 @@ type Fn = {
   air?: string;
   together?: boolean;
   springBack?: boolean;
+  hangs?: string[];
   model?: string;
   skip?: string;
 };
@@ -166,6 +172,8 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const model = fn.model ?? record.curated.model;
     if (!panels.has(model)) panels.set(model, { set, rows: [], cannot: [], trial: [] });
     const panel = panels.get(model)!;
+    // What hangs by its weight in the model (decision 755, stage 2): every function's, listed on the card or not.
+    if (fn.hangs?.length) panel.hangs = [...new Set([...(panel.hangs ?? []), ...fn.hangs.map(partOf)])];
     // An air row's name skips the pump, which only says where its air comes from (the 8049's two
     // functions on the trailer's pump were both "Pneumatic pump").
     const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
@@ -218,7 +226,8 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
       row.spring = true;
       delete row.endless;
     }
-    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air, row.spring]);
+    if (fn.hangs?.length) row.hangs = true;
+    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air, row.spring, ...(row.hangs ? ['hangs'] : [])]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);

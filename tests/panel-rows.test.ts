@@ -141,6 +141,18 @@ describe('the Mechanisms panel rows', () => {
     expect(rows[0].control).toBe(102);
   });
 
+  it("gives a model's hanging parts whether their row is listed or not, and marks the row (hangs): the 8273's fork, the 42031's basket", () => {
+    for (const [set, n, count] of [['8273-1', 7, 13], ['42031-1', 3, 16]] as const) {
+      const record: SetRecord = read(`data/sets/${set}.json`);
+      for (const viewer of [viewerOf(set), { functions: record.curated.functions.map((_, i) => ({ function: i + 1, verdict: 'shown' })) }]) {
+        const panels = [...panelsOf(set, record, viewer, holds, kinds, 'all').values()];
+        expect(panels.flatMap((p) => p.hangs ?? [])).toHaveLength(count);
+        const rows = panels.flatMap((p) => p.rows);
+        for (const row of rows) expect(row.hangs).toBe(row.n === n ? true : undefined);
+      }
+    }
+  });
+
   it("gives the 956's rows as its list has them", () => {
     const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
     const panel = panels.get('models/956-Auto Chassis.mpd')!;

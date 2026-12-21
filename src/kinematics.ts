@@ -103,6 +103,9 @@ const SETTLE_SET = -2;
 // turns more than this (rad): gravity-fall's TRAVEL / STEPS and ANGLE / STEPS.
 const WEIGHT_TRAVEL = 1;
 const WEIGHT_TURN = 1 / 16;
+// The hanging parts are at rest where a weight step brings their centre of weight down less than this
+// (LDU), three steps running, or not at all (see weightSettle).
+export const WEIGHT_REST = 0.01;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
@@ -5372,8 +5375,51 @@ export class Kinematics {
   // unread friction pins (weightFriction) turns, as a friction pin's purpose in a model is to hold a
   // part against its weight. (A spring may turn one: see settleStep.) How far the centre of weight
   // came down (LDU); 0 where it can't: at its lowest place, on a stop, or held.
+  // Worked with the drag going on put aside (see aside): what a drag holds, a hanging part on what
+  // carries it among it, holds for the drag's own steps, not against a weight.
   weightStep(allowed?: () => boolean): number {
-    if (this.weights.size === 0) return 0;
+    return this.weights.size === 0 ? 0 : this.aside(() => this.weightStepAlone(allowed));
+  }
+
+  // Steps of weight until the hanging parts are at rest (see WEIGHT_REST), at most `most`: how many
+  // there were, how far the centre of weight came down (LDU), and whether it came to rest. The
+  // check's settling, and the viewer's where it settles at once (as loaded, and at Reset).
+  weightSettle(most: number, allowed?: () => boolean): { steps: number; drop: number; rest: boolean } {
+    let steps = 0;
+    let quiet = 0;
+    let drop = 0;
+    while (steps < most) {
+      const d = this.weightStep(allowed);
+      steps++;
+      drop += d;
+      quiet = d < WEIGHT_REST ? quiet + 1 : 0;
+      if (d === 0 || quiet >= 3) return { steps, drop, rest: true };
+    }
+    return { steps, drop, rest: false };
+  }
+
+  // Works something out with the drag going on put aside: its holds, its working set and what its
+  // last step found, all put back after. The motion kept for the drag's next step is dropped, as
+  // where the model stands has changed.
+  private aside<T>(work: () => T): T {
+    const { drag, ws, settleKeys, moving } = this;
+    const found = this.stepState();
+    this.drag = new Drag();
+    this.syncHeldColumns();
+    try {
+      return work();
+    } finally {
+      this.drag = drag;
+      [this.ws, this.settleKeys, this.lastSearch] = [ws, settleKeys, null];
+      this.syncHeldColumns();
+      [this.deadPoint, this.lastStep, this.onPlay, this.played, this.gripped, this.stepByTiers, this.endReached] = [found.deadPoint, found.lastStep, found.onPlay, found.played, found.gripped, found.stepByTiers, found.endReached];
+      [this.scrubNeeded, this.leastScrub, this.slipRows] = found.scrub;
+      this.aheadKept = null;
+      this.moving = moving; // a turn under way goes on: only the hanging parts moved
+    }
+  }
+
+  private weightStepAlone(allowed?: () => boolean): number {
     const group = this.weightBodies();
     const held = new Set(this.drag.held);
     for (let b = 0; b < this.bodyCount; b++) if (!group.has(b)) this.drag.held.add(b);
