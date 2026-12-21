@@ -626,6 +626,9 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
 // motor's connecting rod rides its wheels: much as layoutPairs in src/collisions.ts has it, the
 // wheelsets and the bodies with a train wheel or motor in them, the bodies one joint from those,
 // and the parts with a coupling's role.)
+// (That the cars left behind stand shows only that no second joint still ties the two sides:
+// nothing drives them once the coupling's joint is out. Cars that are pushed as they stand are the
+// real test of it, gap 9's third step.)
 // With `again`, it then comes back, a step at a time and shorter as it nears, until the two magnets
 // are within COUPLED_AT; the free magnet swings to the other, and the train is the mechanism as
 // read once more, posed as it stands (a fresh Kinematics, nothing read again), run as `run` has it.
