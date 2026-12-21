@@ -29,8 +29,7 @@
 //   couple   the same coupling opened and the train run away from it as for "uncouple", then back
 //            until its two magnets come within COUPLED_AT of each other, and coupled again (gap 9,
 //            its second step): the cars left behind stand till then, and the whole train then runs
-//            the full length of the track, as "run" has it (or as far as its own run goes, stopped
-//            there by the same thing)
+//            the full length of the track, as "run" has it
 //
 // A function works if all it asks for happens; a run partly works if the train moves but not
 // all the way, or leaves the track or its coupling on the way.
@@ -107,7 +106,6 @@ export interface TrainChecked {
   stood?: number; // an uncoupling's: the furthest any part of the cars left behind moved (LDU)
   placeOff?: number; // an uncoupling's: the furthest any part of either side ended from its place on its car (LDU)
   met?: number; // a coupling again's: how far apart the two magnets were as they coupled (LDU)
-  asRun?: string[]; // a coupling again's: why its run stopped short, where the train's own run stops there for the same reasons
   swung?: number; // a coupling again's: how far the free magnet swung on its holder to meet the other (LDU)
 }
 
@@ -358,14 +356,7 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
         const why = each.flatMap((e) => (e.found.why ?? []).map((w) => `${e.car}: ${w}`));
         checked.push({ result: worst, ...(why.length ? { why } : {}), travelled: round(each.reduce((sum, e) => sum + (e.found.travelled ?? 0), 0)), length: round(each.reduce((sum, e) => sum + (e.found.length ?? 0), 0)) });
       } else if (fn.kind === 'uncouple') checked.push(await uncouple(mech, kin, track, partOf(fn.control!), fn.coupling ?? '', parts, shapes));
-      else if (fn.kind === 'couple') {
-        const found = await uncouple(mech, kin, track, partOf(fn.control!), fn.coupling ?? '', parts, shapes, { wheelsets: (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), flanged, forward: fn.way ?? 1 });
-        // A train whose own run (listed before this) stops short stops there coupled again too (the
-        // 10233's roof): no fault of the coupling, where it is for the same reasons, as far on.
-        const own = checked[functions.findIndex((f) => f.kind === 'run' && f.control === fn.control)];
-        const same = found.result === 'partly' && own?.result === 'partly' && found.why!.join() === own.why!.join();
-        checked.push(same ? { ...found, result: 'works', why: undefined, asRun: own.why } : found);
-      }
+      else if (fn.kind === 'couple') checked.push(await uncouple(mech, kin, track, partOf(fn.control!), fn.coupling ?? '', parts, shapes, { wheelsets: (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), flanged, forward: fn.way ?? 1 }));
       else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
       else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push, flanged, parts, fn.way ?? 1));
     } catch (err) {
