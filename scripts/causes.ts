@@ -49,6 +49,8 @@ export const CAUSES = {
   // A rigid row (decision 731's order, 2026-12-10): a part the list says stands fixed moved when
   // pushed (see checkRigid in check-functions.ts); the part and the way are in the detail.
   'rigid-moves': { owner: 'inference', says: 'A part the list says stands fixed moves when pushed' },
+  'not-sprung': { owner: 'function lists', says: 'A spring row names a part in moves that is on no shock absorber\'s spring' },
+  'not-back-sprung': { owner: 'solver', says: 'The springs, let go, did not bring every part back to where it was' },
   unknown: { owner: 'check', says: 'None of the above' },
 } as const;
 export type Cause = keyof typeof CAUSES;

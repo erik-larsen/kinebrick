@@ -5376,7 +5376,7 @@ export class Kinematics {
   }
 
   // The motion targetStep takes, or null where none moves a target.
-  private targetMotion(targets: Target[]): number[] | null {
+  targetMotion(targets: Target[]): number[] | null {
     return this.nearOrigin((toModel) => {
       const basis = this.treeBasis();
       const [usual, suspension] = this.freeMotionsApart();

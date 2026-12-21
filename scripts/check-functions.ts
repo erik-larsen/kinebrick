@@ -87,7 +87,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { aimJoint, holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
@@ -269,6 +269,8 @@ interface Checked {
   why?: string[];
   stop?: (Halt | null)[][]; // for each control, each way: what stopped it short of its reach, if anything did
   pushed?: boolean[]; // for each control: whether it was worked by a push, as the viewer would, not a turn (see isPushed)
+  springs?: Record<string, number>; // a spring row (see checkSpring): for each shock absorber in `moves`, the share of its travel it went from rest
+  settled?: number; // a spring row: the steps of settling (1/30 s each) until every spring was at rest, or SETTLE_STEPS where one was not
   movedBy?: string[][]; // for a function with several controls not worked together: for each control, the parts in `moves` it moved
   collisionStops?: [number, number, number, number, number, number][]; // with --stops: for each way a collision would have stopped, its control (by place), way (1 or -1), the two parts that met, how far the control had turned then, and how far in all (see stopsReport)
   shiftPressed?: number[]; // the friction pins a press with Shift freed for the control, where the function came out better so than as read (see pinsForShift)
@@ -311,6 +313,11 @@ interface Fn {
   // ground" option has it (see Options.lifted in kinematics.ts): what the function's text says is
   // done with the model in the hand (a differential worked with its drive held).
   lifted?: boolean;
+  // A spring row (decision 755, the orchestrator's rule of 2026-12-21): the control is the sprung part
+  // a hand pushes (a hub, an axle's carrier), `moves` names the shock absorbers, and the springs bring
+  // it back when let go (see checkSpring). Set by the function's list, so that a suspension function
+  // checked by hand there and back keeps its rule until its list is rewritten.
+  springBack?: boolean;
   skip?: string;
   model?: string; // its own model, for a set with several (the 858's four engines)
 }
@@ -380,6 +387,10 @@ function countsOf(checked: Checked[]) {
 
 // A rigid row (ruled 2026-12-10): a function whose mechanisms are all "rigid…", with parts that
 // stay and no control. It is checked by pushing each part in its `stays` (see checkRigid).
+// A spring row (see Fn.springBack and checkSpring).
+const springRow = (fn: Fn) => fn.springBack === true && !!fn.control && !fn.skip;
+// The most steps of settling a spring row is given (1/30 s each: 10 s of the viewer's time).
+const SETTLE_STEPS = 300;
 const rigidRow = (fn: Fn) => !fn.control && !!fn.stays?.length && !!fn.mechanisms?.length && fn.mechanisms.every((m) => /^rigid\b/.test(m));
 // How far a rigid row's part is pushed each way, in LDU, as the check pushes a control (PUSH_STEP
 // a step): well past MOVED, short of where a loose group would run into the rest of the model.
@@ -1370,10 +1381,107 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (!movedRefs.length) return { result: 'works', seconds };
     return { result: 'no', moved: movedRefs, why, cause: 'rigid-moves', detail: movedRefs[0], seconds };
   };
+  // A spring row (see springRow; decision 755, the orchestrator's rule of 2026-12-21). The model
+  // lifted, its control pushed as the check pushes a control (pushStep, by its middle, the collision
+  // test on), the way its middle goes as the shock absorbers in `moves` slide away from rest (each
+  // the way it has more room), until each has gone half its travel from rest or meets its end, or
+  // the push stops. Then let go, and settled by the springs alone (Kinematics.settleStep) for at
+  // most SETTLE_STEPS steps. It works where the control moved, every named shock absorber went so
+  // far, no part in `stays` moved MOVED, and every part is back within BACK (LDU and degrees), on the
+  // frame too (nothing torn); partly where it moved and one of those fails; no where it didn't move.
+  const checkSpring = (fn: Fn): Checked => {
+    const t0 = Date.now();
+    const seconds = () => round((Date.now() - t0) / 1000);
+    const why: string[] = [];
+    lifted = true;
+    use(asLoaded);
+    kin.reset();
+    const control = part([fn.control!].flat()[0]);
+    const body = worked(control);
+    const shocks = (fn.moves ?? []).map((ref) => {
+      const b = mech.bodyOf[part(ref)];
+      return { ref, joint: mech.joints.findIndex((j) => !!j.spring && j.kind === 'slide' && (j.bodyA === b || j.bodyB === b)) };
+    });
+    const unsprung = shocks.filter((s) => s.joint < 0).map((s) => s.ref);
+    if (!shocks.length || unsprung.length) {
+      why.push(shocks.length ? `${unsprung.join(', ')} is on no shock absorber's spring` : 'no shock absorber is named in moves');
+      return { result: 'no', why, cause: 'not-sprung', ...(unsprung.length ? { detail: unsprung[0] } : {}), seconds: seconds() };
+    }
+    // Each shock absorber's travel, its room each way from rest, and the way it goes (+1 out).
+    const travel = shocks.map(({ joint }) => {
+      const { range, spring } = mech.joints[joint];
+      const [lo, hi] = range ?? [0, 0];
+      const way = hi - spring!.rest >= spring!.rest - lo ? 1 : -1;
+      return { length: hi - lo, way, end: way > 0 ? hi : lo, rest: spring!.rest };
+    });
+    const offset = (k: number) => kin.slideOffset(shocks[k].joint) - travel[k].rest;
+    const far = (k: number) => Math.abs(offset(k)) >= travel[k].length / 2 - 1e-6 || Math.abs(kin.slideOffset(shocks[k].joint) - travel[k].end) <= 0.05;
+    const start = kin.poses.map((m) => m.clone());
+    const grab = at[control].clone();
+    holdForPush(kin, body, grab);
+    const motion = kin.targetMotion(shocks.map(({ joint }, k) => ({ row: kin.slideRow(mech.joints[joint]), rate: travel[k].way, weight: 1 })));
+    const dir = motion ? kin.pointVelocity(motion, body, grab.clone().applyMatrix4(kin.poses[body])) : new Vector3();
+    stopping = collide ? collisionsNow() : null;
+    stoppedBy = null;
+    let length = 0;
+    let halt: Halt | null = null;
+    if (dir.length() < 1e-6) halt = 'no motion';
+    else {
+      dir.normalize();
+      while (length < PUSH_FAR - 1e-9 && !shocks.every((_, k) => far(k))) {
+        const how = pushStep(kin, body, grab, dir, PUSH_STEP, mayGo);
+        if (how !== 'moved') {
+          halt = how === 'blocked' ? 'limit' : 'stuck';
+          break;
+        }
+        length += PUSH_STEP;
+      }
+    }
+    kin.letGoAfterDrag();
+    const springs: Record<string, number> = {};
+    shocks.forEach((s, k) => (springs[s.ref] = round(Math.abs(offset(k)) / travel[k].length)));
+    const short = shocks.filter((_, k) => !far(k)).map((s) => s.ref);
+    const shifted = new Map<number, number>();
+    const forced = (fn.stays ?? []).map(against).filter((s) => moved(s, start, shifted)).map((s) => s.ref);
+    let settled = 0;
+    while (settled < SETTLE_STEPS && kin.springTargets(1 / 30).length && kin.settleStep(1 / 30, mayGo) > 0) settled++;
+    const atRest = kin.springTargets(1 / 30).length === 0;
+    const most = furthest(start);
+    const apart = furthest(start, true);
+    const back = most.ldu <= BACK && most.degrees <= BACK;
+    stopping = null;
+    stoppedBy = null;
+    use(asLoaded);
+    kin.reset();
+    if (short.length) why.push(`${short.join(', ')} went less than half its travel from rest, short of its end${halt ? ` (${halt})` : ''}`);
+    if (forced.length) why.push(`${forced.join(', ')} moved, which should stay`);
+    if (!atRest) why.push(`not every spring was at rest after ${SETTLE_STEPS} steps`);
+    if (!back) why.push(`${name(most.part)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it was`);
+    const goes = length > 0;
+    const works = goes && !short.length && !forced.length && atRest && back;
+    const result: Result = works ? 'works' : goes ? 'partly' : 'no';
+    const cause: Cause | undefined = works ? undefined : !goes ? 'control-jammed' : forced.length ? 'stay-forced' : short.length ? 'stopped-early' : 'not-back-sprung';
+    return {
+      result,
+      pushed: [true],
+      turned: [[round(length), 0]],
+      springs,
+      settled,
+      back: [[[round(most.ldu), round(most.degrees)]]],
+      torn: [[[round(apart.ldu), round(apart.degrees)]]],
+      ...(halt ? { stop: [[halt]] } : {}),
+      ...(forced.length ? { wrong: forced } : {}),
+      ...(back ? {} : { strayed: [name(most.part)] }),
+      ...(why.length ? { why } : {}),
+      ...(cause ? { cause, detail: forced[0] ?? short[0] ?? (back ? undefined : name(most.part)) } : {}),
+      seconds: seconds(),
+    };
+  };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
     if (known) return known;
     if (rigidRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkRigid(fn);
+    if (springRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkSpring(fn);
     lifted = fn.lifted === true;
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
