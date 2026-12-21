@@ -2095,7 +2095,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // title), not its joint: a wheel and a lever both turn on a revolute joint, and the 8063's lever
     // is a connector turning on its own axle. A function with several controls or ways of which only
     // some are stopped so is at most partly too: one stopped wheel is one the user sees stop.
-    const endless = endlessKinds(fn.mechanisms).endless;
+    const endless = endlessKinds(fn.mechanisms, fn.moves).endless;
     const controlRefs = [fn.control!].flat();
     const withCollisions = <T extends { result?: Result; cause?: Cause; detail?: string }>(r: T): T => {
       if (!collisionStops.length) return r;
