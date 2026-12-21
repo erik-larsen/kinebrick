@@ -197,6 +197,10 @@
 0 // Technic Gear 36 Tooth Double Bevel: 45 LDU pitch radius, a 36 tooth gear's at LEGO's tooth size (official models set a 12 tooth gear 60 LDU from it, side by side), its axis along z. Its bevel's cone tip is taken 5 LDU beyond its pitch radius along its axis, as the 12 and 20 tooth double bevels' are
 0 !KINEBRICK GEAR [teeth=36] [radius=45] [width=20] [bevel=both] [apex=50] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 
+0 FILE 46372.dat
+0 // Technic Gear 28 Tooth Double Bevel: 65413 without the peg holes (see there): 35 LDU pitch radius, a 28 tooth gear's at LEGO's tooth size, its teeth 20 LDU wide (z -10 to 10), its axis along z, and its bevel's cone tip 5 LDU beyond its pitch radius, as the other double bevels'. Its own axle hole comes from the shadow library. The 42100 Liebherr R 9800's two track drives each run through one, on the axle of a 36 tooth gear and meshing the 36 tooth gear of the sprocket 80 LDU away (35 + 45); unknown, each drive ended at the first 36 tooth gear.
+0 !KINEBRICK GEAR [teeth=28] [radius=35] [width=20] [bevel=both] [apex=40] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
 0 FILE 87407.dat
 0 // Technic Gear 20 Tooth Bevel with Peghole: one side of 32269's teeth, facing -z, between
 0 // z = -10 and -2 (its peghole reaches on to z = -20), so its cone's tip is where 32269's -z
@@ -271,6 +275,10 @@
 
 0 FILE 4716.dat
 0 // Technic Worm Gear 2L
+0 !KINEBRICK GEAR [teeth=1] [radius=10] [width=40] [spur=false] [worm=7.853982] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 32905.dat
+0 // Technic Worm Gear 2L with Axle Hole Two-toothed Sliding: the 2L worm with another axle hole. The library builds it from the same thread subpart as 4716 (s\4716s02.dat), placed the same way, so the gear is 4716's. Its hole, from the shadow library, is an axle hole 40 LDU long on the same line as 4716's ("sliding" in its title is the hole's shape, which lets it slide along its axle): an axle in it is fixed to it in the reading, as in 4716, so the worm turns with its axle. The 42088 Cherry Picker's boom is raised by one, against a 24 tooth gear 40 LDU away.
 0 !KINEBRICK GEAR [teeth=1] [radius=10] [width=40] [spur=false] [worm=7.853982] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 27938.dat
