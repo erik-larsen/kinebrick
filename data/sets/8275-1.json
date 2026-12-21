@@ -145,12 +145,30 @@
         "note": "The motor (p1605 58120, on the right) turns the control, its 8 tooth gear."
       },
       {
-        "does": "The two 24 tooth clutch gears slip when the blade or the ripper reaches the end of its travel, so the M motors can keep running without breaking anything.",
+        "does": "The blade's 24 tooth clutch gear slips when the blade reaches the end of its travel, so its M motor can keep running without breaking anything.",
         "mechanisms": [
           "slip-clutch"
         ],
-        "source": "inferred: what the 24 tooth clutch gears (p121 76019, p1261 76019) do in these drives; the book doesn't say",
-        "skip": "only matters under force"
+        "source": "inferred: what the 24 tooth clutch gear p121 does in the blade's drive (function 5); the book doesn't say",
+        "control": "p125 3647",
+        "moves": [
+          "p2780 32140",
+          "p2805 32140"
+        ],
+        "slips": true
+      },
+      {
+        "does": "The ripper's 24 tooth clutch gear slips when the ripper reaches the end of its travel, so its M motor can keep running without breaking anything.",
+        "mechanisms": [
+          "slip-clutch"
+        ],
+        "source": "inferred: what the 24 tooth clutch gear p1261 does in the ripper's drive (function 6); the book doesn't say",
+        "control": "p1247 3647",
+        "moves": [
+          "p2970 6629",
+          "p2969 6629"
+        ],
+        "slips": true
       }
     ],
     "questions": [
