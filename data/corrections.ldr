@@ -405,12 +405,34 @@
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=K 13 5] [pos=0 0 10] [ori=1 0 0 0 0 -1 0 1 0]
 
 0 FILE 76019.dat
-0 // Technic Gear 24 Tooth Clutch with Dark Grey Centre: its teeth are a 24 tooth gear's, in the middle of its width, on an axle hole through its centre. Its centre slips in the teeth under load (a slipping clutch); Kinebrick works no loads, so it turns as one
-0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=9.5] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 // Technic Gear 24 Tooth Clutch with Dark Grey Centre: its teeth are a 24 tooth gear's, in the middle of its width, on an axle hole through its centre. Its centre slips in the teeth under load (a slipping clutch); Kinebrick works no loads, so it turns as one. The gear line is on its centre 32053, which the library builds it from (a line here too would give it two gears)
 
 0 FILE 76244.dat
-0 // Technic Gear 24 Tooth Clutch with DkStone Centre: the same as 76019, another colour
+0 // Technic Gear 24 Tooth Clutch with DkStone Centre: the same as 76019, another colour, its gear line from 32053 too
+
+0 FILE 32053.dat
+0 // Technic Gear 24 Tooth Clutch Center: the 24 tooth clutch gear in three parts, as the 9397 Logging Truck's file has it twice (32051, 32052 and 32053 at one place; the library's 76019 is the same three). The teeth are drawn on the ring 32052, but only this centre has the axle hole, so it carries the gear line, and 76019 and 76244 have it from here. As there, the slip under load is not worked: it turns as one.
 0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=9.5] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 2740.dat
+0 // Technic Gear 24 Tooth with Peghole and Shaft: the gear of the propeller assembly 2742c01 (the 8855 Prop Plane), which is read as its pieces (brick 3701, this gear, propeller 2742). Its teeth are 3648b's (24 of the tooth24 primitive, placed the same way), its axis along z. Its round shaft, radius 6, from z 9.25 to 36.75, turns in the brick's hole; its ribbed end, z 37 to 61, holds the propeller, so it is given as an axle's end (see 2742). In its face is a round hole, radius 6, 16 LDU off its axis, that takes a pin as a crank does. The shadow library has no data for it.
+0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=9.5] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 6 27.5] [center=true] [pos=0 0 23] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 6 24] [center=true] [pos=0 0 49] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 16] [center=true] [pos=0 -16 0] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 8855-2740.dat
+0 // The gear 2740 under the name the 8855's file in models/ embeds it by, in its own 8855-2742c01 (the propeller assembly), which is read as its pieces too: the same lines as 2740's.
+0 !KINEBRICK GEAR [teeth=24] [radius=30] [width=9.5] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 6 27.5] [center=true] [pos=0 0 23] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 6 24] [center=true] [pos=0 0 49] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 16] [center=true] [pos=0 -16 0] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 2742.dat
+0 // Propeller 3 Blade 15 Diameter: pressed on the ribbed end of the gear 2740's shaft (see there), so it turns with the gear. The shadow library gives its bore as a round hole, in which it would turn freely; here it is an axle hole, z -60 to -8. Its hub as the shadow library has it.
+0 !LDCAD SNAP_CLEAR
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=R 10 8   R 8 2] [pos=0 0 -10] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 6 52] [center=true] [pos=0 0 -34] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 // Engine parts.
 
@@ -474,6 +496,10 @@
 0 FILE 32185.dat
 0 // Technic Gear Rack 1 x 14 with Holes: 26 teeth along its top (toothr.dat, scaled 0.8 in y), drawn 8 LDU apart from x = -100 to 100, their bases on the top face (y = 0) and their tips 4 LDU above it; a peghole at each end, x = -130 and 130. Its pitch line is 2 LDU below the tips, as 3743's, 6574's and 18942's are: 2 LDU above the top face. The 8448 Super Street Sensation's two 8 tooth pinions (3647, pitch radius 10) turn on axles 10 LDU above the top face, at x = -60 and 60: 2 LDU into the rack, as official models set them.
 0 !KINEBRICK RACK [teeth=26] [length=208] [width=20] [pos=-104 -2 0] [dir=1 0 0] [face=0 -1 0]
+
+0 FILE 6630.dat
+0 // Technic Gear Rack 1 x 8 with Holes: 12 teeth along its top, drawn as 32185's are, 8 LDU apart, so from x = -48 to 48; a peghole at each end. Its pitch line is 2 LDU above the top face, as 32185's. The 8466 4x4 Off-Roader has the only two, and nothing meshes them as the file is built.
+0 !KINEBRICK RACK [teeth=12] [length=96] [width=20] [pos=-48 -2 0] [dir=1 0 0] [face=0 -1 0]
 
 0 FILE 2790a.dat
 0 // Technic Steering Rack, the 1980s sets' (8832 Roadster, 8024 Universal Set): a round bar along x whose teeth are rings round it, 8 LDU apart, their tips 10 LDU from its axis and their roots 4, from x = -30 to 30. Its bracket (2791a) holds an 8 tooth gear 18 LDU from the bar's axis, so its pitch radius is 8. Its teeth face every way, so a slanted steering column's gear meshes with it from either side.
@@ -835,8 +861,12 @@
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=N 8 8] [center=true] [pos=0 8 0]
 
 0 FILE 32181c05.dat
-0 // Technic Shock Absorber 10L Damped with Black Cap Body Assembly, with its rod 32183c02: 63144-f1 and 76320-f1 (extended) place the rod 180 from the body, -f2 (compressed) 120. (The obsolete cylinders 32181c01 to c04 place the cylinder elsewhere and aren't given; no set has them.)
+0 // Technic Shock Absorber 10L Damped with Black Cap Body Assembly, with its rod 32183c02: 63144-f1 and 76320-f1 (extended) place the rod 180 from the body, -f2 (compressed) 120. (The obsolete cylinder 32181c01 has its pin hole elsewhere: see there. The others, 32181c02 to c04, aren't given; no set has them.)
 0 !KINEBRICK SHOCK [rod=32183c02] [dir=0 1 0] [from=120] [to=180]
+
+0 FILE 32181c01.dat
+0 // Technic Shock Absorber 10L Damped, TransClear Cylinder with Cap (obsolete number): 32181c05's cylinder with another origin. Its pin hole is at y -90, where that one's is at 0, so the rod's places are 90 less: 30 fully in, 90 fully out. The 8448 Super Street Sensation's rear deck stands on two of them.
+0 !KINEBRICK SHOCK [rod=32183c02] [dir=0 1 0] [from=30] [to=90]
 
 0 FILE 65143c01.dat
 0 // Technic Shock Absorber 11L Body Assembly, with its piston 65141c01: 65151c01-f1 and 65151c02-f1 (extended) place the piston 95 from the body, -f2 (compressed) 55.
