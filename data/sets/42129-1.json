@@ -168,15 +168,15 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 95,
+    "date": "2026-12-21",
+    "seconds": 126,
     "counts": {
       "works": 7,
       "not back": 1,
       "torn": 1,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p21 23816c02",
@@ -349,7 +349,7 @@
             "p2932 42129 - 69912"
           ]
         ],
-        "seconds": 17.6
+        "seconds": 22.8
       },
       {
         "result": "works",
@@ -399,7 +399,7 @@
             ]
           ]
         ],
-        "seconds": 7.5
+        "seconds": 10.1
       },
       {
         "result": "works",
@@ -487,7 +487,7 @@
             "p2934 42129 - 69912 against p1032 65414"
           ]
         ],
-        "seconds": 14
+        "seconds": 18.3
       },
       {
         "result": "works",
@@ -570,7 +570,7 @@
             0.22
           ]
         ],
-        "seconds": 39.2
+        "seconds": 51.9
       },
       {
         "result": "works",
@@ -644,7 +644,7 @@
             0.28
           ]
         ],
-        "seconds": 3.1
+        "seconds": 4.4
       },
       {
         "result": "works",
@@ -782,11 +782,86 @@
           ]
         ],
         "onPlay": 0.32,
-        "seconds": 8.9
+        "seconds": 11.7
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p1379 4254 against p1380 4255": 0,
+          "p1382 4254 against p1383 4255": 0,
+          "p1215 4254 against p1216 4255": 0,
+          "p1218 4254 against p1219 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p1379 4254 against p1380 4255",
+            "opening": 0.14,
+            "joint": "p1379 4254 and p1380 4255"
+          },
+          {
+            "shock": "p1382 4254 against p1383 4255",
+            "opening": 0.14,
+            "joint": "p1379 4254 and p1380 4255"
+          },
+          {
+            "shock": "p1215 4254 against p1216 4255",
+            "opening": 0.2,
+            "joint": "p1215 4254 and p1216 4255"
+          },
+          {
+            "shock": "p1218 4254 against p1219 4255",
+            "opening": 0.2,
+            "joint": "p1215 4254 and p1216 4255"
+          }
+        ],
+        "why": [
+          "p1379 4254 against p1380 4255 moves only on play: a step on play leaves its loop open 0.14 LDU, at the joint of p1379 4254 and p1380 4255",
+          "p1382 4254 against p1383 4255 moves only on play: a step on play leaves its loop open 0.14 LDU, at the joint of p1379 4254 and p1380 4255",
+          "p1215 4254 against p1216 4255 moves only on play: a step on play leaves its loop open 0.2 LDU, at the joint of p1215 4254 and p1216 4255",
+          "p1218 4254 against p1219 4255 moves only on play: a step on play leaves its loop open 0.2 LDU, at the joint of p1215 4254 and p1216 4255"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p1379 4254 against p1380 4255",
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -852,16 +927,16 @@
             0.15
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.2
       }
     ],
-    "peak": 1699,
+    "peak": 1653,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0d7c0c46ed84e5ae5ca694dbff84db830fb9574d5c6c983e978263a4d29d1171"
+      "readings": "8989892af7da8968a27ade101af9555e5c0e0a9df0da656afb6997bd77c13244"
     }
   }
 }

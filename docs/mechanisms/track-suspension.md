@@ -4,7 +4,7 @@ A track's idler or rollers ride on sprung arms. (Suspension.)
 
 First appears in 2019, in [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader): Each track's raised front idler sits on a sprung arm, held out by a small shock absorber.
 
-Used in 1 of the 186 surveyed sets, by 1 functions. Kinebrick: 1 skipped.
+Used in 1 of the 186 surveyed sets, by 1 functions. Kinebrick: 1 partly.
 
 ## By decade
 
@@ -17,7 +17,7 @@ Used in 1 of the 186 surveyed sets, by 1 functions. Kinebrick: 1 skipped.
 
 **2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
-- Each track's raised front idler sits on a sprung arm, held out by a small shock absorber. (skipped)
+- Each track's raised front idler sits on a sprung arm, held out by a small shock absorber. (partly)
 
 ---
 

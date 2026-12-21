@@ -4,7 +4,7 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 54 of the 186 surveyed sets, by 63 functions. Kinebrick: 7 works, 2 partly, 1 no, 53 skipped.
+Used in 54 of the 186 surveyed sets, by 63 functions. Kinebrick: 14 works, 16 partly, 1 no, 32 skipped.
 
 ## By decade
 
@@ -46,7 +46,7 @@ Each detail by the set it first appears in.
 
 **1981, [8845 Dune Buggy](https://erik-larsen.github.io/kinebrick/?model=8845-Dune%20Buggy)**
 
-- *suspension:* The shock absorbers' springs hold the rear arms down, so the buggy stands on its rear wheels and springs back when pushed down. (skipped)
+- *suspension:* The shock absorbers' springs hold the rear arms down, so the buggy stands on its rear wheels and springs back when pushed down. (works)
 
 **1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
 
@@ -58,15 +58,15 @@ Each detail by the set it first appears in.
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
-- *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
+- *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
 
 **1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
 
-- *suspension:* The shock absorbers' springs hold the rear frame down and let it bounce back. (skipped)
+- *suspension:* The shock absorbers' springs hold the rear frame down and let it bounce back. (works)
 
 **1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer)**
 
-- *suspension:* The two shock absorbers' springs push the rear wheel back down. (skipped)
+- *suspension:* The two shock absorbers' springs push the rear wheel back down. (works)
 
 **1991, [8820 Mountain Rambler](https://erik-larsen.github.io/kinebrick/?model=8820-1%20Mountain%20Rambler)**
 
@@ -74,16 +74,16 @@ Each detail by the set it first appears in.
 
 **1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1)**
 
-- *suspension:* The shock absorbers' springs, two front and two rear, hold the bike up and push the wheels back down. (skipped)
+- *suspension:* The shock absorbers' springs, two front and two rear, hold the bike up and push the wheels back down. (works)
 - *stand:* Two rubber bands between the stand's levers and two dark levers on the frame hold the stand up or down. (skipped)
 
 **1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
 
-- *landing gear:* The shock absorber's spring holds the main landing gear down and springs it back. (skipped)
+- *landing gear:* The shock absorber's spring holds the main landing gear down and springs it back. (works)
 
 **1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car)**
 
-- *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
+- *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
 
 **1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery)**
 
@@ -135,7 +135,7 @@ Each detail by the set it first appears in.
 
 **2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (partly)
 
 **2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
 
@@ -151,11 +151,11 @@ Each detail by the set it first appears in.
 
 **2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
 
-- *suspension:* The shock absorbers' springs hold the car up on its suspension. (skipped)
+- *suspension:* The shock absorbers' springs hold the car up on its suspension. (partly)
 
 **2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1)**
 
-- *suspension:* The two shock absorbers' springs hold the front up. (skipped)
+- *suspension:* The two shock absorbers' springs hold the front up. (partly)
 
 **2014, [42029 Customized Pick up Truck](https://erik-larsen.github.io/kinebrick/?model=42029-1%20Customized%20Pick%20up%20Truck)**
 
@@ -167,11 +167,11 @@ Each detail by the set it first appears in.
 
 **2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader)**
 
-- *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
+- *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
 
 **2015, [42038 Arctic Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42038-1)**
 
-- *suspension:* The shock absorbers' springs hold the axles level and spring back. (skipped)
+- *suspension:* The shock absorbers' springs hold the axles level and spring back. (partly)
 
 **2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car)**
 
@@ -183,11 +183,11 @@ Each detail by the set it first appears in.
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
-- *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
+- *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
 
 **2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 
-- *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
+- *suspension:* The shock absorbers' springs hold the bike up and spring back. (partly)
 
 **2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
 
@@ -216,7 +216,7 @@ Each detail by the set it first appears in.
 
 **2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
-- *track idler:* Each track's raised front idler sits on a sprung arm, held out by a small shock absorber. (skipped)
+- *track idler:* Each track's raised front idler sits on a sprung arm, held out by a small shock absorber. (partly)
 
 **2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
 
@@ -236,12 +236,12 @@ Each detail by the set it first appears in.
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 
-- *suspension:* The rear shock absorber's spring pushes the rear wheel back down. (skipped)
+- *suspension:* The rear shock absorber's spring pushes the rear wheel back down. (works)
 
 **2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
 
-- *suspension:* The front shock absorbers' springs push the front wheels back down. (skipped)
-- *suspension:* The rear shock absorbers' springs push the rear axle back down. (skipped)
+- *suspension:* The front shock absorbers' springs push the front wheels back down. (partly)
+- *suspension:* The rear shock absorbers' springs push the rear axle back down. (partly)
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
@@ -253,8 +253,8 @@ Each detail by the set it first appears in.
 
 **2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
 
-- *suspension:* The front shock absorbers' springs hold the front of the buggy up. (skipped)
-- *suspension:* The rear shock absorbers' springs hold the back of the buggy up. (skipped)
+- *suspension:* The front shock absorbers' springs hold the front of the buggy up. (partly)
+- *suspension:* The rear shock absorbers' springs hold the back of the buggy up. (works)
 
 **2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
 
@@ -263,7 +263,7 @@ Each detail by the set it first appears in.
 
 **2021, [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1)**
 
-- *suspension:* The four shock absorbers' springs hold the truck up on its axles. (skipped)
+- *suspension:* The four shock absorbers' springs hold the truck up on its axles. (partly)
 
 ---
 

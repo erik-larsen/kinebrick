@@ -122,15 +122,16 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 6,
+    "date": "2026-12-21",
+    "seconds": 7,
     "counts": {
       "works": 5,
       "not back": 1,
       "torn": 1,
-      "skipped": 2
+      "partly": 1,
+      "skipped": 1
     },
     "loose": [],
     "errata": {
@@ -285,7 +286,7 @@
             0.37
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -343,7 +344,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -380,7 +381,7 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -508,24 +509,79 @@
             0.17
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "springs": {
+          "p164 4254 against p163 4255": 0,
+          "p198 4254 against p197 4255": 0.51
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.03,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.03,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            null
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p164 4254 against p163 4255",
+            "opening": 0,
+            "joint": "p35 32054 and p50 42063 - 2850a"
+          }
+        ],
+        "why": [
+          "p164 4254 against p163 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p35 32054 and p50 42063 - 2850a"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p164 4254 against p163 4255",
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 653,
+    "peak": 683,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "7f9dee0e68becac928729c20849f2bf066f0fd4ad33d4dd0ed5c6a75eca686ee"
+      "readings": "39086faef01f9e20da4d330e5ac0604b6e9bbb949c0b5ecb75f12c8e7a661533"
     }
   }
 }
