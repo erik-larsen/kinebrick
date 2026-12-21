@@ -131,7 +131,23 @@
           "spring: suspension"
         ],
         "source": "book: box 1",
-        "skip": "springs only matter under gravity or force"
+        "control": [
+          "p535 57515",
+          "p543 57515",
+          "p757 32063",
+          "p784 32063"
+        ],
+        "lifted": true,
+        "moves": [
+          "p540 4254 against p539 4255",
+          "p547 4254 against p546 4255",
+          "p816 4254 against p815 4255",
+          "p820 4254 against p819 4255",
+          "p826 4254 against p825 4255",
+          "p830 4254 against p829 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms and the rear wheels' arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The two doors swing open on hinges at their front edges.",
