@@ -76,6 +76,11 @@ export type PanelRow = {
   // turning takes a frame in pieces only where it has an end to meet (see MOTOR_PIECE in
   // src/interaction.ts); a row with no record of its turn is taken as one that has.
   endless?: boolean;
+  // A spring row (the list's springBack; decision 755, stage 1): each control pushed until its shock
+  // absorbers have gone half their travel or met their end, let go, and the springs bring it back,
+  // then the next control, and round again (see startSpring in src/interaction.ts). It needs the
+  // Springs option.
+  spring?: boolean;
 };
 // `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
 // 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
@@ -98,6 +103,7 @@ type Fn = {
   lifted?: boolean;
   air?: string;
   together?: boolean;
+  springBack?: boolean;
   model?: string;
   skip?: string;
 };
@@ -208,7 +214,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     // A `together` row's controls are turned as one, and the record holds what it holds for them.
     const working = row.together ? (results[i]?.turned ?? [[]]).map((_, k) => k) : [0];
     if (working.every((k) => turnedAll(k) && !results[i]?.stop?.[k]?.some((halt) => halt) && !results[i]?.collisionStops?.some((stop) => stop[0] === k))) row.endless = true;
-    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air]);
+    if (fn.springBack) {
+      row.spring = true;
+      delete row.endless;
+    }
+    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air, row.spring]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);

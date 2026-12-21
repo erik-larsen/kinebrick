@@ -2016,6 +2016,9 @@ async function start() {
             const r = drive === null ? null : kin.casingRate(bodies[0], bodies[1], drive);
             if (drive !== null && r !== null) return interaction.startMotor(mech.bodies[drive].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(r), [], false, row.endless === true);
           }
+          // A spring row (see PanelRow.spring): its controls pushed and let go in turn, the springs
+          // bringing them back; only with the Springs option.
+          if (row.spring) return settings.springs ? interaction.startSpring([row.control, ...row.others.map((ref) => Number(/^p(\d+)/.exec(String(ref))?.[1]))].filter((p) => Number.isInteger(p)), row.moves.map(([part]) => part)) : 'The springs are off: tick Springs in the options to play this row';
           if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
