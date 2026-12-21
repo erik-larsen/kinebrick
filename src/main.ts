@@ -1365,6 +1365,21 @@ async function start() {
     });
   }
 
+  // The model posed as it stood when it was read as `was`, which may have had other bodies (pins freed or
+  // locked since): each body as the one its parts were in then stood, each joint with the turns it had made.
+  // `posedAs`: see readAsBuilt.
+  function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
+    // Each joint as the bodies of the mechanism it replaces see it, to keep the turns it has made.
+    const key = (a: number, b: number, j: Joint) => `${a},${b},${j.from.toArray().map((x) => x.toFixed(1))}`;
+    const angles = new Map(was.joints.map((j, k) => [key(j.bodyA, j.bodyB, j), jointAngles[k]]));
+    const old = (body: number) => was.bodyOf[mech.bodies[body].parts[0]];
+    const near = mech.joints.map((j) => angles.get(key(old(j.bodyA), old(j.bodyB), j)) ?? -(angles.get(key(old(j.bodyB), old(j.bodyA), j)) ?? NaN));
+    kin.poseAs(
+      mech.bodies.map((_, body) => poses[posedAs.get(mech.bodies[body].parts[0]) ?? old(body)]),
+      near.map((a) => (Number.isNaN(a) ? undefined : a)),
+    );
+  }
+
   // Works the mechanism out afresh from the parts as they were built (as it was last worked
   // out), with only the moves a shift makes (for each part it moves, a move as the frame sees it,
   // see partsNow), then poses it as the one it replaces: so everything else stays where it now
@@ -1386,16 +1401,8 @@ async function start() {
     });
     for (const obj of shapeObjects) obj.matrix.copy(obj.userData.startMatrix);
     const [was, wasKin] = [mech, kin];
-    // Each joint as the bodies of the mechanism it replaces see it, to keep the turns it has made.
-    const key = (a: number, b: number, j: Joint) => `${a},${b},${j.from.toArray().map((x) => x.toFixed(1))}`;
-    const angles = new Map(was.joints.map((j, k) => [key(j.bodyA, j.bodyB, j), wasKin.jointAngles[k]]));
     read(placed);
-    const old = (body: number) => was.bodyOf[mech.bodies[body].parts[0]];
-    const near = mech.joints.map((j) => angles.get(key(old(j.bodyA), old(j.bodyB), j)) ?? -(angles.get(key(old(j.bodyB), old(j.bodyA), j)) ?? NaN));
-    kin.poseAs(
-      mech.bodies.map((_, body) => wasKin.poses[posedAs.get(mech.bodies[body].parts[0]) ?? old(body)]),
-      near.map((a) => (Number.isNaN(a) ? undefined : a)),
-    );
+    poseAsBefore(was, wasKin.poses, wasKin.jointAngles, posedAs);
     showPoses();
   }
 
@@ -1883,6 +1890,10 @@ async function start() {
   // The model as it stood on the ground when a row lifted it: where it cannot stand as the lifted row
   // left it (see prepareRow), it is set down so.
   let stoodAt: { mech: Mechanism; poses: Matrix4[]; angles: number[] } | null = null;
+  // How far off the ground, in LDU, a wheel the model stands on may be when it is set down. Steering
+  // alone moves a front wheel by up to 2.1 (the 42037), which the car settles by as it goes; a hitch or a
+  // pivoting track unit by 7 to 98 (the 42069, 42038 and 851), which would tip the whole model at once.
+  const TYRES_AT_GROUND = 4;
   // How near its place as loaded a control put back must stand: a ring on its click-in place, a
   // turned control within a degree or so (radians).
   const BACK_RING = 1e-6;
@@ -1911,12 +1922,15 @@ async function start() {
           // "the control did not move" for 15 rows after a lifted row in gate 754's card test). Then
           // it is set down as it stood when the row lifted it, which puts back what moved while it
           // was lifted; and where that cannot be done either, the row says so and does not start.
-          if (setup.blockedBy() !== null) {
-            if (stoodAt?.mech === mech) {
-              kin.poseAs(stoodAt.poses, stoodAt.angles);
+          // The same where a wheel it stands on is off the ground (the 851's harrow has two of its own,
+          // raised with the hitch): the first step would tip the whole tractor to bring them down.
+          const stands = () => setup.blockedBy() === null && kin.standsOnItsTyres(TYRES_AT_GROUND);
+          if (!stands()) {
+            if (stoodAt) {
+              poseAsBefore(stoodAt.mech, stoodAt.poses, stoodAt.angles);
               showPoses();
             }
-            cannotStand = setup.blockedBy() !== null;
+            cannotStand = !stands();
           }
         }
         cardSet.lifted = false;
