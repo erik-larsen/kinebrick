@@ -71,7 +71,14 @@
           "spring: suspension"
         ],
         "source": "book: step 15",
-        "skip": "springs only matter under gravity or force"
+        "control": "p86 3701",
+        "lifted": true,
+        "moves": [
+          "p201 4254 against p200 4255",
+          "p203 4254 against p202 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the rear frame, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "Pushed along, the four wheels roll freely; the right rear wheel turns on its own half-shaft, free of the engine.",

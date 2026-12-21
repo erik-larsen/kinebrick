@@ -127,7 +127,25 @@
           "spring: suspension"
         ],
         "source": "book: steps 9, 13",
-        "skip": "springs only matter under gravity or force"
+        "control": [
+          "p37 2738",
+          "p38 2738",
+          "p21 3894",
+          "p22 3894"
+        ],
+        "lifted": true,
+        "moves": [
+          "p246 4254 against p912 4255",
+          "p247 4254 against p914 4255",
+          "p248 4254 against p916 4255",
+          "p249 4254 against p918 4255",
+          "p257 4254 against p920 4255",
+          "p258 4254 against p922 4255",
+          "p259 4254 against p924 4255",
+          "p260 4254 against p926 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The 16-tooth gear outside the left seat slides that seat fore and aft: its axle's 8-tooth pinion runs on a rack between the seat's two rails.",

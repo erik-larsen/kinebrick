@@ -150,7 +150,21 @@
           "spring: suspension"
         ],
         "source": "book 2 and 3",
-        "skip": "the springs only push back under the model's weight"
+        "control": [
+          "p591 32294",
+          "p600 32294",
+          "p278 32294",
+          "p291 32294"
+        ],
+        "lifted": true,
+        "moves": [
+          "p565 4254 against p566 4255",
+          "p583 4254 against p582 4255",
+          "p464 4254 against p466 4255",
+          "p459 4254 against p460 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the four suspension arms that work the pushrods, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The front wheels roll freely.",

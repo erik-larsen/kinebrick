@@ -135,7 +135,19 @@
           "spring: suspension"
         ],
         "source": "book: the axle steps (shock absorbers with springs)",
-        "skip": "only matters under gravity or force"
+        "control": [
+          "p958 42129 - 31794",
+          "p1198 42129 - 31794"
+        ],
+        "lifted": true,
+        "moves": [
+          "p1379 4254 against p1380 4255",
+          "p1382 4254 against p1383 4255",
+          "p1215 4254 against p1216 4255",
+          "p1218 4254 against p1219 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each axle, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The steering wheel in the cab is for show: it sits fixed on a red axle 2 in a black connector, which is fitted into the cab on a pin (step 352). It is not connected to the steering, and it does not spin on its own axle.",
