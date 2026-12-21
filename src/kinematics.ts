@@ -564,6 +564,7 @@ class Drag {
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
+  steeringHeld = new Set<number>(); // the steering bodies a roll holds (see steeringHeldInRoll), let go where they block (see turnJointGivingWay)
   grip = true; // least motion: whether the drag still prefers, of the motions that leave the frame still, those in which no tyre scrubs (see chooseMotion)
   suspension: boolean | null = null; // least motion: whether the drag's motion uses the suspension, chosen at its first step (see jointMotion)
   choosingHolds = false; // while its holds are chosen (see holdWhatTheDragDoesntNeed and jointMotion)
@@ -2496,9 +2497,11 @@ export class Kinematics {
       // input still: the user set the steering, and a roll must not turn it back (the orchestrator's
       // ruling of 2026-12-18). Where the drag can't go so, they're let go, as before. See steeringInput.
       if (this.contactTreads.length > 0 && !this.options.lifted && this.dragRolls()) {
-        const input = this.steeringInput(grabbed).filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+        const bodies = new Set(this.steeringHeldInRoll(grabbed));
+        const input = [...this.steeringInput(grabbed), ...bodies].filter((b, i, all) => all.indexOf(b) === i && !this.frozen.has(b) && !this.drag.held.has(b));
         for (const b of input) this.drag.held.add(b);
         if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
+        else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
       }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
@@ -2594,6 +2597,30 @@ export class Kinematics {
   // its tie rod: the shaft turning with the axle is a steering motion that moves neither knuckle against
   // the axle, so the tiers, which keep the knuckles, didn't see it; least scrub took it into the roll,
   // and the steering, set to 1.5, went back to 0.66 over 150 steps of a rear wheel.
+  // The steering bodies themselves, held with the steering's input in a roll that keeps the steering
+  // (see steeringInput): the tiers keep them still, but least scrub comes first and chooses the roll's
+  // mix before them, and where no gears tie the steering to an input there is nothing else to hold.
+  // The 9392 Quad Bike's handlebar and fork (b30, b47) have no gears: steered 6 degrees with the model
+  // lifted, set down and rolled, the steering went back to 3.55 over 241 degrees of wheel, and steered
+  // -6 or 12 degrees, to 0. Held only where the steering has no input to hold (the orchestrator's
+  // ruling of 2026-12-21: 157 ground controls in 39 sets hold other bodies so; 'always', with an input
+  // too, 391 in 85; 'off', none). Not one with a tyre (holding it would hold the tyre's roll) and not
+  // one `grabbed`'s gears drive (the drag works the steering). Let go with the input where the roll
+  // can't go so: the 9392 steered 12 degrees would scrub 0.138 of its roll, over DEFAULT_SCRUB.
+  static steeringBodiesHeld: 'always' | 'noInput' | 'off' = 'noInput';
+  steeringHeldInRoll(grabbed: number): number[] {
+    // Not on a layout: the rails steer a train's bogies (the 10001 Metroliner's, held, stopped in its
+    // first curve).
+    if (Kinematics.steeringBodiesHeld === 'off' || this.mech.rails?.length) return [];
+    const steering = this.steeringBodies();
+    if (steering.size === 0 || steering.has(grabbed)) return [];
+    const driven = this.gearedTo(grabbed, true);
+    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    if (Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
+    const tyred = new Set(this.mech.treads.map((t) => t.body));
+    return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+  }
+
   steeringInput(grabbed: number): number[] {
     const steering = this.steeringBodies();
     const driven = this.gearedTo(grabbed, true);
@@ -5746,6 +5773,18 @@ export class Kinematics {
     let refused = false;
     const asked = allowed ? () => (allowed() ? true : ((refused = true), false)) : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
+    // The steering bodies a roll holds (see steeringHeldInRoll) give way where they block, and not
+    // because `allowed` said no: let go for the rest of the drag, and the rest of the turn taken
+    // again. The 8448 Super Car steered 196 degrees has a motion with its steering held, but its loops
+    // don't close on it (0.066 LDU apart), and the roll went nowhere.
+    if (!refused && this.drag.steeringHeld.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
+      for (const b of this.drag.steeringHeld) this.drag.held.delete(b);
+      this.drag.steeringHeld.clear();
+      this.lastSearch = null;
+      this.aheadKept = null;
+      this.deadPoint = null;
+      turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+    }
     while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
       // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
       // with what it hangs on where, free, it would stay (the 956 Auto Chassis's gear lever shaft, held
