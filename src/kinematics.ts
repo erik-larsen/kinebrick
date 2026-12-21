@@ -21,7 +21,7 @@
 // through those, such as a piston, is a root of its own.
 
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { Joint, Mechanism, StringLine } from './mechanism.ts';
+import { Band, Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
@@ -5325,7 +5325,30 @@ export class Kinematics {
       const { weight, tau } = SPRING_CLASSES[j.spring.cls];
       out.push({ row: this.slideRow(j), rate: -(1 - Math.exp(-dt / tau)) * off, weight });
     });
+    // And each rubber band stretched past its rest (see Band): tension only.
+    for (const band of this.mech.bands ?? []) {
+      const off = this.bandLength(band) - band.rest;
+      if (off <= SPRING_REST) continue;
+      const { weight, tau } = SPRING_CLASSES[band.cls];
+      out.push({ row: this.bandRow(band), rate: -(1 - Math.exp(-dt / tau)) * off, weight });
+    }
     return out;
+  }
+
+  // A rubber band's length now (LDU), and how fast a motion lengthens it, as a row.
+  bandLength(band: Band): number {
+    return band.a.clone().applyMatrix4(this.poses[band.bodyA]).distanceTo(band.b.clone().applyMatrix4(this.poses[band.bodyB]));
+  }
+  bandRow(band: Band): BodyRow {
+    const pa = band.a.clone().applyMatrix4(this.poses[band.bodyA]);
+    const pb = band.b.clone().applyMatrix4(this.poses[band.bodyB]);
+    const d = pb.clone().sub(pa).normalize();
+    const row = new BodyRow(6 * this.bodyCount);
+    for (let k = 0; k < 3; k++) {
+      addPointVelocity(row, band.bodyB, pb, k, d.getComponent(k));
+      addPointVelocity(row, band.bodyA, pa, k, -d.getComponent(k));
+    }
+    return row;
   }
 
   // One step of settling, `dt` seconds of it (at most SETTLE_DT): the springs the hand let go come
@@ -5339,7 +5362,8 @@ export class Kinematics {
     const targets = this.springTargets(Math.min(dt, SETTLE_DT));
     if (targets.length === 0) return 0;
     const sprung = this.mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
-    const before = sprung.map((i) => this.slideOffset(i));
+    const bands = this.mech.bands ?? [];
+    const before = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
     // The steering held, as friction in the steering holds it in the hand (decision 90; see leastTiers'
     // steered tier): free, the 9392 Quad Bike's handlebar turned with its front wheels' bump steer, a
     // step at a time, and stood 1 degree off once the front shock absorber was back. Let go where
@@ -5354,7 +5378,8 @@ export class Kinematics {
     }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
     if (!went) return 0;
-    return Math.max(0, ...sprung.map((i, k) => Math.abs(this.slideOffset(i) - before[k])));
+    const now = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
+    return Math.max(0, ...now.map((x, k) => Math.abs(x - before[k])));
   }
 
   // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames

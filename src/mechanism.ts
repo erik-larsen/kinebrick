@@ -7,7 +7,7 @@ import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
-import type { Spring } from './springs.ts';
+import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
@@ -232,6 +232,20 @@ export interface Mesh {
 // on a part hanging on a string (Mechanism.riding).
 export const neverStops = (mech: { loose: number[]; riding?: number[] }): Set<number> => new Set([...mech.loose, ...(mech.riding ?? [])]);
 
+// A rubber band stretched between two points, each on a body (given on the body as built): a spring
+// in tension only (decision 755, stage 1), its rest the length it is built at, its class as a shock
+// absorber's (see SPRING_CLASSES). Longer than its rest, settling brings it back (see
+// Kinematics.springTargets); shorter, it is slack and asks for nothing. Read by the worker's
+// reading of where a band hooks on (none is read yet).
+export interface Band {
+  bodyA: number;
+  a: Vector3;
+  bodyB: number;
+  b: Vector3;
+  rest: number;
+  cls: SpringClass;
+}
+
 export interface Mechanism {
   roles: string[]; // role of each part
   bodyOf: number[]; // body index of each part
@@ -285,6 +299,7 @@ export interface Mechanism {
   // Universal joints: the shafts on either side turn together (see universalJoints).
   couplings: Coupling[];
   loops: Loop[]; // chains, tracks and rubber bands looped round wheels
+  bands?: Band[]; // rubber bands stretched between two points, springs in tension only (see Band); only where some are read
   strings: StringLine[]; // strings wound on drums and run over pulleys
   steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
   airLines?: AirLine[]; // what each valve outlet's hoses reach (see findAirLines); only where there are some

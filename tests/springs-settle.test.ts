@@ -37,4 +37,33 @@ describe('springs settle', () => {
       expect(off).toBeLessThan(0.1);
     }
   });
+  it.skipIf(!ready)('a rubber band from the 9392 frame to its rear arm, stretched 5 LDU and let go, pulls the arm back; slack, it asks nothing', async () => {
+    const { mech, parts } = await loadModel(quad, true);
+    // The shock absorber's own spring off, so that only the band brings the arm back.
+    for (const j of mech.joints) delete j.spring;
+    const arm = mech.bodyOf[22];
+    const b = new Vector3().setFromMatrixPosition(parts[mech.bodies[arm].parts[mech.bodies[arm].parts.length - 1]].matrix);
+    // Hooked 20 LDU behind the arm's point, on the frame, along the way the point goes as the shock
+    // absorber closes (the only way the arm can go: its rod is built 1 LDU from fully out).
+    const probe = new Kinematics(mech, { lifted: true });
+    const shock = mech.joints.findIndex((j) => j.kind === 'slide' && j.springHeld && (j.bodyA === mech.bodyOf[6] || j.bodyB === mech.bodyOf[6]));
+    expect(probe.targetStep([{ row: probe.slideRow(mech.joints[shock]), rate: -1, weight: 1 }])).toBe(true);
+    const way = b.clone().applyMatrix4(probe.poses[arm]).sub(b).normalize();
+    const a = b.clone().addScaledVector(way, -20);
+    const band = { bodyA: 0, a, bodyB: arm, b, rest: 20, cls: 'soft' as const };
+    mech.bands = [band];
+    const kin = new Kinematics(mech, { lifted: true });
+    expect(kin.springTargets(1 / 30)).toEqual([]);
+    for (let i = 0; i < 5; i++) expect(kin.targetStep([{ row: kin.bandRow(band), rate: 1, weight: 1 }])).toBe(true);
+    expect(kin.bandLength(band) - band.rest).toBeGreaterThan(4.9);
+    let steps = 0;
+    while (steps < 300 && kin.settleStep(1 / 30) > 0) steps++;
+    expect(steps).toBeLessThanOrEqual(40);
+    expect(kin.bandLength(band) - band.rest).toBeLessThanOrEqual(SPRING_REST);
+    // Slack: the arm the other way, as far as its 1 LDU of room lets it.
+    for (let i = 0; i < 3; i++) expect(kin.targetStep([{ row: kin.bandRow(band), rate: -0.25, weight: 1 }])).toBe(true);
+    expect(kin.bandLength(band)).toBeLessThan(band.rest - 0.5);
+    expect(kin.springTargets(1 / 30)).toEqual([]);
+    expect(kin.settleStep(1 / 30)).toBe(0);
+  });
 });
