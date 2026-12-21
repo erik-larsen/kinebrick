@@ -240,6 +240,7 @@ export interface InteractionSetup {
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
+  springs?: () => boolean; // whether a drag let go has the springs bring the shock absorbers back (decision 755; option=springs or the Springs tick, see settleOn)
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
@@ -419,6 +420,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
+  // Settling after a drag (see settleOn): when the frame before was, and how many frames in a row
+  // moved nothing. And, for the frame measure (scripts/drags/settle-frames.ts): how many settlings
+  // there were, their steps in all, and the last one's longest step (ms).
+  let settling: { last: number; idle: number } | null = null;
+  const settled = { runs: 0, steps: 0, most: 0 };
   // With the feel on, what a drag of each body carries (decision 632, the glow): the bodies its
   // first step moved, kept for each mechanism read, so that a second hover shows it at once. Not
   // worked out on hover: on a large model that is a full step.
@@ -1893,6 +1899,42 @@ export function setUpInteraction(s: InteractionSetup) {
     s.controls.enabled = pressing === null;
     if (Math.abs(turned) > 1e-9) s.onTurned(part, turned);
     s.onDragEnded();
+    settleOn();
+  }
+
+  // Let go, the springs bring the shock absorbers back (decision 755, stage 1): a step of settling
+  // each frame (Kinematics.settleStep, as long as the frame took, at most 1/20 s), until every spring
+  // is at rest, or three frames in a row move nothing (an end, a part it meets), or a part is
+  // grabbed or kept turning. Only with the Springs option (see InteractionSetup.springs).
+  function settleOn() {
+    if (!s.springs?.() || settling || s.kin.springTargets(1 / 30).length === 0) return;
+    settling = { last: performance.now(), idle: 0 };
+    settled.runs++;
+    settled.most = 0;
+    requestAnimationFrame(settleFrame);
+  }
+
+  function settleFrame() {
+    const c = settling;
+    if (!c) return;
+    if (drag || motorPart >= 0 || !s.springs?.()) {
+      settling = null;
+      return;
+    }
+    const now = performance.now();
+    const dt = Math.min((now - c.last) / 1000, 1 / 20);
+    c.last = now;
+    const went = s.kin.settleStep(dt, () => s.blockedBy() === null);
+    const took = performance.now() - now;
+    settled.steps++;
+    settled.most = Math.max(settled.most, took);
+    if (went > 0) s.onMoved();
+    c.idle = went > 0 ? 0 : c.idle + 1;
+    if (c.idle >= 3 || s.kin.springTargets(1 / 30).length === 0) {
+      settling = null;
+      return;
+    }
+    requestAnimationFrame(settleFrame);
   }
 
   // Frees the friction pins that hold a part still, if freeing them lets it move (see
@@ -2265,6 +2307,11 @@ export function setUpInteraction(s: InteractionSetup) {
   });
 
   return {
+    // Settling after drags (see settleOn): whether one is under way, and how many there were, their
+    // steps and the longest step (ms), for the sweep's frame measure.
+    settling: () => settling !== null,
+    settleStats: () => ({ ...settled }),
+    settle: () => settleOn(), // starts settling, as a drag let go does (for scripts/drags/settle-frames.ts)
     runMotor, // call every frame with the seconds since the last
     // Reset: the last air row's account goes too (a row stopped by its air keeps it, see runAir).
     stopMotor: () => {
