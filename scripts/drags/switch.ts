@@ -25,7 +25,6 @@ const PLAY_MS = 1500;
 const WATCH_MS = 2500;
 const WAIT_MS = 10_000;
 const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU out (as menu.ts)
-const BACK = 0.05; // how far from its place as loaded a first-step control may stand once put back (LDU for a ring, radians for a turned control)
 const LOAD_MS = 600_000;
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
 
