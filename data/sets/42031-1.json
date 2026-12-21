@@ -52,25 +52,10 @@
         "mechanisms": [
           "hangs-free: basket"
         ],
-        "source": "book 1: step 38.7 and 39 (pages 35-36: the basket hung at the boom's tip on its pins and pin joiner, then the boom set on the chassis with the basket hanging); inferred: which ways it swings, from the pins it hangs on (it tilts on the cross pin at the boom's tip, j22 in the reading, and swivels on the joiner's two friction pins)",
-        "control": "p139 32270",
-        "hangs": [
-          "p131 6536",
-          "p154 43093",
-          "p153 62462",
-          "p140 32249",
-          "p141 4519",
-          "p142 32123b",
-          "p143 32039",
-          "p144 32123b",
-          "p145 4519",
-          "p146 4519",
-          "p147 6536",
-          "p148 6536",
-          "p149 6536",
-          "p150 6536",
-          "p151 32249",
-          "p152 43093"
+        "source": "book: step 38.7 and 39 (pages 35-36); inferred: which ways it swings, from the pins it hangs on (unsure whether it tilts about the boom-tip cross block or only swivels on the joiner)",
+        "control": "p140 32249",
+        "moves": [
+          "p140 32249 against p122 11478"
         ]
       },
       {
@@ -94,10 +79,10 @@
     ]
   },
   "generated": {
-    "commit": "f841ed97d",
+    "commit": "2b0d80b47",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 3,
+    "date": "2026-12-19",
+    "seconds": 2,
     "counts": {
       "works": 3,
       "partly": 1
@@ -259,31 +244,43 @@
         "result": "works",
         "turned": [
           [
-            0.25,
-            -12.6
+            1.5,
+            -1.5
           ]
         ],
-        "hung": {
-          "drop": 0.16,
-          "settled": 9,
-          "tilt": 0.09,
-          "tiltAt": 1,
-          "unsettled": 0,
-          "carried": 30.08,
-          "stop": [
-            true,
-            false
-          ]
-        },
+        "rates": [
+          {
+            "p140 32249 against p122 11478": [
+              1,
+              25
+            ]
+          }
+        ],
         "back": [
           [
             [
-              0.19,
-              0.09
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ]
         ],
-        "seconds": 1.2
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -401,16 +398,16 @@
           [],
           []
         ],
-        "seconds": 0.7
+        "seconds": 1.5
       }
     ],
-    "peak": 291,
+    "peak": 327,
     "replay": {
-      "code": "23ccf8bd8215c02a1c23e7a9a638c2fe47883dbfdd4eaf2bb348f3dedbbd597f",
+      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "ea98672469b46b93d95201e492c5483caa0a60ef738f50f9fea0ec6bcf653c9a",
       "plan": "one",
-      "readings": "3aa9e24b24c451a58ef2f2d60ea9cbfb74de39e2dc15332adda38c704b9e9b56"
+      "readings": "7e95a0c67e15de18764d261fddde9fde522f40c06515091008247fba97009684"
     }
   }
 }
