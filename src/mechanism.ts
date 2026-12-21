@@ -21,7 +21,7 @@ import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
-import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
+import { dropTileSlidesBesideHinges, findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
 import { rodPins } from './inference/rodPins.ts';
@@ -77,6 +77,7 @@ export interface Connection {
   extents?: { male: [number, number]; female: [number, number]; overlap: number };
   turns?: boolean; // a slide along which the parts may turn too (see slidingOnAxles)
   rackGuide?: boolean; // a rack's slide past its gear (see guidedRacks)
+  onTile?: boolean; // a plate resting on a tile's plain top (see sectionFit): left out where its two bodies also turn on each other (see dropTileSlidesBesideHinges)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
   spring?: Spring; // a shock absorber's spring (see Joint.spring)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
@@ -834,6 +835,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
 
   // 4. Joints, then put on one line where built a hair out of it.
+  dropTileSlidesBesideHinges(connections, bodyOf);
   const joints = withoutSlidesOnCouplers(findJoints(connections, bodyOf));
   // A rod drawn a little short of the pin it pushes is joined to it (see rodPins).
   const rodPinned = rodPins(cyls, connections, bodyOf, joints);
