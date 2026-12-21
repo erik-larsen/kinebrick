@@ -597,7 +597,9 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
 // The uncoupling (gap 9 of decision 451, its first step): `coupling` ("p305 4023 to p470 4023")
 // opened (see uncoupled in src/track.ts, a fresh Kinematics on the mechanism without its joint),
 // and the train turned by `wheel`, held as a run holds it, UNCOUPLED_RUN along the track away from
-// the cars beyond the coupling (the way that takes its two magnets apart). Works where it goes the
+// the cars beyond the coupling (the way that takes the wheel's car away from the magnet beyond the
+// coupling: its own body's middle, not its magnet, which may ride a bogie that turns as the train
+// starts, as the 4565's does). Works where it goes the
 // whole way, no part of the cars left behind moves more than STOOD, every part of both sides ends
 // within KEPT_PLACE of its place on its car (see longDrag), and every wheelset of the train stays
 // within OFF_HEIGHT of the rail heads. (A car's running gear is no part kept in place: its bogies
@@ -671,8 +673,13 @@ async function uncouple(mech: Mechanism, kin: Awaited<ReturnType<typeof loadMode
       offTrack = Math.max(offTrack, Math.abs(c.y + rr - rail));
     }
   };
-  // The way that takes the two magnets apart: found by trying, as a run finds which way is forward.
-  const gap = () => where(a).distanceTo(where(b));
+  // The way that takes the wheel's car away from the magnet beyond: found by trying, as a run finds
+  // which way is forward.
+  const near = kept.has(find(open.bodyOf[a])) ? a : b;
+  const far = near === a ? b : a;
+  const own = open.bodies[leader.get(find(open.bodyOf[near]))!].parts;
+  const middle = () => own.reduce((sum, i) => sum.add(where(i)), new Vector3()).divideScalar(own.length);
+  const gap = () => middle().distanceTo(where(far));
   k.holdWhatTheDragDoesntNeed(body, () => k.jointMotion(joint) !== null, joint);
   const before = k.snapshot();
   k.turnJoint(joint, STEP);
