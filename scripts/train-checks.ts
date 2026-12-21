@@ -26,6 +26,11 @@
 //            of decision 451, its first step): the cars still coupled to it go along, the others
 //            stand, none of their parts moving more than STOOD; every part keeps its place on its
 //            car, and every wheelset of both stays on the rail heads
+//   couple   the same coupling opened and the train run away from it as for "uncouple", then back
+//            until its two magnets come within COUPLED_AT of each other, and coupled again (gap 9,
+//            its second step): the cars left behind stand till then, and the whole train then runs
+//            the full length of the track, as "run" has it (or as far as its own run goes, stopped
+//            there by the same thing)
 //
 // A function works if all it asks for happens; a run partly works if the train moves but not
 // all the way, or leaves the track or its coupling on the way.
@@ -39,7 +44,7 @@ import { freePushStep, stillCandidates } from '../src/interaction.ts';
 import { dragJoint, holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { carBodies, trainCars, uncoupled, type Track } from '../src/track.ts';
+import { carBodies, couplingNear, trainCars, uncoupled, type Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { flangedWheelsets, type Wheelset } from './train-play.ts';
@@ -74,9 +79,12 @@ const KEPT_PLACE = 2;
 // straights of 9V track), and how far any part of those may move meanwhile (LDU).
 const UNCOUPLED_RUN = 640;
 const STOOD = 1;
+// Coupled again where the two magnets come this near each other (LDU), the free one's holder swung
+// to face the other (see couplingNear in src/track.ts): as far as a run lets a coupling come apart.
+const COUPLED_AT = APART;
 
 export interface TrainFunction {
-  kind: 'track' | 'run' | 'switch' | 'stop' | 'drag' | 'uncouple';
+  kind: 'track' | 'run' | 'switch' | 'stop' | 'drag' | 'uncouple' | 'couple';
   does: string;
   control?: string;
   wheelsets?: string[]; // a run's: the train's wheelsets, each by a part of it, all of which should go along
@@ -98,6 +106,9 @@ export interface TrainChecked {
   radius?: number; // the wheel's running radius (LDU)
   stood?: number; // an uncoupling's: the furthest any part of the cars left behind moved (LDU)
   placeOff?: number; // an uncoupling's: the furthest any part of either side ended from its place on its car (LDU)
+  met?: number; // a coupling again's: how far apart the two magnets were as they coupled (LDU)
+  asRun?: string[]; // a coupling again's: why its run stopped short, where the train's own run stops there for the same reasons
+  swung?: number; // a coupling again's: how far the free magnet swung on its holder to meet the other (LDU)
 }
 
 // What is known of a function that the check finds not working, said in its place (by set, by
@@ -219,7 +230,7 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
       const way = forwardWay(mech, kin, wheel, train);
       functions.push({ kind: 'run', does: 'Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled', control: name(wheel), wheelsets, ...(way !== 1 ? { way } : {}) });
       const opened = couplingToOpen(mech, parts, wheel, train);
-      if (opened) uncouplings.push({ kind: 'uncouple', does: `Uncoupled there, the train run by its wheel ${UNCOUPLED_RUN} LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails`, control: name(wheel), coupling: `${name(opened.a)} to ${name(opened.b)}` });
+      if (opened) uncouplings.push({ kind: 'uncouple', does: `Uncoupled there, the train run by its wheel ${UNCOUPLED_RUN} LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails`, control: name(wheel), coupling: `${name(opened.a)} to ${name(opened.b)}` }, { kind: 'couple', does: `Uncoupled there, run ${UNCOUPLED_RUN} LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car`, control: name(wheel), coupling: `${name(opened.a)} to ${name(opened.b)}`, wheelsets, ...(way !== 1 ? { way } : {}) });
     } else functions.push({ kind: 'run', does: "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole", control: name(motor!), wheelsets, push: true });
     const cars = draggedParts(mech, kin, train);
     if (cars.length) functions.push({ kind: 'drag', does: `Dragging ${cars.length === 1 ? 'a car' : 'each of two cars'} back and forth along the track, round a curve and back twice and let go between, takes it the whole way each time, and every part keeps its place on its car`, control: name(cars[0]), cars: cars.map(name) });
@@ -347,6 +358,14 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
         const why = each.flatMap((e) => (e.found.why ?? []).map((w) => `${e.car}: ${w}`));
         checked.push({ result: worst, ...(why.length ? { why } : {}), travelled: round(each.reduce((sum, e) => sum + (e.found.travelled ?? 0), 0)), length: round(each.reduce((sum, e) => sum + (e.found.length ?? 0), 0)) });
       } else if (fn.kind === 'uncouple') checked.push(await uncouple(mech, kin, track, partOf(fn.control!), fn.coupling ?? '', parts, shapes));
+      else if (fn.kind === 'couple') {
+        const found = await uncouple(mech, kin, track, partOf(fn.control!), fn.coupling ?? '', parts, shapes, { wheelsets: (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), flanged, forward: fn.way ?? 1 });
+        // A train whose own run (listed before this) stops short stops there coupled again too (the
+        // 10233's roof): no fault of the coupling, where it is for the same reasons, as far on.
+        const own = checked[functions.findIndex((f) => f.kind === 'run' && f.control === fn.control)];
+        const same = found.result === 'partly' && own?.result === 'partly' && found.why!.join() === own.why!.join();
+        checked.push(same ? { ...found, result: 'works', why: undefined, asRun: own.why } : found);
+      }
       else if (!fn.control) checked.push({ result: 'no', why: ["Kinebrick doesn't find the train's wheels on the track"] });
       else checked.push(await run(mech, kin, track, partOf(fn.control!), (fn.wheelsets ?? []).map((w) => mech.bodyOf[partOf(w)]), blocker(mech, kin, parts, shapes), fn.push, flanged, parts, fn.way ?? 1));
     } catch (err) {
@@ -607,7 +626,10 @@ async function run(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['
 // motor's connecting rod rides its wheels: much as layoutPairs in src/collisions.ts has it, the
 // wheelsets and the bodies with a train wheel or motor in them, the bodies one joint from those,
 // and the parts with a coupling's role.)
-async function uncouple(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, coupling: string, parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[]): Promise<TrainChecked> {
+// With `again`, it then comes back, a step at a time and shorter as it nears, until the two magnets
+// are within COUPLED_AT; the free magnet swings to the other, and the train is the mechanism as
+// read once more, posed as it stands (a fresh Kinematics, nothing read again), run as `run` has it.
+async function uncouple(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], track: Track, wheel: number, coupling: string, parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[], again: { wheelsets: number[]; flanged: Wheelset[]; forward: number } | null = null): Promise<TrainChecked> {
   const ends = coupling.split(' to ');
   if (ends.length !== 2) return { result: 'no', why: [`no coupling named: "${coupling}"`] };
   const wrong = ends.map((ref) => wrongPart(parts, ref)).filter((why) => why !== null);
@@ -725,7 +747,30 @@ async function uncouple(mech: Mechanism, kin: Awaited<ReturnType<typeof loadMode
   if (placeOff > KEPT_PLACE) why.push(`p${worst} ${parts[worst].name.replace(/\.dat$/, '')} ended ${placeOff.toFixed(1)} LDU from its place on its car`);
   if (offTrack > OFF_HEIGHT) why.push(`a wheelset came ${offTrack.toFixed(1)} LDU off the rail heads`);
   const result = travelled < 1 ? 'no' : why.length === 0 ? 'works' : 'partly';
-  return { result, ...(why.length ? { why } : {}), travelled: Math.round(travelled), length: UNCOUPLED_RUN, offTrack: round(offTrack), stood: round(stood), placeOff: round(placeOff) };
+  const away: TrainChecked = { result, ...(why.length ? { why } : {}), travelled: Math.round(travelled), length: UNCOUPLED_RUN, offTrack: round(offTrack), stood: round(stood), placeOff: round(placeOff) };
+  if (!again || result !== 'works') return away;
+  // Back to the cars it left.
+  let facing = couplingNear(mech, found.joint, poses);
+  for (let i = 0; i < 2 * most && facing.apart > COUPLED_AT; i++) {
+    if (i % 20 === 19) await new Promise((resolve) => setImmediate(resolve));
+    const turn = Math.min(STEP, facing.apart / radius);
+    const done = k.turnJoint(joint, -way * turn, allowed);
+    measure();
+    facing = couplingNear(mech, found.joint, poses);
+    if (Math.abs(done) < turn - 1e-9) break;
+  }
+  const met = { stood: round(stood), met: round(facing.apart), swung: round(facing.swing?.by ?? 0) };
+  if (facing.apart > COUPLED_AT) return { result: 'partly', why: [`the magnets came no nearer than ${facing.apart.toFixed(1)} LDU${ranInto ? `: ${ranInto}` : ''}`], ...met };
+  if (stood > STOOD) return { result: 'partly', why: [`the cars left behind moved before the magnets met: a part ${stood.toFixed(1)} LDU`], ...met };
+  // Coupled: the joint in again. (Its collisions are taken from the train as built, as a run's are.)
+  const c = new Kinematics(mech);
+  c.scrub = kin.scrub;
+  const stops = blocker(mech, c, parts, shapes);
+  const angles: (number | undefined)[] = [...k.jointAngles];
+  angles.splice(found.joint, 0, undefined);
+  c.poseAs(poses.map((p, i) => (i === facing.swing?.body ? facing.swing.turn.clone().multiply(p) : p.clone())), angles);
+  const ran = await run(mech, c, track, wheel, again.wheelsets, stops, false, again.flanged, parts, again.forward);
+  return { ...ran, ...met };
 }
 
 // Whether a train, run by its first rolling wheelset's axle each way in turn, gets onto a line

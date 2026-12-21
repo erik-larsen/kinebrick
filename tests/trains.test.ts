@@ -9,7 +9,9 @@ describe('trains on track', () => {
   // It reads the LDraw parts library, which GitHub's checkout doesn't have: skipped there.
   it.skipIf(!existsSync('ldraw/LDConfig.ldr'))('runs the test layout\'s train a full lap through a switch and a crossing, and the switch, flipped, sends it onto its branch', async () => {
     const set = JSON.parse(readFileSync('data/trains/test-1.json', 'utf-8'));
-    const found = await checkTrainSet(set);
+    // (The coupling again runs a second lap: tests/couple.test.ts has one, in a worker of its own.)
+    const functions = set.curated.functions.filter((f: { kind?: string }) => f.kind !== 'couple');
+    const found = await checkTrainSet({ ...set, curated: { ...set.curated, functions } });
     // (The track, the run, the long drag of a car, the switch: see longDrag in train-checks.ts; and
     // the uncoupling, gap 9 of decision 451.)
     expect(found.functions.map((f) => f.result)).toEqual(['works', 'works', 'works', 'works', 'works']);

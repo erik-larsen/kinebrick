@@ -743,6 +743,33 @@ export function uncoupled(mech: Mechanism, joint: number): Mechanism {
   };
 }
 
+// How near a coupling that was opened is to closing again, with the bodies at `poses` (one for each):
+// how far apart (LDU) the two points its joint would hold together are, once the holder on one side
+// has swung to face the other magnet, as a real one is pulled round; and that swing: the body, the
+// turn that takes it there, and how far its point goes. A side swings where its body hangs on one
+// turning joint and nothing else (the reading fixes the other side's holder on its beam, see
+// magnetCouplings in inference/trains.ts); without one the points are measured as they stand.
+// `mech` is the mechanism with the joint in it.
+export function couplingNear(mech: Mechanism, joint: number, poses: Matrix4[]): { apart: number; swing: { body: number; turn: Matrix4; by: number } | null } {
+  const held = mech.joints[joint];
+  const a = held.from.clone().applyMatrix4(poses[held.bodyA]);
+  const b = held.to.clone().applyMatrix4(poses[held.bodyB]);
+  for (const [body, point, other] of [[held.bodyA, a, b], [held.bodyB, b, a]] as const) {
+    const on = mech.joints.filter((j, k) => k !== joint && (j.bodyA === body || j.bodyB === body));
+    if (on.length !== 1 || on[0].kind !== 'revolute') continue;
+    const pivot = on[0].from.clone().applyMatrix4(poses[body]);
+    const axis = on[0].to.clone().sub(on[0].from).transformDirection(poses[body]);
+    // Each point's direction from the hinge, square to its axis: the angle between the two.
+    const out = point.clone().sub(pivot).projectOnPlane(axis);
+    const to = other.clone().sub(pivot).projectOnPlane(axis);
+    const angle = Math.atan2(out.clone().cross(to).dot(axis), out.dot(to));
+    const turn = new Matrix4().makeTranslation(pivot).multiply(new Matrix4().makeRotationAxis(axis, angle)).multiply(new Matrix4().makeTranslation(pivot.clone().negate()));
+    const swung = point.clone().applyMatrix4(turn);
+    return { apart: swung.distanceTo(other), swing: { body, turn, by: swung.distanceTo(point) } };
+  }
+  return { apart: a.distanceTo(b), swing: null };
+}
+
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {
   const track = new Track();
   // Each line's segments as placed: start, middle (for an arc) and end points.
