@@ -1,5 +1,5 @@
 // Joints built a hair out of line, put on one line: axles on axles, balls on the axes they turn
-// about.
+// about. And joints drawn a hair off parallel or off square, put parallel or square.
 
 import { Vector3 } from 'three';
 import type { Joint } from '../mechanism.ts';
@@ -28,6 +28,70 @@ export function lineUpAxles(joints: Joint[]) {
       const along = new Vector3().subVectors(end, line.from).dot(line.dir);
       end.copy(line.from).addScaledVector(line.dir, along);
     }
+  }
+}
+
+// How far off parallel, or off square, two lines may be drawn and still be meant parallel, or
+// square: the sine of the angle between them, 0.057 degrees. That is one unit in the third decimal
+// of a number of a part's turn, which is how the files round those numbers: a part turned by hand
+// to fit, and written with three decimals, lies up to that far off the parts beside it. (The
+// same bound lineUpAxles takes for "parallel".)
+export const HAIR = 1e-3;
+
+// Turning joints whose axes are all but parallel (within HAIR) are put parallel, to the first
+// one's direction, each turned about its own middle. A model's file rounds the numbers of a
+// part's turn, so an axle that hangs between two arms may be drawn a hundredth of a degree off
+// the hinges the arms swing on; in exact terms the arms and the axle then fit only as built, and
+// nothing moves (the 8272 Snowmobile's ski wishbones: the axle that carries the shock absorber's
+// rod is 0.013 degrees off the wishbones' hinges, and neither the skis' arms nor the shock
+// absorbers had an exact motion).
+export function lineUpDirections(joints: Joint[]) {
+  const directions: Vector3[] = [];
+  for (const joint of joints) {
+    if (joint.kind !== 'revolute') continue;
+    const dir = new Vector3().subVectors(joint.to, joint.from);
+    const length = dir.length();
+    if (length < 1e-9) continue;
+    dir.normalize();
+    const like = directions.find((d) => new Vector3().crossVectors(d, dir).length() < HAIR);
+    if (!like) {
+      directions.push(dir);
+      continue;
+    }
+    if (new Vector3().crossVectors(like, dir).length() < 1e-12) continue;
+    const way = like.dot(dir) < 0 ? -1 : 1;
+    const middle = new Vector3().addVectors(joint.from, joint.to).multiplyScalar(0.5);
+    joint.from.copy(middle).addScaledVector(like, (-way * length) / 2);
+    joint.to.copy(middle).addScaledVector(like, (way * length) / 2);
+  }
+}
+
+// A slide whose line is all but square (within HAIR) to a turning joint of one of its two bodies
+// is put square to it, turned about its own start. A shock absorber slides between the pins at
+// its two ends, square to both; drawn a hair off square, it could change its length only by
+// moving along its pins, which what it is pinned to does not allow (the 8272's two shock
+// absorbers, 0.012 degrees off once their pins are parallel; the 42037 Formula Off-Roader's two
+// front ones, 0.003 degrees off). After lineUpDirections, so that the pins it is squared to are
+// parallel already.
+export function squareUpSlides(joints: Joint[]) {
+  for (const slide of joints) {
+    if (slide.kind !== 'slide') continue;
+    const dir = new Vector3().subVectors(slide.to, slide.from);
+    const length = dir.length();
+    if (length < 1e-9) continue;
+    dir.normalize();
+    let turned = false;
+    for (const hinge of joints) {
+      if (hinge.kind !== 'revolute' || ![hinge.bodyA, hinge.bodyB].some((b) => b === slide.bodyA || b === slide.bodyB)) continue;
+      const axis = new Vector3().subVectors(hinge.to, hinge.from);
+      if (axis.length() < 1e-9) continue;
+      axis.normalize();
+      const off = dir.dot(axis);
+      if (Math.abs(off) >= HAIR || Math.abs(off) < 1e-12) continue;
+      dir.addScaledVector(axis, -off).normalize();
+      turned = true;
+    }
+    if (turned) slide.to.copy(slide.from).addScaledVector(dir, length);
   }
 }
 

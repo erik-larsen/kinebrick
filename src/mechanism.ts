@@ -21,7 +21,7 @@ import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLER
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
-import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
+import { lineUpAxles, lineUpBalls, lineUpDirections, squareUpSlides } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
@@ -825,6 +825,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     connections.push(...bracePinned);
     joints.push(...findJoints(bracePinned, bodyOf));
   }
+  // Directions first (parallel, then square), then places: lineUpAxles asks for parallel axes.
+  lineUpDirections(joints);
+  squareUpSlides(joints);
   lineUpAxles(joints);
   lineUpBalls(joints);
 
