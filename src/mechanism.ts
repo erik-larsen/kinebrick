@@ -26,7 +26,7 @@ import { bracePins } from './inference/bracePins.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
-import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
+import { clipPins, clutchGears, fixPins, pinOf, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
@@ -629,6 +629,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   fixPins(connections, roles, frictionRigid, freed, new Set(parts.flatMap((p, i) => (shockNames.has(p.name) ? [i] : []))));
   stiffMagnetHinges(connections, roles, frictionRigid, freed);
   slipClutches(connections, roles, frictionRigid, freed);
+  clutchGears(connections, parts.map((p) => p.name), freed);
   clipPins(connections, roles, frictionRigid, freed);
   // Parts held by more than their connection points say.
   connections.push(...platesOnEdge(cyls));

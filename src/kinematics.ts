@@ -3543,7 +3543,7 @@ export class Kinematics {
   // Bodies connected to `body` through gear meshes other than worm meshes, and with `turning`,
   // through universal joints and chains too (a linear actuator's input, on a shaft a universal
   // joint turns).
-  private gearedTo(body: number, turning = false): Set<number> {
+  gearedTo(body: number, turning = false): Set<number> {
     const ties: [number, number][] = this.mech.meshes.filter((m) => m.kind !== 'worm').map((m) => [this.mech.gears[m.gearA].body, this.mech.gears[m.gearB].body]);
     if (turning) {
       for (const c of this.mech.couplings) ties.push([c.bodyA, c.bodyB]);
