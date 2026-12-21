@@ -2393,7 +2393,7 @@ export class Kinematics {
       // input still: the user set the steering, and a roll must not turn it back (the orchestrator's
       // ruling of 2026-12-18). Where the drag can't go so, they're let go, as before. See steeringInput.
       if (this.contactTreads.length > 0 && !this.options.lifted && this.dragRolls()) {
-        const input = this.steeringInput(grabbed).filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+        const input = [...this.steeringInput(grabbed), ...this.steeringHeldInRoll(grabbed)].filter((b, i, all) => all.indexOf(b) === i && !this.frozen.has(b) && !this.drag.held.has(b));
         for (const b of input) this.drag.held.add(b);
         if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
       }
@@ -2491,6 +2491,28 @@ export class Kinematics {
   // its tie rod: the shaft turning with the axle is a steering motion that moves neither knuckle against
   // the axle, so the tiers, which keep the knuckles, didn't see it; least scrub took it into the roll,
   // and the steering, set to 1.5, went back to 0.66 over 150 steps of a rear wheel.
+  // The steering bodies themselves, held with the steering's input in a roll that keeps the steering
+  // (see steeringInput): the tiers keep them still, but least scrub comes first and chooses the roll's
+  // mix before them, and where no gears tie the steering to an input there is nothing else to hold.
+  // The 9392 Quad Bike's handlebar and fork (b30, b47) have no gears: steered 6 degrees with the model
+  // lifted, set down and rolled, the steering went back to 3.55 over 241 degrees of wheel, and steered
+  // -6 or 12 degrees, to 0. Held only where the steering has no input to hold (the orchestrator's
+  // ruling of 2026-12-21: 157 ground controls in 39 sets hold other bodies so; 'always', with an input
+  // too, 391 in 85; 'off', none). Not one with a tyre (holding it would hold the tyre's roll) and not
+  // one `grabbed`'s gears drive (the drag works the steering). Let go with the input where the roll
+  // can't go so: the 9392 steered 12 degrees would scrub 0.138 of its roll, over DEFAULT_SCRUB.
+  static steeringBodiesHeld: 'always' | 'noInput' | 'off' = 'noInput';
+  steeringHeldInRoll(grabbed: number): number[] {
+    if (Kinematics.steeringBodiesHeld === 'off') return [];
+    const steering = this.steeringBodies();
+    if (steering.size === 0 || steering.has(grabbed)) return [];
+    const driven = this.gearedTo(grabbed, true);
+    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    if (Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
+    const tyred = new Set(this.mech.treads.map((t) => t.body));
+    return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+  }
+
   steeringInput(grabbed: number): number[] {
     const steering = this.steeringBodies();
     const driven = this.gearedTo(grabbed, true);
