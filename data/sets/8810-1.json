@@ -67,11 +67,14 @@
           "spring: suspension"
         ],
         "source": "book: step 6 and the cover picture",
-        "control": [
-          "p15 4255",
-          "p17 4255"
+        "control": "p32 4262",
+        "lifted": true,
+        "moves": [
+          "p16 4254 against p15 4255",
+          "p18 4254 against p17 4255"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the swinging arm, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The two wheels roll freely; there's no drive. The front wheel turns on its 4-long axle between the fork legs, the rear wheel on its 6-long axle in the swinging arm.",

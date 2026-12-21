@@ -107,10 +107,16 @@
         ],
         "source": "book: page 228 top-left inset",
         "control": [
-          "p430 4255",
-          "p436 4255"
+          "p276 15459",
+          "p279 15459"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "lifted": true,
+        "moves": [
+          "p431 4254 against p430 4255",
+          "p437 4254 against p436 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The rear axle is sprung: the whole rear axle with its differential swings on a ball joint at the front of the drive shaft, held by two shock absorbers.",
@@ -136,11 +142,14 @@
           "spring: suspension"
         ],
         "source": "inferred: as above",
-        "control": [
-          "p101 4255",
-          "p105 4255"
+        "control": "p0 92910",
+        "lifted": true,
+        "moves": [
+          "p102 4254 against p101 4255",
+          "p106 4254 against p105 4255"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the rear axle, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger.",
