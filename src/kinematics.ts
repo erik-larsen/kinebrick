@@ -97,6 +97,8 @@ const USUAL_SCRUB = 0.02;
 // The longest step of settling (s, see settleStep): a slow frame takes a step no longer than this,
 // so that it doesn't jump.
 const SETTLE_DT = 1 / 20;
+// The joint a settling's working set is marked with (see targetStep): none, so no drag takes it.
+const SETTLE_SET = -2;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
@@ -574,6 +576,7 @@ export interface Target {
   row: BodyRow;
   rate: number;
   weight: number;
+  key?: string; // what it is, to tell targets apart from step to step (a spring's joint): a step on a working set asks only for targets the set was made with (see targetStep)
 }
 
 export class Kinematics {
@@ -5323,15 +5326,15 @@ export class Kinematics {
       const off = this.slideOffset(i) - j.spring.rest;
       if (Math.abs(off) <= SPRING_REST) return;
       const { weight, tau } = SPRING_CLASSES[j.spring.cls];
-      out.push({ row: this.slideRow(j), rate: -(1 - Math.exp(-dt / tau)) * off, weight });
+      out.push({ row: this.slideRow(j), rate: -(1 - Math.exp(-dt / tau)) * off, weight, key: `j${i}` });
     });
     // And each rubber band stretched past its rest (see Band): tension only.
-    for (const band of this.mech.bands ?? []) {
+    (this.mech.bands ?? []).forEach((band, i) => {
       const off = this.bandLength(band) - band.rest;
-      if (off <= SPRING_REST) continue;
+      if (off <= SPRING_REST) return;
       const { weight, tau } = SPRING_CLASSES[band.cls];
-      out.push({ row: this.bandRow(band), rate: -(1 - Math.exp(-dt / tau)) * off, weight });
-    }
+      out.push({ row: this.bandRow(band), rate: -(1 - Math.exp(-dt / tau)) * off, weight, key: `band${i}` });
+    });
     return out;
   }
 
@@ -5388,7 +5391,44 @@ export class Kinematics {
   // don't see (see leastTiers, with no joint grabbed). Taken and its loops closed as a drag's step
   // is (see advance). Where it goes past a slide's end or `allowed` refuses it, it is undone and
   // taken again at half the size, three times. Whether it went.
+  // On a working set, as a drag's steps are (see turnJointSet; the orchestrator's word of 2026-12-21):
+  // the first two steps in full make and confirm the set (the columns they moved, and the ring tied to
+  // those, see makeWorkingSet), and the steps after are worked on it, the tree's basis, the free
+  // motions and the loops' closing on its columns alone. A step on the set that doesn't go, turns a
+  // column of the ring, or asks for a target the set wasn't made with, is undone and taken in full,
+  // which makes the set afresh. The set is marked with SETTLE_SET for its joint, which no drag has,
+  // and holds for this drag (Kinematics.drag) only.
   targetStep(targets: Target[], allowed?: () => boolean): boolean {
+    if (!this.options.workingSet) return this.targetStepWhole(targets, allowed);
+    const keys = targets.map((t) => t.key ?? '');
+    const ws = this.ws;
+    const ours = ws !== null && ws.drag === this.drag && ws.joint === SETTLE_SET && this.settleKeys !== null;
+    if (ours && ws!.confirmed && !this.wsExcluded(ws!) && keys.every((k) => k !== '' && this.settleKeys!.has(k))) {
+      const saved = this.stepState();
+      let went = false;
+      try {
+        went = this.onSet(() => this.targetStepWhole(targets, allowed));
+      } catch (err) {
+        if (!(err instanceof NotFinite)) throw err;
+        went = false;
+      }
+      if (went && !this.ringTurned(ws!, saved.state, 1)) {
+        this.wsStats.small++;
+        return true;
+      }
+      this.restoreStepState(saved);
+    }
+    const before = this.snapshot();
+    const went = this.targetStepWhole(targets, allowed);
+    if (!went) return false;
+    this.ws = this.makeWorkingSet(SETTLE_SET, before, 1, ours && !ws!.confirmed ? ws!.w : null);
+    this.settleKeys = new Set(keys.filter((k) => k !== ''));
+    return true;
+  }
+  // The targets (by key) the settling's working set was made with (see targetStep).
+  private settleKeys: Set<string> | null = null;
+
+  private targetStepWhole(targets: Target[], allowed?: () => boolean): boolean {
     const motion = this.targetMotion(targets);
     if (!motion) return false;
     for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
