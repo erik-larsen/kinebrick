@@ -819,6 +819,14 @@ async function start() {
     showFreed();
     readAsBuilt(new Map());
   };
+  // A slip clutch slipping (decision 755, stage 4; see src/slip.ts): its parts freed as a friction
+  // pin is, the mechanism worked out afresh, until Reset. Not kept in the address: it slipped at an
+  // end the part kept turning met.
+  const freeClutches = (parts: number[]) => {
+    for (const p of parts) freed.add(p);
+    keptReadings.clear();
+    readAsBuilt(new Map());
+  };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
   const slid = new Set(SLIDE.filter((p) => p < startParts.length));
@@ -1658,6 +1666,7 @@ async function start() {
     pinsToFree,
     pinsToShift,
     freePins,
+    freeClutches,
     slideOnAxle,
     unslideOnAxle,
     keepSlidHere,

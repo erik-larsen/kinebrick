@@ -19,6 +19,7 @@
 //          to the position nearest the pointer along its slide, and the mechanism is worked
 //          out afresh.
 
+import { drivenSide, slipClutchParts } from './slip.ts';
 import type { Stepper } from './inference/steppers.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from './steps.ts';
 import {
@@ -211,6 +212,10 @@ const MOVE_SPEED = 0.1;
 const SPRING_PUSH_STEP = 1;
 const SPRING_PUSH_MOST = 200;
 
+// A part's name as the clutch rules know it: an OMR model's own copy of a part ("42100 - 46834.dat")
+// by the library part it copies.
+const clutchName = (name: string) => name.replace(/^.* - /, '').toLowerCase();
+
 export interface InteractionSetup {
   renderer: WebGLRenderer;
   camera: Camera;
@@ -240,6 +245,7 @@ export interface InteractionSetup {
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
+  freeClutches?: (parts: number[]) => void; // frees those clutches to slip, as friction pins are freed (see src/slip.ts)
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
@@ -453,6 +459,19 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorPace = 1;
   let motorStopping = false;
   let motorPart = -1; // the part kept turning (Ctrl-click), or -1
+  // A part kept turning by hand (Ctrl-click), not a card's row: at an end, a slip clutch on its path
+  // slips and it turns on (decision 755, stage 4; a row turns back, as before), what the clutch drives
+  // held where it met its stop. The clutches stay freed, as freed friction pins do, until Reset: a
+  // freed clutch turns stiffly, only where nothing else can, so turned back it drives again. Bound
+  // again by reading the model afresh, the gear would jump back on its axle by what it slipped.
+  // The driven side's hold ends when it turns back or stops.
+  let motorSlips = false;
+  let motorSlipping: number[] = [];
+  const bindSlipping = () => {
+    if (!motorSlipping.length) return;
+    motorSlipping = [];
+    motorHeldIn = null;
+  };
   // The bodies turned with the motor's, each about the same axis and as fast (a function whose
   // controls are worked together, played from the Mechanisms card; see Kinematics.turnTogether).
   let motorTogether: number[] = [];
@@ -1246,6 +1265,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // Motor: a part kept turning
 
   function setMotor(part: number) {
+    if (part !== motorPart) bindSlipping();
     // With the feel on, a part set turning comes up to speed (see rampSpeed).
     motorPace = s.feel && part >= 0 ? 0 : 1;
     motorStopping = false;
@@ -1385,6 +1405,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
     motorPush = null;
     setMotor(part);
+    motorSlips = endless === undefined;
     motorTogether = togetherBodies;
     s.onMotionStarted();
     return null;
@@ -1670,6 +1691,7 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   function reverseMotor() {
+    bindSlipping();
     motorDirection = -motorDirection;
     motorPush?.dir.negate();
     motorReversed = !motorReversed;
@@ -1802,6 +1824,11 @@ export function setUpInteraction(s: InteractionSetup) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
+        // Slipping: what each freed clutch drives stands where it met its stop (see drivenSide).
+        for (const c of motorSlipping) {
+          const driven = drivenSide(s.kin, s.mech, c, body);
+          if (driven !== null) s.kin.drag.heldToFrame.add(driven);
+        }
         motorHeldIn = s.kin;
         heldAtStart = new Set(s.kin.drag.held);
       }
@@ -1861,7 +1888,18 @@ export function setUpInteraction(s: InteractionSetup) {
       // the 42000's rear pushrods came to one (no turn, nothing met, no dead point) and the motor
       // stopped there, where frames that each asked past the whole travel had always ended on
       // what they met (decision 738).
+      // By hand, a slip clutch on the path slips at the end, and the part turns on (see motorSlips).
+      const clutches = motorSlips && !motorSlipping.length && s.freeClutches ? slipClutchParts(s.kin, s.mech, s.partNames.map(clutchName), body) : [];
+      if (clutches.length) {
+        motorSlipping = clutches;
+        s.freeClutches!(clutches);
+        motorHeldIn = null;
+        motorWhole = false;
+        if (!motorInPieces) s.onMoved();
+        return false;
+      }
       if ((blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null) && motorMoved) {
+        bindSlipping();
         motorDirection = -motorDirection;
         motorMoved = false;
         s.onMotorChanged();

@@ -80,7 +80,7 @@ import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
-import { Joint, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
+import { Joint, libraryName, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
 import { AirPlay } from '../src/airPlay.ts';
@@ -89,6 +89,7 @@ import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { aimJoint, holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { unreadFrictionJoints, weigh, weightStop } from '../src/weigh.ts';
+import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
@@ -274,6 +275,7 @@ interface Checked {
   hung?: { drop: number; settled: number; tilt: number; tiltAt: number; unsettled: number; carried: number; stop?: boolean[] }; // a hangs row (see checkHangs): how far the hanging parts' centre of weight came down as released (LDU) and in how many steps, the most any named part tilted from its place of rest (degrees) and at which of the control's steps, how many steps were not at rest after their settling, the most what carries them turned (degrees), and which ways ended at a stop
   onPlayLoop?: { shock: string; opening: number; joint: string }[]; // a spring row: each named shock absorber no control's exact motion slides but a control's drag on play does (shock-on-play), how far that drag leaves its loop open (LDU), and the two parts of the joint most open
   settled?: number; // a spring row: the steps of settling (1/30 s each) until every spring was at rest, or SETTLE_STEPS where one was not
+  slipped?: { way: number; end: boolean; to?: number; on?: number; stood?: number; again?: boolean; clutch?: string[] }[]; // a slip row (see checkSlip): for each way, whether it met an end, how far the control turned to it (rad), how far on past it (rad), how far the driven side moved meanwhile (LDU or degrees, the more), whether turned back it drove again, and the clutches freed
   movedBy?: string[][]; // for a function with several controls not worked together: for each control, the parts in `moves` it moved
   collisionStops?: [number, number, number, number, number, number][]; // with --stops: for each way a collision would have stopped, its control (by place), way (1 or -1), the two parts that met, how far the control had turned then, and how far in all (see stopsReport)
   shiftPressed?: number[]; // the friction pins a press with Shift freed for the control, where the function came out better so than as read (see pinsForShift)
@@ -325,6 +327,10 @@ interface Fn {
   // their weight (a bucket on its hanger, a grab on its pivots), kept hanging as the control moves what
   // carries them (see checkHangs).
   hangs?: string[];
+  // A slip row (decision 755, stage 4, the orchestrator's rule of 2026-12-21): the function says its
+  // clutch slips at an end; the control is run to its stop and on past it (see checkSlip). Set by the
+  // function's list, so that a function with a slip clutch on its path keeps its rule until then.
+  slips?: boolean;
   skip?: string;
   model?: string; // its own model, for a set with several (the 858's four engines)
 }
@@ -421,6 +427,13 @@ const SETTLE_STEPS = 300;
 // How far a spring row's control is turned each way, on play, to see whether its drag slides a shock
 // absorber that no exact motion does (rad; see checkSpring).
 const PLAY_PROBE = 0.05;
+// A slip row (see Fn.slips and checkSlip).
+const slipRow = (fn: Fn) => fn.slips === true && !!fn.control && !fn.skip;
+// How far a slip row's control is run to find its stop, at most (rad), in steps of SLIP_STEP; and
+// how far on past the stop it must turn (the orchestrator's rule: at least 1 rad).
+const SLIP_REACH = 40;
+const SLIP_STEP = 0.05;
+const SLIP_ON = 1;
 const rigidRow = (fn: Fn) => !fn.control && !!fn.stays?.length && !!fn.mechanisms?.length && fn.mechanisms.every((m) => /^rigid\b/.test(m));
 // How far a rigid row's part is pushed each way, in LDU, as the check pushes a control (PUSH_STEP
 // a step): well past MOVED, short of where a loose group would run into the rest of the model.
@@ -1759,12 +1772,132 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       seconds: seconds(),
     };
   };
+  // A slip row (see slipRow; decision 755, stage 4, the orchestrator's rule of 2026-12-21). For each
+  // way: the control turned, the collision test on, until it stops (an end or a collision) or has
+  // gone SLIP_REACH; a way with no stop has no end and isn't judged. At the stop, the clutches on the
+  // control's path (slipClutchParts) are freed, the model read afresh where it stands, the driven
+  // side (drivenSide) held to the frame, and the control turned on SLIP_ON: it slips where it goes
+  // that far, and the parts in `moves` stand at their stop within BACK (LDU and degrees, against what
+  // they are measured against). Then the model is read again with the clutches rigid, and the control
+  // turned back one step: the clutch drives again where a part in `moves` leaves its stop. Works where
+  // every way with an end slips, stands and drives again; partly where some way does, or slips without
+  // driving again; no where no way slips (the drive stops with the driven side), or no way has an end.
+  const checkSlip = (fn: Fn): Checked => {
+    const t0 = Date.now();
+    const why: string[] = [];
+    lifted = fn.lifted === true;
+    const control = part([fn.control!].flat()[0]);
+    const names = () => parts.map((p) => libraryName(p.name, table));
+    // Each part in `moves` against what it's measured against, as placed now (see against).
+    const placedRel = () => {
+      const placed = placedNow();
+      return (fn.moves ?? []).map((ref) => {
+        const m = against(ref);
+        const base = placed[mech.bodies[m.body].parts[0]].matrix;
+        return base.clone().invert().multiply(placed[m.part].matrix);
+      });
+    };
+    const apart = (a: Matrix4[], b: Matrix4[]) =>
+      Math.max(0, ...a.map((x, k) => Math.max(new Vector3().setFromMatrixPosition(x).distanceTo(new Vector3().setFromMatrixPosition(b[k])), (angle(x, b[k]) * 180) / Math.PI)));
+    const holdFor = (body: number, joint: number) => {
+      kin.drag.turning = { grabbed: body, joint };
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    };
+    const ways: NonNullable<Checked['slipped']> = [];
+    for (const way of [1, -1]) {
+      freed = new Set();
+      slid = new Set();
+      use(asLoaded);
+      kin.reset();
+      const body = worked(control);
+      const link = kin.parentLink(body);
+      if (!link) return { result: 'no', cause: 'control-fixed', detail: name(control), seconds: round((Date.now() - t0) / 1000) };
+      holdFor(body, link.joint);
+      stopping = collide ? collisionsNow() : null;
+      stoppedBy = null;
+      let went = 0;
+      let stopped = false;
+      while (Math.abs(went) < SLIP_REACH) {
+        const x = kin.turnJoint(link.joint, way * SLIP_STEP, mayGo);
+        went += x;
+        if (Math.abs(x) < 0.999 * SLIP_STEP) {
+          stopped = true;
+          break;
+        }
+      }
+      kin.letGoAfterDrag();
+      if (!stopped) {
+        ways.push({ way, end: false, to: round(went) });
+        continue;
+      }
+      const clutches = slipClutchParts(kin, mech, names(), body);
+      const atStop = placedRel();
+      if (!clutches.length) {
+        why.push(`way ${way}: stopped after ${round(went)} rad, and no clutch is on the control's path`);
+        ways.push({ way, end: true, to: round(went), on: 0, clutch: [] });
+        continue;
+      }
+      // Slipping: the clutches freed, the model read afresh where it stands, the driven side held.
+      freed = new Set(clutches);
+      use(loaded.read(readNow(), freed, slid));
+      const b2 = worked(control);
+      const l2 = kin.parentLink(b2);
+      let on = 0;
+      if (l2) {
+        holdFor(b2, l2.joint);
+        for (const c of clutches) {
+          const driven = drivenSide(kin, mech, c, b2);
+          if (driven !== null) kin.drag.heldToFrame.add(driven);
+        }
+        stopping = collide ? collisionsNow() : null;
+        stoppedBy = null;
+        while (on < SLIP_ON - 1e-9) {
+          const x = kin.turnJoint(l2.joint, way * SLIP_STEP, mayGo);
+          on += Math.abs(x);
+          if (Math.abs(x) < 0.999 * SLIP_STEP) break;
+        }
+        kin.letGoAfterDrag();
+      }
+      const stood = apart(atStop, placedRel());
+      // Driving again: read with the clutches rigid where they now stand, the control turned back a step.
+      freed = new Set();
+      use(loaded.read(readNow(), freed, slid));
+      const b3 = worked(control);
+      const l3 = kin.parentLink(b3);
+      const before = placedRel();
+      if (l3) {
+        holdFor(b3, l3.joint);
+        stopping = collide ? collisionsNow() : null;
+        stoppedBy = null;
+        kin.turnJoint(l3.joint, -way * SLIP_STEP, mayGo);
+        kin.letGoAfterDrag();
+      }
+      const again = apart(before, placedRel()) > 1e-3;
+      ways.push({ way, end: true, to: round(went), on: round(on), stood: round(stood), again, clutch: clutches.map(name) });
+      if (on < SLIP_ON - 1e-9) why.push(`way ${way}: the clutch turned on only ${round(on)} rad past the stop`);
+      if (stood > BACK) why.push(`way ${way}: the driven side moved ${round(stood)} while the clutch slipped`);
+      if (!again) why.push(`way ${way}: turned back, the driven side didn't leave its stop`);
+    }
+    stopping = null;
+    stoppedBy = null;
+    freed = new Set();
+    use(asLoaded);
+    kin.reset();
+    const ends = ways.filter((w) => w.end);
+    const slips = ends.filter((w) => (w.on ?? 0) >= SLIP_ON - 1e-9 && (w.stood ?? Infinity) <= BACK);
+    const full = slips.filter((w) => w.again);
+    if (!ends.length) why.push(`no way met an end within ${SLIP_REACH} rad`);
+    const result: Result = ends.length && full.length === ends.length ? 'works' : slips.length ? 'partly' : 'no';
+    const cause: Cause | undefined = result === 'works' ? undefined : !ends.length ? 'no-end' : slips.length ? 'slip-short' : 'no-slip';
+    return { result, slipped: ways, ...(why.length ? { why } : {}), ...(cause ? { cause } : {}), seconds: round((Date.now() - t0) / 1000) };
+  };
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
     if (known) return known;
     if (rigidRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkRigid(fn);
     if (springRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkSpring(fn);
     if (hangsRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkHangs(fn);
+    if (slipRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkSlip(fn);
     lifted = fn.lifted === true;
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
     if (causesOnly && !(prior && (prior.result === 'partly' || prior.result === 'no'))) return prior ?? { result: 'not checked' };
