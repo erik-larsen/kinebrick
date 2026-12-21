@@ -58,11 +58,12 @@ export function clipPins(connections: Connection[], roles: string[], frictionRig
 }
 
 // The clutch gears (decision 755, stage 4): the 24 tooth gear whose teeth slip on its hub under load
-// (76019; role "gear"). Its fit on its axle is rigid, as any gear's, until a slip frees it: its part
-// in `freed` (see slipClutchParts in src/slip.ts), and it turns on its axle, stiffly. Not by the
-// friction-pin rule (`frictionRigid`): a reading that frees every friction pin keeps it rigid, so
-// nothing that frees friction pins frees it, and a drag that meets no stop reads the model as before.
-export const CLUTCH_GEARS = new Set(['76019.dat']);
+// (76019, and 76244, the same with a dark stone centre; role "gear"). Its fit on its axle is rigid,
+// as any gear's, until a slip frees it: its part in `freed` (see slipClutchParts in src/slip.ts),
+// and it turns on its axle, stiffly. Not by the friction-pin rule (`frictionRigid`): a reading that
+// frees every friction pin keeps it rigid, so nothing that frees friction pins frees it, and a drag
+// that meets no stop reads the model as before.
+export const CLUTCH_GEARS = new Set(['76019.dat', '76244.dat']);
 export function clutchGears(connections: Connection[], names: string[], freed: Set<number>) {
   for (const c of connections) {
     if (c.kind !== 'rigid' || !CLUTCH_GEARS.has(names[c.female]) || !freed.has(c.female)) continue;

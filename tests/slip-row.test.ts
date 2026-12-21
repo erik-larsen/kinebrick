@@ -40,3 +40,19 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('slip clutches'
     }
   }, 300_000);
 });
+
+// The 76244, the same 24 tooth clutch gear with a dark stone centre (CLUTCH_GEARS), on the 42070 6x6 All
+// Terrain Tow Truck's p84: rigid on its axle as read, turning stiffly on it once freed, as the 76019.
+const TRUCK = 'omr/42070-1 6x6 All Terrain Tow Truck.mpd';
+describe.skipIf(!existsSync(TRUCK) || !existsSync('ldraw/parts'))('the 76244 clutch gear', () => {
+  it('is rigid on its axle as read, and turns stiffly on it once freed', async () => {
+    const loaded = await loadModel(TRUCK, true);
+    const fit = (m: typeof loaded.mech) => m.connections.find((c) => c.female === 84 && (c.kind === 'rigid' || c.kind === 'revolute'))!;
+    expect(loaded.parts[84].name).toMatch(/76244\.dat$/);
+    expect(fit(loaded.mech).kind).toBe('rigid');
+    const freed = loaded.read(loaded.parts, new Set([84]), new Set()).mech;
+    expect(fit(freed).kind).toBe('revolute');
+    expect(fit(freed).stiff).toBe(true);
+  }, 120_000);
+});
+
