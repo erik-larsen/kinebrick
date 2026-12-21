@@ -4,7 +4,7 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 54 of the 186 surveyed sets, by 63 functions. Kinebrick: 4 works, 2 partly, 1 no, 56 skipped.
+Used in 54 of the 186 surveyed sets, by 63 functions. Kinebrick: 7 works, 2 partly, 1 no, 53 skipped.
 
 ## By decade
 
@@ -54,7 +54,7 @@ Each detail by the set it first appears in.
 
 **1988, [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
@@ -70,7 +70,7 @@ Each detail by the set it first appears in.
 
 **1991, [8820 Mountain Rambler](https://erik-larsen.github.io/kinebrick/?model=8820-1%20Mountain%20Rambler)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
 **1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1)**
 
@@ -232,7 +232,7 @@ Each detail by the set it first appears in.
 
 **2020, [42101 Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42101-1)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 
