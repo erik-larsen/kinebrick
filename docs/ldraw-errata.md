@@ -459,6 +459,9 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-upper-axle-to-the-gear-side) | upper-axle-to-the-gear-side | moves `3737.dat` to 20 -238 -100 | Signed off by orchestrator (decision 424), 2026-12-18 |
+| [4544-1](#4544-1-first-ramp-plate-on-its-base) | first-ramp-plate-on-its-base | moves `4315.DAT` (in `4544 - train car.ldr`) to -150 -79 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4544-1](#4544-1-first-ramp-tile-on-its-plate) | first-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to -160 -99 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4544-1](#4544-1-second-ramp-tile-on-its-plate) | second-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to 160 -99 0.1 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4555-1](#4555-1-gantry-wheel-line-230-on-its-pin) | gantry-wheel-line-230-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 788 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-231-on-its-pin) | gantry-wheel-line-231-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 812 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-234-on-its-pin) | gantry-wheel-line-234-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 453 813 | Signed off by orchestrator (decision 424), 2026-12-05 |
@@ -467,6 +470,13 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [4555-1](#4555-1-gantry-wheel-line-240-on-its-pin) | gantry-wheel-line-240-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 53 -11.001 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-242-on-its-pin) | gantry-wheel-line-242-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 142 53 -13 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-243-on-its-pin) | gantry-wheel-line-243-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 142 53 11.001 | Signed off by orchestrator (decision 424), 2026-12-05 |
+| [4565-1](#4565-1-scale-brick-at-30) | scale-brick-at-30 | moves `3002.dat` (in `4565 - station - scales.ldr`) to -30.029 32.087 -10, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4565-1](#4565-1-scale-plate-at-30) | scale-plate-at-30 | moves `3020.dat` (in `4565 - station - scales.ldr`) to -34.689 20.158 -10, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4565-1](#4565-1-scale-pin-in-its-levers) | scale-pin-in-its-levers | moves `4459.dat` (in `4565 - station - scales.ldr`) to -62.83 -11.1 -10, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4565-1](#4565-1-scale-corner-brick-at-30) | scale-corner-brick-at-30 | moves `2357.dat` (in `4565 - station - scales.ldr`) to 3.291 14.374 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4565-1](#4565-1-scale-axle-at-30) | scale-axle-at-30 | moves `3706.dat` (in `4565 - station - scales.ldr`) to -80.151 -21.1 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4565-1](#4565-1-weighbridge-rod-on-its-balls) | weighbridge-rod-on-its-balls | moves `2739a.dat` (in `4565 - station.ldr`) to -60.632 -46.706 289.911, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [7722-1](#7722-1-post-wagon-seat-on-its-turntable) | post-wagon-seat-on-its-turntable | moves `4079.dat` (in `7722 - train car 3.ldr`) to 40 -24 0, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [7817-1](#7817-1-crane-on-its-turntable) | crane-on-its-turntable | moves `7817 - crane.ldr` (in `7817 - wagon.ldr`) to 0 -96 45.5188 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8001-1](#8001-1-gear-axle-5-over) | gear-axle-5-over | moves `3705.dat` (in `8001 - backpack.ldr`) to 40 20 10 | Signed off by orchestrator (decision 424), 2026-12-03 |
 | [8001-1](#8001-1-bevel-gear-5-over) | bevel-gear-5-over | moves `32269.dat` (in `8001 - backpack.ldr`) to 40 20 40 | Signed off by orchestrator (decision 424), 2026-12-03 |
@@ -876,6 +886,48 @@ In the main model (p184 3737), the line
 
 is read with its part at 20 -238 -100.
 
+### 4544-1: first-ramp-plate-on-its-base
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The two end ramps of '4544 - train car.ldr' are built the same, mirrored: a hinge plate 4315 on the car's base 2920 and a hinge tile 2873 on it (booklet page 6, https://lego.brickinstructions.com/instructions/04000/4544/006.jpg, step 6, and page 7, https://lego.brickinstructions.com/instructions/04000/4544/007.jpg, step 9). The bases stand at x -150 and 150 (OMR lines 151 and 148). The second ramp's plate stands at x 150, on its base, and its tile at 157.98; the first ramp's plate at -152.02 and its tile at -162.02. By data/library-connections.json the tile's hinge (y 4, z 24) meets the plate's (y 4, z -14) with the tile 10 LDU beyond the plate: at -160 and 160. As filed, the first ramp's plate is 2.02 LDU off its base's studs, so plate and tile are read loose, and the second ramp's tile is 2.02 LDU off its plate's hinge, so it is read loose and does not turn: the ramps' function counts as partly.
+
+In `4544 - train car.ldr`, the line
+
+```
+1 16 -152.02 -79 -0.05 0 0 1 0 1 0 -1 0 0 4315.DAT
+```
+
+is read with its part at -150 -79 -0.05.
+
+### 4544-1: first-ramp-tile-on-its-plate
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+With its plate (see first-ramp-plate-on-its-base): the same 2.02 LDU.
+
+In `4544 - train car.ldr`, the line
+
+```
+1 16 -162.02 -99 -0.05 0 -1 0 0 0 1 -1 0 0 2873.DAT
+```
+
+is read with its part at -160 -99 -0.05.
+
+### 4544-1: second-ramp-tile-on-its-plate
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+See first-ramp-plate-on-its-base: the tile's hinge 2.02 LDU off its plate's.
+
+In `4544 - train car.ldr`, the line
+
+```
+1 16 157.98 -99 0.1 0 1 0 0 0 1 1 0 0 2873.DAT
+```
+
+is read with its part at 160 -99 0.1.
+
 ### 4555-1: gantry-wheel-line-230-on-its-pin
 
 Signed off by orchestrator (decision 424), 2026-12-05.
@@ -987,6 +1039,104 @@ In `4555 - gantry.ldr`, the line
 ```
 
 is read with its part at 142 53 11.001.
+
+### 4565-1: scale-brick-at-30
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The scale of the station ('4565 - station - scales.ldr') is one rigid piece: booklet page 31 (https://lego.brickinstructions.com/instructions/04000/4565/031.jpg), the steps in the yellow frame, builds the 3002, 3020, 3894, pin 4459, two 6632, 2357, axle 3706, 6628, 3020 and 3002 stud on stud and pin in hole, and step 9 sets it on its axle. The file draws its parts turned about that axle by three different angles: 3002 by 0, 3020, 4459, 2357 and 3706 by 15, and 3894, the two 6632, 6628, 3020, 3002 and the pointer 6553 by 30 degrees. Turned back level about the axle, every one falls within 0.1 LDU of its place on the others: 3002 (70, 21), 3020 (60, 13), 3894 (20, -11), 4459 (20, 0), 2357 (90, -11), 6632 (40, 0), 6628 (-20, 0), 3020 (60, -19), 3002 (70, -43), so it is one assembly drawn at three angles. As filed the pin 4459 stands 5.2 LDU off the 6632s' holes, so the levers and the pointer are read turning apart from the beam they are pinned to. Set at 30 degrees, as most of its parts are.
+
+In `4565 - station - scales.ldr`, the line
+
+```
+1 7 -10 0 -10 1 0 0 0 1 0 0 0 1 3002.dat
+```
+
+is read with its part at -30.029 32.087 -10, turned to 0.866 -0.5 0 0.5 0.866 0 0 0 1.
+
+### 4565-1: scale-plate-at-30
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+As scale-brick-at-30: the same assembly, 15 degrees on.
+
+In `4565 - station - scales.ldr`, the line
+
+```
+1 7 -25.492 7.046 -10 0.966 -0.259 0 0.259 0.966 0 0 0 1 3020.dat
+```
+
+is read with its part at -34.689 20.158 -10, turned to 0.866 -0.5 0 0.5 0.866 0 0 0 1.
+
+### 4565-1: scale-pin-in-its-levers
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+As scale-brick-at-30: the same assembly, 15 degrees on: the pin through the beam and both levers.
+
+In `4565 - station - scales.ldr`, the line
+
+```
+1 0 -60.764 -15.864 -10 0 -0.259 -0.966 0 0.966 -0.259 1 0 0 4459.dat
+```
+
+is read with its part at -62.83 -11.1 -10, turned to 0 -0.5 -0.866 0 0.866 -0.5 1 0 0.
+
+### 4565-1: scale-corner-brick-at-30
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+As scale-brick-at-30: the same assembly, 15 degrees on.
+
+In `4565 - station - scales.ldr`, the line
+
+```
+1 7 9.698 -8.372 -20 0 -0.259 -0.966 0 0.966 -0.259 1 0 0 2357.dat
+```
+
+is read with its part at 3.291 14.374 -20, turned to 0 -0.5 -0.866 0 0.866 -0.5 1 0 0.
+
+### 4565-1: scale-axle-at-30
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+As scale-brick-at-30: the same assembly, 15 degrees on, its cross as the levers and the pointer have it.
+
+In `4565 - station - scales.ldr`, the line
+
+```
+1 0 -80.082 -21.04 -20 0 -0.259 -0.966 0 0.966 -0.259 1 0 0 3706.dat
+```
+
+is read with its part at -80.151 -21.1 -20, turned to 0 -0.5 -0.866 0 0.866 -0.5 1 0 0.
+
+### 4565-1: weighbridge-rod-on-its-balls
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+Booklet page 32, step 10 (https://lego.brickinstructions.com/instructions/04000/4565/032.jpg), puts the link 2739a on the ball of the platform's beam and the ball of the scale. As filed its sockets stand at (-64.6, -46.0, 290) and (-14.6, -132.6, 290); the platform's ball (6628 at -60 -48 300) is at (-60, -48, 290) and the scale's (6628 in the scale, at 30 degrees) at (-17.5, -135.1, 296): 5.0 and 7.1 LDU off, past the 4.5 a link's ball may be, so it is read joined to neither. The balls are 97.1 LDU apart and the sockets 100; set on the line between the balls, each socket is 1.4 LDU off its ball.
+
+In `4565 - station.ldr`, the line
+
+```
+1 8 -64.598 -46.036 290 0.866 0 0.5 0.5 0 -0.866 0 1 0 2739a.dat
+```
+
+is read with its part at -60.632 -46.706 289.911, turned to 0.8986 -0.02711 0.43792 0.43876 0.05552 -0.89689 0 0.99809 0.06178.
+
+### 7722-1: post-wagon-seat-on-its-turntable
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The post wagon's seat (4079, Minifig Seat 2 x 2) stands on the turntable 3680c01 placed just above it in '7722 - train car 3.ldr' (line 318 of the OMR file: at 40 -16 0, not turned), one plate higher (y -24), centred on it, as booklet page 11 (https://lego.brickinstructions.com/instructions/07000/7722/011.jpg, steps 5 and 6) builds it. The file turns the seat 60 degrees about the upright axis, where a 2 x 2 seat's studs and tubes meet the turntable top's only at multiples of 90 degrees, so the seat is read loose and the chair's turn counts as partly. Turned to 90 degrees, the nearest such angle, it sits on the top's four studs; its place is kept.
+
+In `7722 - train car 3.ldr`, the line
+
+```
+1 1 40 -24 0 0.5 0 0.866 0 1 0 -0.866 0 0.5 4079.dat
+```
+
+is read with its part at 40 -24 0, turned to 0 0 1 0 1 0 -1 0 0.
 
 ### 7817-1: crane-on-its-turntable
 

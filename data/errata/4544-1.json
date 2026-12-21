@@ -1,0 +1,56 @@
+{
+  "set": "4544-1",
+  "entries": [
+    {
+      "id": "first-ramp-plate-on-its-base",
+      "what": "move",
+      "file": "4544 - train car.ldr",
+      "line": "1 16 -152.02 -79 -0.05 0 0 1 0 1 0 -1 0 0 4315.DAT",
+      "position": [
+        -150,
+        -79,
+        -0.05
+      ],
+      "evidence": "The two end ramps of '4544 - train car.ldr' are built the same, mirrored: a hinge plate 4315 on the car's base 2920 and a hinge tile 2873 on it (booklet page 6, https://lego.brickinstructions.com/instructions/04000/4544/006.jpg, step 6, and page 7, https://lego.brickinstructions.com/instructions/04000/4544/007.jpg, step 9). The bases stand at x -150 and 150 (OMR lines 151 and 148). The second ramp's plate stands at x 150, on its base, and its tile at 157.98; the first ramp's plate at -152.02 and its tile at -162.02. By data/library-connections.json the tile's hinge (y 4, z 24) meets the plate's (y 4, z -14) with the tile 10 LDU beyond the plate: at -160 and 160. As filed, the first ramp's plate is 2.02 LDU off its base's studs, so plate and tile are read loose, and the second ramp's tile is 2.02 LDU off its plate's hinge, so it is read loose and does not turn: the ramps' function counts as partly.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-21",
+        "words": "the bases 2920 stand at x 150 and -150, the plates 4315 at 150 and -152.02 and the tiles 2873 at 157.98 and -162.02; two ramps built the same and mirrored must stand at 150 and 160, -150 and -160"
+      }
+    },
+    {
+      "id": "first-ramp-tile-on-its-plate",
+      "what": "move",
+      "file": "4544 - train car.ldr",
+      "line": "1 16 -162.02 -99 -0.05 0 -1 0 0 0 1 -1 0 0 2873.DAT",
+      "position": [
+        -160,
+        -99,
+        -0.05
+      ],
+      "evidence": "With its plate (see first-ramp-plate-on-its-base): the same 2.02 LDU.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-21",
+        "words": "the bases 2920 stand at x 150 and -150, the plates 4315 at 150 and -152.02 and the tiles 2873 at 157.98 and -162.02; two ramps built the same and mirrored must stand at 150 and 160, -150 and -160"
+      }
+    },
+    {
+      "id": "second-ramp-tile-on-its-plate",
+      "what": "move",
+      "file": "4544 - train car.ldr",
+      "line": "1 16 157.98 -99 0.1 0 1 0 0 0 1 1 0 0 2873.DAT",
+      "position": [
+        160,
+        -99,
+        0.1
+      ],
+      "evidence": "See first-ramp-plate-on-its-base: the tile's hinge 2.02 LDU off its plate's.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-21",
+        "words": "the bases 2920 stand at x 150 and -150, the plates 4315 at 150 and -152.02 and the tiles 2873 at 157.98 and -162.02; two ramps built the same and mirrored must stand at 150 and 160, -150 and -160"
+      }
+    }
+  ]
+}
