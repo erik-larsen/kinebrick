@@ -120,6 +120,27 @@ describe('the Mechanisms panel rows', () => {
     }
   });
 
+  it("gives a spring row (springBack) once the sweep shows it: the 8820's shock absorber, its arm the control, lifted", () => {
+    const record: SetRecord = read('data/sets/8820-1.json');
+    const i = record.curated.functions.findIndex((f) => (f as { springBack?: boolean }).springBack);
+    expect(i).toBe(2);
+    const viewer = viewerOf('8820-1');
+    // Grey without a verdict from the sweep's spring judge (sweepSpring).
+    const unswept = { ...viewer, functions: viewer.functions.filter((f: { function: number }) => f.function !== 3) };
+    for (const panel of panelsOf('8820-1', record, unswept, holds, kinds, 'all').values()) {
+      expect(panel.rows.some((r) => r.n === 3)).toBe(false);
+      expect(panel.cannot.some((g) => g.n === 3)).toBe(true);
+    }
+    // A row as the sweep stored it.
+    expect(viewer.functions.find((f: { function: number }) => f.function === 3).verdict).toBe('shown');
+    const rows = [...panelsOf('8820-1', record, viewer, holds, kinds, 'all').values()].flatMap((p) => p.rows).filter((r) => r.n === 3);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].spring).toBe(true);
+    expect(rows[0].lifted).toBe(true);
+    expect(rows[0].endless).toBeUndefined();
+    expect(rows[0].control).toBe(102);
+  });
+
   it("gives the 956's rows as its list has them", () => {
     const panels = panelsOf('956-1', read('data/sets/956-1.json'), viewerOf('956-1'), holds, kinds, 'all');
     const panel = panels.get('models/956-Auto Chassis.mpd')!;

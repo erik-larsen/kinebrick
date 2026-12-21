@@ -58,8 +58,12 @@
           "spring: suspension"
         ],
         "source": "book: step 13 inset",
-        "control": "p31 4254",
-        "skip": "a spring only matters under gravity or force"
+        "control": "p58 3894",
+        "lifted": true,
+        "moves": [
+          "p31 4254 against p145 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The four wheels roll freely, each on its own axle pin; there's no drive.",
@@ -82,15 +86,13 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "f3f0e32e2",
     "freeParts": "wheels",
     "date": "2026-12-21",
-    "seconds": 2,
+    "seconds": 1,
     "counts": {
-      "works": 3,
-      "pivoted": 1,
-      "skipped": 1
+      "works": 4,
+      "pivoted": 1
     },
     "loose": [
       "p84 755",
@@ -178,7 +180,7 @@
           "rise": 0.71,
           "tyre": "p82 2346"
         },
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -252,7 +254,36 @@
         "seconds": 0.1
       },
       {
-        "result": "skipped",
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            7,
+            0
+          ]
+        ],
+        "springs": {
+          "p31 4254 against p145 4255": 0.57
+        },
+        "settled": 33,
+        "back": [
+          [
+            [
+              0.01,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.01,
+              0
+            ]
+          ]
+        ],
         "seconds": 0
       },
       {
@@ -371,16 +402,16 @@
           [],
           []
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       }
     ],
-    "peak": 233,
+    "peak": 240,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "85e435dc5d174f133891d09966b507e32917892f7756a92a7839b11e8b3999c7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "010994a8e4efdd85b6f0acd608138451912036c335c0bfe07c3d401b9518af7a"
+      "readings": "ea393de577b18bf16a0a7427c6af63704f6e6af2939cded0a8b7a4141ca4621d"
     }
   }
 }

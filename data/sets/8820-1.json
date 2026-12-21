@@ -63,8 +63,12 @@
           "spring: suspension"
         ],
         "source": "book: step 5",
-        "control": "p29 4255",
-        "skip": "a spring only matters under gravity or force"
+        "control": "p102 3894",
+        "lifted": true,
+        "moves": [
+          "p30 4254 against p29 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The four wheels roll freely, each on its own axle pin; there's no drive.",
@@ -86,15 +90,13 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "f3f0e32e2",
     "freeParts": "wheels",
     "date": "2026-12-21",
     "seconds": 2,
     "counts": {
-      "works": 3,
-      "pivoted": 1,
-      "skipped": 1
+      "works": 4,
+      "pivoted": 1
     },
     "loose": [
       "p139 2569"
@@ -263,7 +265,36 @@
         "seconds": 0.1
       },
       {
-        "result": "skipped",
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            9,
+            0
+          ]
+        ],
+        "springs": {
+          "p30 4254 against p29 4255": 0.55
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
         "seconds": 0
       },
       {
@@ -402,16 +433,16 @@
           [],
           []
         ],
-        "seconds": 0.9
+        "seconds": 0.7
       }
     ],
-    "peak": 319,
+    "peak": 362,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "85e435dc5d174f133891d09966b507e32917892f7756a92a7839b11e8b3999c7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "13c316f108cca494fc6231432e9687fd4e7552e980f7821276b69d454eae7e93"
+      "readings": "da2032db77f20b502bc1d7f7f600976e2db45586532013ec5ec33af4b4e4552c"
     }
   }
 }

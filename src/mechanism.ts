@@ -7,6 +7,7 @@ import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
 import { ConnectionTable } from './connections.ts';
+import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
@@ -77,6 +78,7 @@ export interface Connection {
   turns?: boolean; // a slide along which the parts may turn too (see slidingOnAxles)
   rackGuide?: boolean; // a rack's slide past its gear (see guidedRacks)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
+  spring?: Spring; // a shock absorber's spring (see Joint.spring)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
 }
 
@@ -113,6 +115,10 @@ export interface Joint {
   // steering, choosing how it parks and rolls, and in least motion's friction-pin tier. Until
   // springs push (v2.0), nothing pushes it back.
   springHeld?: boolean;
+  // A shock absorber's spring (decision 755): where its slide rests and how stiff it is. Its slide
+  // is springHeld too, as the friction slides on axles are, which have no spring: let go, only a
+  // slide with a spring comes back (see Kinematics.settleStep).
+  spring?: Spring;
   asked?: boolean; // a slide asked for (see slidesAsked)
 }
 
@@ -226,6 +232,20 @@ export interface Mesh {
 // on a part hanging on a string (Mechanism.riding).
 export const neverStops = (mech: { loose: number[]; riding?: number[] }): Set<number> => new Set([...mech.loose, ...(mech.riding ?? [])]);
 
+// A rubber band stretched between two points, each on a body (given on the body as built): a spring
+// in tension only (decision 755, stage 1), its rest the length it is built at, its class as a shock
+// absorber's (see SPRING_CLASSES). Longer than its rest, settling brings it back (see
+// Kinematics.springTargets); shorter, it is slack and asks for nothing. Read by the worker's
+// reading of where a band hooks on (none is read yet).
+export interface Band {
+  bodyA: number;
+  a: Vector3;
+  bodyB: number;
+  b: Vector3;
+  rest: number;
+  cls: SpringClass;
+}
+
 export interface Mechanism {
   roles: string[]; // role of each part
   bodyOf: number[]; // body index of each part
@@ -279,6 +299,7 @@ export interface Mechanism {
   // Universal joints: the shafts on either side turn together (see universalJoints).
   couplings: Coupling[];
   loops: Loop[]; // chains, tracks and rubber bands looped round wheels
+  bands?: Band[]; // rubber bands stretched between two points, springs in tension only (see Band); only where some are read
   strings: StringLine[]; // strings wound on drums and run over pulleys
   steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
   airLines?: AirLine[]; // what each valve outlet's hoses reach (see findAirLines); only where there are some

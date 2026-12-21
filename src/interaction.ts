@@ -207,6 +207,9 @@ export function motorSteps(angle: number, cost: MotorCost | null): { angle: numb
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
 // model's size along the way it moves, per second.
 const MOVE_SPEED = 0.1;
+// A spring row's push (see startSpring): its step (LDU, one a frame), and the most it pushes a control.
+const SPRING_PUSH_STEP = 1;
+const SPRING_PUSH_MOST = 200;
 
 export interface InteractionSetup {
   renderer: WebGLRenderer;
@@ -240,6 +243,7 @@ export interface InteractionSetup {
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
+  springs?: () => boolean; // whether a drag let go has the springs bring the shock absorbers back (decision 755; option=springs or the Springs tick, see settleOn)
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
@@ -419,6 +423,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
+  // Settling after a drag (see settleOn): when the frame before was, and how many frames in a row
+  // moved nothing. And, for the frame measure (scripts/drags/settle-frames.ts): how many settlings
+  // there were, their steps in all, and the last one's longest step (ms).
+  let settling: { last: number; idle: number } | null = null;
+  const settled = { runs: 0, steps: 0, most: 0 };
   // With the feel on, what a drag of each body carries (decision 632, the glow): the bodies its
   // first step moved, kept for each mechanism read, so that a second hover shows it at once. Not
   // worked out on hover: on a large model that is a full step.
@@ -482,7 +491,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // The air row playing (see AIR_WAIT_MS): its valve, the place it goes to, since when it has waited
   // for the air, and what it has done; `lastAir` keeps the last one's account after it stops.
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
+  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
   let motorAir: AirRun | null = null;
+  // A spring row being played (see startSpring), and the last one's account, for the panel test.
+  let motorSpring: SpringRun | null = null;
+  let lastSpring: SpringRun | null = null;
   let lastAir: AirRun | null = null;
   let ctrlHeld = false; // the Ctrl key is down (see the contextmenu handler)
   let ctrlClickHandled = false; // a press already handled the Ctrl-click a context menu follows
@@ -1240,6 +1253,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorShiftWaits = false;
     motorOwed = 0;
     motorAir = null;
+    motorSpring = null;
     if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
@@ -1378,6 +1392,95 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // Plays an air row (see AIR_WAIT_MS): its control `part` works `valve`. Returns why it can't, if
   // it can't.
+  // A spring row (decision 755, stage 1; see PanelRow.spring): each control in turn pushed, as the
+  // check's spring row pushes it (checkSpring in scripts/check-functions.ts), the way its grab point
+  // goes as its own shock absorbers (those of `shockParts` an exact motion of its push slides) slide
+  // away from rest, each the way it has more room, until each has gone half its travel or met its end,
+  // or the push stops; then let go, and the springs bring it back, a settling step a frame
+  // (Kinematics.settleStep) until every spring is at rest or three frames move nothing; then the next
+  // control, and round again, until stopped.
+  function startSpring(controls: number[], shockParts: number[], once = false): string | null {
+    const shocks = shockParts.flatMap((p) => {
+      const b = s.mech.bodyOf[p];
+      const joint = s.mech.joints.findIndex((j) => !!j.spring && j.kind === 'slide' && (j.bodyA === b || j.bodyB === b));
+      if (joint < 0) return [];
+      const { range, spring } = s.mech.joints[joint];
+      const [lo, hi] = range ?? [0, 0];
+      const way = hi - spring!.rest >= spring!.rest - lo ? 1 : -1;
+      return [{ part: p, joint, way, length: hi - lo, rest: spring!.rest, end: way > 0 ? hi : lo, most: 0 }];
+    });
+    if (!shocks.length) return 'This row names no shock absorber with a spring';
+    setMotor(controls[0]);
+    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0, once };
+    s.onMotionStarted();
+    return null;
+  }
+
+  // A spring row's frame (see startSpring).
+  function runSpring(run: SpringRun, seconds: number) {
+    const kin = s.kin;
+    const offset = (sh: SpringRun['shocks'][number]) => kin.slideOffset(sh.joint) - sh.rest;
+    const far = (sh: SpringRun['shocks'][number]) => Math.abs(offset(sh)) >= sh.length / 2 - 1e-6 || Math.abs(kin.slideOffset(sh.joint) - sh.end) <= 0.05;
+    const allowed = () => {
+      const pair = s.blockedBy();
+      if (pair) s.appearance.flashBlocked(pair);
+      return !pair;
+    };
+    const next = () => {
+      run.k = (run.k + 1) % run.controls.length;
+      if (run.k === 0) run.rounds++;
+      // `once` (the sweep's judge): stopped as the round ends, every spring let settle.
+      if (run.k === 0 && run.once) return setMotor(-1);
+      run.phase = 'push';
+      run.push = null;
+      run.pushed = 0;
+    };
+    if (run.phase === 'settle') {
+      const went = kin.settleStep(Math.min(seconds, 1 / 20), allowed);
+      run.settled++;
+      if (went > 0) s.onMoved();
+      run.idle = went > 0 ? 0 : run.idle + 1;
+      if (kin.springTargets(1 / 30).length === 0 || run.idle >= 3) next();
+      return;
+    }
+    const part = run.controls[run.k];
+    const body = s.mech.bodyOf[part];
+    if (!run.push) {
+      // The push's start: its holds, its grab point, its own shock absorbers and the way it goes.
+      // By the middle of the part, as the viewer's push of a row grabs it (see startPush), on its body as built.
+      const middle = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
+      const grab = middle.applyMatrix4(kin.poses[body].clone().invert());
+      holdForPush(kin, body, grab);
+      const g = grab.clone().applyMatrix4(kin.poses[body]);
+      const target = (sh: SpringRun['shocks'][number]) => ({ row: kin.slideRow(s.mech.joints[sh.joint]), rate: sh.way, weight: 1, key: `j${sh.joint}` });
+      const mine = run.shocks.filter((sh) => {
+        const m = kin.targetMotion([target(sh)]);
+        return !!m && kin.pointVelocity(m, body, g).length() > 1e-6;
+      });
+      const m = mine.length ? kin.targetMotion(mine.map(target)) : null;
+      const dir = m ? kin.pointVelocity(m, body, g) : new Vector3();
+      if (dir.length() < 1e-6) {
+        kin.letGoAfterDrag();
+        if (run.controls.length === 1) return setMotor(-1);
+        return next();
+      }
+      run.push = { grab, dir: dir.normalize(), mine: mine.map((sh) => run.shocks.indexOf(sh)) };
+    }
+    const push = run.push;
+    const mine = push.mine.map((i) => run.shocks[i]);
+    const how = mine.every(far) || run.pushed >= SPRING_PUSH_MOST ? 'done' : pushStep(kin, body, push.grab, push.dir, SPRING_PUSH_STEP, allowed);
+    if (how === 'moved') {
+      run.pushed += SPRING_PUSH_STEP;
+      for (const sh of mine) sh.most = Math.max(sh.most, Math.abs(offset(sh)) / sh.length);
+      s.onMoved();
+      if (!mine.every(far)) return;
+    }
+    kin.letGoAfterDrag();
+    motorHeldIn = null;
+    run.phase = 'settle';
+    run.idle = 0;
+  }
+
   function startAir(part: number, valve: Valve): string | null {
     const link = s.kin.parentLink(s.mech.bodyOf[part]);
     if (!link) return "This valve's control has no joint to turn";
@@ -1649,6 +1752,10 @@ export function setUpInteraction(s: InteractionSetup) {
       runPush(motorPush, seconds);
       return false;
     }
+    if (motorSpring) {
+      runSpring(motorSpring, seconds);
+      return false;
+    }
     if (motorAir) {
       runAir(motorAir, seconds);
       return false;
@@ -1893,6 +2000,42 @@ export function setUpInteraction(s: InteractionSetup) {
     s.controls.enabled = pressing === null;
     if (Math.abs(turned) > 1e-9) s.onTurned(part, turned);
     s.onDragEnded();
+    settleOn();
+  }
+
+  // Let go, the springs bring the shock absorbers back (decision 755, stage 1): a step of settling
+  // each frame (Kinematics.settleStep, as long as the frame took, at most 1/20 s), until every spring
+  // is at rest, or three frames in a row move nothing (an end, a part it meets), or a part is
+  // grabbed or kept turning. Only with the Springs option (see InteractionSetup.springs).
+  function settleOn() {
+    if (!s.springs?.() || settling || s.kin.springTargets(1 / 30).length === 0) return;
+    settling = { last: performance.now(), idle: 0 };
+    settled.runs++;
+    settled.most = 0;
+    requestAnimationFrame(settleFrame);
+  }
+
+  function settleFrame() {
+    const c = settling;
+    if (!c) return;
+    if (drag || motorPart >= 0 || !s.springs?.()) {
+      settling = null;
+      return;
+    }
+    const now = performance.now();
+    const dt = Math.min((now - c.last) / 1000, 1 / 20);
+    c.last = now;
+    const went = s.kin.settleStep(dt, () => s.blockedBy() === null);
+    const took = performance.now() - now;
+    settled.steps++;
+    settled.most = Math.max(settled.most, took);
+    if (went > 0) s.onMoved();
+    c.idle = went > 0 ? 0 : c.idle + 1;
+    if (c.idle >= 3 || s.kin.springTargets(1 / 30).length === 0) {
+      settling = null;
+      return;
+    }
+    requestAnimationFrame(settleFrame);
   }
 
   // Frees the friction pins that hold a part still, if freeing them lets it move (see
@@ -2265,6 +2408,11 @@ export function setUpInteraction(s: InteractionSetup) {
   });
 
   return {
+    // Settling after drags (see settleOn): whether one is under way, and how many there were, their
+    // steps and the longest step (ms), for the sweep's frame measure.
+    settling: () => settling !== null,
+    settleStats: () => ({ ...settled }),
+    settle: () => settleOn(), // starts settling, as a drag let go does (for scripts/drags/settle-frames.ts)
     runMotor, // call every frame with the seconds since the last
     // Reset: the last air row's account goes too (a row stopped by its air keeps it, see runAir).
     stopMotor: () => {
@@ -2284,6 +2432,10 @@ export function setUpInteraction(s: InteractionSetup) {
     // Whether the row playing is an air row; and the last air row's account: the places its lever
     // reached, each wait for the air (ms), and whether a wait ran past AIR_WAIT_MS.
     airRow: () => motorAir !== null,
+    // The last spring row's account (see startSpring): its rounds, its settling steps, and for each shock
+    // absorber the most share of its travel it was pushed.
+    springAccount: () => (lastSpring ? { rounds: lastSpring.rounds, settled: lastSpring.settled, shocks: lastSpring.shocks.map((sh) => ({ part: sh.part, most: sh.most })) } : null),
+    startSpring,
     airAccount: () => (lastAir ? { reached: [...lastAir.reached], strokes: [...lastAir.strokes], timedOut: lastAir.timedOut } : null),
     turnSense, // (part, seenFrom): see turnSense
     turnPart, // (part, angle, seenFrom): see turnPart

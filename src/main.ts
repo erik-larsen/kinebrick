@@ -157,6 +157,11 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                and `status` both mean `warnings`
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
+//   nosprings    the springs off: a shock absorber stays where a drag leaves it. On, they bring the
+//                shock absorbers back when a drag is let go (decision 755, stage 1; the Springs tick
+//                too), on by default (the orchestrator's word of 2026-12-21; the gate's frame measure
+//                decides whether it stays so). option=springs, which turned them on before, is still
+//                taken in an address and does nothing
 //   onebyone     each part drawn by its own objects, as before the parts were drawn in batches
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
@@ -1539,6 +1544,7 @@ async function start() {
     focus: focusOn,
     warnings: appearance.drawWarnings,
     hints: appearance.hints,
+    springs: !OPTIONS.includes('nosprings'),
     scrub,
     lifted,
   };
@@ -1581,6 +1587,7 @@ async function start() {
     appearance.update();
     keepOption('hints', on);
   });
+  gui.add(settings, 'springs').name('Springs').onChange((on: boolean) => keepOption('nosprings', !on));
 
   // Frozen parts get a cyan outline, and "Unfreeze all" (in the options panel,
   // added below) shows while any are frozen.
@@ -1644,6 +1651,7 @@ async function start() {
     slideOf,
     stickOf,
     feel: FEEL,
+    springs: () => settings.springs,
     clicks: (part: number) => !!sliderOf(part) || sticks.some((st) => mech.bodyOf[st.part] === mech.bodyOf[part]),
     shiftStick,
     shift,
@@ -2016,6 +2024,9 @@ async function start() {
             const r = drive === null ? null : kin.casingRate(bodies[0], bodies[1], drive);
             if (drive !== null && r !== null) return interaction.startMotor(mech.bodies[drive].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(r), [], false, row.endless === true);
           }
+          // A spring row (see PanelRow.spring): its controls pushed and let go in turn, the springs
+          // bringing them back; only with the Springs option.
+          if (row.spring) return settings.springs ? interaction.startSpring([row.control, ...row.others.map((ref) => Number(/^p(\d+)/.exec(String(ref))?.[1]))].filter((p) => Number.isInteger(p)), row.moves.map(([part]) => part)) : 'The springs are off: tick Springs in the options to play this row';
           if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';

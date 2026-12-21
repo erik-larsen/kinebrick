@@ -49,6 +49,14 @@ export const CAUSES = {
   // A rigid row (decision 731's order, 2026-12-10): a part the list says stands fixed moved when
   // pushed (see checkRigid in check-functions.ts); the part and the way are in the detail.
   'rigid-moves': { owner: 'inference', says: 'A part the list says stands fixed moves when pushed' },
+  'not-sprung': { owner: 'function lists', says: 'A spring row names a part in moves that is on no shock absorber\'s spring' },
+  'not-back-sprung': { owner: 'solver', says: 'The springs, let go, did not bring every part back to where it was' },
+  'hang-rigid': { owner: 'inference', says: 'The parts a hangs row names cannot move under their weight' },
+  'hang-tilts': { owner: 'solver', says: 'A hanging part tilts out of its hang as the control moves what carries it' },
+  'hang-unsettled': { owner: 'solver', says: 'The hanging parts are not at rest after their settling' },
+  'hang-not-back': { owner: 'solver', says: 'The hanging parts do not come back to where they hung' },
+  'hang-carrier-still': { owner: 'function lists', says: 'What carries the hanging parts hardly tilts as the control moves: nothing proved' },
+  'shock-on-play': { owner: 'inference', says: 'The loop the shock absorber is in moves only on play' },
   unknown: { owner: 'check', says: 'None of the above' },
 } as const;
 export type Cause = keyof typeof CAUSES;

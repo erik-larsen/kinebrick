@@ -61,8 +61,12 @@
           "spring: suspension"
         ],
         "source": "book: step 12",
-        "control": "p30 4255",
-        "skip": "a spring only matters under gravity or force"
+        "control": "p22 32140",
+        "lifted": true,
+        "moves": [
+          "p31 4254 against p30 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The four wheels roll freely; there's no drive and no engine. The two rear wheels turn together on one 9-long axle; each front wheel turns on its own 3-long axle in its steering knuckle.",
@@ -97,16 +101,14 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "f3f0e32e2",
     "freeParts": "wheels",
     "date": "2026-12-21",
     "seconds": 2,
     "counts": {
       "partly": 1,
       "pivoted": 1,
-      "works": 3,
-      "skipped": 1
+      "works": 4
     },
     "loose": [],
     "functions": [
@@ -277,8 +279,37 @@
         "seconds": 0.1
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p31 4254 against p30 4255": 0.51
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -396,7 +427,7 @@
           [],
           []
         ],
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -442,16 +473,16 @@
             ]
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0
       }
     ],
-    "peak": 325,
+    "peak": 313,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "85e435dc5d174f133891d09966b507e32917892f7756a92a7839b11e8b3999c7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "79e76b91d8bab5256deb69e388d64ac77ba377e68c99e1993065f22cb40675b8"
+      "readings": "18d645950521ae0399af888b0ff21df3a1009e94e51863609c021a095da93c97"
     }
   }
 }
