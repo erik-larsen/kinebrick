@@ -491,7 +491,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // The air row playing (see AIR_WAIT_MS): its valve, the place it goes to, since when it has waited
   // for the air, and what it has done; `lastAir` keeps the last one's account after it stops.
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
-  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number };
+  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
   let motorAir: AirRun | null = null;
   // A spring row being played (see startSpring), and the last one's account, for the panel test.
   let motorSpring: SpringRun | null = null;
@@ -1399,7 +1399,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // or the push stops; then let go, and the springs bring it back, a settling step a frame
   // (Kinematics.settleStep) until every spring is at rest or three frames move nothing; then the next
   // control, and round again, until stopped.
-  function startSpring(controls: number[], shockParts: number[]): string | null {
+  function startSpring(controls: number[], shockParts: number[], once = false): string | null {
     const shocks = shockParts.flatMap((p) => {
       const b = s.mech.bodyOf[p];
       const joint = s.mech.joints.findIndex((j) => !!j.spring && j.kind === 'slide' && (j.bodyA === b || j.bodyB === b));
@@ -1411,7 +1411,7 @@ export function setUpInteraction(s: InteractionSetup) {
     });
     if (!shocks.length) return 'This row names no shock absorber with a spring';
     setMotor(controls[0]);
-    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0 };
+    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0, once };
     s.onMotionStarted();
     return null;
   }
@@ -1429,6 +1429,8 @@ export function setUpInteraction(s: InteractionSetup) {
     const next = () => {
       run.k = (run.k + 1) % run.controls.length;
       if (run.k === 0) run.rounds++;
+      // `once` (the sweep's judge): stopped as the round ends, every spring let settle.
+      if (run.k === 0 && run.once) return setMotor(-1);
       run.phase = 'push';
       run.push = null;
       run.pushed = 0;

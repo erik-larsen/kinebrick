@@ -127,6 +127,11 @@ const refOf = (ref: string): Ref => {
 };
 // A rigid row and the length of its hand's strokes, in pixels (see sweepRigid).
 const RIGID_STROKE = 120;
+// A spring row's judge (see sweepSpring): the slack on the check's share, the most a part may be left
+// off (LDU), and how long one round may take.
+const SPRING_SLACK = 0.05;
+const SPRING_BACK = 0.5;
+const SPRING_ROUND_MS = 60_000;
 const rigidRow = (fn: any) => !fn.control && Array.isArray(fn.stays) && fn.stays.length > 0 && Array.isArray(fn.mechanisms) && fn.mechanisms.length > 0 && fn.mechanisms.every((m: string) => /^rigid\b/.test(m));
 
 const args = process.argv.slice(2);
@@ -583,37 +588,33 @@ function framesDue(set: string): boolean {
 // stopped. Shown where each shock absorber in `moves` was pushed as far as the check found (its
 // record's `springs` share, less SPRING_SLACK), or half its travel, every spring is at rest, and
 // every part is back within SPRING_BACK LDU of where it stood; else not shown, with why.
-const SPRING_SLACK = 0.05;
-const SPRING_BACK = 0.5;
-const SPRING_ROUND_MS = 60_000;
 async function sweepSpring(file: string, fn: any, g: any, fnKey: string): Promise<Record<string, any>> {
   progress(`${fnKey} spring`);
   const v = own(await open(file, 'lifted=1'));
   const controls = [fn.control].flat().map((ref: string) => refOf(ref).part);
   const shocks = (fn.moves as string[]).map((ref) => ({ ref, part: refOf(ref).part }));
   const t0 = Date.now();
-  const out = await v.page.evaluate(
-    async ({ controls, shocks, ms }) => {
-      const k = (window as any).kinebrick;
-      const place = () => k.parts.map((p: any, i: number) => { const m = k.kin.poses[k.mech.bodyOf[i]].clone().multiply(p.matrix); return [m.elements[12], m.elements[13], m.elements[14]]; });
-      const before = place();
-      const why = k.interaction.startSpring(controls, shocks.map((s: any) => s.part));
-      if (why) return { why };
-      const until = performance.now() + ms;
-      while (performance.now() < until) {
-        await new Promise((r) => setTimeout(r, 100));
-        const a = k.interaction.springAccount();
-        if (a && a.rounds >= 1) break;
-      }
-      k.interaction.stopMotor();
+  // As a string: the page lacks esbuild's __name.
+  const out = await v.page.evaluate(`(async () => {
+    const controls = ${JSON.stringify(controls)}, shocks = ${JSON.stringify(shocks.map((s) => s.part))}, ms = ${SPRING_ROUND_MS};
+    const k = window.kinebrick;
+    const place = () => k.parts.map((p, i) => { const m = k.kin.poses[k.mech.bodyOf[i]].clone().multiply(p.matrix); return [m.elements[12], m.elements[13], m.elements[14]]; });
+    const before = place();
+    const why = k.interaction.startSpring(controls, shocks, true);
+    if (why) return { why };
+    const until = performance.now() + ms;
+    while (performance.now() < until) {
+      await new Promise((r) => setTimeout(r, 100));
       const a = k.interaction.springAccount();
-      const after = place();
-      let back = 0;
-      after.forEach((x: number[], i: number) => (back = Math.max(back, Math.hypot(x[0] - before[i][0], x[1] - before[i][1], x[2] - before[i][2]))));
-      return { account: a, back, atRest: k.kin.springTargets(1 / 30).length === 0 };
-    },
-    { controls, shocks, ms: SPRING_ROUND_MS },
-  );
+      if (a && a.rounds >= 1) break;
+    }
+    k.interaction.stopMotor();
+    const a = k.interaction.springAccount();
+    const after = place();
+    let back = 0;
+    after.forEach((x, i) => (back = Math.max(back, Math.hypot(x[0] - before[i][0], x[1] - before[i][1], x[2] - before[i][2]))));
+    return { account: a, back, atRest: k.kin.springTargets(1 / 30).length === 0 };
+  })()`);
   await v.close();
   const seconds = Math.round((Date.now() - t0) / 1000);
   if ((out as any).why) return { verdict: 'not shown', why: `a spring row: ${(out as any).why}`, spring: true, seconds };
