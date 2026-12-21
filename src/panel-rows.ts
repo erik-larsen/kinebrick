@@ -33,6 +33,11 @@ export type PanelRow = {
   way?: number;
   others: string[]; // the function's other controls, worked one at a time ("p342 3739"), for the tooltip
   // The parts the list says move and stay, each with the part it is measured against (-1: the frame).
+  // Where the function has several controls worked one at a time, the row plays the first, and
+  // `moves` holds the parts that control moves, by the check's record (its movedBy): the 8012's
+  // twelve leg joints are one function of twelve controls, each moving one joint, and its row, which
+  // turns one, was held to all twelve (21 rows read "a listed part did not move" so on 21 December
+  // 2026). All the listed parts where the record does not say, or says the first control moves none.
   moves: [number, number][];
   stays: [number, number][];
   // Stage 2 (decision 699): what Play does before the motor, each as the check and the sweep do it,
@@ -101,7 +106,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; collisionStops?: number[][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; movedBy?: string[][]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -182,7 +187,9 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (laterStage(fn, controls)) return;
     const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
     const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
-    const row: PanelRow = { n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (fn.moves ?? []).map(measured), stays: (fn.stays ?? []).map(measured) };
+    const byFirst = !fn.together && controls.length > 1 ? (results[i]?.movedBy?.[0] ?? []) : [];
+    const listed = byFirst.length ? (fn.moves ?? []).filter((m) => byFirst.includes(m)) : [];
+    const row: PanelRow = { n, name, does: fn.does, control: controls[0], ...(way ? { way } : {}), others: Array.isArray(fn.control) ? fn.control.slice(1) : [], moves: (listed.length ? listed : (fn.moves ?? [])).map(measured), stays: (fn.stays ?? []).map(measured) };
     if (fn.first?.length) row.first = fn.first.map((f) => ({ control: partOf(f.control), ...(f.by !== undefined ? { by: f.by } : {}), ...(f.place !== undefined ? { place: partOf(f.place) } : {}), ...(f.slide ? { slide: true } : {}) }));
     const frozen = heldFor(fn);
     if (frozen.length) row.held = frozen;
