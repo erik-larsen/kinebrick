@@ -366,7 +366,8 @@ export interface Coupling {
   // that slides, and how much shorter and longer (LDU) the shaft gets before its axles meet the
   // floors of their holes or are out of them. The shaft's line passes the joint's middle, and the
   // shaft is free along it: `shorter` and `longer` are for the record and stop nothing.
-  plunges?: { body: number; part: number; shorter: number; longer: number };
+  // `ball`: the end was held by a ball joint, and it is the ball's own middle that stays on the line.
+  plunges?: { body: number; part: number; shorter: number; longer: number; ball?: boolean };
 }
 
 // Whether inferMechanism first tries friction pins as rigid (on unless KINEBRICK_FRICTION_RIGID=0).

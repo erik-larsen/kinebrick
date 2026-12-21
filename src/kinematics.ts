@@ -1018,7 +1018,10 @@ export class Kinematics {
         }
         const j = this.mech.joints[best];
         const d = axisOf(j.from, j.to);
-        const near = j.from.clone().addScaledVector(d, new Vector3().subVectors(c.center, j.from).dot(d));
+        // For a plunging end that was a ball joint, the ball's own middle, as that joint held it (the
+        // hub's axis may miss it by a hair): so what holds the end is what held it before, less the
+        // hold along the shaft.
+        const near = c.plunges?.ball ? c.center.clone() : j.from.clone().addScaledVector(d, new Vector3().subVectors(c.center, j.from).dot(d));
         // Which way is away from the joint's middle: towards the end part, or if that's at the
         // middle itself (a grooved ball), towards the joint the shaft turns on.
         let along = new Vector3().subVectors(end, c.center).dot(d);

@@ -81,8 +81,9 @@ export function plungingShafts(couplings: Coupling[], joined: { partA: number; p
     const best = sides.filter((s) => s.rank > 0).sort((a, b) => b.rank - a.rank || b.hops - a.hops || a.k - b.k)[0];
     if (!best) continue;
     const coupling = couplings[best.k];
-    coupling.plunges = best.plunges;
+    coupling.plunges = { ...best.plunges };
     if (coupling.turningOnly) {
+      coupling.plunges.ball = true;
       taken.push(ballOf(coupling));
       coupling.turningOnly = false;
     }
