@@ -1,0 +1,167 @@
+{
+  "about": "Springs, for stage 1 of dynamics (decision 755). Kept by hand; nothing reads it yet. For each shock absorber cylinder in data/connections.json's `shocks`: whether it has a spring, its rest place, and its stiffness class (soft or hard). A cylinder alone does not tell the class: the 6.5L and the 9L cylinders take springs of several strengths, so `springs`, `complete` and `templates` say what in a model tells it for one shock absorber, looked for in that order; `default` holds where nothing does. Rest place `built`: where the model file draws the rod (the model standing on its wheels); `none`: no spring. Travel is the cylinder's own, from its `shocks` entry, in LDU. Sources are named for each entry; where one says \"judgement\" no source on disk gives the class.",
+  "shocks": {
+    "4255.dat": {
+      "what": "6.5L shock absorber, cylinder (rod 4254)",
+      "travel": 20,
+      "spring": true,
+      "rest": "built",
+      "default": "soft",
+      "source": "Class by the spring part beside it. Default soft: the plain 6.5L spring (70038, in the complete part 73129) is the commonest where a spring part is named with none of the words Stiff or Soft. In the 186 sets: 130 in 40 sets, 60 of them built fully out, the rest 2 to 18 LDU in."
+    },
+    "2909.dat": {
+      "what": "9L shock absorber, cylinder (rod 2910)",
+      "travel": 40,
+      "spring": true,
+      "rest": "built",
+      "default": "soft",
+      "source": "Class by the spring part or the template's name. Default soft: the library's base 9L part is the Soft one (75348 is moved to 74741-f1, titled Soft). In the sets: 26 in 7 sets; no set's file names a 9L spring part."
+    },
+    "32181c05.dat": {
+      "what": "10L damped shock absorber, body (rod 32183c02)",
+      "travel": 60,
+      "spring": true,
+      "rest": "built",
+      "default": "soft",
+      "source": "One spring exists for it (22020, titled only \"10L Damped Spring\"); soft is my judgement: a long spring of 60 LDU of travel beside a damper. The library also has the body with no spring (63144, \"without Spring\"): a model that places 63144 has a damper and no spring. In the sets: 3 in 2 sets."
+    },
+    "65143.dat": {
+      "what": "11L shock absorber, body (rod 65141c01)",
+      "travel": 40,
+      "spring": true,
+      "rest": "built",
+      "default": "soft",
+      "source": "The library's only complete 11L parts are titled Soft (65151c01, 65151c02). In none of the 186 sets."
+    },
+    "65143c01.dat": {
+      "same": "65143.dat"
+    },
+    "69633.dat": {
+      "what": "18L shock absorber, body (rod 69635)",
+      "travel": 60,
+      "spring": true,
+      "rest": "built",
+      "default": "soft",
+      "source": "The library's complete part (67498) names no class; soft is my judgement (a long fork spring). In none of the 186 sets."
+    },
+    "69633c01.dat": {
+      "same": "69633.dat"
+    },
+    "80022.dat": {
+      "what": "9L thick shock absorber, cylinder (rod 80021)",
+      "travel": 20,
+      "spring": true,
+      "rest": "built",
+      "default": "hard",
+      "source": "The library gives it an internal spring (u9562) and a fake outer one (80028); it names no class. Hard is my judgement: 20 LDU of travel on a 9L body. In none of the 186 sets."
+    },
+    "2943a.dat": {
+      "what": "pneumatic pump, 1 x 1 base (piston rod 2944c02)",
+      "travel": 40,
+      "spring": false,
+      "rest": "none",
+      "source": "The library's complete pumps on this base (19482, 26674) hold a base, a cylinder, a cap and a piston rod, and no spring: a crank or a motor works it both ways. Its `shocks` entry gives the slide its end stops only; it should not be held by a spring. In the sets: the 8110's compressor."
+    },
+    "2943ac01.dat": {
+      "same": "2943a.dat",
+      "source": "As 2943a. In the sets: the 8868's compressor."
+    },
+    "u9413.dat": {
+      "same": "2943a.dat",
+      "source": "As 2943a, the reinforced base. In the sets: the 42080's pump."
+    }
+  },
+  "springs": {
+    "41837.dat": {
+      "class": "soft",
+      "source": "the LDraw library's own title of the part (ldraw/parts): Spring for Technic Shock Absorber 6.5L Soft"
+    },
+    "90026.dat": {
+      "class": "soft",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 6.5L Soft with Tight Coil"
+    },
+    "70038.dat": {
+      "class": "soft",
+      "source": "the LDraw library's own title of the part (ldraw/parts): Spring for Technic Shock Absorber 6.5L, with no word for its strength; soft is my judgement, as the weaker of the two beside the Stiff one"
+    },
+    "71953.dat": {
+      "class": "hard",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 6.5L Stiff"
+    },
+    "90033.dat": {
+      "class": "hard",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 6.5L Stiff with Tight Coils at Ends"
+    },
+    "22977.dat": {
+      "class": "hard",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 6.5L Extra Stiff"
+    },
+    "u9409-f1.dat": {
+      "class": "soft",
+      "source": "the LDraw library's own title of the part (ldraw/parts): Technic Shock Absorber 9L Spring Soft"
+    },
+    "u9410-f1.dat": {
+      "class": "hard",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 9L Spring Medium; its complete part 75348-f1 is titled Medium Hard"
+    },
+    "41355-f1.dat": {
+      "class": "hard",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 9L Spring Hard"
+    },
+    "u9411-f1.dat": {
+      "class": "hard",
+      "source": "the LDraw library's own title of the part (ldraw/parts): ... 9L Spring Extra Hard"
+    },
+    "22020-f1.dat": {
+      "class": "soft",
+      "source": "as 32181c05.dat above"
+    }
+  },
+  "complete": {
+    "about": "The complete parts, each read in its pieces (cylinder, rod and spring), so its spring part tells the class; listed for the record. Each is drawn with its rod fully out. A part ending -f1 has a twin ending -f2, drawn fully in, of the same class.",
+    "41838.dat": "soft",
+    "89953.dat": "soft",
+    "73129.dat": "soft",
+    "76138.dat": "hard",
+    "89954.dat": "hard",
+    "76537.dat": "hard",
+    "74741-f1.dat": "soft",
+    "75348-f1.dat": "hard",
+    "41475-f1.dat": "hard",
+    "95292-f1.dat": "hard",
+    "76320-f1.dat": "soft",
+    "65151c01-f1.dat": "soft",
+    "65151c02-f1.dat": "soft",
+    "67498-f1.dat": "soft",
+    "79717p01-f1.dat": "hard"
+  },
+  "templates": {
+    "about": "Where a model file builds a shock absorber from LDCad's template and names no spring part, the submodel's name tells the class: 20 submodel names in 22 sets.",
+    "shock-06_5l-soft": "soft",
+    "shock-06_5l-hard": "hard",
+    "shock-09_5l-soft": "soft",
+    "shock-09_5l-extrahard": "hard"
+  },
+  "untold": {
+    "about": "Shock absorbers whose model file tells no class (no spring part, no template name): the default of the cylinder holds until the set's own parts list is read.",
+    "sets": {
+      "41999-1": "4 of 9L",
+      "8257-1": "2 of 9L",
+      "8466-1": "2 of 9L, 2 of 10L damped",
+      "8880-1": "8 of 9L",
+      "42021-1": "2 of 6.5L",
+      "42029-1": "4 of 6.5L",
+      "42111-1": "4 of 6.5L",
+      "8448-1": "4 of 6.5L",
+      "8845-1": "2 of 6.5L"
+    }
+  },
+  "builtNearTheEnd": {
+    "about": "Shock absorbers that the file draws within 5 LDU of fully in, where a rest place as built leaves no room to be pushed in: to be looked at before the rule is tried on them.",
+    "sets": {
+      "8257-1": "2 of 9L, fully in: the launcher's, cocked as built (function 9), so its rest is fully out",
+      "8880-1": "8 of 9L, 35 of 40 LDU in",
+      "8466-1": "2 of 10L damped, 56 of 60 LDU in"
+    }
+  }
+}
