@@ -157,9 +157,11 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                and `status` both mean `warnings`
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
-//   springs      the springs bring the shock absorbers back when a drag is let go (decision 755,
-//                stage 1; the Springs tick too). Off until the gate has read the frame measure
-//                for every set it reaches
+//   nosprings    the springs off: a shock absorber stays where a drag leaves it. On, they bring the
+//                shock absorbers back when a drag is let go (decision 755, stage 1; the Springs tick
+//                too), on by default (the orchestrator's word of 2026-12-21; the gate's frame measure
+//                decides whether it stays so). option=springs, which turned them on before, is still
+//                taken in an address and does nothing
 //   onebyone     each part drawn by its own objects, as before the parts were drawn in batches
 //                (see instancing.ts): to compare the two
 // Whether the conditional lines are drawn in batches too (instancing.ts's second stage).
@@ -1534,7 +1536,7 @@ async function start() {
     focus: focusOn,
     warnings: appearance.drawWarnings,
     hints: appearance.hints,
-    springs: OPTIONS.includes('springs'),
+    springs: !OPTIONS.includes('nosprings'),
     scrub,
     lifted,
   };
@@ -1577,7 +1579,7 @@ async function start() {
     appearance.update();
     keepOption('hints', on);
   });
-  gui.add(settings, 'springs').name('Springs').onChange((on: boolean) => keepOption('springs', on));
+  gui.add(settings, 'springs').name('Springs').onChange((on: boolean) => keepOption('nosprings', !on));
 
   // Frozen parts get a cyan outline, and "Unfreeze all" (in the options panel,
   // added below) shows while any are frozen.
