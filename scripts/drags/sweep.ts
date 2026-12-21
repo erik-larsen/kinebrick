@@ -1572,7 +1572,7 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
   const stopped = [...stoppedA, ...byHandStops.map((b) => b.control as string)];
   if (!stopped.length) return line;
   const kinds: string[] = fn.mechanisms ?? [];
-  const { kinds: endlessOnes, endless } = endlessKinds(kinds);
+  const { kinds: endlessOnes, endless } = endlessKinds(kinds, fn.moves);
   const words = [...new Set(((fn.does as string).match(ENDLESS_WORDS) ?? []).map((w) => w.toLowerCase()))];
   const stopsJudged = stopped.map((control) => {
     const hand = byHandStops.find((b) => b.control === control);
@@ -1583,7 +1583,7 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
     // (endlessPart, decision 282): a lever at the end of its travel stands.
     // A ground stop (a part would go below the ground) is named as one, not as two parts that met.
     const ground = hand ? hand.stops.some((x: string) => x.startsWith('ground')) : ways.some((a) => a.stops.some((x: string) => x.startsWith('ground')));
-    if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
+    if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ') || kinds.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
     if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${SHORT} rad or less each way, stopped at ${at}` };
     return { control, judged: 'stands', ...(hand ? { byHand: true } : {}), why: `stopped at ${at}; kinds ${kinds.join(', ') || 'none'}` };
   });
