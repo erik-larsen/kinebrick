@@ -49,6 +49,13 @@ const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, ge
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
 const LIMIT_TOLERANCE = 1e-6;
+// How far a turn's step may carry a slide past an end of its travel by its first-order motion alone,
+// for closing the loops to bring it back (see pushedPastEnds and turnJointPlain): the end is judged on
+// the pose with the step's loops closed. The 42112 Concrete Mixer Truck's pistons rise on cams to 9.98
+// of their 10 LDU, but a step near a lobe's top passed the end to first order (10.024, closed 9.9999),
+// and held at it from there, the rising lobe had no exact motion: the truck's roll stopped (the
+// orchestrator's form B of 2026-12-18).
+const END_CLOSE = 0.1;
 // The same for a turning joint's stop (a valve's lever, see Joint.turnStops), in radians: a lever at
 // its stop, held still by a drive, is turned on by closing the loops a few millionths of a radian (the
 // 42080's p396 lever, 2e-6 past its stop, refused every step of its cylinder's drive).
@@ -330,7 +337,10 @@ export interface Options {
   // Least motion: a gear that turns on a body carrying a driving ring (a clutch gear on a
   // gearbox's output shaft, which the ring locks to the shaft only when it's shifted into it)
   // costs nothing for turning against that body: it's made to spin free there (see leastTiers).
-  // Off by default, for now; KINEBRICK_FREE_CLUTCH=1 turns it on.
+  // Counted, a free clutch gear was carried round with its shaft in neutral and drove what it meshes
+  // with: the 9397 Logging Truck's p185, on the ring shaft, drove its idle gears into the plough's
+  // actuator, which held them, and they were left 1/150 radian round at single steps (its function 1
+  // not back by 1.82 and 1.07 degrees). On by default; KINEBRICK_FREE_CLUTCH=0 turns it off.
   freeClutch: boolean;
   // Rolling judged once more with the parked motions in (see freeMotionsApart): of the free
   // motions joined, those in which tyres travel are kept only if they scrub no more than rolling
@@ -409,7 +419,7 @@ export interface Options {
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
-// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=1,
+// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=0,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
 // KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME, KINEBRICK_WS_PUSH=0 and KINEBRICK_FREE_PARTS=off or all.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
@@ -425,7 +435,7 @@ export const experiments: Options = {
   reach: setting('KINEBRICK_REACH') !== '0',
   centres: setting('KINEBRICK_CENTRES') === '1',
   leastPush: setting('KINEBRICK_LEAST_PUSH') !== '0',
-  freeClutch: setting('KINEBRICK_FREE_CLUTCH') === '1',
+  freeClutch: setting('KINEBRICK_FREE_CLUTCH') !== '0',
   scrubJoined: setting('KINEBRICK_SCRUB_JOINED') === '1',
   loopPlay: setting('KINEBRICK_LOOP_PLAY') !== '0',
   pushWild: setting('KINEBRICK_PUSH_WILD') !== '0',
@@ -452,6 +462,8 @@ const HANGING_SMALL = 10;
 // How much a tyre's scrubbing (LDU) counts against joints' turning (radians) in least motion's
 // sparse friction tier (see leastTiers).
 const SCRUB_WEIGHT = 100;
+// What a free clutch gear's turning on its shaft costs, against a body's (see leastTiers' turns, Options.freeClutch).
+const FREE_CLUTCH_WEIGHT = 0.01;
 // Experimental, within least motion: whether its friction tier is sparse (see leastTiers).
 // Sparse passes one more of the tests, but loses functions in the function check, and takes
 // longer.
@@ -645,6 +657,8 @@ export class Kinematics {
   // with them held, one without (see jointMotion). And whether the last turn ended so, at an end
   // of its travel (see turnJoint), which the check names a limit.
   private blockedByEnds = false;
+  // The slack a turn's step gives a slide's end (see END_CLOSE): none while a step is made again for it.
+  private endSlack = END_CLOSE;
   endReached = false;
   private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
@@ -3571,6 +3585,76 @@ export class Kinematics {
     this.drag.together = [grabbed, ...bodies.filter((b) => b !== grabbed)];
   }
 
+  // Where `grabbed` and the one other body of `bodies` are wheels geared to the two sides of one
+  // differential (each reaching its own side by gears, universal joints or chains, the differential's
+  // satellites and casing left out of the search, as they tie the sides together), the body to turn in
+  // their place: the casing, where it turns on its housing, else the one body geared to it (its drive's
+  // pinion, not a satellite) that does. Else null. Turned together, such wheels each turn at the
+  // grabbed one's rate, which is right only straight ahead: in a corner the differential lets them
+  // differ, and held equal, the 8448 Super Car's rear wheels steered it back (90 degrees of steering to
+  // 45.4) to roll as one. Their sum turned instead, the casing, the car rolls on as steered (see
+  // casingRate, check-functions and main.ts).
+  togetherAcross(grabbed: number, bodies: number[]): number | null {
+    const others = bodies.filter((b) => b !== grabbed);
+    if (others.length !== 1) return null;
+    // Not with either wheel held still (frozen, or held by the function's list): their sum can't turn
+    // as both would, only at half the rate, the held wheel dragged along the ground.
+    if ([grabbed, others[0]].some((b) => this.frozen.has(b))) return null;
+    const onHousing = (b: number) => {
+      const link = this.parentLink(b);
+      return link !== null && link.parent === this.housing(b) ? b : null;
+    };
+    for (const d of this.mech.differentials ?? []) {
+      const skip = new Set([d.casing, ...d.satellites]);
+      const ties: [number, number][] = this.mech.meshes.filter((m) => m.kind !== 'worm').map((m) => [this.mech.gears[m.gearA].body, this.mech.gears[m.gearB].body]);
+      for (const c of this.mech.couplings) ties.push([c.bodyA, c.bodyB]);
+      for (const loop of this.mech.loops ?? []) for (const w of loop.wheels.slice(1)) ties.push([loop.wheels[0].body, w.body]);
+      const reach = (from: number) => {
+        const found = new Set([from]);
+        const queue = [from];
+        while (queue.length) {
+          const b = queue.shift()!;
+          for (const [x, y] of ties) {
+            const o = x === b ? y : y === b ? x : -1;
+            if (o >= 0 && !skip.has(o) && !found.has(o)) {
+              found.add(o);
+              queue.push(o);
+            }
+          }
+        }
+        return found;
+      };
+      const [a, b] = [reach(grabbed), reach(others[0])];
+      const [s1, s2] = d.sides;
+      if (!((a.has(s1) && b.has(s2) && !a.has(s2) && !b.has(s1)) || (a.has(s2) && b.has(s1) && !a.has(s1) && !b.has(s2)))) continue;
+      const own = onHousing(d.casing);
+      if (own !== null) return own;
+      const pinions = [...new Set(ties.flatMap(([x, y]) => (x === d.casing ? [y] : y === d.casing ? [x] : [])))].filter((p) => !skip.has(p) && !d.sides.includes(p));
+      const drive = pinions.map(onHousing).filter((p): p is number => p !== null);
+      return drive.length === 1 ? drive[0] : null;
+    }
+    return null;
+  }
+
+  // How fast `drive` (see togetherAcross) turns on its joint for each radian `grabbed` turns on its own,
+  // with `grabbed` and `other` turned together (each as fast, see turnTogether): turning `drive` by r
+  // times an amount turns each wheel that amount, straight ahead. Lifted, with nothing held, as nothing
+  // bears there; null if no motion turns them.
+  casingRate(grabbed: number, other: number, drive: number): number | null {
+    const kin = new Kinematics(this.mech, { ...this.options, lifted: true });
+    kin.poseAs(this.poses, this.jointAngles);
+    const joint = kin.parentLink(grabbed)?.joint;
+    const dj = kin.parentLink(drive)?.joint;
+    if (joint === undefined || dj === undefined) return null;
+    kin.turnTogether(grabbed, [other]);
+    kin.drag.turning = { grabbed, joint };
+    const z = kin.jointMotion(joint);
+    kin.letGoAfterDrag();
+    if (!z) return null;
+    const r = kin.jointRate(z, dj) / kin.jointRate(z, joint);
+    return Number.isFinite(r) && Math.abs(r) > 1e-9 ? r : null;
+  }
+
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
     this.moving = null;
@@ -5997,6 +6081,7 @@ export class Kinematics {
     this.turnWay = Math.sign(angle);
     this.turnHeld = this.piece ? new Set(this.piece.turnHeld) : new Set();
     this.endReached = false;
+    this.endSlack = END_CLOSE;
     // A kept motion was chosen with the slides it held at their ends: they hold for its step too.
     this.endHeld = new Set(kept?.endHeld ?? []);
     let turned: number;
@@ -6201,6 +6286,17 @@ export class Kinematics {
         const offset = this.slideOffset(j);
         return (offset > range![1] && rate > EPSILON) || (offset < range![0] && rate < -EPSILON);
       };
+      // A slide the step's motion carried past an end within END_CLOSE, which closing the loops left past
+      // it all the same: the end holds as it would have without the slack, the step undone and made
+      // again with the slide held at its end (see pushedPastEnds).
+      const overEnd = this.endSlack > 0 ? this.slidesPastEnds().filter((j) => !this.endHeld.has(j) && pushedOut(j)) : [];
+      if (overEnd.length) {
+        if (TRACE) trace({ event: 'undone', joint, turned, why: 'slide past its end, closed' });
+        this.restore(before);
+        this.endSlack = 0;
+        ahead = null;
+        continue;
+      }
       const past = this.slidesPastEnds().filter((j) => !this.endHeld.has(j) && !pushedOut(j));
       if (past.length) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: 'slide past its end' });
@@ -6261,6 +6357,7 @@ export class Kinematics {
       if (TRACE && played) trace({ event: 'played', joint });
       if (played) this.onPlay += Math.abs(step);
       turned += step;
+      this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
       this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
@@ -6724,7 +6821,7 @@ export class Kinematics {
       // the boom still, the 42108's boom rose on play in the actuator's mounts).
       let screwEnd = false;
       while (motion && this.turnWay !== 0) {
-        const out = this.pushedPastEnds(motion, this.turnWay).filter((j) => !this.endHeld.has(j));
+        const out = this.pushedPastEnds(motion, this.turnWay, LEAST_TURN_STEP, this.endSlack).filter((j) => !this.endHeld.has(j));
         if (out.length === 0) break;
         if (out.some((j) => this.screwTurns(j, motion!))) {
           screwEnd = true;
@@ -6879,7 +6976,8 @@ export class Kinematics {
 
   // `least`: the step within which a slide about to pass its end counts as pushed out (a turn's
   // smallest); 0 for one past its end already.
-  private pushedPastEnds(motion: number[], way: number, least = LEAST_TURN_STEP): number[] {
+  // `slack`: how far past the end the smallest step may carry it before it counts (see END_CLOSE).
+  private pushedPastEnds(motion: number[], way: number, least = LEAST_TURN_STEP, slack = 0): number[] {
     const out: number[] = [];
     this.mech.joints.forEach((j, i) => {
       if (j.kind !== 'slide' || !j.range || !j.sliding) return;
@@ -6895,8 +6993,8 @@ export class Kinematics {
       // 9397's plough, on play), is caught after the step and held for the turn (see turnHeld).
       const atTop = offset >= j.range[1] - LIMIT_TOLERANCE;
       const atBottom = offset <= j.range[0] + LIMIT_TOLERANCE;
-      if (rate > EPSILON && (atTop || offset + least * rate > j.range[1] + LIMIT_TOLERANCE)) out.push(i);
-      else if (rate < -EPSILON && (atBottom || offset + least * rate < j.range[0] - LIMIT_TOLERANCE)) out.push(i);
+      if (rate > EPSILON && (atTop || offset + least * rate > j.range[1] + LIMIT_TOLERANCE + slack)) out.push(i);
+      else if (rate < -EPSILON && (atBottom || offset + least * rate < j.range[0] - LIMIT_TOLERANCE - slack)) out.push(i);
     });
     return out;
   }
@@ -7460,17 +7558,22 @@ export class Kinematics {
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
     // A clutch gear, turning on a body that carries a driving ring (see Options.freeClutch),
-    // costs nothing: it's made to spin free on its shaft, which is what a gearbox in neutral
-    // is. Counted, it and the other clutch gear on the shaft, each driven round at its own rate,
-    // carried the free shaft round with them, two joints against one: the gearbox model's output
-    // turned 0.44 radian for each radian of its input in neutral.
+    // costs FREE_CLUTCH_WEIGHT of a body: it's made to spin free on its shaft, which is what a
+    // gearbox in neutral is. Counted, it and the other clutch gear on the shaft, each driven round
+    // at its own rate, carried the free shaft round with them, two joints against one: the gearbox
+    // model's output turned 0.44 radian for each radian of its input in neutral. Not nothing: at
+    // nothing, what it drives could be turned at no cost in any tier where nothing else of it
+    // counted, and a step took it in any amount: the 9395 Pick-Up Tow Truck's winch knob, its
+    // free clutch gear p62 meshing on to the engine, spun the engine 31.6 times as fast as itself
+    // and rolled the truck 58.7 LDU in a step of a thirtieth of a radian, flipping two long pins
+    // in their holes; the winch then wound on, and came back 70.55 LDU and 151.3 degrees out.
     const rings = this.ringBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'driving ring' ? [this.mech.bodyOf[i]] : [])));
     const free = bodies.map((b, i) => this.options.freeClutch && against[i] > 0 && rings.has(against[i]) && !rings.has(b) && this.mech.gears.some((g) => g.body === b));
     const turns = (z: number[]) => {
       const w = turning(z);
       return bodies.flatMap((b, i) => {
         const a = 3 * against[i];
-        const m = free[i] ? 0 : mass[b];
+        const m = free[i] ? FREE_CLUTCH_WEIGHT * mass[b] : mass[b];
         return [m * (w[3 * b] - w[a]), m * (w[3 * b + 1] - w[a + 1]), m * (w[3 * b + 2] - w[a + 2])];
       });
     };

@@ -46,6 +46,37 @@
     "date": "2026-12-02",
     "words": "Accepted under decision 424: the catch's cam, measured from the part's shape (src/shift.ts), puts a ring that faces it at 90 degrees 10 LDU along, and the file itself draws the gearbox's other displaced rings where their catches hold them (lines 6393 and 6394, at z 50 and 60) while p398 at line 6391 stands at z 30 in its middle; fifteen of sixteen agree and the sixteenth is a slip. The booklet cannot show half a stud, and the trial shows no function changes, so nothing rests on it but the truth of the file."
    }
+  },
+  {
+   "id": "twelve-tooth-gear-beside-the-blue-gear",
+   "what": "add",
+   "lines": [
+    "1 0 80 -63 40 -0.985 0.174 0 -0.174 -0.985 0 0 0 1 32270.dat"
+   ],
+   "evidence": "Book 1, step 99 (page 78, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=78) puts on two gears: the blue 20-tooth gear on the yellow axle, and a 12-tooth gear on the black axle beside it; the step's 1:1 picture shows that gear's 12 teeth. The file's gearbox step 14 (42083 - gearbox.ldr) places the blue gear (p428, line 6425) but no gear beside it: on the neighbouring axle p397, 40 LDU away, the place level with the blue gear is empty, 20 LDU wide between the two beams p430 and p412. 40 LDU is the distance at which 20 and 12 teeth mesh (25 + 15), and nothing else in the file meshes with the blue gear. The line adds the gear there, turned as the file's other gears on that axle are, in the colour of the file's other 12-tooth gears.",
+   "signedOff": {
+    "by": "orchestrator (decision 424)",
+    "date": "2026-12-18",
+    "words": "Accepted under decision 424, on my own look at book 1, page 78, rendered from the booklet on disk: step 99 puts a blue 20-tooth gear on the yellow axle and a 12-tooth gear on the black axle beside it, with the 1:1 picture. In the file the gearbox submodel's step 14 (line 6425) has the blue gear and no gear beside it, and the submodel holds only one 12-tooth gear (line 6343, step 2), so the gear is missing, not misplaced. Black is fine for its colour."
+   }
+  },
+  {
+   "id": "clutch-gear-level-with-its-partner",
+   "what": "move",
+   "file": "42083 - gearbox.ldr",
+   "line": "1 4 110 -70 100 -0.985 0.174 0 0.174 0.985 0 0 0 -1 18946.dat",
+   "part": "p433 18946",
+   "position": [
+    110,
+    -70,
+    90
+   ],
+   "evidence": "The red 16-tooth clutch gear p433 (gearbox step 14, line 6430) is drawn half a stud off its place: at z 100 in the submodel, where the gear it must mesh with on the next shaft (line 6422, step 13) stands at z 90, and so does the other red clutch gear of the same step (line 6431). The two tooth bands are 9.5 LDU wide, so 10 LDU apart they do not overlap and the gear meshes with nothing. Its driving ring p401 (line 6394) is drawn displaced towards it, as its rotary catch holds it, and still stands 40 LDU from the gear, where a ring locks its gear at 30 (as the ring p398 locks the blue gear on the mirror shaft). At z 90 the gear is level with its partner and 30 LDU from the ring. The booklet (book 1, steps 100 and 101, page 79, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257443.pdf#page=79) slides the red gears on against their neighbours; it cannot show half a stud, so the shapes decide.",
+   "signedOff": {
+    "by": "orchestrator (decision 424)",
+    "date": "2026-12-18",
+    "words": "Accepted under decision 424, on my own check of the file's gearbox submodel: on that shaft the axle joiner stands at z 50 (line 6360) with its ring at 60 (line 6394) and the first clutch gear at z 10 (line 6359), 40 before the joiner; the second must stand 40 after it, at 90, and line 6430 has 100. The gear it meshes with (line 6422) is at z 90 on the next shaft. On the mirror shaft the two clutch gears stand at -10 and 70 about the joiner at 30, 40 each side. Nothing else stands on the shaft at 90. Three facts of the file agree; the booklet's page cannot show half a stud."
+   }
   }
  ]
 }

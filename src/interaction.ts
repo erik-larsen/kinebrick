@@ -44,7 +44,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { rollsAlong, aimJoint, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { rollsAlong, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -93,6 +93,27 @@ const MOTOR_MAX_STEP = (15 * Math.PI) / 180;
 // 2026-12-11 to 2026-12-12, took two solves for a turn the frame before had taken in one, at half
 // the turn in 6 s and two thirds of the frames (decision 739's gate).
 const MOTOR_BIG_STEP = (45 * Math.PI) / 180;
+// The most a part kept turning turns in one piece of a frame (6 degrees, a frame's turn at 60 rpm and
+// 60 frames a second): a frame that asks more (a fast motor, a slow frame, what a frame owes after a
+// rest or a shift) is taken in pieces of this size, each a frame of its own (see runMotor), so that
+// a slow frame ends where a row of fast frames would. In Node, on the 42039's selector lever p716
+// (18 December 2026): frames of 6 degrees turned back at its two stops, 24 and -36 degrees; one frame
+// of 13 degrees carried it past the first stop to 39; a frame of 36 that met a stop was undone whole
+// and the motor turned back from where that frame began, between 7 and -12 degrees; in pieces of 6
+// every frame length turned back within a piece of the two stops.
+// Only for a part that has an end to meet (the orchestrator's ruling of 18 December 2026): a wheel
+// or a shaft that turns without end has no stop to pass, and in a heavy model a piece a frame would
+// turn it at a sixth of its speed. So a Mechanisms card row whose check found no end for its control
+// (PanelRow.endless), or a part kept turning by hand whose body holds a part that turns without end
+// (ENDLESS_ROLES, as its coast is judged), takes the frame whole, in one step of up to
+// MOTOR_BIG_STEP, until it meets something or turns back in this run; from then on, in pieces.
+const MOTOR_PIECE = (6 * Math.PI) / 180;
+
+// How long a piece of a frame of `all` seconds is, for a part kept turning at `speed` radians a
+// second: the whole frame where it takes its frames whole, else what turns MOTOR_PIECE.
+export function motorPiece(all: number, speed: number, whole: boolean): number {
+  return whole ? all : Math.min(all, MOTOR_PIECE / speed);
+}
 // Steps are full solves, and a frame's turn may need more than one. On a big model (the 6990
 // monorail, 36 ms a step) that makes the frame longer, so the next frame's turn bigger, so more
 // steps: down to 10 frames a second, the part jumping (Erik saw it above 70 rpm). So a frame turns
@@ -431,6 +452,8 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorDirection = 1;
   let motorReversed = false; // whether it's been reversed since it started (a third Ctrl-click stops it)
   let motorMoved = false; // whether it's turned at all since it started or last turned back
+  let motorInPieces = false; // within a frame taken in pieces (see runMotor): the poses are shown once, after the last
+  let motorWhole = false; // it takes its frames whole, not in pieces: nothing gives it an end, and it has met none in this run (see MOTOR_PIECE)
   // Where the motor's last frame that turned all it was asked began, and the kinematics it was in:
   // from a dead point met since, the turn back may find no motion (see runMotorFrame).
   let motorGoodStart: { state: KinematicsState; kin: Kinematics } | null = null;
@@ -1287,7 +1310,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // `way` (1 or -1), if given, is the way its joint turns first (the Mechanisms card's, for a
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean): string | null {
     if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
@@ -1300,7 +1323,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // (`way`) turns the joint, as the check does (ruled 2026-12-10: the 8110's stabiliser legs,
     // gear p2102 on the leg's arm, pushed, went 1.4 degrees in 150 s, a push step costing 38 s there),
     // unless the check pushed it (`pushed`): then the row pushes it too (the 8832's swing arm).
-    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise);
+    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise, pushed);
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
@@ -1334,7 +1357,7 @@ export function setUpInteraction(s: InteractionSetup) {
         if (ask !== motorAsks) return;
         if (!pins.length) return tell?.(why);
         s.freePins(pins);
-        const again = startMotor(part, seenFrom, clockwise, tell, true, way, together, pushed); // `part` is the output now
+        const again = startMotor(part, seenFrom, clockwise, tell, true, way, together, pushed, endless); // `part` is the output now
         const name = s.mech.bodies[s.mech.bodyOf[part]].name;
         tell?.(again ?? `${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it freed · Turning ${name} · Ctrl-click again to reverse`);
       });
@@ -1344,6 +1367,8 @@ export function setUpInteraction(s: InteractionSetup) {
     motorReversed = false;
     motorMoved = false;
     motorGoodStart = null; // (a start kept from the motor before: another run's)
+    // `endless`: what the card's row says (see PanelRow.endless); by hand, the body's own parts say.
+    motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
     motorPush = null;
     setMotor(part);
     motorTogether = togetherBodies;
@@ -1419,9 +1444,21 @@ export function setUpInteraction(s: InteractionSetup) {
   // Keeps a part moving as a push would move its middle: of the ways it can go, the one nearest
   // straight away from `seenFrom` (world coordinates), or with `back`, towards it, at MOVE_SPEED
   // of the model's size that way per second. Returns why it can't, if it can't.
-  function startPush(part: number, seenFrom: Vector3, back: boolean): string | null {
+  // `row`: a Mechanisms card row whose check pushed its control: where the part's middle is no place
+  // to push it from (a wheel's, on its own axle), it is grabbed off its middle and pushed the way
+  // its joint carries that point, as the check does (see grabOffAxle).
+  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false): string | null {
     const body = s.mech.bodyOf[part];
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
+    let rowWay: Vector3 | null = null;
+    if (row) {
+      const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
+      const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
+      if (off) {
+        g.copy(off.grab);
+        rowWay = off.dir;
+      }
+    }
     const at = onScreen(part);
     let directions = 0;
     let wormLocked = false;
@@ -1447,6 +1484,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const dir = new Vector3();
     if (amounts) amounts.forEach((a, i) => dir.addScaledVector(speeds[i], a));
     if (dir.length() < 1e-6) dir.copy(speeds.reduce((a, b) => (b.length() > a.length() ? b : a)));
+    if (rowWay) dir.copy(rowWay);
     dir.normalize();
     // The model's size along that way.
     const size = new Box3().setFromObject(s.model).getSize(new Vector3());
@@ -1566,8 +1604,26 @@ export function setUpInteraction(s: InteractionSetup) {
       restIfSlow(begun);
       return;
     }
-    runMotorFrame(Math.max(seconds, Math.min(seconds + motorOwed, MOTOR_MOST_SECONDS)), begun);
+    const all = Math.max(seconds, Math.min(seconds + motorOwed, MOTOR_MOST_SECONDS));
     motorOwed = 0;
+    // A part kept turning that has an end to meet (see MOTOR_PIECE) takes the frame in pieces of at
+    // most MOTOR_PIECE, each tested and ended as a frame of its own: the frame ends at the first piece
+    // that did not turn all it asked (an end met, a turn back, a stop), at a shift, or once
+    // MOTOR_FRAME_BUDGET is spent (it then runs slower than asked, as a frame that doesn't fit does).
+    // A part pushed or worked by air has its own steps.
+    if (motorPush || motorAir || motorWhole) runMotorFrame(all, begun);
+    else {
+      const piece = motorPiece(all, motorSpeed, false);
+      motorInPieces = true;
+      try {
+        for (let left = all; left > 1e-9; left -= piece) {
+          if (!runMotorFrame(Math.min(left, piece), begun) || performance.now() - begun > MOTOR_FRAME_BUDGET) break;
+        }
+      } finally {
+        motorInPieces = false;
+      }
+      s.onMoved();
+    }
     restIfSlow(begun);
   }
 
@@ -1577,20 +1633,31 @@ export function setUpInteraction(s: InteractionSetup) {
     if (now - begun > MOTOR_SLOW_FRAME) motorRestUntil = now + MOTOR_REST;
   }
 
-  function runMotorFrame(seconds: number, begun: number) {
+  // Whether the part kept turning turned all the frame asked, with no shift and no end met: the
+  // frame's next piece may follow (see runMotor).
+  function runMotorFrame(seconds: number, begun: number): boolean {
     // The ramp (see rampSpeed): up to speed as it starts, down to a stop when Ctrl-clicked to stop.
     if (s.feel) {
       motorPace = rampSpeed(motorPace, motorStopping ? 0 : 1, seconds, 1);
-      if (motorStopping && motorPace === 0) return setMotor(-1);
+      if (motorStopping && motorPace === 0) {
+        setMotor(-1);
+        return false;
+      }
       seconds *= motorPace;
     }
-    if (motorPush) return runPush(motorPush, seconds);
-    if (motorAir) return runAir(motorAir, seconds);
+    if (motorPush) {
+      runPush(motorPush, seconds);
+      return false;
+    }
+    if (motorAir) {
+      runAir(motorAir, seconds);
+      return false;
+    }
     const body = s.mech.bodyOf[motorPart];
     const link = s.kin.parentLink(body);
     if (!link) {
       setMotor(-1);
-      return;
+      return false;
     }
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
     if (motorTimedIn !== s.kin) [motorStepTime, motorTimedIn] = [null, s.kin];
@@ -1652,6 +1719,8 @@ export function setUpInteraction(s: InteractionSetup) {
       turned = 0;
     }
     motorStepTime = costWith(motorStepTime, turned, turning);
+    // It met something, or came to an end: from here on its frames are taken in pieces.
+    if (blocked || Math.abs(turned - angle) > 1e-9) motorWhole = false;
     if (Math.abs(turned) > 1e-9) motorMoved = true;
     // A linkage's dead point can leave the motor on a pose where the solver finds no motion either
     // way: a frame that closes on it by halves (see Kinematics.turnJoint) can stop on the dead point
@@ -1674,8 +1743,8 @@ export function setUpInteraction(s: InteractionSetup) {
       s.kin.restore(goodStart);
       motorGoodStart = null;
       motorHeldIn = null;
-      s.onMoved();
-      return;
+      if (!motorInPieces) s.onMoved();
+      return false;
     }
     if (Math.abs(turned - angle) > 1e-9) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
@@ -1705,11 +1774,14 @@ export function setUpInteraction(s: InteractionSetup) {
     // would, and the motor goes on (decision 152): its holds are worked out afresh on the next
     // step, the mechanism having been worked out afresh with the ring slid.
     // Past the frame deadline, the shift waits for the next frame (see MOTOR_FRAME_DEADLINE).
+    let shifted = false;
     if (Math.abs(turned) > 1e-9 && s.shiftDue?.()) {
+      shifted = true;
       if (performance.now() - begun > MOTOR_FRAME_DEADLINE) motorShiftWaits = true;
       else s.onDragEnded();
     }
-    s.onMoved();
+    if (!motorInPieces) s.onMoved();
+    return !shifted && motorPart >= 0 && Math.abs(turned - angle) <= 1e-9;
   }
 
   // Moves the part kept moving on by however far it goes in `seconds`, in steps of up to
