@@ -7567,6 +7567,58 @@ export class Kinematics {
   // other equation (gears, tyres, holds) as closely as without play (DEAD_POINT_GAP). How far a
   // joint has opened: how far apart its two halves are at its point (a slide's across its axis
   // only), and how far it's turned out of line, counted at a stud away.
+  // How far the loops are open now, against their play (see withinPlay): of the joints that close a
+  // loop, the most any is apart (LDU, its turn out of line counted at a stud away), and which; -1 if none.
+  loopOpening(): { most: number; joint: number } {
+    let most = 0;
+    let joint = -1;
+    for (const [j] of this.loopBudgets()) {
+      const jt = this.mech.joints[j];
+      const pA = jt.from.clone().applyMatrix4(this.poses[jt.bodyA]);
+      const apart = jt.from.clone().applyMatrix4(this.poses[jt.bodyB]).sub(pA);
+      const d = axisOf(jt.from, jt.to).transformDirection(this.poses[jt.bodyA]);
+      if (jt.kind === 'slide') apart.sub(d.clone().multiplyScalar(apart.dot(d)));
+      let out = 0;
+      if (jt.kind === 'revolute' || jt.kind === 'slide') out = new Vector3().crossVectors(axisOf(jt.from, jt.to).transformDirection(this.poses[jt.bodyB]), d).length() * STUD;
+      if (apart.length() + out > most) [most, joint] = [apart.length() + out, j];
+    }
+    return { most, joint };
+  }
+
+  // The motion that moves a target's row at rate 1 on play (playMotion, a drag's last resort), or
+  // null; for a spring's target (its key "j<joint>") the joint's two bodies count as what's driven.
+  targetPlayMotion(t: Target): number[] | null {
+    if (!this.options.loopPlay) return null;
+    return this.nearOrigin((toModel) => {
+      const basis = this.treeBasis();
+      const [row] = inBasis([t.row], basis);
+      const { size } = this.measures(-1, basis);
+      const j = t.key?.startsWith('j') ? this.mech.joints[Number(t.key.slice(1))] : undefined;
+      const z = this.playMotion((m) => dot(row, m), size, j ? [j.bodyA, j.bodyB] : []);
+      return z ? toModel(fromBasis(z, basis)) : null;
+    });
+  }
+
+  // A spring's slide (its target, key "j<joint>") moved `by` LDU on play and put back: how far it went
+  // and how far that opened the loops (loopOpening), or null where no motion moves it on play. The
+  // step is taken as a drag's on play is (advance keeping the slide, then closeFirmRows). For the
+  // check's spring row, which names a shock absorber its push moves only on play (shock-on-play).
+  playProbe(t: Target, by: number): { moved: number; opening: number; joint: number } | null {
+    const motion = this.targetPlayMotion(t);
+    if (!motion) return null;
+    const j = Number(t.key!.slice(1));
+    const state = this.snapshot();
+    const from = this.slideOffset(j);
+    try {
+      this.advance(motion, by, j);
+      this.closeFirmRows(j);
+      const { most, joint } = this.loopOpening();
+      return { moved: this.slideOffset(j) - from, opening: most, joint };
+    } finally {
+      this.restore(state);
+    }
+  }
+
   private withinPlay(): boolean {
     const budgets = this.loopBudgets();
     const gaps: number[] = [];
