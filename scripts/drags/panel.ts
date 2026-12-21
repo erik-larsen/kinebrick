@@ -159,6 +159,10 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   await v.takeFrames();
   await v.framesOpen(true);
   await click(v, i);
+  // After a lifted row the click itself may set the model down as it stood when it was lifted, where it
+  // cannot stand as that row left it (the 851's hitch lever goes back with its harrow): the card's
+  // doing, not this row's motion. So what the row lists to stay is read again from there, in this run only.
+  if (before !== undefined) stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   let controlMoved = 0;
   const moved = row.moves.map(() => 0);
   const stayed = row.stays.map(() => 0);
