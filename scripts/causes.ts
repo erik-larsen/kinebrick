@@ -55,6 +55,7 @@ export const CAUSES = {
   'hang-tilts': { owner: 'solver', says: 'A hanging part tilts out of its hang as the control moves what carries it' },
   'hang-unsettled': { owner: 'solver', says: 'The hanging parts are not at rest after their settling' },
   'hang-not-back': { owner: 'solver', says: 'The hanging parts do not come back to where they hung' },
+  'hang-carrier-still': { owner: 'function lists', says: 'What carries the hanging parts hardly tilts as the control moves: nothing proved' },
   unknown: { owner: 'check', says: 'None of the above' },
 } as const;
 export type Cause = keyof typeof CAUSES;

@@ -410,6 +410,9 @@ const HANG_REST = 0.01;
 // knob's reach alone the bucket hardly swings (the 42088's, 0.06 degrees).
 const HANG_CARRIER = 30;
 const HANG_MOST = 40;
+// And a run in which what carries the hanging parts turned less than this (degrees) proves nothing:
+// partly, hang-carrier-still (the orchestrator's ruling of 2026-12-21).
+const HANG_PROVED = 10;
 // A spring row (see Fn.springBack and checkSpring).
 const springRow = (fn: Fn) => fn.springBack === true && !!fn.control && !fn.skip;
 // The most steps of settling a spring row is given (1/30 s each: 10 s of the viewer's time).
@@ -1617,9 +1620,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (unsettled) why.push(`${unsettled} of the control's ${steps} steps left the hanging parts not at rest after ${HANG_SETTLE} settling steps`);
     if (forced.size) why.push(`${[...forced].join(', ')} moved, which should stay`);
     if (!back) why.push(`${name(most.part)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it hung`);
-    const works = goes && reach && tilt <= HANG_TILT && !unsettled && !forced.size && back && released.rest;
+    const proved = carried >= HANG_PROVED;
+    if (goes && !proved) why.push(`what carries the hanging parts turned only ${round(carried)} degrees: nothing proved`);
+    const works = goes && reach && proved && tilt <= HANG_TILT && !unsettled && !forced.size && back && released.rest;
     const result: Result = works ? 'works' : goes ? 'partly' : 'no';
-    const cause: Cause | undefined = works ? undefined : !goes ? 'control-jammed' : forced.size ? 'stay-forced' : tilt > HANG_TILT ? 'hang-tilts' : unsettled || !released.rest ? 'hang-unsettled' : !back ? 'hang-not-back' : 'stopped-early';
+    const cause: Cause | undefined = works ? undefined : !goes ? 'control-jammed' : forced.size ? 'stay-forced' : !proved ? 'hang-carrier-still' : tilt > HANG_TILT ? 'hang-tilts' : unsettled || !released.rest ? 'hang-unsettled' : !back ? 'hang-not-back' : 'stopped-early';
     return {
       result,
       turned: [turned],
