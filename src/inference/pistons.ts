@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
 import type { ConnectionTable } from '../connections.ts';
-import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, rigidGroups, type WorldCylinder } from './shared.ts';
+import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, LOOSE_ALIGN_TOLERANCE, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A shock absorber in two parts: its rod slides in its cylinder along their shared axis, and
 // may turn in it (a strut that is also a kingpin; pins at both its ends keep a rod from spinning
@@ -13,9 +13,27 @@ import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, rigidGr
 // as what it's fixed to is moved, between its end stops, rod fully in and fully out, which the
 // cylinder's part data gives (see ConnectionTable.shocks). A rod is in its cylinder when its
 // origin lies on the cylinder's axis, the rod placed the same way round, within those stops.
+// On the axis is within ALIGN_TOLERANCE of it. A rod and a cylinder that have no other so near get a
+// second chance within LOOSE_ALIGN_TOLERANCE, as loose parts have (see looseFits): two of the 42125's
+// are built 1.002 LDU off, two of the 8466's 1.017, and each came apart into two loose parts. The
+// nearer bound keeps a pin from catching two holes side by side; a rod fits only its own cylinder.
 export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, nameOf: (name: string) => string): Connection[] {
   const result: Connection[] = [];
   const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  // The rods and cylinders with a partner on their axis.
+  const partnered = new Set<number>();
+  parts.forEach((cylinder, c) => {
+    for (const shock of table.shocks?.[nameOf(cylinder.name)] ?? []) {
+      const out = new Vector3(...shock.dir).transformDirection(cylinder.matrix).normalize();
+      parts.forEach((rod, r) => {
+        if (r === c || nameOf(rod.name) !== shock.rod || new Vector3(...shock.dir).transformDirection(rod.matrix).normalize().cross(out).length() > ANGLE_TOLERANCE) return;
+        const offset = at(r).sub(at(c));
+        const along = offset.dot(out);
+        if (offset.addScaledVector(out, -along).length() > ALIGN_TOLERANCE || along < shock.from - ALIGN_TOLERANCE || along > shock.to + ALIGN_TOLERANCE) return;
+        partnered.add(r).add(c);
+      });
+    }
+  });
   parts.forEach((cylinder, c) => {
     for (const shock of table.shocks?.[nameOf(cylinder.name)] ?? []) {
       const out = new Vector3(...shock.dir).transformDirection(cylinder.matrix).normalize();
@@ -25,7 +43,7 @@ export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, name
         if (new Vector3(...shock.dir).transformDirection(rod.matrix).normalize().cross(out).length() > ANGLE_TOLERANCE) return;
         const offset = at(r).sub(at(c));
         const along = offset.dot(out);
-        if (offset.addScaledVector(out, -along).length() > ALIGN_TOLERANCE) return;
+        if (offset.addScaledVector(out, -along).length() > (partnered.has(r) || partnered.has(c) ? ALIGN_TOLERANCE : LOOSE_ALIGN_TOLERANCE)) return;
         if (along < shock.from - ALIGN_TOLERANCE || along > shock.to + ALIGN_TOLERANCE) return;
         // Measured into the cylinder from the rod's origin: it may go in as far as `from`, out
         // as far as `to`, and ALIGN_TOLERANCE beyond either, the tolerance the rod is found in its
