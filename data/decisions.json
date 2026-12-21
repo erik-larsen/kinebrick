@@ -28,11 +28,11 @@
   },
   "waiting": [
     {
-      "id": "paused-drive-clone",
-      "kind": "Your word",
-      "title": "Paused for the drive clone: say \"resume\" when the machine is ready",
-      "what": "You said on 21 December at 11:15 Eastern: \"let's bring everything to a pause - need to clone this drive to a larger one\". Claude told the three working sessions (the solver owner, the worker, the train owner) to stop their runs, commit and push their branches, and write their state into the notes folder; the two local viewers (ports 5174 and 5183) and Claude's own timer are stopped. The viewer links on this page do not work until the viewers run again. Preview is pushed at 582da4d9d (decision 756) and its folder is clean. Nothing starts again until you say so. After the clone, say \"resume\": Claude starts the viewers, checks that the folders and the parts libraries are whole, and gives the sessions their work back in this order: the worker's last pushes, the solver owner's proof of the spring row in the viewer, the worker's proof of the row-change mend, then the next gate (a full one) with the dynamics branches and about ten mends.",
-      "reply": "resume",
+      "id": "fable-use-28-percent",
+      "kind": "Your choice",
+      "title": "Fable use is at 28% after one morning: move the worker to Opus 5.5?",
+      "what": "The week began on Monday 21 December at 07:00 Eastern with Fable at 2%. At 15:18, after about four and a half hours of work (the pause for the drive clone lies between), it stands at 28% for Fable and 18% for all models. Three sessions draw on Fable: the orchestrator, the solver owner and the worker; the train owner is on Opus 5.5 and does not. At the morning's rate the line of 90%, where no new task starts by your rule, comes on Tuesday. The morning was unusually dense (three dynamics stages built, a gate closed, about ten mends), and Claude has told every session to send one report per finished task from now on, which lowers the orchestrator's share. Claude's recommendation: move the worker to Opus 5.5, as your rule of 10 November first had it; its work now is tests, pushes, lists, scans and viewer proofs. The solver owner stays on Fable for the dynamics design, and the orchestrator stays on Fable. Without a change, the Fable sessions stop at 90% some time on Tuesday or Wednesday and the train owner alone goes on until the reset on Monday 28 December.",
+      "reply": "Move the worker to Opus",
       "since": "2026-12-21"
     },
     {
@@ -1841,6 +1841,10 @@
       "date": "2026-12-21",
       "n": "756",
       "what": "Gate of 21 December: five branches merged into preview after the check of all 186 sets, a sweep of 31 sets, Play rows and locomotion of ten sets and the menu test of all 75 models. 789 of 1,227 functions work where 791: the two that left are true findings of the new rule that a drive stopped by a collision does not work (the 42099's function 3, the 41999's function 1). No other function, Play row, locomotion way or menu row is lost. Green stays at 49 sets, 52 models. The 8258 stays off the menu: its lower boom row has a worst second of 8 frames on a quiet machine."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "\"let's bring everything to a pause - need to clone this drive to a larger one\" and, four hours later, \"Resume\": at 11:16 every session stopped its runs, committed, pushed and wrote its state; the viewers and Claude's timer were stopped; you cloned the drive. At 15:18, on the new drive (3.7 TB), the repository, the parts library, the model files and the notes were whole; the temporary working folders that a restart clears were gone, with nothing lost; both viewers run again and the three sessions have their work back."
     }
   ]
 }
