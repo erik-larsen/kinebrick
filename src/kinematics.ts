@@ -2233,6 +2233,16 @@ export class Kinematics {
     return this.frameGrounds.get(this.frameOf[body]) ?? this.groundY;
   }
 
+  // Whether every tyre the model stands on is still at the ground, to within `by` LDU, as the model is
+  // posed: a tyre raised off it (the 851's harrow, on its hitch) still counts as standing, and the first
+  // step after would tip the whole model to bring it down again.
+  standsOnItsTyres(by: number): boolean {
+    return this.contactTreads.every((i) => {
+      const p = this.contactPoint(i);
+      return !p || Math.abs(p.y - this.contactHeights[i]) <= by;
+    });
+  }
+
   // Whether the frame is kept still (the model has no tyres on the ground).
   frameFixed(): boolean {
     return this.fixedBody >= 0;
