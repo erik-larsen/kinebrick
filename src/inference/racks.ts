@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { Kinematics, nullSpace } from '../kinematics.ts';
 import type { Connection, Mechanism } from '../mechanism.ts';
 import { findGears, rackMesh } from './gears.ts';
-import { findLooseParts, type WorldCylinder } from './shared.ts';
+import { axialOverlap, AXIS_TOLERANCE, axleStops, findLooseParts, type WorldCylinder } from './shared.ts';
 
 // Racks that need guiding: a rack that can still move with its gear held still, held by
 // nothing that sets its path but the gear (a steering rack on tie rods, which in the real
@@ -60,6 +60,73 @@ export function guidedRacks(count: number, cyls: WorldCylinder[], connections: C
     }
   }
   return guided;
+}
+
+// A rack that hangs on an axle along its own length slides along that axle as well as turning on it
+// (the 8466 4x4 Off-Roader's steering rack 6592, whose axle lies in two frame parts and whose ends
+// push the front hubs' links): its gear drives it along its teeth, which a joint that only turns
+// would lock. Only where nothing else sets its path: its body is joined to the rest by turning on
+// that one line, against one other body that isn't the gear's, and otherwise only by balls to links
+// of other bodies. Turns those connections into slides that turn, with the room there is on the axle
+// between its neighbours as their travel (as slidingOnAxles does for a part a linkage works), but
+// not held at rest as those are: the gear holds the rack.
+export function racksOnAxles(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): void {
+  if (!cyls.some((c) => c.face)) return;
+  const TOUCH = 0.5; // LDU: parts along an axle this close touch
+  const gears = findGears(cyls, bodyOf);
+  for (const rack of gears) {
+    if (!rack.face || rack.body === 0) continue;
+    const meshed = gears.filter((g) => !g.face && g.body !== rack.body && rackMesh(g, rack));
+    if (!meshed.length) continue;
+    const own = connections.filter((c) => (bodyOf[c.male] === rack.body) !== (bodyOf[c.female] === rack.body));
+    const otherOf = (c: Connection) => bodyOf[bodyOf[c.male] === rack.body ? c.female : c.male];
+    const [balls, held] = [own.filter((c) => c.kind === 'ball'), own.filter((c) => c.kind !== 'ball')];
+    if (!held.length) continue;
+    const carrier = otherOf(held[0]);
+    const offLine = (p: Vector3) => new Vector3().subVectors(p, held[0].from).cross(rack.axis).length();
+    const onLine = (c: Connection) => c.kind === 'revolute' && !c.stiff && roles[c.male] === 'axle' && otherOf(c) === carrier && new Vector3().subVectors(c.to, c.from).normalize().cross(rack.axis).length() < 0.01 && offLine(c.from) < AXIS_TOLERANCE;
+    if (!held.every(onLine) || balls.some((c) => otherOf(c) === carrier) || meshed.some((g) => g.body === carrier)) continue;
+    // The room along the rack's axis, the way its body may slide against the carrier: each hole, on
+    // its axle, between its neighbours on it that go with the axle, its stops and its ends.
+    let [back, on] = [Infinity, Infinity];
+    for (const c of held) {
+      const axle = cyls.find((a) => a.part === c.male && a.gender === 'M' && a.dir.clone().cross(rack.axis).length() < 0.01 && offLine(a.start) < AXIS_TOLERANCE);
+      if (!axle) {
+        back = on = 0;
+        break;
+      }
+      const at = (p: Vector3) => new Vector3().subVectors(p, axle.start).dot(axle.dir);
+      // Where each part round the axle lies along it; the hole's part, over all its own holes there.
+      const spans = cyls.flatMap((o) => {
+        const overlap = o.part === axle.part ? null : axialOverlap(axle, o);
+        return overlap ? [{ part: o.part, ends: [at(overlap.from), at(overlap.to)].sort((x, y) => x - y) }] : [];
+      });
+      const hole = [at(c.from), at(c.to), ...spans.filter((s) => s.part === c.female).flatMap((s) => s.ends)];
+      const [lo, hi] = [Math.min(...hole), Math.max(...hole)];
+      let [below, above] = [lo, axle.secs.reduce((sum, s) => sum + s.length, 0) - hi];
+      const block = (a: number, b: number) => {
+        if (b <= lo + TOUCH) below = Math.min(below, Math.max(0, lo - b));
+        else if (a >= hi - TOUCH) above = Math.min(above, Math.max(0, a - hi));
+        else [below, above] = [0, 0]; // something else round the axle in the hole's way
+      };
+      for (const s of spans) if (bodyOf[s.part] !== bodyOf[c.female]) block(s.ends[0], s.ends[1]);
+      for (const [a, b] of axleStops(axle)) block(a, b);
+      // The hole's room along the axle is the axle's the other way; and along the rack's axis.
+      const forHole = axle.dir.dot(rack.axis) > 0 ? [below, above] : [above, below];
+      const room = bodyOf[c.female] === rack.body ? forHole : [forHole[1], forHole[0]];
+      [back, on] = [Math.min(back, room[0]), Math.min(on, room[1])];
+    }
+    if (back + on < TOUCH) continue;
+    held.forEach((c, i) => {
+      c.kind = 'slide';
+      c.turns = true;
+      if (i > 0) return; // one line, one joint: its travel once (see findJoints)
+      // How far the male may slide against the female, along from -> to.
+      const male: [number, number] = bodyOf[c.male] === rack.body ? [-back, on] : [-on, back];
+      const way = new Vector3().subVectors(c.to, c.from).dot(rack.axis) > 0;
+      c.extents = { male: [0, 0], female: way ? male : [-male[1], -male[0]], overlap: 0 };
+    });
+  }
 }
 
 // Of the racks guidedRacks gave a slide (loose then, or named in `guide`, see racksToGuide) and that are
