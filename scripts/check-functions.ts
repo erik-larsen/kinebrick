@@ -271,7 +271,7 @@ interface Checked {
   stop?: (Halt | null)[][]; // for each control, each way: what stopped it short of its reach, if anything did
   pushed?: boolean[]; // for each control: whether it was worked by a push, as the viewer would, not a turn (see isPushed)
   springs?: Record<string, number>; // a spring row (see checkSpring): for each shock absorber in `moves`, the share of its travel it went from rest
-  hung?: { drop: number; settled: number; tilt: number; tiltAt: number; unsettled: number; carried: number }; // a hangs row (see checkHangs): how far the hanging parts' centre of weight came down as released (LDU) and in how many steps, the most any named part tilted from its place of rest (degrees) and at which of the control's steps, how many steps were not at rest after their settling, and the most what carries them turned (degrees)
+  hung?: { drop: number; settled: number; tilt: number; tiltAt: number; unsettled: number; carried: number; stop?: boolean[] }; // a hangs row (see checkHangs): how far the hanging parts' centre of weight came down as released (LDU) and in how many steps, the most any named part tilted from its place of rest (degrees) and at which of the control's steps, how many steps were not at rest after their settling, the most what carries them turned (degrees), and which ways ended at a stop
   settled?: number; // a spring row: the steps of settling (1/30 s each) until every spring was at rest, or SETTLE_STEPS where one was not
   movedBy?: string[][]; // for a function with several controls not worked together: for each control, the parts in `moves` it moved
   collisionStops?: [number, number, number, number, number, number][]; // with --stops: for each way a collision would have stopped, its control (by place), way (1 or -1), the two parts that met, how far the control had turned then, and how far in all (see stopsReport)
@@ -1516,6 +1516,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // BACK of the reference; partly where the control goes but the tilt leaves HANG_TILT (hang-tilts),
   // a settling doesn't end at rest (hang-unsettled), or it doesn't come back (hang-not-back); no where
   // the named parts can't move under their weight (hang-rigid) or the control doesn't move.
+  // Not for a hook on a string (the orchestrator's ruling of 2026-12-21): the string's own rule hangs
+  // it plumb under its pulley, and with every other body held its weight has no motion (hang-rigid).
+  // The 855's function 8, the 8270's 8, the 42064's 8 and the 8854's 11 keep their present rule and
+  // get no hangs field. Nor for a part that meets a contact as it is carried: a hanging part that
+  // meets one tilts with it (the 42023's tailgate, resting against the body late in the tip, 10
+  // degrees). A function is listed by hangs only where the booklet shows it hanging clear over the
+  // whole travel.
   const checkHangs = (fn: Fn): Checked => {
     const t0 = Date.now();
     const seconds = () => round((Date.now() - t0) / 1000);
@@ -1569,6 +1576,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let unsettled = 0;
     let steps = 0;
     const turned: [number, number] = [0, 0];
+    const atStop = [false, false];
     const forced = new Set<string>();
     for (const [w, way] of [[0, 1], [1, -1]] as const) {
       kin.restore(reference);
@@ -1582,10 +1590,17 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       };
       stopping = collide ? collisionsNow() : null;
       stoppedBy = null;
+      // A way that ends at a stop (a joint's end, a collision: mayGo said no) has gone far enough, as
+      // elsewhere in the check (the orchestrator's ruling of 2026-12-21: the 42031's boom at its end
+      // 0.25 rad up).
+      let stopped = false;
       const stepWay = (sign: number, until: () => boolean) => {
         hold();
         while (!until()) {
+          limitBy = null;
+          stoppedBy = null;
           const x = kin.turnJoint(link.joint, sign * HANG_STEP, mayGo);
+          if (Math.abs(x) < HANG_STEP - 1e-9 && (limitBy || stoppedBy || kin.atLimit())) stopped = true;
           if (Math.abs(x) < 1e-9) break;
           kin.letGoAfterDrag();
           const s = settle(HANG_SETTLE);
@@ -1604,6 +1619,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         return gone >= HANG_MOST - 1e-9 || (gone >= REACH - 1e-9 && carrierTurn() >= HANG_CARRIER);
       });
       turned[w] = round(kin.jointAngles[link.joint] - startAngle);
+      if (stopped) atStop[w] = true;
+      stopped = false;
       stepWay(-way, () => Math.sign(kin.jointAngles[link.joint] - startAngle) !== way || Math.abs(kin.jointAngles[link.joint] - startAngle) < 1e-9);
     }
     const most = furthest(refPoses);
@@ -1614,8 +1631,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     use(asLoaded);
     kin.reset();
     const goes = turned.some((t) => Math.abs(t) > 1e-6);
-    const reach = turned.every((t) => Math.abs(t) >= REACH - 1e-6);
-    if (!reach) why.push(`the control turned ${turned.join(' and ')} of ${REACH} each way`);
+    const reach = turned.every((t, w) => Math.abs(t) >= REACH - 1e-6 || atStop[w]);
+    if (!reach) why.push(`the control turned ${turned.join(' and ')} of ${REACH} each way, and not to a stop`);
     if (tilt > HANG_TILT) why.push(`a hanging part tilted ${round(tilt)} degrees, at the control's step ${tiltAt}`);
     if (unsettled) why.push(`${unsettled} of the control's ${steps} steps left the hanging parts not at rest after ${HANG_SETTLE} settling steps`);
     if (forced.size) why.push(`${[...forced].join(', ')} moved, which should stay`);
@@ -1628,7 +1645,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return {
       result,
       turned: [turned],
-      hung: { drop: round(released.drop), settled: released.steps, tilt: round(tilt), tiltAt, unsettled, carried: round(carried) },
+      hung: { drop: round(released.drop), settled: released.steps, tilt: round(tilt), tiltAt, unsettled, carried: round(carried), ...(atStop.some(Boolean) ? { stop: atStop } : {}) },
       back: [[[round(most.ldu), round(most.degrees)]]],
       ...(forced.size ? { wrong: [...forced] } : {}),
       ...(why.length ? { why } : {}),
