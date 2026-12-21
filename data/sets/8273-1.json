@@ -227,15 +227,14 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "f841ed97d",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 21,
+    "date": "2026-12-21",
+    "seconds": 24,
     "counts": {
       "works": 6,
       "no": 1,
-      "partly": 3,
-      "not checked": 1,
+      "partly": 4,
       "skipped": 1
     },
     "loose": [
@@ -329,7 +328,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.2
       },
       {
         "result": "no",
@@ -411,7 +410,7 @@
             null
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.5
       },
       {
         "result": "partly",
@@ -476,7 +475,7 @@
             ]
           ],
           "onPlay": 6,
-          "seconds": 4.7
+          "seconds": 4.2
         }
       },
       {
@@ -547,7 +546,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p212 48168",
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -601,11 +600,40 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.9
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "partly",
+        "hold": {
+          "reason": "The fork hangs level as the jib folds by the hangs rule in the check (decision 424, stage 2 of dynamics: settled under its weight after each step), but the viewer does not yet settle hanging parts under their weight (the Weight tick is not built), so a drag there carries the fork round with the jib. Held from the viewer's count until the viewer part of stage 2 is built.",
+          "date": "2026-12-21"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              4.2,
+              -4.2
+            ]
+          ],
+          "hung": {
+            "drop": 0.11,
+            "settled": 8,
+            "tilt": 0.1,
+            "tiltAt": 1,
+            "unsettled": 0,
+            "carried": 30.08
+          },
+          "back": [
+            [
+              [
+                0.22,
+                0
+              ]
+            ]
+          ],
+          "seconds": 5.6
+        }
       },
       {
         "result": "works",
@@ -750,7 +778,7 @@
               0
             ]
           ],
-          "seconds": 0.8
+          "seconds": 0.7
         }
       },
       {
@@ -995,20 +1023,20 @@
           [],
           []
         ],
-        "seconds": 8.2
+        "seconds": 7.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 897,
+    "peak": 919,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "23ccf8bd8215c02a1c23e7a9a638c2fe47883dbfdd4eaf2bb348f3dedbbd597f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "19bc70414b1843c44136036d5f23e6cf5cad21178a9936c0028b334ca1401372",
+      "holds": "bf86c507759fc150ea921b7c1376666d4dfa972cd02170cbe45ebf0219266337",
       "plan": "one",
-      "readings": "eb8b587d163fcc507b434b12f4c25f69cc81bd721d71705f7ca6a641892b0f75"
+      "readings": "3903b7a87244f909ae3844ba23e27022f1d9e62ec7a53a403f4933aa96304e2a"
     }
   }
 }
