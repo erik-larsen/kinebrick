@@ -111,7 +111,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Swing arm suspension](swing-arm.md) | 16 | 1988 |  | 1 | 6 | 1 | 5 | 3 | 13 works, 2 partly, 1 no |
 | [Trailing arm suspension](trailing-arm.md) | 1 | 1981 |  | 1 |  |  |  |  | 1 works |
 | [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 18 works, 6 partly, 2 no, 1 skipped |
-| [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 3 works, 1 no |
+| [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 3 works, 1 partly |
 | [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 2 works, 1 partly, 3 no, 2 skipped |
 | [Oscillating chassis suspension](oscillating-chassis.md) | 2 | 2019 |  |  |  |  | 1 | 1 | 1 works, 1 not checked |
 | [Sprung live axle suspension](sprung-axle.md) | 6 | 2011 |  |  |  |  | 4 | 2 | 2 works, 2 no, 2 skipped |
@@ -194,7 +194,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Ratchet](ratchet.md) | 7 | 1978 | 1 | 1 | 2 | 2 | 1 |  | 7 skipped |
 | [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 1 works, 1 partly, 4 skipped |
 | [Catch](catch.md) | 14 | 1998 |  |  | 2 | 2 | 8 | 2 | 8 works, 2 partly, 5 no, 4 skipped |
-| [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 12 works, 17 partly, 1 no, 31 skipped |
+| [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 12 works, 16 partly, 2 no, 31 skipped |
 
 ### Simple motions
 
@@ -211,8 +211,8 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Rigid](rigid.md) | 20 | 1977 | 3 | 4 | 8 | 1 | 2 | 2 | 11 works, 7 no, 1 skipped, 1 not checked |
-| [For show](for-show.md) | 36 | 1977 | 2 |  | 2 | 9 | 19 | 4 | 26 works, 2 no, 1 skipped, 7 not checked |
-| [Driven detail](driven-detail.md) | 4 | 1986 |  | 1 |  |  | 2 | 1 | 3 works, 1 partly |
+| [For show](for-show.md) | 37 | 1977 | 2 |  | 2 | 9 | 20 | 4 | 27 works, 2 no, 1 skipped, 7 not checked |
+| [Driven detail](driven-detail.md) | 3 | 1986 |  | 1 |  |  | 1 | 1 | 3 works |
 | [Accessory](accessory.md) | 12 | 2000 |  |  |  | 2 | 8 | 2 | 1 works, 2 partly, 1 skipped, 8 not checked |
 | [Removable part](removable.md) | 3 | 2017 |  |  |  |  | 2 | 1 | 2 skipped, 1 not checked |
 | [Lights and electrics](lights.md) | 2 | 2013 |  |  |  |  | 2 |  | 2 skipped |
