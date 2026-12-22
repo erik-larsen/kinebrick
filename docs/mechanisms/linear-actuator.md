@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1) and [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 31 works, 17 partly, 1 no.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 32 works, 16 partly, 1 no.
 
 ## By decade
 
@@ -150,7 +150,7 @@ Each detail by the set it first appears in.
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
 - *outriggers:* The motor lowers and raises the four outriggers: with the red lever on the superstructure set to the chassis functions, the lever on the chassis side away from the cab picks up or down, and the drive goes down through the turntable to the chassis gearbox, which turns a small linear actuator at each outrigger, swinging its leg out and down onto its foot pad, or back up. (works)
-- *boom:* The motor raises and lowers the boom: with the red lever on the superstructure set to the boom functions, the knob in the gate on top of the superstructure is moved into the luffing column and pushed fore or aft for up or down, and two big linear actuators push the boom up or let it down. (partly)
+- *boom:* The motor raises and lowers the boom: with the red lever on the superstructure set to the boom functions, the knob in the gate on top of the superstructure is moved into the luffing column and pushed fore or aft for up or down, and two big linear actuators push the boom up or let it down. (works)
 
 **2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
