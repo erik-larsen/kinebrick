@@ -568,6 +568,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-2) | gear-on-the-worm-half-bush-2 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 25 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8416-1](#8416-1-crank-connector-axle-right) | crank-connector-axle-right | moves `4519.dat` (in `8416 - Car.ldr`) to 40 0 220 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [8416-1](#8416-1-crank-connector-axle-left) | crank-connector-axle-left | moves `4519.dat` (in `8416 - Car.ldr`) to -40 0 220 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -2383,6 +2385,34 @@ In `8285 - chassis3.ldr` (p613 32123b), the line
 ```
 
 is read with its part at 25 40 20.
+
+### 8416-1: crank-connector-axle-right
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+One of the two 3 long axles that hold the crank's connector p404 (32034) at the back (book 1, step 19 on page 15, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4280297.pdf#page=15, where both are pushed in from the sides; step 20 on page 16, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4280297.pdf#page=16, shows their ends flush with the cross blocks). As drawn it ends 0.5 LDU short of the connector and stands out 20 LDU past the cross block p337, so nothing holds the connector, which turns with the crank and strikes the axle after 0.17 radians. One stud further in it fills the connector's axle hole, the round hole of the angled beam p332 (32009) and the cross block, and ends flush, as the twin axle p327 does 40 LDU along (connector p328).
+
+In `8416 - Car.ldr` (p410 4519), the line
+
+```
+1 71 60 0 220 1 0 0 0 1 0 0 0 1 4519.dat
+```
+
+is read with its part at 40 0 220.
+
+### 8416-1: crank-connector-axle-left
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The other axle of the same connector p404: see crank-connector-axle-right. As drawn it ends 0.5 LDU short of the connector and stands out 20 LDU past the cross block p338; one stud further in it fills the connector's other axle hole, the round hole of the angled beam p320 (32009) and the cross block, and ends flush, as the twin axle p326 does.
+
+In `8416 - Car.ldr` (p411 4519), the line
+
+```
+1 71 -60 0 220 1 0 0 0 1 0 0 0 1 4519.dat
+```
+
+is read with its part at -40 0 220.
 
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
