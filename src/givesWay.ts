@@ -38,11 +38,15 @@ const LONGEST = 2000;
 // - The way back: the parts go back the way they came. Pushed over the top of what it met, a part hangs
 //   on its other side, and coming back the drag would push it round the wrong way (the 8848's lever,
 //   0.76 rad out when the drag was back where it began).
-export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: number, from: number): boolean {
+//
+// Nothing gives way with `gives` false: a turn first tries what it had before this rule, the holds of
+// free parts let go (see turnJointGivingWay), so that a part only held too fast is not pushed aside (the
+// 956's gear lever, met by its own engine where it was held on the shaft it hangs on).
+export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: number, from: number, gives = true): boolean {
   if (!kin.hangingParts().size) return allowed();
   const at = kin.jointAngles[dragged] ?? 0;
   if (kin.aside.way.length && kin.aside.dragged === dragged && goneBack(kin, allowed, at)) return true;
-  const stands = allowed() ? comeBack(kin, allowed) : giveWay(kin, allowed, dragged);
+  const stands = allowed() ? comeBack(kin, allowed) : gives && giveWay(kin, allowed, dragged);
   if (stands) {
     note(kin, dragged, from, at);
     kin.stood = kin.jointAngles.slice();
@@ -116,6 +120,8 @@ const TOGETHER = 4;
 function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave: number[] = []): boolean {
   const met = kin.met?.();
   if (!met || gave.length === TOGETHER) return false;
+  // A pawl on a pin wheel's lobe is what steps the wheel (see pawlStrike in steps.ts): the pull ends there.
+  if (met.some((part) => (kin.mech.pinWheels ?? []).some((w) => w.lobeBodies.includes(kin.mech.bodyOf[part])))) return false;
   const was = kin.aside.turns;
   for (const part of met) {
     const body = kin.mech.bodyOf[part];

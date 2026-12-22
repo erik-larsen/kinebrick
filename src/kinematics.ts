@@ -5461,9 +5461,9 @@ export class Kinematics {
   // the truck at a dead point.)
   private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
-    // What only hangs gives way before the step is refused (see mayStand).
+    let everRefused = false;
     const from = this.jointAngles[joint];
-    const asked = allowed ? () => (mayStand(this, allowed, joint, from) ? true : ((refused = true), false)) : undefined;
+    const asked = allowed ? () => (mayStand(this, allowed, joint, from, false) ? true : ((refused = everRefused = true), false)) : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
     while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
       // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
@@ -5566,6 +5566,10 @@ export class Kinematics {
       if (stopped) this.stopsGivenWay++;
     }
     this.takeAgainLoosened(joint, asked, maxStep);
+    // Still stopped by what it meets: what only hangs gives way there (see mayStand).
+    if (allowed && everRefused && Math.sign(angle) * (angle - turned) > 1e-12 && this.hangingParts().size) {
+      turned += this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
+    }
     return turned;
   }
 
