@@ -5,6 +5,7 @@
 import { Vector3 } from 'three';
 import type { Kinematics, Slip } from '../kinematics.ts';
 import { BodyRow } from '../linalg.ts';
+import type { Joint } from '../mechanism.ts';
 
 export { BodyRow };
 
@@ -37,6 +38,12 @@ export const UP = new Vector3(0, -1, 0);
 
 export function axisOf(from: Vector3, to: Vector3): Vector3 {
   return new Vector3().subVectors(to, from).normalize();
+}
+
+// The point of a joint's bodyB, as built, that the joint holds to its `from` on bodyA: the same
+// point, but for a joint made where two bodies met later (see Joint.onB in mechanism.ts).
+export function pointOnB(joint: Joint): Vector3 {
+  return joint.onB ?? joint.from;
 }
 
 // Two directions at right angles to `d` and to each other.
