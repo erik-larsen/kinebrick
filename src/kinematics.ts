@@ -546,6 +546,7 @@ interface SearchInputs {
   rest: string;
   drag: Drag;
   ws: object | null;
+  searched: Set<number> | null; // the set's columns searched: wide or narrow (see searchNarrow)
 }
 
 // A drag's state: what it holds still and what it has found out, made when the drag starts
@@ -596,8 +597,9 @@ interface NarrowSearch {
   columns: Set<number>;
   push: { steps: number; next: number } | null;
   aim: { steps: number; next: number } | null;
+  aimJoint: number; // the joint the aim's count is for
 }
-const narrowSearch = (ws: { w: Set<number>; ring: Set<number> }): NarrowSearch => ({ columns: new Set([...ws.w, ...ws.ring]), push: { steps: 0, next: 1 }, aim: { steps: 0, next: 1 } });
+const narrowSearch = (ws: { w: Set<number>; ring: Set<number> }): NarrowSearch => ({ columns: new Set([...ws.w, ...ws.ring]), push: { steps: 0, next: 1 }, aim: { steps: 0, next: 1 }, aimJoint: -1 });
 
 export class Kinematics {
   // Each body's pose: from its starting position (model coordinates) to where it is now.
@@ -6861,24 +6863,33 @@ export class Kinematics {
   // jointMotionForAim) is searched so too, with a count of its own. A kept set (see keptSets) keeps both.
   private searchNarrow(what: 'push' | 'aim', search: () => number[] | null): number[] | null {
     const ws = this.wsActive ? this.ws : null;
-    const asked = ws?.narrow?.[what];
-    if (!ws?.narrow || !asked || !ws.search) return search();
-    const { search: wide, narrow } = ws;
-    const onNarrow = () => {
-      ws.search = narrow.columns;
+    if (!ws?.narrow || !ws.search) return search();
+    return this.askNarrow(ws.narrow, what, () => this.onNarrow(ws, search), search);
+  }
+
+  // A search on the working set's narrow columns.
+  private onNarrow(ws: NonNullable<Kinematics['ws']>, search: () => number[] | null): number[] | null {
+    const wide = ws.search;
+    ws.search = ws.narrow!.columns;
+    this.basisSearch = null;
+    try {
+      return search();
+    } finally {
+      ws.search = wide;
       this.basisSearch = null;
-      try {
-        return search();
-      } finally {
-        ws.search = wide;
-        this.basisSearch = null;
-      }
-    };
+    }
+  }
+
+  // The narrow search's motion, or the wide one's: where it is due to be compared, where the two differed
+  // before, or where the narrow one finds none.
+  private askNarrow(narrow: NarrowSearch, what: 'push' | 'aim', onNarrow: () => number[] | null, onWide: () => number[] | null): number[] | null {
+    const asked = narrow[what];
+    if (!asked) return onWide();
     asked.steps++;
-    if (asked.steps < asked.next) return onNarrow();
+    if (asked.steps < asked.next) return onNarrow() ?? onWide();
     asked.next *= 2;
     const small = onNarrow();
-    const motion = search();
+    const motion = onWide();
     const most = motion ? Math.max(...motion.map(Math.abs)) : 0;
     if (!motion || !small || motion.some((x, i) => Math.abs(x - small[i]) > 1e-6 * most)) narrow[what] = null;
     return motion;
@@ -6907,8 +6918,15 @@ export class Kinematics {
     let motion: number[] | null = null;
     try {
       motion = this.searchNarrow('push', () => this.nearOrigin((toModel) => {
-        const basis = this.treeBasis();
-        const [usual, suspension] = this.freeMotionsApart();
+        // The aim's search of the same joint, just before, worked out the same free motions (see lastSearch).
+        const inputs = this.options.reuseSearch ? this.searchInputs(joint, false) : null;
+        const last = inputs && !this.options.reuseSearchCheck && this.lastSearch && Kinematics.sameInputs(this.lastSearch.on, inputs) ? this.lastSearch : null;
+        if (last) {
+          [this.scrubNeeded, this.leastScrub, this.slipRows] = last.scrub;
+          Kinematics.searchShared.pushed++;
+        }
+        const basis = last ? last.basis : this.treeBasis();
+        const [usual, suspension] = last ? [last.usual, last.suspension] : this.freeMotionsApart();
         const { turning, rateOf, size } = this.measures(joint, basis);
         // How fast the point goes: three rows, one for each way.
         const here = grab.clone().applyMatrix4(this.poses[body]);
@@ -7131,12 +7149,23 @@ export class Kinematics {
 
   // A joint's exact motion, worked on the drag's working set for that joint where it has a confirmed
   // one it may use (Options.wsPush), else in full: a push's aim at each step (see wayOnJoint in
-  // push.ts), which in full was a fifth to a quarter of a pushed control's check.
+  // push.ts), which in full was a fifth to a quarter of a pushed control's check. A push may be aimed
+  // by another joint than the one it turns (the 8110's front axle, by the pivot it swings about):
+  // that too goes on a push's set, on its narrow columns, compared with the search in full, as the
+  // set wasn't made for that joint (see searchNarrow).
   jointMotionForAim(joint: number): number[] | null {
     const ws = this.ws;
-    const usable = this.options.wsPush && this.options.workingSet && ws !== null && ws.drag === this.drag && ws.joint === joint && ws.confirmed && !this.wsExcluded(ws);
+    const confirmed = this.options.wsPush && this.options.workingSet && ws !== null && ws.drag === this.drag && ws.confirmed && !this.wsExcluded(ws);
+    const usable = confirmed && ws.joint === joint;
     this.stepping++;
     try {
+      if (confirmed && !usable && ws.narrow && ws.search) {
+        const { narrow } = ws;
+        if (narrow.aimJoint !== joint) [narrow.aimJoint, narrow.aim] = [joint, { steps: 0, next: 1 }];
+        const search = () => this.jointMotion(joint, false);
+        return this.askNarrow(narrow, 'aim', () => this.onSet(() => this.onNarrow(ws, search)), search);
+      }
+      if (usable && ws.narrow && ws.narrow.aimJoint !== joint) [ws.narrow.aimJoint, ws.narrow.aim] = [joint, { steps: 0, next: 1 }];
       return usable ? this.onSet(() => this.searchNarrow('aim', () => this.jointMotion(joint, false))) : this.jointMotion(joint, false);
     } finally {
       this.stepping--;
@@ -7416,8 +7445,8 @@ export class Kinematics {
   // The same, summed over every Kinematics (a function check reads the model afresh, with a new one),
   // reset by whoever reads it (see check-functions.ts, with KINEBRICK_REUSE_SEARCH=check).
   // `played`: the searches reused, or compared, across a change of `play` alone (decision 642, D), and
-  // of those, how many differ in a bit.
-  static searchShared = { reused: 0, worked: 0, differ: 0, played: 0, playedDiffer: 0 };
+  // of those, how many differ in a bit. `pushed`: the push steps that took their aim's free motions.
+  static searchShared = { reused: 0, worked: 0, differ: 0, played: 0, playedDiffer: 0, pushed: 0 };
 
   // What a search for joint's motion depends on besides the mechanism: the state (where every body
   // is, and the tyres' travel and scrub; see snapshot), the drag's holds and what it has found, the slides held at their ends and by their air (see airHeld: without them, a search made with the air held was taken again with it let go, and airWhy found nothing), the tyres on the ground, the
@@ -7433,11 +7462,12 @@ export class Kinematics {
       rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
+      searched: this.wsActive && this.ws ? this.ws.search : null,
     };
   }
 
   private static sameInputs(a: SearchInputs, b: SearchInputs): boolean {
-    if (a.drag !== b.drag || a.ws !== b.ws || a.rest !== b.rest || a.angles.length !== b.angles.length || a.poses.length !== b.poses.length) return false;
+    if (a.drag !== b.drag || a.ws !== b.ws || a.searched !== b.searched || a.rest !== b.rest || a.angles.length !== b.angles.length || a.poses.length !== b.poses.length) return false;
     for (let i = 0; i < a.angles.length; i++) if (!Object.is(a.angles[i], b.angles[i])) return false;
     for (let i = 0; i < a.poses.length; i++) if (!Object.is(a.poses[i], b.poses[i])) return false;
     return true;
