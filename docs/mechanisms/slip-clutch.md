@@ -4,7 +4,7 @@ A clutch gear or band slips when the part it drives can go no further, at the en
 
 First appears in 1989, in [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set): The rubber bands slip when the wheels are held, so the motor can't stall.
 
-Used in 10 of the 186 surveyed sets, by 14 functions. Kinebrick: 6 works, 4 partly, 4 skipped.
+Used in 10 of the 186 surveyed sets, by 14 functions. Kinebrick: 7 works, 3 partly, 4 skipped.
 
 ## By decade
 
@@ -55,7 +55,7 @@ Each detail by the set it first appears in.
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
-- The motor winds the winch, raising or lowering the hook: with the red lever on the boom side and the gate knob in the winch column, pushed fore or aft, the drum on top of the superstructure turns through a slipping clutch gear, and the hook block rises or falls on its rope over the boom tip's pulleys. (partly)
+- The motor winds the winch, raising or lowering the hook: with the red lever on the boom side and the gate knob in the winch column, pushed fore or aft, the drum on top of the superstructure turns through a slipping clutch gear, and the hook block rises or falls on its rope over the boom tip's pulleys. (works)
 
 **2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1)**
 
