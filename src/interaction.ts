@@ -1376,13 +1376,21 @@ export function setUpInteraction(s: InteractionSetup) {
         wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         canTurn = s.kin.jointMotion(link.joint) !== null;
         s.kin.letGoAfterDrag();
+        // Held still by a worm only where it would move without the holds, turned with the same others:
+        // else it may be the tyres' scrub, raised below. Asked after the scrub was given up, and without
+        // the others, the 8258's V8 row said "a worm gear can only be turned from the worm" of its four
+        // wheels once the truck was steered.
+        if (!canTurn && wormLocked) {
+          if (togetherBodies.length) s.kin.turnTogether(body, togetherBodies);
+          wormLocked = s.kin.jointMotion(link.joint) !== null;
+          s.kin.letGoAfterDrag();
+        }
         return canTurn || wormLocked;
       },
       at.x,
       at.y,
     );
     if (!canTurn) {
-      wormLocked &&= s.kin.jointMotion(link.joint) !== null;
       // Held by the air in a cylinder: the valve frees it, never a friction pin.
       const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.jointMotion(link.joint) !== null);
       if (air.length) return `This part can't turn: ${airHeldWhy(air)}`;

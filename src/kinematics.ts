@@ -8300,7 +8300,15 @@ export class Kinematics {
           this.closingFollowers = new Set();
           for (const b of mountsHeld) this.drag.held.delete(b);
         }
+        // A hook on a string hangs plumb (see constraints/strings.ts), so tipping the whole model as one
+        // to settle it leaves the hook askew: it's hung straight again where that opens more than a step
+        // may leave open. Else the step was refused, and so was every one after it: the 8258's crane
+        // truck, steered 65 degrees or more at its knob, was rolled by none of its wheels (the first
+        // roll sets it down on its steered wheels, which left its hook 0.0013 LDU off or more). Not
+        // where the step left loops open before (on play).
+        const hung = this.mech.strings?.some((s) => s.hook) && !this.loopsOpen();
         this.settle();
+        if (hung && this.loopsOpen()) gap = this.closeLoops(keep);
         return gap;
       });
     } finally {

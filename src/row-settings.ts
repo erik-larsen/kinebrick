@@ -6,6 +6,27 @@
 // unless the new row's own first steps set that control. Everything the earlier row's motor moved
 // stays where it is. Reset (the button) still puts the whole model back.
 
+import type { Kinematics } from './kinematics.ts';
+
+// Wheels a row turns together (PanelRow.together) that stand on the ground: the body to turn in their
+// place, the drive of the differential between two of them, and how fast for each radian of the wheels
+// (see Kinematics.togetherAcross and casingRate). In a corner the differential then lets those two turn
+// as they must, and the others roll along on the ground. Turned all at one rate, the 8258's four rear
+// wheels could not turn at all once the row before had steered the truck. Null where no two of them
+// have a differential between them, or another of them is off the ground.
+export function driveOf(kin: Kinematics, wheels: number[]): { body: number; rate: number } | null {
+  const onGround = new Set(kin.contactTreads.map((i) => kin.mech.treads[i].body));
+  for (const [i, a] of wheels.entries()) {
+    for (const b of wheels.slice(i + 1)) {
+      if (wheels.some((w) => w !== a && w !== b && !onGround.has(w))) continue;
+      const body = kin.togetherAcross(a, [a, b]);
+      const rate = body === null ? null : kin.casingRate(a, b, body);
+      if (body !== null && rate !== null) return { body, rate };
+    }
+  }
+  return null;
+}
+
 // A first step done: its control, and whether it slid on its axle (else it was turned, or a
 // driving ring shifted).
 export type StepDone = { control: number; slide: boolean };
