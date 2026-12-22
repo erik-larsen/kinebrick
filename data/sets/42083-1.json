@@ -99,7 +99,21 @@
         "control": [
           "p3522 42083 - 37383p01",
           "p3519 42083 - 37383p01"
-        ]
+        ],
+        "moves": [
+          "p3525 42083 - 37383p01",
+          "p3516 42083 - 37383p01"
+        ],
+        "stays": [
+          "p218 62821",
+          "p1012 62821"
+        ],
+        "held": [
+          "p218 62821",
+          "p1012 62821"
+        ],
+        "lifted": true,
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); each axle's differential casing (p218 62821 and p1012 62821) is held: it is listed to stay and is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
         "does": "The speed key raises and lowers the rear wing: its long axle goes into a hole behind the left rear wheel, into the shaft under the wing, and turning the key swings the wing up on its arms or folds it down flat.",
@@ -196,10 +210,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "7f06ed197",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 516,
+    "date": "2026-12-22",
+    "seconds": 320,
     "counts": {
       "works": 6,
       "not back": 1,
@@ -343,8 +357,8 @@
             1.5
           ]
         ],
-        "seconds": 74.5,
-        "peak": 1718
+        "seconds": 54.8,
+        "peak": 1736
       },
       {
         "result": "works",
@@ -510,8 +524,8 @@
             0.06
           ]
         ],
-        "seconds": 57.9,
-        "peak": 1661
+        "seconds": 37,
+        "peak": 1756
       },
       {
         "result": "skipped"
@@ -592,8 +606,8 @@
             ]
           ]
         ],
-        "seconds": 52.2,
-        "peak": 3078
+        "seconds": 42.7,
+        "peak": 1573
       },
       {
         "result": "works",
@@ -608,8 +622,42 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p3525 42083 - 37383p01": [
+              1,
+              1.89e-14
+            ],
+            "p3516 42083 - 37383p01": [
+              0,
+              0
+            ],
+            "p218 62821": [
+              0,
+              6.05e-13
+            ],
+            "p1012 62821": [
+              0,
+              0
+            ]
+          },
+          {
+            "p3525 42083 - 37383p01": [
+              0,
+              0
+            ],
+            "p3516 42083 - 37383p01": [
+              1,
+              0
+            ],
+            "p218 62821": [
+              0,
+              0
+            ],
+            "p1012 62821": [
+              0,
+              6.91e-13
+            ]
+          }
         ],
         "back": [
           [
@@ -656,11 +704,15 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p3525 42083 - 37383p01"
+          ],
+          [
+            "p3516 42083 - 37383p01"
+          ]
         ],
-        "seconds": 84.6,
-        "peak": 1635
+        "seconds": 18.7,
+        "peak": 1929
       },
       {
         "result": "partly",
@@ -736,8 +788,8 @@
               0.05
             ]
           ],
-          "seconds": 4.6,
-          "peak": 1468
+          "seconds": 3,
+          "peak": 1416
         }
       },
       {
@@ -832,8 +884,8 @@
             0.08
           ]
         ],
-        "seconds": 14.8,
-        "peak": 1520
+        "seconds": 8.7,
+        "peak": 1629
       },
       {
         "result": "partly",
@@ -964,8 +1016,8 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 89.5,
-        "peak": 2019
+        "seconds": 65.7,
+        "peak": 1873
       },
       {
         "result": "no",
@@ -1064,8 +1116,8 @@
         ],
         "cause": "not-driven",
         "detail": "p3525 42083 - 37383p01",
-        "seconds": 62.6,
-        "peak": 1484
+        "seconds": 40.1,
+        "peak": 1610
       },
       {
         "result": "skipped"
@@ -1137,8 +1189,8 @@
             0.5
           ]
         ],
-        "seconds": 7.6,
-        "peak": 1337
+        "seconds": 4,
+        "peak": 1574
       }
     ],
     "replay": {
@@ -1146,7 +1198,7 @@
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
       "plan": "functions",
-      "readings": "597f145b06ee353ad5ab92a8e9d741c65e753a7e1fd3c28d8e52f61ec73b0e93"
+      "readings": "c6e587820aa4516636c8d8d9e42164ae70d3fcb63efa2fac76309e1d6771ea93"
     }
   }
 }
