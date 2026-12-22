@@ -271,15 +271,15 @@
     ]
   },
   "generated": {
-    "commit": "fb80ec381",
+    "commit": "4dc009545",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 847,
+    "seconds": 1258,
     "counts": {
-      "partly": 3,
+      "partly": 1,
       "not back": 1,
       "torn": 1,
-      "works": 6,
+      "works": 8,
       "not checked": 1
     },
     "loose": [
@@ -458,7 +458,9 @@
     "errata": {
       "applied": [
         "gear-p154-on-its-axle",
-        "boom-gear-p3070-on-its-axle"
+        "boom-gear-p3070-on-its-axle",
+        "luffing-gear-on-the-red-axle",
+        "boom-foot-on-its-pivot"
       ],
       "refused": []
     },
@@ -482,7 +484,7 @@
         "rates": [
           {
             "p743 87761": [
-              8.43e-7,
+              0,
               9.13
             ],
             "p569 87761": [
@@ -507,7 +509,7 @@
             ],
             "p2649 64179 against p0 64179": [
               0,
-              8.77e-15
+              6.95e-15
             ]
           }
         ],
@@ -548,8 +550,8 @@
         ],
         "cause": "stopped-early",
         "onPlay": 0.1,
-        "seconds": 77.1,
-        "peak": 4134
+        "seconds": 93.1,
+        "peak": 3895
       },
       {
         "result": "works",
@@ -575,7 +577,7 @@
           {
             "p1223 2854": [
               7,
-              2.67e-13
+              1.77e-13
             ],
             "p1235 2851": [
               0,
@@ -595,13 +597,13 @@
             ],
             "p1286 41530": [
               7,
-              1.89e-13
+              9.71e-14
             ]
           },
           {
             "p1223 2854": [
               7,
-              2.69e-13
+              1.9e-13
             ],
             "p1235 2851": [
               0,
@@ -621,13 +623,13 @@
             ],
             "p1286 41530": [
               7,
-              2e-13
+              9.59e-14
             ]
           },
           {
             "p1223 2854": [
               7,
-              2.05e-13
+              1.78e-13
             ],
             "p1235 2851": [
               0,
@@ -647,13 +649,13 @@
             ],
             "p1286 41530": [
               7,
-              1.75e-13
+              1.52e-13
             ]
           },
           {
             "p1223 2854": [
               7,
-              3.02e-13
+              1.79e-13
             ],
             "p1235 2851": [
               0,
@@ -673,7 +675,7 @@
             ],
             "p1286 41530": [
               7,
-              2e-13
+              9.47e-14
             ]
           }
         ],
@@ -821,8 +823,8 @@
             "p1286 41530"
           ]
         ],
-        "seconds": 153.3,
-        "peak": 4113
+        "seconds": 169.8,
+        "peak": 4076
       },
       {
         "result": "works",
@@ -868,8 +870,8 @@
             ]
           ]
         ],
-        "seconds": 11.4,
-        "peak": 4106
+        "seconds": 10.9,
+        "peak": 4147
       },
       {
         "result": "works",
@@ -898,7 +900,7 @@
               0
             ],
             "p824 92696 against p822 92693c01": [
-              9.93e-8,
+              1.13e-7,
               0.0638
             ],
             "p856 92696 against p854 92693c01": [
@@ -906,11 +908,11 @@
               0.064
             ],
             "p989 92696 against p987 92693c01": [
-              1.26e-7,
+              1.13e-7,
               0.0639
             ],
             "p1021 92696 against p1019 92693c01": [
-              9.66e-8,
+              1.02e-7,
               0.0639
             ],
             "p2649 64179 against p0 64179": [
@@ -946,8 +948,8 @@
         "why": [
           "p3557 16646, worked first, went -0.51 of -0.6, stopped by p2501 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "seconds": 245.1,
-        "peak": 5190
+        "seconds": 281.7,
+        "peak": 4672
       },
       {
         "result": "works",
@@ -1004,43 +1006,38 @@
         "why": [
           "p3557 16646, worked first, went -0.51 of -0.6, stopped by p2501 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "seconds": 54.5,
-        "peak": 4835
+        "seconds": 69.8,
+        "peak": 4607
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            13.2,
+            -13.2
           ]
-        ],
-        "still": [
-          "p2941 41239 against p2649 64179",
-          "p2383 62274c01 against p2382 62271c01",
-          "p2386 62274c01 against p2385 62271c01"
         ],
         "rates": [
           {
             "p2941 41239 against p2649 64179": [
-              0,
-              0
+              0.000686,
+              0.824
             ],
             "p2383 62274c01 against p2382 62271c01": [
-              0,
-              0
+              8.62e-8,
+              0.0762
             ],
             "p2386 62274c01 against p2385 62271c01": [
-              0,
-              0
+              0.0000743,
+              0.0762
             ],
             "p2649 64179 against p0 64179": [
               0,
-              6.66e-21
+              0
             ],
             "p3076 3703 against p2941 41239": [
-              0,
-              2.94e-20
+              9.9e-8,
+              0.000453
             ]
           }
         ],
@@ -1071,43 +1068,34 @@
         "why": [
           "p3557 16646, worked first, went 0.51 of 0.6, stopped by p2502 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p2941 41239 against p2649 64179",
-        "seconds": 37.4,
-        "peak": 5063
+        "seconds": 315.2,
+        "peak": 5080
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p3076 3703 against p2941 41239",
-          "p3268 32270 against p2941 41239"
-        ],
         "rates": [
           {
             "p3076 3703 against p2941 41239": [
               0,
-              2.94e-20
+              1
             ],
             "p3268 32270 against p2941 41239": [
-              0,
-              0
+              0.0667,
+              2.11e-32
             ],
             "p2941 41239 against p2649 64179": [
               0,
-              0
+              1.69e-35
             ],
             "p2649 64179 against p0 64179": [
               0,
-              6.66e-21
+              1.24e-16
             ]
           }
         ],
@@ -1138,13 +1126,8 @@
         "why": [
           "p3557 16646, worked first, went 0.51 of 0.6, stopped by p2502 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p3076 3703 against p2941 41239",
-        "seconds": 35.5,
-        "peak": 4991
+        "seconds": 42.1,
+        "peak": 4782
       },
       {
         "result": "works",
@@ -1158,7 +1141,7 @@
           {
             "p2870 3737 against p2649 64179": [
               0.24,
-              5.56e-13
+              5.51e-13
             ],
             "p3371 2736 against p3076 3703": [
               0,
@@ -1166,11 +1149,11 @@
             ],
             "p2941 41239 against p2649 64179": [
               0,
-              1e-33
+              4.8e-35
             ],
             "p3076 3703 against p2941 41239": [
               0,
-              1.16e-20
+              3.03e-13
             ]
           }
         ],
@@ -1201,8 +1184,8 @@
         "why": [
           "p3557 16646, worked first, went 0.51 of 0.6, stopped by p2502 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "seconds": 62.9,
-        "peak": 5001
+        "seconds": 86.4,
+        "peak": 4673
       },
       {
         "result": "works",
@@ -1215,7 +1198,7 @@
         "rates": [
           {
             "p3789 32524 against p2649 64179": [
-              0.00000152,
+              8.1e-7,
               44.7
             ]
           }
@@ -1289,8 +1272,8 @@
             "for": "p3789 32524"
           }
         ],
-        "seconds": 110.4,
-        "peak": 4707
+        "seconds": 123.1,
+        "peak": 4631
       },
       {
         "result": "not checked"
@@ -1301,7 +1284,7 @@
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "1102a308a6cbbe50c6e89c5128614377b1f3240cd49c8af9e98d87378f788682"
+      "readings": "6d89d34257bdf2d5b05f98626b5ca2b31de043f6dd694ab13a95fe141a613f1f"
     }
   }
 }
