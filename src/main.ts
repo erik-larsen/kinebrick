@@ -1467,6 +1467,7 @@ async function start() {
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     const partsBefore = parts;
+    if (collisions) collisions.keepNearAsLoaded = true;
     read(now);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
@@ -2003,6 +2004,7 @@ async function start() {
     slid.clear();
     slidMoved = false;
     showSlid();
+    if (collisions) collisions.keepNearAsLoaded = false;
     read(startParts);
     if (was) {
       kin.carry(alongTheGround(was, kin.poses[kin.standingBody(0)]));

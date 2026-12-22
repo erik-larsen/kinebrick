@@ -104,3 +104,29 @@ describe('Collisions.check passes over what moved together', () => {
     expect(one.placed - before).toBe(6); // the first time
   });
 });
+
+describe('pairs built touching, once the mechanism is read afresh from where parts then stood', () => {
+  // Two cubes built 0.5 LDU apart, then 15.
+  const together = [at(0), at(20.5)];
+  const parted = [at(0), at(35)];
+  const into = [at(0), at(15)];
+  const make = () => {
+    const c = new Collisions([cube(), cube()], [0, 1], new Set(), together);
+    expect(c.check(into)).toBeNull();
+    return c;
+  };
+  it('are left unwatched as before where asked, and watched again otherwise', () => {
+    const c = make();
+    c.watch([0, 1], new Set(), parted);
+    expect(c.check(into)).toEqual([0, 1]);
+    c.keepNearAsLoaded = true;
+    c.watch([0, 1], new Set(), parted);
+    expect(c.check(into)).toBeNull();
+  });
+  it('but not pairs that were apart as loaded', () => {
+    const c = new Collisions([cube(), cube()], [0, 1], new Set(), parted);
+    c.keepNearAsLoaded = true;
+    c.watch([0, 1], new Set(), parted);
+    expect(c.check(into)).toEqual([0, 1]);
+  });
+});

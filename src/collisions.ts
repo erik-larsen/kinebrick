@@ -672,6 +672,12 @@ export class Collisions {
   // The pairs, by number (see pairNumber), not watched though on two bodies: near at the start, or
   // connected (see watch).
   private skip = new Set<number>();
+  // The pairs near as the model was loaded, and whether they are left unwatched too where the mechanism
+  // was read afresh from where parts then stood: parts built touching, which parted since, may touch
+  // again as they go back. The 952 Tractor's hitch lever, lowered and read afresh there, stopped 0.08
+  // radians short of its place as loaded, where its brick p234 meets the frame's pin p231 as built.
+  private nearAsLoaded: Set<number> | null = null;
+  keepNearAsLoaded = false;
   // For each pair tested for nearness, whether it was near, and how the second part sat relative
   // to the first when tested: a pair that hasn't moved against itself needn't be tested again
   // (after a shift, only the parts the shift moved are).
@@ -724,6 +730,7 @@ export class Collisions {
     const n = this.shapes.length;
     for (const [a, b] of tested) this.known.set(pairNumber(a, b, n), { near: near.has(pairNumber(a, b, n)), relative: partMatrices[a].clone().invert().multiply(partMatrices[b]) });
     this.waiting = false;
+    this.nearAsLoaded = near;
     if (this.last) this.watch(this.last.bodyOf, this.last.connected, now, this.last.whole);
   }
 
@@ -778,7 +785,8 @@ export class Collisions {
     const n = this.shapes.length;
     const joined = new Set([...connected].map((key) => key.split(',').map(Number)).map(([a, b]) => pairNumber(a, b, n)));
     const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
-    this.skip = new Set([...near, ...joined]);
+    this.nearAsLoaded ??= near;
+    this.skip = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
     this.groups = groupsOf(bodyOf, this.skip, n).filter((g) => whole[g.a] !== whole[g.b]);
     this.clearAt = null; // other groups may stand in contact there
     // Each body's frame for check's search: the placement of its first part, as now.
