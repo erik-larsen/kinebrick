@@ -48,6 +48,8 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
   if (kin.aside.way.length && kin.aside.dragged === dragged && goneBack(kin, allowed, at)) return true;
   const stands = allowed() ? comeBack(kin, allowed) : gives && giveWay(kin, allowed, dragged);
   if (stands) {
+    // What has weight is brought down by that (Kinematics.weightStep), so it isn't kept as standing aside: both would bring it back.
+    if (kin.weights.size) kin.aside = { ...kin.aside, turns: new Map([...kin.aside.turns].filter(([joint]) => ![...kin.weightBodies()].some((b) => kin.hangingParts().get(b) === joint))) };
     note(kin, dragged, from, at);
     kin.stood = kin.jointAngles.slice();
   }

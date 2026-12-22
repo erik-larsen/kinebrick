@@ -187,6 +187,21 @@ describe('a part that only hangs gives way where it is met', () => {
     expect(turn(0.5)).toBeLessThan(0.3);
   });
 
+  it('is not brought back where it has weight, which brings it down itself', () => {
+    // Laid out flat, so its weight doesn't turn it here: it stays where the post left it.
+    for (const heavy of [false, true]) {
+      const { kin, turn, aside } = setUp([post(1, 40, 110)]);
+      if (heavy) kin.weights.set(HANGS, { weight: 1, at: new Vector3(0, -40, 100) });
+      expect(turn(0.4)).toBeCloseTo(0.4, 6);
+      const pushed = aside();
+      expect(pushed).toBeGreaterThan(0.2);
+      expect(kin.aside.turns.size).toBe(heavy ? 0 : 1);
+      expect(turn(-0.4)).toBeCloseTo(-0.4, 6);
+      if (heavy) expect(aside()).toBeGreaterThan(0.1);
+      else expect(aside()).toBeLessThan(1e-6);
+    }
+  });
+
   it('is put back with the rest by a snapshot', () => {
     const { kin, turn, aside } = setUp([post(1, 40, 110)]);
     const built = kin.snapshot();
