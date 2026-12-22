@@ -76,7 +76,18 @@
           "differential"
         ],
         "source": "book 1: the rear axle steps",
-        "control": "p1143 45982"
+        "control": "p1143 45982",
+        "moves": [
+          "p1144 45982"
+        ],
+        "stays": [
+          "p457 62821"
+        ],
+        "held": [
+          "p457 62821"
+        ],
+        "lifted": true,
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the differential's casing p457 62821 is held: it is listed to stay and is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
         "does": "The yellow lever inside the cab, on the right behind the seat, works a gearbox under the cab: it slides the driving ring between two clutch gears, choosing whether the black gear low on the right side drives the winch at the front (position 1) or tips the bed (position 2).",
@@ -180,10 +191,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "456a8df64",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 80,
+    "date": "2026-12-22",
+    "seconds": 43,
     "counts": {
       "works": 8,
       "skipped": 1,
@@ -277,7 +288,7 @@
             1.2
           ]
         ],
-        "seconds": 11.6
+        "seconds": 6.7
       },
       {
         "result": "works",
@@ -319,7 +330,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2
       },
       {
         "result": "works",
@@ -395,7 +406,7 @@
             ]
           ]
         ],
-        "seconds": 32.4
+        "seconds": 19.2
       },
       {
         "result": "works",
@@ -406,7 +417,16 @@
           ]
         ],
         "rates": [
-          {}
+          {
+            "p1144 45982": [
+              1,
+              1.53e-13
+            ],
+            "p457 62821": [
+              0,
+              5.78e-13
+            ]
+          }
         ],
         "back": [
           [
@@ -432,7 +452,7 @@
             ]
           ]
         ],
-        "seconds": 13.7
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -509,7 +529,7 @@
             0.6
           ]
         ],
-        "seconds": 2
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -582,7 +602,7 @@
             ]
           ]
         ],
-        "seconds": 5.4
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -662,7 +682,7 @@
             0.34
           ]
         ],
-        "seconds": 6
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -720,7 +740,7 @@
             0
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.9
       },
       {
         "result": "skipped",
@@ -731,13 +751,13 @@
         "seconds": 0
       }
     ],
-    "peak": 1688,
+    "peak": 1713,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "07e92bc149460c49448b5935e45295079e1c0a0841596d073419af9b7e39b4cc"
+      "readings": "d3f712be05a3c7fea4e29320ecb6fa65654724c52a1c02bcbe6f9c0c282e7a13"
     }
   }
 }
