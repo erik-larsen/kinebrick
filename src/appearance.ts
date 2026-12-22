@@ -58,7 +58,9 @@ export class Appearance {
   // noteGlowTime): then the body under the pointer glows alone.
   faint = true;
   private glowTimes: number[] = [];
-  updateMs = 0; // how long update has taken since the page last drew a frame (see glowDrawn in main.ts)
+  // The longest update since the page last drew a frame (see glowDrawn in main.ts). Not their sum: many
+  // moves of the pointer in one frame would turn the faint glow off on a model where each takes 2 ms.
+  updateMs = 0;
   frozenBodies = new Set<number>();
   looseParts = new Set<number>();
   drivenPart = -1; // the part kept turning (Ctrl-click), or -1
@@ -180,7 +182,7 @@ export class Appearance {
     for (const badge of this.badges) badge.removeFromParent();
     this.badges = [];
     for (const part of this.looseParts) this.addBadge(part, '⚠', 'loose');
-    this.updateMs += performance.now() - start;
+    this.updateMs = Math.max(this.updateMs, performance.now() - start);
   }
 
   // How long a change of the glow took the page, in ms: where the middle one of the last ten is over

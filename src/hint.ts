@@ -116,7 +116,8 @@ export class Carried {
 // The parts a row of the Mechanisms card lights: its controls and the parts its list says move, each
 // with the rest of its body (a link of a track or chain with its loop). But the part alone where its
 // body is a frame, or where the row frees friction pins first: the 42082's cab door is read as one
-// body with the superstructure, 792 parts, until Play frees it.
+// body with the superstructure, 792 parts, until Play frees it. And a motor alone, as its shaft turns
+// and it stands still: the 8258's is one body with 116 parts of the truck's bed.
 export function rowParts(mech: Mechanism, row: Pick<PanelRow, 'control' | 'moves' | 'together' | 'wheels' | 'shift'>): Set<number> {
   const lit = new Set<number>();
   const links = new Set(mech.loops.flatMap((loop) => loop.links));
@@ -125,7 +126,7 @@ export function rowParts(mech: Mechanism, row: Pick<PanelRow, 'control' | 'moves
     const body = mech.bodyOf[part];
     const loop = mech.loops.find((l) => l.links.includes(part));
     if (loop) loop.links.forEach((link) => lit.add(link));
-    else if (!row.shift?.length && !(mech.frames ?? [0]).includes(body)) mech.bodies[body].parts.forEach((p) => links.has(p) || lit.add(p));
+    else if (!row.shift?.length && mech.roles[part] !== 'motor' && !(mech.frames ?? [0]).includes(body)) mech.bodies[body].parts.forEach((p) => links.has(p) || lit.add(p));
   }
   return lit;
 }

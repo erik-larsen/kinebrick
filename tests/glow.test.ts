@@ -154,4 +154,11 @@ describe('the play hints, with Hints off', () => {
     expect(g[3]).toBeGreaterThan(0);
     expect(g[4]).toBe(0);
   });
+
+  it('times the longest change of a frame, not all of them together', () => {
+    const { appearance } = scene(false);
+    appearance.updateMs = 1000;
+    for (let k = 0; k < 5; k++) appearance.update();
+    expect(appearance.updateMs).toBe(1000);
+  });
 });

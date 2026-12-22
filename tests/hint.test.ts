@@ -99,6 +99,11 @@ describe("a card row's parts", () => {
     expect([...rowParts(mech, { control: framePart, moves: [] })]).toEqual([framePart]);
   });
 
+  it('are a motor alone, not what it is fixed to, which stands still as its shaft turns', () => {
+    const roles = mech.roles.map((role, part) => (part === 354 ? 'motor' : role));
+    expect([...rowParts({ ...mech, roles }, { control: 354, moves: [] })]).toEqual([354]);
+  });
+
   it('are the named parts alone where friction pins are freed first', () => {
     expect([...rowParts(mech, { control: 354, moves: [], shift: [1] })]).toEqual([354]);
   });
