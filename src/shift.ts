@@ -106,6 +106,10 @@ export interface Catch {
 // with an axle hole along its arm (its LDraw file is built from the 6641's own subpart).
 export const CATCH_REACH = 60;
 
+// How near a ring's middle a catch's fork must be, along the axle the catch turns on, to stand at that
+// ring, in LDU. The rings a catch can be slid between stand 40 apart, so it stands at one at most.
+const STANDS_AT = 4;
+
 // A rotary changeover catch (35188 Technic Changeover Rotary Catch): a disc, turning on an axle
 // parallel to a driving ring's shaft, the ring's middle 40 LDU across from its own (ROTARY_REACH).
 // Its rim reaches into the ring's groove, and the rim is a cam: where it faces the ring, it holds
@@ -141,6 +145,11 @@ export function camAt(degrees: number): number {
 // another click-in place while the catch is read at its built angle, it would be off by the shift,
 // and the ring would come back only when the lever went that far past its middle (the 42112's
 // selector: slid at -11 degrees, back only at +9).
+//
+// A catch slid across, along the axle it turns on (see slidesAsked), to where it stands at another
+// ring takes that one: the 42082's gate knob, whose catch serves the rings of three columns 40 LDU
+// apart. Its fork is the same place on it. Until it stands at another it keeps the ring it has; not
+// finding one afresh never drops it, as a ring the catch has shifted is often no longer found so.
 export function findCatches(parts: PlacedPart[], sliders: Slider[], roles: string[], known: Catch[] = []): Catch[] {
   const catches: Catch[] = [];
   parts.forEach((p, i) => {
@@ -162,10 +171,18 @@ export function findCatches(parts: PlacedPart[], sliders: Slider[], roles: strin
     // 42054's lever A, its fork drawn 2 LDU off the ring's middle: slid one way the ring stood
     // 61.2 LDU off, the catch was lost, and the ring never came back).
     const kept = known.find((c) => c.part === i && !c.rotary);
-    const ring = (kept && sliders.find((s) => s.part === kept.ring.part)) ?? sliders.find((s) => Math.abs(new Vector3().setFromMatrixPosition(parts[s.part].matrix).distanceTo(at) - CATCH_REACH) < 1);
+    const inReach = (s: Slider) => Math.abs(new Vector3().setFromMatrixPosition(parts[s.part].matrix).distanceTo(at) - CATCH_REACH) < 1;
+    const had = kept && sliders.find((s) => s.part === kept.ring.part);
+    let ring = had;
+    if (kept && ring) {
+      // How far a ring stands from the fork along the axle the catch turns on, its own x axis.
+      const inverse = p.matrix.clone().invert();
+      const across = (s: Slider) => Math.abs(new Vector3().setFromMatrixPosition(parts[s.part].matrix).applyMatrix4(inverse).x - kept.fork.x);
+      if (across(ring) >= STANDS_AT) ring = sliders.find((s) => inReach(s) && across(s) < STANDS_AT) ?? ring;
+    }
+    ring ??= sliders.find(inReach);
     if (!ring) return;
-    const before = known.find((c) => c.part === i && c.ring.part === ring.part && !c.rotary);
-    const fork = before ? before.fork.clone() : new Vector3().setFromMatrixPosition(parts[ring.part].matrix).applyMatrix4(p.matrix.clone().invert());
+    const fork = kept && had ? kept.fork.clone() : new Vector3().setFromMatrixPosition(parts[ring.part].matrix).applyMatrix4(p.matrix.clone().invert());
     catches.push({ part: i, ring, fork });
   });
   return catches;
