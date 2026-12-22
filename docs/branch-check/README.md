@@ -64,6 +64,11 @@ The [first run that left sets out](https://github.com/erik-larsen/kinebrick/acti
 - The 42099 was checked because its hold changed after its record was made.
 - The other 68 were checked although nothing in them had changed: see below.
 
+The sets a branch changes, tried on 22 December 2026 with two runs:
+
+- The [run of the change itself](https://github.com/erik-larsen/kinebrick/actions/runs/51000721243), of commit `629b1eaf4`. That branch changes nothing of any one set, and the summary says so. 117 sets were left out, and all 1,227 functions have the same record as before.
+- The [run of a trial branch](https://github.com/erik-larsen/kinebrick/actions/runs/51000780633), since deleted, whose stored records of three small sets had been changed by hand. All three were checked, though the check's `--skip` had left them out in an earlier run. It failed and named the function stored with a false result (the 1972's function 1, stored as `partly`, found as `works`). It named the one stored with a false figure (the 8032's function 1, off by 0.5) without failing for it. Two tests failed on the false records as well.
+
 ## What is not proved, and what it does not cover
 
 - **Not every set that could be left out is.** For 68 sets the check's `--skip` could not make one of the stored readings again, on the Mac as well as on GitHub. The cause: a collision test shrinks the parts' shapes in place, and later readings take the size of a loose part from the shrunk shape; `--skip` tests no collisions and gets another size. It errs on the safe side: such a set is checked. With a mend on trial, the 8 of the 68 tried so far are all left out. The mend is not in this branch.
