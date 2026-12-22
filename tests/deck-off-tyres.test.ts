@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -30,4 +31,12 @@ it.skipIf(!existsSync(file) || !existsSync('ldraw/parts')).each([0, 60, 195])("t
   const before = hubs();
   expect(turn(1187, -0.6)).toBeCloseTo(-0.6, 6);
   hubs().forEach((x, i) => expect(Math.abs(x - before[i])).toBeLessThan(0.05));
+}, 120_000);
+
+// The motions that move no tyre are kept besides the rest, not taken out of it before it is judged: with
+// them out, the 42063 Adventure Motorcycle's handlebars could not turn at all (GitHub's run of 22 December 2026).
+const bike = JSON.parse(readFileSync('data/sets/42063-1.json', 'utf-8')).curated.model;
+it.skipIf(!existsSync(bike) || !existsSync('ldraw/parts'))("the 42063's handlebars steer its front wheel, on its sprung fork", () => {
+  const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', 'data/sets/42063-1.json', '--only', '0'], { encoding: 'utf-8', maxBuffer: 1 << 28 });
+  expect(JSON.parse(r.stdout).functions[0].result).toBe('works');
 }, 120_000);

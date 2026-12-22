@@ -5295,20 +5295,22 @@ export class Kinematics {
     // (With springs held, `rest` left out the suspension; the rest of every motion, here.)
     const unparked = springs.length ? orthonormalize(motions.map((m) => without(m, keptParked)), 1e-6) : rest;
     // With springs held, the motions that move no tyre at all (no lift, sideways, travel or rise) are
-    // kept as they are, and taken out of the rest before it is judged: a part on a spring of its own,
-    // not the car on its suspension. Judged with the rest, such a motion carries the scrub of the parked
+    // kept as they are, besides what the rest is judged to be: a part on a spring of its own, not the
+    // car on its suspension. Judged with the rest only, such a motion carries the scrub of the parked
     // or rolling motion that was taken out of it, and may be dropped for that: the 8448 Super Car's rear
     // deck, on its shock absorber, could then tip only with the front suspension mixed in, and with the
-    // car steered to its end the front hubs (p365, p381) turned 3.5 degrees.
+    // car steered to its end the front hubs (p365, p381) turned 3.5 degrees. They are not taken out of
+    // the rest before it is judged: with them out, no motion of the 42063 Adventure Motorcycle's
+    // handlebars was left.
     const kept = orthonormalize([...keptParked, ...rolling]);
     const offTyres = springs.length
       ? orthonormalize(orthonormalize(mixes(motions, nullSpace(dotsWith([...lift, ...sideways, ...travel, ...rise], motions), motions.length))).map((m) => without(m, kept)), 1e-6)
       : [];
-    const left = orthonormalize(unparked.map((m) => without(m, offTyres.length ? orthonormalize([...rolling, ...offTyres]) : rolling)), 1e-6);
+    const left = orthonormalize(unparked.map((m) => without(m, rolling)), 1e-6);
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
     const judged = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
-    const suspension = offTyres.length ? orthonormalize([...offTyres, ...judged]) : judged;
+    const suspension = offTyres.length ? orthonormalize([...offTyres, ...judged], 1e-6) : judged;
     this.leastScrub = needs.least;
     if (needs.least > this.scrub) this.scrubNeeded = needs.least;
     // Joined again, the rolling motions are judged once more with the parked ones in. A parked
@@ -6617,6 +6619,14 @@ export class Kinematics {
       // A joint that gears don't tie to this one, turning more than WILD_RATE times as fast: a dead
       // point (the mechanism is near singular as read).
       const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
+      // Whether what turns so fast is one part alone, spinning in what carries it (see calmMotion): every
+      // joint that fast is one of its. More than one part is a dead point of the mechanism's own: where
+      // the 42042 Crawler Crane's boom cables come taut, its boom and its pulley block turn 405 and 213
+      // times as fast as the lever's gear.
+      const spinsAlone = (m: number[]) => {
+        const fast = this.mech.joints.filter((j, k) => j.kind === 'revolute' && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
+        return fast.length > 0 && [fast[0].bodyA, fast[0].bodyB].some((b) => fast.every((j) => j.bodyA === b || j.bodyB === b));
+      };
       const step = Math.abs(angle - turned) < most ? angle - turned : Math.sign(angle) * most;
       // How fast the fastest joint in a closed loop turns, for each turn of this one (at least
       // 1: this one). Dead points are linkages', and other joints' rates may change from step
@@ -6637,7 +6647,7 @@ export class Kinematics {
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
       const why = deadBy(motion);
       if (why) {
-        motion = this.calmMotion(joint, (m) => deadBy(m) !== null);
+        motion = spinsAlone(motion) ? this.calmMotion(joint, (m) => deadBy(m) !== null) : null;
         if (!motion) {
           if (TRACE) trace({ event: 'stopped', joint, turned, why });
           return stop(turned);
@@ -6831,7 +6841,7 @@ export class Kinematics {
         ahead = this.jointMotion(joint);
       }
       const found = ahead !== null;
-      if (ahead && wild(ahead)) ahead = this.calmMotion(joint, wild);
+      if (ahead && wild(ahead)) ahead = spinsAlone(ahead) ? this.calmMotion(joint, wild) : null;
       if (!ahead) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: found ? 'wild ahead' : 'no motion ahead' });
         this.restore(before);
@@ -6865,7 +6875,8 @@ export class Kinematics {
     return turned;
   }
 
-  // Where the motion found to turn `joint` is a dead point's (`dead`: see turnJointNearOrigin), another
+  // Where the motion found to turn `joint` is a dead point's (`dead`: see turnJointNearOrigin) because
+  // one part spins wildly, alone (see spinsAlone), another
   // chosen with the coarser cut (see OPEN_LOOP_TOLERANCE), or null if that is a dead point's too. The 42004
   // Mini Backhoe's boom has a long pin (p165) free to spin in its three holes. Its spin seemed to turn
   // other pins by 1.4e-4 of its own turn, most likely as the loops stood up to 4.7e-4 LDU open, and so
