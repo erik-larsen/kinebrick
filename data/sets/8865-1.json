@@ -144,8 +144,7 @@
           "p259 4254 against p924 4255",
           "p260 4254 against p926 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The 16-tooth gear outside the left seat slides that seat fore and aft: its axle's 8-tooth pinion runs on a rack between the seat's two rails.",
@@ -222,9 +221,8 @@
     "seconds": 43,
     "counts": {
       "works": 5,
-      "partly": 2,
-      "no": 3,
-      "skipped": 1
+      "partly": 3,
+      "no": 3
     },
     "loose": [],
     "standing": [
@@ -253,7 +251,7 @@
         "rates": [
           {
             "p287 3743": [
-              5.62e-8,
+              5.62e-08,
               10
             ],
             "p423 2737": [
@@ -347,7 +345,7 @@
               2.8e-13
             ],
             "p536 3652": [
-              8.43e-8,
+              8.43e-08,
               13.4
             ],
             "p659 4032a": [
@@ -699,8 +697,127 @@
         "seconds": 2.5
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p246 4254 against p912 4255": 0,
+          "p247 4254 against p914 4255": 0,
+          "p248 4254 against p916 4255": 0,
+          "p249 4254 against p918 4255": 0,
+          "p257 4254 against p920 4255": 0,
+          "p258 4254 against p922 4255": 0,
+          "p259 4254 against p924 4255": 0,
+          "p260 4254 against p926 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p246 4254 against p912 4255",
+            "opening": 0,
+            "joint": "p37 2738 and p423 2737"
+          },
+          {
+            "shock": "p247 4254 against p914 4255",
+            "opening": 0,
+            "joint": "p37 2738 and p423 2737"
+          },
+          {
+            "shock": "p248 4254 against p916 4255",
+            "opening": 0,
+            "joint": "p38 2738 and p424 2737"
+          },
+          {
+            "shock": "p249 4254 against p918 4255",
+            "opening": 0,
+            "joint": "p38 2738 and p424 2737"
+          },
+          {
+            "shock": "p257 4254 against p920 4255",
+            "opening": 0,
+            "joint": "p358 3706 and p361 3701"
+          },
+          {
+            "shock": "p258 4254 against p922 4255",
+            "opening": 0,
+            "joint": "p358 3706 and p361 3701"
+          },
+          {
+            "shock": "p259 4254 against p924 4255",
+            "opening": 0,
+            "joint": "p359 3706 and p377 3701"
+          },
+          {
+            "shock": "p260 4254 against p926 4255",
+            "opening": 0,
+            "joint": "p359 3706 and p377 3701"
+          }
+        ],
+        "why": [
+          "p246 4254 against p912 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p37 2738 and p423 2737",
+          "p247 4254 against p914 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p37 2738 and p423 2737",
+          "p248 4254 against p916 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p38 2738 and p424 2737",
+          "p249 4254 against p918 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p38 2738 and p424 2737",
+          "p257 4254 against p920 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p358 3706 and p361 3701",
+          "p258 4254 against p922 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p358 3706 and p361 3701",
+          "p259 4254 against p924 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p359 3706 and p377 3701",
+          "p260 4254 against p926 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p359 3706 and p377 3701"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p246 4254 against p912 4255",
+        "seconds": 0.6
       },
       {
         "result": "no",

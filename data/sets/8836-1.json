@@ -84,8 +84,7 @@
         "moves": [
           "p22 4254 against p21 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is a leg of the main landing gear, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering.",
@@ -108,14 +107,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 5,
+    "date": "2026-12-22",
+    "seconds": 2,
     "counts": {
-      "works": 3,
-      "partly": 1,
-      "skipped": 1
+      "works": 4,
+      "partly": 1
     },
     "loose": [
       "p126 342",
@@ -194,7 +192,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -299,7 +297,7 @@
             0.87
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -377,10 +375,39 @@
             0.1
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
-        "result": "skipped",
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            4,
+            0
+          ]
+        ],
+        "springs": {
+          "p22 4254 against p21 4255": 0.54
+        },
+        "settled": 33,
+        "back": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
         "seconds": 0
       },
       {
@@ -499,16 +526,16 @@
           [],
           []
         ],
-        "seconds": 2.1
+        "seconds": 1
       }
     ],
-    "peak": 363,
+    "peak": 381,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f0e8180015eae49caabb551960ee29047bffdd62fb8b4f0174bfaafa74ea58f2"
+      "readings": "4ad89021b829b051e688b5a1455f56df5c08e75c4eac630c3dd08183909d2540"
     }
   }
 }

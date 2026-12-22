@@ -163,8 +163,7 @@
           "p464 4254 against p466 4255",
           "p459 4254 against p460 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the four suspension arms that work the pushrods, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The front wheels roll freely.",
@@ -185,17 +184,16 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 144,
+    "date": "2026-12-22",
+    "seconds": 110,
     "counts": {
       "works": 6,
       "not back": 2,
       "torn": 1,
-      "partly": 1,
-      "moved whole": 1,
-      "skipped": 1
+      "partly": 2,
+      "moved whole": 1
     },
     "loose": [
       "p461 22977",
@@ -326,7 +324,7 @@
             1.1
           ]
         ],
-        "seconds": 6.2
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -391,7 +389,7 @@
             ]
           ]
         ],
-        "seconds": 19.2
+        "seconds": 14.8
       },
       {
         "result": "works",
@@ -457,7 +455,7 @@
             "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 58.9
+        "seconds": 44.8
       },
       {
         "result": "partly",
@@ -546,7 +544,7 @@
             "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 18.9
+        "seconds": 14.4
       },
       {
         "result": "works",
@@ -680,7 +678,7 @@
             0.07
           ]
         ],
-        "seconds": 7.4
+        "seconds": 5.3
       },
       {
         "result": "works",
@@ -804,11 +802,77 @@
             "p459 4254"
           ]
         ],
-        "seconds": 8.4
+        "seconds": 5.9
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            7,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p565 4254 against p566 4255": 0.28,
+          "p583 4254 against p582 4255": 0.28,
+          "p464 4254 against p466 4255": 0.46,
+          "p459 4254 against p460 4255": 0.48
+        },
+        "settled": 13,
+        "back": [
+          [
+            [
+              0.01,
+              0.14
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.01,
+              0.14
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p565 4254 against p566 4255, p583 4254 against p582 4255, p464 4254 against p466 4255, p459 4254 against p460 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p565 4254 against p566 4255",
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -874,16 +938,16 @@
           [],
           []
         ],
-        "seconds": 22.4
+        "seconds": 16.5
       }
     ],
-    "peak": 989,
+    "peak": 986,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6a081fd14319d70a786a33d2537f2ce1d151fb1b7526da19413bc861c9865541"
+      "readings": "405168ae3d0b9a52c9e39ff5cd83518b523813c653a2bccb93e1c563a3c5a05e"
     }
   }
 }

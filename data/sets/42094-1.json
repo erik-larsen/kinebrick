@@ -145,8 +145,7 @@
           "p1200 4254 against p1201 4255",
           "p1278 4254 against p1279 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two arms that carry the tracks' front idlers, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       }
     ],
     "questions": [
@@ -156,13 +155,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 33,
+    "date": "2026-12-22",
+    "seconds": 19,
     "counts": {
       "works": 7,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p105 30395",
@@ -269,7 +268,7 @@
             ]
           ]
         ],
-        "seconds": 6.5
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -327,7 +326,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -387,7 +386,7 @@
             ]
           ]
         ],
-        "seconds": 4.2
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -457,7 +456,7 @@
             0.5
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -529,7 +528,7 @@
             "for": "p1064 32270"
           }
         ],
-        "seconds": 6.8
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -653,7 +652,7 @@
             0.05
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -719,20 +718,68 @@
           [],
           []
         ],
-        "seconds": 6.7
+        "seconds": 3.6
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p1200 4254 against p1201 4255": 0.29,
+          "p1278 4254 against p1279 4255": 0.29
+        },
+        "settled": 29,
+        "back": [
+          [
+            [
+              0.05,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.05,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p1200 4254 against p1201 4255, p1278 4254 against p1279 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p1200 4254 against p1201 4255",
+        "seconds": 1
       }
     ],
-    "peak": 1240,
+    "peak": 1250,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6020ff72a6a26005a0b4c0176e3631343fb996fafe38723a67346e1226f56042"
+      "readings": "34f012b344edbf9cfb70afa91fa7f203ff060568c790202cadc20897b93eaa21"
     }
   }
 }

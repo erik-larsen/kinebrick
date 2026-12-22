@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
-import { framesOf, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { framesOf, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
 import { history, setState } from './status-history.ts';
 
 const SETS_DIR = join('data', 'sets');
@@ -73,6 +73,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Its spring functions, by number, while they don't count towards green (see green.ts).
+    uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
     menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
     name: row.name ?? '',

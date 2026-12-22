@@ -146,8 +146,7 @@
           "p826 4254 against p825 4255",
           "p830 4254 against p829 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms and the rear wheels' arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The two doors swing open on hinges at their front edges.",
@@ -225,16 +224,15 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 187,
+    "date": "2026-12-22",
+    "seconds": 115,
     "counts": {
       "works": 8,
-      "partly": 3,
+      "partly": 4,
       "not back": 1,
-      "free-turned": 1,
-      "skipped": 1
+      "free-turned": 1
     },
     "loose": [
       "p2394 3069b",
@@ -343,7 +341,7 @@
             1.27
           ]
         ],
-        "seconds": 17.4
+        "seconds": 11.5
       },
       {
         "result": "partly",
@@ -438,7 +436,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p917 2851",
-        "seconds": 47.6
+        "seconds": 29.8
       },
       {
         "result": "works",
@@ -636,7 +634,7 @@
             0
           ]
         ],
-        "seconds": 17.3
+        "seconds": 9.9
       },
       {
         "result": "partly",
@@ -707,7 +705,7 @@
             0.08
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -823,7 +821,7 @@
             0.28
           ]
         ],
-        "seconds": 6
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -923,11 +921,79 @@
             "p2728 23800"
           ]
         ],
-        "seconds": 18.9
+        "seconds": 9.9
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p540 4254 against p539 4255": 0.53,
+          "p547 4254 against p546 4255": 0.53,
+          "p816 4254 against p815 4255": 0.4,
+          "p820 4254 against p819 4255": 0.4,
+          "p826 4254 against p825 4255": 0.4,
+          "p830 4254 against p829 4255": 0.4
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p816 4254 against p815 4255, p820 4254 against p819 4255, p826 4254 against p825 4255, p830 4254 against p829 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p816 4254 against p815 4255",
+        "seconds": 5.2
       },
       {
         "result": "works",
@@ -1078,7 +1144,7 @@
             "for": "p2437 64394"
           }
         ],
-        "seconds": 17.2
+        "seconds": 9.7
       },
       {
         "result": "works",
@@ -1139,7 +1205,7 @@
             0
           ]
         ],
-        "seconds": 9.3
+        "seconds": 5.2
       },
       {
         "result": "partly",
@@ -1271,7 +1337,7 @@
             0.02
           ]
         ],
-        "seconds": 32.7
+        "seconds": 18
       },
       {
         "result": "works",
@@ -1332,7 +1398,7 @@
             1.01
           ]
         ],
-        "seconds": 6.3
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -1398,16 +1464,16 @@
           [],
           []
         ],
-        "seconds": 6.5
+        "seconds": 3.3
       }
     ],
-    "peak": 1558,
+    "peak": 1784,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d1544b8b140e34139792f06271acbfee9788499bfd374a3b9d451c66d2bb4609"
+      "readings": "d9ff8d0646ff5a400c4c1efe9f4242253524f50b103b4c36d25357c0790ffd4c"
     }
   }
 }

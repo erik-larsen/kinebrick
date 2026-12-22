@@ -96,8 +96,7 @@
           "p162 2910 against p161 2909",
           "p236 2910 against p235 2909"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a rod of the front fork, which slides, and the rear swinging arm, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "Turning the rear wheel works the two-cylinder engine: a 24-tooth gear on the rear wheel drives the chain to a 16-tooth gear on the swinging arm's pivot axle; a 24-tooth gear on that axle turns an 8-tooth gear on a 6-long axle, whose 14-tooth bevel gear turns the bevel gear on the crankshaft, so the two pistons go in and out of their cylinders on either side.",
@@ -166,15 +165,15 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 6,
+    "date": "2026-12-22",
+    "seconds": 4,
     "counts": {
       "partly": 2,
-      "works": 3,
-      "skipped": 2,
-      "no": 1
+      "works": 4,
+      "no": 1,
+      "skipped": 1
     },
     "loose": [
       "p177 4265a"
@@ -277,7 +276,7 @@
         ],
         "cause": "not-driven",
         "detail": "p73 3705",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -345,7 +344,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
         "result": "partly",
@@ -440,11 +439,48 @@
         ],
         "cause": "stay-forced",
         "detail": "p141 3706",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            21,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "springs": {
+          "p225 2910 against p224 2909": 0.5,
+          "p227 2910 against p226 2909": 0.5,
+          "p162 2910 against p161 2909": 0.51,
+          "p236 2910 against p235 2909": 0.51
+        },
+        "settled": 35,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -524,7 +560,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -561,7 +597,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.8
       },
       {
         "result": "no",
@@ -649,20 +685,20 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 349,
+    "peak": 466,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1e9ee8700a7bb0bc5dec04cdc4801796d4e60b517e6d153dbd29b8d54d656f08"
+      "readings": "d9f1a70f10395f729db05813b0375d42e7eaf2470d5ced732d794c4de9501852"
     }
   }
 }

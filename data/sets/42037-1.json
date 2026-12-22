@@ -135,8 +135,7 @@
           "p290 4254 against p289 4255",
           "p292 4254 against p291 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms and the rear wheels' arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The steering wheel in front of the seat turns freely; it isn't linked to the steering.",
@@ -154,13 +153,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 38,
+    "date": "2026-12-22",
+    "seconds": 34,
     "counts": {
       "works": 6,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p210 6587",
@@ -256,7 +255,7 @@
             ]
           ]
         ],
-        "seconds": 16.7
+        "seconds": 13.3
       },
       {
         "result": "works",
@@ -305,7 +304,7 @@
         "pushed": [
           true
         ],
-        "seconds": 2.5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -399,7 +398,7 @@
             1.18
           ]
         ],
-        "seconds": 5
+        "seconds": 4.8
       },
       {
         "result": "works",
@@ -516,7 +515,7 @@
           ]
         ],
         "onPlay": 0.7,
-        "seconds": 7.5
+        "seconds": 6.4
       },
       {
         "result": "works",
@@ -650,11 +649,77 @@
             0.1
           ]
         ],
-        "seconds": 4
+        "seconds": 2.3
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            18,
+            0
+          ]
+        ],
+        "springs": {
+          "p96 4254 against p496 4255": 0,
+          "p97 4254 against p498 4255": 0,
+          "p290 4254 against p289 4255": 0.52,
+          "p292 4254 against p291 4255": 0.52
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.03,
+              0.02
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.03,
+              0.02
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "stuck"
+          ],
+          [
+            "stuck"
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "why": [
+          "p96 4254 against p496 4255, p97 4254 against p498 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p96 4254 against p496 4255",
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -691,16 +756,16 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.7
       }
     ],
-    "peak": 776,
+    "peak": 782,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "09ee1259af75a89f6a25f1d1f07f0567bcf0adb644d1c13f6ddd25f6d4215d01"
+      "readings": "f9892442084531c3d8f3cfac394893cfb602c9ae8d90fbc06d4cdc3a2fd6b88b"
     }
   }
 }

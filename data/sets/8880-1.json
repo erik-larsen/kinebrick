@@ -184,8 +184,7 @@
           "p650 2910 against p649 2909",
           "p652 2910 against p651 2909"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The whole rear body, from the roof back to the tail, lifts as one hatch on two axles behind the cockpit, showing the V8.",
@@ -260,8 +259,10 @@
     "counts": {
       "works": 8,
       "no": 2,
-      "skipped": 2,
-      "partly": 1
+      "skipped": 1,
+      "partly": 2,
+      "not back": 1,
+      "torn": 1
     },
     "loose": [],
     "standing": [
@@ -1202,8 +1203,83 @@
         "seconds": 3.5
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "springs": {
+          "p658 2910 against p657 2909": 0.03,
+          "p660 2910 against p659 2909": 0.03,
+          "p646 2910 against p645 2909": 0.03,
+          "p648 2910 against p647 2909": 0.03,
+          "p654 2910 against p653 2909": 0.03,
+          "p656 2910 against p655 2909": 0.03,
+          "p650 2910 against p649 2909": 0.03,
+          "p652 2910 against p651 2909": 0.03
+        },
+        "settled": 22,
+        "back": [
+          [
+            [
+              2.2,
+              1.29
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              2.2,
+              1.29
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "strayed": [
+          "p436 6628"
+        ],
+        "why": [
+          "p658 2910 against p657 2909, p660 2910 against p659 2909, p646 2910 against p645 2909, p648 2910 against p647 2909, p654 2910 against p653 2909, p656 2910 against p655 2909, p650 2910 against p649 2909, p652 2910 against p651 2909 went less than half its travel from rest, short of its end",
+          "not every spring was at rest after 300 steps",
+          "p436 6628 was left 2.2 LDU, 1.29 degrees from where it was"
+        ],
+        "cause": "stopped-early",
+        "detail": "p658 2910 against p657 2909",
+        "seconds": 1.8
       },
       {
         "result": "no",

@@ -173,8 +173,7 @@
           "p139 4254 against p138 4255",
           "p141 4254 against p140 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two swinging axles, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "Each of the four track units rocks on its hub, and its track runs freely round its sprocket and wheels when the truck is pushed along; nothing drives the tracks.",
@@ -227,14 +226,14 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 41,
+    "date": "2026-12-22",
+    "seconds": 26,
     "counts": {
       "works": 8,
       "no": 1,
-      "skipped": 1,
+      "partly": 1,
       "not checked": 2
     },
     "loose": [
@@ -319,7 +318,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 3.8
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -409,7 +408,7 @@
             0.8
           ]
         ],
-        "seconds": 3.3
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -493,7 +492,7 @@
             "limit"
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -559,7 +558,7 @@
             0.5
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -609,7 +608,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -659,7 +658,7 @@
             ]
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.4
       },
       {
         "result": "no",
@@ -775,11 +774,86 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 9.8
+        "seconds": 5.8
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p202 4254 against p201 4255": 0,
+          "p315 4254 against p314 4255": 0,
+          "p139 4254 against p138 4255": 0,
+          "p141 4254 against p140 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p202 4254 against p201 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p268 32526"
+          },
+          {
+            "shock": "p315 4254 against p314 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p268 32526"
+          },
+          {
+            "shock": "p139 4254 against p138 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p209 92910"
+          },
+          {
+            "shock": "p141 4254 against p140 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p209 92910"
+          }
+        ],
+        "why": [
+          "p202 4254 against p201 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p268 32526",
+          "p315 4254 against p314 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p268 32526",
+          "p139 4254 against p138 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p209 92910",
+          "p141 4254 against p140 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p209 92910"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p202 4254 against p201 4255",
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -1053,7 +1127,7 @@
             1.24
           ]
         ],
-        "seconds": 11.5
+        "seconds": 7.6
       },
       {
         "result": "not checked",
@@ -1094,20 +1168,20 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 1213,
+    "peak": 1253,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f9cea793d44d247f1ba9a4e761ada056ec0bf20e496e33e021c4597d68628805"
+      "readings": "03160d2a9208c3e2a29953b219d82c1d741b68036db8ef3e9873e732dde6682c"
     }
   }
 }
