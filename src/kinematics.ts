@@ -26,7 +26,7 @@ import { StringCircle, stringLayout } from './paths.ts';
 import { carBodies, carBody } from './track.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
-import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, STUD, UP } from './constraints/equations.ts';
+import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, pointOnB, STUD, UP } from './constraints/equations.ts';
 import { gears, meshContact } from './constraints/gears.ts';
 import { holdRows, holds } from './constraints/holds.ts';
 import { joints } from './constraints/joints.ts';
@@ -821,9 +821,12 @@ export class Kinematics {
   // A train layout's cars set on the rails, coupled: a layout places them by hand, a few LDU off
   // the track's centreline (or a stud or more, on a curve), and its magnets a little apart, so
   // the loops are closed from where it was built, as many times as it takes (closing them once
-  // gets most of the way from far off).
+  // gets most of the way from far off). Without a coupling made later, where two cars met elsewhere
+  // (see Joint.onB): it would draw the cars together across the layout.
+  settingOnRails = false;
   private setOnRails() {
     if (!this.mech.riders?.length) return;
+    this.settingOnRails = true;
     let gap = Infinity;
     for (let round = 0; round < 6 && gap > LOOP_TOLERANCE; round++) {
       const left = this.closeLoops(-1);
@@ -844,6 +847,7 @@ export class Kinematics {
       }
       this.closeLoops(-1);
     }
+    this.settingOnRails = false;
     // Being set on the rails isn't rolling or scrubbing: the readout starts from there.
     this.treadTravel.fill(0);
     this.treadScrub.fill(0);
@@ -7446,7 +7450,7 @@ export class Kinematics {
     for (const [j, budget] of budgets) {
       const joint = this.mech.joints[j];
       const pA = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
-      const apart = joint.from.clone().applyMatrix4(this.poses[joint.bodyB]).sub(pA);
+      const apart = pointOnB(joint).clone().applyMatrix4(this.poses[joint.bodyB]).sub(pA);
       const d = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
       if (joint.kind === 'slide') apart.sub(d.clone().multiplyScalar(apart.dot(d)));
       let out = 0;

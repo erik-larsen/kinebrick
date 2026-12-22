@@ -94,6 +94,10 @@ export interface Joint {
   bodyB: number;
   from: Vector3; // the axis, as a segment covering every connection behind this joint (for a
   to: Vector3; //   ball, both are its centre)
+  // Only for a ball joint made later, between two bodies that met away from where they were built
+  // (two train cars' magnets): the point of bodyB, as built, that it holds
+  // to `from` on bodyA. A joint as read has none: one point serves both bodies.
+  onB?: Vector3;
   stiff: boolean; // turns on a friction pin or in a motor, so a drag turns it only if nothing else can move
   motor?: boolean; // turns in a motor
   // A slide joint: how far bodyB may slide relative to bodyA from where it starts (along
