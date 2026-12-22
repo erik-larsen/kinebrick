@@ -260,4 +260,27 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     for (const j of inner.driveStill!.joints) expect(rate(j)).toBeLessThan(1e-3);
     expect(inner.driveStill!.movers.size).toBeLessThan(mech.joints.length / 20);
   }, 120_000);
+  // Its working set (see driveSets in kinematics.ts): two steps in full, the rest on the few columns the arm
+  // moves; and the truck, which the full steps' closing moved a hair more at each, stays put.
+  it('is worked in full for two steps, then on the joints it moves, as far as in full, the truck still', async () => {
+    const { mech, parts } = await load('8110-1');
+    const joint = mech.joints.findIndex((x) => x.kind === 'slide' && x.range && [x.bodyA, x.bodyB].includes(mech.bodyOf[2319]));
+    const run = (workingSet: boolean) => {
+      const kin = new Kinematics(mech, { workingSet });
+      const { airSmall, airFull } = kin.wsStats;
+      let went = 0;
+      for (let step = 0; step < 6; step++) went += kin.driveSlides([{ joint, way: -1 }], 1).went[0];
+      const at = parts.map((p, i) => new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix)));
+      return { went, at, small: kin.wsStats.airSmall - airSmall, full: kin.wsStats.airFull - airFull };
+    };
+    const onSet = run(true);
+    const inFull = run(false);
+    expect([onSet.small, onSet.full]).toEqual([4, 2]);
+    expect([inFull.small, inFull.full]).toEqual([0, 6]);
+    expect(onSet.went).toBeCloseTo(inFull.went, 2);
+    for (let i = 0; i < parts.length; i++) expect(onSet.at[i].distanceTo(inFull.at[i])).toBeLessThan(0.1);
+    // p2080, a pin in the truck's bed.
+    const built = new Vector3().setFromMatrixPosition(parts[2080].matrix);
+    expect(onSet.at[2080].distanceTo(built)).toBeLessThan(1e-3);
+  }, 120_000);
 });

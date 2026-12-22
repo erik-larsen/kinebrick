@@ -159,9 +159,12 @@ const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
 // How near an end of its travel a driven slide stops, in LDU: closing the loops after a step that
 // takes it to its end leaves it a hair short.
 const SLIDE_END_NEAR = 1e-3;
-// How many of the joints a drive's motion moves it tries to hold still at a step (see
-// slideDriveMotion), the fastest first.
+// The joints a drive's motion moves are tried in batches of so many, the fastest first, to be held
+// still (see slideDriveMotion).
 const DRIVE_STILL_TRIED = 24;
+// How far apart a driven cylinder's step on its working set may leave the loops, in LDU, where a step
+// in full leaves them closer (see driveSets): far under a joint's play, over what rounding leaves.
+const DRIVE_GAP = 1e-6;
 // How many times as fast as the joint being turned another joint may turn, if gears don't tie it
 // to that joint, before the motion counts as a dead point (see turnJoint). Linkages turn their
 // joints a few times as fast at most; past this, the mechanism is near singular as read (the
@@ -929,6 +932,7 @@ export class Kinematics {
     // A reset starts with no kept working set (see keptSets): what follows it (the next function of
     // the check, or of a visitor's play) is worked as from loading, whatever was dragged before.
     this.keptSets.clear();
+    this.driveSets.clear();
   }
 
   // Moves the whole model as one by `pose`, opening no joint: a model worked out afresh where its
@@ -4334,38 +4338,41 @@ export class Kinematics {
         return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) ? [j] : []));
       };
       // The joints held at the last step of the same drive first, where they still let it go and
-      // nothing else starts to move; else those and the joints the motion now moves, from the
-      // fastest, DRIVE_STILL_TRIED at most: each step, as the mechanism turns, more may move (the
-      // 8868's claw head, held at the first step only, swung 11.6 degrees over the stroke), and
-      // the needless motion that is largest goes first (tried from the slowest, a joint that moved
-      // most could no longer be held).
+      // nothing new starts to move; else those and the joints the motion now moves, from the
+      // fastest: each step, as the mechanism turns, more may move (the 8868's claw head, held at the
+      // first step only, swung 11.6 degrees over the stroke), and the needless motion that is
+      // largest goes first (tried from the slowest, a joint that moved most could no longer be held).
+      // All at once, in batches of DRIVE_STILL_TRIED: one batch a step, the 8110's crane took six
+      // steps to find the hundred it holds, and until then moved the rest for nothing.
       // What moved at the last step and could not be held (`movers`: the crane's own arm, as its cylinder
       // lifts it) moves again. Asked that nothing at all move but what is held, no step of a cylinder
       // that moves anything was taken so, and every step searched afresh: 122 solves of up to 117 holds a
       // step on the 8110 Unimog's crane, 1.3 s for each LDU of its stroke.
       const last = this.driveStill?.key === key ? this.driveStill : null;
       const kept = last?.joints ?? [];
-      if (last && kept.length) {
-        const found = solve(kept);
+      if (last) {
+        const found = kept.length ? solve(kept) : motion;
         if (found && movingIn(found, kept).every((j) => last.movers.has(j))) return found;
       }
+      // On the drive's working set, no search: the step is worked in full, which makes the set afresh.
+      if (this.wsActive) return null;
       const rates = new Map(movingIn(motion, kept).map((j) => [j, rate(motion, j)]));
       const byRate = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y);
-      const moving = byRate.slice(0, DRIVE_STILL_TRIED);
       // A joint that only hangs (in no closed loop of joints but those through the driven slides:
       // what is beyond it hangs on it alone, the drive aside) first, after the last step's: gravity
       // keeps it still. Tried with the faster joints, the 8868's claw head (j116, on its arm, in a
       // loop only through the claw's own driven cylinder) couldn't be held once five of them were,
       // though it could alone, and swung up into the arm.
       const loops = this.findLoopJoints(driven);
-      const hanging = moving.filter((j) => !loops.has(j));
-      const tried = [...kept, ...hanging, ...moving.filter((j) => loops.has(j))];
+      const tried = [...kept];
+      for (let i = 0; i < byRate.length; i += DRIVE_STILL_TRIED) {
+        const some = byRate.slice(i, i + DRIVE_STILL_TRIED);
+        tried.push(...some.filter((j) => !loops.has(j)), ...some.filter((j) => loops.has(j)));
+      }
       const { chosen, mix } = this.holdable(drives.map((d) => row(d.joint).map((x) => d.way * x)), tried, row);
       const best = chosen.length ? combine(space, mix) : motion;
-      // What moves all the same is the next step's `movers`. Not those not tried yet (more moved than
-      // DRIVE_STILL_TRIED): the next step searches on for them.
-      const untried = new Set(byRate.slice(DRIVE_STILL_TRIED));
-      this.driveStill = { key, joints: chosen, movers: new Set(movingIn(best, chosen).filter((j) => !untried.has(j))) };
+      // What moves all the same is the next step's `movers`.
+      this.driveStill = { key, joints: chosen, movers: new Set(movingIn(best, chosen)) };
       return best;
     }
     return null;
@@ -4474,12 +4481,22 @@ export class Kinematics {
     const endWas = this.endHeld;
     this.endHeld = new Set(endWas);
     const driven = new Set(drives.map((d) => d.joint));
+    // A step that the working set couldn't take (see DriveSet) is worked again in full.
+    let inFull = false;
     try {
       while (left > 1e-9 && active.length) {
         // A slide at its end already stops there.
         for (const i of [...active]) if (room(i) <= SLIDE_END_NEAR) drop(i, 'end');
         if (!active.length) break;
-        let motion = this.slideDriveMotion(active.map((i) => drives[i]));
+        const key = this.driveSetKey(active.map((i) => drives[i]));
+        const set = inFull ? null : this.driveSetFor(key);
+        const on = <T>(work: () => T): T => (set ? this.onDriveSet(set, work) : work());
+        let motion = on(() => this.slideDriveMotion(active.map((i) => drives[i])));
+        if (!motion && set) {
+          this.wsStats.airBack.motion = (this.wsStats.airBack.motion ?? 0) + 1;
+          inFull = true;
+          continue;
+        }
         if (!motion) {
           // Stuck together: the slide that, dropped, lets the others go is dropped; else all stop.
           const alone = active.find((i) => this.slideDriveMotion(active.filter((k) => k !== i).map((k) => drives[k])) !== null);
@@ -4495,7 +4512,7 @@ export class Kinematics {
         const amount = Math.min(left, most, ends);
         before = this.snapshot();
         const from = active.map((i) => this.slideOffset(drives[i].joint));
-        this.advance(motion, amount);
+        const gap = on(() => this.advance(motion!, amount));
         // Each driven slide gone its way, by half the step to half as much again: closing the loops
         // may keep less of a step than its first order says (the 42080's boom pair kept 72% of each
         // step, at any size, with the loops closed to 1e-12: four of the seven free motions that
@@ -4503,6 +4520,14 @@ export class Kinematics {
         // other way, or hardly at all, is off its way: a dead point, or a motion the loops refuse.
         const share = (i: number, k: number) => (drives[i].way * (this.slideOffset(drives[i].joint) - from[k])) / amount;
         const onWay = active.every((i, k) => share(i, k) >= 0.5 && share(i, k) <= 1.5);
+        const back = !set ? null : !onWay ? 'way' : gap > set.gap ? 'gap' : null;
+        if (back) {
+          this.wsStats.airBack[back] = (this.wsStats.airBack[back] ?? 0) + 1;
+          this.restore(before);
+          before = null;
+          inFull = true;
+          continue;
+        }
         const past = onWay ? this.slidesPastEnds().filter((j) => !driven.has(j) && !this.endHeld.has(j) && !this.pushedPastEnds(motion!, 1, 0).includes(j)) : [];
         if (past.length) {
           this.restore(before);
@@ -4514,6 +4539,12 @@ export class Kinematics {
           active.forEach((i, k) => (went[i] += drives[i].way * (this.slideOffset(drives[i].joint) - from[k])));
           left -= amount;
           most = Math.min(MAX_SLIDE_STEP, most * 2);
+          if (set) this.wsStats.airSmall++;
+          else {
+            this.wsStats.airFull++;
+            this.learnDriveSet(key, motion, gap);
+          }
+          inFull = false;
           before = null;
           continue;
         }
@@ -4521,6 +4552,12 @@ export class Kinematics {
         before = null;
         if (most > LEAST_SLIDE_STEP && amount > LEAST_SLIDE_STEP) {
           most = Math.max(LEAST_SLIDE_STEP, Math.min(most, amount) / 2);
+          continue;
+        }
+        // Refused at the least step on the working set: only the step in full says so for good.
+        if (set) {
+          this.wsStats.airBack.refused = (this.wsStats.airBack.refused ?? 0) + 1;
+          inFull = true;
           continue;
         }
         // Refused at the least step: the slide whose hold lets the others take it stops; else all.
@@ -4563,6 +4600,66 @@ export class Kinematics {
       this.endHeld = endWas;
     }
     return { went, stopped };
+  }
+
+  // A drive's working sets (see driveSlides), as a drag's (see ws): the first two steps of a cylinder are
+  // worked in full, and those after them on the columns of the tree that the motions of those two moved, every
+  // other held where it is. What its motion moves, not what the step did: closing the loops of the
+  // whole model spreads a hair over it all (of the 8110 Unimog's 728 columns the crane's motion moves 30 and
+  // a step moved 604, a joint of the truck's bed by 6.5e-4 of the stroke, step after step), and nothing
+  // else needs to move: every joint that can stand still is held as it is (see slideDriveMotion). By all
+  // that a step depends on besides where the mechanism stands (see driveSetKey), and kept from frame to
+  // frame. A step on the set that finds no motion without a new search for what to hold (see
+  // driveStill), leaves its way, leaves the loops further open than a step in full does (`gap`), or is
+  // refused at the least step, is worked again in full, and the set made afresh.
+  private driveSets = new Map<string, NonNullable<Kinematics['ws']> & { gap: number }>();
+
+  private driveSetKey(drives: { joint: number; way: 1 | -1 }[]): string {
+    return `${drives.map((d) => `${d.joint}:${d.way}`).join(',')}|${[...this.endHeld].sort((a, b) => a - b).join(',')}|${this.keptSetKey(-1)}`;
+  }
+
+  private driveSetFor(key: string) {
+    if (!this.options.workingSet) return null;
+    const set = this.driveSets.get(key);
+    return set?.confirmed && !this.wsExcluded(set) ? set : null;
+  }
+
+  // The set for `key` from a step in full: its motion, and how far apart it left the loops.
+  private learnDriveSet(key: string, motion: number[], gap: number) {
+    if (!this.options.workingSet) return;
+    const rates = new Map<number, number>();
+    this.mech.joints.forEach((_, j) => {
+      if (this.jointColumn[j] >= 0) rates.set(this.jointColumn[j], Math.abs(this.anyJointRate(motion, j)));
+    });
+    for (const [root, first] of this.rootColumn) for (let k = 0; k < 6; k++) rates.set(first + k, Math.max(...motion.slice(6 * root, 6 * root + 6).map(Math.abs)));
+    const fastest = Math.max(...rates.values());
+    const w = new Set([...rates].flatMap(([c, r]) => (r > EPSILON * fastest ? [c] : [])));
+    const was = this.driveSets.get(key);
+    const first = was && !was.confirmed ? was : null;
+    if (first) for (const c of first.w) w.add(c);
+    // Few keys are met in a drive (its slides dropped one by one, a slide held at its end).
+    if (this.driveSets.size >= 8 && !was) this.driveSets.clear();
+    this.driveSets.set(key, { drag: this.drag, joint: -1, columns: w, ring: new Set(), turned: 0, confirmed: first !== null, w, search: null, gap: Math.max(DRIVE_GAP, gap, first?.gap ?? 0) });
+  }
+
+  // `work` done on a drive's working set; the drag's own set, if there is one, is put back after it.
+  private onDriveSet<T>(set: NonNullable<Kinematics['ws']>, work: () => T): T {
+    const own = this.ws;
+    const fresh = () => {
+      this.basisSmall = null;
+      this.basisCloseSmall = null;
+      this.basisSearch = null;
+    };
+    this.ws = set;
+    this.wsActive = true;
+    fresh();
+    try {
+      return work();
+    } finally {
+      this.ws = own;
+      this.wsActive = false;
+      fresh();
+    }
   }
 
   // Why a drag that can't move can't (see lockedBy): the slides the air holds that keep it still.
@@ -5463,6 +5560,9 @@ export class Kinematics {
     pushSmall: 0, // push steps on the set (see pushStepSet), and in full
     pushFull: 0,
     pushBack: {} as Record<string, number>, // push steps on the set worked again in full, by why
+    airSmall: 0, // a driven cylinder's steps on the set (see driveSlides), and in full
+    airFull: 0,
+    airBack: {} as Record<string, number>, // those on the set worked again in full, by why
     mostShared: 0,
     compared: [] as { joint: number; angle: number; small: number; full: number; pose: number; angle2: number; small_ok: boolean }[],
     // The shadow mode: after each turn of a drag, how far the drag on the set and the same drag in
