@@ -38,7 +38,7 @@ import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
-import { type Aside, mayStand, NONE_ASIDE } from './givesWay.ts';
+import { type Aside, mayStand, meetsHanging, NONE_ASIDE } from './givesWay.ts';
 import { hangingJoints, loneJoints, tieGraph } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
@@ -5461,9 +5461,14 @@ export class Kinematics {
   // the truck at a dead point.)
   private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
-    let everRefused = false;
+    let hangingMet = false;
     const from = this.jointAngles[joint];
-    const asked = allowed ? () => (mayStand(this, allowed, joint, from, false) ? true : ((refused = everRefused = true), false)) : undefined;
+    const refuse = () => {
+      refused = true;
+      hangingMet ||= meetsHanging(this);
+      return false;
+    };
+    const asked = allowed ? () => mayStand(this, allowed, joint, from, false) || refuse() : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
     while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
       // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
@@ -5567,7 +5572,7 @@ export class Kinematics {
     }
     this.takeAgainLoosened(joint, asked, maxStep);
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
-    if (allowed && everRefused && Math.sign(angle) * (angle - turned) > 1e-12 && this.hangingParts().size) {
+    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12) {
       turned += this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
     }
     return turned;

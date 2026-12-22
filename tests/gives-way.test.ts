@@ -94,6 +94,40 @@ describe('a part that only hangs gives way where it is met', () => {
     }
   });
 
+  it('ends where it began, to 1e-6 LDU, after a drag past the post and back', () => {
+    for (const most of [0.4, 1.4]) {
+      const { kin, turn } = setUp([post(1, 40, 110)]);
+      const ends = () => [80, 120].map((z) => new Vector3(0, -40, z).applyMatrix4(kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[HANGS]])));
+      const built = ends();
+      expect(turn(most)).toBeCloseTo(most, 9);
+      expect(ends()[1].distanceTo(built[1])).toBeGreaterThan(20);
+      expect(turn(-most)).toBeCloseTo(-most, 9);
+      ends().forEach((p, i) => expect(p.distanceTo(built[i])).toBeLessThan(1e-6));
+    }
+  });
+
+  it('asks the collision test no more often where what is met does not hang', () => {
+    // A stop of the arm itself: with the parts that hang known, and with none known.
+    const asks = (none: boolean) => {
+      const { kin, joint } = setUp([]);
+      if (none) kin.hangingParts = () => new Map();
+      let n = 0;
+      let turned = 0;
+      for (let i = 0; i < 20; i++) {
+        turned += kin.turnJoint(joint, 0.025, () => {
+          n++;
+          const clear = Math.abs(kin.jointAngles[joint]) < 0.2;
+          kin.met = () => (clear ? null : [ARM, 0]);
+          return clear;
+        });
+      }
+      expect(turned).toBeGreaterThan(0.15);
+      expect(turned).toBeLessThan(0.2);
+      return n;
+    };
+    expect(asks(false)).toBe(asks(true));
+  });
+
   it('goes back the way it came where it was pushed over the post', () => {
     const { turn, aside } = setUp([post(1, 40, 110)]);
     expect(turn(1.4)).toBeCloseTo(1.4, 6);

@@ -54,6 +54,12 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
   return stands;
 }
 
+// Whether what the last step met is a part that only hangs. Where it isn't, no turn is tried again.
+export function meetsHanging(kin: Kinematics): boolean {
+  const met = kin.met?.();
+  return !!met && met.some((part) => kin.hangingParts().has(kin.mech.bodyOf[part]));
+}
+
 // Turns the parts that stand aside so that they stand `turns` aside.
 function setAside(kin: Kinematics, turns: Map<number, number>) {
   for (const joint of new Set([...kin.aside.turns.keys(), ...turns.keys()])) kin.jointAngles[joint] += (turns.get(joint) ?? 0) - (kin.aside.turns.get(joint) ?? 0);
