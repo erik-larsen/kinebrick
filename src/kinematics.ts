@@ -5286,7 +5286,20 @@ export class Kinematics {
     const liftAsScrub = lift.map((row) => row.map((x) => (x * usual) / LIFT));
     const needs = { least: 0 };
     const scrubbing: Slip = { sideways: [...sideways, ...liftAsScrub], travel, lift: [], rise: [] };
-    const rolling = rest.length ? leastScrub(rest, scrubbing, this.scrub, usual, needs) : [];
+    // First of the motions that lift no tyre, and only where none of those rolls, of those that lift one
+    // a little (see LIFT): fixed wheels rolling over level ground never need to. Judged together, a
+    // lift was traded for scrub: in a corner the 8261 Rally Truck's front axle rocked against its frame
+    // as steadily as it rolled, at half the lift allowed. Nothing brings such a twist back (settling
+    // moves the whole model as one), and the axle's rocking steers its wheels through their bevel gear,
+    // the knob standing still: over 6 rad of a wheel its tyres stood up to 45 LDU off the ground and its
+    // wheels steered by 48 degrees (2026-12-22). The 851, 8081, 8273 and 42037 twisted so too.
+    const rolls = (list: number[][]) => dotsWith(travel, list).some((row) => row.some((x) => Math.abs(x) > 1e-6));
+    const level = rest.length ? orthonormalize(mixes(rest, nullSpace(dotsWith(lift, rest), rest.length))) : [];
+    let rolling = level.length ? leastScrub(level, scrubbing, this.scrub, usual, needs) : [];
+    if (!rolls(rolling)) {
+      needs.least = 0;
+      rolling = rest.length ? leastScrub(rest, scrubbing, this.scrub, usual, needs) : [];
+    }
     // And of the rest of them (with those taken out, as the parked ones were), the car moving
     // on its suspension: those whose tyres rise or sink no more for how far they roll than
     // rolling allows (so not at all, if they don't roll), and of those, the ones whose tyres
