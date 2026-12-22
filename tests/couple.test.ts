@@ -25,9 +25,9 @@ describe('a train coupled again', () => {
     aside[3] = new Matrix4().makeTranslation(30, 0, 0).multiply(new Matrix4().makeRotationY(Math.PI / 2)).multiply(new Matrix4().makeTranslation(-30, 0, 0));
     const near = couplingNear(mech, 0, aside);
     expect(near.apart).toBeCloseTo(0, 6);
-    expect(near.swing!.body).toBe(3);
-    expect(near.swing!.by).toBeCloseTo(Math.SQRT2 * 10, 6);
-    expect(at(20).applyMatrix4(near.swing!.turn.clone().multiply(aside[3])).distanceTo(at(20))).toBeCloseTo(0, 6);
+    expect(near.swings[0].body).toBe(3);
+    expect(near.swings[0].by).toBeCloseTo(Math.SQRT2 * 10, 6);
+    expect(at(20).applyMatrix4(near.swings[0].turn.clone().multiply(aside[3])).distanceTo(at(20))).toBeCloseTo(0, 6);
   });
 
   it('measures how far the other car is still off, which no swing closes', () => {

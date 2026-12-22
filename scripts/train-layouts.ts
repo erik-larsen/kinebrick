@@ -1190,8 +1190,8 @@ async function makeModel(set: string, name: string, source: string, add: string[
   // written by hand, from the booklet, and kept after the train's own.
   // An uncoupling and the coupling again (gap 9 of decision 451) come after those, so that no function listed before it
   // changes its number.
-  const uncouplings = functions.filter((f) => f.kind === 'uncouple' || f.kind === 'couple');
-  functions.splice(0, functions.length, ...functions.filter((f) => f.kind !== 'uncouple' && f.kind !== 'couple'));
+  const uncouplings = functions.filter((f) => ['uncouple', 'couple', 'meet'].includes(f.kind));
+  functions.splice(0, functions.length, ...functions.filter((f) => !['uncouple', 'couple', 'meet'].includes(f.kind)));
   functions.push(...((was.curated?.functions ?? []) as TrainFunction[]).filter((f) => !f.kind), ...uncouplings);
   const record = JSON.stringify({ set, curated: { model: out, functions, ...(state ? { state: { why: state.why, asFiled: state.asFiled } } : {}), ...(offLine !== null ? { offLine } : {}) }, generated: was.generated ?? {} }, null, 2) + '\n';
   if (scratch !== null) {

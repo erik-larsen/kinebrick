@@ -223,7 +223,19 @@ export function smallGroups(count: number, connections: Connection[], riding: nu
 // How far apart two magnets' faces may be and still hold (LDU): they touch in the real model,
 // but a layout's cars are placed by hand, a stud or so apart, and closing the loops draws them
 // together as the magnets would.
-const MAGNET_REACH = 32;
+export const MAGNET_REACH = 32;
+
+// A train's magnets: each with the middles of its two end faces, as built.
+export interface Magnet {
+  part: number;
+  ends: [Vector3, Vector3];
+  dir: Vector3;
+}
+export function magnetsOf(roles: string[], cyls: WorldCylinder[]): Magnet[] {
+  return cyls
+    .filter((c) => roles[c.part] === 'magnet' && c.gender === 'M' && c.secs[0].shape === 'A' && c.secs[0].radius >= 10)
+    .map((c) => ({ part: c.part, dir: c.dir, ends: [c.start.clone(), c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, s) => sum + s.length, 0))] }));
+}
 
 // Train cars couple by magnets: a magnet (see the corrections for 70023) whose face lies near
 // another's, their axes within 45 degrees, holds it, turning any way about where they meet
@@ -234,16 +246,15 @@ const MAGNET_REACH = 32;
 // with the faces held in line as well, the cars couldn't round a curve, their pins' distance
 // having to change.
 export function magnetCouplings(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[]): Connection[] {
-  const magnets = cyls.filter((c) => roles[c.part] === 'magnet' && c.gender === 'M' && c.secs[0].shape === 'A' && c.secs[0].radius >= 10);
+  const magnets = magnetsOf(roles, cyls);
   const couplings: Connection[] = [];
   const at = (part: number) => new Vector3().setFromMatrixPosition(parts[part].matrix);
   for (let i = 0; i < magnets.length; i++) {
     for (let j = i + 1; j < magnets.length; j++) {
       const [a, b] = [magnets[i], magnets[j]];
       if (a.part === b.part || Math.abs(a.dir.dot(b.dir)) < 0.7) continue;
-      const ends = (c: WorldCylinder) => [c.start.clone(), c.start.clone().addScaledVector(c.dir, c.secs.reduce((sum, s) => sum + s.length, 0))];
       let best: { at: Vector3; distance: number } | null = null;
-      for (const pa of ends(a)) for (const pb of ends(b)) {
+      for (const pa of a.ends) for (const pb of b.ends) {
         const distance = pa.distanceTo(pb);
         if (!best || distance < best.distance) best = { at: pa.clone().lerp(pb, 0.5), distance };
       }

@@ -743,31 +743,62 @@ export function uncoupled(mech: Mechanism, joint: number): Mechanism {
   };
 }
 
-// How near a coupling that was opened is to closing again, with the bodies at `poses` (one for each):
-// how far apart (LDU) the two points its joint would hold together are, once the holder on one side
-// has swung to face the other magnet, as a real one is pulled round; and that swing: the body, the
-// turn that takes it there, and how far its point goes. A side swings where its body hangs on one
-// turning joint and nothing else (the reading fixes the other side's holder on its beam, see
-// magnetCouplings in inference/trains.ts); without one the points are measured as they stand.
-// `mech` is the mechanism with the joint in it.
-export function couplingNear(mech: Mechanism, joint: number, poses: Matrix4[]): { apart: number; swing: { body: number; turn: Matrix4; by: number } | null } {
-  const held = mech.joints[joint];
-  const a = held.from.clone().applyMatrix4(poses[held.bodyA]);
-  const b = held.to.clone().applyMatrix4(poses[held.bodyB]);
-  for (const [body, point, other] of [[held.bodyA, a, b], [held.bodyB, b, a]] as const) {
-    const on = mech.joints.filter((j, k) => k !== joint && (j.bodyA === body || j.bodyB === body));
-    if (on.length !== 1 || on[0].kind !== 'revolute') continue;
-    const pivot = on[0].from.clone().applyMatrix4(poses[body]);
-    const axis = on[0].to.clone().sub(on[0].from).transformDirection(poses[body]);
-    // Each point's direction from the hinge, square to its axis: the angle between the two.
+// How near two magnets on two cars are to coupling, with the bodies at `poses` (one for each): each
+// given by its body and the point of it that meets the other (the middle of its face), as built.
+// How far apart (LDU) the points are once the holders have swung to face each other, as real ones
+// are pulled round; and those swings: the body, the turn that takes it there, and how far its point
+// goes. A holder swings where it hangs on one turning joint and nothing else but `but` (a joint to
+// leave out); the reading fixes one of a coupling's two on its beam (see magnetCouplings in
+// inference/trains.ts), and that side is measured as it stands.
+export interface Face {
+  body: number;
+  point: Vector3;
+}
+export interface Meeting {
+  apart: number;
+  swings: { body: number; turn: Matrix4; by: number }[];
+}
+export function magnetsNear(mech: { joints: Joint[] }, faces: [Face, Face], poses: Matrix4[], but = -1): Meeting {
+  const at = faces.map((f) => f.point.clone().applyMatrix4(poses[f.body]));
+  const hinges = faces.map((f) => {
+    const on = mech.joints.filter((j, k) => k !== but && (j.bodyA === f.body || j.bodyB === f.body));
+    if (on.length !== 1 || on[0].kind !== 'revolute') return null;
+    return { pivot: on[0].from.clone().applyMatrix4(poses[f.body]), axis: on[0].to.clone().sub(on[0].from).transformDirection(poses[f.body]) };
+  });
+  const swings: Meeting['swings'] = [];
+  const swung = at.map((point, k) => {
+    const hinge = hinges[k];
+    if (!hinge) return point;
+    // To face the other's hinge, if it swings too, else the other's point.
+    const { pivot, axis } = hinge;
+    const to = (hinges[1 - k]?.pivot ?? at[1 - k]).clone().sub(pivot).projectOnPlane(axis);
     const out = point.clone().sub(pivot).projectOnPlane(axis);
-    const to = other.clone().sub(pivot).projectOnPlane(axis);
     const angle = Math.atan2(out.clone().cross(to).dot(axis), out.dot(to));
     const turn = new Matrix4().makeTranslation(pivot).multiply(new Matrix4().makeRotationAxis(axis, angle)).multiply(new Matrix4().makeTranslation(pivot.clone().negate()));
-    const swung = point.clone().applyMatrix4(turn);
-    return { apart: swung.distanceTo(other), swing: { body, turn, by: swung.distanceTo(point) } };
-  }
-  return { apart: a.distanceTo(b), swing: null };
+    const there = point.clone().applyMatrix4(turn);
+    swings.push({ body: faces[k].body, turn, by: there.distanceTo(point) });
+    return there;
+  });
+  return { apart: swung[0].distanceTo(swung[1]), swings };
+}
+
+// The same for a coupling that was opened: `mech` has its joint in it.
+export function couplingNear(mech: { joints: Joint[] }, joint: number, poses: Matrix4[]): Meeting {
+  const { bodyA, bodyB, from, onB } = mech.joints[joint];
+  return magnetsNear(mech, [{ body: bodyA, point: from }, { body: bodyB, point: onB ?? from }], poses, joint);
+}
+
+// Two cars coupled where their magnets met, with the bodies at `poses` (gap 9 of decision 451, its
+// third step): the mechanism with a ball joint more, last of its joints, so that no other's number
+// changes. Nothing is read afresh. The joint holds the two faces' middles together, but at the
+// height midway between them: the rails keep each car at its own height, and two cars' magnets may
+// differ in theirs (1 LDU on the 10205's locomotive and its last car).
+export function coupled(mech: Mechanism, faces: [Face, Face], poses: Matrix4[]): Mechanism {
+  const down = new Vector3(0, 1, 0).transformDirection(poses[0]);
+  const at = faces.map((f) => f.point.clone().applyMatrix4(poses[f.body]));
+  const lower = at[1].clone().sub(at[0]).dot(down) / 2;
+  const [from, onB] = at.map((p, k) => p.addScaledVector(down, k ? -lower : lower).applyMatrix4(poses[faces[k].body].clone().invert()));
+  return { ...mech, joints: [...mech.joints, { kind: 'ball', bodyA: faces[0].body, bodyB: faces[1].body, from, to: from.clone(), onB, stiff: false }] };
 }
 
 export function buildTrack(parts: { name: string; matrix: Matrix4 }[]): Track | null {

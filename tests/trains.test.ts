@@ -10,7 +10,7 @@ describe('trains on track', () => {
   it.skipIf(!existsSync('ldraw/LDConfig.ldr'))('runs the test layout\'s train a full lap through a switch and a crossing, and the switch, flipped, sends it onto its branch', async () => {
     const set = JSON.parse(readFileSync('data/trains/test-1.json', 'utf-8'));
     // (The coupling again runs a second lap: tests/couple.test.ts has one, in a worker of its own.)
-    const functions = set.curated.functions.filter((f: { kind?: string }) => f.kind !== 'couple');
+    const functions = set.curated.functions.filter((f: { kind?: string }) => !['couple', 'meet'].includes(f.kind ?? ''));
     const found = await checkTrainSet({ ...set, curated: { ...set.curated, functions } });
     // (The track, the run, the long drag of a car, the switch: see longDrag in train-checks.ts; and
     // the uncoupling, gap 9 of decision 451.)
