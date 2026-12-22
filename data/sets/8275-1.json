@@ -147,7 +147,7 @@
       {
         "does": "The blade's 24 tooth clutch gear slips when the blade reaches the end of its travel, so its M motor can keep running without breaking anything.",
         "mechanisms": [
-          "slip-clutch"
+          "slip-clutch: blade"
         ],
         "source": "inferred: what the 24 tooth clutch gear p121 does in the blade's drive (function 5); the book doesn't say",
         "control": "p125 3647",
@@ -160,7 +160,7 @@
       {
         "does": "The ripper's 24 tooth clutch gear slips when the ripper reaches the end of its travel, so its M motor can keep running without breaking anything.",
         "mechanisms": [
-          "slip-clutch"
+          "slip-clutch: ripper"
         ],
         "source": "inferred: what the 24 tooth clutch gear p1261 does in the ripper's drive (function 6); the book doesn't say",
         "control": "p1247 3647",
@@ -179,10 +179,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "721302319",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 96,
+    "date": "2026-12-22",
+    "seconds": 43,
     "counts": {
       "partly": 3,
       "works": 4,
@@ -273,7 +273,7 @@
         ],
         "cause": "not-driven",
         "detail": "p2625 57518",
-        "seconds": 9.6
+        "seconds": 4.2
       },
       {
         "result": "partly",
@@ -346,7 +346,7 @@
         ],
         "cause": "not-driven",
         "detail": "p2669 57518",
-        "seconds": 3.7
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -442,7 +442,7 @@
             "p2613 57519"
           ]
         ],
-        "seconds": 9.6
+        "seconds": 4.4
       },
       {
         "result": "works",
@@ -507,7 +507,7 @@
             ]
           ]
         ],
-        "seconds": 6.3
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -600,7 +600,7 @@
             "for": "p125 3647"
           }
         ],
-        "seconds": 21.8
+        "seconds": 9.4
       },
       {
         "result": "partly",
@@ -681,7 +681,7 @@
         ],
         "cause": "control-jammed",
         "onPlay": 6,
-        "seconds": 15.4
+        "seconds": 6.7
       },
       {
         "result": "works",
@@ -709,7 +709,7 @@
             ]
           }
         ],
-        "seconds": 23.5,
+        "seconds": 11.9,
         "onPlay": 3.62
       },
       {
@@ -717,13 +717,13 @@
         "seconds": 0
       }
     ],
-    "peak": 1054,
+    "peak": 989,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "83f9d578c2738e8fdcf65d434b462b0b722cb5e71fd1177d079931373a36477b"
+      "readings": "5c3014536041dd82be37901c78c61f26d2176505dde5e6518e5b288d401d4473"
     }
   }
 }

@@ -212,6 +212,13 @@ const MOVE_SPEED = 0.1;
 const SPRING_PUSH_STEP = 1;
 const SPRING_PUSH_MOST = 200;
 
+// Whether a part kept turning by hand slips the clutches on its path at an end (decision 755, stage 4).
+// Off since gate 757 (the orchestrator, 2026-12-22): its sweep found three faults of this path, each
+// from the model read afresh with the clutches freed: the 42052's motor functions ended in a null space
+// with NaN, the 42129's differential lock no longer moved its catches, and the 42054's cab function fell
+// from 46 frames a second to 0. The check's slip (checkSlip) and the card's rows don't come here.
+const SLIP_BY_HAND = false;
+
 // A part's name as the clutch rules know it: an OMR model's own copy of a part ("42100 - 46834.dat")
 // by the library part it copies.
 const clutchName = (name: string) => name.replace(/^.* - /, '').toLowerCase();
@@ -1400,7 +1407,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
     motorPush = null;
     setMotor(part);
-    motorSlips = endless === undefined;
+    motorSlips = SLIP_BY_HAND && endless === undefined;
     motorTogether = togetherBodies;
     s.onMotionStarted();
     return null;
