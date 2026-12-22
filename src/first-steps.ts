@@ -9,6 +9,7 @@
 
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
+import { endOfSlide } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
 // (setup.slideOnAxle), then a drag along it, which pushes its slide joint, `by` LDU along the
@@ -16,11 +17,13 @@ import { runSteps, turnInPieces } from './pieces.ts';
 // viewer's collision stop; the drag's end reads the model where it now is (afterSlide). How far it
 // went, or null if it can't slide.
 export function slideFirst(k: any, part: number, by: number): number | null {
-  return runSteps(slideFirstSteps(k, part, by, false));
+  return runSteps(slideFirstSteps(k, part, by, false))?.went ?? null;
 }
 
-// slideFirst, with a pause after each of its 1 LDU steps where `pause`.
-export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, number | null> {
+// slideFirst, with a pause after each of its 1 LDU steps where `pause`. `atEnd`: whether it stopped short at
+// the end of its slide, where the part is out of its hole (the 42114's axle p2956, asked 80, goes 40),
+// and not on something in its way.
+export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, { went: number; atEnd: boolean } | null> {
   if (!k.setup.slideOnAxle?.(part)) return null;
   // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree
   // (the 42078's lock bar's closes a loop, and the body has no parent link). A user's drag of such
@@ -40,10 +43,14 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   const directions = k.pointDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
+  let atEnd = false;
   try {
     while (moved < Math.abs(by) - 1e-9) {
       const step = Math.min(1, Math.abs(by) - moved);
-      if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') break;
+      if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') {
+        atEnd = endOfSlide(k.kin, body, grab, dir);
+        break;
+      }
       moved += step;
       if (pause && moved < Math.abs(by) - 1e-9) yield;
     }
@@ -51,7 +58,7 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
     k.kin.letGoAfterDrag();
   }
   k.setup.onDragEnded();
-  return moved;
+  return { went: moved, atEnd };
 }
 
 // A part slid on the body of one of the function's controls is read where it now is and no
@@ -87,6 +94,27 @@ export function stepOffset(k: any, part: number): number {
   if (slide) return slide.position - (slide.built ?? slide.position);
   const link = k.kin.parentLink(stepBody(k, part));
   return link ? k.kin.jointAngles[link.joint] : 0;
+}
+
+// How near its angle as loaded a turned control counts as back there, in radians (about a degree).
+export const BACK_TURN = 0.02;
+
+// How far short of its distance a first step's slide may end, in LDU, where something in its way
+// stopped it: further short, the part stands in no place the row can work from, so the row says so
+// and does not start.
+export const SLIDE_SHORT = 1;
+
+// What must come before a control is slid along its axle, or put back from a slide: its body turned
+// back to its angle as loaded, whatever turned it (a row's first step, a row's motor, a hand). A
+// stick in a gate goes across only upright: tilted by the row before, the 42082's gate knob went 2 of
+// its 40 LDU, and the 42042's sticks stopped in the middle (22 December 2026). Whole turns are left
+// (a shaft that has spun). Where it can't turn back, the slide after it shows whether that matters.
+export function* uprightSteps(k: any, part: number, slice: number): Generator<void, void> {
+  const link = k.kin.parentLink(k.mech.bodyOf[part]);
+  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
+  const angle = k.kin.jointAngles[link.joint];
+  const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+  if (Math.abs(angle - upright) > BACK_TURN) yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
 }
 
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {

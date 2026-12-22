@@ -96,7 +96,7 @@ export function slidePart(state: () => SlideState, reread: () => void, part: num
 }
 
 // Whether a push of the smallest step would go past the end of a slide.
-function endOfSlide(kin: Kinematics, body: number, grab: Vector3, dir: Vector3): boolean {
+export function endOfSlide(kin: Kinematics, body: number, grab: Vector3, dir: Vector3): boolean {
   const before = kin.snapshot();
   const how = pushStep(kin, body, grab, dir.clone(), STEPS[STEPS.length - 1], () => kin.atLimit() === null);
   kin.restore(before);
