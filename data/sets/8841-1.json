@@ -62,11 +62,14 @@
           "free-wheels"
         ],
         "source": "book: steps 2 and 15",
-        "control": [
-          "p699 3482",
-          "p700 3482"
+        "control": "p699 3482",
+        "note": "worked at the right wheel, which must leave the left wheel and the engine's piston still; that the left one turns the engine is function 2. lifted: on the floor the left wheel would roll along with the right. inferred: the right rear axle turns on its own and drives nothing",
+        "stays": [
+          "p700 3482",
+          "p20 3648a",
+          "p25 3652"
         ],
-        "note": "inferred: the right rear axle turns on its own and drives nothing"
+        "lifted": true
       },
       {
         "does": "The roll cage, the seat and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame.",
@@ -92,10 +95,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "76bdaedee",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 5,
+    "date": "2026-12-22",
+    "seconds": 2,
     "counts": {
       "works": 4,
       "no": 1
@@ -707,7 +710,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -758,7 +761,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -824,7 +827,7 @@
           [],
           []
         ],
-        "seconds": 1.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -832,27 +835,25 @@
           [
             1.5,
             -1.5
-          ],
-          [
-            1.5,
-            -1.5
           ]
         ],
         "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
+          {
+            "p700 3482": [
               0,
               0
             ],
-            [
+            "p20 3648a": [
+              0,
+              0
+            ],
+            "p25 3652": [
               0,
               0
             ]
-          ],
+          }
+        ],
+        "back": [
           [
             [
               0,
@@ -874,23 +875,9 @@
               0,
               0
             ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
           ]
         ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "seconds": 1
+        "seconds": 0.1
       },
       {
         "result": "no",
@@ -899,21 +886,21 @@
           "p632 4262"
         ],
         "why": [
-          "p617 3623 pushed -z moved 3.95 LDU",
-          "p632 4262 pushed -y moved 4.03 LDU"
+          "p617 3623 pushed -z moved 4 LDU",
+          "p632 4262 pushed -y moved 5 LDU"
         ],
         "cause": "rigid-moves",
         "detail": "p617 3623",
-        "seconds": 0.5
+        "seconds": 0.2
       }
     ],
-    "peak": 295,
+    "peak": 287,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "985bd5d06c3ae30e88e662ba9295be1c546cb93632845f8fe553a96debf40db5"
+      "readings": "201d7648a62503e34a339d741ad4e19f4bbc997a8b38287521ac157b719dc165"
     }
   }
 }
