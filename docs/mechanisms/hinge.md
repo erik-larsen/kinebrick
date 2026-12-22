@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 75 works, 25 partly, 21 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 76 works, 26 partly, 19 no, 2 skipped, 4 not checked.
 
 ## By decade
 
@@ -381,7 +381,7 @@ Each detail by the set it first appears in.
 
 **2019, [42095 Remote-Controlled Stunt Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42095-1)**
 
-- *top:* The blue top hinges forward on pins at its front to reach the battery box: unplug the two flexible hoses, pull out the pin that holds it down, and tip it up and over. (no)
+- *top:* The blue top hinges forward to reach the battery box: take off the two flexible hoses, pull out the two pins that hold it down, and tip it up and over. (partly)
 
 **2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
 
@@ -433,7 +433,7 @@ Each detail by the set it first appears in.
 
 **2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
 
-- *hood:* The black hood over the hub tilts forward once the long axle pin at the front bumper is pulled out, giving access to the hub's batteries. (no)
+- *hood:* The black hood over the hub lifts up at the windscreen once the long axle at the front bumper is pulled out and the grille is tipped forward, giving access to the hub's batteries. (works)
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
