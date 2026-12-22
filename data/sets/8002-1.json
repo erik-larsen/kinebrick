@@ -138,10 +138,10 @@
     ]
   },
   "generated": {
-    "commit": "aca64ddda",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 4,
+    "seconds": 8,
     "counts": {
       "partly": 4,
       "works": 2,
@@ -169,7 +169,7 @@
       {
         "result": "partly",
         "hold": {
-          "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. Part 287 is in a body that hangs freely on what moves. A shell that moves two degrees is not shown as working. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+          "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. A shell that moves two degrees is not shown as working. Since a freely hanging part gives way at a contact (decision 726), part 287 no longer stops it, but the leg still stops at 0.07 to 0.09 rad where part 16 meets part 45, and neither of those hangs.",
           "date": "2026-12-10"
         },
         "found": {
@@ -177,7 +177,7 @@
           "turned": [
             [
               0.02,
-              -0.08
+              -0.09
             ]
           ],
           "rates": [
@@ -235,18 +235,18 @@
               -1,
               280,
               287,
-              0.08,
-              0.08
+              0.09,
+              0.09
             ]
           ],
-          "seconds": 0.8
+          "seconds": 1.5
         }
       },
       {
         "result": "works",
         "turned": [
           [
-            0.1,
+            0.13,
             -1.5
           ]
         ],
@@ -298,11 +298,11 @@
             1,
             558,
             560,
-            0.1,
-            0.1
+            0.13,
+            0.13
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.6
       },
       {
         "result": "partly",
@@ -452,7 +452,7 @@
               0
             ]
           ],
-          "seconds": 0.4
+          "seconds": 0.6
         }
       },
       {
@@ -565,7 +565,7 @@
             "p856 6536 against p250 6632"
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -641,13 +641,13 @@
               0.07
             ]
           ],
-          "seconds": 0.2
+          "seconds": 0.4
         }
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Part 287 is in a body that hangs freely on what moves. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+          "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Since a freely hanging part gives way at a contact (decision 726), part 287 no longer stops it, but the leg still stops at 0.07 to 0.09 rad where part 16 meets part 45, and neither of those hangs.",
           "date": "2026-12-10"
         },
         "found": {
@@ -655,7 +655,7 @@
           "turned": [
             [
               0.01,
-              -0.06
+              -0.07
             ]
           ],
           "rates": [
@@ -673,7 +673,7 @@
                 0.01
               ],
               [
-                0.2,
+                0.22,
                 0.04
               ]
             ]
@@ -685,7 +685,7 @@
                 0.01
               ],
               [
-                0.2,
+                0.22,
                 0.04
               ]
             ]
@@ -713,11 +713,11 @@
               -1,
               280,
               287,
-              0.06,
-              0.06
+              0.07,
+              0.07
             ]
           ],
-          "seconds": 0.6
+          "seconds": 1.4
         }
       },
       {
@@ -733,13 +733,13 @@
         "seconds": 0
       }
     ],
-    "peak": 593,
+    "peak": 503,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "b98b1e9d1b71a6ab287800ed57332a14ed8d30ed0b5015d64b88025ffa4eefcd",
+      "holds": "d9294b17b163babdb4172eddf34d25e82bc39b8693094e058886c57e75737066",
       "plan": "one",
-      "readings": "5648a3a69fbbe31410cf8d80ecba24472ec65f3dbe694c53dfb4294efa322ac8"
+      "readings": "04091a46ea0888c8c8f6f4db118b3c916882650360ee03a87809f97480370b97"
     }
   }
 }
