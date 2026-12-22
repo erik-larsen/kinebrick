@@ -839,13 +839,14 @@ async function start() {
     history.replaceState(null, '', address());
   };
   // Asks for a part to slide on its axle, working the mechanism out afresh as built: whether it
-  // can (else it stays as it was).
-  const slideOnAxle = (part: number) => {
+  // can (else it stays as it was). A pin is pulled out of its holes only where a list's first step
+  // asks (`pull`): Shift on a pin stays what it was, and does not take the model apart.
+  const slideOnAxle = (part: number, pull = false) => {
     if (mech.slid?.includes(part)) return true;
     slid.add(part);
     keptReadings.clear();
     readAsBuilt(new Map());
-    if (mech.slid?.includes(part)) {
+    if (mech.slid?.includes(part) && (pull || !mech.pulled?.includes(part))) {
       showSlid();
       return true;
     }

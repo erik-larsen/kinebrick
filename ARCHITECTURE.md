@@ -690,7 +690,7 @@ A short hand-written file, `data/corrections.ldr`, adds what neither source cove
 - for a part with grooves a plate slides into (a tipper end), where the grooves are;
 - where a window's glass sits in its frame (a pane, N), which fixes the two together: train windows, doors and the sloping front, a light prism in its wedge, and the 4 x 4 dish's four anti-studs.
 
-**Sliding.** The shadow library marks most holes as ones an axle or pin could slide through. But Kinebrick doesn't model what stops an axle sliding out (bushes, gears either side), so it only lets parts slide where the corrections say so: a piston in its cylinder, a 1x8 plate along 1x4 tiles, a 1x4 plate on a 1x1 tile.
+**Sliding.** The shadow library marks most holes as ones an axle or pin could slide through. But Kinebrick doesn't model what stops an axle sliding out (bushes, gears either side), so it only lets parts slide where the corrections say so: a piston in its cylinder, a 1x8 plate along 1x4 tiles, a 1x4 plate on a 1x1 tile. A hand can still ask for one part to slide (`src/inference/slideOnDemand.ts`): in the viewer, Shift on a part that only axles in round holes carry; in a set's function list, a first step with `slide`. Only a listed first step may also pull a pin that turns in every hole it stands in, along its own line, as the booklet of the 42095 pulls the two pins that hold its top down.
 
 **What the script works out itself:**
 

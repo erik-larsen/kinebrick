@@ -12,7 +12,7 @@ import { runSteps, turnInPieces } from './pieces.ts';
 import { staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
-// (setup.slideOnAxle), then a drag along it, which pushes its slide joint, `by` LDU along the
+// (setup.slideOnAxle; a list's step may pull a pin too, which Shift does not), then a drag along it, which pushes its slide joint, `by` LDU along the
 // part's own axis that runs along the slide (as the check's slidePart), a step at a time with the
 // viewer's collision stop; the drag's end reads the model where it now is (afterSlide). How far it
 // went, or null if it can't slide.
@@ -22,7 +22,7 @@ export function slideFirst(k: any, part: number, by: number): number | null {
 
 // slideFirst, with a pause after each of its 1 LDU steps where `pause`.
 export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, number | null> {
-  if (!k.setup.slideOnAxle?.(part)) return null;
+  if (!k.setup.slideOnAxle?.(part, true)) return null;
   // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree
   // (the 42078's lock bar's closes a loop, and the body has no parent link). A user's drag of such
   // a part pushes it (the viewer's push: pushStep), as here.

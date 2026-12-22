@@ -63,20 +63,33 @@
         "note": "follows from the two track functions above; nothing else is worked"
       },
       {
-        "does": "The blue top hinges forward on pins at its front to reach the battery box: unplug the two flexible hoses, pull out the pin that holds it down, and tip it up and over.",
+        "does": "The blue top hinges forward to reach the battery box: take off the two flexible hoses, pull out the two pins that hold it down, and tip it up and over.",
         "mechanisms": [
           "hinge: top"
         ],
-        "source": "book: pages 64-65 (changing the batteries: steps 2-6, the arrow on the top at step 4)",
-        "control": "p250 32524",
+        "source": "book: page 64 (changing the batteries: step 2 takes off the hoses, step 3 pulls the two pins forward, step 4 tips the top up)",
+        "control": "p506 64393",
         "moves": [
-          "p541 98138p0e"
+          "p506 64393"
         ],
         "stays": [
           "p370 58123",
-          "p0 99499"
+          "p0 99499",
+          "p250 32524"
         ],
-        "note": "in the model file the pin and hoses are already as built, holding the top down"
+        "note": "With the two pins pulled 40 LDU, the most they go, the top tips 0.3 rad; the booklet tips it upright. It stops where the top's beam p510 meets the upper ends of the two blocks the pins came out of (p243, p254 42003): the beam's face passes 11 LDU from the hinge line and the blocks' corners stand 13.5 out, by LDraw's shapes. The file has the parts as the booklet builds them (pages 45 to 48), so the real parts must give by that 1 mm. Nothing else is in the way: with those two pairs let through it tips 1.5 rad. Steps 5 and 6 of page 65, which tip the black frame too, are not in this function.",
+        "first": [
+          {
+            "control": "p499 32054",
+            "by": -40,
+            "slide": true
+          },
+          {
+            "control": "p500 32054",
+            "by": -40,
+            "slide": true
+          }
+        ]
       },
       {
         "does": "The two small yellow wheels on the tail, behind and above the tracks, roll freely, so the racer can run on them when it rears up.",
@@ -97,14 +110,15 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "4a50e050a",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 5,
+    "date": "2026-12-22",
+    "seconds": 3,
     "counts": {
       "works": 3,
       "not checked": 1,
-      "no": 1
+      "partly": 1
     },
     "loose": [
       "p546 12885",
@@ -188,7 +202,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -253,78 +267,96 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.4
       },
       {
         "result": "not checked",
         "seconds": 0
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p541 98138p0e"
-        ],
-        "rates": [
-          {
-            "p541 98138p0e": [
+        "result": "partly",
+        "hold": {
+          "reason": "The booklet tips the blue top upright (page 64, step 4); the check tips it 0.3 rad, where its beam p510 meets the corners of the blocks p243 and p254. By LDraw's shapes they are 2.5 LDU in the way (1 mm), and the file has them as the booklet builds them. Held until that is settled, on the orchestrator's order of 22 December.",
+          "date": "2026-12-22"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
               0,
-              0
-            ],
-            "p370 58123": [
-              0,
-              0
-            ],
-            "p0 99499": [
-              0,
-              0
+              -0.3
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p506 64393": [
+                1,
+                28.3
+              ],
+              "p370 58123": [
+                0,
+                0
+              ],
+              "p0 99499": [
+                0,
+                0
+              ],
+              "p250 32524": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
             [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              366,
+              501,
               0,
               0
             ],
             [
               0,
-              0
+              -1,
+              243,
+              510,
+              0.3,
+              0.3
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p541 98138p0e",
-        "seconds": 0.6
+          ],
+          "seconds": 0.8
+        }
       },
       {
         "result": "works",
@@ -390,16 +422,16 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       }
     ],
-    "peak": 383,
+    "peak": 455,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e8a27154ca18b49f472c866ebdb323c976813737e470b7c1e7d12551926e2b4c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "e27f0d3ef406b0150a68c398ba5d50518d91501e2f838f54336a55f59a3324f7",
       "plan": "one",
-      "readings": "27a3b5f15338a71863348de003c72e59cc867007c1400654f562ac38108e5f5b"
+      "readings": "2f94d66af6efbfc6c923d24bd74e8bdc61839684ee2eb798904870162dff0cbe"
     }
   }
 }
