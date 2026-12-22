@@ -5414,6 +5414,7 @@ export class Kinematics {
   met: (() => [number, number] | null) | null = null;
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
+  stood: number[] | null = null; // the joints' angles where the model last stood, before the step under way
   private hangingKept: Map<number, number> | null = null;
   // The bodies that only hang: on one revolute joint that turns freely (not stiff, no places it clicks
   // into), and tied to nothing else (see tieGraph). Each with that joint.
@@ -6540,6 +6541,7 @@ export class Kinematics {
     this.treadScrub = state.treadScrub.slice();
     if (state.airHeld) this.airHeld = new Map(state.airHeld);
     this.aside = state.aside ?? NONE_ASIDE;
+    this.stood = state.jointAngles;
     this.updatePoses();
     this.onRestore?.();
   }

@@ -38,7 +38,10 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
   const at = kin.jointAngles[dragged] ?? 0;
   if (kin.aside.way.length && kin.aside.dragged === dragged && goneBack(kin, allowed, at)) return true;
   const stands = allowed() ? comeBack(kin, allowed) : giveWay(kin, allowed, dragged);
-  if (stands) note(kin, dragged, from, at);
+  if (stands) {
+    note(kin, dragged, from, at);
+    kin.stood = kin.jointAngles.slice();
+  }
   return stands;
 }
 
@@ -98,25 +101,38 @@ function comeBack(kin: Kinematics, allowed: () => boolean): boolean {
   return true;
 }
 
-// The step met something: if either part of it only hangs, that part is turned the least that clears it,
-// the way it stands aside already first. False, and nothing turned, if that can't be.
-function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number): boolean {
+// How many parts may give way in one step: a model built alike on both sides meets one on each.
+const TOGETHER = 4;
+
+// The step met something: if either part of it only hangs, that part is turned the least that clears it:
+// carried along at the angle it had before the step, or else aside, the way it stands aside already
+// first. Where that brings up a contact of another part that only hangs, that one gives way too. False,
+// and nothing turned, if that can't be. `gave`: the joints that gave way in this step already.
+function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave: number[] = []): boolean {
   const met = kin.met?.();
-  if (!met) return false;
+  if (!met || gave.length === TOGETHER) return false;
   const was = kin.aside.turns;
   for (const part of met) {
     const body = kin.mech.bodyOf[part];
     const joint = kin.hangingParts().get(body);
-    if (joint === undefined || joint === dragged || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
+    if (joint === undefined || joint === dragged || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
     const already = was.get(joint) ?? 0;
     const first = already < 0 ? -1 : 1;
-    for (let turn = FINE; turn < MOST + 1e-9; turn += FINE) {
-      for (const way of [first, -first]) {
-        setAside(kin, new Map(was).set(joint, already + way * turn));
-        if (!allowed()) continue;
+    const tries = [];
+    const carried = kin.stood ? kin.stood[joint] - kin.jointAngles[joint] : 0;
+    if (Math.abs(carried) > 1e-12 && Math.abs(carried) < MOST) tries.push(carried);
+    for (let turn = FINE; turn < MOST + 1e-9; turn += FINE) tries.push(first * turn, -first * turn);
+    let next = true; // whether another contact may still be gone on to: once, or the tries multiply
+    for (const turn of tries) {
+      setAside(kin, new Map(was).set(joint, already + turn));
+      if (allowed()) {
         kin.stopsGivenWay++;
         return true;
       }
+      const other = kin.met();
+      if (!next || !other || other.some((p) => kin.mech.bodyOf[p] === body)) continue;
+      next = false;
+      if (giveWay(kin, allowed, dragged, [...gave, joint])) return true;
     }
     setAside(kin, was);
   }
