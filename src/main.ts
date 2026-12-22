@@ -59,6 +59,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
+import { turnedBefore } from './turned-before.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { type Panel, type PanelRow, panelName } from './panel-rows.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
@@ -965,6 +966,9 @@ async function start() {
   // Whether the model is lifted off the ground (see LIFTED).
   let lifted = LIFTED;
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
+  // For each joint, the turns it made before the mechanism was read afresh from where the parts stood
+  // (see turned-before.ts): empty where it is read as loaded.
+  let before: number[] = [];
   kin.scrub = scrub / 100;
   // The air at work (see AirPlay): the levers' places set the drive, held and driven each frame.
   // The set's pairings of hoseless ports (data/air-pairings.json, by the model's name), so that the
@@ -1115,6 +1119,7 @@ async function start() {
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
+    before = [];
     // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
     // Mechanism.looseBoxes).
     // The part's matrix is its parts' first (decomposed so): three.js makes a part's matrix afresh
@@ -1368,6 +1373,7 @@ async function start() {
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
+    const [was, turns, places] = [mech, kin.jointAngles.map((a, j) => a + (before[j] ?? 0)), kin.poses.map((pose) => kin.poses[0].clone().invert().multiply(pose))];
     // The point the camera follows (see followedNow), where it is before the reading: a body the
     // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
     // point is found again on it after (the frame's own point carries over as it is).
@@ -1380,6 +1386,7 @@ async function start() {
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     read(now);
+    before = turnedBefore(mech, was, turns, (body) => places[body]);
     kin.carry(moved);
     if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
@@ -1455,8 +1462,9 @@ async function start() {
       if (moves.has(i)) obj.matrix.premultiply(asBuilt(i, moves.get(i)!));
     });
     for (const obj of shapeObjects) obj.matrix.copy(obj.userData.startMatrix);
-    const [was, wasKin] = [mech, kin];
+    const [was, wasKin, wasBefore] = [mech, kin, before];
     read(placed);
+    before = turnedBefore(mech, was, was.joints.map((_, j) => wasBefore[j] ?? 0));
     poseAsBefore(was, wasKin.poses, wasKin.jointAngles, posedAs);
     showPoses();
   }
@@ -1745,7 +1753,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps };
+  const viewerApi = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,

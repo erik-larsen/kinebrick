@@ -88,16 +88,20 @@ export function stepBody(k: any, part: number): number {
   return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : bodyAt(k, part);
 }
 
+// How far a joint has turned since the model was loaded: its angle, and what it turned before the
+// mechanism was read afresh from where the parts stood, where its angle starts at 0 again (the 952's
+// hitch lever, lowered on to its power take-off; see turned-before.ts).
+const turnsOf = (k: any, joint: number): number => k.kin.jointAngles[joint] + (k.turnsBefore?.(joint) ?? 0);
+
 // How far a first step's control stands from its place in the model as loaded: a driving ring, in
-// LDU along its slide; any other part, in radians of the joint the step turns (see stepBody; a
-// joint's angle is 0 as loaded, and kept where the mechanism is worked out afresh). 0 where it has
-// neither. A step is counted from the place as loaded, so a control that an earlier row or a hand
+// LDU along its slide; any other part, in radians of the joint the step turns (see stepBody and
+// turnsOf). 0 where it has neither. A step is counted from the place as loaded, so a control that an earlier row or a hand
 // left over goes to the row's place and not past it; a step of 0 brings it back.
 export function stepOffset(k: any, part: number): number {
   const slide = k.setup.slideOf?.(part);
   if (slide) return slide.position - (slide.built ?? slide.position);
   const link = k.kin.parentLink(stepBody(k, part));
-  return link ? k.kin.jointAngles[link.joint] : 0;
+  return link ? turnsOf(k, link.joint) : 0;
 }
 
 // How near its angle as loaded a turned control counts as back there, in radians (about a degree).
@@ -116,7 +120,7 @@ export const SLIDE_SHORT = 1;
 export function* uprightSteps(k: any, part: number, slice: number): Generator<void, void> {
   const link = k.kin.parentLink(bodyAt(k, part));
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
-  const angle = k.kin.jointAngles[link.joint];
+  const angle = turnsOf(k, link.joint);
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
   if (Math.abs(angle - upright) > BACK_TURN) yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
 }
@@ -191,11 +195,11 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const link = k.kin.parentLink(body);
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
-  // `by` is counted from the joint's angle in the model as loaded (0), as a ring's from its place as
+  // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
   // set, or a hand had turned, went on by another 0.4 (Erik's report of 18 December 2026 on rows
   // played one after another). From the model as loaded, as the check and the sweep work, it is `by`.
-  const want = by - a0;
+  const want = by - turnsOf(k, link.joint);
   if (Math.abs(want) < 1e-9) return false;
   if (!motor && k.kin.turnsLikeAKnob(body)) {
     yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
