@@ -136,7 +136,17 @@
           "spring: track idler"
         ],
         "source": "book: steps 179-180 (the shock absorbers in the track frames)",
-        "skip": "a spring only matters under force"
+        "control": [
+          "p1193 40490",
+          "p1271 40490"
+        ],
+        "lifted": true,
+        "moves": [
+          "p1200 4254 against p1201 4255",
+          "p1278 4254 against p1279 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two arms that carry the tracks' front idlers, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       }
     ],
     "questions": [
@@ -146,11 +156,10 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
     "date": "2026-12-21",
-    "seconds": 22,
+    "seconds": 33,
     "counts": {
       "works": 7,
       "skipped": 1
@@ -260,7 +269,7 @@
             ]
           ]
         ],
-        "seconds": 4.4
+        "seconds": 6.5
       },
       {
         "result": "works",
@@ -318,7 +327,7 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -378,7 +387,7 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 4.2
       },
       {
         "result": "works",
@@ -448,7 +457,7 @@
             0.5
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -520,7 +529,7 @@
             "for": "p1064 32270"
           }
         ],
-        "seconds": 4.6
+        "seconds": 6.8
       },
       {
         "result": "works",
@@ -644,7 +653,7 @@
             0.05
           ]
         ],
-        "seconds": 1.5
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -710,20 +719,20 @@
           [],
           []
         ],
-        "seconds": 4.6
+        "seconds": 6.7
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1227,
+    "peak": 1240,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b05dbf02fa96867a175017fe5b0f17e62373d4f3882cb0d0ab028ca1c3ea9243"
+      "readings": "6020ff72a6a26005a0b4c0176e3631343fb996fafe38723a67346e1226f56042"
     }
   }
 }
