@@ -70,21 +70,18 @@
         ]
       },
       {
-        "does": "The two gears on top of the cab's back wall lower and raise the two outriggers, one on each side behind the front wheels: each gear turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground.",
+        "does": "The gear on top of the cab's back wall on the left (+x) side lowers and raises the left outrigger, behind the front wheel: it turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground.",
         "mechanisms": [
           "crank-and-link: outriggers"
         ],
         "source": "book: book 1 page 64 (photo of a striped leg swinging down); book 1 steps 37-41 (pages 40-44, the legs), step 50 (page 54, the two gears fitted on top)",
-        "control": [
-          "p301 32269",
-          "p302 32269"
-        ],
+        "control": "p301 32269",
         "moves": [
           "p281 32072",
           "p282 32072",
           "p232 40490"
         ],
-        "note": "p301 works the left (+x) leg p232, p302 the right leg p242 through p280 and p283."
+        "note": "The right leg is a function of its own, the last of this list."
       },
       {
         "does": "The 12-tooth gears low on the truck's sides beside the turntable slew the ladder round, all the way round: a worm on their cross shaft turns an 8-tooth gear on a vertical shaft, whose 24-tooth gear on top drives the turntable's teeth.",
@@ -139,6 +136,20 @@
         ],
         "source": "book: book 2 steps 89-92 (pages 55-63); inferred: that they're meant to turn by hand (nothing drives them)",
         "control": "p653 4185"
+      },
+      {
+        "does": "The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground.",
+        "mechanisms": [
+          "crank-and-link: outriggers"
+        ],
+        "source": "book: book 1 page 64 (photo of a striped leg swinging down); book 1 steps 37-41 (pages 40-44, the legs), step 50 (page 54, the two gears fitted on top)",
+        "control": "p302 32269",
+        "moves": [
+          "p280 32072",
+          "p283 32072",
+          "p242 40490"
+        ],
+        "note": "The left leg is function 4."
       }
     ],
     "questions": [
@@ -148,14 +159,13 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "ef7626ff4",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 20,
+    "date": "2026-12-22",
+    "seconds": 12,
     "counts": {
-      "works": 4,
-      "partly": 3
+      "works": 6,
+      "partly": 2
     },
     "loose": [
       "p547 6141"
@@ -217,7 +227,7 @@
             ]
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -259,7 +269,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -377,18 +387,14 @@
           [],
           []
         ],
-        "seconds": 6
+        "seconds": 3.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -0.15
-          ],
-          [
-            0.15,
-            -1.5
           ]
         ],
         "rates": [
@@ -405,33 +411,9 @@
               0.0733,
               64.4
             ]
-          },
-          {
-            "p281 32072": [
-              0,
-              3.23e-14
-            ],
-            "p282 32072": [
-              0,
-              0
-            ],
-            "p232 40490": [
-              0,
-              5.92e-14
-            ]
           }
         ],
         "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
           [
             [
               0,
@@ -453,43 +435,15 @@
               0,
               0
             ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
           ]
         ],
         "stop": [
           [
             null,
             "limit"
-          ],
-          [
-            "limit",
-            null
           ]
         ],
         "freed": 1,
-        "movedBy": [
-          [
-            "p281 32072",
-            "p282 32072",
-            "p232 40490"
-          ],
-          []
-        ],
-        "judged": [
-          0,
-          1
-        ],
-        "cause": "part-fixed",
-        "detail": "p281 32072",
         "collisionStops": [
           [
             0,
@@ -498,27 +452,15 @@
             248,
             0.15,
             0.15
-          ],
-          [
-            1,
-            1,
-            239,
-            254,
-            0.15,
-            0.15
           ]
         ],
         "freedFor": [
           {
             "pin": "p227 2780",
             "for": "p301 32269"
-          },
-          {
-            "pin": "p237 2780",
-            "for": "p302 32269"
           }
         ],
-        "seconds": 5.5
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -685,7 +627,7 @@
             0.11
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "partly",
@@ -858,7 +800,7 @@
             0.17
           ]
         ],
-        "seconds": 2.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -895,16 +837,89 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.15,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p280 32072": [
+              1,
+              5.13e-14
+            ],
+            "p283 32072": [
+              1,
+              1.89e-14
+            ],
+            "p242 40490": [
+              0.0733,
+              64.4
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "freed": 1,
+        "collisionStops": [
+          [
+            0,
+            1,
+            239,
+            254,
+            0.15,
+            0.15
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p237 2780",
+            "for": "p302 32269"
+          }
+        ],
+        "seconds": 1.4
       }
     ],
-    "peak": 730,
+    "peak": 938,
     "replay": {
       "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "9833692ef7a11532fbcdd57c4e20e2366ae959add98a51d065971bc589f86ffc"
+      "readings": "d1f41a9bb9f6f43ba6733e36bc3b017e439b7c25bda25d7d4d1345e21c83c584"
     }
   }
 }
