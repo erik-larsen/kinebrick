@@ -27,12 +27,17 @@ const LINE_NEAR = 0.5;
 // without: a motion that moves the part and turns them, and no other friction pin. A motor named
 // as the part is taken by its output, as the check works it. Pins are parts, as fixPins knows
 // them (a connection's male part); none if no motion moves the part even with every pin free.
-export function pinsToFree(allFree: Mechanism, part: number): number[] {
-  const kin = new Kinematics(allFree);
+// Asked of the model as the part is worked, lifted off the ground if `lifted`: standing, a tyre on
+// the ground holds what it doesn't hold lifted, so other pins may be named, or none (the 42083
+// Bugatti Chiron's front suspension: none standing, where lifted the two of each side are). Where that names none,
+// asked standing: the 42037 Formula Off-Roader's shocks have an exact motion only on their tyres.
+export function pinsToFree(allFree: Mechanism, part: number, lifted = false): number[] {
+  const kin = new Kinematics(allFree, { lifted });
   const body = bodyToMove(allFree, part);
   const link = kin.parentLink(body);
   if (!freeWithEveryPin(allFree, part) || !link) return [];
-  return pinsFor(allFree, kin, body, (m) => apart(m, body, link.parent));
+  const pins = pinsFor(allFree, kin, body, (m) => apart(m, body, link.parent));
+  return lifted && !pins.length ? pinsToFree(allFree, part) : pins;
 }
 
 // Whether `part` has a joint to turn on in `allFree` (the model built with every friction pin

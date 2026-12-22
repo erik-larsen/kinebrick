@@ -92,7 +92,7 @@ export function partToFreeFor(allFree: Mechanism, part: number, at: Vector3): nu
 // end of its travel: each drag freed one more pin, went back to its start, and ended there).
 export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, search: boolean, lifted = false, exact = false, air?: (mech: Mechanism) => number[]): number[] {
   if (!freeWithEveryPin(allFree, part)) return [];
-  const pins = pinsToFree(allFree, partToFreeFor(allFree, part, at)).filter((p) => !freed.has(p));
+  const pins = pinsToFree(allFree, partToFreeFor(allFree, part, at), lifted).filter((p) => !freed.has(p));
   if (!search && !exact) return pins;
   if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact, air)) return pins;
   if (!search) return [];

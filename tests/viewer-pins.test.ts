@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { canMove, pinsForDrag } from '../src/pinSearch.ts';
-import { freeWithEveryPin } from '../src/inference/friction.ts';
+import { freeWithEveryPin, pinsToFree } from '../src/inference/friction.ts';
 
 // The viewer's answer to a drag of a part held by friction pins (pinsForDrag, which its pin
 // helper runs), asked as the viewer asks it: the part grabbed at its middle as built, and the pins
@@ -34,6 +34,25 @@ describe("the viewer's friction pins for a drag", () => {
     expect(pins).toEqual([20]);
     expect(after).toBe(true);
   });
+  // Asked lifted where the function is worked lifted: standing, the tyres hold the 42083 Bugatti
+  // Chiron's front suspension, and these pins are not the ones named.
+  const chiron = 'omr/42083-1 Bugatti Chiron.mpd';
+  it.skipIf(!existsSync(chiron))("frees two pins, that side's own, for each of the 42083 Bugatti Chiron's front suspension arms, lifted", async () => {
+    const loaded = await loadModel(chiron, true);
+    const allFree = loaded.allFree(loaded.parts);
+    expect(pinsToFree(allFree, 1051, true).sort((a, b) => a - b)).toEqual([1052, 1056]);
+    expect(pinsToFree(allFree, 1044, true).sort((a, b) => a - b)).toEqual([1045, 1055]);
+  }, 60000);
+  // Where lifted no motion moves the part even with every pin free, the pins are those found
+  // standing: the 42037 Formula Off-Roader's front shocks.
+  const offRoader = 'omr/42037-1 Formula Off-Roader.mpd';
+  it.skipIf(!existsSync(offRoader))("asks standing where lifted no pin would do: the 42037 Formula Off-Roader's front shock", async () => {
+    const loaded = await loadModel(offRoader, true);
+    const allFree = loaded.allFree(loaded.parts);
+    const standing = pinsToFree(allFree, 58);
+    expect(standing.length).toBeGreaterThan(0);
+    expect(pinsToFree(allFree, 58, true)).toEqual(standing);
+  }, 60000);
   // A drag that went on play and stopped short asks only for pins that give it an exact motion
   // (the viewer's turnOwed, decision 331). The 42004 Mini Backhoe's knob, which a pin in the boom
   // holds to play, gets that pin; the 8272 Snowmobile's ski arm on the ground, which moves only on

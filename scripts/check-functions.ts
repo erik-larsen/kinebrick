@@ -1443,7 +1443,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (airStill.length) why.push(`${ref} is held by the air in ${airStill.map((j) => airCylinderName(j)).join(', ')}`);
         if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
-          const forControl = pinsToFree(allFree, c);
+          const forControl = pinsToFree(allFree, c, lifted);
           noteFreed(forControl, ref);
           freed = new Set([...shiftFreed, ...forControl]);
           // A push with no point to push can't start, on play or not (see grabOf). No pins are
@@ -1510,7 +1510,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
               const a = against(m.ref);
               return mech.bodyOf[a.part] !== a.body;
             };
-            let pins = pinsToFree(free, m.part).filter((p) => !freed.has(p));
+            let pins = pinsToFree(free, m.part, lifted).filter((p) => !freed.has(p));
             if (!(pins.length && withFreed(new Set(pins), loose))) pins = pinTrial ? byTrial(m.part, loose) : [];
             const words = `${m.ref} is held by friction pins the control doesn't reach`;
             if (!pins.length) return words;
@@ -1535,7 +1535,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (goes() && !(pinTrial && !dragGoes(c))) for (const m of held) why.push(heldWhy(m));
           else {
             allFree ??= loaded.allFree(asLoaded.parts);
-            for (const m of held) for (const pin of pinsToFree(allFree, m.part)) {
+            for (const m of held) for (const pin of pinsToFree(allFree, m.part, lifted)) {
               freed.add(pin);
               noteFreed([pin], m.ref);
             }
