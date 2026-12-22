@@ -1058,12 +1058,18 @@ export class Kinematics {
     };
     const couplings = this.mech.couplings ?? [];
     for (let body = 1; body < this.bodyCount; body++) {
-      const ends = couplings.flatMap((c, i) => ((c.bodyA === body || c.bodyB === body) && c.ratio === undefined ? [i] : []));
-      if (ends.length === 2) {
+      const ends = couplings.flatMap((c, i) => (c.bodyA === body || c.bodyB === body ? [i] : []));
+      if (ends.length === 2 && ends.every((i) => couplings[i].ratio === undefined)) {
+        const across = (i: number) => (couplings[i].bodyA === body ? couplings[i].bodyB : couplings[i].bodyA);
         const own = this.mech.joints.filter((j) => j.bodyA === body || j.bodyB === body);
-        const ballAt = (i: number) => own.filter((j) => j.kind === 'ball' && (j.bodyA === couplings[i].bodyA || j.bodyB === couplings[i].bodyA) && (j.bodyA === couplings[i].bodyB || j.bodyB === couplings[i].bodyB) && j.from.distanceTo(couplings[i].center) < BALL_LINE);
+        const ballAt = (i: number) => own.filter((j) => j.kind === 'ball' && (j.bodyA === across(i) || j.bodyB === across(i)) && j.from.distanceTo(couplings[i].center) < BALL_LINE);
         const holds = ends.map((i) => !couplings[i].turningOnly || ballAt(i).length > 0);
-        if (holds[0] !== holds[1] && own.length === ends.flatMap(ballAt).length) {
+        // The body at the held end must itself be held: the frame, or one with a joint of its own that
+        // isn't a ball at a shaft's end. Two shafts joined by a universal joint, each with a loose ball
+        // at its outer end, would otherwise both count, and the pair could slide along itself.
+        const holder = across(ends[holds[0] ? 0 : 1]);
+        const placed = holder === 0 || this.mech.joints.some((j) => (j.bodyA === holder || j.bodyB === holder) && !(j.kind === 'ball' && couplings.some((c) => (c.bodyA === holder || c.bodyB === holder) && j.from.distanceTo(c.center) < BALL_LINE)));
+        if (holds[0] !== holds[1] && own.length === ends.flatMap(ballAt).length && placed) {
           this.couplings[ends[holds[0] ? 1 : 0]].hangs = 'axis';
           continue;
         }
