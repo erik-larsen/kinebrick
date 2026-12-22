@@ -9,7 +9,7 @@
 
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
-import { staysWhereSlid } from './slide.ts';
+import { letGoOwnSlides, staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
 // (setup.slideOnAxle; a list's step may pull a pin too, which Shift does not), then a drag along it, which pushes its slide joint, `by` LDU along the
@@ -38,6 +38,9 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   const dir = axis.clone().multiplyScalar(Math.sign(own[kAxis].dot(axis)) * Math.sign(by));
   const start = new V().setFromMatrixPosition(m);
   const grab = start.clone().applyMatrix4(k.kin.poses[body].clone().invert());
+  // Its own slide is held where it stands as friction holds it: let go for the push, as in the check, or
+  // what else can go goes first (the 42082's superstructure slewed 4 degrees, its gate's knob stayed).
+  const putBack = letGoOwnSlides(k.mech, body);
   const directions = k.pointDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
@@ -50,6 +53,7 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
     }
   } finally {
     k.kin.letGoAfterDrag();
+    putBack();
   }
   k.setup.onDragEnded();
   return moved;
