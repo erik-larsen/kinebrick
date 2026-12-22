@@ -4,7 +4,7 @@ A collective or cyclic control twists the rotor blades or tilts the rotor head. 
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The two control sticks in front of the seats, on one cross shaft, raise and lower the collar on the rotor mast: two bellcranks under the floor push two rods up behind the seats, and short links from the collar's spinning half twist both rotor blades, changing their pitch together.
 
-Used in 2 of the 186 surveyed sets, by 3 functions. Kinebrick: 1 works, 2 partly.
+Used in 2 of the 186 surveyed sets, by 3 functions. Kinebrick: 2 works, 1 partly.
 
 ## By decade
 
@@ -31,7 +31,7 @@ Each detail by the set it first appears in.
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
 - *cyclic:* Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
-- *cyclic:* Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (partly)
+- *cyclic:* Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
 
 ---
 

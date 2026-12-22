@@ -81,7 +81,8 @@
         "stays": [
           "p96 3738",
           "p135 8074 - 4185a"
-        ]
+        ],
+        "note": "In the model the jib stops at 1.23 rad of the handwheel, with no part in the way: the hoisting string, which runs over the jib's pulleys to its fixed end, keeps its length here, because the hook is not read as hanging on it (function 1). In the real crane the hook rises or sinks instead."
       },
       {
         "does": "The other handwheel at the back of the counter-jib swings the arm that hangs from the jib's tip: its worm turns a 24-tooth gear on an 8-long axle, whose two levers push a Flex System cable to a crank on the jib's pivot, and from there a long cable along the jib pushes the lever at the top of the arm, swinging the arm (and the hook hanging from it) in and out.",
@@ -104,7 +105,7 @@
           "p201 3703",
           "p134 8074 - 4185a"
         ],
-        "note": "worms hold both cable trains still when the handwheels aren't turned"
+        "note": "The hoisting string holds this motion back as it does function 4's."
       }
     ],
     "questions": [
@@ -114,14 +115,14 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "6241107b1",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 3,
+    "date": "2026-12-22",
+    "seconds": 4,
     "counts": {
-      "partly": 4,
-      "skipped": 1
+      "partly": 2,
+      "skipped": 1,
+      "works": 2
     },
     "loose": [
       "p63 342",
@@ -165,19 +166,19 @@
             ],
             "p231 8074 - 4185a": [
               0,
-              2.16e-13
+              7.62e-14
             ],
             "p233 70496": [
               0,
-              2.16e-13
+              6.6e-14
             ],
             "p0 3710": [
               0.967,
               131
             ],
             "p201 3703": [
-              7.9e-8,
-              0.00000842
+              0,
+              3.94e-8
             ]
           }
         ],
@@ -216,7 +217,7 @@
         ],
         "cause": "not-driven",
         "detail": "p231 8074 - 4185a",
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -259,11 +260,11 @@
             ],
             "p96 3738": [
               0,
-              4.42e-36
+              1.61e-36
             ],
             "p201 3703": [
               0,
-              4.89e-7
+              1.61e-11
             ],
             "p134 8074 - 4185a": [
               0,
@@ -311,20 +312,15 @@
         ],
         "cause": "part-fixed",
         "detail": "p96 3738",
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            1.23,
+            -1.1
           ]
-        ],
-        "still": [
-          "p177 3708",
-          "p201 3703",
-          "p202 3703"
         ],
         "rates": [
           {
@@ -345,20 +341,20 @@
               0
             ],
             "p177 3708": [
-              0,
-              0
+              0.0323,
+              5.44e-24
             ],
             "p201 3703": [
-              0,
-              0
+              0.0294,
+              4.13
             ],
             "p202 3703": [
-              0,
-              0
+              0.0294,
+              4.13
             ],
             "p96 3738": [
               0,
-              0
+              4.18e-25
             ],
             "p135 8074 - 4185a": [
               0,
@@ -376,53 +372,49 @@
         "back": [
           [
             [
-              0,
-              0
+              0.01,
+              0.01
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.01,
+              0.01
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "dead point",
+            "dead point"
+          ]
         ],
-        "cause": "part-fixed",
-        "detail": "p177 3708",
-        "seconds": 0.4
+        "onPlay": 4.67,
+        "seconds": 1.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p170 3704",
-          "p223 3705",
-          "p216 2730",
-          "p219 2730"
-        ],
         "rates": [
           {
             "p119 4716": [
               1,
-              3.79e-14
+              0
             ],
             "p146 3648a": [
               0.0417,
@@ -433,24 +425,24 @@
               0
             ],
             "p170 3704": [
-              0,
-              0
+              0.0343,
+              1.37
             ],
             "p223 3705": [
-              0,
-              0
+              0.0649,
+              1.9
             ],
             "p216 2730": [
-              0,
-              0
+              0.0648,
+              5.3
             ],
             "p219 2730": [
-              0,
-              0
+              0.0648,
+              5.3
             ],
             "p201 3703": [
-              0,
-              0
+              0.00471,
+              0.661
             ],
             "p134 8074 - 4185a": [
               0,
@@ -471,8 +463,8 @@
               0
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
@@ -483,26 +475,22 @@
               0
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p223 3705",
-        "seconds": 0.4
+        "onPlay": 6,
+        "seconds": 1.3
       }
     ],
-    "peak": 339,
+    "peak": 558,
     "replay": {
       "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "dea0454e7c0644a61abe0134f2d5090b37e015d5e13e8bd930b81567eb5c0b40"
+      "readings": "8404ec85e3486c738f3855aebcf45bc60a582e81d29353a02900b35408f6d657"
     }
   }
 }
