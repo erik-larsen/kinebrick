@@ -19,7 +19,7 @@
 //          to the position nearest the pointer along its slide, and the mechanism is worked
 //          out afresh.
 
-import { drivenSide, slipClutchParts } from './slip.ts';
+import { HandSlip } from './slip.ts';
 import type { Stepper } from './inference/steppers.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from './steps.ts';
 import {
@@ -459,18 +459,12 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorPace = 1;
   let motorStopping = false;
   let motorPart = -1; // the part kept turning (Ctrl-click), or -1
-  // A part kept turning by hand (Ctrl-click), not a card's row: at an end, a slip clutch on its path
-  // slips and it turns on (decision 755, stage 4; a row turns back, as before), what the clutch drives
-  // held where it met its stop. The clutches stay freed, as freed friction pins do, until Reset: a
-  // freed clutch turns stiffly, only where nothing else can, so turned back it drives again. Bound
-  // again by reading the model afresh, the gear would jump back on its axle by what it slipped.
-  // The driven side's hold ends when it turns back or stops.
+  // Whether the part kept turning is kept turning by hand (Ctrl-click), not by a card's row: then a slip
+  // clutch on its path slips at an end, and it turns on (see HandSlip in slip.ts; a row turns back).
   let motorSlips = false;
-  let motorSlipping: number[] = [];
-  const bindSlipping = () => {
-    if (!motorSlipping.length) return;
-    motorSlipping = [];
-    motorHeldIn = null;
+  const handSlip = new HandSlip();
+  const endSlip = () => {
+    if (handSlip.end()) motorHeldIn = null;
   };
   // The bodies turned with the motor's, each about the same axis and as fast (a function whose
   // controls are worked together, played from the Mechanisms card; see Kinematics.turnTogether).
@@ -1265,7 +1259,6 @@ export function setUpInteraction(s: InteractionSetup) {
   // Motor: a part kept turning
 
   function setMotor(part: number) {
-    if (part !== motorPart) bindSlipping();
     // With the feel on, a part set turning comes up to speed (see rampSpeed).
     motorPace = s.feel && part >= 0 ? 0 : 1;
     motorStopping = false;
@@ -1277,6 +1270,8 @@ export function setUpInteraction(s: InteractionSetup) {
     if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
+    // Started again on the same part too: held still, what a clutch drives stood the other way as well (the 42129).
+    endSlip();
     if (part < 0) motorPush = null;
     if (part < 0 || part !== motorPart) motorTogether = [];
     motorPart = part;
@@ -1691,7 +1686,7 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   function reverseMotor() {
-    bindSlipping();
+    endSlip();
     motorDirection = -motorDirection;
     motorPush?.dir.negate();
     motorReversed = !motorReversed;
@@ -1824,11 +1819,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
-        // Slipping: what each freed clutch drives stands where it met its stop (see drivenSide).
-        for (const c of motorSlipping) {
-          const driven = drivenSide(s.kin, s.mech, c, body);
-          if (driven !== null) s.kin.drag.heldToFrame.add(driven);
-        }
+        handSlip.hold(s.kin, s.mech, body);
         motorHeldIn = s.kin;
         heldAtStart = new Set(s.kin.drag.held);
       }
@@ -1888,18 +1879,17 @@ export function setUpInteraction(s: InteractionSetup) {
       // the 42000's rear pushrods came to one (no turn, nothing met, no dead point) and the motor
       // stopped there, where frames that each asked past the whole travel had always ended on
       // what they met (decision 738).
-      // By hand, a slip clutch on the path slips at the end, and the part turns on (see motorSlips).
-      const clutches = motorSlips && !motorSlipping.length && s.freeClutches ? slipClutchParts(s.kin, s.mech, s.partNames.map(clutchName), body) : [];
-      if (clutches.length) {
-        motorSlipping = clutches;
-        s.freeClutches!(clutches);
+      // By hand, a slip clutch on the path slips at the end, and the part turns on (see motorSlips). Not
+      // where only the tyres' scrub holds it: that is raised, below.
+      const atEnd = blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null;
+      if (atEnd && motorSlips && s.freeClutches && handSlip.meets(s.kin, s.mech, s.partNames.map(clutchName), body, s.freeClutches)) {
         motorHeldIn = null;
         motorWhole = false;
         if (!motorInPieces) s.onMoved();
         return false;
       }
-      if ((blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null) && motorMoved) {
-        bindSlipping();
+      if (atEnd && motorMoved) {
+        endSlip();
         motorDirection = -motorDirection;
         motorMoved = false;
         s.onMotorChanged();

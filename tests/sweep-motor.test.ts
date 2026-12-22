@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { watchMotor } from '../scripts/drags/drag.ts';
+import { turnsFromHere, watchMotor } from '../scripts/drags/drag.ts';
 
 // The viewer's motor as the sweep's motor run sees it: one joint, its angle after each frame's
 // turn, setup.onMoved called once a frame, pauseMotor, and setup.onMotorChanged called where it
@@ -13,7 +13,7 @@ function viewer() {
   const page = { angle: 0, paused: false, running: true, frames: 0, moved: 0, changed: 0 };
   const k = {
     kin: { jointAngles: [0], parentLink: () => ({ joint: 0 }) },
-    mech: { bodyOf: [0] },
+    mech: { bodyOf: [0], joints: [{ bodyA: 1, bodyB: 0 }] },
     interaction: {
       motorPart: () => (page.running ? 0 : -1),
       motorPaused: () => page.paused,
@@ -25,7 +25,8 @@ function viewer() {
     },
     setup: { onMoved: () => page.moved++, onMotorChanged: () => page.changed++ },
   };
-  (globalThis as any).window = { kinebrick: k, sweepSnap: { jointAngles: [0] } };
+  (globalThis as any).window = { kinebrick: k };
+  turnsFromHere();
   // Runs the motor's frames through `angles`, as long as it isn't paused: where the angle comes
   // back from the last, the motor turned back at an end, and said so first. With `stuck`, it
   // stops for good after the last.
@@ -91,7 +92,7 @@ describe('watchMotor, the sweep stopping a motor as it comes far enough', () => 
     run(SWING.slice(0, 4), true);
     expect(page.running).toBe(false);
     expect((globalThis as any).window.sweepEnded).toBe(true);
-    expect((globalThis as any).window.sweepJoint).toBe(0);
+    expect((globalThis as any).window.sweepTurned((globalThis as any).window.sweepOutput)).toBe(0.4086);
   });
 
   it('leaves a motor that does not come that far, nor to an end, running', () => {
@@ -125,5 +126,20 @@ describe('watchMotor, the sweep stopping a motor as it comes far enough', () => 
     expect(k.setup.onMotorChanged).toBe(ownChanged);
     run(SWING);
     expect(page.paused).toBe(false);
+  });
+
+  it('reads the turn of a motor whose model is read afresh on the way, its joints numbered otherwise', () => {
+    const { page, k, run } = viewer();
+    watchMotor({ asked: 0.41 });
+    run([0.1, 0.2]);
+    // As the 42054's cab motor, its clutch gears freed: the motor's joint is another number, its bodies
+    // the other way round (so its angle is of the other sign), and the old number is some other joint's.
+    Object.assign(k, { mech: { bodyOf: [3], joints: [{ bodyA: 0, bodyB: 1 }, { bodyA: 3, bodyB: 2 }] }, kin: { jointAngles: [7, -0.2], parentLink: () => ({ joint: 1 }) } });
+    k.setup.onMoved();
+    expect(page.paused).toBe(false);
+    k.kin.jointAngles[1] = -0.42;
+    k.setup.onMoved();
+    expect(page.paused).toBe(true);
+    expect((globalThis as any).window.sweepTurned(0)).toBeCloseTo(0.42, 12);
   });
 });

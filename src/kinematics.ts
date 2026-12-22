@@ -980,6 +980,42 @@ export class Kinematics {
     this.updatePoses();
   }
 
+  // Where every body is in `state`, the model left as it is.
+  private posesIn(state: KinematicsState): Matrix4[] {
+    const [roots, angles, poses] = [this.rootPoses, this.jointAngles, this.poses];
+    [this.rootPoses, this.jointAngles, this.poses] = [state.roots, state.jointAngles, poses.slice()];
+    this.updatePoses();
+    const there = this.poses;
+    [this.rootPoses, this.jointAngles, this.poses] = [roots, angles, poses];
+    this.updatePoses();
+    return there;
+  }
+
+  // Posed as the model stood when it was read as `was`, which may have had other bodies (pins freed or
+  // locked since, a ring slid): each body as the one its parts were in then stood (`poses`), each joint
+  // with the turns it had made (`jointAngles`), found by its bodies' parts and its place. `posedAs`: parts
+  // whose bodies are posed as another body was, by that body (see readAsBuilt in main.ts).
+  poseAsRead(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
+    this.poseAs(
+      this.mech.bodies.map((_, body) => poses[posedAs.get(this.mech.bodies[body].parts[0]) ?? was.bodyOf[this.mech.bodies[body].parts[0]]]),
+      this.jointsAsRead(was).map((j) => (j ? j.sign * jointAngles[j.joint] : undefined)),
+    );
+  }
+
+  // For each joint, the same joint in another reading of the same parts, or null: between the bodies
+  // its bodies' parts were in there, at the same place; `sign` -1 where the two are the other way round.
+  private jointsAsRead(was: Mechanism): ({ joint: number; sign: number } | null)[] {
+    const key = (a: number, b: number, j: Joint) => `${a},${b},${j.from.toArray().map((x) => x.toFixed(1))}`;
+    const there = new Map(was.joints.map((j, k) => [key(j.bodyA, j.bodyB, j), k]));
+    const old = (body: number) => was.bodyOf[this.mech.bodies[body].parts[0]];
+    return this.mech.joints.map((j) => {
+      const same = there.get(key(old(j.bodyA), old(j.bodyB), j));
+      if (same !== undefined) return { joint: same, sign: 1 };
+      const turned = there.get(key(old(j.bodyB), old(j.bodyA), j));
+      return turned === undefined ? null : { joint: turned, sign: -1 };
+    });
+  }
+
   // A body joined to the rest only by two ball joints could spin about the line through the
   // balls without moving anything else. Nothing would make it, so equations() doesn't let it,
   // unless gears or a coupling turn it (a half shaft with a constant velocity joint's ball at
@@ -6855,16 +6891,38 @@ export class Kinematics {
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
     for (const [root, pose] of this.rootPoses) roots.set(root, pose.clone());
-    return { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld] };
+    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld] };
+    Kinematics.madeBy.set(state, this);
+    return state;
   }
+  // Which solver each state was taken from (see restore).
+  private static madeBy = new WeakMap<KinematicsState, Kinematics>();
 
   // Everything where it was in `state`, the air-held slides too: a drive drops a slide at its end
   // and holds it there (see driveSlides), and a restore that kept that hold, the slide back where
   // it was, closed every later step's loops towards the end (the 8049's lever, turned back after
-  // a drive and a restore, turned 0 of -0.52 rad).
+  // a drive and a restore, turned 0 of -0.52 rad). A state taken from another reading of the same
+  // parts (before a pin or a clutch was freed, or a ring slid) has that reading's bodies and joints,
+  // numbered otherwise: it is taken by the parts (see poseAsRead). By its numbers, a joint the other
+  // reading didn't have came out as NaN (the 42052's motor by hand, once its clutch gear had slipped).
   restore(state: KinematicsState) {
     // Put back, the model is no longer where a turn under way left it (see moving).
     this.moving = null;
+    const from = Kinematics.madeBy.get(state);
+    if (from && from.mech !== this.mech && from.mech.bodyOf.length === this.mech.bodyOf.length) {
+      this.poseAsRead(from.mech, from.posesIn(state), state.jointAngles);
+      const was = new Map(from.mech.treads.map((t, i) => [t.part, i]));
+      this.mech.treads.forEach((t, i) => {
+        this.treadTravel[i] = state.treadTravel[was.get(t.part) ?? -1] ?? 0;
+        this.treadScrub[i] = state.treadScrub[was.get(t.part) ?? -1] ?? 0;
+      });
+      if (state.airHeld) {
+        const held = new Map(state.airHeld);
+        this.airHeld = new Map(this.jointsAsRead(from.mech).flatMap((j, k): [number, number][] => (j && held.has(j.joint) ? [[k, j.sign * held.get(j.joint)!]] : [])));
+      }
+      this.onRestore?.();
+      return;
+    }
     for (const [root, pose] of state.roots) this.rootPoses.set(root, pose.clone());
     this.jointAngles = state.jointAngles.slice();
     this.treadTravel = state.treadTravel.slice();

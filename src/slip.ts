@@ -11,14 +11,15 @@ import { CLUTCH_GEARS } from './inference/pins.ts';
 
 // The clutches on the path of a drive of `body`, as the parts to free: each clutch gear (a 76019)
 // in a body its gears reach, and each slip clutch (46834 and 46835, role "slip clutch") there, by
-// its male half, as slipClutches frees it. `names`: the parts' library names.
+// its male half, as slipClutches frees it. One freed already is named too (a slip clutch's halves
+// turn on each other only then). `names`: the parts' library names.
 export function slipClutchParts(kin: Kinematics, mech: Mechanism, names: string[], body: number): number[] {
   const reached = kin.gearedTo(body, true);
   const out: number[] = [];
   for (const c of mech.connections) {
     if (!reached.has(mech.bodyOf[c.female]) && !reached.has(mech.bodyOf[c.male])) continue;
     if (CLUTCH_GEARS.has(names[c.female]) && (c.kind === 'rigid' || c.kind === 'revolute')) out.push(c.female);
-    else if (c.kind === 'rigid' && c.held && mech.roles[c.male] === 'slip clutch' && mech.roles[c.female] === 'slip clutch') out.push(c.male);
+    else if (((c.kind === 'rigid' && c.held) || c.kind === 'revolute') && mech.roles[c.male] === 'slip clutch' && mech.roles[c.female] === 'slip clutch') out.push(c.male);
   }
   return [...new Set(out)];
 }
@@ -33,4 +34,49 @@ export function drivenSide(kin: Kinematics, mech: Mechanism, part: number, body:
   const [a, b] = [mech.bodyOf[c.male], mech.bodyOf[c.female]];
   if (reached.has(a) === reached.has(b)) return null;
   return reached.has(a) ? b : a;
+}
+
+// A slip of the part a hand keeps turning (Ctrl-click, not a card's row; decision 755, stage 4): at an
+// end, the clutches on its path slip and it turns on, what they drive held where it met its stop.
+// The clutches stay freed, as freed friction pins do, until Reset: a freed clutch turns stiffly, only
+// where nothing else can, so turned back it drives again. Bound again by reading the model afresh, the
+// gear would jump back on its axle by what it slipped. The hold ends when the part turns back, stops,
+// or is started again.
+export class HandSlip {
+  private clutches: number[] = [];
+
+  get slipping(): boolean {
+    return this.clutches.length > 0;
+  }
+
+  // The drive of `body` met an end: whether it now slips. Clutches not freed yet are freed by `free`,
+  // which reads the model afresh; those freed at an earlier end only need the hold (see hold): the
+  // 42054 took 3.2 s to read, at every end of its cab motor.
+  meets(kin: Kinematics, mech: Mechanism, names: string[], body: number, free: (parts: number[]) => void): boolean {
+    if (this.slipping) return false;
+    this.clutches = slipClutchParts(kin, mech, names, body);
+    const bound = this.clutches.filter((part) => !clutchFreed(mech, part));
+    if (bound.length) free(bound);
+    return this.slipping;
+  }
+
+  // Holds what each slipping clutch drives, once the drag's own holds are chosen (see drivenSide).
+  hold(kin: Kinematics, mech: Mechanism, body: number) {
+    for (const part of this.clutches) {
+      const driven = drivenSide(kin, mech, part, body);
+      if (driven !== null) kin.drag.heldToFrame.add(driven);
+    }
+  }
+
+  // The slip is over; whether there was one, and so the drag's holds are to be chosen afresh.
+  end(): boolean {
+    const was = this.slipping;
+    this.clutches = [];
+    return was;
+  }
+}
+
+// Whether a clutch (`part`, as slipClutchParts names it) is read as free to slip.
+function clutchFreed(mech: Mechanism, part: number): boolean {
+  return mech.connections.some((c) => c.kind === 'revolute' && (c.female === part || c.male === part) && mech.bodyOf[c.male] !== mech.bodyOf[c.female]);
 }

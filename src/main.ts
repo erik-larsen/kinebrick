@@ -1390,15 +1390,7 @@ async function start() {
   // locked since): each body as the one its parts were in then stood, each joint with the turns it had made.
   // `posedAs`: see readAsBuilt.
   function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
-    // Each joint as the bodies of the mechanism it replaces see it, to keep the turns it has made.
-    const key = (a: number, b: number, j: Joint) => `${a},${b},${j.from.toArray().map((x) => x.toFixed(1))}`;
-    const angles = new Map(was.joints.map((j, k) => [key(j.bodyA, j.bodyB, j), jointAngles[k]]));
-    const old = (body: number) => was.bodyOf[mech.bodies[body].parts[0]];
-    const near = mech.joints.map((j) => angles.get(key(old(j.bodyA), old(j.bodyB), j)) ?? -(angles.get(key(old(j.bodyB), old(j.bodyA), j)) ?? NaN));
-    kin.poseAs(
-      mech.bodies.map((_, body) => poses[posedAs.get(mech.bodies[body].parts[0]) ?? old(body)]),
-      near.map((a) => (Number.isNaN(a) ? undefined : a)),
-    );
+    kin.poseAsRead(was, poses, jointAngles, posedAs);
   }
 
   // Works the mechanism out afresh from the parts as they were built (as it was last worked
