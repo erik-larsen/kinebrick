@@ -786,7 +786,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // linkage slides along them, which two hinges would otherwise hold fast.
   slidingOnParallelAxles(roles, frameRoles, cyls, connections, parts.length);
   // Then the slides asked for (see slidesAsked), for the same reason.
-  const asked = slidesAsked(parts.map((p) => p.name), roles, cyls, connections, slid);
+  const asked = slidesAsked(parts.map((p) => p.name), roles, cyls, connections, slid, parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix)));
   // The links of a track placed link by link (see chainPaths in ldr.ts) were structure, joined to
   // what they lie on, before they were read as a track, and the frame was chosen with them. So that
   // reading the track does not move a model's frame (the 9391 Crawler Crane's would go from its

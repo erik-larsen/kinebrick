@@ -104,7 +104,7 @@ export interface Catch {
 // How far a changeover catch's fork is from its middle, in LDU: the same for the two parts with the
 // role "changeover catch" (data/roles.json), the 6641 and the 51149, which is the 6641's shape
 // with an axle hole along its arm (its LDraw file is built from the 6641's own subpart).
-const CATCH_REACH = 60;
+export const CATCH_REACH = 60;
 
 // A rotary changeover catch (35188 Technic Changeover Rotary Catch): a disc, turning on an axle
 // parallel to a driving ring's shaft, the ring's middle 40 LDU across from its own (ROTARY_REACH).

@@ -88,7 +88,7 @@ import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { aimJoint, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
-import { slidePart } from '../src/slide.ts';
+import { slidePart, staysWhereSlid } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
@@ -1579,11 +1579,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (first.slide) {
           const how = slideFirst(p, (first.by ?? 0));
           if (how) why.push(`${first.control}, slid first, ${how}`);
-          // A part slid on the body of the function's control (the 8837's knob, pulled up and then
-          // turned; decision 709) is no longer asked to slide: the mechanism is read where it now
-          // is, so its axle turns again there. A slid part off that body (the 42078's door pins)
-          // stays as it is.
-          if (slid.has(p) && controls.some((c) => mech.bodyOf[part(c)] === mech.bodyOf[p])) {
+          // One that is to stay where it now is, no longer asked to slide (see staysWhereSlid).
+          if (slid.has(p) && staysWhereSlid(mech, p, controls.map(part))) {
             slid.delete(p);
             use(loaded.read(readNow(), freed, slid));
           }

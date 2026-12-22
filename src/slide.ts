@@ -38,6 +38,16 @@ export function letGoOwnSlides(mech: Mechanism, body: number): () => void {
   };
 }
 
+// Whether a part a first step slid is read where it now stands and no longer asked to slide: one on
+// the body of a control of the function (the 8837's knob, pulled up and then turned; decision 709), so
+// that its axle turns again there; and one slid across on a changeover catch's axle (the 42082's gate
+// knob; see catchAcross in slideOnDemand.ts), which sits as fast on the axle there as before and is
+// then tilted. A slid part off the control's body (the 42078's door pins) stays as it is.
+export function staysWhereSlid(mech: Mechanism, part: number, controls: number[]): boolean {
+  const body = mech.bodyOf[part];
+  return controls.some((c) => mech.bodyOf[c] === body) || mech.bodies[body].parts.some((p) => mech.roles[p] === 'changeover catch');
+}
+
 // How far `part` went along its slide (LDU), and what stopped it short, if anything: 'met' (two
 // parts' shapes met: `allowed` said no where the slide itself would have gone on), 'stuck', or
 // 'no slide' (the part has no slide asked for). The way is along the part's own axis that runs

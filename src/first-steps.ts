@@ -9,6 +9,7 @@
 
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
+import { staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
 // (setup.slideOnAxle), then a drag along it, which pushes its slide joint, `by` LDU along the
@@ -54,10 +55,10 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   return moved;
 }
 
-// A part slid on the body of one of the function's controls is read where it now is and no
-// longer asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
+// A part slid that is to stay where it now stands, no longer asked to slide (see staysWhereSlid), as in
+// the check.
 export function keepIfOnControl(k: any, part: number, controls: number[]) {
-  if (controls.some((c) => k.mech.bodyOf[c] === k.mech.bodyOf[part])) k.setup.keepSlidHere(part);
+  if (staysWhereSlid(k.mech, part, controls)) k.setup.keepSlidHere(part);
 }
 
 // Whether a control has no joint of its own as read and is not a driving ring: friction pins hold
