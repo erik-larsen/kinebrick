@@ -2,8 +2,10 @@ import { existsSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { partShapes } from '../scripts/part-shapes.ts';
+import { Collisions, connectedPairs } from '../src/collisions.ts';
 import { stepOffset } from '../src/first-steps.ts';
-import { type Mechanism, meshesChanged } from '../src/mechanism.ts';
+import { type Mechanism, meshesChanged, neverStops } from '../src/mechanism.ts';
 import { turnedBefore } from '../src/turned-before.ts';
 
 // The 952 Tractor's hitch lever p235, which its harrow row (function 5) lowers first: the harrow's
@@ -55,6 +57,48 @@ it.skipIf(!ready)("the 952's hitch lever is counted from its place as loaded, al
   expect(offset()).toBeCloseTo(0, 6);
 }, 120_000);
 
+// The same row as the page plays it, each step stopped by the collision test: the harrow turned 0.7
+// radians by p251, after which the lever's pin p233 is read on the lever and no longer on the frame,
+// and the lever turned back up. It goes all the way, though its brick p234 then touches the pin p231, as built.
+it.skipIf(!ready)("the 952's hitch lever goes back to its place as loaded, once its harrow has been turned", async () => {
+  const model = await loadModel(file, true);
+  let { mech, kin, parts } = model;
+  let before: number[] = [];
+  const built = parts.map((p) => p.matrix);
+  const shapes = await partShapes(file, undefined, parts);
+  const collisions = new Collisions(shapes.map((s, i) => (parts[i].path || mech.roles[i] === 'air hose' ? [] : s.shape)), mech.bodyOf, connectedPairs(mech), built);
+  collisions.ignored = neverStops(mech);
+  const placed = () => parts.map((p, i) => kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix));
+  const lever = () => kin.parentLink(mech.bodyOf[LEVER])!.joint;
+  const offset = () => stepOffset({ mech, kin, setup: {}, turnsBefore: (joint: number) => before[joint] ?? 0 }, LEVER);
+  const turn = (part: number, by: number) => {
+    const body = mech.bodyOf[part];
+    const joint = kin.parentLink(body)!.joint;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    for (let left = by; Math.abs(left) > 1e-9; ) {
+      const turned = kin.turnJoint(joint, Math.sign(left) * Math.min(0.05, Math.abs(left)), () => collisions.check(placed()) === null);
+      if (Math.abs(turned) < 1e-9) break;
+      left -= turned;
+    }
+    kin.letGoAfterDrag();
+    if (!meshesChanged(mech, kin.poses)) return;
+    const places = kin.poses.map((pose) => kin.poses[0].clone().invert().multiply(pose));
+    const [was, turns] = [mech, kin.jointAngles.map((a, j) => a + (before[j] ?? 0))];
+    ({ mech, kin, parts } = model.read(parts.map((p, i) => ({ ...p, matrix: places[mech.bodyOf[i]].clone().multiply(p.matrix) }))));
+    before = turnedBefore(mech, was, turns, (b) => places[b]);
+    collisions.keepNearAsLoaded = true;
+    collisions.watch(mech.bodyOf, connectedPairs(mech), parts.map((p) => p.matrix));
+  };
+  turn(LEVER, -1.39);
+  expect(mech.bodyOf[233]).toBe(0);
+  turn(251, 0.7);
+  expect(mech.bodyOf[233]).toBe(mech.bodyOf[LEVER]);
+  expect(kin.jointAngles[lever()]).toBe(0);
+  expect(offset()).toBeCloseTo(-1.39, 3);
+  turn(LEVER, -offset());
+  expect(offset()).toBeCloseTo(0, 6);
+}, 120_000);
+
 // One joint between two bodies, or as given, and what the reading before it had turned.
 describe('the turns kept over a reading', () => {
   const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
@@ -76,6 +120,10 @@ describe('the turns kept over a reading', () => {
   it('are none for a joint on another line, or of another kind', () => {
     expect(kept(mechOf(V(0, 20, 0), V(0, 20, 20)))).toBe(0);
     expect(kept(mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0], [1]], 'ball'))).toBe(0);
+  });
+  it('are kept where one part of a body is read on the other now', () => {
+    const two = mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0, 1, 2], [3, 4]]);
+    expect(turnedBefore(mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0, 1], [2, 3, 4]]), { ...two }, [0.4])[0]).toBeCloseTo(0.4, 9);
   });
   it('are none for a pin freed, whose two sides were one body before', () => {
     const one = mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0, 1], [2]]);

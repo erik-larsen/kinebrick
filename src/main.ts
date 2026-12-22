@@ -1351,6 +1351,7 @@ async function start() {
     const back = frame.clone().invert();
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
+    if (collisions) collisions.keepNearAsLoaded = true;
     read(now);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
     kin.carry(moved);
@@ -1869,6 +1870,7 @@ async function start() {
     slid.clear();
     slidMoved = false;
     showSlid();
+    if (collisions) collisions.keepNearAsLoaded = false;
     read(startParts);
     if (was) {
       kin.carry(alongTheGround(was, kin.poses[kin.standingBody(0)]));

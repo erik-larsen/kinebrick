@@ -9,8 +9,10 @@ import type { Joint, Mechanism } from './mechanism.ts';
 
 // For each joint of `mech`, the mechanism read afresh, the turns of the same joint of the one it
 // replaces (`was`, its joints' turns as given, those from before its own reading counted in), 0 for a
-// joint that one did not have. The same joint joins the same bodies, by their parts, about the same
-// line: not at the same point of it, as a part slid along its axle takes its joint with it; and a part
+// joint that one did not have. The same joint joins the same bodies about the same line. A body is
+// taken for the old one that most of its parts were on: a part may be read on another now (the 952
+// Tractor's pin p233, on the frame first, and then on the hitch lever it holds). And the joint may be
+// at another point of its line, as a part slid along its axle takes its joint with it; and a part
 // asked to slide is on a slide till it has slid, which keeps its turns for the joint it then turns on
 // again. `placeNow` says where the old one's body stood when the new one was read (none: as built).
 export function turnedBefore(mech: Mechanism, was: Mechanism, turns: number[], placeNow?: (body: number) => Matrix4): number[] {
@@ -21,9 +23,14 @@ export function turnedBefore(mech: Mechanism, was: Mechanism, turns: number[], p
     const [from, to] = place ? [j.from.clone().applyMatrix4(place), j.to.clone().applyMatrix4(place)] : [j.from, j.to];
     return { j, from, along: direction(from, to), turn: turns[i] };
   }).filter((o) => onLine(o.j) && o.turn !== 0);
+  const bodyBefore = (body: number) => {
+    const count = new Map<number, number>();
+    for (const part of mech.bodies[body].parts) count.set(was.bodyOf[part], (count.get(was.bodyOf[part]) ?? 0) + 1);
+    return [...count].reduce((most, c) => (c[1] > most[1] ? c : most))[0];
+  };
   return mech.joints.map((j) => {
     if (!onLine(j)) return 0;
-    const [a, b] = [j.bodyA, j.bodyB].map((body) => was.bodyOf[mech.bodies[body].parts[0]]);
+    const [a, b] = [bodyBefore(j.bodyA), bodyBefore(j.bodyB)];
     const along = direction(j.from, j.to);
     for (const o of old) {
       const sameWay = o.j.bodyA === a && o.j.bodyB === b;
