@@ -309,6 +309,15 @@ Like a worm, the screw can't be driven from its piston (see [Holds](#holds)): pu
 - **A rocker:** a part turning on an axle across a push rod, whose underside lies on the rod's top bush. It rests on the rod, or on whatever studs are under its parts' undersides, whichever is higher: when the rod drops, a valve's rocker comes down on the plate the rod stands through.
 - **Only where built resting:** the rod (and the rocker) must be built touching what it rests on, to within an LDU. A part built a little into a flat thing it rests on (the rockers, 1.6 LDU into the studs under them) rests where it's built: that's taken as much lower.
 
+**Caught arms.** In some steerings nothing joins the steering column's arm to the tie rod: its end stands in a gap of the rod, between two parts of it, and pushes one or the other (the 8256 Go-Kart). The arm's end is tied to the rod across the gap, and slides along it (`mayBeCaught`, `caughtArms`):
+
+- **What counts:** the end of a beam, a pin or an axle, with a beam's round hole of one other body a stud away on two opposite sides. The two walls are two parts of one submodel. The arm turns on a joint of its own (a drive shaft passing between two suspension arms does not). The arm and the rod are not the frame or loose, have no joint with each other, and don't turn on one axle already.
+- **Two walls on two bodies** count too, where both have a joint with one rod and always go alike across the gap: the truck of the 42062, whose steering arm lies between two levers of the tie rod. The arm then goes as the mean of the two. A wall that only turns on its own hole's line (a bush on a pin of the tie rod, as in the 42062's reach stacker) counts as part of what it turns in.
+- **Only where needed:** each of the two must be able to go across the gap while the other stands still. Where something drives them together already, there is no second tie.
+- **The walls' ends:** the arm pushes only while its end stands between the walls. A turn that would take it past the end of one stops there, as at any end of travel.
+- **Left out:** the play in the gap. The rod follows at once, where the real arm first turns until it touches.
+- **Collisions:** the arm's part between the walls and the two walls don't stop each other. Everything else still does.
+
 **Decoration** connects to nothing that matters; each piece moves with the part whose connection point is nearest:
 
 - stickers (the parts the LDraw library calls stickers);
@@ -356,6 +365,7 @@ Joints and ground contact become equations between the bodies' speeds. [The solv
 | A ball joint | Lets them turn any way about its centre |
 | Two meshing gears | Their teeth move at the same speed where they touch, so their speeds are in the ratio of their tooth counts. The same for spur gears side by side, bevel gears at an angle, and a gear on a rack |
 | A part resting on others (a push rod on a camshaft) | Where it touches the highest of them, it moves as that does, towards it: it neither lifts off nor sinks in |
+| An arm's end caught between two walls of a rod | Across the walls, the two move alike; along them, the arm slides |
 | A part the user has frozen | Its body doesn't turn |
 | A tyre on the ground | The point touching the ground doesn't move up or down, or along the way the tyre rolls, so it rolls without slipping. Sideways it may scrub a little, as real tyres do |
 
@@ -446,6 +456,7 @@ Each connection is a rule about those numbers, written as "this combination of n
 | A linear actuator's screw | Where the screw's thread meets the piston's nut, they move together across the thread, as a worm's thread and its gear's tooth do: the piston slides one lead for each turn of the input | 1 |
 | A part that slides and turns on an axle (a swashplate) | Both bodies move together, except for sliding along the axis and turning about it | 4 |
 | A part resting on others (a push rod on a camshaft's pins) | Where it touches whichever is highest under it now, both move at the same speed towards each other | 1 |
+| An arm's end caught between two walls of a rod | At the arm's point, both move at the same speed across the walls | 1 |
 | Ball joint (a towball in its socket) | Both bodies move the same at the ball's centre | 3 |
 | A body held only by a ball joint at each end (a steering link) | It turns about the line between the balls as the bodies at its ends do, on average. Nothing else would stop it spinning there, and nothing would make it. (Unless gears or a coupling turn it: a half shaft with a constant velocity joint's ball at each end, which turns its wheel's hub, isn't held so.) | 1 |
 | A body held only by a turning joint and a ball on that joint's axis (a towball in a steering rack, its tie rod's socket on the ball) | It doesn't turn on that joint. Nothing would make it, and with nothing to stop it, any amount of that spin could be mixed into a motion (the 8448 Super Car's steering, once its tyres stood on the ground) | 1 |
@@ -1320,9 +1331,9 @@ Browser-level tests for these paths can come later.
 | 2. Loose parts | `studs.ts`, `looseFits.ts`, `strings.ts`, `hooks.ts`, `rideAlong.ts`, `trains.ts` | A second chance for parts no rule attached; what hangs on a string or is hooked to a chain; what is a figure's own or a layout's scenery; the rest ride along with what's nearest |
 | 3. Bodies | `bodies.ts`, `axleSlides.ts`, `rests.ts` | Parts fixed to each other become bodies; parts a linkage slides along their axle, and parts resting on others, which turn connections into slides |
 | 4. Joints | `joints.ts`, `lineUp.ts` | Joints between bodies, then axles and balls built a hair out of line put on one line |
-| 5. Between bodies | `treads.ts`, `trains.ts`, `gears.ts`, `couplings.ts`, `loops.ts`, `hooks.ts`, `strings.ts`, `actuators.ts`, `bodies.ts` | Tyres and train wheels; gears and their meshes; couplings; loops of chain, track and rubber band; what's hooked to a chain; strings; the actuators' screws; each body's middle |
+| 5. Between bodies | `treads.ts`, `trains.ts`, `gears.ts`, `couplings.ts`, `loops.ts`, `hooks.ts`, `strings.ts`, `actuators.ts`, `bodies.ts`, `caught.ts` | Tyres and train wheels; gears and their meshes; couplings; loops of chain, track and rubber band; what's hooked to a chain; strings; the actuators' screws; each body's middle |
 
-`inferMechanism` runs `buildMechanism` with friction pins rigid, and again with them as stiff joints if the model can't move so. Then `racksToGuide` (`racks.ts`) asks which racks need a guide, and if any do, it all runs again with them guided.
+`inferMechanism` runs `buildMechanism` with friction pins rigid, and again with them as stiff joints if the model can't move so. Then `racksToGuide` (`racks.ts`) asks which racks need a guide, and if any do, it all runs again with them guided. Last, `caughtArms` (`caught.ts`) asks which of the arms that stage 5 found between two walls need a tie to them.
 
 ### Data
 

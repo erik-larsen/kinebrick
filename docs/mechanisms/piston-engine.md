@@ -134,7 +134,7 @@ Each detail by the set it first appears in.
 
 - *4 cylinders:* The rear wheels drive through a differential, and the four pistons of the engine under the bonnet pump as the tractor rolls: a 12 tooth double bevel gear on the differential turns a shaft running forward, whose 16 tooth gear turns the crankshaft through a 16 tooth idler. (works)
 
-**2009, [8256 Super Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8256-1)**
+**2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
 
 - *1 cylinder:* Pushing the kart along turns the engine: the rear axle's 16 tooth gear turns the 16 tooth gear on the crankshaft, and the crank drives the connecting rod and pushes the piston up and down in its cylinder. (works)
 
@@ -208,7 +208,7 @@ Each detail by the set it first appears in.
 
 - *inline 4:* Pushing the hydroplane along on the two small wheels under its nose runs the inline four-cylinder engine: the wheels' axle carries a 20-tooth bevel gear that turns a 12-tooth bevel gear on the front of the crankshaft, so the four pistons go up and down. (works)
 
-**2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1)**
+**2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
 
 - *1 cylinder:* With a gear engaged, pushing the kart along runs its one-cylinder engine: the rear axle turns the engaged clutch gear, which drives a 16-tooth gear on one of two short shafts; one shaft drives the upper shaft through a pair of 16-tooth gears, the other through an 8-tooth gear on the upper shaft's 24-tooth gear, and the 24-tooth gear turns the 12-tooth bevel gear on the crankshaft, so the piston goes up and down. One gear runs the engine three times as fast as the other; in N the engine stays still. (works)
 

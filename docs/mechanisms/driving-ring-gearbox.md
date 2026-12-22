@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | 4 speeds | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 1 |
 | 5 speeds and reverse | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
-| 2 speeds | 2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1) | 1 |
+| 2 speeds | 2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart) | 1 |
 | reverse, neutral and drive | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 1 |
 | fast and slow, free | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
 | forward, neutral and reverse | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
@@ -45,7 +45,7 @@ Each detail by the set it first appears in.
 - Pushing the off-roader along turns all four wheels together and runs the V8 engine: the front and rear differentials drive shafts to a third, central differential, which drives the five-speed gearbox's output; through whichever gear is engaged, the gearbox turns the engine's input shaft, whose 24-tooth gear turns the crankshaft, so the eight pistons go up and down. (partly)
 - *5 speeds and reverse:* The gear lever between the seats picks one of five speeds or reverse, in the H-shaped gate shown by the stickers on the tiles beside it (1, 3, 5 on one side; 2, 4, R on the other): moving it sideways chooses one of the gearbox's three shafts, and moving it fore and aft slides that shaft's driving ring to lock one of its two clutch gears. (not checked)
 
-**2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1)**
+**2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
 
 - *2 speeds:* The red gear lever on the seat's left has three positions, 1, N and 2: it turns a cross shaft under the seat, whose liftarm on the right side pushes a black link back to rock the changeover catch at the back, which slides the driving ring on the rear axle to lock one of the two 16-tooth clutch gears to the axle, or neither. (works)
 - *2 speeds:* With a gear engaged, pushing the kart along runs its one-cylinder engine: the rear axle turns the engaged clutch gear, which drives a 16-tooth gear on one of two short shafts; one shaft drives the upper shaft through a pair of 16-tooth gears, the other through an 8-tooth gear on the upper shaft's 24-tooth gear, and the 24-tooth gear turns the 12-tooth bevel gear on the crankshaft, so the piston goes up and down. One gear runs the engine three times as fast as the other; in N the engine stays still. (works)

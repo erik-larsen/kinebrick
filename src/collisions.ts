@@ -83,6 +83,8 @@ export function connectedPairs(mech: Mechanism): Set<string> {
     for (const b of onMale.get(a.male)!) if (a.female !== b.female) connected.add(pairKey(a.female, b.female));
   }
   for (const m of mech.meshes) connected.add(pairKey(mech.gears[m.gearA].part, mech.gears[m.gearB].part));
+  // Nor an arm's end and the two walls it is caught between, which it touches as it pushes them.
+  for (const { parts, walls } of mech.caught ?? []) for (const part of parts) for (const wall of walls) connected.add(pairKey(part, wall));
   // Nor are any two gears: Kinebrick doesn't know where each gear's teeth are round it, so two
   // gears coming into mesh would seem to run into each other tip to tip, short of it (the 952
   // Tractor's harrow, lowered onto its power take-off, stopped 3 LDU short).

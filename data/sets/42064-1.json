@@ -65,7 +65,7 @@
           "p999 32270",
           "p1000 32270"
         ],
-        "note": "unsure which way the book means the ship to steer: the picture marked C draws arrows at the bow; the rudders p17 and p18 and the bogie p33 are read from the model"
+        "note": "unsure which way the book means the ship to steer: the picture marked C draws arrows at the bow; the rudders p17 and p18 and the bogie p33 are read from the model. The round ends of two arms (p24 and p50) each stand loose between two parts of what they push (p12 and p13; p36 and p39): Kinebrick ties them across the two, so the rudders and the bogie follow at once, where the real knob first turns 0.06 radians before the first arm touches."
       },
       {
         "does": "The ship rolls on hidden wheels under its hull: a single wheel under the bow, a pair in the middle, and a pair on a bogie at the stern.",
@@ -157,13 +157,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "dde29f6ff",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 49,
+    "date": "2026-12-22",
+    "seconds": 17,
     "counts": {
-      "partly": 4,
-      "works": 4,
+      "partly": 3,
+      "works": 5,
       "skipped": 1
     },
     "loose": [],
@@ -209,7 +209,7 @@
             ],
             "p224 99010": [
               0.257,
-              0
+              2.12e-14
             ],
             "p1000 32270": [
               0,
@@ -251,7 +251,7 @@
         ],
         "cause": "not-driven",
         "detail": "p214 4716",
-        "seconds": 3.5
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -339,20 +339,15 @@
             5.29
           ]
         ],
-        "seconds": 23.2
+        "seconds": 7.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.06,
-            -0.06
+            0.2,
+            -0.2
           ]
-        ],
-        "still": [
-          "p17 11946",
-          "p18 11947",
-          "p33 32184"
         ],
         "rates": [
           {
@@ -361,15 +356,15 @@
               0
             ],
             "p17 11946": [
-              0,
-              0
+              2.04,
+              45.6
             ],
             "p18 11947": [
-              0,
-              0
+              2.04,
+              45.6
             ],
             "p33 32184": [
-              0,
+              1.89,
               0
             ],
             "p999 32270": [
@@ -417,27 +412,22 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p17 11946",
         "collisionStops": [
           [
             0,
             1,
-            12,
-            24,
-            0.06,
-            0.06
+            18,
+            70,
+            0.2,
+            0.2
           ],
           [
             0,
             -1,
-            13,
-            24,
-            0.06,
-            0.06
+            17,
+            59,
+            0.2,
+            0.2
           ]
         ],
         "seconds": 0.5
@@ -584,7 +574,7 @@
           [],
           []
         ],
-        "seconds": 13.3
+        "seconds": 4.4
       },
       {
         "result": "partly",
@@ -646,7 +636,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p1253 6536",
-        "seconds": 1.2
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -707,7 +697,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -772,7 +762,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -825,20 +815,20 @@
             0.48
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1300,
+    "peak": 1247,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "4dc23d7effa020c6ee57bfe8863805968e2b5c4dbdb1a41fe2e569c962e8a149",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a1da41e701b663428ddd67baf6d716590144f6219b333c73da3b9e591119949c"
+      "readings": "dd7b085583cbcd9e1be26120ea0dd600694683f6600ac39202168b5c498f5e0d"
     }
   }
 }

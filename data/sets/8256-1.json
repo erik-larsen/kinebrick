@@ -32,7 +32,8 @@
         ],
         "stays": [
           "p5 44294"
-        ]
+        ],
+        "note": "The column's foot (p55) stands loose between two parts of the tie rod (p92, p93) and pushes one or the other: Kinebrick ties it to the rod across the two, so the rod follows at once, where the real column first turns 0.19 radians before its foot touches."
       },
       {
         "does": "Pushing the kart along turns the engine: the rear axle's 16 tooth gear turns the 16 tooth gear on the crankshaft, and the crank drives the connecting rod and pushes the piston up and down in its cylinder.",
@@ -70,56 +71,48 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "dde29f6ff",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 7,
+    "date": "2026-12-22",
+    "seconds": 2,
     "counts": {
-      "partly": 1,
-      "works": 2
+      "works": 3
     },
     "loose": [],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.19,
-            -0.19
+            1,
+            -1.1
           ]
-        ],
-        "still": [
-          "p83 32068",
-          "p84 32068",
-          "p89 40490",
-          "p135 55982",
-          "p137 55982"
         ],
         "rates": [
           {
             "p83 32068": [
-              0,
-              0
+              0.523,
+              10.5
             ],
             "p84 32068": [
-              0,
-              0
+              0.523,
+              10.5
             ],
             "p89 40490": [
               0,
-              0
+              20.9
             ],
             "p135 55982": [
-              0,
-              0
+              0.666,
+              15.7
             ],
             "p137 55982": [
-              0,
-              0
+              0.666,
+              15.7
             ],
             "p5 44294": [
               0,
-              0
+              1.36e-33
             ]
           }
         ],
@@ -153,27 +146,22 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p83 32068",
         "collisionStops": [
           [
             0,
             1,
-            55,
-            92,
-            0.19,
-            0.19
+            66,
+            83,
+            1,
+            1
           ],
           [
             0,
             -1,
-            55,
-            93,
-            0.19,
-            0.19
+            41,
+            84,
+            1.1,
+            1.1
           ]
         ],
         "seconds": 0.3
@@ -194,11 +182,11 @@
           {
             "p16 4019": [
               1,
-              8.29e-15
+              1.96e-14
             ],
             "p12 2853": [
               1,
-              8.29e-15
+              1.96e-14
             ],
             "p14 2852": [
               0.0966,
@@ -216,11 +204,11 @@
           {
             "p16 4019": [
               1,
-              8.29e-15
+              1.96e-14
             ],
             "p12 2853": [
               1,
-              8.29e-15
+              1.96e-14
             ],
             "p14 2852": [
               0.0966,
@@ -304,7 +292,7 @@
             "p15 2851 against p10 2850a"
           ]
         ],
-        "seconds": 1.8
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -422,16 +410,16 @@
           [],
           []
         ],
-        "seconds": 3.4
+        "seconds": 1
       }
     ],
-    "peak": 361,
+    "peak": 353,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "4dc23d7effa020c6ee57bfe8863805968e2b5c4dbdb1a41fe2e569c962e8a149",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "21e28b1deef38a7d93eb69e0c64b579c648b44316aa4f65a11dff70daba8b377"
+      "readings": "b83b675b7e4d3e5eef1d844c73c489ba6862a8cf4730f2bc0cb125e4648c9cc4"
     }
   }
 }

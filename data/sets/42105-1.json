@@ -29,7 +29,7 @@
           "p236 32278",
           "p128 4519"
         ],
-        "note": "inferred: whether the crossbar slides or swings isn't clear from the book; the white joiners on the same long axle (p8 18948, p10 18948) may be meant as a grip for it too"
+        "note": "inferred: whether the crossbar slides or swings isn't clear from the book; the white joiners on the same long axle (p8 18948, p10 18948) may be meant as a grip for it too. The black arm's round end (p58) stands loose between two parts of the crossbar (p63, p64) and pushes one or the other: Kinebrick ties it to the crossbar across the two, so the play the real arm has there is left out."
       },
       {
         "name": "Worm drive: right daggerboard",
@@ -103,10 +103,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "dde29f6ff",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 12,
+    "date": "2026-12-22",
+    "seconds": 5,
     "counts": {
       "partly": 1,
       "works": 2,
@@ -120,99 +120,96 @@
     "functions": [
       {
         "result": "partly",
-        "turned": [
-          [
-            0.06,
-            -0.06
-          ]
-        ],
-        "still": [
-          "p60 40490",
-          "p293 99012",
-          "p316 99012"
-        ],
-        "rates": [
-          {
-            "p60 40490": [
-              0,
-              0
-            ],
-            "p293 99012": [
-              0,
-              0
-            ],
-            "p316 99012": [
-              0,
-              0
-            ],
-            "p161 32278": [
-              0,
-              0
-            ],
-            "p236 32278": [
-              0,
-              0
-            ],
-            "p128 4519": [
-              0,
-              0
+        "hold": {
+          "reason": "The booklet (page 96, lower left) shows the crossbar shift and both rudders turn well past what happens here: the control turns 0.06 rad each way and stops (parts 37/60 and 46/60), and the check judges it by its rates. The crossbar p60 lies on the frame's two cross blocks p37 and p46 and is held only by its two link rods' ball joints and the arm, so nothing keeps it level: pushed 2.5 LDU sideways it tips 0.005 rad and one end goes 0.4 LDU into the block under it. The real bar slides along the blocks.",
+          "date": "2026-12-22"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.06,
+              -0.06
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p60 40490",
-        "collisionStops": [
-          [
-            0,
-            1,
-            58,
-            64,
-            0.06,
-            0.06
           ],
-          [
-            0,
-            -1,
-            58,
-            63,
-            0.06,
-            0.06
-          ]
-        ],
-        "seconds": 0.5
+          "rates": [
+            {
+              "p60 40490": [
+                0.537,
+                42.2
+              ],
+              "p293 99012": [
+                0.384,
+                7.67
+              ],
+              "p316 99012": [
+                0.354,
+                7.08
+              ],
+              "p161 32278": [
+                0,
+                1.47e-36
+              ],
+              "p236 32278": [
+                0,
+                1.3e-36
+              ],
+              "p128 4519": [
+                0,
+                2.64e-37
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0.05,
+                0.02
+              ],
+              [
+                0.05,
+                0.02
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.05,
+                0.02
+              ],
+              [
+                0.05,
+                0.02
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              37,
+              60,
+              0.06,
+              0.06
+            ],
+            [
+              0,
+              -1,
+              46,
+              60,
+              0.06,
+              0.06
+            ]
+          ],
+          "seconds": 0.2
+        }
       },
       {
         "result": "works",
@@ -279,7 +276,7 @@
             ]
           ]
         ],
-        "seconds": 4.6
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -342,7 +339,7 @@
             ]
           ]
         ],
-        "seconds": 4.6
+        "seconds": 1.9
       },
       {
         "result": "no",
@@ -410,20 +407,20 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 397,
+    "peak": 425,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "4dc23d7effa020c6ee57bfe8863805968e2b5c4dbdb1a41fe2e569c962e8a149",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "37f9a32b22d04287fbe3f594ae9b2ffd8a0b6803cd14f34f0ddca86a70a0cc85",
       "plan": "one",
-      "readings": "eb8d436ea3d8780933ea11454bba718b42a8c9724dbf9e036c40d8971d84a462"
+      "readings": "26589e006ec2cee7d51d0252a5f1ae9e70ce2f6f0c21ba98ca6c0efb17e2e663"
     }
   }
 }
