@@ -27,8 +27,10 @@ const LINE_NEAR = 0.5;
 // without: a motion that moves the part and turns them, and no other friction pin. A motor named
 // as the part is taken by its output, as the check works it. Pins are parts, as fixPins knows
 // them (a connection's male part); none if no motion moves the part even with every pin free.
-export function pinsToFree(allFree: Mechanism, part: number): number[] {
+// The parts `heldStill` stand still meanwhile, so no motion that moves them counts.
+export function pinsToFree(allFree: Mechanism, part: number, heldStill: number[] = []): number[] {
   const kin = new Kinematics(allFree);
+  kin.frozen = new Set(heldStill.map((p) => allFree.bodyOf[p]));
   const body = bodyToMove(allFree, part);
   const link = kin.parentLink(body);
   if (!freeWithEveryPin(allFree, part) || !link) return [];

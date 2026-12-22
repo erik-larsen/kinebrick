@@ -1402,6 +1402,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // Whether each control is worked the longer turn from the start (see slowPartsRule): for a
     // function whose controls share out its parts, their cause together too-little.
     let longShared = false;
+    // The parts held still while control `ref` is worked (see Fn.held).
+    const heldFor = (ref: string) => (Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const workWay = (ref: string, wi: number) => {
       // The collision test is set for each way (see mayGo): none before, as the mechanism may be
       // worked out afresh (pins freed, a shift) before the way starts.
@@ -1421,13 +1423,23 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const c = part(ref);
         const l = kin.parentLink(worked(c));
         const noGrab = () => !fn.together && isPushed(worked(c)) && grabOf(worked(c), c) === null;
+        // The parts the function's text says are held are held here too, while it's asked whether
+        // the control goes and which pins must turn for it, or it would go by moving them: the
+        // 8273's front knob slewed the whole crane, and nobody asked for the pins of its arm.
+        const heldParts = heldFor(ref).map((r) => part(r));
+        const asHeld = (goes: () => boolean) => {
+          kin.frozen = new Set(heldParts.map((p) => mech.bodyOf[p]));
+          const does = goes();
+          kin.frozen = new Set();
+          return does;
+        };
         // Whether the control can move, in the model as it's now worked out.
-        const controlGoes = () => {
+        const controlGoes = () => asHeld(() => {
           // The frame of a model that stands on a ground body goes on its aim joint (see aimFor).
           if (worked(c) === 0 && kin.groundBody() > 0) return !fn.together && aimFor(0, c) >= 0;
           const link = kin.parentLink(worked(c));
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null || noGrab());
-        };
+        });
         // Whether `ok` holds with `pins` freed too: the model worked out again so, then as it was.
         const withFreed = (pins: Set<number>, ok: () => boolean) => {
           use(loaded.read(asLoaded.parts, new Set([...freed, ...pins]), slid));
@@ -1443,13 +1455,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (airStill.length) why.push(`${ref} is held by the air in ${airStill.map((j) => airCylinderName(j)).join(', ')}`);
         if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
-          const forControl = pinsToFree(allFree, c);
+          const forControl = pinsToFree(allFree, c, heldParts);
           noteFreed(forControl, ref);
           freed = new Set([...shiftFreed, ...forControl]);
           // A push with no point to push can't start, on play or not (see grabOf). No pins are
           // tried for a control that sits in the frame even with every pin free (see
           // freeWithEveryPin), as the viewer tries none.
-          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !dragGoes(c, true))) for (const pin of byTrial(c, controlGoes)) {
+          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !asHeld(() => dragGoes(c, true)))) for (const pin of byTrial(c, controlGoes)) {
             freed.add(pin);
             noteFreed([pin], ref);
           }
@@ -1463,7 +1475,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const held = (fn.moves ?? []).map(against).filter((m) => mech.bodyOf[m.part] === m.body);
         if (held.length) {
           // Whether the control goes a hair, holding what a drag of it holds.
-          const goes = () => {
+          const goes = () => asHeld(() => {
             if (kin.frames.includes(worked(c)) || !l || kin.jointMotion(l.joint, false) === null || noGrab()) return false;
             const before = kin.snapshot();
             kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(l.joint) !== null, l.joint);
@@ -1471,7 +1483,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             kin.letGoAfterDrag();
             kin.restore(before);
             return Math.abs(went) > 1e-6;
-          };
+          });
           // What holds such a part, where the control goes and the part stays fast (decision 556):
           // - With every friction pin free (allFree) it is still in its reference's body: no pin holds
           //   it. It "is fixed to" the part it joins in that body, by that connection's kind (the 8074's
@@ -1705,8 +1717,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       if (fn.together) together = controls.map((r) => worked(part(r)));
       // What the function's text says is held is frozen, as a user would freeze it in the viewer
       // (Alt-click) before working the control.
-      const heldNow = Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []);
-      kin.frozen = new Set(heldNow.map((r) => mech.bodyOf[part(r)]));
+      kin.frozen = new Set(heldFor(ref).map((r) => mech.bodyOf[part(r)]));
       const start = kin.snapshot();
       const startPoses = kin.poses.map((m) => m.clone());
       // Worked by a push, as the viewer would (see isPushed), or by a turn on its joint.
@@ -1862,7 +1873,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         else settleKicks(kin);
         // A guard: a held part doesn't turn against what its shaft turns in, as a frozen part is
         // held (see holds in constraints/holds.ts). It should never be noted.
-        for (const r of heldNow) {
+        for (const r of heldFor(ref)) {
           const held = mech.bodyOf[part(r)];
           if (!kin.parentLink(held)) continue;
           const h = kin.housing(held);
