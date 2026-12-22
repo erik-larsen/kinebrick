@@ -4,8 +4,8 @@ import { Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { drumAt, guidesOf, hangsFrom, type PartShapes, type Rope } from './ropes.ts';
-import type { WorldCylinder } from './shared.ts';
+import { drumAt, guidesOf, hangsFrom, type PartShapes, rimsOf, type Rope } from './ropes.ts';
+import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
 // findStrings): LSynth runs a crane's rope round the edge of a cross block 12 LDU from its middle.
@@ -23,8 +23,9 @@ const GUIDE_REACH = 15;
 // A rope drawn with no circle (see ropes.ts, decision 466) is a string too, where one of its ends
 // lies at a drum (drumAt) and the other hangs what's there (hangingParts): it's turned to start at
 // its drum, with the circle it's wound round there, and goes straight to its hook. One with a drum
-// at both ends, or at neither, or tied at its other end to anything not hanging on it, is left
-// out: tied to the boom, it would hold the drum still.
+// at both ends, or tied at its other end to anything not hanging on it, is left out: tied to the
+// boom, it would hold the drum still. One with a drum at neither end is a string only where it is
+// tied at both and goes over a pulley (see tiedRope).
 export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], paths: PlacedPath[], hanging: Set<number>, loose: number[], ropes: Rope[] = [], cyls: WorldCylinder[] = [], shapes: PartShapes | null = null): StringLine[] {
   const at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
   const nearestTo = (p: Vector3) => parts.reduce((best, _, i) => (roles[i] !== 'path' && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
@@ -38,7 +39,8 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           drumAt(pts[0].center, pts[1].center, rope, parts, bodyOf, joints, cyls, shapes, hungBodies),
           drumAt(pts[pts.length - 1].center, pts[pts.length - 2].center, rope, parts, bodyOf, joints, cyls, shapes, hungBodies),
         ];
-        if (!ends[0] === !ends[1]) return [];
+        if (!ends[0] && !ends[1]) return tiedRope(rope, [nearestTo(pts[0].center), nearestTo(pts[pts.length - 1].center)], parts, bodyOf, joints, loose, hanging, cyls, shapes) ?? [];
+        if (ends[0] && ends[1]) return [];
         const drum = (ends[0] ?? ends[1])!;
         const looseSet = new Set(loose);
         const guides = guidesOf(rope, cyls, (part) => looseSet.has(part) || hungBodies.has(bodyOf[part]) || bodyOf[part] === drum.body, drum.circle);
@@ -180,6 +182,62 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
       const found = read(true);
       return found.some((line) => line.pieces && !line.hook) ? read(false) : found;
     }), ...wound];
+}
+
+// The studs at the ends of a string (LDraw has them as a part, "String End Stud").
+const STRING_ENDS = ['572a.dat'];
+
+// A rope tied at both ends, by its studs, to two different bodies, that goes round a pulley on a
+// third: a string with no drum. Where the third moves, the string's length moves one end against
+// the other: the 8416 Forklift's two, from its outer mast over pulleys at the top of its inner mast
+// to the fork carriage, which the crank so raises twice as fast as the inner mast. `tied` is the
+// part nearest each end. Null if it isn't one: if an end lies on no stud, or on a loose part (the
+// 42081's, between two parts of its drone), or both are on one body (the 42064's), or it goes round
+// no pulley on a third.
+//
+// Its limit: a real string only pulls. The solver keeps the string's length, so read this way it
+// also pushes: the carriage comes down with the mast even where something would hold it up.
+function tiedRope(rope: Rope, tied: number[], parts: PlacedPart[], bodyOf: number[], joints: Joint[], loose: number[], hanging: Set<number>, cyls: WorldCylinder[], shapes: PartShapes): StringLine[] | null {
+  if (tied.some((i) => i < 0 || !STRING_ENDS.includes(parts[i].name.replace(/^.* - /, '')) || loose.includes(i) || hanging.has(i))) return null;
+  const ends = tied.map((i) => bodyOf[i]);
+  if (ends[0] === ends[1]) return null;
+  const isLoose = new Set(loose);
+  const rims = rimsOf(rope, parts, cyls, shapes, (part) => !isLoose.has(part) && !ends.includes(bodyOf[part]));
+  const pts = rope.path.points;
+  const points: PathPoint[] = [pts[0]];
+  const pulleys: LoopWheel[] = [];
+  let last = -1; // the part the point before lies on
+  for (const [k, { part, circle }] of rims) {
+    // One pulley, drawn with several points round it, is one circle.
+    if (part === last && rims.has(k - 1)) continue;
+    last = part;
+    const body = bodyOf[part];
+    const joint = joints.findIndex((j) => {
+      if (j.kind !== 'revolute' || (j.bodyA !== body && j.bodyB !== body)) return false;
+      const dir = new Vector3().subVectors(j.to, j.from).normalize();
+      const off = new Vector3().subVectors(circle.center, j.from);
+      return Math.abs(dir.dot(circle.axis)) > 0.99 && off.addScaledVector(dir, -off.dot(dir)).length() < ALIGN_TOLERANCE;
+    });
+    // One that turns in nothing is a guide, that the string slides round.
+    const mount = joint < 0 ? body : joints[joint].bodyA === body ? joints[joint].bodyB : joints[joint].bodyA;
+    pulleys.push({ body, joint, mount, point: points.length });
+    points.push(circle);
+  }
+  if (!pulleys.some((w) => !ends.includes(w.mount))) return null;
+  points.push(pts[pts.length - 1]);
+  return [{ path: { ...rope.path, points }, drum: null, start: { body: ends[0], at: pts[0].center.clone() }, pulleys, end: { body: ends[1], at: pts[pts.length - 1].center.clone() }, hook: null, pieces: rope.pieces }];
+}
+
+// A part that clasps a beam stands where it is by friction (see onBeams), unless a string tied at
+// both ends says where it stands: one end on the one body, a pulley on the other. Then its slide is
+// held no longer. (Held too, the 8416's crank could not move at all.)
+export function letGoOnStrings(strings: StringLine[], clasps: Connection[], bodyOf: number[], joints: Joint[]) {
+  for (const { male, female } of clasps) {
+    const [a, b] = [bodyOf[male], bodyOf[female]];
+    const says = (s: StringLine) => [[a, b], [b, a]].some(([end, carrier]) => (s.start!.body === end || s.end.body === end) && s.pulleys.some((w) => w.mount === carrier));
+    if (!strings.some((s) => s.start && !s.hook && says(s))) continue;
+    for (const j of joints) if (j.kind === 'slide' && j.springHeld && [j.bodyA, j.bodyB].includes(a) && [j.bodyA, j.bodyB].includes(b)) delete j.springHeld;
+  }
 }
 
 // The loose parts that hang on a string: each group of loose parts attached to each other, one
