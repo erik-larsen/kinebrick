@@ -51,6 +51,7 @@ import { AIR_WAIT_MS } from './airPlay.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
+import { Carried, HintAsker, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
 const HANDLE_COLOUR = 0x1d6fe0;
@@ -242,6 +243,8 @@ export interface InteractionSetup {
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
+  startHintHelper?: () => Worker; // starts the helper that finds what a drag would move (see src/hint.ts); without it, only a drag shows what it carries
+  steeringGiven?: () => number[] | null; // the steering bodies' parts the solver was given, for the helper's (see HintQuestion)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
 
@@ -419,20 +422,23 @@ export function setUpInteraction(s: InteractionSetup) {
   // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
-  // With the feel on, what a drag of each body carries (decision 632, the glow): the bodies its
-  // first step moved, kept for each mechanism read, so that a second hover shows it at once. Not
-  // worked out on hover: on a large model that is a full step.
-  const carriedBy = new WeakMap<Mechanism, Map<number, Set<number>>>();
-  const carriedIn = (mech: Mechanism) => {
-    let known = carriedBy.get(mech);
-    if (!known) carriedBy.set(mech, (known = new Map()));
-    return known;
-  };
-  // What a drag of `part` carries, if a drag has shown it: for a link of a loop, a drag of any of
+  // What a drag of each body carries (decision 632, the glow), kept so that a second hover shows it
+  // at once: with the feel on, the bodies a drag's first step moved; with Hover hint on, found beside
+  // the page before any drag (see src/hint.ts), as on a large model that takes a second.
+  const carried = new Carried();
+  const asker = s.startHintHelper
+    ? new HintAsker(s.startHintHelper, () => ({ kin: s.kin, steering: s.steeringGiven?.() ?? null }), carried, () => {
+        const now = carriedOf(s.appearance.hoveredPart);
+        if (!now || now === s.appearance.carried) return;
+        s.appearance.carried = now;
+        s.appearance.update();
+      })
+    : null;
+  // What a drag of `part` carries, if it is known: for a link of a loop, a drag of any of
   // its wheels (a press on a link turns one, see linkOnWheel).
   function carriedOf(part: number): Set<number> | null {
     if (part < 0) return null;
-    const known = carriedIn(s.mech);
+    const known = carried.of(s.kin);
     const loop = s.mech.loops[loopOfLink(part)];
     if (loop) return loop.wheels.map((w) => known.get(w.body)).find((c) => c) ?? null;
     return known.get(s.mech.bodyOf[part]) ?? null;
@@ -712,16 +718,46 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
-  function hover(clientX: number, clientY: number) {
+  // How long the pointer rests on a body before what a drag of it would move is asked for, in ms.
+  const REST_MS = 120;
+  let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
+
+  // With Hover hint on: asks what a drag of the part under the pointer would move, once the pointer
+  // has rested on its body. Not while something moves, nor for a part that jumps from place to place
+  // (a gearbox's ring, a lever), which isn't dragged.
+  function askSoon(hit: { part: number; point: Vector3 } | null) {
+    const onWheel = hit && linkOnWheel(hit.part, hit.point);
+    const body = hit ? s.mech.bodyOf[onWheel ? onWheel.part : hit.part] : -1;
+    // (A press ends the rest: after it, the mechanism may have been read afresh.)
+    if (resting?.body === body && s.appearance.hovering) return;
+    clearTimeout(resting?.timer);
+    asker?.forget();
+    resting = null;
+    if (!hit || !s.appearance.hoverHint || !s.appearance.hovering || !s.appearance.faint) return;
+    const timer = setTimeout(() => {
+      const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
+      if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
+      asker?.ask(body, (onWheel ? onWheel.grab : hit.point).clone().applyMatrix4(s.kin.poses[body].clone().invert()));
+    }, REST_MS);
+    resting = { body, timer };
+  }
+
+  function hover(e: PointerEvent) {
     if (movingView) return;
+    const { clientX, clientY } = e;
     const hit = hitAt(clientX, clientY);
     const part = hit ? hit.part : -1;
     setCursor(part);
-    if (part !== s.appearance.hoveredPart) {
+    // Nothing hovers on a touch screen, nor while a button is pressed (see Appearance.hovering).
+    const hovering = e.pointerType !== 'touch' && e.buttons === 0;
+    const changed = s.appearance.hoverHint && hovering !== s.appearance.hovering;
+    s.appearance.hovering = hovering;
+    if (part !== s.appearance.hoveredPart || changed) {
       s.appearance.hoveredPart = part;
-      if (s.feel) s.appearance.carried = carriedOf(part);
+      if (s.feel || s.appearance.hoverHint) s.appearance.carried = carriedOf(part);
       s.appearance.update();
     }
+    askSoon(hit);
     if (showingMessage) {
       const recent = performance.now() - messageTime < MESSAGE_TIME;
       const near = Math.hypot(clientX - messageX, clientY - messageY) < MESSAGE_MOVE;
@@ -1061,16 +1097,12 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   // Once the drag has moved: the bodies it moved, kept as what a drag of its body carries, and
-  // glowing from now on (see carriedBy).
+  // glowing from now on (see carried); not the whole model where it rolls (see goesAlong).
   function learnCarried(d: Drag) {
-    const moved = new Set<number>();
-    s.kin.poses.forEach((pose, b) => {
-      const was = d.startPoses![b];
-      if (was && pose.elements.some((x, i) => Math.abs(x - was.elements[i]) > 1e-9)) moved.add(b);
-    });
+    const moved = wentAlong(s.kin, d.body, d.startPoses!, 1e-7);
     if (!moved.size) return;
     d.startPoses = null;
-    carriedIn(s.mech).set(d.body, moved);
+    carried.of(s.kin).set(d.body, moved);
     s.appearance.carried = moved;
     s.appearance.update();
   }
@@ -2125,7 +2157,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (coasting) endCoast(); // a press stops a part coasting, where it is
       if (drag || shifting) return; // already dragging with another finger or pointer
       ctrlClickHandled = false;
-      hover(e.clientX, e.clientY);
+      hover(e);
       const pressed = hitAt(e.clientX, e.clientY);
       if (!pressed) return; // empty space: let the camera turn
       // A link of a track or chain stands for its loop's wheel (see linkOnWheel).
@@ -2210,7 +2242,7 @@ export function setUpInteraction(s: InteractionSetup) {
       return;
     }
     if (!drag || coasting) {
-      hover(e.clientX, e.clientY);
+      hover(e);
       return;
     }
     if (e.pointerId !== drag.pointerId) return; // another finger or pointer
@@ -2235,7 +2267,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
     if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
       if (!(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
-      hover(e.clientX, e.clientY); // the open hand again, or the normal pointer
+      hover(e); // the open hand again, or the normal pointer
     }
   });
   canvas.addEventListener('pointercancel', (e) => {
@@ -2261,6 +2293,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(-1);
     s.appearance.hoveredPart = -1;
     s.appearance.update();
+    askSoon(null);
     hideLabel();
   });
 

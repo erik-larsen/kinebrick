@@ -108,3 +108,47 @@ describe('the glow with Hints off (decision 695)', () => {
     expect(glow()[2]).toBeGreaterThan(0);
   });
 });
+
+describe('the hover hint, with Hints off', () => {
+  it("lights the pointer's body and what a drag of it would move, only while the pointer hovers", () => {
+    const { appearance, glow } = scene(false);
+    appearance.hoverHint = true;
+    appearance.hoveredPart = 3;
+    appearance.carried = new Set([1, 2]);
+    appearance.update();
+    expect(glow().every((g) => g === 0)).toBe(true); // a button is pressed, or a finger
+    appearance.hovering = true;
+    appearance.update();
+    const g = glow();
+    expect(g[2]).toBe(g[3]);
+    expect(g[4]).toBeGreaterThan(0);
+    expect(g[4]).toBeLessThan(g[3]);
+    expect([g[0], g[1], g[5]]).toEqual([0, 0, 0]);
+  });
+
+  it("lights a card row's parts, and no others", () => {
+    const { appearance, glow } = scene(false);
+    appearance.hoverHint = true;
+    appearance.rowParts = new Set([4, 5]);
+    appearance.update();
+    const g = glow();
+    expect(g[4]).toBeGreaterThan(0);
+    expect(g[5]).toBe(g[4]);
+    expect(g.filter((x) => x > 0).length).toBe(2);
+  });
+
+  it('leaves off what goes along once most changes of the glow are slow', () => {
+    const { appearance, glow } = scene(false);
+    appearance.hoverHint = appearance.hovering = true;
+    appearance.hoveredPart = 3;
+    appearance.carried = new Set([1, 2]);
+    for (const ms of [30, 30, 30, 30, 1, 1, 1, 1, 1, 1]) appearance.noteGlowTime(ms);
+    expect(appearance.faint).toBe(true); // four slow ones in ten: as the first, which make new batches
+    for (let k = 0; k < 10; k++) appearance.noteGlowTime(9);
+    expect(appearance.faint).toBe(false);
+    appearance.update();
+    const g = glow();
+    expect(g[3]).toBeGreaterThan(0);
+    expect(g[4]).toBe(0);
+  });
+});

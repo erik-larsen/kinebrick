@@ -5,7 +5,9 @@
 //                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
 //                body glows evenly, as one piece, and what a drag of it carries (carried) more
 //                faintly. With Hints off, no part changes colour or brightness for the pointer or
-//                a drag
+//                a drag. With Hover hint on (hoverHint), the same glow with Hints off too, but only
+//                while no button is pressed, and the parts of the Mechanisms card's row under the
+//                pointer (rowParts)
 //   outline      with Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
@@ -25,6 +27,8 @@ const BODY_COLOURS = [
 ];
 const HOVER_GLOW = new Color(0xffd23f);
 const GLOW_STRENGTH = { part: 0.55, body: 0.15, piece: 0.4, carried: 0.12 };
+// The most a change of the glow may take the page, in ms: half a frame at 60 a second.
+export const GLOW_MS = 8;
 type Glow = keyof typeof GLOW_STRENGTH;
 // How solid a part outside the drivetrain focus is drawn.
 const FADED_OPACITY = 0.12;
@@ -43,6 +47,17 @@ export class Appearance {
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
   carried: Set<number> | null = null;
+  // The Hover hint option (see src/hint.ts): the glow of the pointer's body and of what a drag of it
+  // would move, with Hints off too, while a mouse or pen is over the model with no button pressed
+  // (hovering); and the parts of the card's row under the pointer.
+  hoverHint = false;
+  hovering = false;
+  rowParts: Set<number> | null = null;
+  // Whether what a drag carries glows. Off once a change of the glow has proved slow (see
+  // noteGlowTime): then the body under the pointer glows alone.
+  faint = true;
+  private glowTimes: number[] = [];
+  updateMs = 0; // how long update has taken since the page last drew a frame (see glowDrawn in main.ts)
   frozenBodies = new Set<number>();
   looseParts = new Set<number>();
   drivenPart = -1; // the part kept turning (Ctrl-click), or -1
@@ -120,16 +135,20 @@ export class Appearance {
 
   // Applies everything above. Call after changing any of the public fields.
   update() {
+    const start = performance.now();
     // Fill, with a yellow glow on the hovered part and a fainter one on the rest of its body
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
+    const hinting = this.hoverHint && this.hovering;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
-      const glow: Glow | null = !this.hints
+      const glow: Glow | null = this.rowParts?.has(part)
+        ? 'piece'
+        : !this.hints && !hinting
         ? null
-        : this.evenGlow
+        : this.evenGlow || hinting
         ? group === hoveredGroup
           ? 'piece'
-          : hoveredGroup >= 0 && this.carried && this.among(this.carried, part)
+          : hoveredGroup >= 0 && this.faint && this.carried && this.among(this.carried, part)
             ? 'carried'
             : null
         : part === this.hoveredPart
@@ -160,6 +179,15 @@ export class Appearance {
     for (const badge of this.badges) badge.removeFromParent();
     this.badges = [];
     for (const part of this.looseParts) this.addBadge(part, '⚠', 'loose');
+    this.updateMs += performance.now() - start;
+  }
+
+  // How long a change of the glow took the page, in ms: where the middle one of the last ten is over
+  // GLOW_MS, what a drag carries is left off for this model.
+  noteGlowTime(ms: number) {
+    this.glowTimes.push(ms);
+    if (this.glowTimes.length > 10) this.glowTimes.shift();
+    if (this.glowTimes.length === 10 && [...this.glowTimes].sort((a, b) => a - b)[5] > GLOW_MS) this.faint = false;
   }
 
   // Outlines two parts in red for a moment, with Hints on: they'd have run into each other, so the drag stopped.

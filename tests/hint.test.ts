@@ -1,0 +1,172 @@
+// The rollover hint (src/hint.ts): what it says a drag would move is what a small turn moves, the
+// helper's copy of the mechanism gives the same answers, and the page's side asks one question at a
+// time, keeps the answers that still hold, and stops asking where they come too late.
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { Carried, HintAsker, revive, rowParts, SLOW_ANSWER, SLOW_ANSWERS, wentAlong, wouldMove } from '../src/hint.ts';
+import { Kinematics } from '../src/kinematics.ts';
+
+const chassis = await loadModel('models/956-Auto Chassis.mpd', false);
+const engine = await loadModel('models/858-Auto Engines-V-6 Engine.mpd', false);
+type Model = typeof chassis;
+
+const solver = ({ mech, kin }: Model) => {
+  const own = new Kinematics(mech);
+  own.scrub = kin.scrub;
+  return own;
+};
+const middle = ({ parts }: Model, part: number) => new Vector3().setFromMatrixPosition(parts[part].matrix);
+const sorted = (bodies: Iterable<number>) => [...bodies].sort((a, b) => a - b);
+const hintOf = (model: Model, part: number, kin = solver(model)) => sorted(wouldMove(kin, model.mech.bodyOf[part], middle(model, part)));
+
+// What a turn of the part's joint by `angle` moves, what a drag of it doesn't need held.
+function turned(model: Model, part: number, angle: number) {
+  const kin = solver(model);
+  const body = model.mech.bodyOf[part];
+  const { joint } = kin.parentLink(body)!;
+  const from = kin.poses.map((pose) => pose.clone());
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  expect(Math.abs(kin.turnJoint(joint, angle))).toBeGreaterThan(angle / 2);
+  return sorted(wentAlong(kin, body, from, 1e-5));
+}
+
+describe('what a drag would move', () => {
+  it.each([
+    ["the 956's steering wheel", chassis, 354],
+    ["the 956's left rear wheel", chassis, 340],
+    ["the 858 V6's crank", engine, 133],
+  ] as [string, Model, number][])('%s: the bodies a small turn moves', (_, model, part) => {
+    const hint = hintOf(model, part);
+    expect(hint).toContain(model.mech.bodyOf[part]);
+    expect(hint.length).toBeGreaterThan(1);
+    expect(hint).toEqual(turned(model, part, 0.05));
+  });
+
+  it("lights the 858 V6's pistons with its crank", () => {
+    const hint = hintOf(engine, 133);
+    for (const piston of [16, 20, 24, 28, 32, 36]) expect(hint).toContain(engine.mech.bodyOf[piston]);
+  });
+
+  it("doesn't light the car with a wheel that rolls it", () => {
+    expect(hintOf(chassis, 340)).not.toContain(0);
+  });
+
+  it('says nothing of a frame or a frozen body, and leaves the solver as it was', () => {
+    const kin = solver(chassis);
+    const wheel = chassis.mech.bodyOf[340];
+    expect(wouldMove(kin, 0, new Vector3()).size).toBe(0);
+    const before = kin.snapshot();
+    wouldMove(kin, wheel, middle(chassis, 340));
+    expect(kin.snapshot()).toEqual(before);
+    kin.toggleFreeze(wheel);
+    expect(wouldMove(kin, wheel, middle(chassis, 340)).size).toBe(0);
+  });
+
+  it('is the same from the copy the helper gets', () => {
+    for (const [model, part] of [[chassis, 354], [chassis, 340], [engine, 133]] as [Model, number][]) {
+      const copy = new Kinematics(revive(structuredClone(model.mech)), structuredClone(model.kin.options));
+      copy.restore(revive(structuredClone(model.kin.snapshot())));
+      copy.scrub = model.kin.scrub;
+      expect(hintOf(model, part, copy)).toEqual(hintOf(model, part));
+    }
+  });
+});
+
+describe('what is kept', () => {
+  it('is dropped at a freeze, a change of the scrub, and a new reading', () => {
+    const carried = new Carried();
+    const kin = solver(chassis);
+    const keep = () => carried.of(kin).set(3, new Set([3]));
+    keep();
+    expect(carried.of(kin).has(3)).toBe(true);
+    kin.toggleFreeze(5);
+    expect(carried.of(kin).has(3)).toBe(false);
+    keep();
+    kin.scrub += 0.1;
+    expect(carried.of(kin).has(3)).toBe(false);
+    keep();
+    expect(carried.of(new Kinematics({ ...chassis.mech })).size).toBe(0);
+  });
+});
+
+describe("a card row's parts", () => {
+  const { mech } = chassis;
+  it("are the control and the parts it moves, each with its body, but not the frame's", () => {
+    const lit = rowParts(mech, { control: 354, moves: [[342, -1], [340, -1]] });
+    for (const part of [354, 342, 340]) for (const p of mech.bodies[mech.bodyOf[part]].parts) expect(lit.has(p)).toBe(true);
+    const framePart = mech.bodies[0].parts[0];
+    expect([...rowParts(mech, { control: framePart, moves: [] })]).toEqual([framePart]);
+  });
+
+  it('are the named parts alone where friction pins are freed first', () => {
+    expect([...rowParts(mech, { control: 354, moves: [], shift: [1] })]).toEqual([354]);
+  });
+});
+
+describe('asking the helper', () => {
+  // A helper that answers when told to.
+  function asking() {
+    const sent: any[] = [];
+    const helper = { postMessage: (m: any) => sent.push(m), onmessage: null as any, onerror: null as any };
+    const carried = new Carried();
+    const state = { kin: solver(chassis), steering: null };
+    let shown = 0;
+    let started = 0;
+    const asker = new HintAsker(() => (started++, helper), () => state, carried, () => shown++);
+    const answer = (ms = 1) => helper.onmessage({ data: { moves: new Set([1]), ms } });
+    const bodies = () => sent.filter((m) => m.body !== undefined).map((m) => m.body);
+    return { asker, answer, sent, bodies, carried, state, shown: () => shown, started: () => started };
+  }
+  const at = new Vector3();
+
+  it('starts it at the first question, sends the mechanism once, and never asks what is known', () => {
+    const t = asking();
+    expect(t.started()).toBe(0);
+    t.asker.ask(1, at);
+    t.answer();
+    t.asker.ask(1, at);
+    t.asker.ask(2, at);
+    expect(t.started()).toBe(1);
+    expect(t.sent.filter((m) => m.mech).length).toBe(1);
+    expect(t.bodies()).toEqual([1, 2]);
+    expect(t.shown()).toBe(1);
+  });
+
+  it('asks one at a time, and then only the latest of those that waited', () => {
+    const t = asking();
+    for (const body of [1, 2, 3, 4]) t.asker.ask(body, at);
+    expect(t.bodies()).toEqual([1]);
+    t.answer();
+    expect(t.bodies()).toEqual([1, 4]);
+    t.asker.ask(5, at);
+    t.asker.forget();
+    t.answer();
+    expect(t.bodies()).toEqual([1, 4]);
+  });
+
+  it('lets go an answer for a mechanism read afresh, or with other parts frozen', () => {
+    const t = asking();
+    t.asker.ask(1, at);
+    t.state.kin = new Kinematics({ ...chassis.mech });
+    t.answer();
+    t.asker.ask(1, at);
+    t.state.kin.toggleFreeze(5);
+    t.answer();
+    expect(t.shown()).toBe(0);
+    expect(t.carried.of(t.state.kin).size).toBe(0);
+    expect(t.sent.filter((m) => m.mech).length).toBe(2);
+  });
+
+  it('asks no more after its third late answer', () => {
+    const t = asking();
+    for (let body = 1; body <= SLOW_ANSWERS; body++) {
+      expect(t.asker.stopped).toBe(false);
+      t.asker.ask(body, at);
+      t.answer(SLOW_ANSWER + 1);
+    }
+    expect(t.asker.stopped).toBe(true);
+    t.asker.ask(20, at);
+    expect(t.bodies()).toEqual([1, 2, 3]);
+  });
+});
