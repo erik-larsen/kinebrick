@@ -1090,6 +1090,42 @@ export class Kinematics {
     return this.couplings.flatMap(({ shafts, plunges }, coupling) => (plunges ? [{ coupling, longer: this.plungeAt(shafts, plunges.body).longer }] : []));
   }
 
+  // Puts each plunging shaft that hangs on nothing but its two ends back on them: its held end on its
+  // joint's middle, its line through the other's (see plunging in constraints/couplings.ts), turned about
+  // itself no more than the step turned it. Where it stands is given by its two ends, and a step puts it
+  // there only to first order. Left to the loops' closing, which moves the bodies as little as it can, that
+  // error went partly to whatever is free at the plunging end, the same way each step: the 42078's
+  // landing gear, whose legs' cross blocks turn freely now that their shafts may slide, came 0.48 LDU
+  // out of place each time its trailer was swung there and back.
+  private seatShafts() {
+    let moved = false;
+    this.couplings.forEach(({ shafts, plunges }, i) => {
+      if (!plunges) return;
+      const { body } = plunges;
+      const ends = this.couplings.filter((c) => c.shafts.some((sh) => sh.body === body));
+      const held = ends.find((c) => c !== this.couplings[i]);
+      if (ends.length !== 2 || !held || held.plunges || held.turningOnly) return;
+      if (ends.some((c) => c.shafts.some((sh) => sh.body !== body && sh.joint < 0)) || this.mech.joints.some((j) => j.bodyA === body || j.bodyB === body)) return;
+      const root = this.rootPoses.get(body);
+      if (!root) return;
+      // The held end, less how far it was built from the joint's middle, as the coupling's rows have it.
+      const [a, b] = held.shafts.map((sh) => sh.near.clone().applyMatrix4(this.poses[sh.body]));
+      const gap = b.clone().sub(a).sub(held.shafts[1].near).add(held.shafts[0].near);
+      const first = held.shafts[0].body === body;
+      const at = first ? a.clone().add(gap) : b.clone().sub(gap);
+      const { line, middle, built } = this.plungeAt(shafts, body);
+      const to = middle.sub(built).sub(at).normalize();
+      if (to.dot(line) < 0) to.negate();
+      const turn = new Quaternion().setFromUnitVectors(line, to);
+      if (gap.length() < 1e-12 && Math.abs(turn.w) === 1) return;
+      const from = first ? a : b;
+      const move = new Matrix4().makeTranslation(at).multiply(new Matrix4().makeRotationFromQuaternion(turn)).multiply(new Matrix4().makeTranslation(from.negate()));
+      root.premultiply(move);
+      moved = true;
+    });
+    if (moved) this.updatePoses();
+  }
+
   // The shafts that stand further along themselves than their axles' holes give (see
   // Coupling.plunges), added to `past`: for each end part, the most it is past. Nothing stops them
   // there; the check records it.
@@ -4570,6 +4606,7 @@ export class Kinematics {
   // 0.0022 LDU apart with no column left to close them; let go in every closing, held joints crept by
   // the second order each step and the wheel came back with parts 1.5 LDU out.
   private closeLoops(keep: number): number {
+    this.seatShafts();
     const held = this.drag.heldJoints.size > 0 && !this.closingLoops;
     const before = held ? this.snapshot() : null;
     const last = this.closeLoopsHeld(keep);

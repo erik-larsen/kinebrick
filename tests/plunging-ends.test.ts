@@ -98,3 +98,25 @@ for (const { set, end, arm, way, shocks, shorter, asked } of CASES) {
     });
   });
 }
+
+// The 42078's landing gear: each leg's shaft slides on its axle, and the leg's cross block (p1939) turns
+// freely about its pin now that the shaft doesn't hold it. Swung on its king pin, the trailer carries
+// both. A step puts the shaft back on its ends only to first order, and closing the loops shared what
+// was left with the block, the same way each step, there and back: 0.37 LDU a swing.
+const TRUCK = omr.find((f) => f.startsWith('42078-1 '));
+describe.skipIf(!TRUCK)("the 42078's landing gear shafts", () => {
+  it('stand where they stood when the trailer has swung there and back, twice', async () => {
+    const { mech, kin } = await loadModel(`omr/${TRUCK}`, true);
+    const trailer = mech.bodyOf[1634];
+    const joint = kin.parentLink(trailer)!.joint;
+    const built = kin.poses.map((p) => p.clone());
+    for (const angle of [0.6, -0.6, 0.6, -0.6]) {
+      kin.holdWhatTheDragDoesntNeed(trailer, () => kin.jointMotion(joint) !== null, joint);
+      expect(kin.turnJoint(joint, angle)).toBeCloseTo(angle, 6);
+      kin.letGoAfterDrag();
+      for (const { longer } of kin.plunged()) expect(Math.abs(longer)).toBeLessThan(0.01);
+    }
+    const [now, then] = [kin.poses, built].map((poses) => poses[0].clone().invert().multiply(poses[mech.bodyOf[1937]]).elements);
+    now.forEach((x, i) => expect(Math.abs(x - then[i])).toBeLessThan(i < 12 ? 1e-4 : 0.05));
+  }, 120_000);
+});
