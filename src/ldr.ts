@@ -13,6 +13,10 @@ export interface PlacedPart {
   name: string; // normalized file name, e.g. "3701.dat"
   color: number; // LDraw colour code
   matrix: Matrix4; // part coordinates -> model coordinates, in LDU
+  // What its matrix is short of where it stands with the file's rounded turns made exact (see
+  // exactTurn): matrix x hair is that place. The part's own, so it holds wherever the part is moved.
+  // Not given where nothing is rounded.
+  hair?: Matrix4;
   submodel?: string; // the submodel it's in (the innermost one), if not the main model
   within?: string[]; // the submodels it's in, outermost (the one the main model places) first, if not the main model itself
   path?: PlacedPath; // the path it's a link (or segment) of, if a path's submodel placed it
@@ -517,21 +521,59 @@ export function squaredUp(line: string): string {
   let off = 0;
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) off = Math.max(off, Math.abs(m[r] * m[c] + m[3 + r] * m[3 + c] + m[6 + r] * m[6 + c] - (r === c ? 1 : 0)));
   if (off < 1e-2 || off > 0.3) return line;
-  // The polar decomposition's rotation, by Newton's iteration Q <- (Q + Q^-T) / 2.
+  const q = nearestRotation(m);
+  if (!q) return line;
+  const num = (x: number) => (Math.abs(x) < 5e-7 ? '0' : String(Number(x.toFixed(6))));
+  return [...tokens.slice(0, 5), ...q.map(num), ...tokens.slice(14)].join(' ');
+}
+
+// The rotation nearest nine numbers in rows (the polar decomposition's, by Newton's iteration
+// Q <- (Q + Q^-T) / 2), or null for numbers that flatten space.
+function nearestRotation(m: number[]): number[] | null {
   let q = m.slice();
   for (let n = 0; n < 30; n++) {
     const [a, b, c, d, e, f, g, h, i] = q;
     const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
-    if (Math.abs(det) < 1e-9) return line;
+    if (Math.abs(det) < 1e-9) return null;
     // The inverse transpose: the cofactors over the determinant.
     const it = [e * i - f * h, f * g - d * i, d * h - e * g, c * h - b * i, a * i - c * g, b * g - a * h, b * f - c * e, c * d - a * f, a * e - b * d].map((x) => x / det);
     const next = q.map((x, k) => (x + it[k]) / 2);
     const change = Math.max(...next.map((x, k) => Math.abs(x - q[k])));
     q = next;
-    if (change < 1e-13) break;
+    if (change < 1e-15) break;
   }
-  const num = (x: number) => (Math.abs(x) < 5e-7 ? '0' : String(Number(x.toFixed(6))));
-  return [...tokens.slice(0, 5), ...q.map(num), ...tokens.slice(14)].join(' ');
+  return q;
+}
+
+// A placement whose turn is a rotation but for the file's rounding, with the nearest rotation in its
+// place (by the polar decomposition, as squaredUp's); any other as it is. A file writes a turn with
+// three decimals, which also stretches what it places, by up to 0.0005 of its length: links that make
+// a parallelogram miss it by a hair, and nothing moves (the 42077 Rally Car's front suspension).
+// Rounded: each two columns' product is off by no more than half a unit in the third decimal of each
+// of their numbers can put it. Further off, the numbers are no rotation rounded, and making them one
+// would move the submodel against its neighbours (the 42113 Osprey's right engine, one of whose numbers
+// is a unit out: 0.12 LDU, and its rotor stood still).
+const HALF_UNIT = 0.0005;
+export function exactTurn(placement: Matrix4): Matrix4 {
+  const e = placement.elements;
+  const columns = [0, 4, 8].map((k) => [e[k], e[k + 1], e[k + 2]]);
+  const size = (c: number[]) => c.reduce((sum, x) => sum + Math.abs(x), 0);
+  let off = 0;
+  for (let r = 0; r < 3; r++) for (let c = r; c < 3; c++) {
+    const [p, q] = [columns[r], columns[c]];
+    const miss = Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] - (r === c ? 1 : 0));
+    if (miss > HALF_UNIT * (size(p) + size(q)) + 3 * HALF_UNIT * HALF_UNIT) return placement;
+    off = Math.max(off, miss);
+  }
+  if (off < 1e-13) return placement;
+  const q = nearestRotation([e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]]);
+  return q ? new Matrix4().set(q[0], q[1], q[2], e[12], q[3], q[4], q[5], e[13], q[6], q[7], q[8], e[14], 0, 0, 0, 1) : placement;
+}
+
+// What `matrix` is short of `exact` (see PlacedPart.hair), if anything.
+function hairOf(matrix: Matrix4, exact: Matrix4): { hair?: Matrix4 } {
+  if (exact.elements.every((x, k) => Math.abs(x - matrix.elements[k]) < 1e-9) || Math.abs(matrix.determinant()) < 1e-9) return {};
+  return { hair: matrix.clone().invert().multiply(exact) };
 }
 
 // Shapes a submodel draws directly, with lines of types 2 to 5, rather than with parts: a hose
@@ -597,6 +639,8 @@ export function parseModel(
   const drawn = (line: string) => /^\s*[2-5]\s/.test(line) || (/^\s*1\s/.test(line) && isPrimitive(referenced(line)));
   const shapeLines = new Map([...submodels].map(([name, lines]) => [name, lines.filter(drawn)]));
   const parts: PlacedPart[] = [];
+  // Where each placement stands with the turns on the way to it made exact (see PlacedPart.hair).
+  const exactly = new Map<Matrix4, Matrix4>();
   // The pieces numbered after the model's other parts (see PIECES_AFTER), placed at the end.
   const after: { lines: string[]; matrix: Matrix4; color: number; submodel: string | undefined; depth: number; within: string[]; removed: boolean }[] = [];
   // Those numbered last (see PIECES_LAST).
@@ -627,7 +671,10 @@ export function parseModel(
       const tokens = (cut ?? line).trim().split(/\s+/);
       if (tokens[0] !== '1' || tokens.length < 15) continue;
       const [x, y, z, a, b, c, d, e, f, g, h, i] = tokens.slice(2, 14).map(Number);
-      const matrix = placement.clone().multiply(new Matrix4().set(a, b, c, x, d, e, f, y, g, h, i, z, 0, 0, 0, 1));
+      const own = new Matrix4().set(a, b, c, x, d, e, f, y, g, h, i, z, 0, 0, 0, 1);
+      const matrix = placement.clone().multiply(own);
+      const exact = (exactly.get(placement) ?? placement).clone().multiply(exactTurn(own));
+      exactly.set(matrix, exact);
       const ownColor = Number(tokens[1]);
       const partColor = ownColor === INHERIT ? color : ownColor;
       const name = normalizePartName(tokens.slice(14).join(' '));
@@ -644,10 +691,10 @@ export function parseModel(
         place(pieceLines.slice(0, 1), matrix, partColor, submodel, depth + 1, true, null, within, gone);
         (ownPieces.some((piece) => piece.trim() === PIECES_LAST) ? last : after).push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
       } else if (ownPieces) place(ownPieces, matrix, partColor, submodel, depth + 1, true, null, within, gone);
-      else parts.push({ name, color: partColor, matrix, ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
+      else parts.push({ name, color: partColor, matrix, ...hairOf(matrix, exact), ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
     }
-    const own = submodel && !pieces ? shapeLines.get(submodel)! : [];
-    if (own.length) shapes.push({ submodel: submodel!, lines: own, color, matrix: placement, nearPart: parts.length > first ? first : -1, ...(path ? { path } : {}) });
+    const drawnHere = submodel && !pieces ? shapeLines.get(submodel)! : [];
+    if (drawnHere.length) shapes.push({ submodel: submodel!, lines: drawnHere, color, matrix: placement, nearPart: parts.length > first ? first : -1, ...(path ? { path } : {}) });
   };
   const main = [...files.values()][0] ?? [];
   const addedAt = main.findIndex((line) => line.trim() === ADDED);

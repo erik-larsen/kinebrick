@@ -20,6 +20,7 @@ import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
+import { measureExactly } from './inference/exactPoints.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls, lineUpDirections, squareUpSlides } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
@@ -810,6 +811,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
   const bodies = nameBodies(bodyOf, roles.map((r) => (AIR_STRUCTURE.has(r) ? 'structure' : r)));
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
+
+  // Everything is joined: the points where bodies meet, with the file's rounded turns made exact.
+  measureExactly(parts, table, cyls, connections, joined, bodyOf);
 
   // 4. Joints, then put on one line where built a hair out of it.
   const joints = withoutSlidesOnCouplers(findJoints(connections, bodyOf));
