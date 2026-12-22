@@ -2084,22 +2084,26 @@ export class Kinematics {
       const offset = this.slideOffset(j);
       if (offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) return sliding;
     }
-    // A gear on a rack (or on a row of racks): where it touches must be within the teeth of
-    // one of them.
-    const rackMeshes = this.mech.meshes.filter((m) => m.kind === 'rack');
-    for (const gearIndex of new Set(rackMeshes.map((m) => m.gearA))) {
-      let nearest: [number, number] | null = null;
-      let onTeeth = false;
-      for (const mesh of rackMeshes.filter((m) => m.gearA === gearIndex)) {
-        const contact = meshContact(this, mesh)!;
-        const rack = contact.b;
-        const middle = rack.center.clone().applyMatrix4(this.poses[rack.body]);
-        const along = Math.abs(new Vector3().subVectors(contact.pitchPoint, middle).dot(contact.across));
-        if (along <= rack.length / 2 + 1e-9) onTeeth = true;
-        nearest = nearest ?? [contact.a.part, rack.part];
-      }
-      if (!onTeeth && nearest) return nearest;
+    // A gear on a rack (or on a row of racks): where it touches must be within the teeth of one of
+    // them. But a rack goes on while any gear is still on the teeth of its body: the 8466 4x4
+    // Off-Roader's steering rack has four gears side by side, the outer two 70 LDU either side of the
+    // middle of its 144 LDU of teeth, and those two stopped it after 2 LDU each way.
+    const nearest = new Map<number, { parts: [number, number]; racks: number[]; onTeeth: boolean }>(); // by gear
+    const engaged = new Set<number>(); // the bodies with a gear on their teeth
+    for (const mesh of this.mech.meshes) {
+      if (mesh.kind !== 'rack') continue;
+      const contact = meshContact(this, mesh)!;
+      const rack = contact.b;
+      const middle = rack.center.clone().applyMatrix4(this.poses[rack.body]);
+      const along = Math.abs(new Vector3().subVectors(contact.pitchPoint, middle).dot(contact.across));
+      const g = nearest.get(mesh.gearA) ?? { parts: [contact.a.part, rack.part], racks: [], onTeeth: false };
+      nearest.set(mesh.gearA, g);
+      g.racks.push(rack.body);
+      if (along > rack.length / 2 + 1e-9) continue;
+      g.onTeeth = true;
+      engaged.add(rack.body);
     }
+    for (const g of nearest.values()) if (!g.onTeeth && !g.racks.some((r) => engaged.has(r))) return g.parts;
     return null;
   }
 

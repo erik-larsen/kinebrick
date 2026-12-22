@@ -58,6 +58,26 @@ describe('rack and pinion: an 8 tooth gear on two 1x4 racks, on a plate sliding 
     }
   });
 
+  it('goes on while any of its gears is on the teeth: a second gear beside the first', () => {
+    // The same model with a copy of the gear and its axle 40 LDU along.
+    const more = parts.filter((p) => p.name === '3647.dat' || p.name === '4519.dat').map((p) => ({ ...p, matrix: new Matrix4().makeTranslation(40, 0, 0).multiply(p.matrix) }));
+    const both = [...parts, ...more];
+    const m = inferMechanism(both, table, roles);
+    expect(new Set(m.meshes.map((x) => m.gears[x.gearA].part)).size).toBe(2);
+    const k = new Kinematics(m);
+    const joint = k.parentLink(m.bodyOf[both.findIndex((p) => p.name === '3647.dat')])!.joint;
+    const s = m.joints.findIndex((j) => j.kind === 'slide');
+    const reach = [1, -1].map((way) => {
+      k.reset();
+      k.turnJoint(joint, way * 6 * Math.PI, () => k.atLimit() === null);
+      return Math.abs(k.slideOffset(s));
+    });
+    // 160 LDU of teeth, the gears at 0 and 40 from their middle. One way the second gear leaves them at
+    // 40 and the first at 80, the other way at 120 and 80: the last one ends it.
+    expect(Math.min(...reach)).toBeCloseTo(80, 0);
+    expect(Math.max(...reach)).toBeCloseTo(120, 0);
+  });
+
   it('rolls from one rack onto the next: starting over one rack, the gear meshes with both', () => {
     // The same model with the gear and its axle moved 40 LDU along, over the middle of one rack.
     const moved = parts.map((p) => (p.name === '3647.dat' || p.name === '4519.dat' ? { ...p, matrix: new Matrix4().makeTranslation(40, 0, 0).multiply(p.matrix) } : p));

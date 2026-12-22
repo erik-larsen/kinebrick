@@ -76,5 +76,8 @@ describe('a rack on an axle along its own length', () => {
     const turned = (part: number) => Math.acos(Math.min(1, (kin.poses[mech.bodyOf[part]].elements[0] + kin.poses[mech.bodyOf[part]].elements[5] + kin.poses[mech.bodyOf[part]].elements[10] - 1) / 2));
     expect(turned(657)).toBeGreaterThan(0.01);
     expect(turned(673)).toBeGreaterThan(0.01);
+    // It goes on past the end of its outer gears' teeth, 2 LDU along (see Kinematics.atLimit).
+    kin.turnJoint(kin.parentLink(mech.bodyOf[717])!.joint, 0.4, () => kin.atLimit() === null);
+    expect(Math.abs(kin.slideOffset(slides[0]))).toBeCloseTo(5, 1);
   }, 240000);
 });
