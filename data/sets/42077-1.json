@@ -84,15 +84,22 @@
         "note": "the springs only matter under the car's weight; each wheel's travel is what's checked. lifted: the text has the wheel or arm moved (\"so each wheel can rise and fall on its own\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
-        "does": "The bonnet lifts up at its back edge, hinged at the front.",
+        "does": "The bonnet lifts up at its front edge, hinged at the windscreen, with the nose flap folding on its front edge.",
         "mechanisms": [
           "hinge: bonnet"
         ],
-        "source": "book: page 180 (bottom left photo, the arrow on the bonnet)",
-        "control": "p813 18944",
+        "source": "book: page 180 (bottom left photo, the arrow on the bonnet and the bonnet standing up at the windscreen)",
+        "control": "p796 32525",
         "moves": [
           "p808 18944"
-        ]
+        ],
+        "first": [
+          {
+            "control": "p813 18944",
+            "by": 0.05
+          }
+        ],
+        "note": "The first step tips the nose flap p813, which hangs on the bonnet's front edge, a little out of the way: as built, the bonnet's p780 meets the flap's p790 after 0.15 rad. With it the bonnet opens 0.7 rad, where it meets the flap again (p789 with p813)."
       },
       {
         "does": "The two doors swing open.",
@@ -124,16 +131,15 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "6f0ff941a",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 38,
+    "date": "2026-12-22",
+    "seconds": 21,
     "counts": {
-      "works": 5,
+      "works": 6,
       "not back": 1,
       "free-turned": 1,
-      "partly": 2
+      "partly": 1
     },
     "loose": [
       "p212 4519",
@@ -241,7 +247,7 @@
             1.48
           ]
         ],
-        "seconds": 6.5
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -309,7 +315,7 @@
             ]
           ]
         ],
-        "seconds": 12.4
+        "seconds": 6.2
       },
       {
         "result": "works",
@@ -385,7 +391,7 @@
           [],
           []
         ],
-        "seconds": 2.2
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -513,24 +519,21 @@
           [],
           []
         ],
-        "seconds": 5.5
+        "seconds": 2.9
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.37,
-            -0.06
+            0.7,
+            0
           ]
-        ],
-        "still": [
-          "p808 18944"
         ],
         "rates": [
           {
             "p808 18944": [
-              0,
-              0
+              1,
+              120
             ]
           }
         ],
@@ -558,37 +561,40 @@
             ]
           ]
         ],
-        "why": [
-          "p808 18944 is held by friction pins the control doesn't reach: with p793 6558, p809 6558 freed it is loose, and the control leaves it still"
-        ],
         "stop": [
           [
             "limit",
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p808 18944",
+        "freed": 2,
         "collisionStops": [
           [
             0,
             1,
-            787,
+            789,
             813,
-            0.37,
-            0.37
+            0.7,
+            0.7
           ],
           [
             0,
             -1,
-            697,
-            813,
-            0.06,
-            0.06
+            704,
+            794,
+            0,
+            0
           ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p793 6558",
+            "for": "p796 32525"
+          },
+          {
+            "pin": "p809 6558",
+            "for": "p796 32525"
+          }
         ],
         "seconds": 2.1
       },
@@ -717,7 +723,7 @@
               "for": "p901 64392"
             }
           ],
-          "seconds": 3.4
+          "seconds": 2
         }
       },
       {
@@ -823,16 +829,16 @@
             "for": "p912 64782"
           }
         ],
-        "seconds": 4
+        "seconds": 2.3
       }
     ],
-    "peak": 882,
+    "peak": 957,
     "replay": {
       "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "2f0ec99f574df5b1c0099b1807b793305be5e3d3bb00b7870558448b2edf8f4d",
       "plan": "one",
-      "readings": "fd902071f9e60a569ec76e9eba96c9aa0a6fb86a10f201f8c220b671b2fb8108"
+      "readings": "7a663dd06640b9cc1f627c931f9dd1ec76bf1575c1752886d25dc47cc8b6fd4f"
     }
   }
 }
