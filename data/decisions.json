@@ -5,8 +5,8 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 791,
-      "partly": 210,
+      "works": 789,
+      "partly": 212,
       "no": 65,
       "functions": 1227
     },
@@ -27,6 +27,14 @@
     ]
   },
   "waiting": [
+    {
+      "id": "banked-reset-by-24-dec",
+      "kind": "Your action",
+      "title": "The free reset of the usage limits: use it by 24 December, 23:59 Pacific",
+      "what": "You told Claude on 21 December that the account has one free reset of its usage limits, to be used by 24 December at 23:59 Pacific time (25 December, 02:59 Eastern), and doubled limits until 3 January at 16:00 Pacific. Only you can use the reset, in the app; Claude cannot. Claude's advice: a reset gives the most when the week's figures are at their highest, so use it late, at the latest on the evening of 24 December Eastern, or earlier on the day a figure nears 90%. On 21 December at 15:45 Eastern the week stands at 31% for Fable and 19% for all models. Claude reminds you on 24 December if it is still open.",
+      "reply": "Reset used",
+      "since": "2026-12-21"
+    },
     {
       "id": "lan-test-runners",
       "kind": "Your choice",
@@ -91,8 +99,8 @@
   "coming": [
     {
       "title": "A row change no longer resets the model (your report on the 8258)",
-      "what": "You reported on 18 December that on the 8258, Play on the turntable and then on the lower boom put the turntable back. The cause is general: when one card row follows another that had set something (a first step, a lift, a held part), the card puts the whole model back as loaded. A mend is built (branch claude/row-switch-keeps), and in the viewer your case works with it: the crane stays at 19.9 degrees when the lower boom's row follows the turntable's. But it is not merged: in the gate of 20 December, with it in, about 26 rows in ten sets did not move when played right after a row that had set something. It goes back to the worker on Monday 21 December with those rows. Until it is mended, preview and the site keep the reset.",
-      "when": "Monday 21 December"
+      "what": "You reported on 18 December that on the 8258, Play on the turntable and then on the lower boom put the turntable back. The cause is general: when one card row follows another that had set something (a first step, a lift, a held part), the card puts the whole model back as loaded. A mend is built (branch claude/row-switch-keeps), and in the viewer your case works with it: the crane stays at 19.9 degrees when the lower boom's row follows the turntable's. But it is not merged: in the gate of 20 December, with it in, about 26 rows in ten sets did not move when played right after a row that had set something. On 21 December the worker mended two causes of those losses (a selector turned back too far; a lift taken off with a part below the ground). The proof in the viewer is owed and comes in the worker's next turn on the machine; then it goes into a gate. Until then, preview and the site keep the reset.",
+      "when": "After the worker's viewer proof"
     },
     {
       "title": "Your walkthrough of 12 December: what is still open",
@@ -111,8 +119,8 @@
       "what": "On 24 November you left the start to Claude. It comes last in the worker's queue of decision 423, after the 43093's friction role, whose held-and-freed path it reuses; your design notes' hold policy for clips and click hinges is taken into it. The order when it starts: first doors on a stud pivot and the three single fittings, about 2.5 days, which touch no set that works today; then the bar in a clip and the glass; lids closed onto studs last and on a branch of their own, because that changes how every stud holds in every set and needs a full check. The winch and its string wait for a rule on strings."
     },
     {
-      "title": "A second worker: not proposed for now",
-      "what": "The week of 21 November reached 91% of the account's week two days before the reset, with the solver owner, the worker and the train owner at work. So there is no room for a fourth session. Each session now sends one report per task, which is the first saving. Claude proposes a second worker only when a week has room, and it starts only on your word."
+      "title": "A second worker: started on 21 December, for the weeks of doubled limits",
+      "what": "Started on your word on 21 December, on Opus 5.6, for work that needs only Node (the walk of the gear-like parts, the unsorted locks). After 3 January, when the doubled limits end, Claude weighs by the week's figures whether it goes on."
     },
     {
       "title": "The new differential (part 65414c01): the Zetros drives all four wheels; the Hauler waits for its erratum to be added",
@@ -124,7 +132,8 @@
     },
     {
       "title": "Dynamics: the plan, in stages by functions gained for the work",
-      "what": "On your word of 20 December the hold on dynamics ended, and the plan is decision 755. Stage 1, springs and shock absorbers: up to 83 functions in 44 sets for 2 to 3 days of session work; a shock absorber gives way within its travel and comes back, and a rubber band is the same kind of spring (7 more). Stage 2, weight on the parts a function names (hanging, falling, held by weight): about 60 functions for 4 to 5 days. Stage 3, ratchets, pawls and catches: 17 to 20 functions for 2 days. Stage 4, slip clutches: 8 functions for 1 day, built beside stage 1. Stage 5, pull-back motors and air under pressure: about 25 functions for 4 to 5 days. Stage 6, momentum and a real force or torque as input: no listed function waits for it; 4 to 6 days. Stage 7, MuJoCo in the browser: a measure of size and speed first. The gravity survey stays a tool and its step becomes part of stage 2. Skipped functions become checked ones as each stage lands, so the count of checked functions rises from 1,066 by up to about 100 and the share that works may dip before it rises. Stage 1 starts on Monday 21 December."
+      "what": "State of 21 December. Stage 1, springs and shock absorbers: built (branch claude/springs); the suspension functions of the 8820, 8832 and 42101 go from skipped to works in the check; it goes into the next gate, and the Springs option goes on by default after the frame measure in the viewer. The worker counted 163 shock absorbers: 88 move as read, 14 once their friction pins are free, and 61 in no exact motion, so the stage gains fewer than the 83 functions first counted until those are mended; causes for 9 of the 61 were found and mended the same day (a file fault of the 42110 with two signed errata, a pin lock on the 8209, axes drawn a hair off parallel on the 8272 and 42037). A suspension that moves only by the play in its joints reads partly with its own cause; springs do not settle on play, because play does not go back the way it came. Stage 4, slip clutches: built (branch claude/slip-clutch); the 8275's blade works; a clutch slips on a Ctrl-click run, not on a hand drag. Stage 2, weight on hanging parts: the solver part and the check's rule are built (branch claude/weight); the 8273's fork works; the viewer part (a Weight option, hanging parts settled before the model is first drawn) is next. Then stage 3 (ratchets, pawls, catches), stage 5 (pull-back motors, air pressure), stage 6 (momentum and real force input) and stage 7 (MuJoCo measured in the browser), as in decision 755.",
+      "when": "Stages 1, 2 and 4 in the next gate"
     },
     {
       "title": "A bar of 10 frames a second before a set is green (your rule of 10 December)",
@@ -1827,6 +1836,27 @@
     {
       "date": "2026-12-20",
       "what": "\"On main now\": the vite update is on main as a change of its own (commit 285215420, pushed 18:16 Eastern): the two package files only. On main's code the type check, 1,470 tests and a production build pass. Main's functions are unchanged (784 work); decisions 752 to 755 are still not on main."
+    },
+    {
+      "date": "2026-12-21",
+      "n": "756",
+      "what": "Gate of 21 December: five branches merged into preview after the check of all 186 sets, a sweep of 31 sets, Play rows and locomotion of ten sets and the menu test of all 75 models. 789 of 1,227 functions work where 791: the two that left are true findings of the new rule that a drive stopped by a collision does not work (the 42099's function 3, the 41999's function 1). No other function, Play row, locomotion way or menu row is lost. Green stays at 49 sets, 52 models. The 8258 stays off the menu: its lower boom row has a worst second of 8 frames on a quiet machine."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "\"let's bring everything to a pause - need to clone this drive to a larger one\" and, four hours later, \"Resume\": at 11:16 every session stopped its runs, committed, pushed and wrote its state; the viewers and Claude's timer were stopped; you cloned the drive. At 15:18, on the new drive (3.7 TB), the repository, the parts library, the model files and the notes were whole; the temporary working folders that a restart clears were gone, with nothing lost; both viewers run again and the three sessions have their work back."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "The models of the sessions, in two answers on 21 December. First \"Keep it on Fable\", given on a wrong count of Claude's: Claude had said that three sessions draw on Fable, and only two do (the orchestrator and the worker; the solver owner and the train owner are on Opus 5.5, as you noticed). Then, on your question whether the worker needs Fable at all: \"Yes, move the worker to Opus 5.5 high at its next report\". So the setup is again as you first made it: the orchestrator on Fable 5.2 at high effort, every other session on Opus 5.5 at high effort. The worker had run on Fable since Claude started it on 17 December, by Claude's oversight. The Fable limit is then the orchestrator's alone."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "\"also we have a free usage reset to use by dec 25, as well as free doubled usage until Jan 3, so don't be shy about usage\": until 3 January Claude does not rest sessions or hold work back for usage. Your rule of 90% and 98% stays as the hard line. The models stay as you set them the same day: the orchestrator on Fable 5.2, every other session on Opus 5.6, both at high effort. A second train fork made by accident at 15:33 is archived on your word; the fork of 19 December is the train owner."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "\"Start a second worker\": started at 15:46 Eastern on Opus 5.6 at high effort, in a folder of its own. Its two tasks need only Node: the walk of every gear-like part of the 186 sets for parts the reading does not know, and the eleven locked shock absorbers that are not yet traced (42129, 42069, 42077, 42063). It changes no code or data without a plan that Claude has ruled on."
     }
   ]
 }
