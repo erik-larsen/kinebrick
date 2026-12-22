@@ -48,7 +48,7 @@ describe('a plate on a tile beside a hinge', () => {
   // tile p83, along the line of its hinge (p80 in p81). With the hinge's two halves freed the
   // flap turns on the hinge, and no slide joins it to the ramp.
   const wagon = 'models/trains/4544-Car Transport Wagon with Car.mpd';
-  it.skipIf(!existsSync(wagon))('4544: the flap turns on its hinge once its friction is freed', async () => {
+  it.skipIf(!existsSync(wagon) || !existsSync('ldraw/parts'))('4544: the flap turns on its hinge once its friction is freed', async () => {
     const loaded = await loadModel(wagon, true);
     expect(loaded.parts[79].name).toMatch(/3710\.dat$/);
     expect(loaded.parts[83].name).toMatch(/2431\.dat$/);
