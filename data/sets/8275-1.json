@@ -145,12 +145,31 @@
         "note": "The motor (p1605 58120, on the right) turns the control, its 8 tooth gear."
       },
       {
-        "does": "The two 24 tooth clutch gears slip when the blade or the ripper reaches the end of its travel, so the M motors can keep running without breaking anything.",
+        "does": "The blade's 24 tooth clutch gear slips when the blade reaches the end of its travel, so its M motor can keep running without breaking anything.",
         "mechanisms": [
-          "slip-clutch"
+          "slip-clutch: blade"
         ],
-        "source": "inferred: what the 24 tooth clutch gears (p121 76019, p1261 76019) do in these drives; the book doesn't say",
-        "skip": "only matters under force"
+        "source": "inferred: what the 24 tooth clutch gear p121 does in the blade's drive (function 5); the book doesn't say",
+        "control": "p125 3647",
+        "moves": [
+          "p2780 32140",
+          "p2805 32140"
+        ],
+        "slips": true
+      },
+      {
+        "does": "The ripper's 24 tooth clutch gear slips when the ripper reaches the end of its travel, so its M motor can keep running without breaking anything.",
+        "mechanisms": [
+          "slip-clutch: ripper"
+        ],
+        "source": "inferred: what the 24 tooth clutch gear p1261 does in the ripper's drive (function 6); the book doesn't say",
+        "control": "p1247 3647",
+        "moves": [
+          "p2970 6629",
+          "p2969 6629"
+        ],
+        "slips": true,
+        "skip": "waits for function 6: there the ripper's arms do not follow the ripper's 24 tooth gear in an exact motion (the cause is control-jammed, and it goes only on play), so the slip rule finds its end at once and nothing to drive back from; by name on 21 December 2026 it slipped both ways and did not drive again"
       }
     ],
     "questions": [
@@ -160,12 +179,12 @@
     ]
   },
   "generated": {
-    "commit": "ba72b59bc",
+    "commit": "721302319",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 52,
+    "seconds": 43,
     "counts": {
-      "partly": 2,
+      "partly": 3,
       "works": 4,
       "skipped": 1
     },
@@ -254,7 +273,7 @@
         ],
         "cause": "not-driven",
         "detail": "p2625 57518",
-        "seconds": 9.4
+        "seconds": 4.2
       },
       {
         "result": "partly",
@@ -327,7 +346,7 @@
         ],
         "cause": "not-driven",
         "detail": "p2669 57518",
-        "seconds": 3.3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -423,7 +442,7 @@
             "p2613 57519"
           ]
         ],
-        "seconds": 8.7
+        "seconds": 4.4
       },
       {
         "result": "works",
@@ -488,7 +507,7 @@
             ]
           ]
         ],
-        "seconds": 5.3
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -581,49 +600,55 @@
             "for": "p125 3647"
           }
         ],
-        "seconds": 17.8
+        "seconds": 9.4
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
+        "still": [
+          "p2970 6629",
+          "p2969 6629",
+          "p2983 32278",
+          "p2998 42023"
+        ],
         "rates": [
           {
             "p2943 4716": [
-              0.334,
-              1.29
+              0.333,
+              1.15e-11
             ],
             "p2953 3648b": [
-              0.000966,
-              1.39
+              0.0139,
+              1.19e-11
             ],
             "p2970 6629": [
-              0.00348,
-              2.34
+              0.000796,
+              2e-11
             ],
             "p2969 6629": [
-              0.00348,
-              2.34
+              0.000796,
+              2e-11
             ],
             "p2983 32278": [
-              0.00348,
-              2.56
+              0.000796,
+              0.107
             ],
             "p2998 42023": [
-              0.00348,
-              2.54
+              0.000796,
+              0.158
             ],
             "p2901 6178": [
-              0,
-              0
+              1.4e-7,
+              3.24e-9
             ],
             "p2611 57519": [
-              0,
-              1.58e-41
+              0.0000756,
+              2.13e-13
             ]
           }
         ],
@@ -651,20 +676,54 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "judged": [
+          0
+        ],
+        "cause": "control-jammed",
+        "onPlay": 6,
+        "seconds": 6.7
+      },
+      {
+        "result": "works",
+        "slipped": [
+          {
+            "way": 1,
+            "end": true,
+            "to": 1.83,
+            "on": 1,
+            "stood": 0,
+            "again": true,
+            "clutch": [
+              "p121 76019"
+            ]
+          },
+          {
+            "way": -1,
+            "end": true,
+            "to": -1.8,
+            "on": 1,
+            "stood": 0,
+            "again": true,
+            "clutch": [
+              "p121 76019"
+            ]
+          }
+        ],
+        "seconds": 11.9,
+        "onPlay": 3.62
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1002,
+    "peak": 989,
     "replay": {
-      "code": "96cc2248ba3a666667a89866e30876d62c8e69d5dc02fa436c2dd688a9112e1b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c3edbf38c65a8f4ad9b5c78bf9c4a5d9aa0bf5a3b084d06665f1bea3e39f1b9a"
+      "readings": "5c3014536041dd82be37901c78c61f26d2176505dde5e6518e5b288d401d4473"
     }
   }
 }

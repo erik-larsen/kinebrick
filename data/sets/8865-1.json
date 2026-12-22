@@ -127,7 +127,25 @@
           "spring: suspension"
         ],
         "source": "book: steps 9, 13",
-        "skip": "springs only matter under gravity or force"
+        "control": [
+          "p37 2738",
+          "p38 2738",
+          "p21 3894",
+          "p22 3894"
+        ],
+        "lifted": true,
+        "moves": [
+          "p246 4254 against p912 4255",
+          "p247 4254 against p914 4255",
+          "p248 4254 against p916 4255",
+          "p249 4254 against p918 4255",
+          "p257 4254 against p920 4255",
+          "p258 4254 against p922 4255",
+          "p259 4254 against p924 4255",
+          "p260 4254 against p926 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The 16-tooth gear outside the left seat slides that seat fore and aft: its axle's 8-tooth pinion runs on a rack between the seat's two rails.",
@@ -198,14 +216,14 @@
     ]
   },
   "generated": {
-    "commit": "a0c917abd",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 29,
+    "date": "2026-12-21",
+    "seconds": 70,
     "counts": {
-      "works": 5,
+      "works": 4,
       "partly": 2,
-      "no": 3,
+      "no": 4,
       "skipped": 1
     },
     "loose": [],
@@ -226,11 +244,11 @@
             ],
             "p423 2737": [
               0.184,
-              1.23e-11
+              0.0000047
             ],
             "p424 2737": [
               0.16,
-              4.74e-12
+              0.00000186
             ],
             "p898 3739": [
               0.191,
@@ -278,7 +296,7 @@
             ]
           ]
         ],
-        "seconds": 4.9
+        "seconds": 7.3
       },
       {
         "result": "works",
@@ -292,35 +310,35 @@
           {
             "p904 3739": [
               1,
-              1.71e-12
+              9.98e-13
             ],
             "p149 73071": [
               1,
-              1.41e-12
+              1.11e-12
             ],
             "p175 3706": [
               2,
-              4.05e-13
+              3.31e-13
             ],
             "p178 3737": [
               2,
-              3.14e-13
+              2.55e-13
             ],
             "p400 3707": [
               1.33,
-              1.79e-13
+              2.8e-13
             ],
             "p514 3708": [
               1.33,
-              3.19e-13
+              4.01e-13
             ],
             "p536 3652": [
-              2.81e-8,
+              5.62e-8,
               13.4
             ],
             "p659 4032a": [
               1.33,
-              3.83e-13
+              5.62e-13
             ]
           }
         ],
@@ -348,7 +366,7 @@
             ]
           ]
         ],
-        "seconds": 3.8
+        "seconds": 9.2
       },
       {
         "result": "partly",
@@ -368,23 +386,23 @@
           {
             "p400 3707": [
               0,
-              2.04e-35
+              1.98e-36
             ],
             "p406 3708": [
               0,
-              2.06e-35
+              2.32e-36
             ],
             "p408 4019": [
               0,
-              2.07e-35
+              2.36e-36
             ],
             "p410 3648a": [
               0,
-              2.06e-35
+              2.31e-36
             ],
             "p514 3708": [
               0,
-              4.29e-36
+              6.9e-36
             ],
             "p178 3737": [
               0,
@@ -445,7 +463,7 @@
             0.05
           ]
         ],
-        "seconds": 0.9
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -463,7 +481,7 @@
             ],
             "p150 4143": [
               1,
-              8.93e-13
+              8.97e-13
             ],
             "p176 4143": [
               0,
@@ -499,7 +517,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 2.5
       },
       {
         "result": "no",
@@ -584,18 +602,18 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 6.3
+        "seconds": 13.4
       },
       {
-        "result": "works",
+        "result": "no",
         "turned": [
           [
-            0.02,
-            -0.43
+            0,
+            0
           ],
           [
-            0.43,
-            -0.02
+            0,
+            0
           ]
         ],
         "rates": [
@@ -648,12 +666,12 @@
         ],
         "stop": [
           [
-            "limit",
-            "limit"
+            "no motion",
+            "no motion"
           ],
           [
-            "limit",
-            "limit"
+            "no motion",
+            "no motion"
           ]
         ],
         "pushed": [
@@ -664,7 +682,12 @@
           [],
           []
         ],
-        "seconds": 1.2
+        "judged": [
+          0,
+          0
+        ],
+        "cause": "stopped-early",
+        "seconds": 13.1
       },
       {
         "result": "skipped",
@@ -736,7 +759,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 3.4
+        "seconds": 6.8
       },
       {
         "result": "no",
@@ -800,7 +823,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 3.3
+        "seconds": 6.5
       },
       {
         "result": "works",
@@ -945,7 +968,7 @@
             "for": "p863 3036"
           }
         ],
-        "seconds": 2.6
+        "seconds": 5.8
       },
       {
         "result": "partly",
@@ -1039,16 +1062,16 @@
             0.06
           ]
         ],
-        "seconds": 0.3
+        "seconds": 1
       }
     ],
-    "peak": 790,
+    "peak": 812,
     "replay": {
-      "code": "307728e2575894cf3196243b670ba8015517ae720a8f3397b64800af0f55e627",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "677e47cd4f3b3bcf1cf8de7bc1e3e376dc47a35b10e15c76c5d173c6e109d5c0"
+      "readings": "1fc785686ee6f4806061989d5c4ddf4af631143fa346db2048c505fd9aa7b256"
     }
   }
 }

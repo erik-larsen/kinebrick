@@ -161,9 +161,21 @@
         "mechanisms": [
           "spring: suspension"
         ],
-        "note": "December 2026: off the floor, neither axle can swing as the file has it. Each hangs on the frame by one ball, drooping, with a link beside the ball that is 100 LDU long between pins that stand 98.2 apart. The built model takes that up in the play of its ball cups; read exactly, the axle can only roll, so one shock absorber would have to lengthen as the other shortens, and each has 1 LDU left",
         "source": "book 1: steps 29-30, 45 and 49-51",
-        "skip": "springs only matter under force; the axles swing freely without them"
+        "control": [
+          "p280 41239",
+          "p232 41239"
+        ],
+        "lifted": true,
+        "moves": [
+          "p202 4254 against p201 4255",
+          "p315 4254 against p314 4255",
+          "p139 4254 against p138 4255",
+          "p141 4254 against p140 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two swinging axles, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone",
+        "note": "December 2026: off the floor, neither axle can swing as the file has it. Each hangs on the frame by one ball, drooping, with a link beside the ball that is 100 LDU long between pins that stand 98.2 apart. The built model takes that up in the play of its ball cups; read exactly, the axle can only roll, so one shock absorber would have to lengthen as the other shortens, and each has 1 LDU left"
       },
       {
         "does": "Each of the four track units rocks on its hub, and its track runs freely round its sprocket and wheels when the truck is pushed along; nothing drives the tracks.",
@@ -216,10 +228,10 @@
     ]
   },
   "generated": {
-    "commit": "a0c917abd",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 21,
+    "date": "2026-12-21",
+    "seconds": 41,
     "counts": {
       "works": 8,
       "no": 1,
@@ -308,7 +320,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 2.3
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -330,11 +342,11 @@
             ],
             "p6 94925": [
               1.67,
-              9.8e-15
+              9.79e-15
             ],
             "p111 62520": [
               1.67,
-              1.46e-15
+              1.58e-15
             ],
             "p113 92695": [
               1.67,
@@ -398,7 +410,7 @@
             0.8
           ]
         ],
-        "seconds": 2.3
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -428,11 +440,11 @@
             ],
             "p107 32269": [
               1,
-              3.79e-14
+              9.47e-15
             ],
             "p862 62520": [
               1,
-              3.79e-14
+              9.47e-15
             ],
             "p866 92696": [
               0.00476,
@@ -444,11 +456,11 @@
             ],
             "p323 64782": [
               0,
-              4.8e-43
+              5e-36
             ],
             "p112 92696": [
               0,
-              9.61e-43
+              9.99e-36
             ]
           }
         ],
@@ -482,7 +494,7 @@
             "limit"
           ]
         ],
-        "seconds": 1.6
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -548,7 +560,7 @@
             0.5
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -570,7 +582,7 @@
             ],
             "p323 64782": [
               0,
-              2.81e-36
+              3.24e-36
             ]
           }
         ],
@@ -598,7 +610,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -648,7 +660,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 2.4
       },
       {
         "result": "no",
@@ -746,8 +758,8 @@
             "no motion"
           ],
           [
-            "limit",
-            "limit"
+            "no motion",
+            "no motion"
           ]
         ],
         "pushed": [
@@ -764,7 +776,7 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 3.1
+        "seconds": 9.8
       },
       {
         "result": "skipped",
@@ -1042,7 +1054,7 @@
             1.24
           ]
         ],
-        "seconds": 6.3
+        "seconds": 11.5
       },
       {
         "result": "not checked",
@@ -1083,20 +1095,20 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.8
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 1329,
+    "peak": 1213,
     "replay": {
-      "code": "307728e2575894cf3196243b670ba8015517ae720a8f3397b64800af0f55e627",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "7d00314d6b9683612592d1c7e45d3b02e2bd59e7a9febd6579bfe1e5691a23b3"
+      "readings": "f9cea793d44d247f1ba9a4e761ada056ec0bf20e496e33e021c4597d68628805"
     }
   }
 }

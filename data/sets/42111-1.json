@@ -107,10 +107,16 @@
         ],
         "source": "book: page 228 top-left inset",
         "control": [
-          "p430 4255",
-          "p436 4255"
+          "p276 15459",
+          "p279 15459"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "lifted": true,
+        "moves": [
+          "p431 4254 against p430 4255",
+          "p437 4254 against p436 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The rear axle is sprung: the whole rear axle with its differential swings on a ball joint at the front of the drive shaft, held by two shock absorbers.",
@@ -136,11 +142,14 @@
           "spring: suspension"
         ],
         "source": "inferred: as above",
-        "control": [
-          "p101 4255",
-          "p105 4255"
+        "control": "p0 92910",
+        "lifted": true,
+        "moves": [
+          "p102 4254 against p101 4255",
+          "p106 4254 against p105 4255"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the rear axle, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger.",
@@ -199,14 +208,14 @@
     ]
   },
   "generated": {
-    "commit": "21d6afc67",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 39,
+    "date": "2026-12-21",
+    "seconds": 49,
     "counts": {
       "works": 7,
       "skipped": 2,
-      "partly": 1
+      "no": 1
     },
     "loose": [
       "p54 90370",
@@ -235,7 +244,7 @@
           {
             "p131 15462": [
               1,
-              7e-14
+              9.62e-14
             ],
             "p199 99008": [
               0.6,
@@ -263,15 +272,15 @@
             ],
             "p471 56908": [
               0,
-              1.91e-12
+              1.9e-12
             ],
             "p473 56908": [
               0,
-              1.71e-12
+              1.64e-12
             ],
             "p390 2854": [
               0,
-              2.67e-28
+              2.14e-28
             ]
           }
         ],
@@ -323,7 +332,7 @@
             0.66
           ]
         ],
-        "seconds": 4.1
+        "seconds": 5.9
       },
       {
         "result": "works",
@@ -341,85 +350,85 @@
           {
             "p8 62821": [
               1,
-              2.83e-13
+              2.04e-13
             ],
             "p56 59426": [
               1.4,
-              7.79e-14
+              1.44e-13
             ],
             "p210 94925": [
               1.4,
-              1.96e-13
+              4.57e-13
             ],
             "p217 18946": [
               1.4,
-              2.37e-13
+              4.79e-13
             ],
             "p386 94925": [
               1.4,
-              3.16e-13
+              4.96e-13
             ],
             "p390 2854": [
               1.4,
-              4.26e-13
+              7.83e-13
             ],
             "p402 2851": [
-              5.62e-8,
+              8.43e-8,
               11.7
             ],
             "p443 18946": [
               1.25,
-              5e-13
+              9.86e-13
             ],
             "p136 18575": [
-              2.81e-8,
-              1.68e-13
+              1.12e-7,
+              2.95e-13
             ],
             "p288 87761": [
-              5.62e-8,
-              5.77e-13
+              1.12e-7,
+              6.1e-13
             ]
           },
           {
             "p8 62821": [
               1,
-              2.3e-13
+              2.15e-13
             ],
             "p56 59426": [
               1.4,
-              8.73e-14
+              7.68e-14
             ],
             "p210 94925": [
               1.4,
-              3.44e-13
+              3.04e-13
             ],
             "p217 18946": [
               1.4,
-              2.96e-13
+              3.31e-13
             ],
             "p386 94925": [
               1.4,
-              3.22e-13
+              3.78e-13
             ],
             "p390 2854": [
               1.4,
-              5.74e-13
+              3.78e-13
             ],
             "p402 2851": [
-              5.62e-8,
+              8.43e-8,
               11.7
             ],
             "p443 18946": [
               1.25,
-              6.6e-13
+              7.13e-13
             ],
             "p136 18575": [
-              8.43e-8,
-              2.04e-13
+              0,
+              1.69e-13
             ],
             "p288 87761": [
-              8.43e-8,
-              5.36e-13
+              0,
+              3.05e-13
             ]
           }
         ],
@@ -497,7 +506,7 @@
             "p443 18946"
           ]
         ],
-        "seconds": 16.2
+        "seconds": 20.5
       },
       {
         "result": "works",
@@ -539,7 +548,7 @@
             ]
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -573,7 +582,7 @@
             ],
             "p471 56908": [
               0,
-              8.45e-30
+              9.51e-30
             ]
           },
           {
@@ -595,7 +604,7 @@
             ],
             "p471 56908": [
               0,
-              9.3e-30
+              3.8e-30
             ]
           }
         ],
@@ -697,92 +706,94 @@
             0.23
           ]
         ],
-        "seconds": 2.6
+        "seconds": 3.5
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check since the rule for a joint's middle held by its mounts; not yet seen in the viewer.",
-          "date": "2026-12-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.05,
-              -0.05
+        "result": "no",
+        "turned": [
+          [
+            0,
+            0
+          ]
+        ],
+        "still": [
+          "p471 56908",
+          "p473 56908",
+          "p8 62821"
+        ],
+        "rates": [
+          {
+            "p471 56908": [
+              0,
+              0
+            ],
+            "p473 56908": [
+              0,
+              0
+            ],
+            "p8 62821": [
+              0,
+              0
+            ],
+            "p136 18575": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p471 56908": [
-                2.05,
-                353
-              ],
-              "p473 56908": [
-                2.05,
-                35.7
-              ],
-              "p8 62821": [
-                2.05,
-                158
-              ],
-              "p136 18575": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0.02,
-                0.02
-              ],
-              [
-                0,
-                0.02
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0.02,
-                0.02
-              ],
-              [
-                0,
-                0.02
-              ]
+              0,
+              0
             ]
-          ],
-          "stop": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              "limit",
-              "limit"
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "pushed": [
-            true
-          ],
-          "freed": 2,
-          "freedFor": [
-            {
-              "pin": "p93 6558",
-              "for": "p0 92910"
-            },
-            {
-              "pin": "p96 6558",
-              "for": "p0 92910"
-            }
-          ],
-          "seconds": 2.7
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "stuck",
+            "stuck"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "freed": 2,
+        "judged": [
+          0
+        ],
+        "cause": "stopped-early",
+        "freedFor": [
+          {
+            "pin": "p93 6558",
+            "for": "p0 92910"
+          },
+          {
+            "pin": "p96 6558",
+            "for": "p0 92910"
+          }
+        ],
+        "seconds": 2.9
       },
       {
         "result": "skipped",
@@ -848,7 +859,7 @@
             0.06
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -874,7 +885,7 @@
             ],
             "p471 56908": [
               0,
-              2.04e-51
+              3.63e-51
             ]
           }
         ],
@@ -921,7 +932,7 @@
             0
           ]
         ],
-        "seconds": 3.7
+        "seconds": 4.8
       },
       {
         "result": "works",
@@ -1014,16 +1025,16 @@
             "for": "p328 2825"
           }
         ],
-        "seconds": 3.1
+        "seconds": 4.4
       }
     ],
-    "peak": 1056,
+    "peak": 1025,
     "replay": {
-      "code": "96cc2248ba3a666667a89866e30876d62c8e69d5dc02fa436c2dd688a9112e1b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "f652a251d4b26c2869840bfb59c240af5365995524817fc2c9d9a612f5751a62",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "33efbf60d3ad6b7c894997d4092ce3271fa61313366c956b926a644f144f775c"
+      "readings": "043845c0e74b53fb4969086e6df37c2be07700f2a306449bc6e127c18a65b046"
     }
   }
 }
