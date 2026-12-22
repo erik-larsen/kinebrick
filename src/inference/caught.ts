@@ -12,6 +12,9 @@ const NEAREST = 16;
 const FURTHEST = 24;
 // How far a beam reaches round its holes.
 const HALF_BEAM = 10;
+// How far along a wall the arm's end must have come as built: a beam in the next layer, face to face with
+// it, is no wall.
+const LEAST_BESIDE = 4;
 // Two walls stand opposite each other within this (the cosine of the angle between the ways to them).
 const OPPOSITE = -0.97;
 
@@ -35,6 +38,13 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
   const isLoose = new Set(loose);
   const ends = cyls.filter((c) => bodyOf[c.part] !== 0 && !isLoose.has(c.part) && lengthOf(c) >= 5 && c.secs.every((s) => s.radius >= 5 && s.radius <= 9));
   const holes = ends.filter((c) => c.gender === 'F' && lengthOf(c) >= 8);
+  // A hole with others of its part's either side of it is not a beam's end.
+  const ofPart = new Map<number, WorldCylinder[]>();
+  for (const h of holes) ofPart.set(h.part, [...(ofPart.get(h.part) ?? []), h]);
+  const inARow = (end: WorldCylinder) => {
+    const beside = (ofPart.get(end.part) ?? []).map((h) => middleOf(h).sub(middleOf(end))).filter((to) => to.length() > 1 && to.length() < FURTHEST);
+    return end.gender === 'F' && beside.some((a) => beside.some((b) => a.dot(b) < OPPOSITE * a.length() * b.length()));
+  };
   // The holes by the cell of a grid they stand in, so that each end looks only at those near it.
   const CELL = 40;
   const cellOf = (v: Vector3) => [v.x, v.y, v.z].map((x) => Math.floor(x / CELL));
@@ -46,6 +56,7 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
   const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
   const found: Caught[] = [];
   for (const end of ends) {
+    if (inARow(end)) continue;
     const arm = bodyOf[end.part];
     const near = new Set<WorldCylinder>();
     for (let t = 0; t <= lengthOf(end) + CELL; t += CELL) {
@@ -70,7 +81,7 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
         if (toOne.dot(toOther) > OPPOSITE * toOne.length() * toOther.length()) continue;
         const across = toOne.clone().sub(toOther).normalize();
         const ends = wallEnds(at, across, [one, other], holes, end);
-        if (ends.some(({ from, to }) => from >= 0 || to <= 0)) continue;
+        if (roomOf(ends) < LEAST_BESIDE) continue;
         const off = Math.abs(middleOf(one).add(middleOf(other)).multiplyScalar(0.5).sub(at).dot(one.dir));
         if (off < (best.get(rod)?.off ?? Infinity)) best.set(rod, { off, place: { arm, rod, parts: [end.part], walls: [one.part, other.part], at, across, ends } });
       }
@@ -78,15 +89,18 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
     for (const { place } of best.values()) {
       const [ofArm, ofRod] = [jointsOf(arm), jointsOf(place.rod)];
       if (ofArm.some((j) => j.bodyA === place.rod || j.bodyB === place.rod) || onOneLine(arm, place.rod, ofArm, ofRod)) continue;
-      // Two ends in one place: another of the same arm, or a sleeve that turns on the arm's pin, which goes
+      // One tie for an arm and a rod, where the arm has the most room along the walls: two would keep the
+      // arm from turning against the rod. A sleeve that turns on the arm's pin, between the same walls, goes
       // with the body that has the pin (the 42064's round beam ends on the pins of its steering arms).
-      const same = found.find((f) => f.rod === place.rod && f.at.distanceTo(place.at) < HALF_BEAM && (f.arm === arm || ofArm.some((j) => j.bodyA === f.arm || j.bodyB === f.arm)));
-      if (!same) found.push(place);
-      else {
-        const sleeve = same.arm !== arm && jointsOf(same.arm).length === 1;
-        if (sleeve) Object.assign(same, { ...place, parts: same.parts });
-        if (!same.parts.includes(end.part)) same.parts.push(end.part);
+      const same = found.find((f) => f.rod === place.rod && (f.arm === arm || (f.at.distanceTo(place.at) < HALF_BEAM && ofArm.some((j) => j.bodyA === f.arm || j.bodyB === f.arm))));
+      if (!same) {
+        found.push(place);
+        continue;
       }
+      const both = String(same.walls) === String(place.walls) ? [...new Set([...same.parts, end.part])] : null;
+      const better = same.arm === arm ? roomOf(place.ends) > roomOf(same.ends) + 1e-6 : jointsOf(same.arm).length === 1;
+      if (better) Object.assign(same, place);
+      if (both) same.parts = both;
     }
   }
   return found;
@@ -104,6 +118,9 @@ function between(end: WorldCylinder, one: WorldCylinder, other: WorldCylinder): 
 }
 
 const middleOf = (c: WorldCylinder) => c.start.clone().addScaledVector(c.dir, lengthOf(c) / 2);
+
+// The least an arm's end may go along the walls, either way, before it leaves one.
+const roomOf = (ends: Caught['ends']) => Math.min(...ends.map(({ from, to }) => Math.min(-from, to)));
 
 // Whether two bodies turn on one line of the same third body.
 function onOneLine(a: number, b: number, ofA: Joint[], ofB: Joint[]): boolean {
@@ -138,7 +155,7 @@ function wallEnds(at: Vector3, across: Vector3, walls: WorldCylinder[], holes: W
       [from, to] = [Math.max(from, low), Math.min(to, high)];
     }
     const tips = [end.start, end.start.clone().addScaledVector(end.dir, lengthOf(end))].map((p) => p.clone().sub(at).dot(dir));
-    const side = dir === width ? HALF_BEAM / 2 : 0;
+    const side = dir === width && Math.abs(end.dir.dot(dir)) < ASKEW ? HALF_BEAM / 2 : 0;
     return { dir, from: from - Math.max(...tips, side), to: to - Math.min(...tips, -side) };
   });
 }
