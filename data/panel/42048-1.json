@@ -1,41 +1,90 @@
 {
   "set": "42048-1",
-  "commit": "a3f7c0c8e",
-  "date": "2026-12-20T10:16:00.209Z",
+  "commit": "a26bbaf7f",
+  "date": "2026-12-22T07:06:54.166Z",
   "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42048-1 Race Kart.mpd",
-      "verdict": "plays",
-      "freezeMs": 65,
-      "load": 1.5,
+      "verdict": "does not play",
+      "reason": "after row 3, a part listed to stay moved (p73 by 37.9)",
+      "freezeMs": 91,
+      "load": 7.2,
       "fps": {
         "median": 56,
         "worst": 56,
-        "longestMs": 33,
-        "pressMs": 10,
-        "steps": 461,
-        "frames": 295,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.4,
+        "longestMs": 50,
+        "pressMs": 8,
+        "steps": 454,
+        "frames": 305,
+        "seconds": 5.4,
+        "calib": 1,
+        "load": 6.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 23,
+      "seconds": 24,
       "runs": [
+        {
+          "controlMoved": 36.8,
+          "moves": [
+            [
+              278,
+              35.7
+            ],
+            [
+              215,
+              25.8
+            ],
+            [
+              67,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              64,
+              0
+            ],
+            [
+              73,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 91,
+          "load": 7.2,
+          "fps": {
+            "median": 56,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 8,
+            "steps": 454,
+            "frames": 305,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 6.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 40,
           "moves": [
             [
               278,
-              40.3
+              36.9
             ],
             [
               215,
-              29.2
+              26.7
             ],
             [
               67,
@@ -56,18 +105,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 65,
-          "load": 1.5,
+          "freezeMs": 44,
+          "load": 7.5,
           "fps": {
-            "median": 57,
-            "worst": 55,
-            "longestMs": 50,
-            "pressMs": 11,
-            "steps": 480,
-            "frames": 303,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.5,
+            "median": 58,
+            "worst": 56,
+            "longestMs": 34,
+            "pressMs": 5,
+            "steps": 457,
+            "frames": 311,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 7.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -75,19 +124,19 @@
           "reason": null
         },
         {
-          "controlMoved": 39.4,
+          "controlMoved": 56.7,
           "moves": [
             [
               278,
-              39.8
+              60.3
             ],
             [
               215,
-              28.8
+              44.3
             ],
             [
               67,
-              10
+              20
             ]
           ],
           "stays": [
@@ -97,78 +146,30 @@
             ],
             [
               73,
-              0
+              37.9
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 33,
-          "load": 1.3,
+          "freezeMs": 45,
+          "load": 7.3,
           "fps": {
             "median": 56,
-            "worst": 56,
+            "worst": 55,
             "longestMs": 33,
-            "pressMs": 10,
-            "steps": 461,
-            "frames": 295,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 35.5,
-          "moves": [
-            [
-              278,
-              33.1
-            ],
-            [
-              215,
-              23.9
-            ],
-            [
-              67,
-              10
-            ]
-          ],
-          "stays": [
-            [
-              64,
-              0
-            ],
-            [
-              73,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 50,
-          "load": 1.7,
-          "fps": {
-            "median": 57,
-            "worst": 56,
-            "longestMs": 33,
-            "pressMs": 16,
-            "steps": 482,
-            "frames": 306,
+            "pressMs": 3,
+            "steps": 485,
+            "frames": 304,
             "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.7,
+            "calib": 1,
+            "load": 7.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 3, a part listed to stay moved (p73 by 37.9)"
         }
       ]
     },
@@ -176,18 +177,18 @@
       "function": 3,
       "model": "omr/42048-1 Race Kart.mpd",
       "verdict": "plays",
-      "freezeMs": 46,
-      "load": 1.6,
+      "freezeMs": 48,
+      "load": 7.4,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 4,
-        "steps": 348,
-        "frames": 316,
+        "pressMs": 9,
+        "steps": 352,
+        "frames": 319,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.6,
+        "calib": 1,
+        "load": 7.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -195,27 +196,27 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 171.4,
+          "controlMoved": 175,
           "moves": [
             [
               63,
-              171.4
+              175
             ],
             [
               222,
-              177.1
+              171.5
             ],
             [
               246,
-              177.1
+              169.5
             ],
             [
               235,
-              166.9
+              156.7
             ],
             [
               233,
-              19.7
+              19
             ]
           ],
           "stays": [],
@@ -223,18 +224,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 46,
-          "load": 1.6,
+          "freezeMs": 48,
+          "load": 7.4,
           "fps": {
             "median": 60,
-            "worst": 58,
+            "worst": 59,
             "longestMs": 33,
-            "pressMs": 6,
-            "steps": 347,
-            "frames": 315,
+            "pressMs": 9,
+            "steps": 352,
+            "frames": 319,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.6,
+            "calib": 1,
+            "load": 7.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -242,27 +243,27 @@
           "reason": null
         },
         {
-          "controlMoved": 172,
+          "controlMoved": 179.8,
           "moves": [
             [
               63,
-              172
+              179.8
             ],
             [
               222,
-              177.3
+              173.3
             ],
             [
               246,
-              177.3
+              173.3
             ],
             [
               235,
-              163.6
+              155.5
             ],
             [
               233,
-              19.5
+              18.9
             ]
           ],
           "stays": [],
@@ -270,18 +271,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 45,
-          "load": 1.6,
+          "freezeMs": 44,
+          "load": 7.5,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 4,
-            "steps": 348,
-            "frames": 316,
+            "pressMs": 12,
+            "steps": 350,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.6,
+            "calib": 1,
+            "load": 7.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -294,18 +295,18 @@
       "function": 4,
       "model": "omr/42048-1 Race Kart.mpd",
       "verdict": "plays",
-      "freezeMs": 46,
-      "load": 1.5,
+      "freezeMs": 44,
+      "load": 7.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 316,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.5,
+        "pressMs": 11,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 7.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -313,25 +314,25 @@
       "seconds": 23,
       "runs": [
         {
-          "controlMoved": 173.6,
+          "controlMoved": 172.8,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 46,
-          "load": 1.5,
+          "freezeMs": 42,
+          "load": 7.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.5,
+            "pressMs": 11,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 7.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -339,25 +340,25 @@
           "reason": null
         },
         {
-          "controlMoved": 174.4,
+          "controlMoved": 167.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 34,
-          "load": 1.6,
+          "freezeMs": 44,
+          "load": 7.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.6,
+            "pressMs": 13,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 7.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -365,25 +366,25 @@
           "reason": null
         },
         {
-          "controlMoved": 178.7,
+          "controlMoved": 172.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 41,
-          "load": 1.5,
+          "freezeMs": 37,
+          "load": 7.8,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.5,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 7,
+            "steps": 341,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 7.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
