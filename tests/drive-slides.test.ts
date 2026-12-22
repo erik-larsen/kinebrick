@@ -269,9 +269,15 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
       const kin = new Kinematics(mech, { workingSet });
       const { airSmall, airFull } = kin.wsStats;
       let went = 0;
-      for (let step = 0; step < 6; step++) went += kin.driveSlides([{ joint, way: -1 }], 1).went[0];
+      // p2080, a pin in the truck's bed.
+      const truck = () => new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[2080]].clone().multiply(parts[2080].matrix));
+      let afterFull = truck();
+      for (let step = 0; step < 6; step++) {
+        went += kin.driveSlides([{ joint, way: -1 }], 1).went[0];
+        if (step === 1) afterFull = truck();
+      }
       const at = parts.map((p, i) => new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix)));
-      return { went, at, small: kin.wsStats.airSmall - airSmall, full: kin.wsStats.airFull - airFull };
+      return { went, at, afterFull, small: kin.wsStats.airSmall - airSmall, full: kin.wsStats.airFull - airFull };
     };
     const onSet = run(true);
     const inFull = run(false);
@@ -279,8 +285,9 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     expect([inFull.small, inFull.full]).toEqual([0, 6]);
     expect(onSet.went).toBeCloseTo(inFull.went, 2);
     for (let i = 0; i < parts.length; i++) expect(onSet.at[i].distanceTo(inFull.at[i])).toBeLessThan(0.1);
-    // p2080, a pin in the truck's bed.
+    // The two full steps' closing moves the truck a hair (0.0003 to 0.0012 LDU); the steps on the set, none.
+    expect(onSet.at[2080].distanceTo(onSet.afterFull)).toBeLessThan(1e-9);
     const built = new Vector3().setFromMatrixPosition(parts[2080].matrix);
-    expect(onSet.at[2080].distanceTo(built)).toBeLessThan(1e-3);
+    expect(onSet.at[2080].distanceTo(built)).toBeLessThan(0.01);
   }, 120_000);
 });
